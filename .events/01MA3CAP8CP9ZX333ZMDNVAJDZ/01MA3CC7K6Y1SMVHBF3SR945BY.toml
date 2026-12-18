@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
+new = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs", "docs/spec/DECISIONS.md"]
+at = "2026-12-18T01:30:59Z"
+actor = "logandapp"
+rev = 1

@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["quartzite"]
+new = ["quartzite", "creates:docs/spec/DECISIONS.md"]
+at = "2026-12-18T01:30:59Z"
+actor = "logandapp"
+rev = 1

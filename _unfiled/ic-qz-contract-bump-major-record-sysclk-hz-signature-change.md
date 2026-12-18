@@ -8,9 +8,9 @@ points = 3
 reporter = "logandapp"
 assignee = "agent"
 created = "2026-12-18T01:30:09Z"
-updated = "2026-12-18T01:30:14Z"
-labels = ["quartzite"]
-scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
+updated = "2026-12-18T01:30:59Z"
+labels = ["quartzite", "creates:docs/spec/DECISIONS.md"]
+scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "IC-QZ block of 14.4 names every bump row since N14-L428 and the Board::sysclk_hz change, pinned by freeze tests (nextest)"
