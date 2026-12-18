@@ -1,0 +1,8 @@
+kind = "create"
+title = "Apply newbie audit round 5 docs-only fixes"
+type = "docs"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T13:31:08Z"
+actor = "logandapp"
+rev = 1
