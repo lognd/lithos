@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T01:04:38Z"
+digest = "fae94edc4a61fc6de8b257461a8850106e25d2f4a53ff1e11cabcd7e2f706ea9"
+exit_code = 0
+head = "4e18a6cfb4584a3ff4958b486dabc1b542b3ee25"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 817aa4a1-4394-4413-83f0-605fb22c5403 with nextest profile: default
+    Starting 9 tests across 2 binaries (21 binaries skipped)
+        PASS [   0.055s] qz::cli_args a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it
+        PASS [   0.113s] qz::cli_args deny_unchecked_parses_in_any_order_and_never_twice
+        PASS [   0.139s] qz::cli_args the_slice_command_lines_parse
+        PASS [   0.139s] qz::cli_args an_argument_outside_the_grammar_is_refused_as_h6_decides
+        PASS [   0.255s] qz::deny_unchecked a_repeated_flag_is_argument_unresolved
+        PASS [   0.392s] qz::deny_unchecked check_without_a_claim_passes_with_the_flag
+        PASS [   0.677s] qz::deny_unchecked check_with_claims_is_refused_naming_the_claims_and_changes_nothing_without_the_flag
+        PASS [   1.062s] qz::deny_unchecked the_flag_order_is_free_and_json_names_the_code
+        PASS [   1.178s] qz::deny_unchecked build_with_the_flag_always_refuses_and_removes_an_earlier_artifact
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.179s] 9 tests run: 9 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'binary(deny_unchecked) | binary(cli_args)'"
+size = 1324
+status = "measured"
+test_count = 9
+tests_digest = "c9dc21f1bd3b7e834df0d9f62d9c0532686a3339b26bd1a82bc777a952d8a201"
+at = "2026-12-18T01:04:38Z"
+actor = "logandapp"
+rev = 1
