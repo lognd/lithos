@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:16:09Z"
+digest = "92448937bed7ddf33ce28450b0a3ff00de8e67bd319295cf0ef1ea71b43d8757"
+head = "23df208f87a1837fd09225b41a097704d6897474"
+provider = "file"
+ref = "conformance/cuprite/stub_allowlist.toml"
+size = 1378
+status = "measured"
+at = "2026-12-18T20:16:09Z"
+actor = "logandapp"
+rev = 1
