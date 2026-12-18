@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "question"
+body = "Criterion 3 (delete the s32 stage-2 Q20302 spelling_kelvin_as_delta row) cannot be met before LB-F: deleting the row while CODES.md:198 still lists Q20302 as active fails codes_lint (registry_defining_section_silent, measured). The row is kept, its text marked retired (N14-L707); LB-F should delete it in the commit that moves the CODES row (noted in docs/notes/LITHOS_CORE_LBF_HANDOFF.md). Coordinator: drop or reword criterion 3."
+at = "2026-12-18T21:02:22Z"
+actor = "logandapp"
+rev = 1
