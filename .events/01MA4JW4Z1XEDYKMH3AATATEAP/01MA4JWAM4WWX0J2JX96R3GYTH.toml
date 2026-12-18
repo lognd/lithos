@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec/lithos/03_syntax/**", "conformance/quartzite/_fixtures/**", "conformance/quartzite/_toolchain/src/facts_reset*/**", "tools/grammar/**", "changelog.d/**"]
+at = "2026-12-18T12:43:52Z"
+actor = "logandapp"
+rev = 1

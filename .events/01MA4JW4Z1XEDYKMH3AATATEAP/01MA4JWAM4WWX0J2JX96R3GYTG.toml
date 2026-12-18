@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["grammar gate (check_grammar.py docs/spec --corpus conformance) new_fail=0 on the tree"]
+moved = []
+at = "2026-12-18T12:43:52Z"
+actor = "logandapp"
+rev = 1
