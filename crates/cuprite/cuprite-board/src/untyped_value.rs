@@ -106,16 +106,17 @@ fn is_name(text: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.')
 }
 
-fn refuse(field: &GenericField, text: &str, code: &str) -> Failure {
+fn refuse(field: &GenericField, value: &str, what: &str) -> Failure {
     let mut at = field.at.clone();
     // `<key>: <value>`: the value starts after the key, the colon and one space.
     at.col += u32::try_from(field.key.len()).unwrap_or(0) + 2;
     let span = format!("{}:{}", at.line, at.col);
-    let text = format!("{}: {text}", field.key);
+    let text = format!("{}: {value}", field.key);
     let args = [
         ("text", text.as_str()),
         ("span", span.as_str()),
-        ("code", code),
+        ("what", what),
+        ("field", field.key.as_str()),
     ];
     Failure::user("C51401", &at, &args)
 }
@@ -135,19 +136,23 @@ fn check_field(
                 .and_then(|r| r.strip_suffix(')'))
                 .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
             if !(metric || EIA_SIZE.contains(&value)) {
-                return Err(refuse(field, value, value));
+                return Err(refuse(field, value, "size code not in std.tables.eia_size"));
             }
             return Ok(None);
         }
         "dielectric" if class == "capacitor" => {
             if !DIELECTRIC.contains(&value) {
-                return Err(refuse(field, value, "none"));
+                return Err(refuse(
+                    field,
+                    value,
+                    "dielectric code not in the dielectric table",
+                ));
             }
             return Ok(None);
         }
         "polar" if class == "capacitor" => {
             if !matches!(value, "true" | "false") {
-                return Err(refuse(field, value, "none"));
+                return Err(refuse(field, value, "polar is not true or false"));
             }
             return Ok(None);
         }
@@ -164,8 +169,10 @@ fn check_field(
     }
     let nominal = nominal.contains(&field.key.as_str());
     match untyped(value, units) {
-        Some(_) => Err(refuse(field, value, "none")),
-        None if nominal && !states_tolerance(value) => Err(refuse(field, value, "none")),
+        Some(why) => Err(refuse(field, value, why)),
+        None if nominal && !states_tolerance(value) => {
+            Err(refuse(field, value, "no tolerance or bound"))
+        }
         None => Ok(None),
     }
 }
