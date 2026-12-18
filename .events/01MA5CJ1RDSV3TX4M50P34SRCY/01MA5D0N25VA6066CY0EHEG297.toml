@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T20:20:36Z"
+digest = "7b5408d9dc456e49f32cd0d9ad8adf55d1778bf772c91c6cb5b5ca400ad74c0e"
+head = "26c3ac9999190362e0e3310a415f6d38502b5e1a"
+provider = "file"
+ref = "conformance/cuprite/reports/barrier_unproved_mechanical__waiver_refused/expect_report.txt"
+size = 114
+status = "measured"
+at = "2026-12-18T20:20:36Z"
+actor = "logandapp"
+rev = 1
