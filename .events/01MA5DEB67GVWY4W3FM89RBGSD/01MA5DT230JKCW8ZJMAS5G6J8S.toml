@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T20:34:30Z"
+digest = "7fb0dc9e2efa34dd7fa330203241641147deedd7b093bd9aa543f6d5c2c2123f"
+head = "96c75000f61b0bd7a78927cc6cd9eb94e252d7aa"
+provider = "file"
+ref = "conformance/lithos/T50212_serial_nonconforming/card.md"
+size = 823
+status = "measured"
+at = "2026-12-18T20:34:30Z"
+actor = "logandapp"
+rev = 1
