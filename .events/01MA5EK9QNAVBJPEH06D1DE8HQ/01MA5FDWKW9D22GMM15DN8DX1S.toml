@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T21:02:47Z"
+digest = "23089295224c4c1e5e88b8405966812135dd4075d675e2f64a09cb9a9656d38a"
+head = "fed567b718a4006111cafb95fe466c41a5be3583"
+provider = "file"
+ref = "docs/spec/quartzite/04_execution_model/s25_persistent_storage.md"
+size = 16624
+status = "measured"
+at = "2026-12-18T21:02:47Z"
+actor = "logandapp"
+rev = 1
