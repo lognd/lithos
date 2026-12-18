@@ -2,12 +2,12 @@
 id = "01MA585PV8AKHY827P63VC6B1P"
 title = "examples: adc_batt, fade, button workspaces for first programs 2-4 (NB-01)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T18:56:01Z"
-updated = "2026-12-18T18:56:09Z"
+updated = "2026-12-18T18:56:10Z"
 labels = ["creates:examples/adc_batt/**", "creates:examples/fade/**", "creates:examples/button/**"]
 scope = ["examples/adc_batt/**", "examples/fade/**", "examples/button/**", "crates/quartzite/qz/tests/examples.rs"]
 
