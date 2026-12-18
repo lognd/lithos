@@ -2,11 +2,11 @@
 id = "01MA5HZH4E18BVGHGK8VSJTQX2"
 title = "newbie spec path D2: lithos 1 and 3 readability"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T21:47:18Z"
-updated = "2026-12-18T21:50:37Z"
+updated = "2026-12-18T21:51:05Z"
 scope = ["docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/01_*/1_2_*.md", "docs/spec/lithos/01_*/1_5_*.md"]
 +++
