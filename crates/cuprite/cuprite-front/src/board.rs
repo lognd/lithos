@@ -1168,15 +1168,18 @@ fn module_inst(
     })
 }
 
-/// The head of an element word is a part name: refuse (`R10201 syntax_unexpected`) a word that
-/// does not start one.
-fn expect_part_head(c: &Cursor<'_>) -> Result<(), Failure> {
-    let head = c.peek();
-    if head.starts_with(|ch: char| ch.is_ascii_alphabetic() || ch == '_') {
-        return Ok(());
-    }
-    let note = format!("`{head}` is not a part of an element of a `high` or `low` list");
-    Err(Failure::user_note("R10201", &c.pos(), note))
+/// A word that starts a part name (a letter or `_`).
+fn starts_part(word: &str) -> bool {
+    word.starts_with(|ch: char| ch.is_ascii_alphabetic() || ch == '_')
+}
+
+/// The refusal (`R10201 syntax_unexpected`) of a word that does not start a part of an element.
+fn not_a_part(c: &Cursor<'_>) -> Failure {
+    let note = format!(
+        "`{}` is not a part of an element of a `high` or `low` list",
+        c.peek()
+    );
+    Failure::user_note("R10201", &c.pos(), note)
 }
 
 /// After the part `part` of an element: refuse (`R10201 syntax_unexpected`) a pin reference.
@@ -1190,7 +1193,9 @@ fn expect_no_pin(c: &Cursor<'_>, part: &str) -> Result<(), Failure> {
 
 /// One part word of an element: a part or `name[i]`, never a pin reference.
 fn element_word(c: &mut Cursor<'_>) -> Result<String, Failure> {
-    expect_part_head(c)?;
+    if !starts_part(c.peek()) {
+        return Err(not_a_part(c));
+    }
     let part = part_ref(c)?;
     expect_no_pin(c, &part)?;
     Ok(part)

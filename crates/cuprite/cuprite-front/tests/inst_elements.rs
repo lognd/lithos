@@ -67,13 +67,15 @@ fn flat_args_are_the_flat_view_of_the_elements() {
 #[test]
 fn flat_reads_the_words_of_an_argument_in_order() {
     let insts = read("driver: drv, high: [[q[0], q[6]], q[2]], low: [q[1], q[3]]").expect("reads");
-    assert_eq!(insts[0].flat("high"), ["q[0]", "q[6]", "q[2]"]);
+    let inst: &Inst = &insts[0];
+    assert_eq!(inst.flat("high"), ["q[0]", "q[6]", "q[2]"]);
 }
 
 #[test]
 fn flat_of_an_unwritten_argument_is_empty() {
     let insts = read("driver: drv, high: [q[0]], low: [q[1]]").expect("reads");
-    assert!(insts[0].flat("absent").is_empty());
+    let inst: &Inst = &insts[0];
+    assert!(inst.flat("absent").is_empty());
 }
 
 #[test]
