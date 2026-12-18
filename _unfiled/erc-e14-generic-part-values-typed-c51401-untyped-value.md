@@ -7,8 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T08:10:02Z"
-updated = "2026-12-18T17:58:32Z"
-labels = ["train-red"]
+updated = "2026-12-18T18:51:49Z"
 scope = ["crates/cuprite/cuprite-board/src/untyped_value.rs", "crates/cuprite/cuprite-board/tests/untyped_value.rs", "conformance/cuprite/C51401*/**", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-board/tests/chain.rs", "crates/cuprite/cuprite-board/tests/pull_path.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "crates/cuprite/cup/tests/cli.rs", "conformance/cuprite/reports/sense_chain_inline_resistors/**", "changelog.d/01MA436W4V3RC785X0J76F9RK6.added.md"]
 
 [[acceptance]]
