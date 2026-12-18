@@ -4,7 +4,21 @@ title = "CA6 cuprite audit V3: theta_jp is K/W, E7 rise P.hi * theta_jp.hi"
 type = "docs"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:06:29Z"
-updated = "2026-12-18T20:06:29Z"
+updated = "2026-12-18T20:06:33Z"
+scope = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/C50701_**", "conformance/cuprite/C53122_**", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*"]
+
+[[acceptance]]
+text = "7_5 E7 rows (C50701, C50702) use P.hi * theta_jp.hi, theta_jp is K/W, no g_jp reciprocal"
+bound = false
+
+[[acceptance]]
+text = "C50701 card and fixtures use theta_jp 20[K/W]; case C50701_dissipation__theta_wrong_unit refuses C53122 facet_unit_missing (wrong_dimension)"
+bound = false
+
+[[acceptance]]
+text = "spec gates and grammar gate pass, new_fail=0"
+bound = false
 +++

@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["7_5 E7 rows (C50701, C50702) use P.hi * theta_jp.hi, theta_jp is K/W, no g_jp reciprocal", "C50701 card and fixtures use theta_jp 20[K/W]; case C50701_dissipation__theta_wrong_unit refuses C53122 facet_unit_missing (wrong_dimension)", "spec gates and grammar gate pass, new_fail=0"]
+moved = []
+at = "2026-12-18T20:06:33Z"
+actor = "logandapp"
+rev = 1
