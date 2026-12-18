@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:changelog.d/01MA5HVRE96XSYK95RZ4BDK3TX.added.md", "creates:conformance/cuprite/C50302_pull_path_count__internal_pull_down_only/**", "creates:conformance/cuprite/C50302_pull_path_count__reset_pull_down_only/**", "creates:conformance/cuprite/C50302_pull_path_count__open_source_pull_down_ok/**", "creates:conformance/cuprite/C50302_pull_path_count__open_source_pull_up_refused/**", "creates:conformance/cuprite/C50302_pull_path_count__open_source_source_limit/**", "creates:conformance/cuprite/C50302_pull_path_count__rail_off_in_mode_unproved/**", "creates:conformance/cuprite/C50301_driver_contention__open_drain_mixed_polarity/**", "creates:conformance/cuprite/C50801_logic_level__pull_divider/**", "creates:conformance/cuprite/C50801_logic_level__pull_leak_unproved/**", "creates:conformance/cuprite/C50801_logic_level__pull_up_ok/**"]
+at = "2026-12-18T21:45:29Z"
+actor = "logandapp"
+rev = 1

@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Ten stub case dirs (card.md + expect.toml, status stub) exist under conformance/cuprite for the pull ruling cases 1-10; conformance_lint, gates.py and grammar gate pass, evidence recorded"]
+moved = []
+at = "2026-12-18T21:45:29Z"
+actor = "logandapp"
+rev = 1
