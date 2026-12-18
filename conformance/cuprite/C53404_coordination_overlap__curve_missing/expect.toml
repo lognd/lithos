@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53404_coordination_overlap__curve_missing/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53404"
+slug = "coordination_overlap"
+stage = 5
+emitter = "cuprite"
+tier = "v0.5"
+section = "cuprite/7_9_facility_power.md"
+message_contains = ["trip_curve"]
