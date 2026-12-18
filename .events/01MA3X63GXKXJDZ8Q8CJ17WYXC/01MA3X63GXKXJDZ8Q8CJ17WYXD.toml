@@ -1,0 +1,10 @@
+kind = "create"
+title = "Apply newbie audit round 3 to README and guides"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+acceptance = ["README, docs/using_qz.md and example READMEs apply the verified findings of NEWBIE_AUDIT_ROUND3; code-needing findings are listed in NEWBIE_R3_CODE_TICKETS.md"]
+at = "2026-12-18T06:24:45Z"
+actor = "logandapp"
+rev = 1
