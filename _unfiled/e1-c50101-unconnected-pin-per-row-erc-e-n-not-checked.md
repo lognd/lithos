@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T02:25:12Z"
-updated = "2026-12-18T02:39:23Z"
-scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "examples/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**", "crates/cuprite/cuprite-front/src/board.rs"]
+updated = "2026-12-18T02:54:26Z"
+scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "examples/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**", "crates/cuprite/cuprite-front/src/board.rs", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "cup check over every board runs E1 C50101 unconnected_pin (part pins, required port roles, single-pin nets) and the not-checked line names one erc:E<n> entry per v0 row with no running code"
