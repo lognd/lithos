@@ -1,0 +1,11 @@
+kind = "create"
+title = "CV0: cuprite vet rulings V01-V14 as spec (rows N14-L590..L599, pull_path rows L560..L562, E12 L508), cases red first"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["docs/spec/cuprite/**, conformance/cuprite/**, docs/notes/CV0_GAPS.md, docs/notes/ERC_RULINGS.md, docs/notes/PULL_PATH_RULING.md, docs/notes/ERC_ROWS_READINESS.md, changelog.d/**"]
+acceptance = ["Given the vet rulings V01-V14, when applied, then spec prose, decision rows, CODES rows and red cases exist and the doc gates pass"]
+at = "2026-12-18T05:47:49Z"
+actor = "logandapp"
+rev = 1
