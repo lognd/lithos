@@ -2,12 +2,12 @@
 id = "01MA4V62S2FA6GDPWQYDGM0HC2"
 title = "parse paralleled-FET element lists in std.half_bridges (cuprite-front inst())"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T15:09:01Z"
-updated = "2026-12-18T15:09:04Z"
+updated = "2026-12-18T15:09:07Z"
 labels = ["creates:crates/cuprite/cuprite-front/tests/inst_elements.rs"]
 scope = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/tests/inst_elements.rs"]
 
