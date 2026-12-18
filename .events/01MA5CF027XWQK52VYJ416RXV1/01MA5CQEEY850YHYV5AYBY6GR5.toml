@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:15:36Z"
+digest = "ff6b1edead4f7570b6c9bc52ae862f39e72e4b84d06bb8e3ff140881e68da17d"
+head = "374be1684ebeb1f931ec196949331b8f600cacd3"
+provider = "file"
+ref = "docs/spec/cuprite/7_9_facility_power.md"
+size = 6554
+status = "measured"
+at = "2026-12-18T20:15:36Z"
+actor = "logandapp"
+rev = 1
