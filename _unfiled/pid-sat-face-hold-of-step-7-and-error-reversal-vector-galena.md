@@ -2,12 +2,12 @@
 id = "01MA3P99XGA8GTZRFG53TSRA41"
 title = "pid sat face: hold of step 7 and error-reversal vector; galena off_check_unproved gap note"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T04:24:10Z"
-updated = "2026-12-18T04:24:15Z"
+updated = "2026-12-18T04:24:16Z"
 labels = ["creates:docs/notes/GALENA_FOLLOWUP_GAPS.md"]
 scope = ["crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "docs/notes/GALENA_FOLLOWUP_GAPS.md"]
 
