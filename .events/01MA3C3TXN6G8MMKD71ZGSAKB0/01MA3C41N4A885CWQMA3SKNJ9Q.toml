@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/quartzite/R26327_widening_unretirable__*/**", "creates:conformance/quartzite/R26327_widening_unretirable__*"]
+at = "2026-12-18T01:26:32Z"
+actor = "logandapp"
+rev = 1
