@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["first-page docs name only runnable commands as runnable; S1 S2 S11-S20 S27 S28 text fixes applied; pre-land checklist green"]
+new = ["first-page docs name only runnable commands as runnable; S1 S2 S11-S20 S27 S28 text fixes applied; pre-land checklist green", "docs/build.md is leased by another ticket and is deferred (python 3 prerequisite note not added)", "pre-land doc gates pass with no new failures"]
+moved = [1]
+at = "2026-12-18T21:48:40Z"
+actor = "logandapp"
+rev = 1
