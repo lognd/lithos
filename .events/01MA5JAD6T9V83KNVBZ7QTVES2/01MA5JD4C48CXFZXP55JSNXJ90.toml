@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/7QTVES2; scope: conformance/galena/G70301_safe_off_unproved__off_check_unproved/**; ttl 7200s"
+at = "2026-12-18T21:53:39Z"
+actor = "logandapp"
+rev = 1
