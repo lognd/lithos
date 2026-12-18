@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51002_bus_rise_time_slow__no_limit_named_accept/
+schema = 1
+code = "C51002"
+slug = "bus_rise_time_slow"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:7"
+message_contains = ["sda1", "rise time"]
+witness = { bus = "i2c1", net = "sda1", mode = "fast" }
+[accept]
+allow = []
