@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "question"
+body = "Not started. Blocked: (1) spec gap: N14-L639 makes a pin a driver in a mode when its part's facet power state 'states it driven', but facet power_states carry only supply currents (7.3, 7.3b), so no facet spelling exists for a multi-state part; (2) the cuprite cells for E2 and L639 are still in flight in ~6J3N008; (3) ~D30ZDWX holds a lease on crates/cuprite/cuprite-board/**. Proposed ruling in docs/notes/ERC_E2_HANDOFF.md."
+at = "2026-12-18T20:43:44Z"
+actor = "logandapp"
+rev = 1
