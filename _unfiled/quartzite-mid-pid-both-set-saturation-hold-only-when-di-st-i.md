@@ -2,12 +2,12 @@
 id = "01MA4W9MPFPP6G2YYRZDDJCTDZ"
 title = "quartzite-mid pid: both-set saturation hold only when di * st.i >= 0 (N14-L601)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T15:28:27Z"
-updated = "2026-12-18T15:28:27Z"
+updated = "2026-12-18T15:28:31Z"
 scope = ["crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/pid.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs"]
 
 [[acceptance]]
