@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Merged-tree check (C:/rfm = ticket/0TXGC9G d15a6da69 + ticket/2GJGTHZ, K4PWDQR, 1P3DTNK, FXPBN4J; XPDX113 and 507AT67 already in experimental via merge): gates.py docs/spec --conformance conformance --allow-missing all rc=0 (codes_lint, codes_index, link, ascii, keywords, conformance_lint); grammar gate new_fail=0. Held then folded in per held-back rulings: N14-L697, L698, L703, L705, M00131 tag_date_behind, M00116 widened, R26342 appended. Not applied: V-B11 rename (N14-L704 records it pending). Not land."
+at = "2026-12-18T22:56:04Z"
+actor = "logandapp"
+rev = 1
