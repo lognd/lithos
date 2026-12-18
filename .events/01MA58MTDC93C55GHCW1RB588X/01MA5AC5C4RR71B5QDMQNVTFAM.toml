@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:29Z"
+digest = "6785f792307389b00cec9a371aba26741e2e2206845cd3913d6599699fe1833c"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "docs/spec/galena/6_6_pipes.md"
+size = 4826
+status = "measured"
+at = "2026-12-18T19:34:29Z"
+actor = "logandapp"
+rev = 1
