@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:09:31Z"
+digest = "4467b31d18abe1ec5731aa049f22aaddda765436cd099354e11e9ab6edb6f6b6"
+head = "082afafa89cdfe513b3dbc9c644f41eaf7c47b00"
+provider = "file"
+ref = "conformance/cuprite/C53123_facet_value_nonpositive/expect.toml"
+size = 270
+status = "measured"
+at = "2026-12-18T21:09:31Z"
+actor = "logandapp"
+rev = 1
