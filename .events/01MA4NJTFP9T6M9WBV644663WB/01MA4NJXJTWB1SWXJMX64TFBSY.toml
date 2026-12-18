@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["README.md", "docs/README.md"]
+new = ["README.md", "docs/README.md", "docs/using_cup.md"]
+at = "2026-12-18T13:31:11Z"
+actor = "logandapp"
+rev = 1
