@@ -1,0 +1,50 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:43Z"
+digest = "c4febecff3727ddda7e140cdb5f9d07c8c9db920f1746e1097591f0c6f306517"
+exit_code = 2
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+inline = """
+Conformance lint (lithos 11.11, 14.1.7): the case tree against the code registry.\r
+\r
+usage: python3 -I tools/conformance_lint.py <spec dir> <conformance dir> [--allow-missing] [--json] [--list]\r
+\r
+Registry: <spec dir>/CODES.md (active rows and their case paths). Card stanzas: every `code = "X"` in a\r
+```toml fence of <spec dir>/*/cards/CARDS.md and lithos 11.11.\r
+\r
+Fails (exit 1) on:\r
+  missing                   an active code with no case directory (`<code>_<slug>` or `__<qualifier>`) in\r
+                            any emitter directory; for `R26345 erasure_violated` its `__<fault>` and\r
+                            differential cases count (11.11 Coverage)\r
+  role_path_missing         a path a role code's CODES row lists (`;`-joined) with no directory\r
+  differential_required_missing  a v0 differential case of 11.11 (N14-L73) absent or a stub\r
+  stub_named_by_card        a stub case whose code a card stanza names, unless that stanza itself says\r
+                            status = "stub" (the hematite v0.5 cards do; 11.11 does not say)\r
+  unregistered_code         a case dir whose code is not an active registry row\r
+  bad_case_name             not `<code>_<slug>` or `<code>_<slug>__<lower_snake qualifier>`\r
+  dir_not_emitter           directory rules 1 and 2 (L6-D6): a product emitter lives under that product;\r
+                            kernel, runner, cli, producer, registry, conformance under the owner of the\r
+                            code letter (lithos/ for R T M P, the product for C Q G H F); never a C Q G H F\r
+                            code under lithos/\r
+  expect_missing, toml_invalid, card_missing\r
+  stanza checks (schema 1 key table): unknown_key, schema_not_1, missing_key, code_mismatch,\r
+  slug_mismatch, stage_mismatch (not the code's first digit), bad_emitter, bad_kind, bad_status,\r
+  stub_only_key (tier, section, top-level message_contains on a full case),\r
+  refuse_missing / accept_missing (dirs or tables of a full diagnostic case), stub_has_workspace,\r
+  entry_shape (at, message_contains, witness; entry 1 without code/slug, later entries with them),\r
+  entry_slug_mismatch, at_invalid, at_file_missing, at_out_of_range (line or column past the file),\r
+  inject_missing (defect), differential_workspace_missing (a/ b/), run_missing, bad_edit, flags_missing\r
+Warnings: refuse_over_40_lines (a refusing source longer than 40 lines; 11.11 lets a card say why),\r
+  differential_extra (a differential dir not in the v0 list).\r
+--allow-missing turns `missing`, `role_path_missing` and `differential_required_missing` into counts\r
+only, for a corpus still being written. Prints full / stub / missing per code letter and `SUMMARY {..}`.\r
+\r
+"""
+passed = false
+provider = "command"
+ref = "python -I tools/conformance_lint.py"
+size = 2692
+status = "measured"
+at = "2026-12-18T19:34:43Z"
+actor = "logandapp"
+rev = 1
