@@ -7,3 +7,6 @@ slug = "erasure_violated"
 stage = 2
 emitter = "kernel(ledger_join)"
 edit = "a"
+
+[run]
+verb = "build"
