@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T15:28:27Z"
-updated = "2026-12-18T16:37:55Z"
+updated = "2026-12-18T16:42:21Z"
 scope = ["crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/pid.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "conformance/lithos/differential/qz_g1_noclaims/golden.txt", "conformance/lithos/differential/qz_g1_rename/golden.txt", "conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "crates/quartzite/qz/tests/differential.rs"]
 
 [[acceptance]]
 text = "Vector E1-E13 (E7a for E7), S1-S5, H1-H6 pass in the lowering run, the oracle and written expectations; E2 E3 E6 E7a E8 E10 E12 seen red on unchanged code; single-flag and no-flag behaviour unchanged; qz examples green"
-bound = false
+bound = true
 +++
