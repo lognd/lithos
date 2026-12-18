@@ -149,7 +149,7 @@ source = "docs/spec/cuprite/7_12_netlist_demand_select.md"
 section = "Selecting parts from pinned supply data"
 lines = "25-28"
 complete = false
-codes = ["C51301"]
+codes = ["C51301", "C53124"]
 
 [[example]]
 file = "valid/7_13_plant.cup"
