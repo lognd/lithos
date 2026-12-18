@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:57:28Z"
-updated = "2026-12-18T21:02:58Z"
+updated = "2026-12-18T21:03:02Z"
 labels = ["creates:conformance/quartzite/Q68201_panic_site_over_budget__*/**", "creates:conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 scope = ["conformance/quartzite/Q68201_panic_site_over_budget__*/**", "conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 
