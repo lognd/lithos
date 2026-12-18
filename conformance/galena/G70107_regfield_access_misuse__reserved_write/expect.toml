@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 7
 [[refuse]]
 at = "src/main.gln:4:5"
-message_contains = ["_", "reserved"]
+message_contains = ["ctl", "reserved"]
 witness = {}
 [accept]
 allow = []

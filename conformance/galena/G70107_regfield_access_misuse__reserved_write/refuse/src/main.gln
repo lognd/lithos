@@ -1,6 +1,6 @@
 layout Ctl: u8 { en: bool, _: u7 }
 module tx(bus: Apb3, q: out bool) on sys {
     regmap regs on bus { ctl: Ctl rw; }
-    regs.ctl = Ctl(en: true, _: 1);           // names the reserved field
+    regs.ctl = 0x81;                          // bit 7 lies in the reserved `_` field
     q = regs.ctl.en;
 }
