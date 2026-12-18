@@ -17,21 +17,29 @@ fn codes(r: &FnRun) -> Vec<&'static str> {
 }
 
 #[test]
-fn wrap_into_a_decimal_scale_is_q25517() {
+fn wrap_a_wider_pct_into_a_pct_is_q25517() {
     let r = one("return x.to(pct<u8>, .wrap);", "x: pct<u16>", "pct<u8>");
     assert_eq!(codes(&r), ["Q25517"], "{:?}", r.not_built);
+}
+
+#[test]
+fn wrap_a_binary_integer_into_a_pct_is_q25517() {
     let r = one("return x.to(pct<u16>, .wrap);", "x: u8", "pct<u16>");
     assert_eq!(codes(&r), ["Q25517"]);
 }
 
 #[test]
-fn wrap_out_of_a_decimal_scale_is_q25517() {
+fn wrap_a_pct_into_a_binary_fixed_is_q25517() {
     let r = one(
         "return x.to(fixed<u8, 0>, .wrap);",
         "x: pct<u16>",
         "fixed<u8, 0>",
     );
     assert_eq!(codes(&r), ["Q25517"]);
+}
+
+#[test]
+fn wrap_a_pct_into_the_same_pct_is_q25517() {
     // the same width, same scale: still a wrap on a decimal scale
     let r = one("return x.to(pct<u16>, .wrap);", "x: pct<u16>", "pct<u16>");
     assert_eq!(codes(&r), ["Q25517"]);
