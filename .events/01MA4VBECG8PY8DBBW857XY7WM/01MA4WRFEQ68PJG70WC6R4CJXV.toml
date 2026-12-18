@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T15:36:29Z"
+digest = "8076c9f27ac1150b3e00841d14620643f19b820c5420b5e0a20198e6d87c2b4f"
+head = "229a2d78096f313b308fa5e282c75730dc2c773c"
+provider = "file"
+ref = "examples/hello/hello/hello.qz"
+size = 1298
+status = "measured"
+at = "2026-12-18T15:36:29Z"
+actor = "logandapp"
+rev = 1
