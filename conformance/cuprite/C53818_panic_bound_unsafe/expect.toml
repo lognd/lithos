@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53818_panic_bound_unsafe/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53818"
+slug = "panic_bound_unsafe"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3_board_model.md"
+message_contains = ["t_sc_withstand"]

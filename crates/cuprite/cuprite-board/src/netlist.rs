@@ -982,6 +982,7 @@ pub fn compile_board(
         }
     }
     check_refdes(&board, &pins)?;
+    crate::facet_consistency::check_facet_consistency(&board, &pins, &facets)?;
     crate::axis::check_axes(&board, &pins)?;
     crate::rows::check_rows(&board)?;
     crate::case_space::check_case_space(&board, &pins)?;

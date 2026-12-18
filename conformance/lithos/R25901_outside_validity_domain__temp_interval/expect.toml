@@ -1,0 +1,11 @@
+# case: conformance/lithos/R25901_outside_validity_domain__temp_interval/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R25901"
+slug = "outside_validity_domain"
+stage = 2
+emitter = "kernel(type_spine)"
+tier = "v0"
+section = "cuprite/7_3b_facet_files.md"
+message_contains = ["temp"]

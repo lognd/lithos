@@ -1,0 +1,4 @@
+block: RESET_REFUSED;
+// ticket ~1XFPCY9 (V1a), decision N14-L524, quartzite 16.1b. FIXTURE VALUES (cuprite 7.3b): not a vendor claim; not verified.
+// refused: a second = on one row
+register ARR @ 0x00: u32 rw = 1 = 2;

@@ -1,5 +1,5 @@
 # The flight computer workspace: one board (board/), its firmware (firmware/), vendored fixture packages (pkgs/).
-# No toolchain release exists, so the build hash is a placeholder that `qz` does not compare.
+# No toolchain release exists, so the build hash is a placeholder that `qz` does not compare (on any host: the key is a label, not checked).
 edition = "0.1"
 
 [workspace]

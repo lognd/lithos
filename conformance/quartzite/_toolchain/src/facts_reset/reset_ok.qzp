@@ -1,0 +1,11 @@
+block: RESET_OK;
+// ticket ~1XFPCY9 (V1a), decision N14-L524, quartzite 16.1b. FIXTURE VALUES (cuprite 7.3b): not a vendor claim; not verified.
+// A reset value is the `= <value>` of the shared register row: after the layout, or after the access kind.
+register CR @ 0x00: Cr { _: u8, ON: bool rw, RDY: bool ro, _: u22 } = 0x0000_0500;   // 32 bits, reset 0x0000_0500
+register ARR @ 0x04: u32 rw = 0xFFFF_FFFF;   // widest value of 32 bits
+register PSC @ 0x08: u16 rw = 1500;   // decimal
+register MODE @ 0x0C: u8 rw = 0b1010_0101;   // binary
+register WIDE @ 0x10: u64 rw = 0xFFFF_FFFF_FFFF_FFFF;   // widest value of 64 bits
+register ZERO @ 0x18: u8 rw = 0;   // an explicit zero is a stated value
+register NOVAL @ 0x1C: u32 rw;   // no `=`: the reset value is unknown, never zero
+register NOVAL_L @ 0x20: Nl { A: u8 rw, _: u24 };   // no `=`, layout
