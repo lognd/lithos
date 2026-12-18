@@ -1,0 +1,11 @@
+kind = "evidence"
+captured_at = "2026-12-18T21:03:49Z"
+digest = "ea3d641212c2a1ef52765c1e226941e0c30fb58df4e804f9d2269bade0f3a91c"
+head = "90680957beea3f621b2fb9d819f9833cee21ae55"
+provider = "file"
+ref = "docs/build.md"
+size = 4083
+status = "measured"
+at = "2026-12-18T21:03:49Z"
+actor = "logandapp"
+rev = 1
