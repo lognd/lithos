@@ -2,12 +2,12 @@
 id = "01MA5EK2P36BR52AHB3AMMXTXX"
 title = "Spec: quartzite 23.2 panic_sites vs premise_sites split total, v0 stack-guard case (c) (lithos core audit B LB-Q1, N14-L709 N14-L727)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:48:10Z"
-updated = "2026-12-18T20:48:10Z"
+updated = "2026-12-18T20:48:23Z"
 scope = ["docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/02_23_2_panics_the_finite_set.md", "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/03_23_3_policy.md", "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/05_23_5_panic_path_to_the_power_stage.md", "docs/spec/quartzite/08_appendices/app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md", "docs/spec/quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/01_39_2_guarantees.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/07_stage_6.md"]
 
 [[acceptance]]
