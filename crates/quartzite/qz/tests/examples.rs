@@ -77,6 +77,30 @@ fn the_esc_packages_equal_the_conformance_fixtures() {
     }
 }
 
+/// A scratch directory no other test of this process shares. Tests run in parallel threads of one
+/// process, so the process id alone does not separate them: two tests that pick one tag (as
+/// `apogee_u32_conv` was picked by a test and by a loop row) clear and fill one directory while a
+/// `qz` child of the other holds files in it, which on Windows is os error 32 (sharing violation)
+/// in `clear_dir`. A counter makes every call distinct whatever tag it is given, and the clock
+/// reading keeps a later process that reuses this process id (Windows reuses ids quickly, and
+/// nextest runs one process per test) off a directory an earlier, panicked test left behind.
+fn scratch_dir(tag: &str) -> PathBuf {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let ns = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    std::env::temp_dir().join(format!("qz_{tag}_{}_{ns}_{n}", std::process::id()))
+}
+
+#[test]
+fn a_scratch_dir_is_never_handed_out_twice_for_one_tag() {
+    let a = scratch_dir("same");
+    let b = scratch_dir("same");
+    assert_ne!(a, b);
+}
+
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).expect("mkdir");
     for p in entries(from) {
@@ -124,7 +148,7 @@ fn netlist_of(ws: &Path, board: &str) -> Vec<u8> {
 /// this toolchain has not built.
 #[test]
 fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
-    let ws = std::env::temp_dir().join(format!("qz_esc_{}", std::process::id()));
+    let ws = scratch_dir("esc");
     clear_dir(&ws);
     copy_dir(&examples().join("bldc_esc"), &ws);
     clear_dir(&ws.join(".lithos"));
@@ -250,7 +274,7 @@ fn the_blinky_board_is_the_spec_listing() {
 /// part's `clock_solved` entry does not state is refused.
 #[test]
 fn the_core_clock_is_read_from_the_run_state_rows() {
-    let ws = std::env::temp_dir().join(format!("qz_clock_{}", std::process::id()));
+    let ws = scratch_dir("clock");
     if ws.exists() {
         std::fs::remove_dir_all(&ws).expect("clear the scratch copy");
     }
@@ -316,14 +340,19 @@ fn clean_tests(ws: &Path) {
 
 fn clear_dir(dir: &Path) {
     if dir.exists() {
-        std::fs::remove_dir_all(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+        std::fs::remove_dir_all(dir).unwrap_or_else(|e| {
+            // No retry: nothing in `qz` or this file holds a handle after the child exits, so a
+            // sharing violation (Windows os error 32) is an outside scanner or a live child and
+            // must be seen, not hidden.
+            panic!("clear_dir: {}: {e}", dir.display())
+        });
     }
 }
 
 /// A copy of the ESC with only `regen`: no prelude, no `current`; the identity check is the shipped `check`
 /// (the boot reads the revision id and the strap pins, quartzite 16.2). `regen` reads `vbus` and branches on `.hi` and `.lo` (D12, ~7723AJF).
 fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
-    let ws = std::env::temp_dir().join(format!("qz_{name}_{}", std::process::id()));
+    let ws = scratch_dir(name);
     clear_dir(&ws);
     copy_dir(&examples().join("bldc_esc"), &ws);
     clear_dir(&ws.join(".lithos"));
@@ -504,7 +533,7 @@ fn stress_copy(name: &str) -> PathBuf {
 
 /// [`stress_copy`] into a directory named for `tag`, so parallel tests of one example do not meet.
 fn stress_copy_as(name: &str, tag: &str) -> PathBuf {
-    let ws = std::env::temp_dir().join(format!("qz_{tag}_{}", std::process::id()));
+    let ws = scratch_dir(tag);
     clear_dir(&ws);
     copy_dir(&examples().join(name), &ws);
     clear_dir(&ws.join(".lithos"));
