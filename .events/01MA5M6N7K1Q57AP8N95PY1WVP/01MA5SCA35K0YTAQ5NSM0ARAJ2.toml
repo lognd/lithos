@@ -1,0 +1,22 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T23:56:39Z"
+digest = "0061794811d3ee93e02dd427d71ffde2ec59e7ecddaa9deeb39e53b05c5d4f93"
+exit_code = 0
+head = "21d1b031c06678fa28b298af04f2052e28e9ccd3"
+inline = """
+codes_lint rc=0 SUMMARY {}\r
+codes_index rc=0 SUMMARY {}\r
+link_check rc=0 SUMMARY {}\r
+ascii_check rc=0 SUMMARY {}\r
+keywords_check rc=0 SUMMARY {}\r
+conformance_lint rc=0 SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/gates.py docs/spec --conformance conformance --allow-missing"
+size = 180
+status = "measured"
+at = "2026-12-18T23:56:39Z"
+actor = "logandapp"
+rev = 1
