@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53906_thermal_row_inputs_missing__falling_loss/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53906"
+slug = "thermal_row_inputs_missing"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3_board_model.md"
+message_contains = ["bounds.heat"]

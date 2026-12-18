@@ -1,0 +1,1 @@
+Spec: pct and Duty rulings N14-L580 to N14-L585 (binary fixed and Duty3 duty interval check, no clamp elision, Saturating unchecked, pct forms not built, trunc and wrap, shared pct initial value); new code Q25517 pct_form_not_built; red conformance stubs.
