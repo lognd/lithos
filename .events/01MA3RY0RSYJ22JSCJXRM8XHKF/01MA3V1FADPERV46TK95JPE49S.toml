@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given a board whose net reaches two ground refs no bond joins, when cup check compiles it, then C51201 ground_reference refuses it once; bonded, rail-only and single-ground boards are accepted and erc:E12 is no longer listed unchecked"]
+moved = []
+at = "2026-12-18T05:47:16Z"
+actor = "logandapp"
+rev = 1
