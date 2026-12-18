@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA5J6ZREMGXHDJQGH6T1NF2C"
+text = "COH003 found by E-LAND-CHECK-RED on ~DGM0HC2 land; pre-existing in regolith-rng"
+at = "2026-12-18T21:51:41Z"
+actor = "logandapp"
+rev = 1
