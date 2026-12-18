@@ -8,7 +8,7 @@ points = 3
 reporter = "logandapp"
 assignee = "agent"
 created = "2026-12-18T01:30:09Z"
-updated = "2026-12-18T01:36:31Z"
+updated = "2026-12-18T01:50:45Z"
 labels = ["quartzite", "creates:docs/spec/DECISIONS.md"]
 scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs", "docs/spec/DECISIONS.md"]
 
