@@ -2,7 +2,8 @@
 id = "01MA3RY0RSYJ22JSCJXRM8XHKF"
 title = "ERC T1: E12 ground check (C51201 ground_reference)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
