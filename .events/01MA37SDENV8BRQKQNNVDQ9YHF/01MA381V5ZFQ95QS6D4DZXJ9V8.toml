@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "cup and qz: opt-in --deny-unchecked refuses any unchecked item (Q7, N14-L502)"
+new = "cup: opt-in --deny-unchecked refuses any unchecked item, M00129 (Q7 cup half, N14-L502)"
+at = "2026-12-18T00:15:25Z"
+actor = "logandapp"
+rev = 1
