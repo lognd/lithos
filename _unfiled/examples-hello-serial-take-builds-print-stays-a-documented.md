@@ -2,7 +2,8 @@
 id = "01MA3JNNGJ645BJZJJ5VWE186P"
 title = "examples/hello: serial take builds, print stays a documented gap"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
