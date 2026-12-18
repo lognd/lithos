@@ -60,7 +60,7 @@ SUBJECT     := PRODUCT ":" SEG ("." SEG)* ["#fit=" DIGITS]          // CANON K1;
 file        := inner_attr* entry* EOF
 inner_attr  := "#![" path [call_args] "]"
 attr        := "#[" path [call_args] "]"
-entry       := attr* (use_decl | control | chain_item | commit_group | retired_line | item | spread sep | k34_term sep | keyed | statement | refusal)   // a spread is legal in every record and typed-noun body (3.3 L6); the trailing entry `source "..",` is retired (N14-L347): `refuse_provenance`
+entry       := attr* (use_decl | control | chain_item | commit_group | migrate_group | retired_line | item | spread sep | k34_term sep | keyed | statement | refusal)   // a spread is legal in every record and typed-noun body (3.3 L6); the trailing entry `source "..",` is retired (N14-L347): `refuse_provenance`
 locator     := STRING | postfix | "(" locator ")"
 sep         := "," | ";" | &"}" | EOF
 use_decl    := "use" (SUBJECT | path ["@" (DATE | WORD)]) ["." "{" LABEL ("," LABEL)* [","] "}"] ["as" NAME] ["assumed"] ["over" postfix] ";"   // `over <driver>`: a galena regmap import names its bus driver (N14-M214); `assumed`: the import mark of a package data path whose `.assumed` rows the file reads (N14-L366)
@@ -69,6 +69,7 @@ row_item    := "require" ^/[ \t]+/ NAME ^/[ \t]+/ !(<CLAUSE> !/\s*[:.\[]/) postf
 head_word   := <HEAD2> | <HEAD> [STRING (<HEAD> | &<CLAUSE>)]          // `pure fn`, `crossing module`; `export "C" fn`, `extern "C" from ..`
 chain_item  := refuse_series_short | &("series" ^/[ \t]+/) <HEAD> ^/[ \t]+/ node_src ("->" node_src)+ ";"   // cuprite `series` (v0.5, 7.21): only where `series` is a registered head
 commit_group := "commit" brace "at" postfix ";"             // quartzite 20.1, CANON K25: the writes applied together at one event
+migrate_group := "migrate" &"(" call_args brace sep         // quartzite 25, decision N14-Q168: `migrate(from: 2) { gain: old.gain, offset: 0mV }` in a `layout` body; the braces are a record of the current version's fields (`old` names the version-2 record, a path), so they parse as `keyed` entries; quartzite only (Restrictions by product)
 retired_line := "mux" ^/[ \t]+/ NAME ":" type clause* sep   // the retired quartzite sensor mux: parses so that stage 2 refuses it (`Q20307 spelling_sensor_shared_mux`, N14-L442)
 destructure := "(" (NAME | "_") ("," (NAME | "_"))+ ")"       // destructuring only: there is no tuple type or value
 named       := name ("," NAME)* [elab] [type_params] [params] ["->" type [call_args]] (colon_type | colon_value | tail)   // `state a, b: T` declares several names
@@ -315,7 +316,7 @@ Forms by product (`tools/grammar/cst_checks.py` holds the same table; a product 
 |---|---|
 | `if`, `match` (statement and expression) | quartzite, galena |
 | `for .. in .. { }` | quartzite, galena, cuprite (the v0.5 indexed family) |
-| `while`, `loop`, `return`, `break`, `continue`, the timed block `within d { }` / `after d { }`, `$`, `try`, `await`, the record update `with { }`, a set pattern, the `commit { } at e;` group | quartzite |
+| `while`, `loop`, `return`, `break`, `continue`, the timed block `within d { }` / `after d { }`, `$`, `try`, `await`, the record update `with { }`, a set pattern, the `commit { } at e;` group, the `migrate(from: n) { }` clause of a storage layout | quartzite |
 | `orelse` | quartzite, galena |
 | a lambda | quartzite, galena |
 | `#( )` | galena |

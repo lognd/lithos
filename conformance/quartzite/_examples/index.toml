@@ -714,3 +714,9 @@ file = "valid/app_g_114.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.2 EPS assist torque (v0)"
 line = 259
+
+[[example]]
+file = "valid/s25_migrate_000.qz"
+source = "docs/spec/quartzite/04_execution_model/s25_persistent_storage.md"
+section = "25. Persistent storage (the migrate clause, N14-Q168; written for the grammar, not a fence)"
+line = 3

@@ -1,0 +1,5 @@
+layout Settings: le version 3 compat backward {
+    gain: u16,
+    offset: i16,
+    migrate(from: 2) { gain: old.gain, offset: 0 },
+}

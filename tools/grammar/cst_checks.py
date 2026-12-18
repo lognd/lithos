@@ -65,7 +65,7 @@ GRANTS = {   # grammar.ebnf.md, Restrictions by product, "Forms by product": for
     'while': ('quartzite',), 'loop': ('quartzite',), 'within': ('quartzite',), 'after': ('quartzite',),
     'return': ('quartzite',), 'break': ('quartzite',), 'continue': ('quartzite',),
     'a lambda': ('quartzite', 'galena'), '$': ('quartzite',), 'try': ('quartzite',), 'await': ('quartzite',),
-    'with': ('quartzite',), 'a set pattern': ('quartzite',), 'commit': ('quartzite',), 'orelse': ('quartzite', 'galena'),
+    'with': ('quartzite',), 'a set pattern': ('quartzite',), 'commit': ('quartzite',), 'migrate': ('quartzite',), 'orelse': ('quartzite', 'galena'),
     '#( )': ('galena',), ':=': ('quartzite', 'galena'), 'a compound assignment': ('quartzite', 'galena'), 'an assignment': ('quartzite', 'galena', 'cuprite')}
 def restricted_forms(root, src, product):
     out = []
@@ -82,6 +82,7 @@ def restricted_forms(root, src, product):
         elif n.name == 'elab': f = '#( )'
         elif n.name == 'set_pat': f = 'a set pattern'
         elif n.name == 'commit_group': f = 'commit'
+        elif n.name == 'migrate_group': f = 'migrate'
         elif n.name == 'assign_op':
             op = src[n.start:n.end].strip(); f = 'an assignment' if op == '=' else (':=' if op == ':=' else 'a compound assignment')
         elif n.name == 'propagate' and first_word(n) in ('try', 'await'): f = first_word(n)
