@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cuprite-board/src/untyped_value.rs", "crates/cuprite/cuprite-board/tests/untyped_value.rs", "conformance/cuprite/C51401*/**", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs"]
+new = ["crates/cuprite/cuprite-board/src/untyped_value.rs", "crates/cuprite/cuprite-board/tests/untyped_value.rs", "conformance/cuprite/C51401*/**", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-board/tests/chain.rs"]
+at = "2026-12-18T13:58:34Z"
+actor = "logandapp"
+rev = 1
