@@ -305,7 +305,9 @@ v22 slug renames with numbers unchanged: `C53722 dead_time_unproved`, `C53723 re
 | T50404 | residual_open_at_level | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness |
 | T50405 | fidelity_requirement_unmet | test runner (lithos test / check) | v0 | slug renamed from fid_requirement_unmet (retired word) |
 | T50406 | within_across_resampler | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness |
-| T50407 | b2b_mismatch | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness |
+| T50407 | b2b_mismatch | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness | 
+| T50408 | tick_overflow | testing (`lithos test`) | v0 | sim spec vet rulings (F21); family 504 |
+| T50409 | cross_check_absent | testing (`lithos test`) | v0 | sim spec vet rulings (F19); family 504 |
 | T50603 | spent_data_leak | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness |
 | T50801 | replay_closed_loop | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness |
 | T50802 | retire_unreproduced | test runner (lithos test / check) | v0 | quartzite completion v22 (2.x, 8.x) and lithos 11.5; recorded for completeness |
@@ -469,7 +471,8 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | Q34429 | runtime_cache_required | quartzite | v0 | nov14 round 2 (quartzite); family 344 |
 | Q34623 | timing_helper_interval_missing | quartzite | v0.5 | nov14 round 2 (quartzite); family 346 |
 | Q34625 | timing_mpu_cost_missing | quartzite | v0 | nov14 round 6 (D6 final, hwx5-V-05); family 346 |
-| Q82107 | image_format_unmet | quartzite | v0 | nov14 round 2 (quartzite); family 821 |
+| Q82107 | image_format_unmet | quartzite | v0 | nov14 round 2 (quartzite); family 821 | 
+| Q82108 | fault_slot_bound | quartzite | v0 | sim spec vet rulings (R-B, F2); family 821 |
 | Q84422 | extern_header_mismatch | quartzite | v0.5 | nov14 round 2 (quartzite); family 844 |
 | Q88007 | placement_not_executable | quartzite | v0 | nov14 round 2 (quartzite); family 880 |
 | Q88008 | region_access_width | quartzite | v0 | nov14 round 2 (quartzite); family 880 |
@@ -503,7 +506,8 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | Q88103 | helper_call_unbudgeted | quartzite (qz, s32 stage 8) | v0 | nov14 round 1 |
 | Q88105 | frame_exceeds_declared | quartzite (qz, s32 stage 8) | v0 | nov14 round 1 |
 | Q98002 | lowering_shape_missed | quartzite (qz, s32 stage 9) | v0.5 | nov14 round 1 |
-| T50503 | world_model_absent | testing (`lithos test`) | v0 | nov14 round 1, decision N14-Q13; family 505 |
+| T50503 | world_model_absent | testing (`lithos test`) | v0 | nov14 round 1, decision N14-Q13; family 505 | 
+| T50504 | p_claim_inexact_variates | testing (`lithos test`) | v0 | sim spec vet rulings (R-E, F24); family 505 |
 | R26345 | erasure_violated | kernel (conformance differential build, CANON K80) | v0 | nov14 round 1, decision N14-Q18; family 263, next free per the v23 list |
 | R26206 | schedule_unsettled | cli (`lithos check` scheduling) | v0 | nov14 round 1, decision N14-L4; family 262 |
 | R26346 | correction_without_refutation | kernel | v0 | nov14 round 1, decision N14-L9; family 263 |

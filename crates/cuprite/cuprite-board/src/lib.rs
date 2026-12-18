@@ -13,6 +13,7 @@ mod contention;
 mod erc;
 mod facet_consistency;
 mod generic;
+mod ground_reference;
 mod internal_node;
 mod layout;
 mod netlist;
