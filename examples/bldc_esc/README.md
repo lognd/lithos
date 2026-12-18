@@ -1,7 +1,7 @@
 # bldc_esc
 
 A three-phase BLDC motor controller: the design of the first planned vertical slice
-(`docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md`).
+([first vertical slice](../../docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md)).
 
 `qz build` produces the firmware image; much of the design is carried but not checked or lowered.
 No claim of correctness or safety follows from a green build. The commands below were run on a
@@ -10,6 +10,7 @@ copy of this directory.
 ```
 cup check
 cuprite:esc_a@r1: not checked: erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, plant, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, rail_source, require, testpoint
+cuprite:esc_a@r1: unchecked claims: 10 require rows, 12 other rows, and 15 erc rows; none of them changes the exit code
 cuprite:esc_a@r1 -> .lithos/run/board/cuprite/esc_a@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -38,7 +39,7 @@ not a release input: 42 checks not run
 
 Not checked or not lowered:
 
-- 42 checks are not run (among them `stack_bound`, `require`, `unmodelled`, `variant`, the
+- 42 checks are not run on 2026-12-18 (the count changes per build; among them `stack_bound`, `require`, `unmodelled`, `variant`, the
   `sense_chain.*` hazards, `lock`, `package_hash`), so the build is not a release input.
 - The board layout and the plant model are carried, not lowered.
 - The cycle rows for `smull` and `smlal` are not verified against the ARM technical reference

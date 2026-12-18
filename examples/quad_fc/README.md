@@ -17,6 +17,10 @@ and debug (SWD), power modes, requirements, test points and a mechanical outline
 ```
 cup check
 cuprite:quad_fc@a: not checked: driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, parasitic, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, require, testpoint
+cuprite:quad_fc@a: unchecked claims: 4 require rows, 16 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:quad_fc@a: note: driver_contention: net spi1_miso: output of mcu.pa6, imu.sdo not read
+cuprite:quad_fc@a: note: driver_contention: net spi2_miso: output of mcu.pb14, flash.do not read
+cuprite:quad_fc@a: note: driver_contention: net can_rxd: output of mcu.pa11, xcvr.rxd not read
 cuprite:quad_fc@a -> .lithos/run/board/cuprite/quad_fc@a.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -44,7 +48,7 @@ carried, not lowered: layout
 check: 0 error, 0 report; exit 0
 ```
 
-`qz build` ends with exit 0 and writes `derived/quartzite/firmware/@default.elf` (13132 bytes):
+`qz build` ends with exit 0 and writes `derived/quartzite/firmware/@default.elf`:
 
 ```
 build: 0 error, 0 report; exit 0
@@ -56,7 +60,7 @@ not a release input: 30 checks not run
 - `tim1` as a 400 Hz center-aligned PWM carrier on four ESC pins; three channels are a `std.pwm3`
   group (95% cap), the fourth is a single channel.
 - `rate_loop` every 1 ms: two `std.control.pid` loops (roll, pitch error, anti-windup against the
-  group's saturation), mixed into a `Duty3` committed at `tim1.update`, and into a scalar `fixed<i16, 13>` duty for motor 4 (`mix4`), committed to its single channel at the same event (decision N14-L491, pending owner ruling).
+  group's saturation), mixed into a `Duty3` committed at `tim1.update`, and into a scalar `fixed<i16, 13>` duty for motor 4 (`mix4`), committed to its single channel at the same event (decision [N14-L491](../../docs/spec/DECISIONS.md#n14-l491), not yet confirmed by the project owner).
 - `guard` every 10 ms: reads the battery sense chain and writes `mode = 2` (failsafe) under `lock`
   when the divided pin voltage is below 3300 mV.
 - `status` every 500 ms: toggles an LED. A `supervise` tree over the three tasks on `board.iwdg`.
@@ -74,6 +78,8 @@ not a release input: 30 checks not run
 - Motor 4 is never driven; the DShot protocol and I3C have no spelling in the spec.
 - The `test` file (`firmware/tests/battery_failsafe.qz`) has its names checked by `qz check`; `qz test` counts it as
   `not executed` (exit 3). It is the intended test, not a passing one.
+- `cup check` lists `driver_contention` notes (here `spi1_miso`, `spi2_miso` and `can_rxd`, each with two outputs); it does not
+  judge them. Whether those nets are safe is not checked.
 - Not checked: 30 build checks (`stack_bound`, `rta`, `alive_bounds`, `blackbox`, ...), `require`,
   `progress` and `variant`, `erc` and `mech` on the board, the whole estimator numerics.
 - Facet and fact files under `pkgs/lib.fc/` are fixtures: pin AF numbers, addresses, ratings and part

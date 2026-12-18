@@ -6,7 +6,7 @@ A sensor board with an LED, and firmware that blinks it under a watchdog.
 lithos.toml                     the only workspace manifest: members, toolchain, dependencies, policy ceilings
 board/sensor_board.cup          the board (cuprite): parts, nets, rails, requirements
 blinky/blinky.qz                the firmware (quartzite): runtime, one task, supervision
-blinky/tests/blink_toggles.qz   a simulation test: 2 or 3 LED rises in 2 s
+blinky/tests/blink_toggles.qz   a simulation test: 2 or 3 LED rises in 2 s (not run)
 pkgs/                           vendored packages: chip facts for the firmware, part facets for the board
 ```
 
@@ -24,7 +24,9 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ```
 
 `cup check` compiles the board and writes its netlist under `.lithos/run/` (not committed),
-which the firmware imports; run it again after editing the board. `qz` reports `0 error` and
+which the firmware imports; run it again after editing the board. It also prints a `not checked:`
+line, an `unchecked claims:` line (`7 require rows, 23 other rows, and 15 erc rows; none of them changes the exit
+code`) and the line `check: 0 error, 0 report; exit 0`; see [Using cup](../../docs/using_cup.md). `qz` reports `0 error` and
 exit 0. `build` writes the ELF, its lowered form and an annotation
 file under `derived/quartzite/blinky/` (not committed).
 
