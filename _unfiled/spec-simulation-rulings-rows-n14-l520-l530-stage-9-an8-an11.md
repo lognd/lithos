@@ -2,7 +2,8 @@
 id = "01MA3KP557QKPGQVSBKZG6HQEE"
 title = "spec: simulation rulings rows N14-L520..L530, stage-9 AN8-AN11, facet reset spelling"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
