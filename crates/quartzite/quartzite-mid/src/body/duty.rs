@@ -75,6 +75,9 @@ impl FnBuilder<'_> {
             (None, _) => return Err(refuse("the group states no `max:`".to_owned())),
         };
         let (block, fields) = self.duty_holder(value, env, at, task)?;
+        if n == 3 {
+            pct_duty3_refusal(&fields, task, span)?;
+        }
         let fbs: Vec<&FieldBind> = if n == 1 {
             scalar_field(&fields).map(|f| vec![f]).map_err(&refuse)?
         } else {
@@ -270,12 +273,6 @@ fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
                 "a `Duty3` holds a plain ratio, but field `{n}` is of unit `{u}`"
             ));
         }
-        if f.dec != 0 {
-            return Err(format!(
-                "a `Duty3` holds a binary ratio, but field `{n}` is of a decimal scale \
-                 (`pct<u16>`; a decimal `Duty3` is not built)"
-            ));
-        }
         if f.bytes != 4 {
             return Err(format!(
                 "field `{n}` of the `Duty3` is not stored in one word"
@@ -288,6 +285,28 @@ fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
         return Err("the fields of a `Duty3` are not at one scale".to_owned());
     }
     Ok([a, b, c])
+}
+
+/// `Q25517 pct_form_not_built`: a `Duty3` holds a binary ratio, so a field of a `pct` scale is
+/// refused with both conversions printed (N14-L583; binary `Duty3` scales are N14-L643).
+fn pct_duty3_refusal(fields: &[FieldBind], task: &Task, span: &Span) -> Result<(), MidFailure> {
+    let Some(f) = CHANNELS
+        .iter()
+        .find_map(|n| fields.iter().find(|f| f.name.as_str() == *n && f.dec != 0))
+    else {
+        return Ok(());
+    };
+    let note = format!(
+        "task `{}`: a `Duty3` holds a binary ratio, but field `{}` is of a `pct` scale, and a \
+         decimal `Duty3` is not built; write the triple as binary fixed (`Duty3` of \
+         `fixed<i16, 13>` fields), or convert each field with `.to(fixed<i16, 13>, .round, .sat)`",
+        task.name, f.name
+    );
+    Err(MidFailure::User(vec![
+        Diagnostic::new(super::code("Q25517"))
+            .note(note)
+            .span(span.clone()),
+    ]))
 }
 
 /// A run-time decimal duty (`pct<u16>`) on a plain `Pwm` channel must be proved inside `0%..=max`
