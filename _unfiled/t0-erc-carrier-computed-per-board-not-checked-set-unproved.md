@@ -2,7 +2,8 @@
 id = "01MA3K8B0R7NTT4BYCX2GDEMZ3"
 title = "T0 ERC carrier: computed per-board not-checked set; unproved and no-subject (R1, R2)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
