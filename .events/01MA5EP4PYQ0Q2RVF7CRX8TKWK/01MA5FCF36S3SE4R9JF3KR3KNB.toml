@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:02:01Z"
+digest = "08f4bcfbccbb73f4b41f7918e8ebd4db7eb749818ae5f9555a5d71e79af6f91a"
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+provider = "file"
+ref = "docs/spec/lithos/13_compiler/13_12_decisions_applied.md"
+size = 4702
+status = "measured"
+at = "2026-12-18T21:02:01Z"
+actor = "logandapp"
+rev = 1
