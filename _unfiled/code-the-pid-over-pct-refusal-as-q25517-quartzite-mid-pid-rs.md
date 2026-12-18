@@ -2,12 +2,12 @@
 id = "01MA55F12WRWN71DV637E28G1Z"
 title = "code the pid-over-pct refusal as Q25517 (quartzite-mid pid.rs)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T18:08:40Z"
-updated = "2026-12-18T18:08:40Z"
+updated = "2026-12-18T18:08:43Z"
 scope = ["crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/tests/pid.rs", "conformance/quartzite/Q25517_pct_form_not_built__pid*/**"]
 
 [[acceptance]]
