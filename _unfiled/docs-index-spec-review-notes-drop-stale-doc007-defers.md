@@ -2,7 +2,8 @@
 id = "01MA4ERY6X35V1C3EW0SVWF17C"
 title = "docs: index spec_review notes, drop stale DOC007 defers"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
