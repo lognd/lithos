@@ -1,0 +1,34 @@
+kind = "evidence"
+captured_at = "2026-12-18T00:02:14Z"
+digest = "4a5405fc7bdf09a80d9b36181db1df1f30906d4dc4c9fbdce0a9a5a5b2746402"
+exit_code = 0
+head = "a94e70ea806611297b7ce7760230484c0535afc0"
+inline = '''
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.37s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0ce80e2d-6e0d-4dc7-b63a-62f01da23bea with nextest profile: default
+    Starting 8 tests across 49 binaries (644 tests skipped)
+        PASS [   0.107s] quartzite-mid::body the_saturating_product_corners_of_card_c3_10_hold
+        PASS [   0.188s] quartzite-front::numerics a_saturating_product_with_a_zero_factor_is_exact
+        PASS [   0.207s] quartzite-front::numerics a_saturating_product_is_the_exact_product_converted_with_sat
+        PASS [   0.299s] quartzite-front::numerics a_saturating_product_past_63_bits_is_q25515
+        PASS [   1.939s] qz::examples a_saturating_product_past_63_bits_is_q25515
+        PASS [   2.467s] qz::examples an_apogee_fc_variant_with_a_saturating_multiply_builds
+        PASS [   4.269s] qz::examples a_bad_saturating_multiply_is_refused
+        PASS [   6.360s] qz::pwm_cases the_const_operand_cases_refuse_and_accept
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   6.362s] 8 tests run: 8 passed, 644 skipped
+'''
+passed = true
+provider = "nextest"
+ref = '-p quartzite-front -p quartzite-mid -p qz -E "test(sat_product) or test(saturating_product) or test(saturating_multiply) or test(const_operand_cases)"'
+size = 1420
+status = "measured"
+test_count = 7
+tests_digest = "9e5b719a7d1af20f5c2236198f7ab5e3bdea2fb934d72ea1d200048b53f0a67d"
+at = "2026-12-18T00:02:14Z"
+actor = "logandapp"
+rev = 1
