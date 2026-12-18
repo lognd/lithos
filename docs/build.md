@@ -1,6 +1,6 @@
 # Building lithos
 
-Status: current for the binaries built from the checkout you read; rebuild after `git pull` (see [Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed; lines marked as varying differ per build.
+Status: current
 
 How to build the toolchain from source and run the repository checks. To use the compiler once it
 is built, read [Using qz](using_qz.md).

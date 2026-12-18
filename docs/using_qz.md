@@ -1,6 +1,8 @@
 # Using qz
 
-Status: current for the binaries built from the checkout you read; rebuild after `git pull` (see [Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed; lines marked as varying differ per build.
+Status: current
+
+This page describes the binaries built from your checkout: rebuild after `git pull` ([Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed on a fresh build.
 
 `qz` is the compiler of quartzite, the firmware language of lithos. This page says what the
 `qz` built from this tree does today. Build it first ([Building lithos](build.md)). The language
