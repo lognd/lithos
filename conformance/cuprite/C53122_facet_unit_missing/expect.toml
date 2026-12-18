@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53122_facet_unit_missing/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53122"
+slug = "facet_unit_missing"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3b_facet_files.md"
+message_contains = ["theta_jp"]
