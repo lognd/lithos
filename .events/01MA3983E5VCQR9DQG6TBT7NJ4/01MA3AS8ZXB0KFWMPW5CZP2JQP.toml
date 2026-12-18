@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at 11ffd02011ce (ci required (failure) https://github.com/lognd/lithos/actions/runs/50193023611/job/154796928784; coverage (failure) https://github.com/lognd/lithos/actions/runs/50193023611/job/154794911610; rust (ubuntu-latest) (failure) https://github.com/lognd/lithos/actions/runs/50193023611/job/154794911366): fix-forward for red base 11ffd0201 Q25515 diag.rs case; Logan standing approval 2026-12-17"
+at = "2026-12-18T00:54:10Z"
+actor = "logandapp"
+rev = 1
