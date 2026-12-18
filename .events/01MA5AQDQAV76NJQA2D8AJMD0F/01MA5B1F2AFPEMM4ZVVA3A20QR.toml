@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T19:46:07Z"
+digest = "469f5aaa2121e55e8405cd4f922b4c323488d2241196bec9150d1be84d14164c"
+head = "bb33751798c0aefcd09b66e9574d011a717a81a1"
+provider = "file"
+ref = "docs/spec/quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md"
+size = 25036
+status = "measured"
+at = "2026-12-18T19:46:07Z"
+actor = "logandapp"
+rev = 1
