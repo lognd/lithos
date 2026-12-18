@@ -175,6 +175,9 @@ pub(crate) enum ParseError {
     Unsupported(u32, String, String),
     /// A lexical error at the offset.
     Lexical(u32),
+    /// A reset value that is not an unsigned integer literal of the row (`Q07010`): the offset
+    /// of the value and what is wrong.
+    Reset(u32, String),
 }
 
 /// Parse one file.
@@ -222,6 +225,12 @@ pub(crate) fn parse_file(path: &str, bytes: &[u8]) -> Result<Parsed, FrontFailur
         }
         Err(ParseError::Lexical(at)) => {
             let d = Diagnostic::new(code("R10101")).span(span_of(path, &lines, at));
+            Err(FrontFailure::User(vec![d]))
+        }
+        Err(ParseError::Reset(at, what)) => {
+            let d = Diagnostic::new(code("Q07010"))
+                .arg("what", what)
+                .span(span_of(path, &lines, at));
             Err(FrontFailure::User(vec![d]))
         }
     }
@@ -435,7 +444,14 @@ impl P<'_, '_> {
         let reset = if self.is(0, "=") {
             let at = self.at();
             self.i += 1;
-            Some((self.reset_value()?, at))
+            let v = self.reset_value()?;
+            if self.is(0, "=") {
+                return Err(ParseError::Reset(
+                    self.at(),
+                    "a second `=` on one register row".to_owned(),
+                ));
+            }
+            Some((v, at))
         } else {
             None
         };
@@ -464,15 +480,18 @@ impl P<'_, '_> {
                         self.i += 1;
                         Ok(v)
                     }
-                    None => Err(ParseError::Unsupported(
+                    None => Err(ParseError::Reset(
                         at,
-                        "=".to_owned(),
-                        format!("the reset value `{s}`: it does not fit 64 bits"),
+                        format!("the reset value `{s}` does not fit 64 bits"),
                     )),
                 };
             }
         }
-        self.unexpected()
+        let what = self.peek_at(0).map_or_else(
+            || "no value after `=`".to_owned(),
+            |(_, s)| format!("`{s}` is not an unsigned integer literal"),
+        );
+        Err(ParseError::Reset(at, what))
     }
 
     fn sequence(&mut self) -> R<Form> {

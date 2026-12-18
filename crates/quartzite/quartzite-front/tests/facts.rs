@@ -859,21 +859,20 @@ fn an_ill_formed_or_out_of_range_reset_value_is_refused_not_dropped() {
     assert!(names.len() >= 10, "{names:?}");
     for file in names {
         let path = format!("{RESET_REFUSED}/{file}");
-        let range = file.starts_with("too_wide") || file.starts_with("past_u64");
+        // The value forms are `Q07010 reset_value_invalid` (decision N14-L570); the field-level
+        // `=` and the `reset` word are not reset values and stay the syntax refusal.
+        let syntax = file.starts_with("field_level") || file.starts_with("reset_word");
+        let want = if syntax { "R10201" } else { "Q07010" };
         // Beside the g4 set, so that only the reset value can be what is refused.
         let mut set = blinky_fact_paths();
         set.push(path.clone());
         match compile(&read(&set)) {
-            // Out of the register's width: a located refusal naming the `=`.
-            Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r))) if range => {
-                assert!(r.form == "=" && r.span.file == path, "{path}: `{r}`");
-            }
-            // Ill-typed or ill-formed: the registered syntax refusal, R10201 or R10101.
-            Err(FrontFailure::User(ds)) if !range => {
+            Err(FrontFailure::User(ds)) => {
                 let c = ds.first().expect("a diagnostic").code().to_string();
+                assert!(c.starts_with(want), "{path}: {c}, wanted {want}");
                 assert!(
-                    c.starts_with("R10201") || c.starts_with("R10101"),
-                    "{path}: {c}"
+                    format!("{:?}", ds[0]).contains(&path),
+                    "{path}: not located in its file"
                 );
             }
             Err(e) => panic!("{path}: unexpected refusal {e:?}"),

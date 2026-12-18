@@ -11,9 +11,9 @@ use super::{FactDb, RefusedSequence};
 use crate::types::{
     Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
-    InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, Refusal, RegionFact,
-    RegisterFact, ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef,
-    SeqStep, SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, TimingFact, VectorFact,
+    InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
+    ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef, SeqStep,
+    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, TimingFact, VectorFact,
     WatchdogStart,
 };
 
@@ -604,18 +604,19 @@ impl B {
                     if let Some((v, eq_at)) = reset {
                         // A value past the register's width is never truncated (N14-L524).
                         if rf.bits < 64 && *v >> rf.bits != 0 {
-                            return Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(
-                                Refusal {
-                                    form: "=".to_owned(),
-                                    span: p.span(*eq_at),
-                                    what: format!(
+                            let d = Diagnostic::new(code("Q07010"))
+                                .arg(
+                                    "what",
+                                    format!(
                                         "{ctx}: the reset value {v:#x} does not fit its {} bits",
                                         rf.bits
                                     ),
-                                },
-                            )));
+                                )
+                                .span(p.span(*eq_at));
+                            self.diags.push(d);
+                        } else {
+                            rf.reset = Some(*v);
                         }
-                        rf.reset = Some(*v);
                     }
                     if self
                         .db
