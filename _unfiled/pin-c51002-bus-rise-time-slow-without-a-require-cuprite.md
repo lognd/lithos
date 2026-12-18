@@ -7,11 +7,11 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T14:39:17Z"
-updated = "2026-12-18T14:39:21Z"
+updated = "2026-12-18T14:44:51Z"
 labels = ["creates:crates/cuprite/cuprite-board/tests/pull_rise.rs"]
 scope = ["crates/cuprite/cuprite-board/src/pull_rise.rs", "crates/cuprite/cuprite-board/tests/pull_rise.rs", "conformance/cuprite/C51002_bus_rise_time_slow__*/**"]
 
 [[acceptance]]
 text = "a net whose members state a bus limit (member facet i2c.<bus>.rise_time_max) is checked for rise time with no require line written; the held, over, parallel-pull, no-limit-named and missing-parasitic outcomes are each pinned by a conformance case and a test; no existing outcome changes."
-bound = false
+bound = true
 +++
