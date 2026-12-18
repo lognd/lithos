@@ -1,0 +1,1 @@
+Spec: decision rows N14-L635 to N14-L646 record the E14 bare-quantity rule, the ERC batch B rulings, the pct trunc, wrap and diagnostic-order rules, the off-proof record and the E26 source-net rule, and CODES adds C53123 facet_value_nonpositive for a non-positive theta_jp end.
