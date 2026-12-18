@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:01:03Z"
-updated = "2026-12-18T20:09:56Z"
+updated = "2026-12-18T20:10:16Z"
 labels = ["creates:conformance/cuprite/C53110_**"]
 scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*/**", "changelog.d/*", "conformance/cuprite/C53110_**"]
 
