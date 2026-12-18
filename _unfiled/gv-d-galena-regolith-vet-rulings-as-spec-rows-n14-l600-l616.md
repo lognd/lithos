@@ -2,7 +2,8 @@
 id = "01MA3W703GZ7TS46K499XJ9CYN"
 title = "GV-D: galena+regolith vet rulings as spec (rows N14-L600..L616, codes Q26504-Q26506, G70301 widening), cases red first"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
