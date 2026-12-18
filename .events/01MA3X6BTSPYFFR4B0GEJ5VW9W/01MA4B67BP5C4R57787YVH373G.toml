@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T10:28:26Z"
+digest = "609483b73efb93c6867166c5dcc78edacc4cf4f964e6569aad775106854e6778"
+exit_code = 0
+head = "fcdf91d953a6770f06e883db25fff87d78338011"
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -p cup -p regolith-diag -p quartzite-front"
+size = 48145
+status = "measured"
+test_count = 487
+tests_digest = "e5e1c1cde4e922567f3a040535f90e7b796615d7890c386691bb173a4d221905"
+uri = "dir:.git/frob/artifacts/609483b73efb93c6867166c5dcc78edacc4cf4f964e6569aad775106854e6778"
+at = "2026-12-18T10:28:26Z"
+actor = "logandapp"
+rev = 1
