@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:52:08Z"
-updated = "2026-12-18T21:02:42Z"
+updated = "2026-12-18T21:02:52Z"
 scope = ["docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "docs/spec/cuprite/7_22_decision_index.md", "changelog.d/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "pre-land spec gates pass on a worktree merging CA1..CA8 branches (codes_lint, codes_index, link, ascii, keywords, conformance_lint, gates, grammar new_fail=0)"
-bound = false
+bound = true
 +++
