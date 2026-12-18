@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:02:33Z"
+digest = "aaf8fcd3dc0393eae2ad720689bef6f8df69715921449c380305cd9201b22ccc"
+head = "fed567b718a4006111cafb95fe466c41a5be3583"
+provider = "file"
+ref = "docs/spec/quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md"
+size = 27666
+status = "measured"
+at = "2026-12-18T21:02:33Z"
+actor = "logandapp"
+rev = 1
