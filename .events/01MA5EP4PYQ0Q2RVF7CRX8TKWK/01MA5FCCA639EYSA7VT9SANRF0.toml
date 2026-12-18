@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:01:58Z"
+digest = "5f67d1a55fabb4f6aed3e026aee01193c945e7561eaf880b629425e28b4554ae"
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+provider = "file"
+ref = "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md"
+size = 8932
+status = "measured"
+at = "2026-12-18T21:01:58Z"
+actor = "logandapp"
+rev = 1
