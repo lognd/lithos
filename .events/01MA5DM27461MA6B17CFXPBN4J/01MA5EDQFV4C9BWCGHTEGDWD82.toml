@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:45:12Z"
+digest = "dd850c8d2898c0186173320270409c82e75dac5fba9d04367724e03ed04893ac"
+exit_code = 0
+head = "c8af7cfa2284bd8d1d7b5cd3b3ce7f1681f60283"
+inline = """
+case dirs 1764; codes full 666 stub 748 missing 1; v0 differential cases missing or stub 7\r
+  Q full  266 stub  521 missing    0\r
+  G full   95 stub    3 missing    0\r
+  C full  134 stub    8 missing    1\r
+  H full   63 stub    3 missing    0\r
+  F full   54 stub    1 missing    0\r
+  R full   41 stub  127 missing    0\r
+  T full    8 stub   53 missing    0\r
+  M full    3 stub   26 missing    0\r
+  P full    2 stub    6 missing    0\r
+WARN refuse_over_40_lines galena/C53701_settle_window refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/C53703_dead_time_short refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/C53807_panic_path_slow refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/G22304_adc_sequential_sampling refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/G70303_state_runs_while_off refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/T20202_commit_point_missing refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines cuprite/C53728_chopper_sink_short refuse/src/esc_a.cup (161 lines)\r
+WARN refuse_over_40_lines cuprite/C53729_regen_trip_in_supply_band refuse/src/esc_a.cup (161 lines)\r
+WARN refuse_over_40_lines cuprite/C53730_regen_bus_overvoltage refuse/src/esc_a.cup (161 lines)\r
+WARN refuse_over_40_lines hematite/H52011_conduct_footprint_exceeds_contact refuse/src/t.hem (41 lines)\r
+WARNINGS {"differential_extra": 2, "refuse_over_40_lines": 10}\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/conformance_lint.py docs/spec conformance --allow-missing"
+size = 1457
+status = "measured"
+at = "2026-12-18T20:45:12Z"
+actor = "logandapp"
+rev = 1
