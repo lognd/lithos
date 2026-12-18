@@ -57,7 +57,7 @@ If `CARGO_TARGET_DIR` is set, the binaries are under it instead of `target/`.
 cargo test --workspace
 ```
 
-CI uses `cargo nextest run --workspace` (below). The first full run builds every crate and is
+CI uses `cargo nextest run --profile ci --workspace --locked` (below). The first full run builds every crate and is
 long; its time was not measured.
 
 ## Repository checks
@@ -68,7 +68,7 @@ runs:
 ```sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo nextest run --workspace
+cargo nextest run --profile ci --workspace --locked
 cargo deny --locked check
 cargo shear
 ```
@@ -81,6 +81,10 @@ cargo run -p lithos-conformance -- lint conformance/
 
 The specification gates and repository scripts are described in
 [tools/README.md](../tools/README.md).
+
+CI also runs `cargo doc --workspace --no-deps --locked`, the spelling check (`typos`), a lint of
+the workflow files and the Python specification gates, so a green local run of the commands
+above can still fail there.
 
 ## Making a change
 
