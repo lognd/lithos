@@ -7,11 +7,11 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T18:56:01Z"
-updated = "2026-12-18T18:56:10Z"
+updated = "2026-12-18T19:13:08Z"
 labels = ["creates:examples/adc_batt/**", "creates:examples/fade/**", "creates:examples/button/**"]
 scope = ["examples/adc_batt/**", "examples/fade/**", "examples/button/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
 text = "examples/adc_batt, examples/fade are kept live only if qz accepts them (check run, exit 0; a test pins it), else a .gap file records the first refusal verbatim; examples/button is a .gap record with the first refusal; each has a README stating built or gap"
-bound = false
+bound = true
 +++

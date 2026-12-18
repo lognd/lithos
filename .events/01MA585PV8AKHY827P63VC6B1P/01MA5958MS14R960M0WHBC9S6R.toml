@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:13:08Z"
+digest = "955b27549ec3b0810f06a18a4d6f5793660531cc50925e97b5c83d39a520fcc1"
+exit_code = 0
+head = "c588d2a721973680e0fe39d5c52ac31c04032cd4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 01bde883-e13a-4ab2-8923-dd2564c3690d with nextest profile: default
+    Starting 3 tests across 23 binaries (202 tests skipped)
+        PASS [   3.798s] qz::examples the_button_example_is_a_gap_and_qz_does_not_build_it
+        PASS [   4.573s] qz::examples the_fade_example_checks_and_builds_as_its_readme_states
+        PASS [   4.611s] qz::examples the_adc_batt_example_checks_and_builds_as_its_readme_states
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   4.613s] 3 tests run: 3 passed, 202 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(~adc_batt_example) | test(~the_fade_example) | test(~button_example_is_a_gap)'"
+size = 753
+status = "measured"
+test_count = 3
+tests_digest = "3835b7c5b6121c725991921cf7ecc249c723b86512b57db8bc008b02d86946f9"
+at = "2026-12-18T19:13:08Z"
+actor = "logandapp"
+rev = 1
