@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA55VPR9CYRJRKGG3N1QXEP1"
+text = "fail-open gap found by corpus ticket 4C74Z08; owner rule fail closed"
+at = "2026-12-18T18:15:38Z"
+actor = "logandapp"
+rev = 1
