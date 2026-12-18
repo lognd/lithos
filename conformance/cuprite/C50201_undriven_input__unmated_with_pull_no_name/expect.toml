@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C50201_undriven_input__unmated_with_pull_no_name/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C50201"
+slug = "undriven_input"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = []

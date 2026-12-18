@@ -5,12 +5,12 @@ A three-phase BLDC motor controller: the design of the first planned vertical sl
 
 `qz build` produces the firmware image; much of the design is carried but not checked or lowered.
 No claim of correctness or safety follows from a green build. The commands below were run on a
-copy of this directory.
+copy of this directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
 
 ```
 cup check
 cuprite:esc_a@r1: not checked: erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, plant, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, rail_source, require, testpoint
-cuprite:esc_a@r1: unchecked claims: 10 require rows, 12 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:esc_a@r1: unchecked claims: 10 require rows, 12 other rows, and N erc rows; none of them changes the exit code
 cuprite:esc_a@r1 -> .lithos/run/board/cuprite/esc_a@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```

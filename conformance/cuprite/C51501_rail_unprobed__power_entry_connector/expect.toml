@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51501_rail_unprobed__power_entry_connector/
+schema = 1
+code = "C51501"
+slug = "rail_unprobed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:8"
+message_contains = ["v3v3", "testpoint"]
+witness = { rail = "v3v3" }
+[accept]
+allow = []

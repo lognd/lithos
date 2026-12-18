@@ -107,6 +107,8 @@ pub(crate) enum Form {
         offset: V,
         fields: Vec<FieldDecl>,
         whole: Option<FieldDecl>,
+        /// The `= <value>` of the row, with the offset of its `=`.
+        reset: Option<(u64, u32)>,
     },
     /// `sequence name(params) [clauses] { steps { .. } }`.
     Sequence {
@@ -173,6 +175,9 @@ pub(crate) enum ParseError {
     Unsupported(u32, String, String),
     /// A lexical error at the offset.
     Lexical(u32),
+    /// A reset value that is not an unsigned integer literal of the row (`Q07010`): the offset
+    /// of the value and what is wrong.
+    Reset(u32, String),
 }
 
 /// Parse one file.
@@ -220,6 +225,12 @@ pub(crate) fn parse_file(path: &str, bytes: &[u8]) -> Result<Parsed, FrontFailur
         }
         Err(ParseError::Lexical(at)) => {
             let d = Diagnostic::new(code("R10101")).span(span_of(path, &lines, at));
+            Err(FrontFailure::User(vec![d]))
+        }
+        Err(ParseError::Reset(at, what)) => {
+            let d = Diagnostic::new(code("Q07010"))
+                .arg("what", what)
+                .span(span_of(path, &lines, at));
             Err(FrontFailure::User(vec![d]))
         }
     }
@@ -430,13 +441,57 @@ impl P<'_, '_> {
                 }),
             )
         };
+        let reset = if self.is(0, "=") {
+            let at = self.at();
+            self.i += 1;
+            let v = self.reset_value()?;
+            if self.is(0, "=") {
+                return Err(ParseError::Reset(
+                    self.at(),
+                    "a second `=` on one register row".to_owned(),
+                ));
+            }
+            Some((v, at))
+        } else {
+            None
+        };
         self.expect(";")?;
         Ok(Form::Register {
             name,
             offset,
             fields,
             whole,
+            reset,
         })
+    }
+
+    /// The integer literal after the `=` of a register row (decision N14-L524): a hex, binary or
+    /// plain decimal literal; a unit, a sign, a name or no value is a syntax refusal and a literal
+    /// past 64 bits is refused as unsupported, never wrapped.
+    fn reset_value(&mut self) -> R<u64> {
+        let at = self.at();
+        if let Some((TokenKind::Hex | TokenKind::Bin | TokenKind::Number, s)) = self.peek_at(0) {
+            let digits = s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+            let numeric = s.starts_with(|c: char| c.is_ascii_digit());
+            let is_dec = !s.starts_with("0x") && !s.starts_with("0X") && !s.starts_with("0b");
+            if digits && numeric && (!is_dec || s.chars().all(|c| c.is_ascii_digit() || c == '_')) {
+                return match int_of(s) {
+                    Some(v) => {
+                        self.i += 1;
+                        Ok(v)
+                    }
+                    None => Err(ParseError::Reset(
+                        at,
+                        format!("the reset value `{s}` does not fit 64 bits"),
+                    )),
+                };
+            }
+        }
+        let what = self.peek_at(0).map_or_else(
+            || "no value after `=`".to_owned(),
+            |(_, s)| format!("`{s}` is not an unsigned integer literal"),
+        );
+        Err(ParseError::Reset(at, what))
     }
 
     fn sequence(&mut self) -> R<Form> {

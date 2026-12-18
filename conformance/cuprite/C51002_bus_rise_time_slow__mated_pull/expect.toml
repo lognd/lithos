@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C51002_bus_rise_time_slow__mated_pull/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C51002"
+slug = "bus_rise_time_slow"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["sda1", "this board's pulls and capacitance"]
