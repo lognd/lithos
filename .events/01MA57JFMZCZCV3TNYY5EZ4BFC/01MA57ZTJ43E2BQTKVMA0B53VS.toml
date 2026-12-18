@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T18:52:45Z"
+digest = "6ec16fd8d2d00cc634f1010e1b4ac03b9755075ab2a38f96a06f07e7ff8c601f"
+head = "2f9cf128427671dd4e2e633fdea638420731cdc2"
+provider = "file"
+ref = "docs/spec/GLOSSARY.md"
+size = 315938
+status = "measured"
+at = "2026-12-18T18:52:45Z"
+actor = "logandapp"
+rev = 1
