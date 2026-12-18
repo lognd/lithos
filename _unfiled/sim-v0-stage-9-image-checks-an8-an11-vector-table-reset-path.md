@@ -4,7 +4,10 @@ title = "sim V0: stage-9 image checks AN8-AN11 (vector table, reset path, segmen
 type = "task"
 category = "todo"
 priority = "medium"
+points = 8
 reporter = "logandapp"
 created = "2026-12-18T04:55:16Z"
-updated = "2026-12-18T04:55:16Z"
+updated = "2026-12-18T04:55:24Z"
+labels = ["creates:crates/quartzite/quartzite-emit/tests/stage9_layout.rs", "creates:crates/quartzite/qz/tests/image_selfcheck.rs"]
+scope = ["crates/quartzite/quartzite-emit/src/**", "crates/quartzite/qz/src/**", "crates/quartzite/quartzite-emit/tests/stage9_layout.rs", "crates/quartzite/qz/tests/image_selfcheck.rs"]
 +++
