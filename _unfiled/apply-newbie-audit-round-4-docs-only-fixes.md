@@ -2,12 +2,12 @@
 id = "01MA4C946THQ5J8PDT2V7BSKMS"
 title = "Apply newbie audit round 4 docs-only fixes"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T10:48:33Z"
-updated = "2026-12-18T10:48:33Z"
+updated = "2026-12-18T10:48:37Z"
 scope = ["README.md", "docs/using_qz.md", "docs/using_cup.md", "docs/build.md", "examples/hello/README.md", "examples/blinky/README.md", "tools/README.md", "tools/grammar/README.md", "crates/quartzite/quartzite-mid/src/shared.rs", "crates/quartzite/quartzite-mid/tests/graph.rs", "changelog.d/*"]
 
 [[acceptance]]
