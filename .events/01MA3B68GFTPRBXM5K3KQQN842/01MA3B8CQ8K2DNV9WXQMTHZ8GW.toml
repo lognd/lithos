@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T01:11:23Z"
+digest = "3b9845a61c9140ef66c82fc8e12d9551a7f0bc34cde21d740140c6b29c1a1b35"
+exit_code = 0
+head = "859c9b2ad58196734a212e73a1c0efb491e977cc"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 39da8536-d060-452c-96b4-7a60b38ad28a with nextest profile: default
+    Starting 3 tests across 1 binary
+        PASS [   0.093s] quartzite-front::diag an_unsupported_form_carries_its_position
+        PASS [   0.093s] quartzite-front::diag check_over_a_facet_without_the_identity_facts_is_q07119
+        PASS [   2.177s] quartzite-front::diag every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.177s] 3 tests run: 3 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front --test diag"
+size = 760
+status = "measured"
+test_count = 3
+tests_digest = "f1634ec2ab4a83d44cf5a07d9fd3da86580723b55780123cb050f68190659b79"
+at = "2026-12-18T01:11:23Z"
+actor = "logandapp"
+rev = 1

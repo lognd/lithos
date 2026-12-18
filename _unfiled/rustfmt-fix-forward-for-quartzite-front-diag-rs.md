@@ -7,10 +7,10 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T01:10:16Z"
-updated = "2026-12-18T01:10:19Z"
+updated = "2026-12-18T01:11:23Z"
 scope = ["crates/quartzite/quartzite-front/tests/diag.rs"]
 
 [[acceptance]]
 text = "nextest of -p quartzite-front --test diag passes"
-bound = false
+bound = true
 +++
