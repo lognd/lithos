@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:17:32Z"
+digest = "92a7ee3373bce7ab748fd58afc2e3774d2b7970fb1e6b81102554696e893b28c"
+exit_code = 0
+head = "71fcab77696373109da2b1f9587f63955497afda"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.57s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 873a79f5-512e-40e3-919e-9855829afd21 with nextest profile: default
+    Starting 4 tests across 16 binaries (179 tests skipped)
+        PASS [   0.120s] cuprite-board::corpus the_placeholder_scan_finds_a_name_and_ignores_a_comparison
+        PASS [   0.396s] cuprite-board::untyped_value the_message_names_the_field_and_reason_with_no_placeholder
+        PASS [   0.580s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+        SLOW [> 60.000s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+        SLOW [>120.000s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+        PASS [ 121.389s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [ 121.403s] 4 tests run: 4 passed (1 slow), 179 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(~placeholder)'"
+size = 1097
+status = "measured"
+test_count = 4
+tests_digest = "354646dcf3e311713195d0b52dd2a0c7dcb56d8efb9bbd7e9150eeed0aabe7aa"
+at = "2026-12-18T20:17:32Z"
+actor = "logandapp"
+rev = 1

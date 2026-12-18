@@ -7,10 +7,10 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T19:58:50Z"
-updated = "2026-12-18T20:05:48Z"
+updated = "2026-12-18T20:17:32Z"
 scope = ["crates/cuprite/cuprite-board/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "every C51401 case renders a message naming the field and reason; cuprite-board no_rendered_message_has_an_unfilled_placeholder passes"
-bound = false
+bound = true
 +++
