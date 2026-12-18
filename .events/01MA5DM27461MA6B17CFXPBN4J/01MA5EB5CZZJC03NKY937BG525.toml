@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:50Z"
+digest = "8ec0ef5a5fb3c1673a363a1558a64c1f483de676fd57cd1b95ba0873b2f3b915"
+head = "c8af7cfa2284bd8d1d7b5cd3b3ce7f1681f60283"
+provider = "file"
+ref = "docs/spec/galena/6_14_evidence_and_prior_art.md"
+size = 9086
+status = "measured"
+at = "2026-12-18T20:43:50Z"
+actor = "logandapp"
+rev = 1
