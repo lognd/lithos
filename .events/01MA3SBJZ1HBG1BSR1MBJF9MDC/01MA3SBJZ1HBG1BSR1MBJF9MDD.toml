@@ -1,0 +1,8 @@
+kind = "create"
+title = "C6: bind NMI and HardFault vector words to a fail-closed trap"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T05:17:50Z"
+actor = "logandapp"
+rev = 1
