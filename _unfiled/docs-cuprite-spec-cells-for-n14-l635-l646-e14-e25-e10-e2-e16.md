@@ -2,12 +2,12 @@
 id = "01MA4Y4KY1HXVWXD9W06J3N008"
 title = "docs: cuprite spec cells for N14-L635..L646 (E14, E25, E10, E2, E16, E26 clause 4, thermal, one-shot)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T16:00:39Z"
-updated = "2026-12-18T16:00:39Z"
+updated = "2026-12-18T16:00:45Z"
 labels = ["spec"]
 scope = ["docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_3a_grammar.md", "docs/spec/cuprite/7_3b_facet_files.md", "docs/spec/cuprite/7_5_erc_obligations.md", "docs/spec/cuprite/7_11_power_budget_by_mode.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/7_21_v0_cut_and_tiers.md", "docs/spec/cuprite/7_22_decision_index.md", "changelog.d/*"]
 
