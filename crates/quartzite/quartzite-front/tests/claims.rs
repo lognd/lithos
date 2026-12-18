@@ -233,7 +233,7 @@ fn a_never_retired_term_is_r26327() {
     assert_eq!(codes(check(&set("closed(derived)"))), ["R26327"]);
 }
 
-/// `check_program_under` a workspace whose `[bench_scopes]` declares `scopes` (N14-L503).
+/// `check_program_under` a workspace whose `[bench_scopes]` declares `scopes` (N14-L504).
 fn under(src: &str, scopes: &[(&str, BenchScope)]) -> Result<Items, FrontFailure> {
     let (facts, board) = world();
     let files = [File {
@@ -258,11 +258,13 @@ fn under(src: &str, scopes: &[(&str, BenchScope)]) -> Result<Items, FrontFailure
     .map(|c| c.items)
 }
 
-// N14-L503: a bench on a `dyn` term names a declared article scope; undeclared and rig refuse.
+const DYN_BENCH: &str =
+    "unmodelled s { t: dyn on v = band(1us..=2us) source(\"s\") retire: bench(dyno) }";
+
+// N14-L504: a bench on a `dyn` term names a declared article scope; undeclared refuses.
 #[test]
-fn a_dyn_bench_needs_a_declared_article_scope() {
-    let src =
-        tail("unmodelled s { t: dyn on v = band(1us..=2us) source(\"s\") retire: bench(dyno) }");
+fn a_dyn_bench_on_an_undeclared_scope_is_r26327() {
+    let src = tail(DYN_BENCH);
     // No manifest, an empty table and another scope's name: undeclared.
     assert_eq!(codes(check(&src)), ["R26327"]);
     assert_eq!(codes(under(&src, &[])), ["R26327"]);
@@ -270,11 +272,22 @@ fn a_dyn_bench_needs_a_declared_article_scope() {
         codes(under(&src, &[("other", BenchScope::Article)])),
         ["R26327"]
     );
-    // A rig scope closes nothing on the plant.
+}
+
+#[test]
+fn a_dyn_bench_on_a_rig_scope_is_r26327() {
+    let src = tail(DYN_BENCH);
     assert_eq!(codes(under(&src, &[("dyno", BenchScope::Rig)])), ["R26327"]);
-    // An article scope is accepted.
+}
+
+#[test]
+fn a_dyn_bench_on_an_article_scope_is_accepted() {
+    let src = tail(DYN_BENCH);
     under(&src, &[("dyno", BenchScope::Article)]).expect("an article scope retires a dyn term");
-    // A term that is not `dyn` never read the table.
+}
+
+#[test]
+fn a_delay_term_never_reads_the_bench_scopes() {
     let delay =
         tail("unmodelled s { t: delay on v = band(1us..=2us) source(\"s\") retire: bench(dyno) }");
     under(&delay, &[]).expect("a delay term retires at any bench");

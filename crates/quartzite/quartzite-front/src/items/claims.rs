@@ -238,7 +238,7 @@ fn declared(rd: &mut Rd<'_>, name: Symbol, ts: &[Tt<'_>], span: Span) -> R<Term>
 }
 
 /// A `dyn` term retires at `bench(<scope>)` only when the root manifest declares the scope an
-/// `article` (`[bench_scopes]`, decision N14-L503). A scope that is undeclared, or declared `rig`,
+/// `article` (`[bench_scopes]`, decision N14-L504). A scope that is undeclared, or declared `rig`,
 /// is `R26327 widening_unretirable`: fail closed, a rig closes nothing on the plant (CANON K10).
 fn bench_on_dyn(rd: &mut Rd<'_>, scope: &Symbol, at: Span) -> R<()> {
     let declared = rd.ceilings.as_ref().and_then(|c| {

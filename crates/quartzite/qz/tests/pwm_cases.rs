@@ -97,18 +97,24 @@ fn check(ws: &Path, firmware: &str) -> (Option<i32>, String) {
 }
 
 /// `check` in a workspace whose root manifest ends with `manifest_tail` (a side's
-/// `bench_scopes.toml`, decision N14-L503); the shipped manifest comes back after the run.
+/// `bench_scopes.toml`, decision N14-L504); the shipped manifest comes back after the run.
 fn check_with(ws: &Path, firmware: &str, manifest_tail: &str) -> (Option<i32>, String) {
     std::fs::write(ws.join("firmware/esc.qz"), firmware).expect("write");
     let manifest = ws.join("lithos.toml");
     let shipped = read(&manifest);
     std::fs::write(&manifest, format!("{shipped}\n{manifest_tail}")).expect("write");
+    let got = run_check(ws);
+    std::fs::write(&manifest, shipped).expect("write");
+    got
+}
+
+/// `qz check` in `ws`: the exit code and the output.
+fn run_check(ws: &Path) -> (Option<i32>, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("check")
         .current_dir(ws)
         .output()
         .expect("qz runs");
-    std::fs::write(&manifest, shipped).expect("write");
     let all = [out.stdout, out.stderr].concat();
     (
         out.status.code(),

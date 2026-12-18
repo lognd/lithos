@@ -665,7 +665,7 @@ pub struct Ceilings {
     pub min_serials: u64,
     /// `retire_age_report` in days: at most.
     pub retire_age_report_days: u64,
-    /// The `[bench_scopes]` table of the root manifest (lithos 10.2; decision N14-L503): the only
+    /// The `[bench_scopes]` table of the root manifest (lithos 10.2; decision N14-L504): the only
     /// scopes a `bench(<scope>)` retire level on a `dyn` term may name.
     pub bench_scopes: Vec<(String, BenchScope)>,
 }
