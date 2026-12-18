@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4P6AWNSJDE0F9C8PS2TZZT"
+text = "vet R5 blocker, docs-only"
+at = "2026-12-18T13:41:51Z"
+actor = "logandapp"
+rev = 1
