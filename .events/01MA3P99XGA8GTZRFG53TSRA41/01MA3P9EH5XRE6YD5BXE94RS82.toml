@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["pid_step applies the step 7 hold of lithos 4.12; a vector shows an error reversal with both SatFace flags set keeps st.i frozen", "off_check_unproved gap recorded in docs/notes/GALENA_FOLLOWUP_GAPS.md"]
+moved = []
+at = "2026-12-18T04:24:15Z"
+actor = "logandapp"
+rev = 1
