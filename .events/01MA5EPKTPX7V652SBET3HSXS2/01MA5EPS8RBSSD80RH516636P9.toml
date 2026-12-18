@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/lithos/10_tools/10_2_magnetite.md"]
+new = ["docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/lithos/10_tools/10_2_magnetite.md", "changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
+at = "2026-12-18T20:50:12Z"
+actor = "logandapp"
+rev = 1
