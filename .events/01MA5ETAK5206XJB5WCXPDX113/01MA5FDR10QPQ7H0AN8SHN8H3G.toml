@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-18T21:02:42Z"
+digest = "51966aa28bf03b98d204d0720b4b5abdbc879f59ee6e93856c4afdf84a27ecb6"
+head = "00f21da1cb7b3efacef13b3ffced1e222f492eea"
+provider = "file"
+ref = "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md"
+size = 81480
+status = "measured"
+at = "2026-12-18T21:02:42Z"
+actor = "logandapp"
+rev = 1
