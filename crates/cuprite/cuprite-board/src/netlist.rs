@@ -997,6 +997,7 @@ pub fn compile_board(
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins, hand_written)?;
+    let e12_subject = crate::ground_reference::check_ground_references(&board, &pins)?;
     let values = values(&board, &mut pins)?;
     crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
     let mut slots = BTreeMap::new();
@@ -1021,6 +1022,9 @@ pub fn compile_board(
     };
     for why in &unread {
         erc.unproved("E14", why);
+    }
+    if erc.complete && !e12_subject {
+        erc.empty_subject("E12");
     }
     Ok(Compiled {
         carry: seal(&board, request, &values),

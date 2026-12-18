@@ -77,7 +77,7 @@ head_stop   := /=(?!=)|[.(\[,;:]/ | binop
 name        := destructure | refuse_underscore | NAME ("." LABEL)* ["[" expr "]"] ["@" unary]
 colon_type  := ":" type [call_args] tail
 colon_value := ":" [!(<CLAUSE> !/\s*(?:[.(\[+*\/%&|^]|-(?![0-9.>])|and\b|or\b|orelse\b)/) value] tail
-tail        := [relop value | "<->" value] iclause* (brace suffix* [":" value ";" | ";"] | "=" [!(<CLAUSE> !/\s*(?:[.(\[+*\/%&|^;<>]|[=!]=|-(?![0-9.>])|and\b|or\b|orelse\b)/) value] clause* (brace suffix* [";"] | ";") | ";" | refuse_clause)
+tail        := [relop value | "<->" value] iclause* (brace suffix* [":" value ";" | "=" value ";" | ";"] | "=" [!(<CLAUSE> !/\s*(?:[.(\[+*\/%&|^;<>]|[=!]=|-(?![0-9.>])|and\b|or\b|orelse\b)/) value] clause* (brace suffix* [";"] | ";") | ";" | refuse_clause)
 clause      := "within" range | "in" range | "forall" NAME ":" type | !KW !(WORD ":") <CLAUSE> !^"." [call_args | brace | relop expr | clause_arg]
 iclause     := "within" range | "in" range | "forall" NAME ":" type | "step" &"budget" | "wrap" &("filter" "(") | "filter" &"(" call_args | !KW !(WORD ":") <CLAUSE> !^"." [call_args | brace &"{" | relop expr | clause_arg]
 suffix      := "assumed" call_args | "source" locator     // the kernel clauses that may follow a closing "}"; a `source` here covers every field of the record without its own (3.6, Provenance; N14-L347); a product trailer (cuprite 7.3a rule 4: `leak_allowed`, `safe`) parses as the next statement and ends with `;`, and the product binds it to the item before it

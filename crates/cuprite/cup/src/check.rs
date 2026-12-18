@@ -402,12 +402,12 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
 /// The v0 rows of cuprite 7.5 with no running code, one `not checked` entry each (decision
 /// N14-L505). A row leaves this list when its code runs and either proves or refuses; a row
 /// that is only partly read (E10 reads the pull rise time of C51002 only, E13 the part
-/// resolution only) stays on it. E1, E3 and E4 run; E7, E9, E17, E18 and the bank half of E11
+/// resolution only) stays on it. E1, E3, E4 and E12 run; E7, E9, E17, E18 and the bank half of E11
 /// are v0.5 and E21 to E24 are no rows (7.5). The per-board set is this list plus the rows the
 /// board leaves `unproved` (`erc_report`, N14-L507).
-const ERC_NOT_RUN: [&str; 15] = [
-    "erc:E2", "erc:E5", "erc:E6", "erc:E8", "erc:E10", "erc:E11", "erc:E12", "erc:E13", "erc:E14",
-    "erc:E15", "erc:E16", "erc:E19", "erc:E20", "erc:E25", "erc:E26",
+const ERC_NOT_RUN: [&str; 14] = [
+    "erc:E2", "erc:E5", "erc:E6", "erc:E8", "erc:E10", "erc:E11", "erc:E13", "erc:E14", "erc:E15",
+    "erc:E16", "erc:E19", "erc:E20", "erc:E25", "erc:E26",
 ];
 
 /// The names a compiled board reports unchecked: each erc row no build runs or that the board
