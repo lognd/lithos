@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T04:42:38Z"
+digest = "6fb83dda2d8f233f705920cc26785a4065a4c0b9e589c5dfe0f76c8aec487073"
+exit_code = 0
+head = "9170720d29de334402de06db2ffb9d991cb92ef3"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 573ffb4c-9c9a-4b11-9ee5-8bf3538fa2d8 with nextest profile: default
+    Starting 14 tests across 1 binary
+        PASS [   0.027s] quartzite-mid::helpers error_reversal_with_both_flags_set_keeps_the_integrator_frozen
+        PASS [   0.029s] quartzite-mid::helpers clamp_bounds_the_integrator_to_the_limits
+        PASS [   0.035s] quartzite-mid::helpers the_hold_at_the_bottom_stops_a_falling_integrator
+        PASS [   0.043s] quartzite-mid::helpers the_hold_lets_the_integrator_unwind_against_the_clamp
+        PASS [   0.051s] quartzite-mid::helpers inv_park_matches_the_real_number_vectors
+        PASS [   0.057s] quartzite-mid::helpers svm_matches_the_real_number_vectors_without_a_clamp
+        PASS [   0.061s] quartzite-mid::helpers the_first_step_takes_no_derivative_kick
+        PASS [   0.063s] quartzite-mid::helpers back_calculation_stops_the_integrator_winding_up
+        PASS [   0.072s] quartzite-mid::helpers the_face_adds_no_magnitude_to_the_back_calculation
+        PASS [   0.078s] quartzite-mid::helpers error_reversal_resumes_once_the_flags_drop
+        PASS [   0.082s] quartzite-mid::helpers a_pid_step_runs_to_the_stated_values
+        PASS [   0.086s] quartzite-mid::helpers clarke_park_matches_the_real_number_vectors
+        PASS [   0.062s] quartzite-mid::helpers the_hold_stops_the_integrator_in_the_clamped_direction
+        PASS [   0.062s] quartzite-mid::helpers wind_is_a_wrapping_multiply
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.092s] 14 tests run: 14 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid --test helpers"
+size = 1769
+status = "measured"
+test_count = 14
+tests_digest = "70e72c21ddf3efbb9d0854cf4046e94895db89be7285cf5bc6efa2aa5453cc77"
+at = "2026-12-18T04:42:38Z"
+actor = "logandapp"
+rev = 1

@@ -7,13 +7,13 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T04:24:10Z"
-updated = "2026-12-18T04:24:16Z"
+updated = "2026-12-18T04:42:38Z"
 labels = ["creates:docs/notes/GALENA_FOLLOWUP_GAPS.md"]
 scope = ["crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "docs/notes/GALENA_FOLLOWUP_GAPS.md"]
 
 [[acceptance]]
 text = "pid_step applies the step 7 hold of lithos 4.12; a vector shows an error reversal with both SatFace flags set keeps st.i frozen"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "off_check_unproved gap recorded in docs/notes/GALENA_FOLLOWUP_GAPS.md"
