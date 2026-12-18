@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T15:36:12Z"
+digest = "2cbf29fcec39c799786d926963328f3d77cfab2d084e8a05128859584a6e0b41"
+head = "229a2d78096f313b308fa5e282c75730dc2c773c"
+provider = "file"
+ref = "examples/apogee_fc/README.md"
+size = 7174
+status = "measured"
+at = "2026-12-18T15:36:12Z"
+actor = "logandapp"
+rev = 1
