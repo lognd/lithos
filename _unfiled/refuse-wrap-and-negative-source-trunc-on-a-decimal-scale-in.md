@@ -2,12 +2,13 @@
 id = "01MA59C15V6MW7SHP45BFSC7AP"
 title = "Refuse .wrap and negative-source .trunc on a decimal scale in fn bodies with Q25517"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T19:16:57Z"
-updated = "2026-12-18T22:40:17Z"
+updated = "2026-12-18T23:17:24Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/fn_pct_refusals.rs"]
 scope = ["crates/quartzite/quartzite-front/src/items/fnbody.rs", "crates/quartzite/quartzite-front/tests/fn_pct_refusals.rs", "crates/quartzite/quartzite-front/tests/diag.rs"]
 
