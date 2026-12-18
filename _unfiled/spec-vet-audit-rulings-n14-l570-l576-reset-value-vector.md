@@ -2,7 +2,8 @@
 id = "01MA3RJ8V4Q5VNGHYHGQKT4YWZ"
 title = "spec: vet audit rulings N14-L570..L576 (reset value, vector slots, pct vs fixed, differential, sim closure, annotation inputs), codes Q07010 Q51012 Q25516"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
