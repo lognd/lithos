@@ -4,7 +4,7 @@ A networked greenhouse and lab environment controller, written as a stress test 
 many bus and actuator kinds, one STM32G474-class controller (not verified against the datasheet text).
 Most of the firmware is NOT expressible with the toolchain as built; `qz build` therefore produces an image of a
 small core only. No claim of correctness or safety follows from a green build. The commands below were run on a
-copy of this directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
+copy of this directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built. In the transcripts `N` also stands for the number of checks not run (it grows as checks are added); yours may differ.
 
 ```
 cup check
@@ -18,7 +18,7 @@ check: 0 error, 0 report; exit 0
 
 `qz check` binds the firmware to that netlist and ends `carried, not lowered: layout` /
 `check: 0 error, 0 report; exit 0`. `qz build` ends `build: 0 error, 0 report; exit 0` /
-`not a release input: 34 checks not run` and writes `derived/quartzite/firmware/@default.elf` (10500 bytes).
+`not a release input: N checks not run` and writes `derived/quartzite/firmware/@default.elf` (10500 bytes).
 `qz test` reads the test, runs nothing and ends `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, with the test named and the reason, exit 3 (the emulator has no pin, timer, interrupt or plant model).
 
 ## What the board has (cuprite, board/grow_node.cup)

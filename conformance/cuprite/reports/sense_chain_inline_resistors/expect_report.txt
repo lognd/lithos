@@ -1,2 +1,2 @@
 sense_chain.v_bat: map read over the stated bands of unpicked generic parts r_t, r_b (sketch)
-sense_chain.v_open: no transfer map: stage `div`, top: generic part `r_x` states `r: 10kohm` with no tolerance; write `r: 10kohm +/- <tolerance>`; a reader of this chain is not built
+sense_chain.v_open: no transfer map: stage `div`, top: generic part `r_x` states `r: >= 10kohm` with no tolerance; write `r: >= 10kohm +/- <tolerance>`; a reader of this chain is not built

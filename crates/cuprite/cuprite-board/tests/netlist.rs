@@ -464,7 +464,7 @@ fn h_phys_reads_the_nominal_of_a_generic_part_and_nothing_else_of_its_value() {
         h(sda, &as_is("2kohm..=3kohm", "0402"))
     );
     let cap = "c: 4.7uF.tol(-20%, +10%) ~ uniform";
-    assert_eq!(base, h(cap, "c: 4700nF"));
+    assert_eq!(base, h(cap, "c: 4700nF.tol(-20%, +10%) ~ uniform"));
 }
 
 #[test]

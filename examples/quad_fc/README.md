@@ -4,7 +4,7 @@ A quadcopter flight controller, written as a stress test: one board (`board/`) a
 (`firmware/`). The design asks for far more than this toolchain build lowers. The board is complete
 to the level `cup check` reads; the firmware is the part `qz build` accepts, and everything else is
 written down in `firmware/gaps/` with the diagnostic it produced. No claim of correctness or safety
-follows from a green build. The commands below were run on a copy of this directory (so that `.lithos/` and `derived/`, which git ignores, stay out of `examples/`). In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
+follows from a green build. The commands below were run on a copy of this directory (so that `.lithos/` and `derived/`, which git ignores, stay out of `examples/`). In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built. In the transcripts `N` also stands for the number of checks not run (it grows as checks are added); yours may differ.
 
 What the board holds (`board/quad_fc.cup`): an STM32G4-class MCU (fixture), an SPI IMU with a
 data-ready line, an I2C barometer and magnetometer (address strap), an SPI NOR blackbox flash, a CAN
@@ -51,7 +51,7 @@ check: 0 error, 0 report; exit 0
 
 ```
 build: 0 error, 0 report; exit 0
-not a release input: 30 checks not run
+not a release input: N checks not run
 ```
 
 ## What the firmware does (built)

@@ -28,6 +28,14 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 
 ## Verbs and flags
 
+```text
+qz check | qz build [<variant>] | qz test   [--workspace <dir>] [--format text|json] [--deny-unchecked]
+qz --version
+```
+
+`<variant>` names a variant a program declares; no example declares one, so write `qz build`.
+A second argument, or any argument to `check`, is `M00104 argument_unresolved`.
+
 | Command | What it does |
 |---|---|
 | `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
@@ -40,6 +48,10 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 | `--workspace <dir>` | the workspace to read, instead of the one around the current directory |
 | `--format text` or `--format json` | how diagnostics are printed; `text` is the default |
 | `--deny-unchecked` | on `check` and `build`: refuse any item the run reports unchecked (below) |
+
+With `--format json` a run ends with one summary record, for example
+`{"v":1,"summary":true,"verb":"check","selector":null,"counts":{"error":0,"report":0,..},"exit":0}`;
+the `exit` field is the exit status.
 
 Write a flag's value as the next argument: `--format json`, not `--format=json`. There is no
 `--help`. A verb or flag the specification names and this build has not built (`flash`, `pin`,
@@ -77,9 +89,11 @@ cd examples/blinky
 
 `cup check` (built with `cargo build -p cup`) writes the board's netlist under `.lithos/run/`,
 which `qz` reads. If you run `qz` before `cup check`, or after a refused or cleaned run, `qz`
-refuses with `R26003 subject_unresolved` and a fix-it that tells you to restore a file from
-version control. Ignore the fix-it: run `cup check`, then `qz` again. (The wording of that
-fix-it is a known defect of this toolchain.) `qz build` writes these files under `derived/quartzite/blinky/`:
+refuses with `R26003 subject_unresolved` and a `= fix:` line that tells you to restore a file
+from version control. Ignore that line: run `cup check`, then `qz` again. (The wording of that
+fix is a known defect of this toolchain.)
+
+`qz build` writes these files under `derived/quartzite/blinky/`:
 
 | File | Contents |
 |---|---|
@@ -160,12 +174,19 @@ by name. The decision column is where the rule is recorded.
 
 | Take | What it reads and writes | Refused as | Decision |
 |---|---|---|---|
-| `board.usart<n>.take(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud over the 2% error limit: `Q06101 clock_baud_unreachable`; `.9e1` is refused as too wide | |
+| `board.usart<n>.take(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud over the 2% error limit: `Q06101 clock_baud_unreachable`; `.9e1` is refused as `qz: not built:` (exit 3): too wide | |
 | `board.i2c<n>.take(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 decision_i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
 | `board.spi<n>.take()` | no argument: enables the clock and writes nothing else (`spi <name>: clock gate only`) | any other argument is refused naming it | [N14-L494](spec/DECISIONS.md#n14-l494) |
 | `board.spi<n>.take(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the take never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
 | `board.tim<n>.take(..)` | a PWM take | what it does not build, by name as `qz: not built:`: PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges, channels of two timers | |
 | any peripheral | | a peripheral the part facet has no row for: `Q07009 hardware_absent` | |
+
+`board.tim<n>.take(at: <rate> +/- <pct>, count: .edge | .center, ..)` and `board.adc<n>.take(
+trigger: <timer>.update, offset: .., sample_time: ..)` (or `continuous, sample_time: ..`) are
+built too; see `examples/bldc_esc/firmware/esc.qz` and `examples/apogee_fc/firmware/apogee.qz`
+for working lines. No example uses an i2c or spi take; the cases under
+`conformance/quartzite/Q03512_elec_spi_clock_above_max__spi_take/` and `Q03517_elec_bus_rise_time/`
+(`accept/src/main.qz`) are the smallest working ones.
 
 The chip rows in the fixtures are not verified against RM0440, the STM32G4 reference manual.
 

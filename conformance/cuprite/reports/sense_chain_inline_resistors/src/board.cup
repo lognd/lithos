@@ -13,7 +13,7 @@ board adc_divider rev a {
     part u9: vsrc;
     part r_t: generic.resistor { r: 100kohm +/- 0.1% ~ norm(3sigma), size: 0603 }
     part r_b: generic.resistor { r: 10kohm +/- 0.1% ~ norm(3sigma), size: 0603 }
-    part r_x: generic.resistor { r: 10kohm, size: 0603 }
+    part r_x: generic.resistor { r: >= 10kohm, size: 0603 }
     part r_y: generic.resistor { r: 10kohm +/- 1%, size: 0603 }
 
     ref gnd: ground { u2.vss, u2.ep, r_b.p2, r_y.p2 }

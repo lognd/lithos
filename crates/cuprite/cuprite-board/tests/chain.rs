@@ -305,8 +305,8 @@ fn an_absolute_tolerance_and_a_range_read_as_bands() {
 }
 
 #[test]
-fn an_inline_resistor_with_no_tolerance_leaves_no_map_and_says_so() {
-    let edit = inline_divider("r: 100kohm, size: 0603", "r: 10kohm +/- 1%, size: 0603");
+fn an_inline_resistor_with_a_one_sided_bound_leaves_no_map_and_says_so() {
+    let edit = inline_divider("r: >= 100kohm, size: 0603", "r: 10kohm +/- 1%, size: 0603");
     let out = compile(edit).expect("compiles");
     let all = chains(&out);
     assert!(

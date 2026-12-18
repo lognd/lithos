@@ -27,6 +27,7 @@ mod rail_source;
 mod rows;
 mod transfer;
 mod unconnected;
+mod untyped_value;
 
 pub use erc::Erc;
 pub use layout::{Component, Hole, Layout, NetPads, Outline, ThermalPad};
