@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q26504_aw_gain_out_of_range/
+schema = 1
+code = "Q26504"
+slug = "aw_gain_out_of_range"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "4.12"
+message_contains = []

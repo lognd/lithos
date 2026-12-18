@@ -1,0 +1,10 @@
+# case: conformance/galena/G70301_safe_off_unproved__off_check_unproved/
+schema = 1
+code = "G70301"
+slug = "safe_off_unproved"
+status = "stub"
+emitter = "galena"
+stage = 7
+tier = "v0"
+section = "galena/6_13_diagnostics.md"
+message_contains = ["safe_off_unproved", "off_check_unproved"]
