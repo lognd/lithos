@@ -7,10 +7,10 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T11:32:08Z"
-updated = "2026-12-18T11:32:13Z"
+updated = "2026-12-18T11:37:11Z"
 scope = ["docs/spec_review/**", "docs/README.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "frob check reports no DOC007/EXC003 for docs/spec_review/1F6TDBN/ROWS.md, GALENA_FOLLOWUP_GAPS.md, W8_claims_front.md"
-bound = false
+bound = true
 +++
