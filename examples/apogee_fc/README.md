@@ -8,7 +8,7 @@ toolchain refuses or cannot lower a piece, the piece is left as a marked gap bel
 `cup check` and `qz build` end with exit 0. No claim of correctness or safety follows from that: most
 of the design is carried, not checked or not lowered (see below). All chip, part and igniter data is
 fixture data, not verified against the datasheet text. The commands below were run on a copy of this
-directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
+directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built. In the transcripts `N` also stands for the number of checks not run (it grows as checks are added); yours may differ.
 
 ```
 cup check
@@ -29,7 +29,7 @@ tasks and a watchdog tree. `qz build` writes `derived/quartzite/firmware/@defaul
 ```
 build: 0 error, 0 report; exit 0
 unchecked claims: 1 require, 1 progress, 0 variant claims are read, not proved; 3 observed names, 2 resolve to nothing in the program or the board (no Plant@1 carry is read, so none is refused): pyro_a_arm, pyro_a_fire; 1 evidence names are not checked; none of them changes the exit code
-not a release input: 37 checks not run
+not a release input: N checks not run
 ```
 
 `qz check` prints the same `unchecked claims` line on stderr; it does not change the exit code.
@@ -76,7 +76,7 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
 - `cup check` does not run: `carry`, the `erc:E<n>` rows listed above, `pull_path`, `pull_rise_time`, `pull_sink_limit`,
   `pull_supply_budget`, `require`, `testpoint`. The `require one_shot ...` rows are not evaluated as
   requirements, so no pyro-safety claim of the board is discharged. Do not read the absence of a note as proof.
-- `qz build`: 37 checks are not run; the build is not a release input. `layout` is carried, not lowered.
+- `qz build`: N checks are not run; the build is not a release input. `layout` is carried, not lowered.
 - Not built by `qz` (each refused with `not built`): the OneShot handle (`board.pyro_a.one_shot()`), the
   I2C, SPI and USART takes and `part` profiles, `mode` and `event`, `test`, comparisons of plain
   integers, `fn` results, a continuous multi-channel ADC take, ADC channels above 9. So the pyro

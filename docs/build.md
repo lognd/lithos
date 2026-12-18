@@ -62,8 +62,8 @@ long; its time was not measured.
 
 ## Repository checks
 
-CI (`.github/workflows/ci.yml`) also needs `cargo-nextest`, `cargo-deny` and `cargo-shear`, and
-runs:
+CI (`.github/workflows/ci.yml`) also needs `cargo-nextest`, `cargo-deny` and `cargo-shear`
+(`cargo install --locked cargo-nextest cargo-deny cargo-shear`), and runs:
 
 ```sh
 cargo fmt --all --check
@@ -88,7 +88,7 @@ above can still fail there.
 
 ## Making a change
 
-frob is the ticket tool this repository uses; contributing needs it. To only build and run the
+frob (https://github.com/lognd/frob) is the ticket tool this repository uses; contributing needs it. To only build and run the
 examples you do not need it. Work is tracked in frob tickets: `frob work ~ID` creates a worktree, `frob check` runs the
 repository rules, `frob ticket fragment ~ID` writes the changelog fragment and `frob land ~ID`
 lands it. A change to the specification goes through a numbered row in the

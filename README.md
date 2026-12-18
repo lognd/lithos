@@ -168,13 +168,13 @@ that is never run (`cup` lists nets with more than one output as notes and does 
 
 | Path | Contents |
 |---|---|
-| `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`) and the products |
+| `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`, with the manifest and package reader `magnetite`), the products (`cuprite`, `quartzite`), the simulator (`lithos-sim`, under `sim`; no verb is built yet) and the producer crates (`feldspar-stats`, under `feldspar`) |
 | `docs/` | the specification and guides |
 | `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built (`hello` prints nothing on purpose: its README says why) |
 | `conformance/` | conformance cases ([about](conformance/README.md)) |
 | `design/` | grimble models of the toolchain's design |
 | `tools/` | repository scripts and specification gates ([about](tools/README.md)) |
-| `changelog.d/` | one changelog fragment per change |
+| `changelog.d/` | one changelog fragment per change; a few name `board_study/`, a working directory that is not part of this repository |
 
 ## License
 
