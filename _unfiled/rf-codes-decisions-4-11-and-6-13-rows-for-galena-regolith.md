@@ -2,12 +2,12 @@
 id = "01MA5F773BEDRSR5VCK0TXGC9G"
 title = "RF: CODES, DECISIONS, 4_11 and 6_13 rows for galena/regolith audit B (R00815 G22305 G60303 G60304, N14-L695..L704)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:59:10Z"
-updated = "2026-12-18T20:59:10Z"
+updated = "2026-12-18T21:02:57Z"
 scope = ["docs/spec/galena/6_13_diagnostics.md"]
 
 [[acceptance]]
