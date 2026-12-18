@@ -64,7 +64,7 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
 }
 
 #[test]
-fn the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5() {
+fn the_unchecked_list_of_slice_2_is_the_twenty_six_names_of_29_5_5() {
     assert_eq!(
         UNCHECKED_SLICE_2,
         [
@@ -81,6 +81,10 @@ fn the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5() {
             "monitor_nesting",
             "stack_guard",
             "stack_bound",
+            "image_vectors",
+            "image_reset_path",
+            "image_segments",
+            "image_extents",
             "fpu_setup",
             "unbound_vector_trap",
             "blackbox",
