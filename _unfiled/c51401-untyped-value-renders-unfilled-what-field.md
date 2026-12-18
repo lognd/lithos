@@ -2,12 +2,13 @@
 id = "01MA5BRR3EH4BXXYKYWD30ZDWX"
 title = "C51401 untyped_value renders unfilled <what>/<field> placeholders"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T19:58:50Z"
-updated = "2026-12-18T20:17:32Z"
+updated = "2026-12-18T20:24:37Z"
 scope = ["crates/cuprite/cuprite-board/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
