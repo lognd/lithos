@@ -2,7 +2,8 @@
 id = "01MA3Y6TM09WCPM202VN533R0Y"
 title = "fix: UNCHECKED_SLICE_2 and its tests agree with 29.5.5 (26 names, image_* unbuilt)"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
