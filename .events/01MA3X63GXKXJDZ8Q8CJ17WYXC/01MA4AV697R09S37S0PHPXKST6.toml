@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["README.md", "changelog.d/01MA3Y0000000000000000J17W.changed.md", "docs/using_qz.md", "examples/apogee_fc/README.md", "examples/apogee_fc/lithos.toml", "examples/bldc_esc/README.md", "examples/blinky/README.md", "examples/blinky/blinky/blinky.qz", "examples/blinky/lithos.toml", "examples/grow_node/README.md", "examples/hello/lithos.toml", "examples/quad_fc/README.md"]
+at = "2026-12-18T10:23:25Z"
+actor = "logandapp"
+rev = 1
