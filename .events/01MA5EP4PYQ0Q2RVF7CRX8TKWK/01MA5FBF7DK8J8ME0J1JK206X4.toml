@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:01:28Z"
+digest = "7f35473d5905a6cd5e6e5b4db1fea91581134f7a6984593be58dfeaa6eaa008c"
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+provider = "file"
+ref = "docs/spec/lithos/13_compiler/13_11_diagnostics.md"
+size = 13575
+status = "measured"
+at = "2026-12-18T21:01:28Z"
+actor = "logandapp"
+rev = 1
