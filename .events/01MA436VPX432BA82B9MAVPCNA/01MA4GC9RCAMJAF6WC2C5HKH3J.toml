@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at fcdf91d953a6 (ci required (failure) https://github.com/lognd/lithos/actions/runs/50277507582/job/155076712914; spec gates (failure) https://github.com/lognd/lithos/actions/runs/50277507582/job/155075057214): base CI red at fcdf91d95 on the spec grammar gate from the docs decision-rows commit; this ticket touches only cuprite-board and conformance cases and passed fmt, clippy and the whole-package nextest locally"
+at = "2026-12-18T11:51:02Z"
+actor = "logandapp"
+rev = 1
