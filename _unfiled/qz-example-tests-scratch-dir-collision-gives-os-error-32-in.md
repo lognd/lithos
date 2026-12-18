@@ -2,7 +2,8 @@
 id = "01MA3F8ZMJPT6AMKCX0GC5MA6F"
 title = "qz example tests: scratch dir collision gives os error 32 in clear_dir"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
