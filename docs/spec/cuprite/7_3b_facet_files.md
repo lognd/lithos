@@ -133,7 +133,7 @@ facet ldo_3v3_150ma {
     } source datasheet(page: 6, table: "electrical characteristics"),
     thermal: {
         t_j_max: 125degC,
-        theta_jp: 50[K/W] basis: .guaranteed,             // as the datasheet prints it, the unit required (`C53122 facet_unit_missing`); stored as the conductance `g_jp` = 0.02 W/K, a lower bound for a `.guaranteed` row (`.typ` or unstated makes E7 `estimated`; 7.3 `thermal`, decision N14-C130, N14-L621)
+        theta_jp: 50[K/W],                                // `basis: .guaranteed` (not read by the grammar yet); as the datasheet prints it, the unit required (`C53122 facet_unit_missing`); stored as the conductance `g_jp` = 0.02 W/K, a lower bound for a `.guaranteed` row (`.typ` or unstated makes E7 `estimated`; 7.3 `thermal`, decision N14-C130, N14-L621)
     } source datasheet(page: 5, table: "thermal information"),
 }
 ```
