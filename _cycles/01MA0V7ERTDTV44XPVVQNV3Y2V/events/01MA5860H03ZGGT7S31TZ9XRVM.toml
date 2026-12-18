@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA585PV8AKHY827P63VC6B1P"
+text = "onboarding fix T5 (NB-01), dispatched by plan"
+at = "2026-12-18T18:56:10Z"
+actor = "logandapp"
+rev = 1
