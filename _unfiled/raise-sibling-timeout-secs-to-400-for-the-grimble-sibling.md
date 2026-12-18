@@ -6,10 +6,10 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T09:41:13Z"
-updated = "2026-12-18T09:41:19Z"
+updated = "2026-12-18T09:41:57Z"
 scope = ["frob.toml"]
 
 [[acceptance]]
 text = "sibling_timeout_secs is 400 with a comment citing the measured 100-130s and the frob_friction entry; no other change"
-bound = false
+bound = true
 +++

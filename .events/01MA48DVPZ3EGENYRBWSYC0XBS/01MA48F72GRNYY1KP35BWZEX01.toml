@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T09:41:57Z"
+digest = "cd7a453d4e15014c0c0728b6ec057850589f07ea7021fd0906cd41b4aa77dade"
+head = "69a0725ac5db48234342a1569137a6fdac52568d"
+provider = "file"
+ref = "frob.toml"
+size = 8734
+status = "measured"
+at = "2026-12-18T09:41:57Z"
+actor = "logandapp"
+rev = 1
