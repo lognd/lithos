@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA58MTDC93C55GHCW1RB588X"
+text = "owner rulings T1-T4 dispatched 2026-12-18"
+at = "2026-12-18T19:04:22Z"
+actor = "logandapp"
+rev = 1
