@@ -6,5 +6,10 @@ category = "todo"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T13:14:41Z"
-updated = "2026-12-18T13:14:41Z"
+updated = "2026-12-18T13:14:43Z"
+scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "changelog.d/**"]
+
+[[acceptance]]
+text = "clippy -D warnings clean on quartzite-front all targets"
+bound = false
 +++
