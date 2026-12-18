@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:32Z"
+digest = "651ed5f1080a433f7820492ce567230096424634246e18fe63df6146c75c2949"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "docs/spec/lithos/04_regolith/4_9_kernel_libraries.md"
+size = 27247
+status = "measured"
+at = "2026-12-18T19:34:32Z"
+actor = "logandapp"
+rev = 1
