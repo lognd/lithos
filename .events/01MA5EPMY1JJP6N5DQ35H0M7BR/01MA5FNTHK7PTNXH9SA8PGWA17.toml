@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:07:02Z"
+digest = "ee6c6310d93877231feb8b1573b37678bad54c2f6438ef839ba2447d2fb7537f"
+head = "e9912006e716509ca09d356ff9c8203819b69ff6"
+provider = "file"
+ref = "docs/spec/lithos/03_syntax/3_2_lexical_grammar.md"
+size = 24952
+status = "measured"
+at = "2026-12-18T21:07:02Z"
+actor = "logandapp"
+rev = 1
