@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:09:53Z"
+digest = "f818a39437f0e1b2d7cd8d6fc073ed594dea0daf2a84982cada8f120c29386ae"
+head = "413dd7d189438aa1e54ec46d53e173934d8a100e"
+provider = "file"
+ref = "conformance/cuprite/C53110_board_declaration_missing/card.md"
+size = 283
+status = "measured"
+at = "2026-12-18T20:09:53Z"
+actor = "logandapp"
+rev = 1
