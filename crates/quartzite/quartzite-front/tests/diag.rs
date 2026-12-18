@@ -25,7 +25,15 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 3] = ["<yyyy-mm-dd>", "<rig scope>", "<dur>"];
+const LITERAL_IN_TEMPLATE: [&str; 6] = [
+    "<yyyy-mm-dd>",
+    "<rig scope>",
+    "<dur>",
+    // the `Q25517` row names the widths it refuses
+    "<u7>",
+    "<u32>",
+    "<u64>",
+];
 
 type Inputs = Vec<(String, Vec<u8>)>;
 
@@ -657,6 +665,14 @@ fn cases() -> Vec<Case> {
             "Q25514",
             program(&format!(
                 "{}\nfn small(x: pct<u16, 0%..=100.005%>) -> pct<u16> {{ x }}\n",
+                blinky()
+            )),
+        ),
+        case(
+            "a wrap out of a decimal scale in a fn body",
+            "Q25517",
+            program(&format!(
+                "{}\nfn narrow(x: pct<u16>) -> pct<u8> {{ return x.to(pct<u8>, .wrap); }}\n",
                 blinky()
             )),
         ),
