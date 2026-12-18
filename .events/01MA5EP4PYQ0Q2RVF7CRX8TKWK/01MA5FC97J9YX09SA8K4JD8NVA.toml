@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:01:55Z"
+digest = "c832619d097b01c044e7995f18bd09e13cdbbf02dbe6207757f0318e35dfb072"
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+provider = "file"
+ref = "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md"
+size = 34044
+status = "measured"
+at = "2026-12-18T21:01:55Z"
+actor = "logandapp"
+rev = 1
