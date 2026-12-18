@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:conformance/quartzite/Q25513_duty_out_of_range__*/**", "creates:conformance/quartzite/Q25517_pct_form_not_built*/**", "creates:conformance/lithos/R2500*_*__shared_*/**", "creates:conformance/lithos/R25009_fixed_precision_lost__decimal_trunc*/**", "creates:conformance/quartzite/Q25512_pct_literal_unitless__shared*/**", "creates:changelog.d/**"]
+new = ["creates:conformance/quartzite/Q25513_duty_out_of_range__*/**", "creates:conformance/quartzite/Q25517_pct_form_not_built*/**", "creates:conformance/lithos/R2500*_*__shared_*/**", "creates:conformance/lithos/R25009_fixed_precision_lost__decimal_trunc*/**", "creates:conformance/quartzite/Q25512_pct_literal_unitless__shared*/**"]
+at = "2026-12-18T06:38:34Z"
+actor = "logandapp"
+rev = 1
