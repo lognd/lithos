@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51301_facet_mismatch__identity_agrees/
+schema = 1
+code = "C51301"
+slug = "facet_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:8"
+message_contains = ["fx_dup_pins", "pin set"]
+witness = { id = "u1", what = "pin set" }
+[accept]
+allow = []
