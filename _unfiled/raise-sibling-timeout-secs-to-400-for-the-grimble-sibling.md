@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T09:41:13Z"
-updated = "2026-12-18T09:41:57Z"
+updated = "2026-12-18T09:52:13Z"
 scope = ["frob.toml"]
 
 [[acceptance]]
