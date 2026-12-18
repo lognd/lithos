@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-18T21:02:33Z"
+digest = "1337e767d9593c545f15b9cec4008cf1e1458573bfedee7672fc490989b24885"
+head = "00f21da1cb7b3efacef13b3ffced1e222f492eea"
+provider = "file"
+ref = "docs/spec/CODES.md"
+size = 467059
+status = "measured"
+at = "2026-12-18T21:02:33Z"
+actor = "logandapp"
+rev = 1
