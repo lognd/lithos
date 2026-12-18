@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:37Z"
+digest = "883a344c84b0b2b2fd632aa482af449b00155de73fb66ab19a0ddf8974a4d1a2"
+head = "14027102af69d5cb927a196f4be03484465fe9ed"
+provider = "file"
+ref = "docs/spec/lithos/04_regolith/4_8_carries.md"
+size = 18792
+status = "measured"
+at = "2026-12-18T20:43:37Z"
+actor = "logandapp"
+rev = 1
