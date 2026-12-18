@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:conformance/lithos/R26344_waiver_ceiling_exceeded__*/**"]
+new = ["creates:conformance/lithos/R26344_waiver_ceiling_exceeded__*/**", "creates:changelog.d/01MA5DM15SNERSR73K3K4PWDQR.changed.md"]
+at = "2026-12-18T20:31:21Z"
+actor = "logandapp"
+rev = 1
