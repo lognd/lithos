@@ -2,12 +2,12 @@
 id = "01MA381WP16H49AE9ZYQ3DRT65"
 title = "qz: opt-in --deny-unchecked on check and build (Q7 qz half, N14-L502, M00129)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T00:15:27Z"
-updated = "2026-12-18T00:15:27Z"
+updated = "2026-12-18T00:31:54Z"
 scope = ["crates/quartzite/qz/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[links]]
