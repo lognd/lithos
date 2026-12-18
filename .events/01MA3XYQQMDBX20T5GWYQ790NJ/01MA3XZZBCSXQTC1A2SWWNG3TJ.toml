@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/YQ790NJ; scope: docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md, docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md, conformance/quartzite/Q25513_duty_out_of_range__*/**, conformance/quartzite/Q25517_pct_form_not_built*/**, conformance/lithos/R2500*_*__shared_*/**, conformance/lithos/R25009_fixed_precision_lost__decimal_trunc*/**, conformance/quartzite/Q25512_pct_literal_unitless__shared*/**; ttl 7200s"
+at = "2026-12-18T06:38:41Z"
+actor = "logandapp"
+rev = 1

@@ -2,12 +2,12 @@
 id = "01MA3XYQQMDBX20T5GWYQ790NJ"
 title = "D2: pct and Duty rulings spec edits, rows N14-L580..L585, Q25517, red cases"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T06:38:12Z"
-updated = "2026-12-18T06:38:40Z"
+updated = "2026-12-18T06:38:41Z"
 labels = ["creates:conformance/quartzite/Q25513_duty_out_of_range__*/**", "creates:conformance/quartzite/Q25517_pct_form_not_built*/**", "creates:conformance/lithos/R2500*_*__shared_*/**", "creates:conformance/lithos/R25009_fixed_precision_lost__decimal_trunc*/**", "creates:conformance/quartzite/Q25512_pct_literal_unitless__shared*/**"]
 scope = ["docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "conformance/quartzite/Q25513_duty_out_of_range__*/**", "conformance/quartzite/Q25517_pct_form_not_built*/**", "conformance/lithos/R2500*_*__shared_*/**", "conformance/lithos/R25009_fixed_precision_lost__decimal_trunc*/**", "conformance/quartzite/Q25512_pct_literal_unitless__shared*/**"]
 
