@@ -2,7 +2,7 @@
 id = "01MA5C6QSE3FCY77VPCTYZJ5R6"
 title = "CA6 cuprite audit V3: theta_jp is K/W, E7 rise P.hi * theta_jp.hi"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
