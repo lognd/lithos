@@ -1,4 +1,4 @@
-//! `cup check [<board>] [--workspace <dir>] [--deny-unchecked]`: the only module of `cup` that touches files.
+//! `cup check [<board>] [--workspace <dir>] [--format text|json] [--deny-unchecked]` and `cup --version`: the only module of `cup` that touches files.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use cuprite_board::{Compiled, compile_board};
 use cuprite_front::{Failure, Source, read_board};
-use regolith_diag::{Diagnostic, ExitClass, Registry, exit_class, render_text};
+use regolith_diag::{Diagnostic, ExitClass, Registry, exit_class, render_json_line, render_text};
 
 use crate::erc_report;
 
@@ -66,13 +66,27 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
         exit: ExitClass::Success,
     };
     let mut errors = 0_usize;
-    match check(argv, cwd, &mut out) {
+    let format = format_of(argv);
+    let result = match arguments(argv) {
+        // `cup --version` (lithos 10.1): the line alone, no summary, no workspace read.
+        Ok(Parsed::Version) => {
+            out.stdout = format!("cup {} build=none\n", env!("CARGO_PKG_VERSION"));
+            return out;
+        }
+        Ok(Parsed::Check(asked)) => check(asked, cwd, &mut out),
+        Err(stop) => Err(stop),
+    };
+    match result {
         Ok(()) => {}
         Err(Stop::Refused(list)) => {
             for d in &list {
                 errors += 1;
                 out.exit = out.exit.max(exit_class(d.code()));
-                if let Ok(t) = render_text(d, Registry::builtin()) {
+                let printed = match format {
+                    Format::Text => render_text(d, Registry::builtin()),
+                    Format::Json => render_json_line(d, Registry::builtin()).map(|l| l + "\n"),
+                };
+                if let Ok(t) = printed {
                     out.stdout.push_str(&t);
                 } else {
                     out.exit = ExitClass::ToolDefect;
@@ -94,56 +108,167 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
             let _ = writeln!(out.stderr, "{line}");
         }
     }
-    let _ = writeln!(
-        out.stdout,
-        "check: {errors} error, 0 report; exit {}",
-        out.exit.code()
-    );
+    let _ = match format {
+        Format::Text => writeln!(
+            out.stdout,
+            "check: {errors} error, 0 report; exit {}",
+            out.exit.code()
+        ),
+        Format::Json => writeln!(
+            out.stdout,
+            "{{\"v\":1,\"summary\":true,\"verb\":\"check\",\"selector\":null,\"counts\":{{\"error\":{errors},\
+             \"report\":0,\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}},\"exit\":{}}}",
+            out.exit.code()
+        ),
+    };
     out
 }
 
+/// `--format` of lithos 10.1: `text` (default) or `json`, one object per line.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Format {
+    Text,
+    Json,
+}
+
+/// The format a refusal prints in: `json` when `--format json` is written anywhere, so an
+/// argument refusal after it is still a JSON stream (the `qz` rule).
+fn format_of(argv: &[String]) -> Format {
+    if argv
+        .windows(2)
+        .any(|w| w[0] == "--format" && w[1] == "json")
+    {
+        Format::Json
+    } else {
+        Format::Text
+    }
+}
+
+/// What the command line asked for: the version line or a check.
+enum Parsed<'a> {
+    Version,
+    Check(Asked<'a>),
+}
+
 /// What the command line asked for.
+#[derive(Clone, Copy)]
 struct Asked<'a> {
     board: Option<&'a str>,
     workspace: Option<&'a str>,
     /// `--deny-unchecked` (N14-L502): an item reported unchecked is a refusal.
     deny_unchecked: bool,
+    /// `--format`: where the `<subject> -> <path>` log line goes (stdout in text, stderr in json).
+    format: Format,
 }
 
-/// The board name asked for, the workspace directory and `--deny-unchecked`, from the command line.
-fn arguments(argv: &[String]) -> Result<Asked<'_>, Stop> {
-    let mut words = argv.iter().map(String::as_str);
+/// The value after a flag, or the refusal for a flag without its value (the `qz` rule).
+fn flag_value<'a>(
+    words: &mut std::slice::Iter<'a, String>,
+    flag: &str,
+    hint: &str,
+) -> Result<&'a str, Stop> {
     match words.next() {
-        Some("check") => {}
-        Some("export") => {
-            return Err(Stop::NotBuilt(
-                "cup: not built: the verb `export`".to_owned(),
+        Some(v) if !v.starts_with("--") => Ok(v.as_str()),
+        _ => Err(argument(format!(
+            "`{flag}` has no value; write `{flag} {hint}`"
+        ))),
+    }
+}
+
+/// The version request or the check asked for: the verb, the board name, the workspace
+/// directory, `--format` and `--deny-unchecked`, from the command line (lithos 10.1). Flags
+/// may stand anywhere; each is written once; `--version` stands alone.
+fn arguments(argv: &[String]) -> Result<Parsed<'_>, Stop> {
+    let mut words = argv.iter();
+    let (mut verb, mut board, mut workspace): (Option<&str>, Option<&str>, Option<&str>) =
+        (None, None, None);
+    let (mut deny_unchecked, mut version, mut format) = (false, false, None);
+    while let Some(a) = words.next().map(String::as_str) {
+        match a {
+            "--deny-unchecked" | "--version" | "--format" | "--workspace" => {}
+            _ if a.starts_with("--") => {
+                if let Some((flag, v)) = a.split_once('=')
+                    && ["--format", "--workspace"].contains(&flag)
+                {
+                    return Err(argument(format!(
+                        "`{a}` is not a form of `cup`; write `{flag} {v}`"
+                    )));
+                }
+                return Err(argument(format!("unknown argument `{a}`")));
+            }
+            _ => {
+                if a.starts_with('-') {
+                    return Err(argument(format!("unknown argument `{a}`")));
+                }
+                match (verb, board) {
+                    (None, _) => match a {
+                        "check" => verb = Some(a),
+                        "export" => {
+                            return Err(Stop::NotBuilt(
+                                "cup: not built: the verb `export`".to_owned(),
+                            ));
+                        }
+                        other => {
+                            return Err(argument(format!("`{other}` is not a verb of `cup`")));
+                        }
+                    },
+                    (Some(_), None) => board = Some(a),
+                    (Some(_), Some(_)) => {
+                        return Err(argument(format!("unknown argument `{a}`")));
+                    }
+                }
+                continue;
+            }
+        }
+        let twice = match a {
+            "--deny-unchecked" => std::mem::replace(&mut deny_unchecked, true),
+            "--version" => std::mem::replace(&mut version, true),
+            "--format" => {
+                let seen = format.is_some();
+                format = Some(match flag_value(&mut words, a, "text|json")? {
+                    "text" => Format::Text,
+                    "json" => Format::Json,
+                    "records" => {
+                        return Err(Stop::NotBuilt(
+                            "cup: not built: `--format records`".to_owned(),
+                        ));
+                    }
+                    v => {
+                        return Err(argument(format!(
+                            "`{v}` is no `--format` value of `cup`; the values are `text` and `json`"
+                        )));
+                    }
+                });
+                seen
+            }
+            _ => {
+                let seen = workspace.is_some();
+                workspace = Some(flag_value(&mut words, a, "<dir>")?);
+                seen
+            }
+        };
+        if twice {
+            return Err(argument(format!("`{a}` written twice; write `{a}` once")));
+        }
+    }
+    if version {
+        if verb.is_some() || deny_unchecked || workspace.is_some() || format.is_some() {
+            return Err(argument(
+                "`--version` takes no verb and no other flag; write `cup --version` alone"
+                    .to_owned(),
             ));
         }
-        Some(other) => return Err(argument(format!("`{other}` is not a verb of `cup`"))),
-        None => return Err(argument("`cup` needs a verb: `check`".to_owned())),
+        return Ok(Parsed::Version);
     }
-    let (mut board, mut workspace, mut deny_unchecked) = (None, None, false);
-    while let Some(a) = words.next() {
-        if a == "--deny-unchecked" {
-            if deny_unchecked {
-                return Err(argument("`--deny-unchecked` written twice".into()));
-            }
-            deny_unchecked = true;
-        } else if a == "--workspace" {
-            let dir = words.next();
-            workspace = Some(dir.ok_or_else(|| argument("`--workspace` needs a value".into()))?);
-        } else if a.starts_with('-') || board.is_some() {
-            return Err(argument(format!("unknown argument `{a}`")));
-        } else {
-            board = Some(a);
-        }
+    if verb.is_none() {
+        return Err(argument("`cup` needs a verb: `check`".to_owned()));
     }
-    Ok(Asked {
+    Ok(Parsed::Check(Asked {
         board,
         workspace,
         deny_unchecked,
-    })
+        format: format.unwrap_or(Format::Text),
+    }))
 }
 
 fn read(root: &Path, rel: &str) -> Result<Vec<u8>, Stop> {
@@ -293,12 +418,13 @@ fn compare_layout(
     Ok(())
 }
 
-fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
+fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
     let Asked {
         board: wanted,
         workspace,
         deny_unchecked,
-    } = arguments(argv)?;
+        format,
+    } = asked;
     let start = workspace.map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
     let root = find_root(&start)?;
     let manifest =
@@ -381,7 +507,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
                     Stop::NotBuilt(format!("cup: tool defect: {rel}: {why}"))
                 }
             })?;
-        let _ = writeln!(out.stdout, "{} -> {rel}", c.carry.subject());
+        push_published(out, c, rel, format);
         push_not_checked(out, c);
         push_erc_report(out, c);
         push_unchecked_claims(out, c);
@@ -481,4 +607,14 @@ fn push_unchecked_claims(out: &mut Run, c: &Compiled) {
         erc_rows
     );
     out.stderr.push_str(&line);
+}
+
+/// The `<subject> -> <path>` line of one published board: stdout in text; a log, so stderr, under
+/// `--format json`, where every stdout line is an object (lithos 10.1).
+fn push_published(out: &mut Run, c: &Compiled, rel: &str, format: Format) {
+    let log = match format {
+        Format::Text => &mut out.stdout,
+        Format::Json => &mut out.stderr,
+    };
+    let _ = writeln!(log, "{} -> {rel}", c.carry.subject());
 }

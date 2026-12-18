@@ -371,3 +371,132 @@ fn without_the_flag_the_exit_and_the_published_netlist_are_unchanged() {
     assert!(root.join(OUT).exists());
     assert!(!text(&out.stdout).contains("M00129"));
 }
+
+/// lithos 10.1 global flags: `cup --version` prints `cup <version> build=none` (a build that is
+/// not an extracted release tree, N14-L425), needs no workspace and exits 0, as `qz` does.
+#[test]
+fn version_prints_the_form_10_1_decides() {
+    let bare = std::env::temp_dir();
+    let out = Command::new(env!("CARGO_BIN_EXE_cup"))
+        .arg("--version")
+        .current_dir(&bare)
+        .output()
+        .expect("cup runs");
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(
+        text(&out.stdout),
+        format!("cup {} build=none\n", env!("CARGO_PKG_VERSION"))
+    );
+    assert!(out.stderr.is_empty());
+}
+
+/// `--version` takes no verb and no `--deny-unchecked` (the `qz` rule): M00104.
+#[test]
+fn version_with_a_verb_or_a_flag_is_refused_as_m00104() {
+    let root = workspace("version_mix", BOARD);
+    for args in [
+        &["check", "--version"][..],
+        &["--version", "check"][..],
+        &["--version", "--deny-unchecked"][..],
+        &["--version", "--version"][..],
+    ] {
+        let out = cup(&root, args);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+        assert!(
+            text(&out.stdout).contains("M00104 argument_unresolved"),
+            "{args:?}"
+        );
+    }
+}
+
+/// `--format text` is the default: the same bytes with and without it, on any verb outcome.
+#[test]
+fn format_text_is_the_default() {
+    let root = workspace("fmt_text", BOARD);
+    let plain = cup(&root, &["check"]);
+    let named = cup(&root, &["check", "--format", "text"]);
+    assert_eq!(plain.status.code(), Some(0), "{}", text(&plain.stderr));
+    assert_eq!(named.status.code(), Some(0));
+    assert_eq!(plain.stdout, named.stdout);
+    assert!(text(&named.stdout).contains("check: 0 error, 0 report; exit 0"));
+    // the flag may come before the verb and after the board
+    let before = cup(&root, &["--format", "text", "check"]);
+    assert_eq!(before.stdout, plain.stdout);
+}
+
+/// `--format json`: one JSON object per stdout line, every one carrying `"v":1`, a clean run
+/// printing exactly one summary object with zero counts (lithos 10.1, Machine output).
+#[test]
+fn format_json_prints_one_summary_object_for_a_clean_run() {
+    let root = workspace("fmt_json", BOARD);
+    let out = cup(&root, &["check", "--format", "json"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert!(root.join(OUT).exists());
+    let stdout = text(&out.stdout);
+    assert_eq!(
+        stdout,
+        "{\"v\":1,\"summary\":true,\"verb\":\"check\",\"selector\":null,\"counts\":{\"error\":0,\
+         \"report\":0,\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0},\"exit\":0}\n"
+    );
+    // the `<subject> -> <path>` line is a log: it goes to stderr, never into the stream
+    assert!(text(&out.stderr).contains(" -> "), "{}", text(&out.stderr));
+}
+
+/// A refusal under `--format json` is one diagnostic object, then the summary with its exit.
+#[test]
+fn format_json_prints_a_diagnostic_object_then_the_summary() {
+    let root = workspace("fmt_json_refused", BOARD);
+    for args in [
+        &["check", "no_board", "--format", "json"][..],
+        &["--format", "json", "frobnicate"][..],
+    ] {
+        let out = cup(&root, args);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+        let stdout = text(&out.stdout);
+        let lines: Vec<&str> = stdout.lines().collect();
+        assert_eq!(lines.len(), 2, "{args:?}: {stdout}");
+        assert!(
+            lines[0].starts_with("{\"v\":1,\"code\":\"M00104\",\"slug\":\"argument_unresolved\""),
+            "{}",
+            lines[0]
+        );
+        assert!(
+            lines[1].starts_with("{\"v\":1,\"summary\":true,\"verb\":\"check\",\"selector\":null,"),
+            "{}",
+            lines[1]
+        );
+        assert!(
+            lines[1].contains("\"counts\":{\"error\":1,\"report\":0,")
+                && lines[1].ends_with("\"exit\":1}"),
+            "{}",
+            lines[1]
+        );
+    }
+}
+
+/// A `--format` with no value, an unknown value, a repeat or an `=` form is M00104; `records`
+/// is the product protocol this build does not read (`not built`, exit class 3).
+#[test]
+fn a_bad_format_is_refused_as_m00104_and_records_is_not_built() {
+    let root = workspace("fmt_bad", BOARD);
+    for args in [
+        &["check", "--format"][..],
+        &["check", "--format", "--deny-unchecked"][..],
+        &["check", "--format", "yaml"][..],
+        &["check", "--format", "json", "--format", "text"][..],
+        &["check", "--format=json"][..],
+    ] {
+        let out = cup(&root, args);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+        let shown = text(&out.stdout);
+        assert!(
+            shown.contains("M00104 argument_unresolved") || shown.contains("\"code\":\"M00104\""),
+            "{args:?}: {shown}"
+        );
+        assert!(!root.join(OUT).exists(), "{args:?}");
+    }
+    let records = cup(&root, &["check", "--format", "records"]);
+    assert_eq!(records.status.code(), Some(3));
+    assert!(text(&records.stderr).contains("cup: not built: `--format records`"));
+    assert!(!root.join(OUT).exists());
+}
