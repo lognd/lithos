@@ -1,5 +1,0 @@
-layout Settings: le version 3 compat backward checksum crc32 store two_slot {
-    gain: u8, trim: u8,
-    migrate(from: 1) { gain: 1, trim: 0 },
-    migrate(from: 2) { gain: 1, trim: 0 },
-}
