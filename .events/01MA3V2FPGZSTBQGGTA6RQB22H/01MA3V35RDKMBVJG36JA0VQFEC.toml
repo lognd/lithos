@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:conformance/cuprite/C5*/**", "creates:changelog.d/**"]
+new = ["creates:changelog.d/**", "creates:conformance/cuprite/C50302_pull_path_count__*/**", "creates:conformance/cuprite/C51002_bus_rise_time_slow__*/**", "creates:conformance/cuprite/C50201_undriven_input__*/**", "creates:conformance/cuprite/C50501_pin_voltage__*/**", "creates:conformance/cuprite/C53121_*/**", "creates:conformance/cuprite/C51501_rail_unprobed__*/**"]
+at = "2026-12-18T05:48:12Z"
+actor = "logandapp"
+rev = 1
