@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:38Z"
+digest = "393befa8629eee310d1fe7efbc45cca83a2017f213b52a983b4463328265f679"
+head = "14027102af69d5cb927a196f4be03484465fe9ed"
+provider = "file"
+ref = "conformance/lithos/R00810_signature_invalid/expect.toml"
+size = 252
+status = "measured"
+at = "2026-12-18T20:43:38Z"
+actor = "logandapp"
+rev = 1
