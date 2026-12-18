@@ -2,7 +2,8 @@
 id = "01MA3983E5VCQR9DQG6TBT7NJ4"
 title = "quartzite front diag.rs: Q25515 case in the rendered-diagnostic table"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
