@@ -1,0 +1,8 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part c1: generic.capacitor { c: >= 100nF, v: 16V, size: 0402 }
+  unused { c1.p1, c1.p2 }: nc;
+}

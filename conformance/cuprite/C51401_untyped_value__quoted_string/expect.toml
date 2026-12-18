@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51401_untyped_value__quoted_string/
+schema = 1
+code = "C51401"
+slug = "untyped_value"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:34"
+message_contains = ["4.7k", "unit", "tolerance"]
+witness = { text = "4.7k" }
+[accept]
+allow = []
