@@ -2,12 +2,12 @@
 id = "01MA5A0KNDE1TRS0VMNW072N53"
 title = "quartzite: exact pct initial value of a shared object"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T19:28:11Z"
-updated = "2026-12-18T19:28:11Z"
+updated = "2026-12-18T19:28:15Z"
 labels = ["creates:crates/quartzite/quartzite-front/src/items/pct_initial.rs", "creates:crates/quartzite/quartzite-front/tests/shared_pct.rs", "creates:crates/quartzite/quartzite-mid/tests/shared_pct.rs"]
 scope = ["crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-mid/src/shared.rs", "crates/quartzite/quartzite-front/src/items/pct_initial.rs", "crates/quartzite/quartzite-front/tests/shared_pct.rs", "crates/quartzite/quartzite-mid/tests/shared_pct.rs"]
 
