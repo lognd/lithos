@@ -1,0 +1,11 @@
+kind = "create"
+title = "conformance stanza: accept verb derive --relock (M00101 phys_changed case)"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["crates/lithos/lithos-conformance/src/stanza.rs", "conformance/lithos/M00101_lock_mismatch__phys_changed/**", "crates/lithos/lithos-conformance/tests/**", "changelog.d/**"]
+acceptance = ["nextest corpus every_case_stanza_parses_and_lints passes", "pre-land spec gates and whole-package nextest of lithos-conformance pass"]
+at = "2026-12-18T22:58:46Z"
+actor = "logandapp"
+rev = 1
