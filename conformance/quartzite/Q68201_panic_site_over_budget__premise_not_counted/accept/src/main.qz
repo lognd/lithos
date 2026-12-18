@@ -1,0 +1,4 @@
+budget { panic_sites: 0 }
+shared level: u16 = 0;
+task t(l: shared u16) { lock l budget 1us { let b: u8 = l.to(u8, .sat); } }
+run t(level) every 10ms deadline 10ms budget 5us on .fault -> reset_system;
