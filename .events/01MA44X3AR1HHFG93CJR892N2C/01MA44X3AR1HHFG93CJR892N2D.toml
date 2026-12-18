@@ -1,0 +1,12 @@
+kind = "create"
+title = "LC1: corpus a/ b/ golden.txt for qz_g1_rename and qz_g1_noclaims"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["conformance/lithos/differential/qz_g1_rename/**", "conformance/lithos/differential/qz_g1_noclaims/**", "crates/lithos/lithos-conformance/tests/differential.rs", "docs/notes/LC1_GAPS.md"]
+acceptance = ["Given the qz_g1_rename and qz_g1_noclaims case dirs, when lithos-conformance tests run, then both load a plan from a/ and b/ with a golden.txt line per member, a fake lithos exiting 3 fails each case, and the real stub lithos reports them as a failed check not a skip; status stays stub"]
+body = "LC1 of docs/notes/LITHOS_CHECK_TICKET_BRIEFS.md. G.1 workspace decision in docs/notes/LC1_GAPS.md."
+at = "2026-12-18T08:39:38Z"
+actor = "logandapp"
+rev = 1
