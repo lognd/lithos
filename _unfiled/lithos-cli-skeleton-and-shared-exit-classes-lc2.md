@@ -2,12 +2,12 @@
 id = "01MA5NRM0VBHKY49S4046WSTGJ"
 title = "lithos-cli skeleton and shared exit classes (LC2)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T22:53:32Z"
-updated = "2026-12-18T22:53:32Z"
+updated = "2026-12-18T22:53:34Z"
 labels = ["creates:crates/lithos/lithos-cli/**", "creates:crates/lithos/lithos-protocol/**"]
 scope = ["crates/lithos/lithos-conformance/src/exit.rs", "Cargo.lock", "crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**"]
 
