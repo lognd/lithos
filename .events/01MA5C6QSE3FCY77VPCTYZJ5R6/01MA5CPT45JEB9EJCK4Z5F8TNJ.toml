@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:15:15Z"
+digest = "719de8ee0e59cfb9c2bfaa3c10e1a09bbfa58b5c006a781bdd3bd9c65b1d0180"
+head = "18990ec59005e10f37f6ac77b09a8102408d1e91"
+provider = "file"
+ref = "conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp"
+size = 58052
+status = "measured"
+at = "2026-12-18T20:15:15Z"
+actor = "logandapp"
+rev = 1
