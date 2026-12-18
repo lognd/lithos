@@ -1,0 +1,4 @@
+board t rev a {
+    part a: generic.gpio_out;
+    unused { a.o }: nc;
+}

@@ -8,6 +8,8 @@ Five boards. The first, `blink rev a`, is the smallest board that checks. `ldo_l
 
 The smallest board that checks: a resistor and an LED across a 5 V header. It uses cuprite only, v0 only, and the two fixture facets `led_green_0603` and `hdr_2p` printed complete in [7.3b](7_3b_facet_files.md).
 
+Run it with `lithos check` after the setup of [chapter 1, 1.7](../lithos/01_overview/1_7_starting_a_new_design.md) (`lithos init`, a manifest, and the two fixture facets of [7.3b](7_3b_facet_files.md) in `pkgs/lib.generic`); the table below is that command's output.
+
 ```cuprite
 use lib.generic.led_green_0603 as led_green;
 use lib.generic.hdr_2p;

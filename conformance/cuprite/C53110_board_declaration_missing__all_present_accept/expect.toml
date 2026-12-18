@@ -1,0 +1,30 @@
+# case: conformance/cuprite/C53110_board_declaration_missing__all_present_accept/
+schema = 1
+code = "C53110"
+slug = "board_declaration_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["boundary", "temp_amb"]
+witness = { board = "t", what = "boundary" }
+[[refuse]]
+code = "C53110"
+slug = "board_declaration_missing"
+at = "src/board.cup:1:1"
+message_contains = ["derating", "derating: none"]
+witness = { board = "t", what = "derating" }
+[[refuse]]
+code = "C53110"
+slug = "board_declaration_missing"
+at = "src/board.cup:1:1"
+message_contains = ["layout", "layout: none"]
+witness = { board = "t", what = "layout" }
+[[refuse]]
+code = "C53110"
+slug = "board_declaration_missing"
+at = "src/board.cup:1:1"
+message_contains = ["power_mode", "power_mode on"]
+witness = { board = "t", what = "power_mode" }
+[accept]
+allow = []

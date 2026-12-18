@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53110_board_declaration_missing__no_derating/
+schema = 1
+code = "C53110"
+slug = "board_declaration_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["derating", "derating: none"]
+witness = { board = "t", what = "derating" }
+[accept]
+allow = []
