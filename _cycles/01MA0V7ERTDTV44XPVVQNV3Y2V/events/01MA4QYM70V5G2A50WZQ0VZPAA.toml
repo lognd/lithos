@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4QYHTP5NSEFVKPBVBMMK2M"
+text = "docs follow-up"
+at = "2026-12-18T14:12:31Z"
+actor = "logandapp"
+rev = 1
