@@ -1,0 +1,4 @@
+module h(x: u8, q: out bool) on sys {
+    rules { always past(x, 1) == x; }          // past of a non-bool in the first cycle after reset has no value
+    q = true;
+}

@@ -1,0 +1,6 @@
+layout Ctl: u8 { en: bool, _: u7 }
+module tx(bus: Apb3, q: out bool) on sys {
+    regmap regs on bus { ctl: Ctl rw; }
+    regs.ctl._ = 1;                           // software-reserved bits are not writable from logic
+    q = regs.ctl.en;
+}

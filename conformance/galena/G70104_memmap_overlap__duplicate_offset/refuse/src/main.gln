@@ -1,0 +1,4 @@
+regmap Dup {
+    a @ 0x10: u8 rw;
+    b @ 0x10: u8 rw;                          // two fields at one offset
+}

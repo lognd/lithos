@@ -1,0 +1,4 @@
+module tx(bus: Apb3, q: out bool) on sys {
+    regmap regs on bus { st: bool w1c; }
+    q = regs.st.value;
+}

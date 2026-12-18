@@ -1,0 +1,4 @@
+module kick_x(kick: bool at cap, en: bool at cap, kick_s: out bool) on sys {
+    let g = kick and en;                      // free logic: no provable spacing shape
+    kick_s = pulse_sync#(stages: 2, dst: sys)(g, reset: group, min_gap: 5cycles);
+}
