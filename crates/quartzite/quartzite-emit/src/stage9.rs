@@ -12,7 +12,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use quartzite_lir::Symbol;
+mod layout;
+
+use quartzite_lir::{AddressMap, Symbol};
 use quartzite_mc::{Decoded, McInstr, McTable, decode};
 use quartzite_obj::{AnnBlock, AnnFn, AnnRowKind, Annotation, BlockEnd, Provenance};
 use regolith_hash::sha256;
@@ -56,6 +58,76 @@ pub enum An7 {
     NotElf,
 }
 
+/// The causes of an AN8 refusal (the vector table, N14-L523).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum An8 {
+    /// The `vectors` segment is shorter than the table the build plan names.
+    TableShort,
+    /// The table address does not meet the alignment of `Q82102 vector_table_misaligned`.
+    TableMisaligned,
+    /// Word 0 is not `__lk.stack.hi`, or that address is in no RAM region.
+    StackWord,
+    /// Word 1 is not the Thumb address of the first `block` row of the reset function.
+    ResetWord,
+    /// A word is not the Thumb address of the root function its slot names.
+    HandlerWord,
+    /// The table does not start at the boot fetch address the build names.
+    TableMisplaced,
+    /// A zero word in the `NMI` or `HardFault` word (never admitted: a fault would fetch 0 and lock up).
+    FaultWordZero,
+    /// A zero word while `unbound_vector_trap` is no name of `Built.unchecked`.
+    ZeroWord,
+    /// A non-zero word in a slot that names no handler.
+    UnnamedWord,
+}
+
+/// The causes of an AN9 refusal (the reset path, N14-L523).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum An9 {
+    /// The reset function has no first `block` row, or a defect of AN2, AN3 or AN6 hides its graph:
+    /// not reported here; this cause is the reset function missing from the annotation.
+    NoResetFunction,
+    /// The `early` call is missing where the build plan names one.
+    EarlyMissing,
+    /// The init loops are not those of the build plan (count, or an order the plan does not state).
+    InitLoops,
+    /// An init loop's `bound` differs from the words of its extent.
+    InitBound,
+    /// No `calls` row of the reset function names the `entry` function, after the init loops.
+    EntryMissing,
+    /// No idle loop (a loop whose header carries `bound .. unbounded`) ends the reset function.
+    IdleMissing,
+    /// An instruction reached before the first init loop loads from a `data`, `bss` or `noinit`
+    /// extent (the static counterpart of LI6).
+    LoadBeforeInit,
+    /// A load before the first init loop whose address the scan cannot decide (fail closed).
+    AddressUnknown,
+}
+
+/// The causes of an AN10 refusal (segments, N14-L523).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum An10 {
+    /// A `PT_LOAD` segment lies inside no one region of the region table.
+    NoRegion,
+    /// Two segments overlap.
+    Overlap,
+    /// The load image of a `data` extent lies outside the region `copy(.data, from:)` names.
+    DataLoadRegion,
+    /// A segment has the execute flag outside a region the table gives `code`.
+    ExecOutsideCode,
+}
+
+/// The causes of an AN11 refusal (RAM extents, N14-L523).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum An11 {
+    /// Two extents overlap.
+    Overlap,
+    /// An extent lies inside no one RAM region.
+    NotInRam,
+    /// A `lo` or `hi` is not a multiple of `extent_align`.
+    Misaligned,
+}
+
 /// One compiler defect stage 9 finds.
 #[allow(clippy::upper_case_acronyms)]
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,6 +166,59 @@ pub enum VerifyDefect {
         /// Why.
         why: An7,
     },
+    /// The vector table (N14-L523).
+    AN8 {
+        /// The word index, or `None` for the table as a whole.
+        word: Option<u32>,
+        /// Why.
+        why: An8,
+    },
+    /// The reset path (N14-L523).
+    AN9 {
+        /// The address of the instruction or of the missing step.
+        addr: u64,
+        /// Why.
+        why: An9,
+    },
+    /// The segments (N14-L523).
+    AN10 {
+        /// The first address of the segment.
+        addr: u64,
+        /// Why.
+        why: An10,
+    },
+    /// The RAM extents (N14-L523).
+    AN11 {
+        /// The extent (`<region>.<kind>` or `stack`).
+        extent: String,
+        /// Why.
+        why: An11,
+    },
+}
+
+impl VerifyDefect {
+    /// The line of N14-L522 after its fixed prefix: `<rule> <what>`.
+    #[must_use]
+    pub fn what(&self) -> String {
+        match self {
+            VerifyDefect::AN2 { addr } => {
+                format!("AN2 unprovenanced executable byte at {addr:#010x}")
+            }
+            VerifyDefect::AN3 { addr, why } => format!("AN3 {why:?} at {addr:#010x}"),
+            VerifyDefect::AN4 { func, read, stated } => {
+                format!("AN4 frame of {func} read {read}, stated {stated}")
+            }
+            VerifyDefect::AN6 { func, why } => format!("AN6 {why:?} in {func}"),
+            VerifyDefect::AN7 { why } => format!("AN7 {why:?}"),
+            VerifyDefect::AN8 { word: Some(w), why } => format!("AN8 {why:?} at vector word {w}"),
+            VerifyDefect::AN8 { word: None, why } => format!("AN8 {why:?} for the vector table"),
+            VerifyDefect::AN9 { addr, why } => format!("AN9 {why:?} at {addr:#010x}"),
+            VerifyDefect::AN10 { addr, why } => {
+                format!("AN10 {why:?} for the segment at {addr:#010x}")
+            }
+            VerifyDefect::AN11 { extent, why } => format!("AN11 {why:?} for extent {extent}"),
+        }
+    }
 }
 
 /// A verified image and what was trusted (AN5): what a grade line must name.
@@ -101,6 +226,63 @@ pub enum VerifyDefect {
 pub struct VerifiedImage {
     /// The trusted rows.
     pub trusted_rows: Vec<Symbol>,
+    /// The checks of AN8 to AN11 that ran and passed (`image self-check: <n> checks`); 0 when no
+    /// [`ImageFacts`] were given.
+    pub checks: u32,
+}
+
+/// One region of the region table the linker read, as stage 9 reads it (29.5.2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageRegion {
+    /// The region name.
+    pub name: Symbol,
+    /// First address.
+    pub lo: u64,
+    /// One past the last address.
+    pub hi: u64,
+    /// The region holds code (its `caps` has the execute capability).
+    pub code: bool,
+    /// The region is RAM (its `caps` has the write capability).
+    pub ram: bool,
+}
+
+/// One `init:` step of the `runtime` block, as the reset path of AN9 reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageInit {
+    /// `copy(.data, from:)` when set, else `zero(.bss)`.
+    pub copy: bool,
+    /// The region the extent runs in.
+    pub region: Symbol,
+}
+
+/// What AN8 to AN11 read besides the image and the annotation (N14-L523): the region table the
+/// linker read, the address map (LK8) and the build plan of the startup unit. The facts come from
+/// the build, never from the image.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageFacts {
+    /// The region table.
+    pub regions: Vec<ImageRegion>,
+    /// The address map of the link.
+    pub map: AddressMap,
+    /// The vector slots after the stack-pointer word; slot 0 is the reset function. `None` is an
+    /// unused slot.
+    pub vectors: Vec<Option<Symbol>>,
+    /// The early phase (29.5.5), where the plan names one.
+    pub early: Option<Symbol>,
+    /// The park function of a failed identity read, where the plan names one.
+    pub park: Option<Symbol>,
+    /// The entry function.
+    pub entry: Symbol,
+    /// The init steps, in order.
+    pub init: Vec<ImageInit>,
+    /// The region `copy(.data, from:)` names (the load image of `data`).
+    pub data_load: Symbol,
+    /// `extent_align` of the architecture (LK8).
+    pub extent_align: u64,
+    /// The names of `Built.unchecked`.
+    pub unchecked: Vec<String>,
+    /// The address the core fetches the table from at reset, where the build knows it.
+    pub boot_fetch: Option<u64>,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -116,6 +298,8 @@ struct Seg {
     va: u64,
     off: usize,
     len: u64,
+    /// `p_memsz`: the bytes the loader maps (zero-filled past `len`).
+    mem: u64,
     exec: bool,
 }
 
@@ -212,6 +396,7 @@ fn parse_elf<'a>(elf: &'a [u8], table: &McTable) -> Option<Image<'a>> {
                 va,
                 off: usize::try_from(off).ok()?,
                 len: filesz,
+                mem: memsz,
                 exec: flags & PF_X != 0,
             });
         }
@@ -262,6 +447,120 @@ struct Ins {
     addr: u64,
     flow: Flow,
     sp: Sp,
+    eff: Eff,
+}
+
+/// What an instruction does to the general registers, as far as AN9 follows constants.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Eff {
+    /// Writes no general register (a store, a compare, a branch, `wfi`, ..).
+    Keep,
+    /// `movs rd, #imm`.
+    MovImm {
+        rd: u8,
+        imm: u32,
+    },
+    /// `ldr rt, [pc, #..]` (the word is read from the pool, see `Flow::PoolLoad`).
+    Pool {
+        rt: u8,
+    },
+    /// `ldr`/`ldrb rt, [rn, #off]` of `bytes` bytes.
+    Load {
+        rt: u8,
+        rn: u8,
+        off: u32,
+        bytes: u8,
+    },
+    /// `adds rd, rn, rm`: an address built from a constant and a value the scan cannot follow.
+    Add {
+        rd: u8,
+        rn: u8,
+        rm: u8,
+    },
+    /// `str rt, [sp, #4*slot]` and `ldr rt, [sp, #4*slot]`: a spill and its reload.
+    SpStore {
+        rt: u8,
+        slot: u32,
+    },
+    SpLoad {
+        rt: u8,
+        slot: u32,
+    },
+    /// `sp` moves: spilled slots no longer line up.
+    SpMove,
+    /// `pop`: writes the registers of `mask` and moves `sp`.
+    PopSp {
+        mask: u16,
+    },
+    /// A row that writes only the registers of `mask` (bit k: `rk`).
+    Write {
+        mask: u16,
+    },
+    /// Anything else: every constant is forgotten.
+    Other,
+}
+
+/// The register effect of a decoded instruction.
+fn eff_of(i: &McInstr) -> Eff {
+    let op = |n: &str| i.operands.get(&Symbol::new(n)).copied();
+    let reg = |n: &str| op(n).and_then(|v| u8::try_from(v).ok());
+    match i.row.as_str() {
+        "movs_i8" => match (reg("rd"), op("imm8").and_then(|v| u32::try_from(v).ok())) {
+            (Some(rd), Some(imm)) => Eff::MovImm { rd, imm },
+            _ => Eff::Other,
+        },
+        "ldr_pc" => reg("rt").map_or(Eff::Other, |rt| Eff::Pool { rt }),
+        "ldr_i5" | "ldrb_i5" => {
+            let bytes: u8 = if i.row.as_str() == "ldr_i5" { 4 } else { 1 };
+            match (
+                reg("rt"),
+                reg("rn"),
+                op("imm5").and_then(|v| u32::try_from(v).ok()),
+            ) {
+                (Some(rt), Some(rn), Some(off)) => Eff::Load {
+                    rt,
+                    rn,
+                    off: off * u32::from(bytes),
+                    bytes,
+                },
+                _ => Eff::Other,
+            }
+        }
+        "pop" => op("regs").map_or(Eff::Other, |m| Eff::PopSp {
+            mask: u16::try_from(m & 0xff).unwrap_or(0),
+        }),
+        "str_sp" => match (reg("rt"), op("imm8").and_then(|v| u32::try_from(v).ok())) {
+            (Some(rt), Some(slot)) => Eff::SpStore { rt, slot },
+            _ => Eff::SpMove,
+        },
+        "ldr_sp" => match (reg("rt"), op("imm8").and_then(|v| u32::try_from(v).ok())) {
+            (Some(rt), Some(slot)) => Eff::SpLoad { rt, slot },
+            _ => Eff::Other,
+        },
+        "add_sp_i7" | "sub_sp_i7" | "push" => Eff::SpMove,
+        "str_i5" | "strb_i5" | "cmp_i8" | "cmp_r" | "nop" | "wfi" | "cpsid_i" | "cpsie_i"
+        | "msr" | "b" | "b_cond" | "udf" => Eff::Keep,
+        "adds_r" => match (reg("rd"), reg("rn"), reg("rm")) {
+            (Some(rd), Some(rn), Some(rm)) => Eff::Add { rd, rn, rm },
+            _ => Eff::Other,
+        },
+        "adds_i8" | "subs_i8" | "subs_r" | "ands" | "orrs" | "eors" | "mvns" | "lsls_i5"
+        | "lsrs_i5" | "asrs_i5" | "muls" | "sdiv" | "udiv" | "adcs" | "sbcs" | "smull"
+        | "smlal" | "mrs" | "mov_r" => {
+            let mut mask = 0u16;
+            for n in ["rd", "rdn", "rdlo", "rdhi", "rt"] {
+                if let Some(r) = reg(n) {
+                    mask |= 1 << (r & 15);
+                }
+            }
+            if mask == 0 {
+                Eff::Other
+            } else {
+                Eff::Write { mask }
+            }
+        }
+        _ => Eff::Other,
+    }
 }
 
 /// Rows of the Thumb table of slice 1 that neither branch nor touch the stack pointer.
@@ -380,7 +679,12 @@ fn decode_row(img: &Image<'_>, table: &McTable, row: &AnnBlock) -> Vec<Slot> {
                 let n = usize::from(n);
                 match classify(addr, &instr) {
                     Some((flow, sp)) if n >= 1 && k + n <= words.len() => {
-                        out.push(Slot::Ok(Ins { addr, flow, sp }));
+                        out.push(Slot::Ok(Ins {
+                            addr,
+                            flow,
+                            sp,
+                            eff: eff_of(&instr),
+                        }));
                         k += n;
                     }
                     _ => {
@@ -785,7 +1089,7 @@ fn graph_defects(
 
 // ---------------------------------------------------------------------------------------------
 
-/// Stage 9 (AN2 to AN7).
+/// Stage 9 (AN2 to AN7); AN8 to AN11 need the facts of [`verify_image_with`].
 ///
 /// # Errors
 /// Every [`VerifyDefect`] found, in the order of 29.5.3 (AN2, AN3 by address, AN4, AN6 by function
@@ -794,6 +1098,22 @@ pub fn verify_image(
     elf: &[u8],
     ann: &Annotation,
     table: &McTable,
+) -> Result<VerifiedImage, Vec<VerifyDefect>> {
+    verify_image_with(elf, ann, table, None)
+}
+
+/// Stage 9 (AN2 to AN7, and AN8 to AN11 when `facts` are given, N14-L523).
+///
+/// # Errors
+/// Every [`VerifyDefect`] found, in the order of 29.5.3 (AN2 by address, AN3 by address, AN4 by
+/// function address, AN6 by function address then cause, AN8, AN9, AN10, AN11, each by address); or
+/// the one AN7 defect.
+#[allow(clippy::too_many_lines)] // one pass over the rules in the order of 29.5.3
+pub fn verify_image_with(
+    elf: &[u8],
+    ann: &Annotation,
+    table: &McTable,
+    facts: Option<&ImageFacts>,
 ) -> Result<VerifiedImage, Vec<VerifyDefect>> {
     // AN7 first; nothing else runs after it fails.
     if sha256(elf) != ann.image {
@@ -866,9 +1186,13 @@ pub fn verify_image(
     fns.sort_by_key(|f| f.addr);
     let mut an4 = Vec::new();
     let mut an6 = Vec::new();
+    let mut shape_bad: BTreeSet<&Symbol> = BTreeSet::new();
     for f in fns {
         let (frame, shape) = graph_defects(ann, f, &decoded);
         an4.extend(frame);
+        if !shape.is_empty() {
+            shape_bad.insert(&f.symbol);
+        }
         an6.extend(shape);
     }
 
@@ -882,6 +1206,21 @@ pub fn verify_image(
     );
     out.extend(an4);
     out.extend(an6);
+    let mut checks = 0;
+    if let Some(facts) = facts {
+        let cx = layout::Cx {
+            img: &img,
+            ann,
+            rows: &rows,
+            decoded: &decoded,
+            bad_fns: &bad_fns,
+            shape_bad: &shape_bad,
+            facts,
+        };
+        let (found, n) = layout::check(&cx);
+        out.extend(found);
+        checks = n;
+    }
     if out.is_empty() {
         let indirect: BTreeSet<u64> = decoded
             .values()
@@ -891,6 +1230,7 @@ pub fn verify_image(
             .collect();
         Ok(VerifiedImage {
             trusted_rows: trusted_rows(ann, &indirect),
+            checks,
         })
     } else {
         Err(out)

@@ -22,7 +22,7 @@ use quartzite_rt::{Idle, InitStep, StartupSpec, startup_unit};
 use regolith_carry::{KindRegistry, PROFILE_V1};
 use regolith_diag::{Code, Diagnostic, Severity, Span, Symbol};
 
-use crate::{BuildFailure, build_units};
+use crate::{BuildFailure, build_units_checked};
 
 /// What a build from source is given. Every file is bytes; `qz` opens none.
 #[derive(Debug, Clone, Copy)]
@@ -56,6 +56,10 @@ pub struct Built {
     pub unchecked: Vec<&'static str>,
     /// The `unchecked claims:` line, when the program writes a claim (decision N14-L475).
     pub claims_line: Option<String>,
+    /// The checks of the image self-check (AN8 to AN11) that ran and passed.
+    pub self_check: u32,
+    /// The facts AN8 to AN11 read, `None` for a profile they do not cover.
+    pub image_facts: Option<quartzite_emit::ImageFacts>,
 }
 
 /// Why a build from source failed. Only `User`, and `Build(BuildFailure::Link(..))`, are the
@@ -758,7 +762,16 @@ pub(crate) fn check_all_reporting(
     let rows = instruction_rows(&facts);
     let configured = backend.with_instructions(&rows);
     let backend = configured.as_deref().unwrap_or(backend);
-    if let Err(e) = build_units(&units, &lowered.foreign, backend, &regions, table) {
+    let graphed = graphed_of(&graph, &board, &checked, &facts, tests);
+    let make_facts = |l: &Linked| image_facts(&spec, &regions, l, &graphed.unchecked);
+    if let Err(e) = build_units_checked(
+        &units,
+        &lowered.foreign,
+        backend,
+        &regions,
+        table,
+        &make_facts,
+    ) {
         let mut all = Vec::new();
         if matches!(e, BuildFailure::Backend(_))
             && let Ok(vb) = verify_all(&units, &lowered.foreign)
@@ -774,8 +787,73 @@ pub(crate) fn check_all_reporting(
         }
         return Err(all);
     }
-    let graphed = graphed_of(&graph, &board, &checked, &facts, tests);
     Ok((graphed, expired_waivers(&checked, today)))
+}
+
+/// The facts AN8 to AN11 read (N14-L523), from the build plan, the region table and the link's map,
+/// never from the image. `None` for a profile the checks do not cover (AVR has no vector table of
+/// words).
+fn image_facts(
+    spec: &StartupSpec,
+    regions: &RegionTable,
+    linked: &Linked,
+    unchecked: &[&'static str],
+) -> Option<quartzite_emit::ImageFacts> {
+    if spec.arch.as_str().starts_with("avr") {
+        return None;
+    }
+    let has = |r: &quartzite_link::Region, c: &str| r.caps.iter().any(|k| k.as_str().contains(c));
+    let mut f = quartzite_emit::ImageFacts {
+        regions: regions
+            .regions
+            .iter()
+            .map(|r| quartzite_emit::ImageRegion {
+                name: r.name.clone(),
+                lo: r.lo,
+                hi: r.hi,
+                code: has(r, "x"),
+                ram: has(r, "w"),
+            })
+            .collect(),
+        map: linked.map.clone(),
+        vectors: spec.vectors.clone(),
+        early: spec.early.clone(),
+        park: spec.park.clone(),
+        entry: spec.entry.clone(),
+        init: spec
+            .init
+            .iter()
+            .map(|s| match s {
+                InitStep::Zero { region } => quartzite_emit::ImageInit {
+                    copy: false,
+                    region: region.clone(),
+                },
+                InitStep::Copy { region } => quartzite_emit::ImageInit {
+                    copy: true,
+                    region: region.clone(),
+                },
+            })
+            .collect(),
+        data_load: regions
+            .place
+            .get(&Symbol::new("data_load"))
+            .cloned()
+            .unwrap_or_else(|| Symbol::new("")),
+        extent_align: 4,
+        unchecked: unchecked.iter().map(|s| (*s).to_owned()).collect(),
+        boot_fetch: regions
+            .place
+            .get(&Symbol::new("vectors"))
+            .and_then(|n| regions.regions.iter().find(|r| &r.name == n))
+            .map(|r| r.lo),
+    };
+    // A debug build reads one test hook: `QZ_TEST_INJECT=corrupt_image` breaks a fact so the
+    // self-check must refuse (a release build has none).
+    #[cfg(debug_assertions)]
+    if std::env::var_os("QZ_TEST_INJECT").is_some_and(|v| v == "corrupt_image") {
+        f.map.stack.hi += 4;
+    }
+    Some(f)
 }
 
 /// What a program that passed stage 3 reports: the ledger, the takes, the checks not run and the
@@ -885,15 +963,32 @@ pub(crate) fn build_reporting(
     let rows = instruction_rows(&facts);
     let configured = backend.with_instructions(&rows);
     let backend = configured.as_deref().unwrap_or(backend);
-    let linked = build_units(&units, &lowered.foreign, backend, &regions, table)
-        .map_err(ProgramFailure::Build)?;
+    let g = graphed_of(&graph, &board, &checked, &facts, tests);
+    let make_facts = |l: &Linked| {
+        // Test hook (debug builds): `SKIP_LAYOUT` lets a test obtain the image of a build whose
+        // layout checks AN8 to AN11 would refuse, to corrupt it by hand.
+        #[cfg(debug_assertions)]
+        if SKIP_LAYOUT.load(std::sync::atomic::Ordering::SeqCst) {
+            return None;
+        }
+        image_facts(&spec, &regions, l, &g.unchecked)
+    };
+    let (linked, self_check) = build_units_checked(
+        &units,
+        &lowered.foreign,
+        backend,
+        &regions,
+        table,
+        &make_facts,
+    )
+    .map_err(ProgramFailure::Build)?;
     let reports = expired_waivers(&checked, today);
     // The masked regions of the `lock` bodies follow the lines the takes solved (21.1, N14-L468).
     let ledger_line = std::iter::once(graph.ledger_line())
         .chain(lowered.regions)
         .collect::<Vec<_>>()
         .join("\n");
-    let g = graphed_of(&graph, &board, &checked, &facts, tests);
+    let facts_of_built = image_facts(&spec, &regions, &linked, &g.unchecked);
     let built = Built {
         units,
         foreign: lowered.foreign,
@@ -903,6 +998,13 @@ pub(crate) fn build_reporting(
         taken: g.taken,
         unchecked: g.unchecked,
         claims_line: g.claims_line,
+        self_check,
+        image_facts: facts_of_built,
     };
     Ok((built, reports))
 }
+
+/// Test hook (debug builds): while set, the layout checks AN8 to AN11 do not gate the build, so a
+/// test can take the image of a build they would refuse and corrupt it by hand.
+#[cfg(debug_assertions)]
+pub static SKIP_LAYOUT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

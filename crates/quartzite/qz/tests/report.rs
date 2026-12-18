@@ -66,6 +66,7 @@ fn outcome(verb: &'static str) -> RunOutcome {
         claims_line: None,
         tests: None,
         waivers: Vec::new(),
+        self_check: None,
     }
 }
 
