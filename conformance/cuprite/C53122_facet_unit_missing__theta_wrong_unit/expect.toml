@@ -1,4 +1,4 @@
-# case: conformance/cuprite/C50701_dissipation__theta_wrong_unit/
+# case: conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/
 schema = 1
 kind = "diagnostic"
 status = "stub"
