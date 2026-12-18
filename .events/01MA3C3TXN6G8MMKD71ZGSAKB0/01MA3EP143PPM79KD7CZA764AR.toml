@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T02:11:16Z"
+digest = "a7cbf3a966cfd6bba9cfd98031acb615e60741197b0bc97bd1d2504c9853f1cf"
+exit_code = 0
+head = "40ccc5b4dbc2c42268cfb167949d623777a73889"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 95cd0b0f-28f0-4d98-82e3-0f82b2556e6b with nextest profile: default
+    Starting 4 tests across 19 binaries (281 tests skipped)
+        PASS [   0.098s] quartzite-front::claims a_dyn_bench_on_an_article_scope_is_accepted
+        PASS [   0.114s] quartzite-front::claims a_dyn_bench_on_a_rig_scope_is_r26327
+        PASS [   0.118s] magnetite::manifest bench_scopes_are_read_and_a_bad_value_is_refused
+        PASS [   0.153s] quartzite-front::claims a_dyn_bench_on_an_undeclared_scope_is_r26327
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.154s] 4 tests run: 4 passed, 281 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p magnetite -E test(~a_dyn_bench_on)+test(=bench_scopes_are_read_and_a_bad_value_is_refused)"
+size = 837
+status = "measured"
+test_count = 4
+tests_digest = "708922c201400bc6aaa3ff15f94d39a31d2c82bd0da0e2cfa1f390b38b58b085"
+at = "2026-12-18T02:11:16Z"
+actor = "logandapp"
+rev = 1
