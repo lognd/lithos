@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:31Z"
+digest = "dd7a98560a9ba2de5c1f0c1814f22855c3689c1d75d85814f76c190ebe94d06f"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "docs/spec/lithos/04_regolith/4_5_type_spine.md"
+size = 5678
+status = "measured"
+at = "2026-12-18T19:34:31Z"
+actor = "logandapp"
+rev = 1
