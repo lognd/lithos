@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53726_switching_band_missing__qg_vgs_exceeded/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53726"
+slug = "switching_band_missing"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["qg_conditions"]

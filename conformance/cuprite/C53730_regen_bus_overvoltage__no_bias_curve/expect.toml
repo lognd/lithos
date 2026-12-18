@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53730_regen_bus_overvoltage__no_bias_curve/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53730"
+slug = "regen_bus_overvoltage"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["derating_curves"]
