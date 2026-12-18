@@ -7,19 +7,19 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T21:53:18Z"
-updated = "2026-12-18T21:53:39Z"
+updated = "2026-12-18T22:10:36Z"
 labels = ["conformance", "galena", "creates:conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 
 [[acceptance]]
 text = "Case dir holds card.md, expect.toml (full), refuse/ and accept/ workspaces differing only in carries/carries.toml (off_check outcome unproved:bound_k vs proved), per 11.11 line 160 and N14-L644"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Only registered codes cited; conformance_lint, codes_lint, codes_index, link_check, ascii_check, keywords_check, gates.py and grammar gate pass, new_fail=0"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "SatFace error-reversal vector reported as a gap: Rust test vector under the L601 code ticket, no conformance case form"
-bound = false
+bound = true
 +++
