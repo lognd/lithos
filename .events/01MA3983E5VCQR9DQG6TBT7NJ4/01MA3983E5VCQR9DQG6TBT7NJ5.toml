@@ -1,0 +1,8 @@
+kind = "create"
+title = "quartzite front diag.rs: Q25515 case in the rendered-diagnostic table"
+type = "bug"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T00:36:19Z"
+actor = "logandapp"
+rev = 1
