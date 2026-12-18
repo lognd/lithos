@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25506_float_equality__not_equal/
+schema = 1
+code = "R25506"
+slug = "float_equality"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:35"
+message_contains = ["!="]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+fn same(a: f32, b: f32) -> bool { a in b +/- 1ulp }
