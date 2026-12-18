@@ -4,10 +4,23 @@ lithos is a family of type-checked languages for engineering hardware: firmware,
 circuit boards, mechanics and fluids. The aim is that a design mistake is reported by a
 compiler, with a file and a line, before it reaches a bench.
 
+| language | tool | for |
+|---|---|---|
+| quartzite | `qz` | firmware (built today, a subset) |
+| cuprite | `cup` | circuit boards: parts, nets, rails (netlist only today) |
+| galena | `gln` | FPGA logic (specified, not built) |
+| hematite, fluorite | `hem`, `flu` | mechanics; fluids and thermal (specified, not built) |
+
+The shared kernel is regolith; `lithos` is the umbrella command (a stub today).
+
 It is in early development, with no release. Today one path works end to end: `cup` forms a
 board's netlist, and `qz`, the compiler of the firmware language quartzite, checks the example
 program and builds it into an ARM ELF image. Nothing it builds is verified for timing, stack or
 electrical rules, and the image is not for a device that matters.
+
+Terms: a netlist is the board's parts and connections as `cup` writes them; an ELF image is the
+firmware file `qz build` writes. More in the [glossary](docs/spec/GLOSSARY.md) and in "Words
+used here" in [Using qz](docs/using_qz.md).
 
 ## Why a type-checked hardware language
 
@@ -42,7 +55,7 @@ Delete the `supervise` line, so that nothing restarts the chip if `blink` hangs,
 ## Quickstart
 
 You need git, [rustup](https://rustup.rs) (the pinned Rust version is installed for you) and a C
-linker.
+linker for the host, to build lithos itself (the firmware it builds needs none).
 
 ```sh
 git clone https://github.com/lognd/lithos
@@ -54,11 +67,32 @@ cd examples/blinky
 ../../target/debug/qz build
 ```
 
-`cup check` prints the path of the netlist it wrote and the rows it did not check. `qz check` prints:
+Run `cup check` first. `cup check` prints the path of the netlist it wrote and the rows it did
+not check: a screenful of names (`not checked: assumed, carry, erc:E10 ..`) and an `unchecked
+claims` line. Both are expected: they list what was read and not evaluated (see "What is not
+checked yet" in [Using qz](docs/using_qz.md)); none is an error. `erc:E<n>` are electrical rules not
+run yet. `qz check` prints:
 
 ```text
 check: 0 error, 0 report; exit 0
 ```
+
+Check the exit code (`echo $?` in Git Bash, `$LASTEXITCODE` in PowerShell): 0 is success, and 3
+means the tool refused something it has not built, even when the summary line says `0 error`.
+If `qz` says `R26003 subject_unresolved` and suggests `git checkout`, ignore that suggestion and
+run `cup check` (the wording of that fix-it is a known defect).
+
+`qz` reads the netlist that `cup check` wrote, so the order matters. A `cup check` that is
+refused, for example by `--deny-unchecked`, removes that netlist; `qz` then stops with
+`R26003 subject_unresolved` until `cup check` succeeds again. A `not built` message is followed
+by a summary line that still says `0 error`: the exit code (3) is what tells you the run did not
+succeed.
+
+There is no `--help`. `qz` has the verbs `check`, `build` and `test`; `cup` has `check`. See
+[Using qz](docs/using_qz.md) for the flags.
+
+The commands write `.lithos/` and `derived/` inside the example (`derived/quartzite/` and `.lithos/` are ignored by git). Copy the example
+first if you want a clean tree.
 
 `build` writes `@default.elf`, a low-level listing and an annotation file under
 `derived/quartzite/blinky/`. It first lists the checks that are specified and not run yet, so
@@ -72,12 +106,28 @@ On Windows, clone with `git clone -c core.longpaths=true` (some paths are long);
 `..\..\target\debug\cup`). See [Building lithos](docs/build.md),
 [Using cup](docs/using_cup.md) and [Using qz](docs/using_qz.md) for more.
 
+## Write your own
+
+There is no `qz new` and no minimal workspace. Copy `examples/blinky` to a new directory outside
+the repository, edit `blinky/blinky.qz`, and run `cup check` then `qz check`. Programs from the
+specification's [First programs](docs/spec/quartzite/00_front/01_first_programs.md) page are
+refused as `not built` (`#![profile]` is not built): delete the `#![profile]` line and write each
+decision the profile would default (the policy line, `let cause`, a `runtime` block, a
+`supervise` line), as `blinky.qz` does. The smallest edit that works: change `every 500ms` to
+`every 200ms` and rerun. A new board needs its own `.cup` (about 125 lines for blinky's); copy
+`board/sensor_board.cup` the same way. The six workspaces under [examples/](examples) are the
+templates for what builds today.
+
+Mistakes and what they report: `every 500` is `R25201 dimensionless_literal`; deleting the
+`supervise` line is `Q37202 decision_watchdog_missing`; `led.set(1)` is `R25301 kind_mismatch`
+(the `= note:` line says a number was written where a bool is expected).
+
 ## What works today
 
 - `cup check`: compiles a board of the supported subset to its netlist, which `qz` reads. No
   electrical rule check runs yet ([Using cup](docs/using_cup.md)).
 - `qz check`: reads the workspace, the program and the board's netlist, and reports errors with a
-  code, a message and a position, as text or JSON.
+  code, a message and a position, as text or JSON (`qz --format json check`).
 - `qz build`: compiles and links the program with lithos's own backend and linker, with no C
   toolchain for the target.
 - A subset of quartzite: what [the example](examples/blinky) uses and a little around it. A
@@ -112,7 +162,7 @@ that is never run (`cup` lists nets with more than one output as notes and does 
 |---|---|
 | `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`) and the products |
 | `docs/` | the specification and guides |
-| `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built |
+| `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built (`hello` prints nothing on purpose: its README says why) |
 | `conformance/` | conformance cases ([about](conformance/README.md)) |
 | `design/` | grimble models of the toolchain's design |
 | `tools/` | repository scripts and specification gates ([about](tools/README.md)) |

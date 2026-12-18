@@ -1,0 +1,4 @@
+block: RESET_REFUSED;
+// ticket ~1XFPCY9 (V1a), decision N14-L524, quartzite 16.1b. FIXTURE VALUES (cuprite 7.3b): not a vendor claim; not verified.
+// refused: 0x10000 does not fit a 16 bit layout
+register AB @ 0x00: Ab { A: u8 rw, B: u8 rw } = 0x10000;

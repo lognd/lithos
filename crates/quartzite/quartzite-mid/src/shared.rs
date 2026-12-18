@@ -1,5 +1,5 @@
 //! `shared` objects: their layout, initial image and report line (quartzite 21.1 Atomic width, 29.5.5
-//! runtime data; ticket ~8BBB3TS, design `docs/notes/shared_items_design_2026-12-15.md`).
+//! runtime data; ticket ~8BBB3TS).
 //!
 //! An object no wider than the architecture's `atomic_width` is one aligned item and is read and
 //! written by one access, so no masked region is needed; a wider one needs the masked region

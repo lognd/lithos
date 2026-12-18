@@ -1,0 +1,4 @@
+block: RESET_REFUSED;
+// ticket ~1XFPCY9 (V1a), decision N14-L524, quartzite 16.1b. FIXTURE VALUES (cuprite 7.3b): not a vendor claim; not verified.
+// refused: field level = v is not read in a fact file in v0
+register CR @ 0x00: Cr { A: u8 rw = 1, _: u24 };

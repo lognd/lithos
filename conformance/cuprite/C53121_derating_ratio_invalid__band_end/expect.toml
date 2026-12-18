@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53121_derating_ratio_invalid__band_end/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53121"
+slug = "derating_ratio_invalid"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_11_power_budget_by_mode.md"
+message_contains = ["derating.voltage"]

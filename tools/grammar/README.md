@@ -1,10 +1,9 @@
 # tools/grammar/ -- the strict PEG grammar gate
 Status: current
 
-The programs that grammar.ebnf.md (Specification checks) names. They are the handoff's own gate
-scripts, imported by ticket ~QCF4TWP from the research tree
-`lithos-research/_work/nov14/tools/grammar/` (newest copy; the `.pre_d*` backups and the older
-`lithos-research/tools/grammar/` copy were not imported). Python standard library only, run as
+The programs that grammar.ebnf.md (Specification checks) names. They are the original gate
+scripts, imported by ticket ~QCF4TWP from the maintainers' research tree (newest copy; backups
+and an older copy were not imported). Python standard library only, run as
 `python -I`. Up: [tools/README.md](../README.md). Results: [strict_summary.txt](../../docs/spec_review/QCF4TWP/strict_summary.txt),
 [strict_report.tsv](../../docs/spec_review/QCF4TWP/strict_report.tsv), [rs_compare.md](../../docs/spec_review/QCF4TWP/rs_compare.md),
 [indep_results.md](../../docs/spec_review/QCF4TWP/indep_results.md).
@@ -22,7 +21,7 @@ scripts, imported by ticket ~QCF4TWP from the research tree
 Patches to the copies (diff against the source is exactly these):
 
 1. `threading.stack_size(512 MiB)` -> 200 MiB in `check_grammar.py` and `check_keywords.py`
-   (Windows rejects 512 MiB; 256 MiB is rejected too on this ARM64 Python 3.12).
+   (Windows rejects 512 MiB; 256 MiB is rejected too on ARM64 Python 3.12).
 2. `check_grammar.py --corpus <dir>` (function `corpus_blocks`): every `.qz .qzp .qzf .gln .cup .hem
    .flu` file under the conformance root is one more block; the file a stage-1 case's first
    `[[refuse]] at` names must give that code on that line (a step-6 code only through its row, as for

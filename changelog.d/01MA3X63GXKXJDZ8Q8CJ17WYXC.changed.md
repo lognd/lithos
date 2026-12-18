@@ -1,0 +1,1 @@
+README quickstart gains the language table, exit-code and no-help notes and a Write your own section; using_qz explains diagnostic messages and spec section numbers; example READMEs no longer hard-code the erc row count.
