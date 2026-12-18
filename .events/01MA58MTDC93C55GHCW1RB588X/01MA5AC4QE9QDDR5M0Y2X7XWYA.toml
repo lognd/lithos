@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:28Z"
+digest = "340f83ec0baf0519f3175e09e79f56ac4b975068eea48e75bef7fb6c4c3da5e0"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "docs/spec/galena/6_5_protocols_waves_properties.md"
+size = 7496
+status = "measured"
+at = "2026-12-18T19:34:28Z"
+actor = "logandapp"
+rev = 1
