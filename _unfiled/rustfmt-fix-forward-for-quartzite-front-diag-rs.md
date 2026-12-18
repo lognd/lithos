@@ -2,7 +2,8 @@
 id = "01MA3B68GFTPRBXM5K3KQQN842"
 title = "rustfmt fix-forward for quartzite-front diag.rs"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
