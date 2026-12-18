@@ -1,0 +1,35 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T22:49:53Z"
+digest = "9b8c3c66b687aa55b959500b766082bee94a0db041a07dfa010225293734a3f6"
+exit_code = 0
+head = "c608a3915433341ca12e3c7f097b07ebe52b5eae"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling regolith-rng v0.1.0 (<worktree>\crates\regolith\regolith-rng)
+   Compiling serde_json v1.0.157
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.03s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID cc851870-145e-4661-b5f0-11d4795053a8 with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.010s] regolith-rng::vectors each_key_part_separates_streams
+        PASS [   0.015s] regolith-rng::vectors draws_match_vectors_of_record
+        PASS [   0.018s] regolith-rng tests::draws_walk_the_block_counter_low_word_first
+        PASS [   0.023s] regolith-rng tests::random123_known_answers
+        PASS [   0.027s] regolith-rng tests::first_block_words_match_vectors_of_record
+        PASS [   0.032s] regolith-rng tests::stream_derivation_matches_vectors_of_record
+        PASS [   0.036s] regolith-rng::vectors a_cloned_stream_forks_at_the_same_draw
+        PASS [   0.086s] regolith-rng::vectors streams_are_stable_under_reordering_of_unrelated_streams
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.088s] 8 tests run: 8 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p regolith-rng"
+size = 1268
+status = "measured"
+test_count = 8
+tests_digest = "a0d1f8918d958b8839d885ceaa4f9bbcdcdefa778db815a3f1a0933809f3c26c"
+at = "2026-12-18T22:49:53Z"
+actor = "logandapp"
+rev = 1
