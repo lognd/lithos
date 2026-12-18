@@ -8,12 +8,12 @@ toolchain refuses or cannot lower a piece, the piece is left as a marked gap bel
 `cup check` and `qz build` end with exit 0. No claim of correctness or safety follows from that: most
 of the design is carried, not checked or not lowered (see below). All chip, part and igniter data is
 fixture data, not verified against the datasheet text. The commands below were run on a copy of this
-directory.
+directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
 
 ```
 cup check
 cuprite:apogee_fc@r1: not checked: carry, driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, require, testpoint
-cuprite:apogee_fc@r1: unchecked claims: 4 require rows, 11 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:apogee_fc@r1: unchecked claims: 4 require rows, 11 other rows, and N erc rows; none of them changes the exit code
 cuprite:apogee_fc@r1: note: driver_contention: net spi1_miso: output of u_baro_b.sdo, u_imu.sdo, u_mcu.pa6 not read
 cuprite:apogee_fc@r1: note: driver_contention: net spi2_miso: output of u_flash.do, u_mcu.pb14 not read
 cuprite:apogee_fc@r1: note: driver_contention: net gps_tx: output of u_gps.tx, u_mcu.pa3 not read
