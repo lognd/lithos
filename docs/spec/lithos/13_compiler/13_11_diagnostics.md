@@ -6,7 +6,7 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.10 Determinism, increment
 
 | Code shape | Raised by | Stage digit | Registered in |
 |---|---|---|---|
-| `R0ffnn` | regolith carry and profile acceptance | 0 | [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md) (`R00801 format_version_unsupported` to `R00813 platform_scope_mismatch`) |
+| `R0ffnn` | regolith carry and profile acceptance | 0 | [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md) (`R00801 format_version_unsupported` to `R00814 carry_schema_invalid`) |
 | `R1ffnn` | regolith lexer and the shared grammar | 1 | [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md) (`R10101 lexical_invalid`, `R10102 reserved_word_as_name`, `R10103 unit_bare_si_prefix` to `R10107 line_end_or_tab_noncanonical`, `R10201 syntax_unexpected` to `R10212 keyword_near_miss`, `R10317 bracket_as_interval` to `R10321 sugar_core_spelling_refused`) |
 | `R2ffnn` | regolith type spine, uncertainty, obligation and scenario checks, and the `use`, ledger and release checks | 2 | [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md); the `R263nn` series continues by CANON K30 rule 4 |
 | `Q`, `G`, `C`, `H`, `F` with stage 0 to 9 | the product's front end and domain IRs | the product's stage table (13.2) | the product's diagnostics section ([quartzite s32](../../quartzite/06_diagnostics/s32_error_codes/00_intro_and_rules.md), [galena 6.13](../../galena/6_13_diagnostics.md), [cuprite 7.18](../../cuprite/7_18_diagnostics.md), [hematite 14](../../hematite/HEMATITE_SPEC_part2.md), [fluorite 7](../../fluorite/FLUORITE_SPEC_part2.md)) |
@@ -57,17 +57,17 @@ Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/R
 
 | Code | Slug | Fires on | Source rule |
 |---|---|---|---|
-| `R10101` | `lexical_invalid` | a token the lexical rules refuse: a byte outside the lexical table (lithos 3.2, Encoding), a decimal with a leading zero before another digit (`007`; `0.5` and `0.0` are legal), a decimal of four or five digits with a leading zero outside a `size` position, a date outside an `@` pin, a string the 3.2 Strings row refuses | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
+| `R10101` | `lexical_invalid` | a token the lexical rules refuse: a byte outside the lexical table (lithos 3.2, Encoding), a decimal with a leading zero before another digit (`007`; `0.5` and `0.0` are legal), a decimal of four or five digits with a leading zero outside a `size` position, a date outside an `@` pin, a string the 3.2 Strings row refuses, a decimal with no digit before its point (`.5`; decision N14-L728) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10102` | `reserved_word_as_name` | one of the 14 G words or the four expression words `orelse`, `try`, `else`, `within` in a name position, or a PEG control or expression terminal (`if match for while return break continue select`) used as a name in value position (decision N14-L226); there is no raw-identifier escape in v0; a quartzite source file is an implicit module, so `module` is not a G word and is unreserved there (quartzite s02, decision Q51); in galena and cuprite it is an R item head | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10103` | `unit_bare_si_prefix` | a number with a bare SI prefix and no unit (`100k`, `4u7`) outside an importer slot | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10104` | `unit_compound_suffix` | a compound unit written as a bare suffix (`0.5L/s`, `400mm^2`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10105` | `literal_prefix_case_confusable` | two literals in one file with the same number and the same unit symbol that differ only in the case of the prefix (`1mV` beside `1MV`); literals whose numbers differ (`1Mohm` beside `100mohm`) are not confusable | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10106` | `name_case_invalid` | a declared value name that is not `[a-z][a-z0-9_]*`, a declared type name that is not capitalized or a registered builtin, or a name with a leading `_` | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
+| `R10107` | `line_end_or_tab_noncanonical` | a CR before LF or a TAB outside strings, reported once per file; fixed level `report`, never refuses; fix-it `lithos fmt` | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10201` | `syntax_unexpected` | a token the registered grammar does not allow, including a doc comment attached to no item; the CST error node | [lithos 3.3](../03_syntax/3_3_declaration_grammar.md) |
 | `R10202` | `directive_unknown` | a directive name registered by no language in scope | [lithos 3.2.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10203` | `directive_target_invalid` | a known directive on a target it does not declare | [lithos 3.2.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10204` | `keyword_foreign` | an item head registered by another product at item start | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
-| `R10321` | `sugar_core_spelling_refused` | the core spelling of a fact where a registered sugar has exclusive territory | [lithos 3.1](../03_syntax/3_1_principles.md) |
 | `R10205` | `precedence_undefined_between_groups` | two operators of unrelated precedence groups with no parentheses (`a and b or c`, `a & b == c`); a bitwise chain of two operator kinds (`a | b & c`) is `R10201 syntax_unexpected` (one operator kind per chain, grammar `bitwise`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10206` | `comparison_chained` | a chained comparison (`a < b < c`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10207` | `operator_whitespace_asymmetric` | a binary operator with trivia on one side only (`a* b`, `a -b`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
@@ -76,7 +76,13 @@ Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/R
 | `R10210` | `argument_positional_after_named` | a positional argument, or a spread, after a named argument | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10211` | `terminator_mismatch` | an entry closed by `,` where rule T wants `;`, or the reverse | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10212` | `keyword_near_miss` | an unregistered word in a head or clause position that the registry's `near_miss` column lists for a registered word, or that is within one edit (two for words over six letters) of one (grammar.ebnf.md, Refusals step 4) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
+| `R10317` | `bracket_as_interval` | a `[a, b]` list in an interval position; fix-it `a..=b` | [lithos 3.4](../03_syntax/3_4_quantities.md) |
+| `R10318` | `retired_distribution_word` | the retired `gauss(..)` spelling; fix-it `norm(..)` | [lithos 4.4](../04_regolith/4_4_affine_engine_and_two_bounds.md) |
+| `R10319` | `proto_layer_foreign` | a proto layer written outside its owner's language | [lithos 4.9](../04_regolith/4_9_kernel_libraries.md) |
+| `R10320` | `wave_lanes_ragged` | a wave literal whose lanes differ in length | [lithos 4.9](../04_regolith/4_9_kernel_libraries.md) |
+| `R10321` | `sugar_core_spelling_refused` | the core spelling of a fact where a registered sugar has exclusive territory | [lithos 3.1](../03_syntax/3_1_principles.md) |
 | `R20201` | `name_unresolved` | a name that resolves to no item in scope (the module, its imports and the std prelude), in every language, including a doc symbol link that does not resolve; a `use` subject is `R26003 subject_unresolved`; an `evidence` name that is neither a test of the unit nor a binding in scope resolves `unproved: missing_evidence` ([lithos 4.6](../04_regolith/4_6_obligation_spine.md)), never this code; in quartzite also `mode.<m>.entry` in an `on` or `ignore` item of a mode other than `m` (quartzite 20.6). A product front end prints this code, not one of its own | 13.5 |
+| `R25415` | `interval_half_open_quantity` | `a..b` on a non-integer quantity; fixed level `report`, never refuses; fix-it `..=` (CANON K15) | [lithos 3.4](../03_syntax/3_4_quantities.md) |
 
 ## The editor surface, by tier
 
