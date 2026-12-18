@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/RX8TKWK; scope: docs/spec/lithos/13_compiler/13_3_stage_0_fact_base.md, docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md, docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md, docs/spec/lithos/13_compiler/13_11_diagnostics.md, docs/spec/lithos/13_compiler/13_12_decisions_applied.md, changelog.d/01MA5EP4PYQ0Q2RVF7CRX8TKWK.changed.md; ttl 7200s"
+at = "2026-12-18T20:50:18Z"
+actor = "logandapp"
+rev = 1

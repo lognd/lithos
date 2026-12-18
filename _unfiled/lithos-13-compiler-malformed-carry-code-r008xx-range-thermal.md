@@ -2,12 +2,12 @@
 id = "01MA5EP4PYQ0Q2RVF7CRX8TKWK"
 title = "lithos 13 compiler: malformed carry code, R008xx range, thermal print, lock_hash split, stage-1 table (audit B LB-L3, N14-L716 L729 L730)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:49:51Z"
-updated = "2026-12-18T20:49:55Z"
+updated = "2026-12-18T20:50:18Z"
 labels = ["creates:changelog.d/01MA5EP4PYQ0Q2RVF7CRX8TKWK.changed.md"]
 scope = ["docs/spec/lithos/13_compiler/13_3_stage_0_fact_base.md", "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md", "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md", "docs/spec/lithos/13_compiler/13_11_diagnostics.md", "docs/spec/lithos/13_compiler/13_12_decisions_applied.md", "changelog.d/01MA5EP4PYQ0Q2RVF7CRX8TKWK.changed.md"]
 
