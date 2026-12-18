@@ -2,12 +2,12 @@
 id = "01MA3HWTDS1B6VQB3A1B3SS2HD"
 title = "quartzite: pct<u8> and ranged pct<u8> (N14-L491 scale), pct spec gaps note"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T03:07:26Z"
-updated = "2026-12-18T03:07:41Z"
+updated = "2026-12-18T03:07:42Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "changelog.d/**", "conformance/quartzite/Q2551*/**", "conformance/quartzite/Q25505*/**"]
 
 [[acceptance]]
