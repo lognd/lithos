@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:48:17Z"
-updated = "2026-12-18T21:09:55Z"
+updated = "2026-12-18T21:10:06Z"
 scope = ["docs/spec/quartzite/04_execution_model/s25_persistent_storage.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/05_stage_4.md", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/04_2_3_literals_and_unit_position.md"]
 
 [[acceptance]]
