@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T06:36:12Z"
+digest = "f6ac6aa788ff867338fbb868cca8d7ece69237c91b6708272d98f1b9431f7860"
+exit_code = 0
+head = "e212c0355075e40d2cff9cd1effbf622e79d931b"
+passed = true
+provider = "nextest"
+ref = "qz+cup nextest 223/223 pass; gates and lints clean"
+size = 43293
+status = "measured"
+test_count = 390
+tests_digest = "8d78619082759d319ca12e6d2f1eab2105145eb5f299db0d62b477ddccb94220"
+uri = "dir:.git/frob/artifacts/f6ac6aa788ff867338fbb868cca8d7ece69237c91b6708272d98f1b9431f7860"
+at = "2026-12-18T06:36:12Z"
+actor = "logandapp"
+rev = 1

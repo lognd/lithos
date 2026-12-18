@@ -7,9 +7,9 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T06:24:45Z"
-updated = "2026-12-18T06:24:49Z"
+updated = "2026-12-18T06:36:12Z"
 
 [[acceptance]]
 text = "README, docs/using_qz.md and example READMEs apply the verified findings of NEWBIE_AUDIT_ROUND3; code-needing findings are listed in NEWBIE_R3_CODE_TICKETS.md"
-bound = false
+bound = true
 +++
