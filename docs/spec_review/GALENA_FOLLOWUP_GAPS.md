@@ -4,20 +4,22 @@ Status: draft
 
 <!-- frob:defer DOC007 because="a spec-review note, linked from no root page until the decision row lands" ticket=01MA3P99XGA8GTZRFG53TSRA41 -->
 
-## off_check_unproved: no case, by spec
+## off_check_unproved: reachable (corrected by ticket 9XJ9CYN, N14-L611, N14-L612)
 
-`G70301 safe_off_unproved` with cause `off_check_unproved` fires when the off-proof is
-`unproved: <reason>` for a reason other than `bound_k` (galena 6.13, GA-62). Its reasons are a
-checker's `timeout` or a missing engine, so no source-only conformance case can reach it.
-`conformance/galena/DEFECTS.md` lists it as an uncased word until a checker exists, and
-`docs/spec_review/D30_galena_decisions.md` records the same ruling. There is also no galena
-crate yet (14.1 lists none under `crates/`), so there is no off-check path to unit-test.
+`off_check_unproved` is reachable. The closed reasons are those of lithos 2.4.3 and 4.11
+(`timeout`, `bounded(n)`, `bound_k`, `vacuous`, `bmc_unavailable`, `uninitialized_read`,
+`missing_fairness` and the cross-product ones); the 6.10 "other than `bound_k`" exclusion is
+removed (N14-L611), so `bound_k` is a cause of the word too. Cases of the word are writable now
+from the source-reachable reasons: `bmc_unavailable` (engine lock without BMC); `timeout` where a
+policy key bounds the engine (name the key before writing; `solver_steps` of 6.2 is for the
+`match` solver, not the BMC, UNVERIFIED for the BMC); the rest through the fixture proving stage
+of lithos 11.11 where it can inject an outcome. `uninitialized_read` is source-reachable only if
+the off-proof's cone holds a memory; not claimed.
 
-Not implemented, on purpose: a stub case would assert nothing. The sibling cause
-`off_check_refuted` already has a stub card (`G70301_safe_off_unproved__off_check_refuted`,
-needs the off-proof checker). Open when the checker lands: add `__off_check_unproved` with a
-`reason = "timeout"` witness, one case per reason the checker prints (spec gap: the closed set
-of reasons is not listed in 6.10).
+Cased as a stub: `conformance/galena/G70301_safe_off_unproved__off_check_unproved/` (card names the
+reasons). The sibling cause `off_check_refuted` is the full base case `G70301_safe_off_unproved`.
+There is still no galena crate (14.1 lists none under `crates/`), so there is no off-check path to
+unit-test.
 
 ## SatFace error reversal: backed, implemented
 

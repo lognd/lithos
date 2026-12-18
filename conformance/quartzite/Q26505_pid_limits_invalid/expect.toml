@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q26505_pid_limits_invalid/
+schema = 1
+code = "Q26505"
+slug = "pid_limits_invalid"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "4.12"
+message_contains = []

@@ -19,7 +19,7 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0: the set and the quantile of `uniform` and of `trunc(uniform, ..)`, exact (`lo + (hi - lo) * p` in normalised source units, a point); the `norm` and `lognorm` quantiles (and `trunc` over them) are not members of profile v1: `.q(p)` over them reads a `feldspar-stats` carry, and they enter by a profile bump when their member passes the bit-identity gate (toolchain 0.2) |
 | semantic-hash normaliser | the CANON K7 rule list, versioned with the profile so a normaliser change stales exactly the hashes that used it | v0 |
 
-**Profile v1 constants.** One data file, `crates/regolith/regolith-elem/data/profile_v1.toml`, holds every pinned parameter; the profile version string `regolith-profile 1` enters every `request_hash`. The values are decided here and change only by a profile bump:
+**Profile v1 constants.** One data file, `crates/regolith/regolith-elem/data/profile_v1.toml`, holds every pinned parameter; the profile version string `regolith-profile 1` enters every `request_hash`. A build whose constants or members are not yet those of this section carries the string `regolith-profile 0-dev`, which no release gate, lock or record check accepts as `regolith-profile 1` and which `profile_from_str` does not list in `SUPPORTED`; the first build that conforms to this section is the first to emit `regolith-profile 1` (decision N14-L615). The values are decided here and change only by a profile bump:
 
 | Constant | Value v1 | Read by |
 |---|---|---|
@@ -52,11 +52,15 @@ Exact cases are a point, never rounded (decision N14-L282):
   squares: the point `sqrt(q) * pi^j`;
 - `exp(0) = 1`, `ln(1) = 0`;
 - `sin(r * pi^1)` and `cos(r * pi^1)` with `r` rational: `r` is first reduced exactly modulo 2
-  into `-1 < r <= 1`; at the twelve Niven points (`r` a multiple of `1/6` or of `1/2` whose value
+  into `-1 < r <= 1`; at the twelve values of `r` below (eight for each function, sixteen function-point pairs; `r` a multiple of `1/6` or of `1/2` whose value
   is rational: `sin` at `r` in `{0, 1/6, 1/2, 5/6, 1}` and their negatives, `cos` at `r` in
   `{0, 1/3, 1/2, 2/3, 1}` and their negatives) the value is one of `0`, `1/2`, `-1/2`, `1`, `-1`,
   returned as that point (Niven's theorem: these are the only rational values of `sin` and `cos`
-  at a rational multiple of `pi`); `sin(0) = 0` and `cos(0) = 1` are the case `r = 0`.
+  at a rational multiple of `pi`); `sin(0) = 0` and `cos(0) = 1` are the case `r = 0`;
+- `exp(x)` with `0 < x <= 1` (monotone shortcut, decision N14-L616): the enclosure `[1, 1 + 2x]`, sound by convexity
+  (`exp(x) <= 1 + (e - 1) x <= 1 + 2x`); `lo = 1` is known by sign and needs no ladder step. It is an interval, not a
+  point, marked `conservative`, and it is the result where the ladder below exhausts on such an argument
+  (`exp(2^-3000)`).
 
 Every other argument has an irrational value (`exp`, `ln`, `sin`, `cos` at a non-zero rational,
 Lindemann; `sin`, `cos` at any other rational multiple of `pi`, Niven; `pi^k` for `k != 0`), so
@@ -69,7 +73,7 @@ when `x` is `r * pi^1`); `ln` and `sqrt` take any positive (non-negative for `sq
 An `exp` argument outside the range is `R25414 operand_outside_domain` (the inline domain of
 `exp`); a `sin` or `cos` argument outside it gives the range enclosure `-1..=1`, marked
 `conservative`. Inside the range a routine that exhausts the ladder returns no pair and never a
-wider one (Ladder exhaustion, below): legal arguments reach it (`exp(2^-3000)` lies nearer the
+wider one (Ladder exhaustion, below; `exp(x)` for `0 < x <= 1` takes the shortcut above instead): legal arguments reach it (`exp(2^-3000)` lies nearer the
 dyadic `1` than a 2048-bit working interval can show), so it is no kernel defect. `1/x` of a non-zero
 rational is exact and is not an enclosure. For an interval argument `a..=b`: a monotone function
 takes `lo` of one end and `hi` of the other; `sin` and `cos` take the hull of the two endpoint

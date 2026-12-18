@@ -1,0 +1,28 @@
+// e2e/hello_print: the hello, world program of quartzite first programs 3, as the design means it. RED: the toolchain
+// refuses it today (tuple let, Usart<Tx> parameter, print not built); see case.toml. Not read by any crate test beyond forms.rs.
+use cuprite:sensor_board@b.board_netlist as board;   // the 7.19 board (a member of this workspace)
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1 }
+
+runtime {
+    tick: periodic(board.tim6, at: 1kHz),
+    dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],
+    budget_timer: board.tim7,
+    stack: board.sram1[0x7000..0x8000],
+    frames: board.sram1.static,
+    init: [zero(.bss), copy(.data, from: flash)],
+    vectors: board.image.app,
+    cache: [art_i, art_d],
+    idle: wfi,
+    fpu: save_in_isr(false),
+    panic: reset_after(blackbox),
+    timing: measured,
+}
+let cause = board.reset_cause;
+
+
+let uart = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let (tx, rx) = uart.split();
+task greet(out: Usart<Tx>) { out.print("hello, world\n"); }
+run greet(tx) every 1s budget 200us;
+
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf greet; }
