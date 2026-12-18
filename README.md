@@ -4,16 +4,17 @@ lithos is a family of type-checked languages for engineering hardware: firmware,
 circuit boards, mechanics and fluids. The aim is that a design mistake is reported by a
 compiler, with a file and a line, before it reaches a bench.
 
-It is in early development, with no release. Today one path works end to end: `qz`, the compiler
-of the firmware language quartzite, checks the example program and builds it into an ARM ELF
-image.
+It is in early development, with no release. Today one path works end to end: `cup` forms a
+board's netlist, and `qz`, the compiler of the firmware language quartzite, checks the example
+program and builds it into an ARM ELF image. Nothing it builds is verified for timing, stack or
+electrical rules, and the image is not for a device that matters.
 
 ## Why a type-checked hardware language
 
 In firmware written in C, a bare `500` may mean milliseconds, ticks or hertz, a pin is a number,
 and forgetting to supervise a task is silent. In quartzite a number carries its unit, the pins
 and peripherals of the program come from the board's netlist, and the policy a program states is
-enforced.
+enforced (for the rules this build implements; the rest are listed as not checked).
 
 This is the heart of [the example program](examples/blinky/blinky/blinky.qz), which blinks an
 LED on a board described by a netlist:
@@ -62,14 +63,17 @@ check: 0 error, 0 report; exit 0
 `derived/quartzite/blinky/`. It first lists the checks that are specified and not run yet, so
 the image is not a release input.
 
+There is also a `lithos` binary; it is a stub that prints nothing and exits 3
+([Using lithos](docs/using_lithos.md)).
+
 On Windows, clone with `git clone -c core.longpaths=true` (some paths are long); the binary is
-`qz.exe`. See [Building lithos](docs/build.md) and
-[Using qz](docs/using_qz.md) for more.
+`qz.exe`. See [Building lithos](docs/build.md),
+[Using cup](docs/using_cup.md) and [Using qz](docs/using_qz.md) for more.
 
 ## What works today
 
 - `cup check`: compiles a board of the supported subset to its netlist, which `qz` reads. No
-  electrical rule check runs yet.
+  electrical rule check runs yet ([Using cup](docs/using_cup.md)).
 - `qz check`: reads the workspace, the program and the board's netlist, and reports errors with a
   code, a message and a position, as text or JSON.
 - `qz build`: compiles and links the program with lithos's own backend and linker, with no C
@@ -94,7 +98,9 @@ that is never run.
 | Read | For |
 |---|---|
 | [Building lithos](docs/build.md) | prerequisites, build, tests, contributing |
+| [Using cup](docs/using_cup.md) | the board checker: verb, flags, outputs, limits |
 | [Using qz](docs/using_qz.md) | commands, flags, outputs, diagnostics, limits |
+| [Using lithos](docs/using_lithos.md) | the `lithos` command, a stub today |
 | [Specification](docs/spec/README.md) | the languages and the toolchain as designed |
 | [Documentation index](docs/README.md) | everything else |
 
@@ -104,7 +110,7 @@ that is never run.
 |---|---|
 | `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`) and the products |
 | `docs/` | the specification and guides |
-| `examples/` | example workspaces: `blinky` and `bldc_esc` build (`bldc_esc`: see its README for what is not yet checked) |
+| `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built |
 | `conformance/` | conformance cases ([about](conformance/README.md)) |
 | `design/` | grimble models of the toolchain's design |
 | `tools/` | repository scripts and specification gates ([about](tools/README.md)) |

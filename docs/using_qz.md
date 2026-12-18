@@ -5,7 +5,20 @@ Status: current
 `qz` is the compiler of quartzite, the firmware language of lithos. This page says what the
 `qz` built from this tree does today. Build it first ([Building lithos](build.md)). The language
 itself is specified in the [quartzite specification](spec/quartzite/README.md), which describes
-much more than is built.
+much more than is built. The board side is [Using cup](using_cup.md).
+
+## Words used here
+
+Longer definitions are in the [glossary](spec/GLOSSARY.md).
+
+- netlist: the board's parts and connections as `cup check` writes them; `qz` reads it for pins and peripherals.
+- facet: a file of facts about one part (pins, limits). The ones in the examples are fixtures with illustrative values.
+- fixture: a file written for tests and examples, not taken from a vendor datasheet.
+- lowered: turned into code in the image. A line the program states that `qz` keeps and makes no code or check from is carried, not lowered.
+- waiver: a written, counted exception to a refusal; `policy { waivers: .. }` sets how many are allowed.
+- not a release input: the image was built, but checks the specification requires did not run; do not flash it to anything that matters.
+- unchecked: the tool read the item and did not evaluate it. It is never a pass.
+- `Plant@1`, `unmodelled`, `proved_by`: parts of a claim about the physical world (a plant model, an error band, the unit that discharges a board requirement). They are read and listed, not proved.
 
 ## Verbs and flags
 
@@ -50,7 +63,10 @@ cd examples/blinky
 ```
 
 `cup check` (built with `cargo build -p cup`) writes the board's netlist under `.lithos/run/`,
-which `qz` reads. `qz build` writes these files under `derived/quartzite/blinky/`:
+which `qz` reads. If you run `qz` before `cup check`, or after a refused or cleaned run, `qz`
+refuses with `R26003 subject_unresolved` and a fix-it that tells you to restore a file from
+version control. Ignore the fix-it: run `cup check`, then `qz` again. (The wording of that
+fix-it is a known defect of this toolchain.) `qz build` writes these files under `derived/quartzite/blinky/`:
 
 | File | Contents |
 |---|---|
@@ -82,21 +98,26 @@ this toolchain does not implement yet. The program may be valid.
 |---|---|
 | 0 | no error |
 | 1 | an error in the program or the command line |
+| 2 | an environment problem (a file could not be read or written); repair and rerun |
 | 3 | something this toolchain has not built, or a toolchain defect |
+| 4 | a read-only run would have written a file; reserved, `qz` does not return it today |
 | 5 | a release was asked for and refused |
+
+`qz test` exits 3 while any test is not executed, which is every test today. `cup` has its own
+exit table ([Using cup](using_cup.md#exit-status)).
 
 ## What is not checked yet
 
 - The board gets no electrical rule check: `cup check` forms the netlist only, and `qz` reads
-  the netlist of its last run, so run it again after editing the board.
+  the netlist of its last run, so run `cup check` again after editing the board.
 - The build's own list of checks not run names the rest.
 - A program that writes `require`, `progress` or `variant` claims gets one stderr line from `qz check` and
   `qz build`, `unchecked claims: <r> require, <p> progress, <v> variant claims are read, not proved; ..`.
   It counts the claims, the names they observe and the evidence names, and lists each observed name that
   is neither declared by the program nor a name of the board. Those names are listed, not refused: the
   names a claim observes are the pins of a `Plant@1` carry, which this toolchain does not read (spec
-  quartzite 35, decision N14-Q285). The exit code is the one without the line.
-- `--deny-unchecked` (decision N14-L502) turns those reports into a refusal. It is opt-in, given once
+  quartzite 35, decision [N14-Q285](spec/DECISIONS.md#n14-q285)). The exit code is the one without the line.
+- `--deny-unchecked` (decision [N14-L502](spec/DECISIONS.md#n14-l502)) turns those reports into a refusal. It is opt-in, given once
   in any position (`qz build --deny-unchecked`, `qz --deny-unchecked check`; twice is `M00104
   argument_unresolved`), and without it nothing changes. With it, `qz check` refuses a program whose
   `unchecked claims` line exists, and `qz build` also refuses any check of the `not a release input`
@@ -113,13 +134,19 @@ The toolchain builds what the example needs and a little around it: tasks that t
 It has no profile, so the `#![profile(..)]` line that opens the programs of
 [First programs](spec/quartzite/00_front/01_first_programs.md) is refused.
 
-Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses by name:
+Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses
+by name. The decision column is where the rule is recorded.
 
-- `board.usart<n>.take(..)` reads `baud:`, `frame:` (`.8n1`, `.8e2`, `.7o1`; 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, and a word of at most 9 bits counting the parity bit, so `.9e1` is refused), `tx_queue:` and the pins; a baud over the 2% error limit is `Q06101 clock_baud_unreachable`.
-- `board.i2c<n>.take(speed: ..)` selects a row of the part's `timingr` table by kernel clock and speed (N14-L493). Without `speed:` it is `Q07207 decision_i2c_speed_missing`; a pair with no row, or a board with no `i2c_bus` rise and fall for the bus, is `Q07009 hardware_absent`; a board edge time above the row's or the mode limit is `Q03517 elec_bus_rise_time`. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word; the chip rows in the fixtures are not verified against RM0440.
-- `board.spi<n>.take()` with no argument enables the clock and writes nothing else (`spi <name>: clock gate only`). `board.spi<n>.take(sck: .., max: ..)` also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked; N14-L494). `sck:` above `max:` (the part's limit) is `Q03512 elec_spi_clock_above_max`, checked first; no `sck:` is `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`, is `Q07009 hardware_absent` (the take never clamps to the slowest). The build report gives requested, achieved and the reconfigure cost. Any other argument is refused naming it; the chip rows in the fixtures are not verified against RM0440.
-- `board.tim<n>.take(..)` as a PWM take; what it does not build is refused by name as `qz: not built:`, for example PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges and channels of two timers.
-- A peripheral the part facet has no row for is `Q07009 hardware_absent`.
+| Take | What it reads and writes | Refused as | Decision |
+|---|---|---|---|
+| `board.usart<n>.take(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud over the 2% error limit: `Q06101 clock_baud_unreachable`; `.9e1` is refused as too wide | |
+| `board.i2c<n>.take(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 decision_i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
+| `board.spi<n>.take()` | no argument: enables the clock and writes nothing else (`spi <name>: clock gate only`) | any other argument is refused naming it | [N14-L494](spec/DECISIONS.md#n14-l494) |
+| `board.spi<n>.take(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the take never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
+| `board.tim<n>.take(..)` | a PWM take | what it does not build, by name as `qz: not built:`: PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges, channels of two timers | |
+| any peripheral | | a peripheral the part facet has no row for: `Q07009 hardware_absent` | |
+
+The chip rows in the fixtures are not verified against RM0440, the STM32G4 reference manual.
 
 A task body may end a release with `return;` (no value). A branch compares a held reference's
 field, or a sense face (`.hi`, `.lo`), with a literal or a named `const` quantity, and a plain

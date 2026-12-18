@@ -1470,12 +1470,11 @@ doc = "e4f9889f94b1a47a82a20a6474c648c21efd27eeaae16d79f8d53f5d4bb233d9"
 attr = "dd0a74b2f13d8a11093fc4185d6d185066d9b8716332549a9ac2acf542899fa6"
 contract = "3f07e72ed63d474e0682edeaa0ecc96f5309a33c663038746a07770796173d8c"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-14T16:22:07.4689977Z"
-reason = "bind the qz command line and exit status to docs/using_qz.md"
+acked_at = "2026-12-18T04:01:56.1095883Z"
 
 [[symbol.targets]]
 ref = "docs/using_qz.md#exit-status"
-digest = "18a3bad9e07a660ef0291517a6e9ac2d605c7dd9f1338c87262e5c5d71059abd"
+digest = "3456a7bb1cf029ab16012aa6b72d3c0121618b6289d59bf523f0e65e90143d2a"
 
 [[symbol]]
 identity = "crates/quartzite/qz/tests/cli.rs"

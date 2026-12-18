@@ -9,6 +9,9 @@ copy of this directory.
 ```
 cup check
 cuprite:grow_node@r1: not checked: carry, correlated, driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, rail_source, require, testpoint
+cuprite:grow_node@r1: unchecked claims: 7 require rows, 15 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:grow_node@r1: note: driver_contention: net rs_rx: output of mcu.pa3 not read
+cuprite:grow_node@r1: note: driver_contention: net can_rx: output of mcu.pa11 not read
 cuprite:grow_node@r1 -> .lithos/run/board/cuprite/grow_node@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -35,36 +38,36 @@ Built and lowered: a 1 kHz tick on tim6, tim1 (1 kHz, step pulse on ch1, heater 
 ch1), an ADC take on adc1 triggered by tim8 with three sense chains (soil, 12 V input, heater NTC divider), the encoder
 count on tim3, a `control` task released by `adc1.eos` (heater runaway interlock and thermostat band, a PID value
 that is computed but not applied, pump on a soil threshold), a `shade_ctl` task, and a watchdog supervision root.
-The heater temperature is the NTC divider voltage (no temperature unit exists in the toolchain, notes F2).
+The heater temperature is the NTC divider voltage (no temperature unit exists in the toolchain).
 
 ## Not checked or not lowered
 
-Not built (written in firmware/not_built/*.draft, which qz does not read; each refusal is in the notes file):
-- I3C. The spec has no I3C form at all; I2C is what the board uses. (F1)
-- I2C bus take and the sensor `part(..)` takes, the part profiles they need, and so every sensor and the EEPROM. (F7)
+Not built (written in firmware/not_built/*.draft, which qz does not read; each .draft file names the refusal it got in its own header):
+- I3C. The spec has no I3C form at all; I2C is what the board uses.
+- I2C bus take and the sensor `part(..)` takes, the part profiles they need, and so every sensor and the EEPROM.
 - UART (RS-485 Modbus-style link), FDCAN node, DAC dimmer, SPI display, the SPI stepper driver, the fan PWM on tim2
-  (a general-purpose timer cannot be taken), the tachometer capture, the RTC. (F7)
+  (a general-purpose timer cannot be taken), the tachometer capture, the RTC.
 - The PID value does not drive the heater: it cannot reach a single channel; the heater runs a fixed
-  thermostat band. (F13)
+  thermostat band.
 - Button interrupt, locks, modes, sleep and wake sources, the versioned configuration record (`layout .. version ..
-  store two_slot`), identity and fault records. (F8, F9)
+  store two_slot`), identity and fault records.
 - Tests: firmware/tests/heater_trip.qz is parsed and its names are checked against the design, but `qz test` does not execute it (counted as not executed, exit 3), so it
-  proves nothing. (F10)
+  proves nothing.
 - In cuprite: `carry`, `correlated`, 15 `erc:E<n>` rows, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
   budget, safe-state or thermal claim in the board has been verified; the heater `require progress` line names a claim
-  nothing proves; the NTC has no temperature curve in v0 (its facet `r:` row is its 25 degC value). (F6, F12)
+  nothing proves; the NTC has no temperature curve in v0 (its facet `r:` row is its 25 degC value).
 - Unverified chip and part data: every pin number, alternate function number, vector number, base address and
   peripheral block in pkgs/lib.st and every part in pkgs/lib.grow is "not verified against the datasheet text".
   The peripheral blocks for spi, fdcan, dac, rtc, exti have a base address and one register only.
-- Pin choices needing a different pin map: `gpio.in_pu` is refused (F5), so the button has no internal pull-up in the model.
+- Pin choices needing a different pin map: `gpio.in_pu` is refused, so the button has no internal pull-up in the model.
 - No hardware run and no simulation run is recorded.
 
 ## How the design is refined
 
 The sources record what is known and how it is to be tightened: `require .. at assumed source ".."` lines in the
 board wait for a proof or a measurement; `origin: .assumed` facets wait for datasheet transcription; the
-`firmware/not_built` drafts are the design as it should read once the toolchain builds the forms; the gaps are
-numbered findings in the notes. Replace a draft line with its built form and run the commands above to see the next
+`firmware/not_built` drafts are the design as it should read once the toolchain builds the forms; the refusals are
+named in the header of each draft. Replace a draft line with its built form and run the commands above to see the next
 refusal.
 
 ```

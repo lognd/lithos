@@ -13,6 +13,11 @@ directory.
 ```
 cup check
 cuprite:apogee_fc@r1: not checked: carry, driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, require, testpoint
+cuprite:apogee_fc@r1: unchecked claims: 4 require rows, 11 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:apogee_fc@r1: note: driver_contention: net spi1_miso: output of u_baro_b.sdo, u_imu.sdo, u_mcu.pa6 not read
+cuprite:apogee_fc@r1: note: driver_contention: net spi2_miso: output of u_flash.do, u_mcu.pb14 not read
+cuprite:apogee_fc@r1: note: driver_contention: net gps_tx: output of u_gps.tx, u_mcu.pa3 not read
+cuprite:apogee_fc@r1: note: driver_contention: net radio_tx: output of u_radio.tx, u_mcu.pb11 not read
 cuprite:apogee_fc@r1 -> .lithos/run/board/cuprite/apogee_fc@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -79,5 +84,7 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
 - Several board rules are carried without effect: net `arbitrated_by` and a port `source` trailer are
   refused by `cup` (comments mark where they were dropped).
 - The I2C pull-up, rise-time, voltage and power-budget claims are written in the board and not run.
+- `cup check` lists `driver_contention` notes (here the nets `spi1_miso`, `spi2_miso`, `gps_tx` and `radio_tx`, each with two or
+  more outputs); it does not judge them. Whether those nets are safe is not checked.
 - No SPI register block exists in the tree; `pkgs/lib.st/spi_v2.qzp` is a one-register placeholder.
 - No hardware run, no bench data, no `lithos.lock`, no PCB layout. Do not use this to fire anything.

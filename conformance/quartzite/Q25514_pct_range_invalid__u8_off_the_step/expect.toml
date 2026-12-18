@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25514_pct_range_invalid__u8_off_the_step/
+schema = 1
+code = "Q25514"
+slug = "pct_range_invalid"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["whole count"]
+witness = {}
+[accept]
+allow = []

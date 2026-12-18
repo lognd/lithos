@@ -557,7 +557,7 @@ fn outcome(task: &str) -> Out {
 /// A type of the table: its text, mantissa interval and scale `(frac, dec)`.
 struct T(&'static str, i64, i64, u32, u32);
 
-const TYPES: [T; 13] = [
+const TYPES: [T; 17] = [
     T("u8", 0, 255, 0, 0),
     T("i8", -128, 127, 0, 0),
     T("u16", 0, 65535, 0, 0),
@@ -572,6 +572,11 @@ const TYPES: [T; 13] = [
     T("Duty", 0, 10_000, 0, 4),
     T("pct<u16, 10%..=90%>", 1_000, 9_000, 0, 4),
     T("pct<u16, 0%..=655.35%>", 0, 65_535, 0, 4),
+    // pct<u8> (N14-L491: one count is 1%, 100% = 100): another width, another scale
+    T("pct<u8>", 0, 255, 0, 2),
+    T("pct<u8, 0%..=100%>", 0, 100, 0, 2),
+    T("pct<u8, 10%..=90%>", 10, 90, 0, 2),
+    T("pct<u8, 0%..=255%>", 0, 255, 0, 2),
 ];
 
 /// A state initial of the type that is in its interval: `0`, or the low bound of a ranged pct.
@@ -581,7 +586,14 @@ fn init_of(t: &T) -> String {
     } else if t.1 == 0 {
         "0%".to_owned()
     } else {
-        format!("{}.{:02}%", t.1 / 100, t.1 % 100)
+        // one count is 10^-(dec-2) percent
+        let c = 10_i64.pow(t.4 - 2);
+        let places = (t.4 - 2) as usize;
+        if places == 0 {
+            format!("{}%", t.1)
+        } else {
+            format!("{}.{:0places$}%", t.1 / c, t.1 % c)
+        }
     }
 }
 
@@ -777,6 +789,81 @@ fn percent_literals_into_pct_u16_are_exact_or_refused() {
     );
 }
 
+/// `pct<u8>` (one count is 1%, N14-L491): a written percent into it is exact or refused by name,
+/// beside the same table of `pct<u16>` above.
+#[test]
+fn percent_literals_into_pct_u8_are_exact_or_refused() {
+    let one = |s: &str| {
+        outcome(&format!(
+            "task blink(led: Output) {{ state p: pct<u8> = 10%; state on: bool = false; {s} \
+             led.set(on); }}"
+        ))
+    };
+    let code = |c: &str| Out::Code(c.to_owned());
+    for (text, want) in [
+        ("69%", Out::Ok),
+        ("69.0%", Out::Ok),
+        ("69.00%", Out::Ok),
+        ("69.5%", code("R25009")),
+        ("0.01%", code("R25009")),
+        ("255%", Out::Ok),
+        ("256%", code("R25001")),
+        ("100%", Out::Ok),
+        ("69", code("Q25512")),
+        ("0", code("Q25512")),
+    ] {
+        assert_eq!(
+            one(&format!("let r: pct<u8> = {text}; on = r == 1%;")),
+            want,
+            "{text}"
+        );
+    }
+    // the rounding word takes an off-step constant to the nearest count (ties away), `.sat` the range
+    assert_eq!(
+        one("let r = 69.5%.to(pct<u8>, .round); on = r == 70%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let r = 69.5%.to(pct<u8>); on = r == 1%;"),
+        code("R25009")
+    );
+    assert_eq!(
+        one("let r = 256%.to(pct<u8>, .round, .sat); on = r == 255%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let r = 256%.to(pct<u8>, .round); on = r == 1%;"),
+        code("R25001")
+    );
+    // a ranged pct<u8> takes a constant inside its interval only
+    assert_eq!(
+        one("let r: pct<u8, 0%..=100%> = 100%; on = r == 1%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let r: pct<u8, 0%..=100%> = 101%; on = r == 1%;"),
+        code("R25001")
+    );
+    // beside a pct<u16> the scales differ (1% and 0.01% a count): a bare mix is Q25505, `.to`
+    // widens exactly (times 100) and narrows with a rounding word
+    let two = |s: &str| {
+        outcome(&format!(
+            "task blink(led: Output) {{ state p: pct<u8> = 10%; state q: pct<u16> = 10%; \
+             state on: bool = false; {s} led.set(on); }}"
+        ))
+    };
+    assert_eq!(two("let r = p + q;"), code("Q25505"));
+    assert_eq!(two("on = p < q;"), code("Q25505"));
+    assert_eq!(two("let r: pct<u16> = p;"), code("Q25505"));
+    assert_eq!(two("let r = p.to(pct<u16>); on = r == q;"), Out::Ok);
+    assert_eq!(two("let r = q.to(pct<u8>); on = r == p;"), code("R25009"));
+    assert_eq!(
+        two("let r = q.to(pct<u8>, .round, .sat); on = r == p;"),
+        Out::Ok
+    );
+    assert_eq!(two("let r: pct<u8> = q;"), code("R25009"));
+}
+
 /// Written places are a type: a coarser `%` literal needs `.to`, a finer-or-equal one is exact.
 #[test]
 fn a_bound_percent_literal_converts_exactly_or_is_refused() {
@@ -885,12 +972,11 @@ fn pct_widths_are_refused_by_name() {
     ] {
         assert_eq!(state(t), Out::Code("Q25511".to_owned()), "{t}");
     }
-    for t in [
-        "pct<u7>", "pct<u8>", "pct<i8>", "pct<i16>", "pct<u32>", "pct<u64>",
-    ] {
+    for t in ["pct<u7>", "pct<i8>", "pct<i16>", "pct<u32>", "pct<u64>"] {
         assert_eq!(state(t), Out::NotBuilt, "{t}");
     }
     assert_eq!(state("pct<u16>"), Out::Ok);
+    assert_eq!(state("pct<u8>"), Out::Ok);
 }
 
 /// The scale denominator `2^frac * 10^dec` of a table type.
@@ -928,7 +1014,7 @@ fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
             n += 1;
         }
     }
-    assert!(n >= 13 * 13 - 8 * 8, "the store table ran {n} cases");
+    assert!(n >= 17 * 17 - 8 * 8, "the store table ran {n} cases");
 }
 
 // Card C3.10 (decisions N14-L489, N14-L490, N14-L499): `a *| b` is the exact product converted into
