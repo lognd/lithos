@@ -4,7 +4,8 @@
 //! `pct<u16>` has `k = 2`: 100% = 10000, 37.5% = 3750 (one count is 0.01%).
 //!
 //! This module is the one place a `pct` type is read. A width that cannot hold 100% is
-//! `Q25511 pct_width_invalid`; a valid width other than `u16` is refused by name as not built.
+//! `Q25511 pct_width_invalid`; a valid width other than `u8` and `u16` is refused by name as not
+//! built (`u8`: `k = 0`, one count is 1%, `100% = 100`, range `0..=255%`; N14-L491 scale).
 //! The interval parameter `pct<u16, lo..=hi>` (Q11) narrows the mantissa interval of the type to
 //! `lo..=hi` percent, each bound a whole count of the type (a multiple of 0.01% for `u16`), else
 //! `Q25514 pct_range_invalid`; `Duty` is the std alias of `pct<u16, 0%..=100%>`. The arithmetic is
@@ -18,7 +19,7 @@ use crate::types::Num;
 pub(crate) enum PctRead {
     /// The text is no `pct` type at all.
     NotPct,
-    /// `pct<u16>`: the one built width.
+    /// `pct<u8>` or `pct<u16>`: the built widths.
     Built(Num),
     /// A `pct` type this toolchain refuses by name as not built.
     NotBuilt(String),
@@ -174,9 +175,9 @@ pub(crate) fn read(text: &str) -> PctRead {
             "`{width}` holds {lo}..={hi} and cannot hold 100% (100 counts at 1% a count); the least width is `{least}`"
         ));
     };
-    if (signed, bits) != (false, 16) {
+    if signed || !matches!(bits, 8 | 16) {
         return PctRead::NotBuilt(format!(
-            "`pct<{width}{}>` is a valid width (one count is 10^-{k} percent, 100% is 100*10^{k} counts) and is not built; this toolchain builds `pct<u16>` only",
+            "`pct<{width}{}>` is a valid width (one count is 10^-{k} percent, 100% is 100*10^{k} counts) and is not built; this toolchain builds `pct<u8>` and `pct<u16>` only",
             extra.map_or_else(String::new, |e| format!(", {e}"))
         ));
     }
@@ -300,7 +301,7 @@ mod tests {
             );
         }
         for t in [
-            "pct<u7>", "pct<u8>", "pct<i8>", "pct<i16>", "pct<u32>", "pct<u64>", "pct<i64>",
+            "pct<u7>", "pct<i8>", "pct<i16>", "pct<u32>", "pct<u64>", "pct<i64>",
         ] {
             assert!(matches!(read(t), PctRead::NotBuilt(_)), "{t}");
         }
@@ -367,11 +368,48 @@ mod tests {
         }
         // a width that is no width or cannot hold 100% keeps Q25511 whatever the interval says
         assert!(matches!(read("pct<u6, 0%..=100%>"), PctRead::Invalid(_)));
-        // a valid width other than u16 stays not built, with or without an interval
-        assert!(matches!(read("pct<u8, 0%..=100%>"), PctRead::NotBuilt(_)));
+        // a valid width other than u8 and u16 stays not built, with or without an interval
+        assert!(matches!(read("pct<u32, 0%..=100%>"), PctRead::NotBuilt(_)));
+        assert!(matches!(read("pct<i8, 0%..=100%>"), PctRead::NotBuilt(_)));
         assert_eq!(read("Duty3"), PctRead::NotPct);
         assert_eq!(read("fixed<i16, 13>"), PctRead::NotPct);
         assert_eq!(read("u16"), PctRead::NotPct);
+    }
+
+    #[test]
+    fn pct_u8_is_built_at_one_percent_a_count() {
+        // `u8`: one count is 1%, 100% = 100, range 0..=255% (N14-L491)
+        assert_eq!(
+            read("pct<u8>"),
+            PctRead::Built(Num {
+                lo: 0,
+                hi: 255,
+                frac: 0,
+                dec: 2
+            })
+        );
+        let ranged8 = |lo: i64, hi: i64| {
+            PctRead::Built(Num {
+                lo,
+                hi,
+                frac: 0,
+                dec: 2,
+            })
+        };
+        assert_eq!(read("pct<u8, 0%..=100%>"), ranged8(0, 100));
+        assert_eq!(read("pct<u8, 10% ..= 90%>"), ranged8(10, 90));
+        assert_eq!(read("pct<u8, 0%..=255%>"), ranged8(0, 255));
+        assert_eq!(read("pct<u8, 7.0%..=100.00%>"), ranged8(7, 100));
+        for t in [
+            "pct<u8, 0%..=256%>",   // over the width
+            "pct<u8, 50%..=10%>",   // empty
+            "pct<u8, 0.5%..=1%>",   // off the 1% step
+            "pct<u8, 0%..=99.01%>", // off the 1% step
+            "pct<u8, -1%..=1%>",    // below the width
+            "pct<u8, 0..=1>",       // no percent sign
+        ] {
+            assert!(matches!(read(t), PctRead::BadRange(_)), "{t}");
+        }
     }
 
     #[test]

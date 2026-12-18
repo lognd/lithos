@@ -8,4 +8,4 @@ let i2c = board.i2c1.take(speed: 400kHz);
 let th = board.i2c1.part(temp_rh_i2c, at: 0x44, rail: v3v3) on .init_error -> degrade;
 let co2 = board.i2c1.part(co2_i2c, at: 0x62, rail: v3v3);
 let lux = board.i2c1.part(light_i2c, at: 0x10, rail: v3v3);
-// I3C: there is no I3C take, part or bus form in the spec at all (note F1).
+// I3C: there is no I3C take, part or bus form in the spec at all.

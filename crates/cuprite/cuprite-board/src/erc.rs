@@ -1,4 +1,4 @@
-//! What the ERC rows state about one board besides refusals (cuprite 7.5, decision N14-L506).
+//! What the ERC rows state about one board besides refusals (cuprite 7.5, decision N14-L507).
 //!
 //! A row that runs either refuses, proves, or leaves the board `unproved` (a fact it needs is
 //! not stated), or finds no subject (the set it ranges over is empty). `cup check` prints the

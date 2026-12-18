@@ -37,7 +37,7 @@ pub struct Compiled {
     /// a line. The `Err` is the construct the view does not build.
     pub layout: Option<Result<Layout, Failure>>,
     /// What the ERC rows reported besides refusals: unproved rows, empty subjects and whether
-    /// the netlist was complete (cuprite 7.5, decision N14-L506).
+    /// the netlist was complete (cuprite 7.5, decision N14-L507).
     pub erc: crate::erc::Erc,
 }
 

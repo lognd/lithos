@@ -1,5 +1,5 @@
 //! The erc rows a board reports unchecked, computed per board (cuprite 7.3 and 7.5, decision
-//! N14-L506; rulings R1 and R2).
+//! N14-L507; rulings R1 and R2).
 //!
 //! The base is the rows with no running code. A row that runs can still leave the board
 //! `unproved` (R1): it prints as `erc:E<n> unproved` and counts as unchecked, so

@@ -1,0 +1,94 @@
+// fixture: conformance/cuprite/_fixtures/pkgs/lib.st/facets.cupp (`.cupp` form, 7.3b), ticket ~RT0SAZS
+// FIXTURE VALUES. The MCU identity the cards name: the conformance tool heads a source that writes the bare
+// name `stm32g4` with `use lib.st.stm32g474ceu6 as stm32g4;` (CARDS preamble). This facet is not a transcription
+// of a vendor datasheet and makes no datasheet claim: `document` names the fixture file `docs/fx_stm32g474.pdf`,
+// and every number is a fixture value (marked where a spec section fixes it). It carries the pins, `af` rows,
+// ADC and power rows the cuprite cases and `esc_a` read; the quartzite timing rows of 14.5.5 are not here.
+// ~VTBBTGT: the pins, `af`, `i2c`, `debug` and `boot` rows the 7.19 `sensor_board` reads are added (`vbat`, `pa5`,
+// `pb3`, `pb7`, `pb9`), and the `power_states` currents are re-chosen (still fixture values) so that, with
+// `lib.bosch.bno055`, the 7.11 worked rail band holds: parts 31mA..=73.46mA in `run` (23mA..=60mA of it here),
+// 0.18mA in `sleep` (0.132mA of it here). The firmware facet of the same identity is `stm32g474.qzf` beside this file.
+facet stm32g474ceu6 {
+    mpn: "FX-STM32G474CEU6", maker: "fixture", class: mcu, package: "UFQFPN-48", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_stm32g474.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    pins: {
+        vdd:   { pads: [1, 24, 36, 48], kind: power_in },
+        vdda:  { pads: [22], kind: power_in },
+        vref_p: { pads: [21], kind: power_in },
+        vbat:  { pads: [6], kind: power_in },
+        vss:   { pads: [23, 35, 47], kind: ground },
+        ep:    { pads: [49], kind: exposed_pad, joins: vss },
+        nrst:  { pads: [7], kind: signal, input: true, role: reset, vih_min: 2.3V, vil_max: 1.0V, reset: pull_up, pull_up: 25kohm..=55kohm, supply: vdd },
+        pa0:   { pads: [8], kind: signal, reset: high_z, supply: vdd },
+        pa1:   { pads: [9], kind: signal, reset: high_z, supply: vdd },
+        pa3:   { pads: [11], kind: signal, reset: high_z, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa5:   { pads: [13], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pa6:   { pads: [14], kind: signal, reset: high_z, supply: vdd },
+        pa8:   { pads: [29], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pa9:   { pads: [30], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pa10:  { pads: [31], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pa11:  { pads: [32], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pa13:  { pads: [34], kind: signal, reset: pull_up, supply: vdd },
+        pa14:  { pads: [37], kind: signal, reset: pull_down, supply: vdd },
+        pb1:   { pads: [17], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pb3:   { pads: [39], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pb4:   { pads: [40], kind: signal, reset: high_z, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb5:   { pads: [41], kind: signal, reset: high_z, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb7:   { pads: [44], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pb8:   { pads: [45], kind: signal, reset: pull_down, vih_min: 2.3V, vil_max: 1.0V, vol_max: 0.4V, iol: 3mA, c_pin: 0pF..=10pF, t_f: 12ns..=250ns, supply: vdd },   // also the BOOT0 pad (7.19)
+        pb9:   { pads: [46], kind: signal, reset: high_z, vih_min: 2.3V, vil_max: 1.0V, vol_max: 0.4V, iol: 3mA, c_pin: 0pF..=10pF, t_f: 12ns..=250ns, supply: vdd },
+        pb13:  { pads: [26], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pb14:  { pads: [27], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pb15:  { pads: [28], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pc5:   { pads: [16], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, supply: vdd },
+        pc13:  { pads: [2], kind: signal, reset: high_z, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc14:  { pads: [3], kind: signal, reset: high_z, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+    },
+    rail_groups: { vdd: [vdd, vdda, vref_p, vbat] },
+    af: {
+        pa0: [adc1.in1], pa1: [adc1.in2], pa6: [adc2.in3],
+        pa8: [tim1.ch1], pa9: [tim1.ch2, usart1.tx], pa10: [tim1.ch3, usart1.rx], pa11: [tim1.ch4],
+        pb13: [tim1.ch1n], pb14: [tim1.ch2n], pb15: [tim1.ch3n], pc5: [tim1.ch4n],
+        pb4: [tim3.ch1], pb5: [tim3.ch2], pa13: [swd.swdio], pa14: [swd.swclk], pb8: [i2c1.scl],
+        pb9: [i2c1.sda], pb3: [swd.swo], pa5: [tim2.ch1],
+    },
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+    adc: {
+        bits: 12,                                           // 7.19 H1: a 12-bit 3.3 V ADC
+        c_sh: 0pF..=5pF,                                    // ST C_ADC (7.3 `adc`); fixture value
+        r_ain: 0ohm..=1kohm,                                // ST R_ADC (7.3 `adc`), not R_AIN; fixture value
+        t_sample_options: [2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5],   // ADC clock cycles
+        ratiometric: true,
+        vref: 3.3V +/- 0.5%,                                // reference band of the 7.5 transfer fields, decision D14; fixture value
+        noise_counts: 2,                                    // input-referred peak noise in counts (`noise_floor` of 7.5 is this times the lsb); fixture value
+        i_inj_adjacent: -1uA..=1uA,
+    },
+    boot_rows: { boot0_pad: pb8, option_bytes: [nSWBOOT0, nBOOT0] },
+    boot:  { sources: [flash, bootloader], pins: [pb8], word: optr },   // 7.3 `boot`: the option word a `register(nSWBOOT0, nBOOT0, ..)` mode names
+    debug: { swd: [pa13, pa14] },                                       // 7.3 `debug`: the kind `boot u2 { debug: swd }` selects
+    power_states: {
+        run:   { vdd: 22mA..=55mA, vdda: 1mA..=4mA, vref_p: 0mA..=1mA, vbat: 0mA..=0mA },   // fixture values (7.11 band, header)
+        stop1: { vdd: 0uA..=120uA, vdda: 0uA..=10uA, vref_p: 0uA..=1uA, vbat: 0uA..=1uA },
+    },
+    ratings: {
+        vdd:    { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V },
+        vdda:   { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V },
+        vref_p: { operating: 2.0V..=3.6V, abs_max: -0.3V..=4.0V },
+        vbat:   { operating: 1.55V..=3.6V, abs_max: -0.3V..=4.0V },
+        pa0:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pa1:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa6:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pa3:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa8:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pa9:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa10: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pa11: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb13: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pb14: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb15: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pc5:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb4:  { abs_max: -0.3V..=5.5V }, pb5: { abs_max: -0.3V..=5.5V },   // 5 V tolerant (the encoder header, 7.19)
+        pb1:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pb8:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc13: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pc14: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa5:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pb3:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb7:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pb9:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa13: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, pa14: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        nrst: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        i_inj_max: 0uA..=5uA,                               // 7.19: <= 4.2uA injected is inside the facet's i_inj_max
+    },
+    thermal: { t_j_max: 125degC, theta_jp: 0.05[W/K] },
+} source datasheet(page: 1, table: "fixture")

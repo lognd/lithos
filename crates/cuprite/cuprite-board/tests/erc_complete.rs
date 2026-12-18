@@ -1,4 +1,4 @@
-//! The ERC carrier of `Compiled` (cuprite 7.5, decision N14-L506): `erc.complete` says whether the
+//! The ERC carrier of `Compiled` (cuprite 7.5, decision N14-L507): `erc.complete` says whether the
 //! subject sets of the rows were computed from the whole netlist. Fail closed: a `module`
 //! instance, a port of a proto the front does not read or any unlisted skipped row makes it false.
 

@@ -1,0 +1,1 @@
+quartzite builds pct<u8> and ranged pct<u8, lo%..=hi%> at the 1% a count scale (100% = 100), with every pairing against pct<u16>, fixed and integers exact or refused by code, and the remaining pct and Duty gaps listed as open questions.

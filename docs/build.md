@@ -31,7 +31,8 @@ cd lithos
 cargo build -p cup -p qz
 ```
 
-The binaries are `target/debug/cup` and `target/debug/qz` (`.exe` on Windows). On a machine with little
+The binaries are `target/debug/cup` and `target/debug/qz` (`.exe` on Windows). `lithos`
+(`cargo build --workspace`) is a stub that prints nothing and exits 3 ([Using lithos](using_lithos.md)). On a machine with little
 memory, limit the parallel jobs with `cargo build -p cup -p qz -j 2`.
 
 Check the build on the example workspace:
@@ -43,13 +44,18 @@ cd examples/blinky
 ../../target/debug/qz build
 ```
 
-The `qz` verbs finish with `0 error, 0 report; exit 0`.
+`qz check` and `qz build` finish with `0 error, 0 report; exit 0`. `qz test` ends exit 3 by
+design: it executes no test yet ([Using qz](using_qz.md)).
+
+If `CARGO_TARGET_DIR` is set, the binaries are under it instead of `target/`.
 
 ## Run the tests
 
 ```sh
 cargo test --workspace
 ```
+
+CI uses `cargo nextest run --workspace` (below).
 
 ## Repository checks
 
@@ -75,7 +81,8 @@ The specification gates and repository scripts are described in
 
 ## Making a change
 
-Work is tracked in frob tickets: `frob work ~ID` creates a worktree, `frob check` runs the
+frob is the ticket tool this repository uses; contributing needs it. To only build and run the
+examples you do not need it. Work is tracked in frob tickets: `frob work ~ID` creates a worktree, `frob check` runs the
 repository rules, `frob ticket fragment ~ID` writes the changelog fragment and `frob land ~ID`
 lands it. A change to the specification goes through a numbered row in the
 [decision register](spec/DECISIONS.md).

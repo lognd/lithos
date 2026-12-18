@@ -1,0 +1,27 @@
+block: ADC_V2;
+// fixture: conformance/quartzite/_fixtures/g4/adc_v2.qzp, tickets ~MEQPQZ0, ~EZ5QADW, form of quartzite 16.1b (N14-Q244, N14-Q288).
+// FIXTURE VALUES (cuprite 7.3b). A placeholder block: the G474 facet names peripheral adc1 of this block (it is in
+// the cuprite fixture), and 16.1b gives one file per block the facet names. source: ST RM0440 chapter 21 register
+// map, from memory and not checked against the document, except CR.ADEN, which ~1GCJYXK checked against RM0440 Rev 9.
+// Only the registers and fields the sequences and the take write are stated.
+register ISR @ 0x00: Isr { ADRDY: bool w1c, EOSMP: bool w1c, EOC: bool w1c, EOS: bool w1c, OVR: bool w1c, JEOC: bool w1c, JEOS: bool w1c, _: u25 };   // not verified: RM0440 21.7.1 ADC_ISR (JEOC bit 5, JEOS bit 6)
+register IER @ 0x04: Ier { ADRDYIE: bool rw, EOSMPIE: bool rw, EOCIE: bool rw, EOSIE: bool rw, OVRIE: bool rw, JEOCIE: bool rw, JEOSIE: bool rw, _: u25 };   // not verified: RM0440 21.7.2 ADC_IER (JEOCIE bit 5, JEOSIE bit 6)
+register CR @ 0x08: Cr { ADEN: bool rw, ADDIS: bool rw, ADSTART: bool rw, JADSTART: bool rw, ADSTP: bool rw, JADSTP: bool rw, _: u22, ADVREGEN: bool rw, DEEPPWD: bool rw, ADCALDIF: bool rw, ADCAL: bool rw };   // verified 21.7.3 ADC_CR, offset 0x08, ADEN bit 0; not verified: the other fields (ADVREGEN 28, DEEPPWD 29, ADCALDIF 30, ADCAL 31)
+register CFGR @ 0x0C: Cfgr { DMAEN: bool rw, DMACFG: bool rw, _: u1, RES: u2 rw, EXTSEL: u5 rw, EXTEN: u2 rw, OVRMOD: bool rw, CONT: bool rw, AUTDLY: bool rw, ALIGN: bool rw, _: u16 };   // not verified: RM0440 21.7.4 ADC_CFGR (EXTSEL 9:5, EXTEN 11:10, CONT 13)
+register SMPR1 @ 0x14: Smpr1 { SMP0: u3 rw, SMP1: u3 rw, SMP2: u3 rw, SMP3: u3 rw, SMP4: u3 rw, SMP5: u3 rw, SMP6: u3 rw, SMP7: u3 rw, SMP8: u3 rw, SMP9: u3 rw, _: u2 };   // not verified: RM0440 21.7.6 ADC_SMPR1
+register SQR1 @ 0x30: Sqr1 { L: u4 rw, _: u2, SQ1: u5 rw, _: u1, SQ2: u5 rw, _: u1, SQ3: u5 rw, _: u1, SQ4: u5 rw, _: u3 };   // not verified: RM0440 21.7.11 ADC_SQR1
+register DR @ 0x40: Dr { RDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.15 ADC_DR
+register JSQR @ 0x4C: Jsqr { JL: u2 rw, JEXTSEL: u5 rw, JEXTEN: u2 rw, JSQ1: u5 rw, _: u1, JSQ2: u5 rw, _: u1, JSQ3: u5 rw, _: u1, JSQ4: u5 rw };   // not verified: RM0440 21.7.17 ADC_JSQR (JL 1:0, JEXTSEL 6:2, JEXTEN 8:7, JSQ1 13:9, JSQ2 19:15, JSQ3 25:21, JSQ4 31:27)
+register JDR1 @ 0x80: Jdr1 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR1
+register JDR2 @ 0x84: Jdr2 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR2
+register JDR3 @ 0x88: Jdr3 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR3
+register JDR4 @ 0x8C: Jdr4 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR4
+generators { eos: { flag: ISR.JEOS, enable: IER.JEOSIE, edge: rising } }   // not verified: RM0440 21.4.5 (end of the injected sequence; a triggered take runs the injected group, quartzite 12.2, decision N14-Q290)
+results { triggered: [JDR1, JDR2, JDR3, JDR4], continuous: DR.RDATA }   // not verified: RM0440 21.7.18 (injected data registers JDR1 to JDR4 hold the channels of the injected sequence in order; DR holds the last regular conversion)
+sample { field: SMPR1.SMP1, cycles: [2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5] }   // not verified: RM0440 21.7.6 SMP[2:0] codes 0 to 7; one entry per code, the same codes for every channel field SMP0 to SMP9
+convert: { cycles: 12.5 };   // not verified: RM0440 RM0440 chapter 21 (12.5 ADC clock cycles for a 12-bit result); sample plus convert is `t_conv`
+sequence bringup(a) settle(3400, clock: sysclk) { steps { a.CR.DEEPPWD = false; a.CR.ADVREGEN = true; } }   // not verified: RM0440 21.4.6 (20 us regulator start-up at 170 MHz, DS12288 t_ADCVREG_STUP)
+sequence calibrate(a) { steps { a.CR.ADCALDIF = false; a.CR.ADCAL = true; await a.CR.ADCAL == false within 1ms; a.ISR.ADRDY = true; a.CR.ADEN = true; await a.ISR.ADRDY == true within 1ms; } }   // not verified: RM0440 21.4.8 (calibration, then ADEN and ADRDY)
+sequence start_triggered(a, ext, edge) { steps { a.JSQR.JEXTSEL = ext; a.JSQR.JEXTEN = edge; a.ISR.JEOS = true; a.IER.JEOSIE = true; a.CR.JADSTART = true; } }   // not verified: RM0440 21.4.18 (the injected trigger starts the group after JADSTART; JEXTEN is written with the route selectors)
+sequence start_continuous(a) { steps { a.CFGR.EXTEN = 0; a.CFGR.OVRMOD = true; a.CFGR.CONT = true; a.CR.ADSTART = true; } }   // not verified: RM0440 21.4.15 (continuous conversion mode), 21.7.4 OVRMOD (the data register is overwritten on overrun: a read returns the latest conversion, 5.1a rule 8)
+sequence clear_eos(a) { steps { a.ISR.JEOS = true; } }   // not verified: RM0440 21.7.1 ADC_ISR.JEOS is cleared by writing 1 (the event handler of an event run, quartzite 22.2)

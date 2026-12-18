@@ -303,7 +303,7 @@ fn deny_unchecked_refuses_the_erc_rows_it_never_runs_and_publishes_nothing() {
 
 #[test]
 fn a_board_that_states_no_unproved_row_prints_none_and_counts_the_base_rows() {
-    // N14-L506: the set is computed per board; with no row run yet that can be unproved or have
+    // N14-L507: the set is computed per board; with no row run yet that can be unproved or have
     // no subject, the line is the base list and nothing is claimed checked.
     let root = workspace("erc_base", BOARD);
     let out = cup(&root, &["check"]);

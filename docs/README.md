@@ -6,6 +6,8 @@ Status: current
 
 - [Building lithos](build.md): prerequisites, build, tests, contributing.
 - [Using qz](using_qz.md): commands, outputs, diagnostics and limits of the compiler today.
+- [Using cup](using_cup.md): the board checker today: verb, flags, outputs, limits.
+- [Using lithos](using_lithos.md): the `lithos` command is a stub today; what to run instead.
 
 ## Specification
 
