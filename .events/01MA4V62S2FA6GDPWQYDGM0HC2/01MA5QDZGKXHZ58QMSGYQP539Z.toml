@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/tests/inst_elements.rs"]
+new = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/tests/inst_elements.rs", "crates/cuprite/cuprite-board/tests/netlist.rs"]
+at = "2026-12-18T23:22:35Z"
+actor = "logandapp"
+rev = 1
