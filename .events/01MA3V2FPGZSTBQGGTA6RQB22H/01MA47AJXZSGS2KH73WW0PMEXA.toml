@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "own lease lapsed during lease wait; reclaim with DECISIONS/CODES scope"
+at = "2026-12-18T09:21:57Z"
+actor = "logandapp"
+rev = 1
