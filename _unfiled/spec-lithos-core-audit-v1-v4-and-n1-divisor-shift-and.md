@@ -2,12 +2,12 @@
 id = "01MA5AQDQAV76NJQA2D8AJMD0F"
 title = "Spec: lithos core audit V1-V4 and N1 (divisor, shift and bitwise refusals, s24 alignment, cores, s20 glossary)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T19:40:38Z"
-updated = "2026-12-18T19:40:38Z"
+updated = "2026-12-18T19:41:26Z"
 labels = ["creates:conformance/quartzite/Q45301_divisor_may_be_zero__*/**", "creates:conformance/lithos/R25414_operand_outside_domain__shift_*/**", "creates:conformance/lithos/R25414_operand_outside_domain__bitwise_*/**", "creates:conformance/lithos/R25414_operand_outside_domain__not_*/**", "creates:conformance/quartzite/Q07120_region_capability_unknown__*/**"]
 scope = ["docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/02_3_1_rules.md", "docs/spec/quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md", "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md", "docs/spec/quartzite/08_appendices/app_d_coverage_of_the_incident_corpus_against_the_mech/01_d_1_incident_rows.md", "conformance/quartzite/Q45301_divisor_may_be_zero__*/**", "conformance/lithos/R25414_operand_outside_domain__shift_*/**", "conformance/lithos/R25414_operand_outside_domain__bitwise_*/**", "conformance/lithos/R25414_operand_outside_domain__not_*/**", "conformance/quartzite/Q07120_region_capability_unknown__*/**"]
 
