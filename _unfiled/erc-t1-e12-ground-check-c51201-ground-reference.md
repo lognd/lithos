@@ -4,7 +4,9 @@ title = "ERC T1: E12 ground check (C51201 ground_reference)"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-18T05:10:26Z"
-updated = "2026-12-18T05:10:26Z"
+updated = "2026-12-18T05:10:34Z"
+scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/C51201*/**"]
 +++
