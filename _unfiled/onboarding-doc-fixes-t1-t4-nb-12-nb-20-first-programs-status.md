@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T18:45:31Z"
-updated = "2026-12-18T18:45:31Z"
-scope = ["docs/spec/quartzite/00_front/01_first_programs.md,README.md,docs/using_qz.md,docs/using_cup.md,docs/using_lithos.md,docs/spec/quartzite/00_front/how_to_read_this_document.md,docs/spec/GLOSSARY.md"]
+updated = "2026-12-18T18:45:37Z"
+scope = ["docs/spec/quartzite/00_front/01_first_programs.md", "README.md", "docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md", "docs/spec/quartzite/00_front/how_to_read_this_document.md", "docs/spec/GLOSSARY.md"]
 
 [[acceptance]]
 text = "first_programs.md carries a Build status table whose every claim matches repo state, and NB-14..NB-17, NB-20 and the NB-12 citation paths are applied without touching the c6e/T6-owned lines"
