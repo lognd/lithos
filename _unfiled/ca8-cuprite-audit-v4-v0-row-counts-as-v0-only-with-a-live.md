@@ -7,19 +7,19 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:13:10Z"
-updated = "2026-12-18T20:13:14Z"
+updated = "2026-12-18T20:16:06Z"
 labels = ["creates:conformance/cuprite/stub_allowlist.toml"]
 scope = ["docs/spec/cuprite/7_21_v0_cut_and_tiers.md", "changelog.d/*", "conformance/cuprite/stub_allowlist.toml"]
 
 [[acceptance]]
 text = "7_21 tier-table intro carries the N14-C189 sentence"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "conformance/cuprite/stub_allowlist.toml lists every v0 cuprite row whose base case is a stub (computed), shrink-only"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "spec gates and grammar gate pass, new_fail=0"
-bound = false
+bound = true
 +++

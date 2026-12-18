@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:16:06Z"
+digest = "d1d1a4b09548b25a6f7917ac14a4eb5cdbad4a08a2a8a74ab7c23e098b67f64d"
+head = "23df208f87a1837fd09225b41a097704d6897474"
+provider = "file"
+ref = "docs/spec/cuprite/7_21_v0_cut_and_tiers.md"
+size = 39912
+status = "measured"
+at = "2026-12-18T20:16:06Z"
+actor = "logandapp"
+rev = 1
