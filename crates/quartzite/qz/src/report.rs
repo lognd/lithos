@@ -84,29 +84,6 @@ const CLI_UNCHECKED: [&str; 6] = [
     "image_bin",
 ];
 
-/// The checks a build did not run: its own, then the command line's, each once. Not empty for
-/// every build of this toolchain (the list printed as `not a release input`; N14-L423).
-pub(crate) fn not_release_input(own: &[&'static str]) -> Vec<&'static str> {
-    let mut names: Vec<&'static str> = Vec::new();
-    for n in own.iter().chain(&CLI_UNCHECKED) {
-        if !names.contains(n) {
-            names.push(n);
-        }
-    }
-    names
-}
-
-/// The `not a release input` block of a build: the count line, then one name per line.
-fn release_input_block(own: &[&'static str]) -> String {
-    let names = not_release_input(own);
-    let mut out = format!("not a release input: {} checks not run\n", names.len());
-    for n in names {
-        out.push_str(n);
-        out.push('\n');
-    }
-    out
-}
-
 /// The note line after a tool defect (lithos 10.1, Outcomes without a code).
 const DEFECT_NOTE: &str =
     "  = note: a defect or a limit of this toolchain, not an error in the workspace";
@@ -154,6 +131,20 @@ fn defect_text(d: &Defect) -> (String, &'static str) {
             )
         }
         Defect::Internal(text) => (format!("tool defect: {text}"), DEFECT_NOTE),
+    }
+}
+
+impl RunOutcome {
+    /// The checks a build did not run: its own, then the command line's, each once. Not empty for
+    /// every build of this toolchain (the list printed as `not a release input`; N14-L423).
+    pub(crate) fn release_input(&self) -> Vec<&'static str> {
+        let mut names: Vec<&'static str> = Vec::new();
+        for n in self.unchecked.iter().chain(&CLI_UNCHECKED) {
+            if !names.contains(n) {
+                names.push(n);
+            }
+        }
+        names
     }
 }
 
@@ -261,7 +252,15 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         stderr.push('\n');
     }
     if !o.written.is_empty() {
-        stderr.push_str(&release_input_block(&o.unchecked));
+        let names = o.release_input();
+        let _ = writeln!(
+            stderr,
+            "not a release input: {} checks not run",
+            names.len()
+        );
+        for n in names {
+            let _ = writeln!(stderr, "{n}");
+        }
     }
     Rendered {
         stdout: stdout.into_bytes(),

@@ -542,30 +542,39 @@ fn run_verb(
             Ok(b) => b,
             Err(e) => return program_failed(o, e),
         };
-    let writer = Writer::new(&root);
-    let mut o = RunOutcome {
+    let o = RunOutcome {
         ledger_line: Some(built.ledger_line.clone()),
         unchecked: built.unchecked.clone(),
         claims_line: built.claims_line.clone(),
         diagnostics: reports,
         ..o
     };
-    if deny_unchecked {
-        let items = report::not_release_input(&built.unchecked);
-        if let Some(d) = denied(&sel.program, built.claims_line.as_deref(), &items) {
-            o.diagnostics.push(d);
-            // Nothing is written, and an earlier published image is removed as for any refusal.
-            let rels: Vec<String> = artifacts(&built, &sel.program, &sel.stem)
-                .into_iter()
-                .map(|(rel, _)| rel)
-                .collect();
-            o.io = forget_artifacts(&root, &rels).err();
-            return o;
-        }
+    let release_input = o.release_input();
+    let denial = deny_unchecked
+        .then(|| denied(&sel.program, built.claims_line.as_deref(), &release_input))
+        .flatten();
+    publish(o, &root, &built, (&sel.program, &sel.stem), denial)
+}
+
+/// The end of a build: under a denial nothing is written and the image an earlier build published
+/// is removed (N14-L502); else the artifacts of N14-L422 are written as one set.
+fn publish(
+    mut o: RunOutcome,
+    root: &Path,
+    built: &Built,
+    (program, stem): (&Symbol, &str),
+    denial: Option<Diagnostic>,
+) -> RunOutcome {
+    let set = artifacts(built, program, stem);
+    if let Some(d) = denial {
+        o.diagnostics.push(d);
+        let rels: Vec<String> = set.into_iter().map(|(rel, _)| rel).collect();
+        o.io = forget_artifacts(root, &rels).err();
+        return o;
     }
+    let writer = Writer::new(root);
     // One set: every file is replaced, or none is (lithos 10.1, Outcomes without a code (2);
     // finding R7 of ~04Y1TJR).
-    let set = artifacts(&built, &sel.program, &sel.stem);
     let paths: Vec<std::path::PathBuf> = set.iter().map(|(r, _)| r.into()).collect();
     let pairs: Vec<(&Path, &[u8])> = paths
         .iter()
