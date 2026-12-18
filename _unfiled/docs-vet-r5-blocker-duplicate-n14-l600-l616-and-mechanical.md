@@ -6,8 +6,8 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T13:41:47Z"
-updated = "2026-12-18T13:41:55Z"
-scope = ["docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/7_5_erc_obligations.md"]
+updated = "2026-12-18T14:09:28Z"
+scope = ["docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/7_5_erc_obligations.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "N14-L600..L616 appear once; far_side_pull spelling; temp_assumed leftovers; 2.5932; doc gates green"
