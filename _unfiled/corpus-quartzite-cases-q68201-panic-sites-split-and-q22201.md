@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:57:28Z"
-updated = "2026-12-18T21:22:07Z"
+updated = "2026-12-18T21:22:20Z"
 labels = ["creates:conformance/quartzite/Q68201_panic_site_over_budget__*/**", "creates:conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 scope = ["conformance/quartzite/Q68201_panic_site_over_budget__*/**", "conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 
@@ -21,5 +21,5 @@ bound = true
 
 [[acceptance]]
 text = "pre-land checks run and recorded: codes_lint, codes_index check, link_check, ascii_check, keywords_check, conformance_lint, gates, grammar gate"
-bound = false
+bound = true
 +++
