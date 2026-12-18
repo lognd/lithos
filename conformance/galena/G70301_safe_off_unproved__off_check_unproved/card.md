@@ -9,6 +9,6 @@ Cases to write when the off-proof checker exists (each a refuse/accept pair; `at
 - `bmc_unavailable`: source-reachable; build with no engine pinned. Refuse: error, `witness = { cause = "off_check_unproved", reason = "bmc_unavailable" }`. Accept: the same design with the engine present and the off-proof `proved`.
 - `bound_k`: a design whose `bound_k` is below the depth the proof needs. Refuse: reason `bound_k`. Accept: the bound raised.
 - `vacuous`: an antecedent that never holds within the depth (the trip net is tied low). Refuse: reason `vacuous`. Accept: the antecedent reachable.
-- `timeout`: needs the fixture proving stage of 11.11 to inject the outcome (UNVERIFIED that it can); otherwise the reason stays uncased.
+- `timeout`: the fixture proving stage of 11.11 injects the outcome: a `proofs` record with `proves = "galena:<module>.<inst>.off_check"` and `outcome = "unproved:timeout"` (decision N14-L644).
 
 Stub (`status = "stub"`): no workspace, so the case is `uncased` and never a pass. Nothing was run: no galena compiler or off-proof checker exists yet.

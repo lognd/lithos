@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q82108"
+slug = "fault_slot_bound"
+stage = 8
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/08_stage_8.md"
+message_contains = []

@@ -11,6 +11,7 @@
 | `Q82105 boot_record_mismatch` | the two programs of one product differ in the hash of their resolved `record:` or `mailbox:` | error, emitted from v1 | 8 link | 26 | row |
 | `Q82106 update_task_wrong_image` | update task run, or a `Slots` part passed, outside the program whose `vectors:` is its app image | error, emitted from v1 | 8 link | 26 | row |
 | `Q82107 image_format_unmet` | bootloader `<b>` expects image format `<f>`; the image produces no `fixed .. = from link(<generator>)` record for it | error | 8 link | 16.1 | row |
+| `Q82108 fault_slot_bound` | vector slot `<n>` (NMI or HardFault) of the image is bound to `<row>`, not to the vector stub of `@rt.panic.enter` | error | 8 link | 29.5 AN8 | row |
 | `Q84420 runtime_ledger_escape` | generated `<unit>` writes `<register block>`; `<resource>` is not in the runtime ledger; or, note `ram`: the image reserves RAM cell `<symbol>` that is no program static, frame or ledger row (compiler defect; report it) | error (compiler defect) | 8 link | 20.0 | row |
 | `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`); `<fix>` | error | 8 link | 41.10a | row |
 | `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block | error | 8 link | 41.10a | row |

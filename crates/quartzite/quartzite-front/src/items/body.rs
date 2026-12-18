@@ -29,7 +29,7 @@ const EXPR: &str = "an expression: a `bool` or number literal, a `state` or `let
 /// The state form, for a message.
 const STATE: &str = "`state <name>: <type> = <literal>;`";
 /// The types, for a message.
-const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32 (`u32` and `int<a..=b>` for a `state` or `let`)";
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16`, `fixed<iN, f>` with N in 8, 16, 32 or `fixed<int<a..=b>, f>` inside `i32` (`u32` and `int<a..=b>` for a `state` or `let`)";
 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
@@ -244,14 +244,53 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     }
     let inner = t.strip_prefix("fixed<")?.strip_suffix('>')?;
     let (repr, f) = inner.split_once(',')?;
-    let (lo, hi) = int(repr)?;
-    let frac: u8 = f.parse().ok().filter(|f| *f <= 31)?;
+    let (lo, hi, frac) = match int(repr) {
+        Some((lo, hi)) => (lo, hi, scale_digits(f)?),
+        None => fixed_int_read(repr, f)?,
+    };
     Some(Ty::Num(Num {
         lo,
         hi,
         frac,
         dec: 0,
     }))
+}
+
+/// The scale `f` of a `fixed<.., f>`: digits only (no sign, no point), `0..=31`.
+fn scale_digits(f: &str) -> Option<u8> {
+    let digits = f.bytes().all(|b| b.is_ascii_digit());
+    digits.then(|| f.parse().ok())?.filter(|f| *f <= 31)
+}
+
+/// `fixed<int<lo..=hi>, f>` from the text of its repr and of its `f`: the mantissa interval and the
+/// scale, or nothing (a refusal; no bound or scale is ever clamped to fit).
+pub(super) fn fixed_int_read(repr: &str, f: &str) -> Option<(i64, i64, u8)> {
+    let (lo, hi) = fixed_int_bounds(repr)?;
+    Some((lo, hi, scale_digits(f.trim())?))
+}
+
+/// The mantissa interval of the repr `int<lo..=hi>` of a `fixed<int<lo..=hi>, f>` (8.1): two whole
+/// numbers, `lo <= hi`, both inside `i32` (the body computes in 32 signed bits, so `0..=u32::MAX`
+/// is not read here, N14-L488). A bound is an optional `-` and digits, with a single `_` only
+/// between two digits; anything else is not read, and a bound is never clamped to fit.
+fn fixed_int_bounds(repr: &str) -> Option<(i64, i64)> {
+    let t: String = repr.chars().filter(|c| !c.is_whitespace()).collect();
+    let (lo, hi) = t
+        .strip_prefix("int<")?
+        .strip_suffix('>')?
+        .split_once("..=")?;
+    let whole = |s: &str| -> Option<i64> {
+        let digits = s.strip_prefix('-').unwrap_or(s);
+        let first = digits.chars().next()?;
+        let last = digits.chars().last()?;
+        let shape = first.is_ascii_digit()
+            && last.is_ascii_digit()
+            && !digits.contains("__")
+            && digits.chars().all(|c| c.is_ascii_digit() || c == '_');
+        shape.then(|| s.replace('_', "").parse::<i64>().ok())?
+    };
+    let (lo, hi) = (whole(lo)?, whole(hi)?);
+    (lo <= hi && lo >= I32_LO && hi <= I32_HI).then_some((lo, hi))
 }
 
 /// `int<a..=b>` with two whole literals, `a <= b`, inside `i32` or inside `0..=u32::MAX` (N14-L488).

@@ -79,15 +79,17 @@ fn check_publishes_the_netlist_and_names_what_it_did_not_check() {
     let carry = fs::read(root.join(OUT)).expect("published");
     assert!(carry.starts_with(b"lart 1\n"));
     assert!(text(&out.stdout).contains(OUT), "{}", text(&out.stdout));
-    assert!(text(&out.stderr).contains("not checked: erc:E10, erc:E11, erc:E12"));
+    assert!(text(&out.stderr).contains("not checked: erc:E10, erc:E11, erc:E13"));
     assert!(
-        !text(&out.stderr).contains("erc:E1,") && !text(&out.stderr).contains("erc:E3"),
-        "E1, E3 and E4 run: {}",
+        !text(&out.stderr).contains("erc:E1,")
+            && !text(&out.stderr).contains("erc:E3")
+            && !text(&out.stderr).contains("erc:E12"),
+        "E1, E3, E4 and E12 run: {}",
         text(&out.stderr)
     );
     assert!(
         text(&out.stderr)
-            .contains("unchecked claims: 0 require rows, 1 other rows, and 15 erc rows"),
+            .contains("unchecked claims: 0 require rows, 1 other rows, and 14 erc rows"),
         "{}",
         text(&out.stderr)
     );
@@ -311,7 +313,7 @@ fn a_board_that_states_no_unproved_row_prints_none_and_counts_the_base_rows() {
     let se = text(&out.stderr);
     assert!(!se.contains("unproved"), "{se}");
     assert!(!se.contains("checked: no subject"), "{se}");
-    assert!(se.contains("and 15 erc rows;"), "{se}");
+    assert!(se.contains("and 14 erc rows;"), "{se}");
 }
 
 #[test]
