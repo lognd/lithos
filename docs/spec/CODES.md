@@ -21,7 +21,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 - [hematite](#hematite) (66 codes)
 - [fluorite](#fluorite) (55 codes)
 - [regolith](#regolith) (168 codes)
-- [tools](#tools) (28 codes)
+- [tools](#tools) (29 codes)
 - [testing](#testing) (58 codes)
 - [producers](#producers) (8 codes)
 
@@ -1388,6 +1388,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `M00126 run_cache_absent_or_old` | 10. Tools (a verb that reads the run cache, `<prod> build`, `lithos test`, `why`, `view`, `lock`, `identify`, `vary` or `diff --with`, finds no `.lithos/run/` or one whose recorded `sources` hash or committed-carry list differs from the tree; never raised by a toolchain that ships no `lithos check`, decision N14-L418; exit class 1); emitter `cli`; not waivable; template: "`<verb>` reads the carries of the last `lithos check`, and `<reason>`" (`<reason>`: none was run in this clone; the sources or a committed carry changed since it ran); fix-it: "run `lithos check`, then `<verb>` again" | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00126_run_cache_absent_or_old/` |
 | `M00127 flash_port_unsupported` | 10. Tools (`qz flash` on a board whose `board_netlist.boot` `debug` field is `.isp`, `.updi` or `none(because: ..)`; v0 drives only `.swd` and `.jtag`; exit class 1); emitter `cli`; not waivable; template: "`qz flash` cannot program `<variant>`: board `<board>` names `debug: <kind>`, which `qz flash` does not drive in v0. Program the image file with the part maker's programmer. Nothing was written." | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00127_flash_port_unsupported/` |
 | `M00128 policy_exceeds_workspace` | a file-level `policy { }` key loosened past its `[policy]` ceiling in the root `lithos.toml` (10.2 Policy homes and precedence); exit class 1; tighten the source value or raise the workspace ceiling (decision N14-L356) | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00128_policy_exceeds_workspace/` |
+| `M00129 unchecked_denied` | a `cup check`, `qz check` or `qz build` run with `--deny-unchecked` reports an item unchecked: a name on the `not checked` list of a board (`erc` always, `require` and the other skipped rows), or a claim counted on the `unchecked claims` line; exit class 1; emitter `cli`; not waivable; template: "`--deny-unchecked` refuses `<subject>`: the run reports unchecked items: <items>. Nothing was written." (decision N14-L502) | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00129_unchecked_denied/` |
 
 ## testing
 
