@@ -7,11 +7,11 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T22:10:39Z"
-updated = "2026-12-18T22:15:06Z"
+updated = "2026-12-18T22:31:15Z"
 labels = ["creates:docs/notes/S24_S26_ROWS_HANDOFF.md", "creates:changelog.d/*"]
 scope = ["docs/spec/hematite/HEMATITE_SPEC.md", "docs/spec/GLOSSARY.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "docs/spec/galena/6_2_type_spine.md", "docs/notes/S24_S26_ROWS_HANDOFF.md", "changelog.d/*"]
 
 [[acceptance]]
 text = "Spec text for the non-single-holder S24/S26 edits is applied and the pre-land spec gates pass"
-bound = false
+bound = true
 +++
