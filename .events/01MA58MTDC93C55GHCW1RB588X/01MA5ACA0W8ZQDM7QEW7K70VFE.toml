@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:34Z"
+digest = "7defe86b050207914c1706e7be9fdf148a2d29169b4f14015ed7a28cc2cbbb0e"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "conformance/lithos/R25505_overflow_path__div_min_minus_one/expect.toml"
+size = 220
+status = "measured"
+at = "2026-12-18T19:34:34Z"
+actor = "logandapp"
+rev = 1
