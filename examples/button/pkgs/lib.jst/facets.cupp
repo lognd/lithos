@@ -1,0 +1,21 @@
+// fixture: conformance/cuprite/_fixtures/pkgs/lib.jst/facets.cupp (`.cupp` form, 7.3b), ticket ~VTBBTGT
+// FIXTURE VALUES. The connector family `sensor_board` uses for `j1` and `j3` (7.19; `use lib.jst.ph as jst_ph;`,
+// `jst_ph.receptacle(2)`, `jst_ph.receptacle(3)`). Not a transcription of a vendor datasheet: `mpn` and `footprint`
+// are fixture strings, `document` names the fixture file `docs/fx_jst_ph.pdf`, every number is a fixture value.
+// Spec-fixed: no make-first position (7.19 `hot_plug` comment: every `order` is `normal`). The body height the 7.19
+// `height_max.mount_face` source string cites is not a facet row (7.3b names no height key), so none is written.
+// One facet covers the family: it lists the positions of its largest member here, and `<facet>.<gender>(n)` takes
+// positions 1 .. n (7.3b, A two-position header; decision N14-C152).
+facet ph {
+    mpn: "FX-JST-PH", maker: "fixture", class: connector, package: "FX-PH-P2.0", origin: .vendor, author: "t43",
+    footprint: "fixture:JST_PH_P2.00mm_Vertical",
+    document: { name: "docs/fx_jst_ph.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    family: fx.jst_ph, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: {
+        1: { pads: [1], current: 0A..=2A, voltage: 0V..=100V, order: normal, direction: bidir },
+        2: { pads: [2], current: 0A..=2A, voltage: 0V..=100V, order: normal, direction: bidir },
+        3: { pads: [3], current: 0A..=2A, voltage: 0V..=100V, order: normal, direction: bidir },
+    },
+    contact_r: 0mohm..=20mohm,
+    mate_table: { ph: [1 <-> 1, 2 <-> 2, 3 <-> 3] },
+} source datasheet(page: 1, table: "fixture")

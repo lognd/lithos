@@ -1,0 +1,31 @@
+use cuprite:adc_batt@b.board_netlist as board;       // the board in board/adc_batt.cup (a member of this workspace)
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1 }
+
+runtime {
+    tick: periodic(board.tim6, at: 1kHz),
+    dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],
+    budget_timer: board.tim7,
+    stack: board.sram1[0x7000..0x8000],
+    frames: board.sram1.static,
+    init: [zero(.bss), copy(.data, from: flash)],
+    vectors: board.image.app,
+    cache: [art_i, art_d],
+    idle: wfi,
+    fpu: save_in_isr(false),
+    panic: reset_after(blackbox),
+    timing: measured,
+}
+let cause = board.reset_cause;
+
+// The battery divider is the board's `sense_chain batt_chain` (net `batt_div`, pa0 bound `as adc1.in1`). The sensor take names the
+// net, a bandwidth and an alias margin; the divider ratio is the board's toleranced fact (1% resistors), so
+// it stays an interval and no division is written here.
+let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
+let batt = adc1.ch(1).sense(from: board.batt_chain, bandwidth: 5Hz, alias_margin: 20dB);
+
+task report(batt: Sensor<auto>) {
+    let v = batt.read() orelse return;
+}
+run report(batt) every 1s budget 100us;
+
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf report; }

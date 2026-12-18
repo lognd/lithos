@@ -1,0 +1,19 @@
+block: TIM_BASIC;
+// fixture: conformance/quartzite/_fixtures/g4/tim_basic.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: quartzite 16.1b block example; offsets and CR1 bits checked against the
+// text of ST RM0440 Rev 9 32.4.1 to 32.4.8 (ticket ~NE3CGSC). start_periodic (N14-Q261): UG loads PSC into the
+// active prescaler (32.4.7), URS set first so UG sets no UIF (32.3.5), UIF cleared before UIE.
+// ~1GCJYXK, every row checked against RM0440 Rev 9 (st.com, March 2025): verified unless a row says otherwise.
+// CR1 and the other 16-bit registers (reset 0x0000) are stated as 32-bit words with the upper half reserved.
+register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, _: u3, ARPE: bool rw, _: u24 };   // verified 32.4.1: CEN 0, UDIS 1, URS 2, OPM 3, ARPE 7 (UIFREMAP 11, DITHEN 12 not stated)
+register DIER @ 0x0C: Dier { UIE: bool rw, _: u31 };   // verified 32.4.3: UIE 0 (UDE 8 not stated)
+register SR @ 0x10: Sr { UIF: bool w0c, _: u31 };   // verified 32.4.4: UIF 0, rc_w0
+register EGR @ 0x14: Egr { UG: bool wo, _: u31 };   // verified 32.4.5: UG 0, w
+register CNT @ 0x24: Cnt { CNT: u16 rw, _: u15, UIFCPY: bool ro };   // verified 32.4.6: CNT[15:0], UIFCPY 31 (~1GCJYXK: was one u32 rw word)
+register PSC @ 0x28: Psc { PSC: u16 rw, _: u16 } = 0x0000;   // verified 32.4.7: PSC[15:0], reset 0x0000 (~1GCJYXK: was u32)
+register ARR @ 0x2C: Arr { ARR: u20 rw, _: u12 } = 0x0000_FFFF;   // verified 32.4.8: ARR[19:0], reset 0x0000_FFFF; ARR[19:16] reserved while DITHEN = 0 (~1GCJYXK: was u32)
+search period objective [min_error, min(psc), lexicographic];
+sequence start_periodic(t, psc, arr) { steps { t.PSC = psc; t.ARR = arr; t.CR1.URS = true; t.EGR.UG = true; t.SR.UIF = false; t.DIER.UIE = true; t.CR1.CEN = true; } }
+sequence clear_update(t) { steps { t.SR.UIF = false; } }
+sequence arm(t, counts) { steps { t.CR1.CEN = false; t.CNT = 0; t.ARR = counts; t.SR.UIF = false; t.DIER.UIE = true; t.CR1.OPM = true; t.CR1.CEN = true; } }
+sequence disarm(t) { steps { t.CR1.CEN = false; t.DIER.UIE = false; t.SR.UIF = false; } }

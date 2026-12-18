@@ -1366,3 +1366,54 @@ fn every_example_image_binds_nmi_and_hardfault_to_a_trap_handler() {
         clear_dir(&ws);
     }
 }
+
+/// A first-program example workspace: `cup check` forms the netlist, `qz check` and `qz build`
+/// exit 0 on the lines the README states, and the image is written.
+fn first_program_example(name: &str, member: &str, check_line: &str) {
+    let ws = stress_copy(name);
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("check: 0 error, 0 report; exit 0"), "{out}");
+    assert!(out.contains(check_line), "`{check_line}` in {out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("build: 0 error, 0 report; exit 0"), "{out}");
+    let elf = ws.join(format!("derived/quartzite/{member}/@default.elf"));
+    let len = std::fs::metadata(&elf).expect("no image").len();
+    assert!(len > 0, "an empty image");
+    clear_dir(&ws);
+}
+
+/// `examples/adc_batt` (README): the sense chain is read, check and build exit 0.
+#[test]
+fn the_adc_batt_example_checks_and_builds_as_its_readme_states() {
+    first_program_example(
+        "adc_batt",
+        "adc_batt",
+        "sense batt_chain: adc1.ch(1) on u2.pa0",
+    );
+}
+
+/// `examples/fade` (README): the pwm take and the eight commits, check and build exit 0.
+#[test]
+fn the_fade_example_checks_and_builds_as_its_readme_states() {
+    first_program_example("fade", "fade", "pwm tim2: 1000 Hz edge");
+}
+
+/// `examples/button` (README): the program is a `.gap` file, so `qz` has no member to build.
+#[test]
+fn the_button_example_is_a_gap_and_qz_does_not_build_it() {
+    let ws = stress_copy("button");
+    assert!(!ws.join("button/button.qz").exists(), "a live button.qz");
+    assert!(
+        ws.join("button/gaps/button.qz.gap").exists(),
+        "the gap file"
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(
+        out.contains("a workspace with no quartzite member"),
+        "{out}"
+    );
+    clear_dir(&ws);
+}
