@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:04:57Z"
+digest = "af2ff41ebf7973e9d77f9900b3ff1db0ba79f4a71cf679516f719250170602ef"
+head = "e4676bbed5af89af9d688d5bbd9594bf400bf4d6"
+provider = "file"
+ref = "docs/spec/lithos/11_testing/11_8_cli_surface.md"
+size = 11786
+status = "measured"
+at = "2026-12-18T21:04:57Z"
+actor = "logandapp"
+rev = 1
