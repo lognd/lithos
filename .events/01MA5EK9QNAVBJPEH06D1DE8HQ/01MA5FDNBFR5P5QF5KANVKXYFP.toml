@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:02:40Z"
+digest = "e905464da9c99691d44b0b450efc9cc252389699b4a4021e7708280d1f670473"
+head = "fed567b718a4006111cafb95fe466c41a5be3583"
+provider = "file"
+ref = "docs/spec/quartzite/06_diagnostics/s32_error_codes/05_stage_4.md"
+size = 11064
+status = "measured"
+at = "2026-12-18T21:02:40Z"
+actor = "logandapp"
+rev = 1
