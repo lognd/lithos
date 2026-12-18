@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/galena/G30204_sync_hold_short__ppm_edge/**", "creates:conformance/galena/G30202_pulse_spacing_unsafe__free_logic/**", "creates:conformance/galena/G30101_domain_crossing__source_vs_pll/**", "creates:conformance/galena/G60101_require_failed__past_short_history/**", "creates:conformance/galena/G70107_regfield_access_misuse__reserved_write/**", "creates:conformance/galena/G70107_regfield_access_misuse__commit_with_w1c/**", "creates:conformance/galena/G70104_memmap_overlap__duplicate_offset/**", "creates:conformance/lithos/R25505_overflow_path__div_min_minus_one/**", "creates:conformance/lithos/R25503_float_class_crossing__int_plus_float/**", "creates:conformance/lithos/R25414_operand_outside_domain__float_div_may_nan/**", "creates:conformance/lithos/R25214_wrap_ordered__lt/**", "creates:changelog.d/01MA58MTDC93C55GHCW1RB588X.changed.md"]
+at = "2026-12-18T19:05:34Z"
+actor = "logandapp"
+rev = 1
