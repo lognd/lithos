@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C52601_bridge_netlist_mismatch__swapped_phase/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C52601"
+slug = "bridge_netlist_mismatch"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["bridge_a"]

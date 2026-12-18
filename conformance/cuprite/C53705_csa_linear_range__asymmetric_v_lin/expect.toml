@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53705_csa_linear_range__asymmetric_v_lin/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53705"
+slug = "csa_linear_range"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3_board_model.md"
+message_contains = ["csa"]

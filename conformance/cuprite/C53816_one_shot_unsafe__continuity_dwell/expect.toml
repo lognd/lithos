@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53816_one_shot_unsafe__continuity_dwell/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53816"
+slug = "one_shot_unsafe"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3_board_model.md"
+message_contains = ["pyro_a"]

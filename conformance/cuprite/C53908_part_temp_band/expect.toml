@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53908_part_temp_band/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53908"
+slug = "part_temp_band"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3_board_model.md"
+message_contains = ["115degC", "125degC"]
