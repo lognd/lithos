@@ -1,0 +1,8 @@
+kind = "create"
+title = "docs: vet R5 blocker (duplicate N14-L600..L616) and mechanical minors"
+type = "docs"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T13:41:47Z"
+actor = "logandapp"
+rev = 1
