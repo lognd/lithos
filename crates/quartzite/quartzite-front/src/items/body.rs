@@ -1659,6 +1659,9 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
     if to.dec > 0 && !l.pct {
         return Err(unitless_pct(rd, at, src_text));
     }
+    if range == Some(RangeMode::Wrap) && (to.dec > 0 || l.pct) {
+        return Err(wrap_on_decimal(rd, at));
+    }
     let m = match (l.at_scale(to.frac, to.dec), round) {
         (Some(m), _) => m,
         (None, Some(mode)) => l.rounded_scale(to.frac, to.dec, mode).unwrap_or(0),
@@ -1692,9 +1695,26 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
     Ok(Opd::Typed(Expr::Const(m), Ty::Num(to)))
 }
 
+/// `Q25517 pct_form_not_built`: a `.wrap` conversion touching a decimal (`pct`) scale (N14-L584).
+/// The note names the conversion as written and the two forms that are built.
+fn wrap_on_decimal(rd: &mut Rd<'_>, at: Span) -> Stop {
+    let call = at.text(rd.src).trim().to_owned();
+    rd.user_note(
+        "Q25517",
+        at,
+        format!(
+            "`{call}` wraps over a decimal scale (`pct`), which is not built; write .sat to clamp, \
+             or a rounding word (.round .floor .ceil) with .sat"
+        ),
+    )
+}
+
 /// A typed number converted: the scale first, then the range word.
 fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
     let Conv { to, round, range } = cv;
+    if range == Some(RangeMode::Wrap) && (from.dec != 0 || to.dec != 0) {
+        return Err(wrap_on_decimal(rd, at));
+    }
     if from.dec != 0 || to.dec != 0 {
         return conv_dec(rd, e, from, at, src_text, cv);
     }
@@ -1865,14 +1885,6 @@ fn conv_dec(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
             ".trunc",
             at,
             "`.trunc` between decimal scales is not built; write .floor, .ceil or .round",
-        )
-        .into());
-    }
-    if range == Some(RangeMode::Wrap) && !machine_width(to) {
-        return Err(Unsup::new(
-            ".wrap",
-            at,
-            "`.wrap` into a decimal-scale or non-machine width is not built; write .sat",
         )
         .into());
     }
