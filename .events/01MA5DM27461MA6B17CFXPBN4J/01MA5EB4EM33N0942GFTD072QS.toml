@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:49Z"
+digest = "7e0695c061f0d7a7d5922eb7e1bf0637e1664118856e97b62c02b23fa55592a0"
+head = "c8af7cfa2284bd8d1d7b5cd3b3ce7f1681f60283"
+provider = "file"
+ref = "docs/spec/galena/6_15_v0_cut_and_tiers.md"
+size = 34347
+status = "measured"
+at = "2026-12-18T20:43:49Z"
+actor = "logandapp"
+rev = 1
