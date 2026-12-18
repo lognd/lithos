@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:05:07Z"
+digest = "e344d10c72c56d3f1453bd8f5d75a93d72b4b4b919aeaff883f6208400921bf6"
+head = "e4676bbed5af89af9d688d5bbd9594bf400bf4d6"
+provider = "file"
+ref = "docs/spec/lithos/11_testing/11_15_ci_gates.md"
+size = 5119
+status = "measured"
+at = "2026-12-18T21:05:07Z"
+actor = "logandapp"
+rev = 1
