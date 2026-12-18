@@ -6,7 +6,8 @@ category = "todo"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T17:49:56Z"
-updated = "2026-12-18T17:49:56Z"
+updated = "2026-12-18T17:50:01Z"
+labels = ["creates:crates/quartzite/qz/tests/spelling_cases.rs"]
 scope = ["crates/quartzite/qz/tests/spelling_cases.rs"]
 
 [[acceptance]]
