@@ -29,21 +29,21 @@ Products meet only through carries on disk and records over one wire schema: no 
 
 ## Reading order for a planner or implementer
 
-Reading order for a newcomer: the newbie path of [handoff/README.md](../README.md). The list below is the planner's view of the same order.
+Reading order for a newcomer: the newbie path of [docs/spec/README.md](../README.md). The list below is the planner's view of the same order.
 
 1. This file, then [chapter 1](01_overview/README.md): 1.1 (the family), 1.4 (tiers and the toolchain plan), the first-reading list of 1.5 (words), 1.3 (the tour, the acceptance example of toolchain 0.2).
 2. [registry/CANON.md](registry/CANON.md): the binding shared rules K1-K48, K60-K72 and K80 (K49-K59 and K73-K79 reserved), cited everywhere as `CANON Kn` and never restated. [registry/RENUMBER.md](registry/RENUMBER.md) records how codes reached their final numbers.
 3. The lithos chapters: [2 Boundaries](02_boundaries/README.md) (ownership, carries, roles, edges), [3 Syntax](03_syntax/README.md) (the shared lexical and declaration grammar), [4 regolith](04_regolith/README.md) (the kernel), [13 Compiler](13_compiler/README.md) (pipeline, IR levels, records protocol, determinism), [10 Tools](10_tools/README.md) (CLI, manifest, lock, release record, exit codes, CI recipe, producers), [11 Testing](11_testing/README.md) (test levels, scenarios, bench flow, conformance corpus, parity suites), and the [implementation plan](14_implementation_plan/README.md) (repository layout, dependency order, work breakdown, critical path, the first vertical slice).
 4. The product specifications, for toolchain 0.1 cuprite and quartzite first, then galena, hematite and fluorite for 0.2. Each has its own index, its cut table (v0 / v0.5 / later) and a `cards/` folder of conformance cards.
-5. Reference, at the top of the handoff: `DECISIONS.md` (every decision with its rationale), `GLOSSARY.md` (every keyword and shared word, with retired spellings), `CODES.md` (every diagnostic code with its slug, emitter, stage and owning section).
+5. Reference, at the top of `docs/spec/`: `DECISIONS.md` (every decision with its rationale), `GLOSSARY.md` (every keyword and shared word, with retired spellings), `CODES.md` (every diagnostic code with its slug, emitter, stage and owning section).
 
 The acceptance test of the whole specification is the first vertical slice (a BLDC three-phase inverter, toolchain 0.1) in the implementation plan: if an expected line cannot be produced from this specification alone, the specification is defective.
 
 ## Directory layout
 
 ```
-handoff/
-  README.md              entry point for the whole handoff
+docs/spec/
+  README.md              entry point for the whole specification
   DECISIONS.md           decision register (Q, U-D, product decision ids), one line each with rationale
   GLOSSARY.md            keywords, shared words, the hashes, retired spellings (old -> new)
   CODES.md               every diagnostic code: <code> <slug> | emitter | stage/family | section

@@ -15,17 +15,25 @@ Read this before typing a command (decision N14-M230).
 
 ## The first five minutes
 
+Not runnable today: the `lithos` binary is a stub that exits 3, so no command in this block can be typed yet. It shows the sequence toolchain 0.1 is specified to accept.
+
 ```text
 git init esc && cd esc
 lithos init                 # writes .gitattributes, .gitignore and, because there is none, the smallest lithos.toml ([toolchain] filled in)
 lithos init --member board --product cuprite   # board/ and "board" in members; no member lithos.toml and no [cuprite] table (10.2, Members)
-mkdir -p pkgs/lib.generic   # the two facets First board reads are fixtures (cuprite 7.3b): copy conformance/cuprite/_fixtures/pkgs/lib.generic/facets.cupp, or type them from the 7.3b listings
-$EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/facets.cupp   # the fixture directory has no lithos.toml, so write one: [package] name = "lib.generic", version = "0.1", products = ["cuprite"] (10.2); the facets led_green_0603 and hdr_2p, typed from their cuprite 7.3b listings; no docs/ file is needed: a `document` whose file is absent or whose sha256 does not match (the listing abbreviates it) leaves the facet without a document, so its rows grade as authored rows do (cuprite 7.3b, Header) and the board still checks
+mkdir -p pkgs/lib.generic   # the two facets First board reads are fixtures (cuprite 7.3b); step A, below
+$EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/facets.cupp   # step A, below
 $EDITOR lithos.toml         # add the table [dependencies] with "lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
 lithos update lib.generic   # pins the package directory in lithos.lock (10.1)
 $EDITOR board/esc.cup       # start from cuprite 7.19 First board (boundary, derating, layout, power_mode, a port, parts, nets), then grow it with the forms below
 lithos check                # exit 0: rows print with grade sketch; open obligations print as reports
 ```
+
+Step A, the package `lib.generic`, in order:
+
+1. Copy `conformance/cuprite/_fixtures/pkgs/lib.generic/facets.cupp` into `pkgs/lib.generic/`, or type the facets `led_green_0603` and `hdr_2p` from their cuprite 7.3b listings.
+2. The fixture directory has no `lithos.toml`, so write one: `[package]` with `name = "lib.generic"`, `version = "0.1"`, `products = ["cuprite"]` (10.2).
+3. No `docs/` file is needed. A `document` whose file is absent, or whose sha256 does not match (a listing abbreviates it), leaves the facet without a document, so its rows grade as authored rows do (cuprite 7.3b, Header) and the board still checks.
 
 The first errors and the change that clears each are [lithos 10.1](../10_tools/10_1_lithos_cli.md), First errors.
 
@@ -67,7 +75,7 @@ cool/
   cool/chip_check.flu          the 8.0 listing
 ```
 
-Expected from `lithos check`, as 8.0 derives it by hand: exit 0 and one row, `keep.hold  proved grade=assumed [authored]  chip 52.1degC <= 85degC (on, temp_amb 40degC)` (40 + 5 / 0.4166 = 52.002, printed 52.1degC), no diagnostic. The print form is lithos 4.6, Print form.
+Expected from `lithos check`, as 8.0 derives it by hand: exit 0 and one row, `keep.hold  proved grade=assumed [authored]  chip 52.1degC <= 85degC (on, temp_amb 40degC)` (the sink conductance is `5/12` W/K, from 2.4 K/W; 40 + 5 / (5/12) = 52 exactly, and the kernel rounds the conductance down, so the enclosure ends a rounding step above 52 and prints as 52.1degC, because every printed number rounds toward the refuting side: [lithos 00_README](../00_README.md), Conventions), no diagnostic. The print form is lithos 4.6, Print form.
 
 The first files of the other two products: [hematite 15.0](../../hematite/HEMATITE_SPEC_part2.md) (a block with a hole, a pin, one fit, one mass check; it reads fixture packages named there) and galena 6.0 (a blink on the kit board; that section is being added to the [galena specification](../../galena/README.md) and is cited here by number only).
 

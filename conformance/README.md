@@ -42,7 +42,18 @@ conformance/
   parity/                         parity suites (11.12)
 ```
 
-Source extensions: `.qz` quartzite, `.gln` galena, `.cup` cuprite, `.hem` hematite, `.flu` fluorite.
+Source extensions:
+
+| Extension | Holds |
+|---|---|
+| `.qz` | quartzite source |
+| `.qzp` | quartzite fact file: architecture, IP-block and bootloader facts (registers, profiles; under `pkgs/`) |
+| `.qzf` | quartzite firmware facet of one part (for example `stm32g474.qzf`; lithos 10.1) |
+| `.gln` | galena source |
+| `.cup` | cuprite source |
+| `.cupp` | cuprite facet file (part facets; under `pkgs/`) |
+| `.hem` | hematite source |
+| `.flu` | fluorite source |
 
 Ownership in this repository: `lithos/` (R, T, M, P codes, hash vector, slice, differential) and
 this README belong to the kernel corpus ticket; each product directory belongs to its product
@@ -91,7 +102,7 @@ Any other key fails the stanza lint.
 ## What runs today
 
 `cargo run -p lithos-conformance -- lint conformance/` parses and lints every stanza (exit 0 when
-all are valid); CI runs it. Lint counts a stub as valid; it does not run a case.
+all are valid); CI runs it. Lint counts a stub as valid, so a green lint says nothing about coverage: it does not run a case, and about half of the case directories are stubs. `python3 -I tools/conformance_lint.py docs/spec conformance --allow-missing` prints the `full` and `stub` counts.
 
 The lithos-driven runner, `lithos-conformance run --lithos <path>`, is pending: it needs a real
 `lithos` binary, and the `lithos` of this tree is a stub that exits 3, so every case it runs fails.
@@ -118,8 +129,8 @@ injection hook reports `uncased`, never pass. A `stub` is always `uncased`, neve
 
 1. Register the code (registry TOML of its letter, `CODES.md` row with tier, defining section,
    case path). A new kernel code takes the next sequence number of its family (CANON K30 rule 2).
-2. Run `python3 -I tools/case_stub.py <registry dir> conformance/` (deterministic, idempotent,
-   never touches a directory holding `refuse/`): it writes `<dir>/<code>_<slug>/expect.toml`
+2. Not available yet: `tools/case_stub.py` does not exist (see `lithos/DEFECTS.md`, D-CASE-11). Write the stub by hand until it lands. The tool is specified to run as `python3 -I tools/case_stub.py <registry dir> conformance/` (deterministic, idempotent,
+   never touches a directory holding `refuse/`) and to write `<dir>/<code>_<slug>/expect.toml`
    (`status = "stub"`) and the three-line `card.md` (code and slug; trigger; fix-it).
 3. The task implementing the check converts the stub to `full`: write the smallest `refuse/`
    workspace (a refusing source over 40 lines needs a card that says why), the one-fix `accept/`,
@@ -128,7 +139,7 @@ injection hook reports `uncased`, never pass. A `stub` is always `uncased`, neve
 4. State beyond source uses fixtures, never scripts: a ledger store (`refuse/store/`), a held lock
    file, a lock fixture (`lithos.lock`), a date (`--as-of`). Carries are a `.lart`, a `.json`
    canonical body, or one `carries.toml`.
-5. `python3 -I tools/conformance_lint.py` prints `full`, `stub` and missing per letter and fails on
+5. `python3 -I tools/conformance_lint.py` (Python 3 is needed for the tools; `cargo run -p lithos-conformance -- lint` below needs only Rust) prints `full`, `stub` and missing per letter and fails on
    missing, on a stub a card stanza names, and on a wrong `stage`; `tools/cards.py check` fails on
    a card with no case or a case with no card.
 

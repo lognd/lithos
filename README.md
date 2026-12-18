@@ -44,7 +44,9 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }
 
 Reading it: `use ..` imports the board's netlist (`@b` is the board revision); `Output` is a pin
 the board declares as an output; `run .. every 500ms budget 20us` runs the task each 500 ms with
-a 20 us execution budget; `supervise` ties the task to the watchdog (`leaf blink`).
+a 20 us execution budget; `supervise` ties the task to the watchdog (`leaf blink`): `every 250ms` is
+the watchdog kick period and `startup 1.5s` is the time the watchdog allows from reset to the first
+kick (quartzite 21.4).
 
 Drop the unit, so that the line reads `every 500 budget 20us`, and `qz check` stops there:
 
