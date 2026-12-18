@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:48:10Z"
-updated = "2026-12-18T21:00:29Z"
+updated = "2026-12-18T21:00:37Z"
 scope = ["docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/02_23_2_panics_the_finite_set.md", "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/03_23_3_policy.md", "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/05_23_5_panic_path_to_the_power_stage.md", "docs/spec/quartzite/08_appendices/app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md", "docs/spec/quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/01_39_2_guarantees.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/07_stage_6.md"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "pre-land checks run and recorded: codes_lint, codes_index check, link_check, ascii_check, keywords_check, conformance_lint, gates, grammar gate"
-bound = false
+bound = true
 +++
