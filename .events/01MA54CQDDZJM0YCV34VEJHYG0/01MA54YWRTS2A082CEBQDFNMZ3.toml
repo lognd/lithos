@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T17:58:48Z"
+digest = "f70f331cc2ea504209237c8b094f656f94d036d91cff109c8bf90e0855438429"
+exit_code = 0
+head = "2d750dd82854a311df6b0f21df98d430ecbafb07"
+inline = '''
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.44s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e48d6af3-8f8f-438f-9d1f-ce0ecc244db8 with nextest profile: default
+    Starting 2 tests across 1 binary (1 test skipped)
+        PASS [   0.126s] qz::spelling_cases spelling_pending_are_well_formed
+        PASS [   5.208s] qz::spelling_cases spelling_run_cases
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   5.210s] 2 tests run: 2 passed, 1 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --test spelling_cases"
+size = 737
+status = "measured"
+test_count = 2
+tests_digest = "59da6c18f6a16e5b26d00a40f31f4e4e9e60d19f8de5548c26e6b1f73b7a7b06"
+at = "2026-12-18T17:58:48Z"
+actor = "logandapp"
+rev = 1
