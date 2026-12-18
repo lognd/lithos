@@ -1,0 +1,8 @@
+kind = "create"
+title = "CA7 cuprite audit V7: making capacity and trip curve never skipped; cases"
+type = "docs"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T20:10:59Z"
+actor = "logandapp"
+rev = 1
