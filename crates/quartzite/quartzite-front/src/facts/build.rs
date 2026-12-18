@@ -597,9 +597,27 @@ impl B {
                     offset,
                     fields,
                     whole,
+                    reset,
                 } => {
                     let ctx = format!("register `{block}.{name}`");
-                    let rf = register(block, name, offset, fields, whole.as_ref(), &ctx)?;
+                    let mut rf = register(block, name, offset, fields, whole.as_ref(), &ctx)?;
+                    if let Some((v, eq_at)) = reset {
+                        // A value past the register's width is never truncated (N14-L524).
+                        if rf.bits < 64 && *v >> rf.bits != 0 {
+                            let d = Diagnostic::new(code("Q07010"))
+                                .arg(
+                                    "what",
+                                    format!(
+                                        "{ctx}: the reset value {v:#x} does not fit its {} bits",
+                                        rf.bits
+                                    ),
+                                )
+                                .span(p.span(*eq_at));
+                            self.diags.push(d);
+                        } else {
+                            rf.reset = Some(*v);
+                        }
+                    }
                     if self
                         .db
                         .registers
@@ -1386,6 +1404,7 @@ fn register(
             bits: width(&w.ty, ctx)?,
             access: Some(acc),
             fields: Vec::new(),
+            reset: None,
         });
     }
     let mut lo: u32 = 0;
@@ -1417,6 +1436,7 @@ fn register(
         bits,
         access: None,
         fields: out,
+        reset: None,
     })
 }
 

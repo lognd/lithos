@@ -2,8 +2,6 @@
 
 Status: draft
 
-<!-- frob:defer DOC007 because="a spec-review note, linked from no root page until the decision row lands" ticket=01MA3P99XGA8GTZRFG53TSRA41 -->
-
 ## off_check_unproved: reachable (corrected by ticket 9XJ9CYN, N14-L611, N14-L612)
 
 `off_check_unproved` is reachable. The closed reasons are those of lithos 2.4.3 and 4.11
