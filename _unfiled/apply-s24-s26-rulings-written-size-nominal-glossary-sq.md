@@ -2,12 +2,12 @@
 id = "01MA5KA3AEP04X1H252QY90XT2"
 title = "Apply S24/S26 rulings: written size, nominal glossary, sq container, galena sq row"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T22:10:39Z"
-updated = "2026-12-18T22:10:39Z"
+updated = "2026-12-18T22:15:06Z"
 labels = ["creates:docs/notes/S24_S26_ROWS_HANDOFF.md", "creates:changelog.d/*"]
 scope = ["docs/spec/hematite/HEMATITE_SPEC.md", "docs/spec/GLOSSARY.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "docs/spec/galena/6_2_type_spine.md", "docs/notes/S24_S26_ROWS_HANDOFF.md", "changelog.d/*"]
 
