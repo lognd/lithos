@@ -2,12 +2,13 @@
 id = "01MA5J6ZREMGXHDJQGH6T1NF2C"
 title = "regolith-rng: one abstraction level per vector test (COH003 on stream_derivation_matches_vectors_of_record)"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T21:51:28Z"
-updated = "2026-12-18T22:49:53Z"
+updated = "2026-12-18T22:50:02Z"
 scope = ["crates/regolith/regolith-rng/src/lib.rs"]
 
 [[acceptance]]
