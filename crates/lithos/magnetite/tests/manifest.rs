@@ -6,8 +6,8 @@ use std::fs;
 use std::path::Path;
 
 use magnetite::{
-    Dependency, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy, product_of,
-    read_manifest, read_package, root_package_name,
+    BenchScope, Dependency, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy,
+    product_of, read_manifest, read_package, root_package_name,
 };
 use regolith_diag::{Diagnostic, Registry, render_json, render_text};
 
@@ -503,6 +503,33 @@ fn policy_reads_its_values_and_defaults() {
         let ds = refused_manifest(&smallest("members = []", &format!("[policy]\n{line}\n")));
         assert_eq!(place(&ds[0]).0, "M00125", "{line}");
         assert!(text(&ds[0]).contains(key), "{line}: {}", text(&ds[0]));
+    }
+}
+
+// 10.2 `[bench_scopes]` (N14-L503): `name = "article" | "rig"`; absent is empty; any other value is
+// refused, never read as an article.
+#[test]
+fn bench_scopes_are_read_and_a_bad_value_is_refused() {
+    assert!(read(&smallest("members = []", "")).bench_scopes.is_empty());
+    let m = read(&smallest(
+        "members = []",
+        "[bench_scopes]\ndyno = \"article\"\nshaker = \"rig\"\n",
+    ));
+    assert_eq!(
+        m.bench_scopes,
+        [
+            ("dyno".to_owned(), BenchScope::Article),
+            ("shaker".to_owned(), BenchScope::Rig)
+        ]
+    );
+    assert!(m.unread.is_empty(), "{:?}", m.unread);
+    for line in ["dyno = \"field\"", "dyno = 1", "dyno = true"] {
+        let ds = refused_manifest(&smallest(
+            "members = []",
+            &format!("[bench_scopes]\n{line}\n"),
+        ));
+        assert_eq!(place(&ds[0]).0, "M00125", "{line}");
+        assert!(text(&ds[0]).contains("dyno"), "{line}: {}", text(&ds[0]));
     }
 }
 

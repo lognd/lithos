@@ -33,10 +33,22 @@ pub struct Manifest {
     pub sim_backends: Vec<String>,
     /// `[policy]`, the workspace ceilings, defaults filled.
     pub policy: WorkspacePolicy,
+    /// `[bench_scopes]`, `name = "article" | "rig"`, in the order written; empty when absent
+    /// (decision N14-L503).
+    pub bench_scopes: Vec<(String, BenchScope)>,
     /// Keys of the 10.2 grammar parsed and not modelled yet (`stores`, `ledger_store`,
     /// `adapters`, `cc`, product keys past `version`), dotted, in file order. The caller refuses each
     /// as a tool defect naming it; it is never a user diagnostic.
     pub unread: Vec<(String, Span)>,
+}
+
+/// What a declared bench scope is (CANON K10, decision N14-L503): the real article, or a rig.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BenchScope {
+    /// `article`: a bench run on the real article; it can retire a plant term.
+    Article,
+    /// `rig`: a fixture; it closes nothing on a plant, joint or dynamics model.
+    Rig,
 }
 
 /// One `operators` or `labs` key entry (lithos 10.2, `[workspace]`). Read and typed; no

@@ -89,7 +89,7 @@ pub fn check_program_under(
     };
     let mut rd = Rd::new(path, src, board, facts);
     rd.alias = Some(alias);
-    rd.ceilings = ceilings.copied();
+    rd.ceilings = ceilings.cloned();
     let mut reading = Reading::new();
     for (path, src, cst, _) in &files {
         rd.enter(path, src);

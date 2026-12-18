@@ -8,7 +8,7 @@ use std::process::Command;
 
 use quartzite_corpus::repo_root;
 
-const CASES: [&str; 23] = [
+const CASES: [&str; 25] = [
     "Q43001_resource_taken_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
@@ -29,6 +29,8 @@ const CASES: [&str; 23] = [
     "Q03301_route_none__duty_commit_other_timer",
     "R26324_eps_unaccounted__variant_within_nothing",
     "R26327_widening_unretirable__closed_derived",
+    "R26327_widening_unretirable__bench_scope_undeclared",
+    "R26327_widening_unretirable__bench_scope_rig",
     "R26328_widening_zero__zero_band",
     "Q25513_duty_out_of_range",
     "Q25513_duty_out_of_range__run_time_interval",
@@ -91,12 +93,22 @@ fn preamble(firmware: &str) -> String {
 }
 
 fn check(ws: &Path, firmware: &str) -> (Option<i32>, String) {
+    check_with(ws, firmware, "")
+}
+
+/// `check` in a workspace whose root manifest ends with `manifest_tail` (a side's
+/// `bench_scopes.toml`, decision N14-L503); the shipped manifest comes back after the run.
+fn check_with(ws: &Path, firmware: &str, manifest_tail: &str) -> (Option<i32>, String) {
     std::fs::write(ws.join("firmware/esc.qz"), firmware).expect("write");
+    let manifest = ws.join("lithos.toml");
+    let shipped = read(&manifest);
+    std::fs::write(&manifest, format!("{shipped}\n{manifest_tail}")).expect("write");
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("check")
         .current_dir(ws)
         .output()
         .expect("qz runs");
+    std::fs::write(&manifest, shipped).expect("write");
     let all = [out.stdout, out.stderr].concat();
     (
         out.status.code(),
@@ -314,7 +326,10 @@ fn run_cases(ws: &Path, names: &[String]) -> Vec<String> {
         let line: usize = parts.next().and_then(|l| l.parse().ok()).expect("a line");
         let side = |s: &str| format!("{preamble}{}", read(&case.join(s).join("src/main.qz")));
 
-        let (status, out) = check(ws, &side("refuse"));
+        let tail = |s: &str| {
+            std::fs::read_to_string(case.join(s).join("bench_scopes.toml")).unwrap_or_default()
+        };
+        let (status, out) = check_with(ws, &side("refuse"), &tail("refuse"));
         let place = format!("--> firmware/esc.qz:{}:{col}\n", line + offset);
         let mut wanted = vec![code.clone(), place];
         wanted.extend(strings(&expect, "message_contains"));
@@ -323,7 +338,7 @@ fn run_cases(ws: &Path, names: &[String]) -> Vec<String> {
                 "{name} refuse: want {wanted:?}, got {status:?}\n{out}"
             ));
         }
-        let (status, out) = check(ws, &side("accept"));
+        let (status, out) = check_with(ws, &side("accept"), &tail("accept"));
         if status != Some(0) {
             failures.push(format!("{name} accept: got {status:?}\n{out}"));
         }

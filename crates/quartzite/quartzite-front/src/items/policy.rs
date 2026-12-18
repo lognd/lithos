@@ -290,7 +290,7 @@ fn check_entry(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()
 /// `M00128 policy_exceeds_workspace` at an entry that loosens a ceiling past the workspace's
 /// (lithos 10.2 Policy homes and precedence; decisions N14-L356, N14-L438).
 fn under_ceiling(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()> {
-    let Some(c) = rd.ceilings else {
+    let Some(c) = rd.ceilings.as_ref() else {
         return Ok(());
     };
     let (ceiling, floor) = match key {
@@ -588,7 +588,7 @@ pub(super) fn decisions(rd: &mut Rd<'_>, p: &Policy) {
             PolicyValue::Int(n) => Some(n),
             _ => None,
         });
-    let workspace = rd.ceilings.map(|c| c.waivers);
+    let workspace = rd.ceilings.as_ref().map(|c| c.waivers);
     let ceiling = written.or(workspace).unwrap_or(0);
     let home = if written.is_none() && workspace.is_some() {
         "under `[policy]` in lithos.toml"

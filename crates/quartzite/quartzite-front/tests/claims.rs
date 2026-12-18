@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 
 use quartzite_front::{
-    Band, Board, FactDb, File, FrontFailure, Items, Retire, Term, TermKind, TermSource, bind_board,
-    check_program, compile_facts,
+    Band, BenchScope, Board, Ceilings, FactDb, File, FrontFailure, Items, Retire, Term, TermKind,
+    TermSource, bind_board, check_program, check_program_under, compile_facts,
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -231,6 +231,53 @@ fn a_never_retired_term_is_r26327() {
     };
     assert_eq!(codes(check(&set("never"))), ["R26327"]);
     assert_eq!(codes(check(&set("closed(derived)"))), ["R26327"]);
+}
+
+/// `check_program_under` a workspace whose `[bench_scopes]` declares `scopes` (N14-L503).
+fn under(src: &str, scopes: &[(&str, BenchScope)]) -> Result<Items, FrontFailure> {
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    let ceilings = Ceilings {
+        waivers: 99,
+        dep_waivers: 99,
+        retire_waivers: 99,
+        min_serials: 1,
+        retire_age_report_days: 9999,
+        bench_scopes: scopes.iter().map(|(n, s)| ((*n).to_owned(), *s)).collect(),
+    };
+    check_program_under(
+        &Symbol::new("blinky"),
+        &files,
+        &board,
+        &facts,
+        Some(&ceilings),
+    )
+    .map(|c| c.items)
+}
+
+// N14-L503: a bench on a `dyn` term names a declared article scope; undeclared and rig refuse.
+#[test]
+fn a_dyn_bench_needs_a_declared_article_scope() {
+    let src =
+        tail("unmodelled s { t: dyn on v = band(1us..=2us) source(\"s\") retire: bench(dyno) }");
+    // No manifest, an empty table and another scope's name: undeclared.
+    assert_eq!(codes(check(&src)), ["R26327"]);
+    assert_eq!(codes(under(&src, &[])), ["R26327"]);
+    assert_eq!(
+        codes(under(&src, &[("other", BenchScope::Article)])),
+        ["R26327"]
+    );
+    // A rig scope closes nothing on the plant.
+    assert_eq!(codes(under(&src, &[("dyno", BenchScope::Rig)])), ["R26327"]);
+    // An article scope is accepted.
+    under(&src, &[("dyno", BenchScope::Article)]).expect("an article scope retires a dyn term");
+    // A term that is not `dyn` never read the table.
+    let delay =
+        tail("unmodelled s { t: delay on v = band(1us..=2us) source(\"s\") retire: bench(dyno) }");
+    under(&delay, &[]).expect("a delay term retires at any bench");
 }
 
 #[test]

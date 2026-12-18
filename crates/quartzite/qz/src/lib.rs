@@ -323,6 +323,7 @@ fn test_inputs(argv: &[String], cwd: &Path) -> TestInputs {
         retire_waivers: policy.retire_waivers,
         min_serials: policy.min_serials,
         retire_age_report_days: policy.retire_age_report_days,
+        bench_scopes: bench_scopes(&loaded.manifest.bench_scopes),
     };
     let input = sel.input();
     match check_reporting(&input, &today_utc(), Some(&ceilings)) {
@@ -331,6 +332,22 @@ fn test_inputs(argv: &[String], cwd: &Path) -> TestInputs {
             input.sources,
         ))),
     }
+}
+
+/// The `[bench_scopes]` of the manifest in the front's terms.
+fn bench_scopes(
+    declared: &[(String, magnetite::BenchScope)],
+) -> Vec<(String, quartzite_front::BenchScope)> {
+    declared
+        .iter()
+        .map(|(n, s)| {
+            let s = match s {
+                magnetite::BenchScope::Article => quartzite_front::BenchScope::Article,
+                magnetite::BenchScope::Rig => quartzite_front::BenchScope::Rig,
+            };
+            (n.clone(), s)
+        })
+        .collect()
 }
 
 /// The outcome of a verb that is not built. `qz test` first refuses the names its test files use
@@ -518,6 +535,7 @@ fn run_verb(
         retire_waivers: policy.retire_waivers,
         min_serials: policy.min_serials,
         retire_age_report_days: policy.retire_age_report_days,
+        bench_scopes: bench_scopes(&loaded.manifest.bench_scopes),
     };
     if o.verb == "check" {
         return match check_all_reporting(&input, &native_thumb(), thumb(), &today, Some(&ceilings))

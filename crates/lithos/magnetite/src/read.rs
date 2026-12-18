@@ -12,7 +12,9 @@ use regolith_diag::{Code, Diagnostic, FixIt, Span};
 use toml::Spanned;
 use toml::de::{DeTable, DeValue};
 
-use crate::{Dependency, KeyEntry, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy};
+use crate::{
+    BenchScope, Dependency, KeyEntry, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy,
+};
 
 const ARGUMENT_UNRESOLVED: &str = "M00104";
 const MANIFEST_INCOMPLETE: &str = "M00125";
@@ -29,6 +31,7 @@ const TOP_KEYS: &[&str] = &[
     "fluorite",
     "sim",
     "policy",
+    "bench_scopes",
     "adapters",
 ];
 const PRODUCTS: &[&str] = &["quartzite", "galena", "cuprite", "hematite", "fluorite"];
@@ -682,6 +685,8 @@ fn tables(
                 closed(cx, t, n, POLICY_KEYS);
                 policy = workspace_policy(cx, t);
             }
+        } else if n == "bench_scopes" {
+            // read by `bench_scopes`; named here so the table is not an adapter
         } else if n == "adapters" {
             let Some(t) = table(cx, v, "[adapters.<id>]", "[adapters.<id>]") else {
                 continue;
@@ -702,6 +707,36 @@ fn tables(
         }
     }
     (products, backends, policy)
+}
+
+/// `[bench_scopes]`: `name = "article"` or `name = "rig"` (lithos 10.2, decision N14-L503). Any
+/// other value is refused, never read as an article.
+fn bench_scopes(cx: &mut Ctx<'_>, root: &DeTable<'_>) -> Vec<(String, BenchScope)> {
+    let mut out = Vec::new();
+    let Some(v) = find(root, "bench_scopes") else {
+        return out;
+    };
+    let Some(t) = table(cx, v, "[bench_scopes]", "[bench_scopes]") else {
+        return out;
+    };
+    for (k, x) in entries(t) {
+        let name = k.get_ref().to_string();
+        let line = format!("{name} = \"article\"");
+        let Some(s) = string(cx, x, &name, &line) else {
+            continue;
+        };
+        match s.as_str() {
+            "article" => out.push((name, BenchScope::Article)),
+            "rig" => out.push((name, BenchScope::Rig)),
+            _ => cx.bad(
+                &x.span(),
+                &name,
+                &line,
+                format!("`{s}` is not a bench scope: write `\"article\"` or `\"rig\"`"),
+            ),
+        }
+    }
+    out
 }
 
 fn sim_backends(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) -> Vec<String> {
@@ -800,6 +835,7 @@ pub(crate) fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Di
     let toolchain = toolchain(&mut cx, root, &mut unread);
     let dependencies = dependencies(&mut cx, root);
     let (products, sim_backends, policy) = tables(&mut cx, root, &mut unread);
+    let bench_scopes = bench_scopes(&mut cx, root);
     unread.sort_by_key(|(at, _, _)| *at);
     let m = Manifest {
         edition,
@@ -812,6 +848,7 @@ pub(crate) fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Di
         labs: workspace.labs,
         sim_backends,
         policy,
+        bench_scopes,
         unread: unread.into_iter().map(|(_, k, s)| (k, s)).collect(),
     };
     cx.finish(m)

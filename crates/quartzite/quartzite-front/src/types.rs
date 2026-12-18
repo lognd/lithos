@@ -653,7 +653,7 @@ pub struct PolicyEntry {
 
 /// The workspace ceilings of `[policy]` a source `policy` block may not loosen past (lithos
 /// 10.2; decisions N14-L356, N14-L438). The keys quartzite 27.5 and the manifest share.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ceilings {
     /// `waivers`: at most.
     pub waivers: u64,
@@ -665,6 +665,18 @@ pub struct Ceilings {
     pub min_serials: u64,
     /// `retire_age_report` in days: at most.
     pub retire_age_report_days: u64,
+    /// The `[bench_scopes]` table of the root manifest (lithos 10.2; decision N14-L503): the only
+    /// scopes a `bench(<scope>)` retire level on a `dyn` term may name.
+    pub bench_scopes: Vec<(String, BenchScope)>,
+}
+
+/// What a declared bench scope is (CANON K10).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BenchScope {
+    /// A bench on the real article.
+    Article,
+    /// A fixture; it closes nothing on a plant.
+    Rig,
 }
 
 /// The resolved policy record.

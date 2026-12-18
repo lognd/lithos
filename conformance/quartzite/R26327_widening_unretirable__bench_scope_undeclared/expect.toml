@@ -1,0 +1,11 @@
+schema = 1
+code = "R26327"
+slug = "widening_unretirable"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:79"
+message_contains = ["scope not declared", "dyno", "bench_scopes"]
+witness = {}
+[accept]
+allow = []

@@ -11,7 +11,7 @@ use regolith_syntax::{Delim, Span};
 use super::tree::split_commas;
 use super::{Kind, R, Rd, Stop, Tt, Unsup, entry_trees, is_punct, unit_of, value, word};
 use crate::types::{
-    Band, Progress, Require, Retire, Term, TermKind, TermSource, UnmodelledSet, Variant,
+    Band, BenchScope, Progress, Require, Retire, Term, TermKind, TermSource, UnmodelledSet, Variant,
 };
 
 /// The source text of the trees `ts`, whitespace runs collapsed to one space.
@@ -221,12 +221,8 @@ fn declared(rd: &mut Rd<'_>, name: Symbol, ts: &[Tt<'_>], span: Span) -> R<Term>
         None => (level, None),
     };
     let retire = retire_of(rd, level, span)?;
-    if kind == TermKind::Dyn && matches!(retire, Retire::Bench(_)) {
-        return Err(widening_unretirable(
-            rd,
-            span_of(level, span),
-            "a rig closes nothing on the plant: a `dyn` term is not retired by `bench(..)`",
-        ));
+    if let (TermKind::Dyn, Retire::Bench(scope)) = (kind, &retire) {
+        bench_on_dyn(rd, scope, span_of(level, span))?;
     }
     check_band(rd, &band, span)?;
     Ok(Term::Declared {
@@ -239,6 +235,35 @@ fn declared(rd: &mut Rd<'_>, name: Symbol, ts: &[Tt<'_>], span: Span) -> R<Term>
         corrects,
         span: rd.span(span),
     })
+}
+
+/// A `dyn` term retires at `bench(<scope>)` only when the root manifest declares the scope an
+/// `article` (`[bench_scopes]`, decision N14-L503). A scope that is undeclared, or declared `rig`,
+/// is `R26327 widening_unretirable`: fail closed, a rig closes nothing on the plant (CANON K10).
+fn bench_on_dyn(rd: &mut Rd<'_>, scope: &Symbol, at: Span) -> R<()> {
+    let declared = rd.ceilings.as_ref().and_then(|c| {
+        c.bench_scopes
+            .iter()
+            .find(|(n, _)| n.as_str() == scope.as_str())
+            .map(|(_, s)| *s)
+    });
+    match declared {
+        Some(BenchScope::Article) => Ok(()),
+        Some(BenchScope::Rig) => Err(widening_unretirable(
+            rd,
+            at,
+            &format!(
+                "a rig closes nothing on the plant: `{scope}` is declared `rig`, and a `dyn` term retires at `bench(<article scope>)` or `identify(..)`"
+            ),
+        )),
+        None => Err(widening_unretirable(
+            rd,
+            at,
+            &format!(
+                "bench scope not declared: `{scope}` is not in `[bench_scopes]` of the root `lithos.toml` (write `{scope} = \"article\"` if the bench runs on the real article); a `dyn` term retires at `bench(<article scope>)` or `identify(..)`"
+            ),
+        )),
+    }
 }
 
 /// `band(<form>)`, `derived` or `exact`.
