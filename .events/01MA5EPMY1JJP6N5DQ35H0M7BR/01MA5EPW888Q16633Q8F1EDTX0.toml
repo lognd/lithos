@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:changelog.d/01MA5EPMY1JJP6N5DQ35H0M7BR.changed.md"]
+at = "2026-12-18T20:50:15Z"
+actor = "logandapp"
+rev = 1
