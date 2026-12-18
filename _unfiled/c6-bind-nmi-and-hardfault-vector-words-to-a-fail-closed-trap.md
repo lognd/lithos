@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T05:17:50Z"
-updated = "2026-12-18T05:51:53Z"
+updated = "2026-12-18T05:52:04Z"
 scope = ["conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/quartzite-mid/tests/runtime.rs", "crates/quartzite/qz/tests/differential.rs", "crates/quartzite/qz/tests/examples.rs", "crates/quartzite/qz/tests/source.rs"]
 
 [[acceptance]]
