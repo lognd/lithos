@@ -1,0 +1,24 @@
++++
+id = "01MA5BWSF4ZPV53PKAV8DTG70C"
+title = "cuprite audit CA5: 7.19 First board run line, README E-list, C53110 variant cases"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+reporter = "logandapp"
+created = "2026-12-18T20:01:03Z"
+updated = "2026-12-18T20:01:03Z"
+scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*", "conformance/cuprite/C53110_*/**", "changelog.d/*"]
+
+[[acceptance]]
+text = "7.19 First board states the run command (form of 1.7) and README E-list names the rows the table prints"
+bound = false
+
+[[acceptance]]
+text = "C53110 variant cases no_derating, no_layout, no_power_mode, all_present_accept exist; base card names boundary; grammar gate new_fail=0"
+bound = false
+
+[[acceptance]]
+text = "spec gates (codes_lint, codes_index, link, ascii, keywords, conformance_lint, gates.py) pass as before"
+bound = false
++++
