@@ -66,23 +66,24 @@ fn named(out: &Compiled, what: &str) -> usize {
 }
 
 #[test]
-fn rise_checked_without_require() {
+fn rise_over_is_refused_without_require() {
     for text in HELD {
         assert!(!text.contains("require"), "the case writes no require line");
     }
-    // 10 kohm: 513 ns over 300 ns; 2.2 kohm: 113 ns inside it
+    // 10 kohm: 513 ns over 300 ns
     let (code, message) = refusal(compile(HELD[0]));
     assert_eq!(code, "C51002");
     assert!(
         message.contains("sda1") && message.contains("i2c1"),
         "{message}"
     );
+}
+
+#[test]
+fn rise_checked_without_require() {
+    // 2.2 kohm: 113 ns inside 300 ns; a held net is checked, not named
     let out = compile(HELD[1]).expect("113 ns is inside 300 ns");
-    assert_eq!(
-        named(&out, "pull_rise_time"),
-        0,
-        "a held net is checked, not named"
-    );
+    assert_eq!(named(&out, "pull_rise_time"), 0);
 }
 
 #[test]
