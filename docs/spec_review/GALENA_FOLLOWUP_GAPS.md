@@ -1,5 +1,9 @@
 # Galena follow-ups: what is backed and what is not (2026-12-18)
 
+Status: draft
+
+<!-- frob:defer DOC007 because="a spec-review note, linked from no root page until the decision row lands" ticket=01MA3P99XGA8GTZRFG53TSRA41 -->
+
 ## off_check_unproved: no case, by spec
 
 `G70301 safe_off_unproved` with cause `off_check_unproved` fires when the off-proof is
