@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cuprite-board/**"]
+new = ["crates/cuprite/cuprite-board/**", "docs/spec/CODES.md"]
+at = "2026-12-18T20:05:48Z"
+actor = "logandapp"
+rev = 1
