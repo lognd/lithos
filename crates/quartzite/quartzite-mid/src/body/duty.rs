@@ -343,7 +343,7 @@ fn plan(bind: &PwmBind, max: &Exact, (frac, dec): (u8, u8)) -> Result<Plan, Stri
     if dec != 0 && (frac != 0 || dec > 9) {
         return Err(format!(
             "the scalar duty scale 2^-{frac} 10^-{dec} is a decimal scale beside a binary one \
-             (only `pct<u16>`, 10^-4, is built)"
+             (only `pct<u8>`, 10^-2, and `pct<u16>`, 10^-4, are built)"
         ));
     }
     if dec == 0 && (frac == 0 || frac > 30) {
