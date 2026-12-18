@@ -7,11 +7,11 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T00:10:49Z"
-updated = "2026-12-18T00:14:56Z"
+updated = "2026-12-18T00:15:09Z"
 labels = ["creates:conformance/lithos/M00129_unchecked_denied/**"]
 scope = ["crates/cuprite/cup/**", "docs/using_qz.md", "docs/using_cup.md", "docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/cuprite/**", "changelog.d/**", "conformance/lithos/M00129_unchecked_denied/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "cup check --deny-unchecked exits nonzero with M00129 unchecked_denied when any not-checked item is reported (nextest evidence)"
-bound = false
+bound = true
 +++

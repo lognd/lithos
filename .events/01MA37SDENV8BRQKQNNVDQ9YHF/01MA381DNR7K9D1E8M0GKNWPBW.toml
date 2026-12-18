@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T00:15:09Z"
+digest = "ce23717d60fd1a99129c1fbb1e1e7c7ea67de001b13b3219d85857c6d593767d"
+exit_code = 0
+head = "2454ad4bd364e245bd6892de262b56031a4d2ec1"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 62083b6f-6fb5-4664-87d1-90b515a17970 with nextest profile: default
+    Starting 4 tests across 2 binaries (9 tests skipped)
+        PASS [   0.356s] cup::cli without_the_flag_the_exit_and_the_published_netlist_are_unchanged
+        PASS [   0.474s] cup::cli deny_unchecked_names_each_unchecked_require_row
+        PASS [   0.647s] cup::cli deny_unchecked_refuses_the_erc_pass_it_never_runs_and_publishes_nothing
+        PASS [   0.948s] cup::cli the_flag_is_taken_before_or_after_the_board_and_never_twice
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.949s] 4 tests run: 4 passed, 9 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup -E 'test(deny_unchecked) | test(the_flag_is_taken) | test(without_the_flag)'"
+size = 847
+status = "measured"
+test_count = 4
+tests_digest = "f523b21e584e7b1ac79531fc4b7eaf328c2120f57a9a268d850f1df011c6ccce"
+at = "2026-12-18T00:15:09Z"
+actor = "logandapp"
+rev = 1
