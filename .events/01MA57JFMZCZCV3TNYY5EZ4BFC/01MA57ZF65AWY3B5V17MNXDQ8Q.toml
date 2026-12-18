@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T18:52:33Z"
+digest = "e7c04a7a70b57f6c9e0e36e8b2ac6f8456e184642155dadf6aad0e72a068f79d"
+head = "2f9cf128427671dd4e2e633fdea638420731cdc2"
+provider = "file"
+ref = "docs/spec/quartzite/00_front/01_first_programs.md"
+size = 19763
+status = "measured"
+at = "2026-12-18T18:52:33Z"
+actor = "logandapp"
+rev = 1
