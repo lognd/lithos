@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [5]
+captured_at = "2026-12-18T19:46:09Z"
+digest = "c2318bf8708e018eb64c0cf1dca7f971ca96e96b13b6a449e20435443e476277"
+head = "bb33751798c0aefcd09b66e9574d011a717a81a1"
+provider = "file"
+ref = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md"
+size = 22143
+status = "measured"
+at = "2026-12-18T19:46:09Z"
+actor = "logandapp"
+rev = 1

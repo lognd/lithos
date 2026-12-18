@@ -29,7 +29,7 @@ bound = true
 
 [[acceptance]]
 text = "N1: 20.0 opens with a glossary line for c_mode, c_bt, q, cover and service numbers, checked against 20.2 and 20.4"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "pre-land checks pass: codes_lint, codes_index check, link_check, ascii_check, keywords_check, conformance_lint, gates, grammar gate"
