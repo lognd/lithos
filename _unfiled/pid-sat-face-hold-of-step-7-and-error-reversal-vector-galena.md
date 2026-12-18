@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T04:24:10Z"
-updated = "2026-12-18T05:03:27Z"
+updated = "2026-12-18T05:24:09Z"
 labels = ["creates:docs/notes/GALENA_FOLLOWUP_GAPS.md", "creates:docs/spec_review/GALENA_FOLLOWUP_GAPS.md"]
 scope = ["crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "docs/notes/GALENA_FOLLOWUP_GAPS.md", "docs/spec_review/GALENA_FOLLOWUP_GAPS.md"]
 
