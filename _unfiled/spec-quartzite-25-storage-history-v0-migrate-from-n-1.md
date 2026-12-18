@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:48:17Z"
-updated = "2026-12-18T21:02:47Z"
+updated = "2026-12-18T21:02:50Z"
 scope = ["docs/spec/quartzite/04_execution_model/s25_persistent_storage.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/05_stage_4.md", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/04_2_3_literals_and_unit_position.md"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "A1: s32 stage-2 Q20302 spelling_kelvin_as_delta row deleted and 2.3 prose says it is retired (N14-L707)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "pre-land checks run and recorded: codes_lint, codes_index check, link_check, ascii_check, keywords_check, conformance_lint, gates, grammar gate"

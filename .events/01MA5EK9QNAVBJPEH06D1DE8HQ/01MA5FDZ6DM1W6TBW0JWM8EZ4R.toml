@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T21:02:50Z"
+digest = "ae159bdab87cd6050e22df4b3ebf13dca2029c74e28fb524870e717bf054bb40"
+head = "fed567b718a4006111cafb95fe466c41a5be3583"
+provider = "file"
+ref = "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/04_2_3_literals_and_unit_position.md"
+size = 6728
+status = "measured"
+at = "2026-12-18T21:02:50Z"
+actor = "logandapp"
+rev = 1
