@@ -2,12 +2,12 @@
 id = "01MA5B9RAGMP2YVEC03Q5P55TA"
 title = "lithos check: CLI skeleton (LC2) and staged-check design note (LC0)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T19:50:39Z"
-updated = "2026-12-18T19:50:42Z"
+updated = "2026-12-18T19:50:43Z"
 labels = ["creates:docs/spec_review/LC0_*"]
 scope = ["crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**", "crates/lithos/lithos-conformance/src/exit.rs", "docs/spec_review/LC0_*"]
 
