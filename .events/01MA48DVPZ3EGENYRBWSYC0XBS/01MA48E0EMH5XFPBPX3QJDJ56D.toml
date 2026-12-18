@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["sibling_timeout_secs is 400 with a comment citing the measured 100-130s and the frob_friction entry; no other change"]
+moved = []
+at = "2026-12-18T09:41:17Z"
+actor = "logandapp"
+rev = 1
