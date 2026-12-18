@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:15:39Z"
+digest = "f6f2b9b1955c7e843dc69b0f9622682b7fc31f5924be1f10860ca19ef00c37f1"
+head = "374be1684ebeb1f931ec196949331b8f600cacd3"
+provider = "file"
+ref = "conformance/cuprite/C53404_coordination_overlap__curve_missing/card.md"
+size = 624
+status = "measured"
+at = "2026-12-18T20:15:39Z"
+actor = "logandapp"
+rev = 1

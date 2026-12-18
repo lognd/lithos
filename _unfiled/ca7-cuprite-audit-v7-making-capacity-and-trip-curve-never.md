@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:10:59Z"
-updated = "2026-12-18T20:15:37Z"
+updated = "2026-12-18T20:15:39Z"
 labels = ["creates:conformance/cuprite/C53401_interrupting_rating__*/**", "creates:conformance/cuprite/C53404_coordination_overlap__*/**"]
 scope = ["docs/spec/cuprite/7_9_facility_power.md", "changelog.d/*", "conformance/cuprite/C53401_interrupting_rating__*/**", "conformance/cuprite/C53404_coordination_overlap__*/**"]
 
