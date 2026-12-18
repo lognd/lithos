@@ -7,17 +7,17 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:08:44Z"
-updated = "2026-12-18T20:08:51Z"
+updated = "2026-12-18T20:19:21Z"
 labels = ["creates:conformance/cuprite/export_refdes__worked_example/**", "creates:conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
 scope = ["docs/spec/cuprite/7_20_interchange.md", "conformance/cuprite/export_refdes__worked_example/**", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
 
 [[acceptance]]
 text = "7_20 refdes line says v0 citing N14-C149"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Paths-table cell split into Export rules R1-R10 verbatim plus worked example"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Golden and declared_accept cases pass the grammar gate"

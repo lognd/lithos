@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-18T20:19:21Z"
+digest = "237a66950f99660bf2ce6393184e2875032bd9370f9b828400ec73a539d3fe10"
+head = "129a6e9ad7a4d73d07f7824f7c9e92368ce43941"
+provider = "file"
+ref = "docs/spec/cuprite/7_20_interchange.md"
+size = 29383
+status = "measured"
+at = "2026-12-18T20:19:21Z"
+actor = "logandapp"
+rev = 1
