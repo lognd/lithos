@@ -300,6 +300,9 @@ pub struct RegisterFact {
     pub access: Option<Access>,
     /// The fields of a braced layout.
     pub fields: Vec<FieldFact>,
+    /// The vendor reset value of the whole register, the `= <value>` of its row (decision
+    /// N14-L524); `None` when the row states none: the value is then unknown, never zero.
+    pub reset: Option<u64>,
 }
 
 /// A value in a sequence step, slice subset.

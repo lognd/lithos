@@ -11,9 +11,9 @@ use super::{FactDb, RefusedSequence};
 use crate::types::{
     Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
-    InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
-    ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef, SeqStep,
-    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, TimingFact, VectorFact,
+    InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, Refusal, RegionFact,
+    RegisterFact, ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef,
+    SeqStep, SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, TimingFact, VectorFact,
     WatchdogStart,
 };
 
@@ -597,9 +597,26 @@ impl B {
                     offset,
                     fields,
                     whole,
+                    reset,
                 } => {
                     let ctx = format!("register `{block}.{name}`");
-                    let rf = register(block, name, offset, fields, whole.as_ref(), &ctx)?;
+                    let mut rf = register(block, name, offset, fields, whole.as_ref(), &ctx)?;
+                    if let Some((v, eq_at)) = reset {
+                        // A value past the register's width is never truncated (N14-L524).
+                        if rf.bits < 64 && *v >> rf.bits != 0 {
+                            return Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(
+                                Refusal {
+                                    form: "=".to_owned(),
+                                    span: p.span(*eq_at),
+                                    what: format!(
+                                        "{ctx}: the reset value {v:#x} does not fit its {} bits",
+                                        rf.bits
+                                    ),
+                                },
+                            )));
+                        }
+                        rf.reset = Some(*v);
+                    }
                     if self
                         .db
                         .registers
@@ -1386,6 +1403,7 @@ fn register(
             bits: width(&w.ty, ctx)?,
             access: Some(acc),
             fields: Vec::new(),
+            reset: None,
         });
     }
     let mut lo: u32 = 0;
@@ -1417,6 +1435,7 @@ fn register(
         bits,
         access: None,
         fields: out,
+        reset: None,
     })
 }
 

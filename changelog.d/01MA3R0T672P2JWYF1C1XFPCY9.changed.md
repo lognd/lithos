@@ -1,0 +1,1 @@
+quartzite-front reads the facet register reset value, the = <value> of a register row (spec 16.1, N14-L524), into RegisterFact.reset; a value past the register's width, a unit, a sign, a name, a second = or a field-level = is refused, and the g4 fixtures state the resets their comments held.

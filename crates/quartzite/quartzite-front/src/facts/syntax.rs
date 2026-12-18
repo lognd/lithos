@@ -107,6 +107,8 @@ pub(crate) enum Form {
         offset: V,
         fields: Vec<FieldDecl>,
         whole: Option<FieldDecl>,
+        /// The `= <value>` of the row, with the offset of its `=`.
+        reset: Option<(u64, u32)>,
     },
     /// `sequence name(params) [clauses] { steps { .. } }`.
     Sequence {
@@ -430,13 +432,47 @@ impl P<'_, '_> {
                 }),
             )
         };
+        let reset = if self.is(0, "=") {
+            let at = self.at();
+            self.i += 1;
+            Some((self.reset_value()?, at))
+        } else {
+            None
+        };
         self.expect(";")?;
         Ok(Form::Register {
             name,
             offset,
             fields,
             whole,
+            reset,
         })
+    }
+
+    /// The integer literal after the `=` of a register row (decision N14-L524): a hex, binary or
+    /// plain decimal literal; a unit, a sign, a name or no value is a syntax refusal and a literal
+    /// past 64 bits is refused as unsupported, never wrapped.
+    fn reset_value(&mut self) -> R<u64> {
+        let at = self.at();
+        if let Some((TokenKind::Hex | TokenKind::Bin | TokenKind::Number, s)) = self.peek_at(0) {
+            let digits = s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+            let numeric = s.starts_with(|c: char| c.is_ascii_digit());
+            let is_dec = !s.starts_with("0x") && !s.starts_with("0X") && !s.starts_with("0b");
+            if digits && numeric && (!is_dec || s.chars().all(|c| c.is_ascii_digit() || c == '_')) {
+                return match int_of(s) {
+                    Some(v) => {
+                        self.i += 1;
+                        Ok(v)
+                    }
+                    None => Err(ParseError::Unsupported(
+                        at,
+                        "=".to_owned(),
+                        format!("the reset value `{s}`: it does not fit 64 bits"),
+                    )),
+                };
+            }
+        }
+        self.unexpected()
     }
 
     fn sequence(&mut self) -> R<Form> {

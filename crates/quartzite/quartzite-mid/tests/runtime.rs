@@ -122,6 +122,7 @@ impl Facts {
                         access,
                     })
                     .collect(),
+                reset: None,
             },
         );
     }
@@ -136,6 +137,7 @@ impl Facts {
                 bits: 32,
                 access: Some(access),
                 fields: Vec::new(),
+                reset: None,
             },
         );
     }
