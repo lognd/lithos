@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:26:21Z"
+digest = "ff025927b8fa676644487e1612ebbe674de34d882ad004cb6e7188bc0b7dc528"
+exit_code = 0
+head = "72923bece5b2c07b218cc431e9a33aee2a7fa1a8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID a40b328f-b9b4-4263-9ec0-b245230aa27f with nextest profile: default
+    Starting 7 tests across 1 binary (17 binaries skipped)
+        PASS [   0.040s] quartzite-front::fn_pct_refusals wrap_into_a_decimal_scale_is_q25517
+        PASS [   0.050s] quartzite-front::fn_pct_refusals binary_trunc_of_a_negative_source_is_unchanged
+        PASS [   0.059s] quartzite-front::fn_pct_refusals trunc_of_a_non_negative_source_is_exact_like_floor
+        PASS [   0.070s] quartzite-front::fn_pct_refusals wrap_with_a_rounding_word_is_still_q25517
+        PASS [   0.079s] quartzite-front::fn_pct_refusals trunc_of_a_possibly_negative_source_into_pct_is_q25517
+        PASS [   0.086s] quartzite-front::fn_pct_refusals binary_wrap_is_not_a_decimal_refusal
+        PASS [   0.097s] quartzite-front::fn_pct_refusals wrap_out_of_a_decimal_scale_is_q25517
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.099s] 7 tests run: 7 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'binary(fn_pct_refusals)'"
+size = 1179
+status = "measured"
+test_count = 7
+tests_digest = "076dd1f53c514d193d7e8f2f9e50b7a34c03f3fcbb84d5614de0e2e626dd7a30"
+at = "2026-12-18T19:26:21Z"
+actor = "logandapp"
+rev = 1
