@@ -2,12 +2,12 @@
 id = "01MA5EPMY1JJP6N5DQ35H0M7BR"
 title = "lithos 3 syntax: leading-dot decimal refused, on_invalid marked retired (audit B LB-L6 part, N14-L728 L711)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T20:50:07Z"
-updated = "2026-12-18T20:50:15Z"
+updated = "2026-12-18T20:51:57Z"
 labels = ["creates:changelog.d/01MA5EPMY1JJP6N5DQ35H0M7BR.changed.md"]
 scope = ["docs/spec/lithos/03_syntax/3_2_lexical_grammar.md", "docs/spec/lithos/03_syntax/keywords.md", "docs/spec/lithos/registry/keywords.tsv", "changelog.d/01MA5EPMY1JJP6N5DQ35H0M7BR.changed.md"]
 
