@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/9XJ9CYN; scope: docs/spec/galena/**, docs/spec_review/GALENA_FOLLOWUP_GAPS.md, conformance/galena/DEFECTS.md, changelog.d/**, conformance/quartzite/Q26504_*/**, conformance/quartzite/Q26505_*/**, conformance/quartzite/Q26506_*/**, conformance/galena/G70301_safe_off_unproved__*/**, conformance/quartzite/Q26502_saturation_unobserved__*/**, conformance/quartzite/Q26501_*/**, docs/spec/lithos/04_regolith/**, docs/spec/lithos/02_boundaries/**, docs/spec/lithos/registry/CANON.md; ttl 7200s"
+at = "2026-12-18T06:08:06Z"
+actor = "logandapp"
+rev = 1
