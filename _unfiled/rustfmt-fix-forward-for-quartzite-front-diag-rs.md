@@ -4,9 +4,10 @@ title = "rustfmt fix-forward for quartzite-front diag.rs"
 type = "chore"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-18T01:10:16Z"
-updated = "2026-12-18T01:10:16Z"
+updated = "2026-12-18T01:10:18Z"
 scope = ["crates/quartzite/quartzite-front/tests/diag.rs"]
 
 [[acceptance]]
