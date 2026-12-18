@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["erc"]
+new = ["erc", "creates:crates/cuprite/cuprite-board/src/undriven.rs", "creates:crates/cuprite/cuprite-board/tests/undriven.rs"]
+at = "2026-12-18T20:39:25Z"
+actor = "logandapp"
+rev = 1

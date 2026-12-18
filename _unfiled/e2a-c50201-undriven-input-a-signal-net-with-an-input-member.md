@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T20:39:16Z"
-updated = "2026-12-18T20:39:16Z"
-labels = ["erc"]
-scope = ["crates/cuprite/cuprite-board/src/undriven.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/undriven.rs", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/facet.rs", "conformance/cuprite/C50201_undriven_input*/**", "changelog.d/*"]
+updated = "2026-12-18T20:39:25Z"
+labels = ["erc", "creates:crates/cuprite/cuprite-board/src/undriven.rs", "creates:crates/cuprite/cuprite-board/tests/undriven.rs"]
+scope = ["crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/facet.rs", "conformance/cuprite/C50201_undriven_input*/**", "changelog.d/*", "crates/cuprite/cuprite-board/src/undriven.rs", "crates/cuprite/cuprite-board/tests/undriven.rs"]
 
 [[acceptance]]
 text = "C50201 is raised, at the net, for a signal net whose non-analog input members have no driver in some case of the case space (mode, switch position), naming net, case and floating_ok; a sole bidirectional pin is not its own driver; a tri_state pin drives only bound as gpio.out; a pull counts; assumed(floating_ok, because, expires) admits the net and a waiver missing a field is refused; every full C50201 signal-net case and every accept side of the checked corpus passes (cuprite-board undriven and corpus tests)"
