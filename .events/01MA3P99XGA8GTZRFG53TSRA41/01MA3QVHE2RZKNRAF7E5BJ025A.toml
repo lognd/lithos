@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "docs/notes/GALENA_FOLLOWUP_GAPS.md"]
+new = ["crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "docs/notes/GALENA_FOLLOWUP_GAPS.md", "docs/spec_review/GALENA_FOLLOWUP_GAPS.md"]
+at = "2026-12-18T04:51:35Z"
+actor = "logandapp"
+rev = 1
