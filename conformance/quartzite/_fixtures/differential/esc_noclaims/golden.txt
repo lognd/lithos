@@ -5,5 +5,6 @@
 #   cp -r examples/bldc_esc ws && cd ws && cup check && qz check && qz build
 #   (image: derived/quartzite/firmware/@default.elf, 18628 bytes, 18512 loadable; the netlist
 #   cup check writes equals conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart)
+# Re-blessed for ticket C6 (NMI and HardFault words bound to the panic entry; image grew).
 # Re-bless only when the example firmware or the code generator changes the image on purpose.
-firmware sha256:a3dbde0fb23e1dac0a2d17debb0bd93f1fa92aac48d8b6812a61e619ac09f746
+firmware sha256:8a260b6d0cfe735a213af937d639bc9dd12688635baaf191d60634dc5b818f12

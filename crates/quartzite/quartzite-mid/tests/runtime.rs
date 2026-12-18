@@ -995,11 +995,13 @@ fn the_boot_plan_names_every_bound_vector_and_no_other() {
         bound,
         [
             (1, "reset"),
+            (2, "rt.panic.enter"),
+            (3, "rt.panic.enter"),
             (14, "rt.dispatch.0.isr"),
             (70, "rt.tick.isr"),
             (71, "rt.expiry.isr"),
         ],
-        "word, function: the reset slot and the three bound vectors, nothing else"
+        "word, function: reset, the fail-closed NMI and HardFault traps (C6), the three bound vectors"
     );
     assert_eq!(plan.early, Some(sym("rt.boot.early")));
     assert_eq!(plan.entry, sym("rt.boot.entry"));
