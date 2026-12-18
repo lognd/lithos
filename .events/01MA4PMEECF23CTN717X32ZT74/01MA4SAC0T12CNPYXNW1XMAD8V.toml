@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at 6c3c3e3a01b3 (ci required (failure) https://github.com/lognd/lithos/actions/runs/50306885146/job/155176627816; coverage (failure) https://github.com/lognd/lithos/actions/runs/50306885146/job/155174833190; rust (ubuntu-latest) (failure) https://github.com/lognd/lithos/actions/runs/50306885146/job/155174833051): base ci red; ticket gates green"
+at = "2026-12-18T14:26:28Z"
+actor = "logandapp"
+rev = 1
