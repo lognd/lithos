@@ -19,8 +19,8 @@ cup check [<board>] [--workspace <dir>] [--deny-unchecked]
 | Part | Meaning |
 |---|---|
 | `check` | the only verb built: reads the boards of the workspace, forms each netlist and writes it |
-| `<board>` | check only the board of that name; with none, every board of every member is checked |
-| `--workspace <dir>` | the workspace to read, instead of the one around the current directory |
+| `<board>` | check only the board of that name: the name after `board` in the `.cup` file (`sensor_board`), not the `sensor_board@b` printed in the output, where `@b` is the revision; with none, every board of every member is checked |
+| `--workspace <dir>` | the workspace to read, instead of the one around the current directory; written twice, the last value is used and nothing is said |
 | `--deny-unchecked` | refuse any board with an item reported unchecked (below); given once |
 
 The workspace is the nearest directory, from the current one upwards, whose `lithos.toml` has a
@@ -29,8 +29,11 @@ directories whose name starts with `.` are not read.
 
 Any other verb is refused as `M00104 argument_unresolved`, exit 1. `cup export` is the one
 verb that is named and not built: it prints `cup: not built: the verb export` and exits 3.
-There is no `--help`, `--version` or `--format`; an unknown flag, a flag written twice or a
-second board name is `M00104`.
+The line `check: 0 error, 0 report; exit 3` that follows the `not built` message reads like
+success: exit 3 is not success.
+
+There is no `--help`, `--version` or `--format`; an unknown flag, `--deny-unchecked` written
+twice or a second board name is `M00104`.
 
 ## What a run prints
 
@@ -38,18 +41,30 @@ For each board, in this order (`not checked`, `unchecked claims` and the notes g
 arrow line and the last line go to stdout, so a terminal may interleave them differently):
 
 ```text
+(shortened here: a real `not checked` line lists every name; the counts are those of this board)
 cuprite:sensor_board@b: not checked: assumed, carry, correlated, erc:E10, erc:E11, ..
 cuprite:sensor_board@b: unchecked claims: 7 require rows, 23 other rows, and 15 erc rows; none of them changes the exit code
 cuprite:sensor_board@b -> .lithos/run/board/cuprite/sensor_board@b.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
 
-- `not checked:` names the rules this build did not run on that board: the fifteen `erc:E<n>`
-  rows that have no code yet, and the rows the board itself uses that cup reads and does not
-  evaluate (`require`, `carry`, `mech`, `testpoint` and others). The list differs per board.
-  A name on it is never a pass.
-- `unchecked claims:` counts the `require` rows, the other listed rows and the `erc` rows. It
-  does not change the exit code.
+- `not checked:` names the rules this build did not run on that board: the `erc:E<n>` rows
+  that have no running code yet (the list shrinks as rules land, so the number you see depends
+  on the build), and the rows the board itself uses that cup reads and does not evaluate
+  (`require`, `carry`, `mech`, `testpoint` and others). The list differs per board. A name on
+  it is never a pass.
+- A name written `erc:E<n> unproved` means the rule ran and could not prove the board, for a
+  fact it needs and the board or a part facet does not state. A second line,
+  `<board>: unproved: erc:E<n>: <reason>`, names the fact. It counts as unchecked, never as a
+  pass, and `--deny-unchecked` refuses it.
+- `<board>: checked: no subject: erc:E<n>, ..` lists rules that ran and found nothing in the
+  board to judge (for example no I2C bus for an I2C rule). It is a statement about the board,
+  not a pass of the rule on a part. It is printed only when the whole netlist was read; on an
+  incomplete one the row stays on `not checked`.
+
+Both lines are printed only when they apply; the example above shows neither.
+- `unchecked claims:` counts the `require` rows, the other listed rows and the `erc` rows (the
+  unproved ones included). It does not change the exit code.
 - `<board> -> <path>` is the netlist just written under `.lithos/run/`; the run cache is not
   committed.
 - `check: <n> error, 0 report; exit <c>` ends every run.
@@ -71,13 +86,23 @@ an unconnected pin (`C50101 unconnected_pin`) and the other refusals of the [cod
 registry](spec/CODES.md). A refusal prints the diagnostic (code, slug, message, place) on stdout
 and exit 1.
 
+Some names on the `not checked` line, one clause each. `carry` is a published export of the
+board that cup keeps and does not read. `driver_contention` is the note above. `pull_path`,
+`pull_rise_time`, `pull_sink_limit` and `pull_supply_budget` are the pull-up rules of an
+open-drain bus (path, rise time, sink current, supply budget); a name is listed when a fact
+the rule needs is not written. `parasitic` (a declared bus capacitance), `correlated` (parts
+that share a reel or tempco), `leak_allowed` (the leakage a back-powered rail may take) and
+`assumed` (a counted waiver) are rows the board writes and cup reads without evaluating. `erc`
+is the electrical rule check, numbered `E<n>`. The definitions are in the [cuprite board
+model](spec/cuprite/7_3_board_model.md) and the [obligations](spec/cuprite/7_5_erc_obligations.md).
+
 ## --deny-unchecked
 
 Without the flag the lists above never change the exit code. With it (decision
 [N14-L502](spec/DECISIONS.md#n14-l502)), every board that reports an unchecked item is refused
-as `M00129 unchecked_denied`, exit 1, naming the board and each item. The `erc` rows are
-always among the items, so on this build `cup check --deny-unchecked` refuses every board and
-writes nothing. It is for a future build in which the list can be empty; do not put it in a
+as `M00129 unchecked_denied`, exit 1, naming the board and each item, `erc:E<n> unproved`
+included. While any `erc` row has no running code it is among the items, so on this build
+`cup check --deny-unchecked` refuses every board and writes nothing. It is for a future build in which the list can be empty; do not put it in a
 script yet.
 
 ## A refused run leaves no netlist
@@ -100,7 +125,8 @@ Statuses 4 and 5 of the [exit classes](spec/lithos/10_tools/10_1_lithos_cli.md) 
 
 ## What is not checked yet
 
-- No electrical rule runs (the `erc:E<n>` rows); a board that passes `cup check` is a board
+- Most electrical rules have no code yet (the `erc:E<n>` rows on the `not checked` line), and a
+  rule that runs can leave a board `unproved`; a board that passes `cup check` is a board
   whose structure was read, not a board that is safe to build.
 - The part facets in the examples are fixtures with illustrative values, not vendor data.
 - There is no export (`cup export` is refused), part pick or manufacturing output.

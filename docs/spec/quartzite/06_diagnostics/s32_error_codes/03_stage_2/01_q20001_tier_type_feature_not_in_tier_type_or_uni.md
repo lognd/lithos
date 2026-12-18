@@ -64,9 +64,11 @@
 | `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | error | 2 THIR | 28 | B |
 | `Q25511 pct_width_invalid` | `pct<uN>` or `pct<iN>` whose width cannot hold 100 percent, or whose width is zero, non-integer, a float or bool | error | 2 THIR | 8.1 | row |
 | `Q25512 pct_literal_unitless` | a bare number where a `pct` value is expected (write it with `%`) | error | 2 THIR | 8.1 | row |
-| `Q25513 duty_out_of_range` | a duty whose value or interval is not inside 0% to 100% (or the channel's `max:`): a constant duty, or a run-time decimal (percent) duty on a plain `Pwm` channel whose interval is wider; a `Saturating` handle clamps and reports instead | error | 2 THIR | 5.1a, 8.1 | row |
+| `Q25513 duty_out_of_range` | a duty whose value or interval is not inside 0% to 100% (or the channel's `max:`): a constant duty, a run-time decimal or binary fixed duty on a plain `Pwm`, or a `Duty3` field of a plain `Pwm3`, whose interval is wider than `0%..=max`; a `Saturating` handle clamps and reports instead; an unranged `pct<u8>` is `0%..=255%`, so the refusal names that interval and the fix is `.to(Duty, .round, .sat)` | error | 2 THIR | 5.1a, 8.1 | row |
 | `Q25514 pct_range_invalid` | a ranged percent type whose interval is empty, is no percent interval such as `0%..=100%`, has a bound that is not a whole count (0.01% for `u16`), or leaves the width's own interval | error | 2 THIR | 8.1 | row |
 | `Q25515 sat_product_past_63_bits` | `a *\| b` or `x *\|= e` whose exact product has interval corners past 63 bits (narrow an operand with `.to` and a mode, or give it an interval) | error | 2 THIR | 3.1 | row |
+| `Q25516 pct_beside_fixed` | `pct<uN>` and a `fixed` value in one operation or store with no `.to`, also at equal scale (write `.to(T)`; decision N14-L572) | error | 2 THIR | 8.1 | row |
+| `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u7>`, `pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
 | `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | error | 2 THIR | 12.2 | row |
@@ -159,6 +161,9 @@
 | `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither a reaction (`on [..] -> ..`) nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
 | `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
 | `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |
+| `Q26504 aw_gain_out_of_range` | `kb * ts` is `<v>`: outside `(0, 1]`. Choose `kb` so that `0 < kb * ts <= 1`. | error | 2 THIR | 34 | A |
+| `Q26505 pid_limits_invalid` | limit `<v>` is not an exact value on the grid of `<U>`, or `lo > hi`. Write exact limits on the grid with `lo <= hi`. | error | 2 THIR | 34 | A |
+| `Q26506 rate_step_below_grid` | `<rate> * ts` is `<n>` of the least step of `<U>` (`<lsb>`): below one step. Raise the rate or the period, or widen `<U>`. | error | 2 THIR | 34 | A |
 | `Q26701 module_cycle` | `use` cycle between local modules | error | 2 THIR | 16.1 | row |
 | `Q26702 private_item_used` | use of an item that is not `pub` in another module | error | 2 THIR | 16.1 | row |
 | `Q26703 import_shadowed` | local item with the name of an imported item | error | 2 THIR | 16.1 | row |

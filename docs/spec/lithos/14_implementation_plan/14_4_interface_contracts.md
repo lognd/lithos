@@ -257,11 +257,16 @@ pub fn startup_unit(spec: &StartupSpec) -> LirUnit;                             
 // quartzite-emit: stage 9
 pub enum An3 { Undecodable, BranchLeavesRow, TargetNotAStart, EndMismatch, IndirectBranch, PoolLoadOutsidePool, BranchIntoPoolOrPad }
 pub enum An6 { LoopWithoutBound, Irreducible, BoundOnNonLoop }
-pub enum An7 { HashMismatch, NotElf }
+pub enum An7 { HashMismatch, NotElf, RegionsDiffer { region: Symbol } }
+pub enum An9 { StepMissing, StepOutOfOrder, EarlyLoad, AddressUnknown, InitBoundMismatch }
+pub enum An10 { OutsideRegion, Overlap, DataLoadRegion, ExecOutsideCode, InRamRegion, AddressFieldsDiffer }
+pub enum An11 { Overlap, OutsideRam, Misaligned, StackAlign }
 pub enum VerifyDefect { AN2 { addr: u64 }, AN3 { addr: u64, why: An3 }, AN4 { func: Symbol, read: u32, stated: u32 },
-                        AN6 { func: Symbol, why: An6 }, AN7 { why: An7 } }   // AN7 is the only defect of its run
+                        AN6 { func: Symbol, why: An6 }, AN7 { why: An7 },
+                        AN8 { word: u32 }, AN8Table, AN9 { cause: An9, addr: u64 }, AN10 { addr: u64, cause: An10 },
+                        AN11 { extent: Symbol, cause: An11 } }   // AN7 defects are the only defects of their run (N14-L575)
 pub struct VerifiedImage { pub trusted_rows: Vec<Symbol> }                        // AN5: what a grade line must name, spelled as AN5 says
-pub fn verify_image(elf: &[u8], ann: &Annotation, table: &McTable) -> Result<VerifiedImage, Vec<VerifyDefect>>;   // takes no Obj and no backend id (AN1)
+pub fn verify_image(elf: &[u8], ann: &Annotation, table: &McTable, regions: &[Region]) -> Result<VerifiedImage, Vec<VerifyDefect>>;   // takes no Obj and no backend id (AN1); `regions` is the region table as the facts give it (second source, AN7)
 
 // qz (library half of the driver): the seam the build tests call in process
 pub enum BuildFailure { LirRefused(Vec<Refusal>), Backend(BackendDefect), Link(Vec<Diagnostic>), Stage9(Vec<VerifyDefect>) }
@@ -363,6 +368,7 @@ pub fn build_program(input: &ProgramInput<'_>, backend: &dyn Backend, table: &Mc
 - `quartzite-front`, numbers: `Num` gains `dec: u8`, the decimal scale exponent, the value being `m * 2^-frac * 10^-dec`; every integer, `fixed<iN,f>`, q15 and q31 have `dec = 0`, `pct<u16>` is `frac 0, dec 4` (N14-L491, N14-L492). A ranged `pct<u16, lo%..=hi%>`, `Duty` (the std alias of `pct<u16, 0%..=100%>`) and an annotated `let` of a `fn` body are readers over the same `Num`: no new type (N14-L498; `Q25514 pct_range_invalid`). Saturating and wrapping operators are the existing `Conv` (N14-L489, N14-L499; `Q25515 sat_product_past_63_bits`).
 - `quartzite-front`, takes and facts: `LetValue::Usart(UsartTake)`, `UartParity`, `UsartTake` (N14-L470); `LetValue::I2c`, `I2cTake`, `I2cBus`, `TimingFact` (N14-L493); `LetValue::Spi(SpiTake)`, `SpiBus` (N14-L478, N14-L494); `FactDb::pin_af`, `dead_time`, `generator` (N14-Q288); `FactDb::results`, `SenseChain::map_for` (N14-Q290).
 - `quartzite-mid`: `BodyInput.fns`, `FnBind`, `ParamBind`, `fn_unit_name`, `fn_symbol` (N14-L452); `BodyInput.counts`, `BodyInput.consts`, `CountBind` (N14-L453); `BodyInput.latest_binds`, `LatestBind` (N14-L454); `ParamBind.angle` (N14-L457); `BodyInput.period_s` (N14-L459); `FieldBind`, `LatestBind.fields`, `FnBind.fields` (N14-L460); `PwmBind.max` (N14-L461); `FnBind.shapes`, `ParamShape` (N14-L462); `LatestBind.preempted` (N14-L467); `LatestBind.raise`, `LatestBind.cost`, `Raise`, `Cost`, `Estimate`, `LockRegion`, `task_unit_regions`, `Lowered.regions` (N14-L468); `RtInput.usart`, `UsartIn` (N14-L470); `RtInput.spi`, `SpiIn` (N14-L494); `ParamBind.dec: u8` and `FieldBind.dec: u8` (N14-L497); `lower_all`, `ContextKind::Event`, `SensorBind`, `Affine` (tickets ~81Q4QK3, ~4JFPNC2, ~7723AJF).
+- `quartzite-obj`, `quartzite-emit`: the annotation gains `regions[]`, `extents[]`, `extent_align`, `functions[].root` and `startup` (29.5.3), `VerifyDefect` gains `AN8`, `AN8Table`, `AN9`, `AN10`, `AN11` and `An7::RegionsDiffer` (additive, IC-OBJ); `verify_image` gains the fourth argument `regions` (N14-L575). The signature change is a recorded breaking change of IC-QZ with no outside consumer (precedent N14-L503), not a silent one.
 - `qz`: `Args.deny_unchecked: bool`, the opt-in `--deny-unchecked` flag of `check` and `build` (N14-L502; `M00129 unchecked_denied`). `build_program` and `region_table` are unchanged.
 - Not part of the contract, so not bumped: the `u32` and `int<a..=b>` readers (N14-L484 to N14-L488) add no type or variant (N14-L485 adds `Expr::CmpU`, listed above); `Q64501 budget_estimate_exceeded` is a diagnostic (N14-L501). Besides the `Board::sysclk_hz` change above, no frozen signature, field or variant was removed, renamed or retyped since N14-L428.
 

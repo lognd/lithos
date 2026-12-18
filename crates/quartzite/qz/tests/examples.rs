@@ -1297,3 +1297,72 @@ fn the_hello_program_as_designed_stops_where_the_readme_says() {
     assert!(!ws.join("derived/quartzite/hello/@default.elf").exists());
     clear_dir(&ws);
 }
+
+/// Every `.elf` under `dir`.
+fn elves(dir: &Path, out: &mut Vec<PathBuf>) {
+    for p in entries(dir) {
+        if p.is_dir() {
+            elves(&p, out);
+        } else if p.extension().is_some_and(|x| x == "elf") {
+            out.push(p);
+        }
+    }
+}
+
+fn le32(b: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
+}
+
+/// Ticket C6 (`VET_AUDIT_RULINGS` L571): in a built Thumb image the NMI and `HardFault` vector words
+/// (2 and 3) are never zero; each names code with the Thumb bit set. The vectors segment is the
+/// first program header; the exec segments say where code is.
+fn assert_fault_slots_trap(elf: &Path, what: &str) {
+    let b = std::fs::read(elf).unwrap_or_else(|e| panic!("{what}: {e}"));
+    let phoff = le32(&b, 28) as usize;
+    let phnum = usize::from(u16::from_le_bytes([b[44], b[45]]));
+    let seg = |k: usize| {
+        let o = phoff + 32 * k;
+        (
+            le32(&b, o + 4),
+            le32(&b, o + 8),
+            le32(&b, o + 16),
+            le32(&b, o + 24),
+        )
+    };
+    let (off, _, filesz, _) = seg(0);
+    assert!(
+        filesz >= 16,
+        "{what}: a vector table of at least four words"
+    );
+    let word = |w: usize| le32(&b, off as usize + 4 * w);
+    for w in [2, 3] {
+        let v = word(w);
+        assert_ne!(v, 0, "{what}: vector word {w} is zero");
+        assert_eq!(v & 1, 1, "{what}: vector word {w} lacks the Thumb bit");
+        let pc = v & !1;
+        let in_code = (0..phnum).any(|k| {
+            let (_, addr, size, flags) = seg(k);
+            flags & 1 == 1 && pc >= addr && pc < addr + size
+        });
+        assert!(
+            in_code,
+            "{what}: vector word {w} ({v:#x}) is not in an exec segment"
+        );
+    }
+}
+
+#[test]
+fn every_example_image_binds_nmi_and_hardfault_to_a_trap_handler() {
+    for name in ["apogee_fc", "bldc_esc", "blinky", "grow_node", "quad_fc"] {
+        let ws = stress_copy_as(name, &format!("c6_{name}"));
+        let (code, out) = qz_build(&ws);
+        assert_eq!(code, Some(0), "{name}: {out}");
+        let mut found = Vec::new();
+        elves(&ws.join("derived"), &mut found);
+        assert!(!found.is_empty(), "{name}: no image");
+        for elf in &found {
+            assert_fault_slots_trap(elf, name);
+        }
+        clear_dir(&ws);
+    }
+}
