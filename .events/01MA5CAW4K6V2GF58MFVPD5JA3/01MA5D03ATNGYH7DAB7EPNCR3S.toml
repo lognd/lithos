@@ -1,0 +1,39 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-18T20:19:51Z"
+digest = "f2da029d34c59344db63720e4ea31d8fe9c951c74a5df958e922705311c69297"
+exit_code = 1
+head = "129a6e9ad7a4d73d07f7824f7c9e92368ce43941"
+inline = """
+case dirs 1763; codes full 666 stub 748 missing 1; v0 differential cases missing or stub 7\r
+  Q full  266 stub  521 missing    0\r
+  G full   95 stub    3 missing    0\r
+  C full  134 stub    8 missing    1\r
+  H full   63 stub    3 missing    0\r
+  F full   54 stub    1 missing    0\r
+  R full   41 stub  127 missing    0\r
+  T full    8 stub   53 missing    0\r
+  M full    3 stub   26 missing    0\r
+  P full    2 stub    6 missing    0\r
+WARN refuse_over_40_lines galena/C53701_settle_window refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/C53703_dead_time_short refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/C53807_panic_path_slow refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/G22304_adc_sequential_sampling refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/G70303_state_runs_while_off refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines galena/T20202_commit_point_missing refuse/src/main.gln (177 lines)\r
+WARN refuse_over_40_lines cuprite/C53728_chopper_sink_short refuse/src/esc_a.cup (161 lines)\r
+WARN refuse_over_40_lines cuprite/C53729_regen_trip_in_supply_band refuse/src/esc_a.cup (161 lines)\r
+WARN refuse_over_40_lines cuprite/C53730_regen_bus_overvoltage refuse/src/esc_a.cup (161 lines)\r
+WARN refuse_over_40_lines hematite/H52011_conduct_footprint_exceeds_contact refuse/src/t.hem (41 lines)\r
+ERROR differential_required_missing qz_g1_rename qz_g1_noclaims gln_foc_noclaims cup_esc_a_noclaims hem_enclosure_noclaims flu_loop_noclaims tour_rename\r
+WARNINGS {"differential_extra": 2, "refuse_over_40_lines": 10}\r
+SUMMARY {"differential_required_missing": 7, "missing": 1}\r
+"""
+passed = false
+provider = "command"
+ref = "python -I tools/conformance_lint.py docs/spec conformance"
+size = 1659
+status = "measured"
+at = "2026-12-18T20:19:51Z"
+actor = "logandapp"
+rev = 1

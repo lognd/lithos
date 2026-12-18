@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:08:44Z"
-updated = "2026-12-18T20:19:47Z"
+updated = "2026-12-18T20:19:51Z"
 labels = ["creates:conformance/cuprite/export_refdes__worked_example/**", "creates:conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
 scope = ["docs/spec/cuprite/7_20_interchange.md", "conformance/cuprite/export_refdes__worked_example/**", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
 
@@ -25,5 +25,5 @@ bound = true
 
 [[acceptance]]
 text = "Pre-land spec gates pass"
-bound = true
+bound = false
 +++
