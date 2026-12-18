@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:03:31Z"
+digest = "bf2c5acd548c8d428053c00c11037e3457b9a162d2fe28966d4234fd6ed137f6"
+head = "fb645f980157b194054a05b513521d0fc13b4fea"
+provider = "file"
+ref = "docs/spec/lithos/10_tools/10_2_magnetite.md"
+size = 37918
+status = "measured"
+at = "2026-12-18T21:03:31Z"
+actor = "logandapp"
+rev = 1
