@@ -42,6 +42,10 @@ run blink(board.led)                              every 500ms budget 20us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }
 ```
 
+Reading it: `use ..` imports the board's netlist (`@b` is the board revision); `Output` is a pin
+the board declares as an output; `run .. every 500ms budget 20us` runs the task each 500 ms with
+a 20 us execution budget; `supervise` ties the task to the watchdog (`leaf blink`).
+
 Drop the unit, so that the line reads `every 500 budget 20us`, and `qz check` stops there:
 
 ```text
@@ -67,6 +71,8 @@ cd examples/blinky
 ../../target/debug/qz build
 ```
 
+Run these from `examples/blinky` (from the repository root they stop with `M00125
+manifest_incomplete`). If you set `CARGO_TARGET_DIR`, use that directory instead of `target`.
 Run `cup check` first. `cup check` prints the path of the netlist it wrote and the rows it did
 not check: a screenful of names (`not checked: assumed, carry, erc:E10 ..`) and an `unchecked
 claims` line. Both are expected: they list what was read and not evaluated (see "What is not
@@ -79,8 +85,8 @@ check: 0 error, 0 report; exit 0
 
 Check the exit code (`echo $?` in Git Bash, `$LASTEXITCODE` in PowerShell): 0 is success, and 3
 means the tool refused something it has not built, even when the summary line says `0 error`.
-If `qz` says `R26003 subject_unresolved` and suggests `git checkout`, ignore that suggestion and
-run `cup check` (the wording of that fix-it is a known defect).
+If `qz` says `R26003 subject_unresolved` and its `= fix:` line suggests `git checkout`, ignore
+that line and run `cup check` (the wording of that fix is a known defect).
 
 `qz` reads the netlist that `cup check` wrote, so the order matters. A `cup check` that is
 refused, for example by `--deny-unchecked`, removes that netlist; `qz` then stops with
@@ -92,7 +98,7 @@ There is no `--help`. `qz` has the verbs `check`, `build` and `test`; `cup` has 
 [Using qz](docs/using_qz.md) for the flags.
 
 The commands write `.lithos/` and `derived/` inside the example (`derived/quartzite/` and `.lithos/` are ignored by git). Copy the example
-first if you want a clean tree.
+first if you want a clean tree (see "Write your own" for running from a copy).
 
 `build` writes `@default.elf`, a low-level listing and an annotation file under
 `derived/quartzite/blinky/`. It first lists the checks that are specified and not run yet, so
@@ -109,7 +115,9 @@ On Windows, clone with `git clone -c core.longpaths=true` (some paths are long);
 ## Write your own
 
 There is no `qz new` and no minimal workspace. Copy `examples/blinky` to a new directory outside
-the repository, edit `blinky/blinky.qz`, and run `cup check` then `qz check`. Programs from the
+the repository, edit `blinky/blinky.qz`, and run `cup check` then `qz check`. The copy has no
+`../../target/debug/`: call the binaries by absolute path (for example
+`/path/to/lithos/target/debug/cup check`) or put that directory on `PATH`. Programs from the
 specification's [First programs](docs/spec/quartzite/00_front/01_first_programs.md) page are
 refused as `not built` (`#![profile]` is not built): delete the `#![profile]` line and write each
 decision the profile would default (the policy line, `let cause`, a `runtime` block, a
