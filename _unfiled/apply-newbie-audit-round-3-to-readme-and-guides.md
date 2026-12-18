@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T06:24:45Z"
-updated = "2026-12-18T10:23:25Z"
+updated = "2026-12-18T10:36:19Z"
 scope = ["README.md", "changelog.d/01MA3Y0000000000000000J17W.changed.md", "docs/using_qz.md", "examples/apogee_fc/README.md", "examples/apogee_fc/lithos.toml", "examples/bldc_esc/README.md", "examples/blinky/README.md", "examples/blinky/blinky/blinky.qz", "examples/blinky/lithos.toml", "examples/grow_node/README.md", "examples/hello/lithos.toml", "examples/quad_fc/README.md"]
 
 [[acceptance]]
