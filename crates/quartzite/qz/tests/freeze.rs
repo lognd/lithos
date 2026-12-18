@@ -54,6 +54,7 @@ fn the_deny_unchecked_flag_is_a_frozen_field_of_args() {
             deny_unchecked: _,
         } = a;
     };
+    assert!(std::any::type_name::<qz::Args>().ends_with("Args"));
 }
 
 /// The IC-QZ block of lithos 14.4 is the contract text: it must name every additive decision row

@@ -146,6 +146,8 @@ fn the_decimal_scale_and_lock_binds_are_the_frozen_ones() {
             sysclk_hz: _,
         } = c;
     };
+    assert!(std::any::type_name::<quartzite_mid::body::Raise>().ends_with("Raise"));
+    assert!(std::any::type_name::<quartzite_mid::body::Cost>().ends_with("Cost"));
 }
 
 #[test]
