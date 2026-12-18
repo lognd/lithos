@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T21:10:51Z"
+digest = "f42506eebb0f5f759244940496662a91264fb14ce74ea878fe2c68f06c78d4a1"
+exit_code = 0
+head = "bc870548e8877691645418ec32aeab3c8e918389"
+inline = """
+CLOSURE rules=129 undefined=0 unreachable=0 left_recursive=0\r
+FACTS rows=9\r
+STEP6 rows=17 implemented=17 seeds=44 gate_failures=0\r
+BLOCKS cuprite=410/410 (100%) fluorite=128/128 (100%) galena=241/241 (100%) hematite=145/145 (100%) quartzite=204/204 (100%) qzp=18/18 (100%)\r
+CORPUS cuprite=552/552 (100%) fluorite=119/119 (100%) galena=372/372 (100%) hematite=135/135 (100%) quartzite=907/907 (100%) qzp=125/125 (100%)\r
+FAIL_REASONS {} untagged_source 1 expected_fail_blocks 37 cst_fail 0\r
+NOT_EMITTED corpus refuse files held by regolith-syntax only: 6 R10105 R10107 R10202 R10202 R10203 R10207\r
+SEED 31/31 ok; CST refuse cases accepted: 0/2\r
+GRAMMAR rules=129 blocks=3356 pass=3356 seed=192/192 baseline=0 new_fail=0 stale_baseline=0 units=strict\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/grammar/check_grammar.py docs/spec --corpus conformance --baseline tools/grammar/baseline.tsv --quiet"
+size = 749
+status = "measured"
+at = "2026-12-18T21:10:51Z"
+actor = "logandapp"
+rev = 1
