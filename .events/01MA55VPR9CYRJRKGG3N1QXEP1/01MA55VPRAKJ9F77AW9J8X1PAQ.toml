@@ -1,0 +1,12 @@
+kind = "create"
+title = "const integer out of range for its declared type is refused (Q25102 const_not_fit_destination)"
+type = "bug"
+category = "todo"
+priority = "high"
+points = 2
+labels = ["creates:crates/quartzite/quartzite-front/tests/const_range.rs"]
+scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-front/tests/const_range.rs"]
+acceptance = ["const n: u8 = 300; refuses with Q25102 const_not_fit_destination; 255 ok, 256 refused; i8 -128 and 127 ok, 128 and -129 refused"]
+at = "2026-12-18T18:15:36Z"
+actor = "logandapp"
+rev = 1
