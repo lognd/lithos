@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["frob check reports no DOC007/EXC003 for docs/spec_review/1F6TDBN/ROWS.md, GALENA_FOLLOWUP_GAPS.md, W8_claims_front.md"]
+moved = []
+at = "2026-12-18T11:32:11Z"
+actor = "logandapp"
+rev = 1
