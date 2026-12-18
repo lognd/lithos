@@ -107,7 +107,7 @@ fn clamp_bounds_the_integrator_to_the_limits() {
 #[test]
 fn back_calculation_stops_the_integrator_winding_up() {
     // e = 2.0 held against limits of 1.0: the integrator settles where
-    // ki_ts * e + kb_ts * (u_applied - u_raw) = 0, here at 1.4 (2867), and no further
+    // ki_ts * e + kb_ts * (u - u_raw) = 0, here at 1.4 (2867), and no further
     let c = cfg(Aw::BackCalc(g(0.5)));
     let mut st = PidState::default();
     let mut last = 0;
@@ -129,20 +129,75 @@ fn back_calculation_stops_the_integrator_winding_up() {
     assert!(wound > 100 * last);
 }
 
+const POS: SatFace = SatFace {
+    saturated_pos: true,
+    saturated_neg: false,
+};
+const NEG: SatFace = SatFace {
+    saturated_pos: false,
+    saturated_neg: true,
+};
+const BOTH: SatFace = SatFace {
+    saturated_pos: true,
+    saturated_neg: true,
+};
+
 #[test]
-fn the_saturation_face_drives_the_back_calculation() {
-    // the face says the output is clamped at the top: u_applied is the top bound, whatever u is
-    let c = cfg(Aw::BackCalc(g(0.5)));
+fn the_hold_stops_the_integrator_in_the_clamped_direction() {
+    // lithos 4.12 step 7: saturated_pos and di > 0 gives di = 0
     let mut st = PidState::default();
-    let sat = SatFace {
-        saturated_pos: true,
-        saturated_neg: false,
+    pid_step(&cfg(Aw::Clamp), &mut st, 100, POS, 0);
+    assert_eq!(st.i, 0);
+}
+
+#[test]
+fn the_hold_lets_the_integrator_unwind_against_the_clamp() {
+    // saturated_pos and di < 0 is not held: i takes ki_ts * e = -50
+    let mut st = PidState::default();
+    pid_step(&cfg(Aw::Clamp), &mut st, -100, POS, 0);
+    assert_eq!(st.i, -50);
+}
+
+#[test]
+fn the_hold_at_the_bottom_stops_a_falling_integrator() {
+    let mut st = PidState::default();
+    pid_step(&cfg(Aw::Clamp), &mut st, -100, NEG, 0);
+    assert_eq!(st.i, 0);
+}
+
+#[test]
+fn error_reversal_with_both_flags_set_keeps_the_integrator_frozen() {
+    // N14-L496: an error that reverses while both bools are set is not seen by i
+    let c = cfg(Aw::Clamp);
+    let mut st = PidState {
+        i: 300,
+        ..PidState::default()
     };
-    // small error, so u is well inside the band; the face still unwinds the integrator upward
-    let u = pid_step(&c, &mut st, 100, sat, 0);
-    assert_eq!(u, 80);
-    // i = ki_ts * e + kb_ts * (hi - u_raw) = 50 + (2048 - 80) / 2
-    assert_eq!(st.i, 50 + (2048 - 80) / 2);
+    pid_step(&c, &mut st, 100, BOTH, 0);
+    assert_eq!(st.i, 300, "outward error held");
+    pid_step(&c, &mut st, -100, BOTH, 0);
+    assert_eq!(st.i, 300, "reversed error held too: fail closed");
+}
+
+#[test]
+fn error_reversal_resumes_once_the_flags_drop() {
+    let c = cfg(Aw::Clamp);
+    let mut st = PidState {
+        i: 300,
+        ..PidState::default()
+    };
+    pid_step(&c, &mut st, -100, BOTH, 0);
+    pid_step(&c, &mut st, -100, SatFace::default(), 0);
+    assert_eq!(st.i, 250);
+}
+
+#[test]
+fn the_face_adds_no_magnitude_to_the_back_calculation() {
+    // the term acts on the controller's own limits (u - u_raw), never on the port's clamp
+    let mut st = PidState::default();
+    let u = pid_step(&cfg(Aw::BackCalc(g(0.5))), &mut st, -100, POS, 0);
+    assert_eq!(u, -80);
+    assert_eq!(st.i, -50);
 }
 
 #[test]

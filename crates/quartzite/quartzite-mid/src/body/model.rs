@@ -187,17 +187,18 @@ pub fn pid_step(cfg: &PidCfg, st: &mut PidState, e: i64, sat: SatFace, r: i64) -
     let d = round_shift64(cfg.kd_over_ts * (e_d - prev), 15);
     let u_raw = p + st.i + d;
     let u = u_raw.clamp(cfg.lo, cfg.hi);
-    let u_applied = if sat.saturated_pos {
-        cfg.hi
-    } else if sat.saturated_neg {
-        cfg.lo
-    } else {
-        u
-    };
-    let step = round_shift64(cfg.ki_ts * e, 15);
+    let mut di = round_shift64(cfg.ki_ts * e, 15);
+    if let Aw::BackCalc(kb_ts) = cfg.aw {
+        di += round_shift64(kb_ts * (u - u_raw), 15);
+    }
+    // the hold (4.12 step 7, N14-L445): a reported clamp stops `i` in that direction only, and
+    // the face carries no magnitude
+    if (sat.saturated_pos && di > 0) || (sat.saturated_neg && di < 0) {
+        di = 0;
+    }
     st.i = match cfg.aw {
-        Aw::Clamp => (st.i + step).clamp(cfg.lo, cfg.hi),
-        Aw::BackCalc(kb_ts) => st.i + step + round_shift64(kb_ts * (u_applied - u_raw), 15),
+        Aw::Clamp => (st.i + di).clamp(cfg.lo, cfg.hi),
+        Aw::BackCalc(_) => st.i + di,
     };
     st.e_d_prev = e_d;
     st.primed = true;
