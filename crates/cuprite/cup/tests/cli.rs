@@ -275,3 +275,70 @@ fn unchecked_requires_are_counted_and_do_not_change_the_exit_code() {
         text(&out.stderr)
     );
 }
+
+// Q7 (N14-L502): `--deny-unchecked` turns every item the run reports unchecked into a refusal.
+
+#[test]
+fn deny_unchecked_refuses_the_erc_pass_it_never_runs_and_publishes_nothing() {
+    let root = workspace("deny_erc", BOARD);
+    assert_eq!(cup(&root, &["check"]).status.code(), Some(0));
+    assert!(root.join(OUT).exists(), "the plain check publishes");
+    let out = cup(&root, &["check", "--deny-unchecked"]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    let so = text(&out.stdout);
+    assert!(so.contains("M00129 unchecked_denied"), "{so}");
+    assert!(so.contains("sensor_board@b"), "{so}");
+    assert!(so.contains("erc"), "{so}");
+    assert!(
+        !root.join(OUT).exists(),
+        "a denied run leaves no netlist, not even an earlier one"
+    );
+}
+
+#[test]
+fn deny_unchecked_names_each_unchecked_require_row() {
+    let extra = "    require budget: v3v3.i_load <= 1mA over power_mode;\n";
+    let with = BOARD.replacen(
+        "    unused u2: analog;",
+        &format!("{extra}    unused u2: analog;"),
+        1,
+    );
+    assert_ne!(with, BOARD, "the edit applies");
+    let root = workspace("deny_req", &with);
+    let out = cup(&root, &["check", "--deny-unchecked"]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    let so = text(&out.stdout);
+    assert!(so.contains("M00129 unchecked_denied"), "{so}");
+    assert!(so.contains("require"), "{so}");
+    assert!(!root.join(OUT).exists());
+}
+
+#[test]
+fn the_flag_is_taken_before_or_after_the_board_and_never_twice() {
+    let root = workspace("deny_args", BOARD);
+    for args in [
+        &["check", "--deny-unchecked", "sensor_board"][..],
+        &["check", "sensor_board", "--deny-unchecked"][..],
+    ] {
+        let out = cup(&root, args);
+        assert_eq!(
+            out.status.code(),
+            Some(1),
+            "{args:?}: {}",
+            text(&out.stderr)
+        );
+        assert!(text(&out.stdout).contains("M00129 unchecked_denied"));
+    }
+    let twice = cup(&root, &["check", "--deny-unchecked", "--deny-unchecked"]);
+    assert_eq!(twice.status.code(), Some(1));
+    assert!(text(&twice.stdout).contains("M00104 argument_unresolved"));
+}
+
+#[test]
+fn without_the_flag_the_exit_and_the_published_netlist_are_unchanged() {
+    let root = workspace("deny_off", BOARD);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert!(root.join(OUT).exists());
+    assert!(!text(&out.stdout).contains("M00129"));
+}

@@ -1,4 +1,4 @@
-//! `cup check [<board>] [--workspace <dir>]`: the only module of `cup` that touches files.
+//! `cup check [<board>] [--workspace <dir>] [--deny-unchecked]`: the only module of `cup` that touches files.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -100,8 +100,16 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
     out
 }
 
-/// The board name asked for and the workspace directory, from the command line.
-fn arguments(argv: &[String]) -> Result<(Option<&str>, Option<&str>), Stop> {
+/// What the command line asked for.
+struct Asked<'a> {
+    board: Option<&'a str>,
+    workspace: Option<&'a str>,
+    /// `--deny-unchecked` (N14-L502): an item reported unchecked is a refusal.
+    deny_unchecked: bool,
+}
+
+/// The board name asked for, the workspace directory and `--deny-unchecked`, from the command line.
+fn arguments(argv: &[String]) -> Result<Asked<'_>, Stop> {
     let mut words = argv.iter().map(String::as_str);
     match words.next() {
         Some("check") => {}
@@ -113,9 +121,14 @@ fn arguments(argv: &[String]) -> Result<(Option<&str>, Option<&str>), Stop> {
         Some(other) => return Err(argument(format!("`{other}` is not a verb of `cup`"))),
         None => return Err(argument("`cup` needs a verb: `check`".to_owned())),
     }
-    let (mut board, mut workspace) = (None, None);
+    let (mut board, mut workspace, mut deny_unchecked) = (None, None, false);
     while let Some(a) = words.next() {
-        if a == "--workspace" {
+        if a == "--deny-unchecked" {
+            if deny_unchecked {
+                return Err(argument("`--deny-unchecked` written twice".into()));
+            }
+            deny_unchecked = true;
+        } else if a == "--workspace" {
             let dir = words.next();
             workspace = Some(dir.ok_or_else(|| argument("`--workspace` needs a value".into()))?);
         } else if a.starts_with('-') || board.is_some() {
@@ -124,7 +137,11 @@ fn arguments(argv: &[String]) -> Result<(Option<&str>, Option<&str>), Stop> {
             board = Some(a);
         }
     }
-    Ok((board, workspace))
+    Ok(Asked {
+        board,
+        workspace,
+        deny_unchecked,
+    })
 }
 
 fn read(root: &Path, rel: &str) -> Result<Vec<u8>, Stop> {
@@ -275,7 +292,11 @@ fn compare_layout(
 }
 
 fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
-    let (wanted, workspace) = arguments(argv)?;
+    let Asked {
+        board: wanted,
+        workspace,
+        deny_unchecked,
+    } = arguments(argv)?;
     let start = workspace.map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
     let root = find_root(&start)?;
     let manifest =
@@ -340,6 +361,13 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
         return Err(argument(format!("no board is named `{w}`")));
     }
 
+    if deny_unchecked {
+        let denied: Vec<Diagnostic> = built.values().map(denied).collect();
+        if !denied.is_empty() {
+            return Err(Stop::Refused(denied));
+        }
+    }
+
     out.stderr.push_str(&notes);
     let writer = lithos_io::Writer::new(&root);
     for (rel, c) in &built {
@@ -368,6 +396,24 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
     Ok(())
 }
 
+/// The names a compiled board reports unchecked: the erc pass, which no build runs, and every
+/// skipped row, each once, sorted (the `not checked` line of stderr).
+fn unchecked_names(c: &Compiled) -> Vec<&str> {
+    let mut names = vec!["erc"];
+    names.extend(c.skipped.iter().map(String::as_str));
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+
+/// `M00129 unchecked_denied` for one compiled board under `--deny-unchecked` (N14-L502). The
+/// erc pass is always among the names, so a denied run always refuses: nothing is published.
+fn denied(c: &Compiled) -> Diagnostic {
+    diagnostic("M00129")
+        .arg("subject", c.carry.subject())
+        .arg("items", unchecked_names(c).join(", "))
+}
+
 /// One `<subject>: note: <text>` line per chain note of the compiled board (stderr).
 fn push_notes(out: &mut Run, c: &Compiled) {
     for note in &c.notes {
@@ -380,14 +426,10 @@ fn push_notes(out: &mut Run, c: &Compiled) {
 
 /// The `not checked` line of one compiled board (stderr): what the compiler did not run.
 fn push_not_checked(out: &mut Run, c: &Compiled) {
-    let mut unchecked = vec!["erc"];
-    unchecked.extend(c.skipped.iter().map(String::as_str));
-    unchecked.sort_unstable();
-    unchecked.dedup();
     let line = format!(
         "{}: not checked: {}\n",
         c.carry.subject(),
-        unchecked.join(", ")
+        unchecked_names(c).join(", ")
     );
     out.stderr.push_str(&line);
 }
