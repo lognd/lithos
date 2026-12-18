@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["7_21 tier-table intro carries the N14-C189 sentence", "conformance/cuprite/stub_allowlist.toml lists every v0 cuprite row whose base case is a stub (computed), shrink-only", "spec gates and grammar gate pass, new_fail=0"]
+moved = []
+at = "2026-12-18T20:13:10Z"
+actor = "logandapp"
+rev = 1
