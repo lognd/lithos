@@ -7,13 +7,13 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:12:39Z"
-updated = "2026-12-18T20:12:45Z"
+updated = "2026-12-18T20:20:34Z"
 labels = ["creates:conformance/cuprite/reports/barrier_unproved_mechanical*/**", "creates:changelog.d/**"]
 scope = ["docs/spec/cuprite/7_7_reference_layer.md", "conformance/cuprite/reports/barrier_unproved_mechanical*/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "7_7 l.30 reads unproved: mechanical and l.24 states mechanical is not a waiver slug in v0 (N14-C184)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "report cases barrier_unproved_mechanical and __waiver_refused exist and pass the grammar gate"
