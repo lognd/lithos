@@ -1,0 +1,11 @@
+probe ah_rises: board.pwm_ah.rose();   // the high-side gate command of phase a: the loop is switching
+world drive_avg { plant drive = plant(cuprite:esc_a.drive_a#fit=0); }
+
+test current_step for esc runs [sim] {
+    world drive_avg;
+    duration 5ms;
+    seed 1;
+    drive board.vin: 24Vdc;                       // the bus source of the plant (bus = c_bus + vin.z_src)
+    drive refs.id: step(0A -> 5A, at: 1ms);
+    expect switching: count(ah_rises) in 1..=100 after 3ms;
+}

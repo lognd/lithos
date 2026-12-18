@@ -105,6 +105,7 @@ struct Fake {
     write_image: bool,
     a: Vec<u8>,
     b: Vec<u8>,
+    image: &'static str,
     calls: RefCell<Vec<String>>,
 }
 
@@ -116,6 +117,7 @@ impl Fake {
             write_image: true,
             a,
             b,
+            image: IMAGE,
             calls: RefCell::default(),
         }
     }
@@ -140,7 +142,7 @@ impl Invoker for Fake {
             self.check_exit
         } else {
             if self.build_exit == 0 && self.write_image {
-                let path = inv.cwd.join(IMAGE);
+                let path = inv.cwd.join(self.image);
                 fs::create_dir_all(path.parent().expect("parent"))?;
                 fs::write(path, if side == "a" { &self.a } else { &self.b })?;
             }
@@ -371,4 +373,220 @@ fn plan_for_case_refuses_what_it_does_not_compare() {
     assert!(plan_for_case(&dir, Some("b"), None, true, &lithos).is_err());
     fs::remove_file(dir.join("a").join("m").join("m.qz")).expect("rm");
     assert!(plan_for_case(&dir, Some("b"), None, false, &lithos).is_err());
+}
+
+// ---- the G.1 corpus cases (LC1): qz_g1_rename and qz_g1_noclaims ----
+
+const G1_IMAGE: &str = "derived/quartzite/firmware/@default.elf";
+
+fn corpus_case(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../conformance/lithos/differential")
+        .join(name)
+}
+
+/// Every file under `dir`, relative, sorted, with its text.
+fn tree(dir: &Path) -> Vec<(PathBuf, String)> {
+    fn walk(root: &Path, dir: &Path, out: &mut Vec<(PathBuf, String)>) {
+        let mut entries: Vec<_> = fs::read_dir(dir)
+            .expect("readable")
+            .map(|e| e.expect("entry").path())
+            .collect();
+        entries.sort();
+        for p in entries {
+            if p.is_dir() {
+                walk(root, &p, out);
+            } else {
+                let rel = p.strip_prefix(root).expect("rel").to_path_buf();
+                out.push((rel, fs::read_to_string(&p).unwrap_or_default()));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(dir, dir, &mut out);
+    out
+}
+
+fn text_of(files: &[(PathBuf, String)], path: &str) -> String {
+    files
+        .iter()
+        .find(|(p, _)| p == Path::new(path))
+        .map_or_else(|| panic!("{path} is not in the tree"), |(_, t)| t.clone())
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    fs::create_dir_all(to).expect("mkdir");
+    for e in fs::read_dir(from).expect("readable") {
+        let p = e.expect("entry").path();
+        let dst = to.join(p.file_name().expect("name"));
+        if p.is_dir() {
+            copy_dir(&p, &dst);
+        } else {
+            fs::copy(&p, &dst).expect("copy");
+        }
+    }
+}
+
+/// The case copied to scratch with `status = "stub"` removed, so the runner runs it.
+fn unstubbed(name: &str) -> (Scratch, PathBuf) {
+    let tmp = Scratch::new().expect("tmp");
+    let dst = tmp.path().join(name);
+    copy_dir(&corpus_case(name), &dst);
+    let stanza = fs::read_to_string(dst.join("expect.toml")).expect("stanza");
+    assert!(
+        stanza.contains("status = \"stub\""),
+        "LC1 keeps the case a stub"
+    );
+    fs::write(
+        dst.join("expect.toml"),
+        stanza.replace("status = \"stub\"\n", ""),
+    )
+    .expect("w");
+    (tmp, dst)
+}
+
+#[test]
+fn the_g1_cases_have_both_workspaces_and_a_golden() {
+    for name in ["qz_g1_rename", "qz_g1_noclaims"] {
+        let case = corpus_case(name);
+        for side in ["a", "b"] {
+            let files = tree(&case.join(side));
+            let paths: Vec<&Path> = files.iter().map(|(p, _)| p.as_path()).collect();
+            assert!(
+                paths.contains(&Path::new("lithos.toml")),
+                "{name}/{side}: {paths:?}"
+            );
+            assert!(
+                paths.contains(&Path::new("firmware").join("esc.qz").as_path()),
+                "{name}/{side}"
+            );
+            assert!(
+                paths
+                    .iter()
+                    .all(|p| !p.starts_with("derived") && !p.starts_with(".lithos")),
+                "{name}/{side} holds a generated file"
+            );
+        }
+        let golden = parse_golden(&fs::read_to_string(case.join("golden.txt")).expect("golden"))
+            .expect("golden parses");
+        assert_eq!(golden.keys().collect::<Vec<_>>(), ["firmware"], "{name}");
+        assert_ne!(
+            tree(&case.join("a")),
+            tree(&case.join("b")),
+            "{name}: b is a with the edit"
+        );
+        let card = fs::read_to_string(case.join("card.md")).expect("card");
+        assert!(
+            card.contains("join: not run (M1)"),
+            "{name} card says the join is not run"
+        );
+    }
+}
+
+#[test]
+fn the_rename_case_renames_every_alias_a_declares_and_nothing_else() {
+    let case = corpus_case("qz_g1_rename");
+    let (a, b) = (tree(&case.join("a")), tree(&case.join("b")));
+    let step = "firmware/tests/current_step.qz";
+    let (ta, tb) = (text_of(&a, step), text_of(&b, step));
+    assert!(ta.contains("unit amp = A;") && ta.contains("unit volt = V;"));
+    assert!(
+        !tb.contains("unit amp =")
+            && !tb.contains("unit volt =")
+            && !tb.contains("0amp ->")
+            && !tb.contains("5amp,")
+    );
+    assert!(tb.contains("unit ampere_name = A;") && tb.contains("unit volt_name = V;"));
+    let others = |t: &[(PathBuf, String)]| -> Vec<(PathBuf, String)> {
+        t.iter()
+            .filter(|(p, _)| p != Path::new(step))
+            .cloned()
+            .collect()
+    };
+    assert_eq!(others(&a), others(&b), "only the aliased file differs");
+}
+
+#[test]
+fn the_noclaims_case_removes_inline_claim_rows_and_keeps_the_exceptions() {
+    let case = corpus_case("qz_g1_noclaims");
+    let (a, b) = (tree(&case.join("a")), tree(&case.join("b")));
+    let count = |t: &[(PathBuf, String)], needle: &str| -> usize {
+        t.iter().map(|(_, s)| s.matches(needle).count()).sum()
+    };
+    assert_eq!(count(&a, "\nrequire i_bound"), 1);
+    assert_eq!(count(&b, "\nrequire "), 0, "no firmware require row");
+    assert_eq!(count(&a, "    require "), 10);
+    assert_eq!(
+        count(&b, "    require "),
+        2,
+        "only require hard_fault and the progress row stay"
+    );
+    assert!(text_of(&b, "board/esc_a.cup").contains("require hard_fault:"));
+    assert_eq!(count(&a, "    expect "), 1);
+    assert_eq!(count(&b, "    expect "), 0);
+    for kept in [
+        "progress vbus_clamp:",
+        "unmodelled rel_eps",
+        "variant release",
+    ] {
+        assert_eq!(count(&a, kept), count(&b, kept), "{kept} stays");
+    }
+}
+
+#[test]
+fn the_rename_case_plans_the_firmware_build_and_the_noclaims_case_is_not_run() {
+    let lithos = PathBuf::from("lithos");
+    let plan = plan_for_case(
+        &corpus_case("qz_g1_rename"),
+        Some("a"),
+        Some("build"),
+        false,
+        &lithos,
+    )
+    .expect("plan");
+    assert_eq!(plan.members.len(), 1);
+    assert_eq!(plan.members[0].name, "firmware");
+    assert_eq!(plan.members[0].build, vec!["qz", "build"]);
+    assert_eq!(plan.members[0].image, PathBuf::from(G1_IMAGE));
+    // edit (b) with a cuprite member: its canonical body is not compared yet; never a pass.
+    let why = plan_for_case(
+        &corpus_case("qz_g1_noclaims"),
+        Some("b"),
+        Some("build"),
+        false,
+        &lithos,
+    )
+    .expect_err("not run");
+    assert!(why.contains("`board`"), "{why}");
+}
+
+/// A `lithos check` that exits 3 (the stub of this toolchain) fails both cases; neither is
+/// skipped and neither passes.
+#[test]
+fn a_stub_lithos_check_fails_closed_on_the_g1_cases() {
+    let img = elf(b"code", b"");
+    let mut fake = Fake::new(img.clone(), img);
+    fake.image = G1_IMAGE;
+    fake.check_exit = 3;
+    let (_t, rename) = unstubbed("qz_g1_rename");
+    let lithos = rename.join("lithos");
+    let msg = failed(&run_case(&rename, &lithos, &fake));
+    assert!(
+        msg.contains("check") && msg.contains("exited Some(3)"),
+        "{msg}"
+    );
+    let (_t2, noclaims) = unstubbed("qz_g1_noclaims");
+    let out = run_case(&noclaims, &noclaims.join("lithos"), &fake);
+    assert!(matches!(out, Outcome::NotRun(_)), "{out:?}");
+}
+
+/// A fake image is never the golden: a build that does not produce the recorded bytes fails.
+#[test]
+fn a_fake_image_does_not_match_the_g1_golden() {
+    let img = elf(b"code", b"");
+    let mut fake = Fake::new(img.clone(), img);
+    fake.image = G1_IMAGE;
+    let (_t, rename) = unstubbed("qz_g1_rename");
+    let msg = failed(&run_case(&rename, &rename.join("lithos"), &fake));
+    assert!(msg.contains("differs from its golden"), "{msg}");
 }

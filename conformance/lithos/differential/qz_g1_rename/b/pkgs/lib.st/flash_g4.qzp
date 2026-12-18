@@ -1,0 +1,12 @@
+block: FLASH_G4;
+// fixture: conformance/quartzite/_fixtures/g4/flash_g4.qzp, tickets ~MEQPQZ0, ~MVX70PM, form of quartzite 16.1b (N14-Q244,
+// N14-Q253). FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 Rev 9 (March 2025) 3.7.1 FLASH_ACR, offset 0x00, reset
+// 0x0004_0601 (LATENCY 3:0, PRFTEN 8, ICEN 9, DCEN 10, ICRST 11, DCRST 12); 3.3.3 Table 9, 4 WS for HCLK up to
+// 170 MHz in range 1 boost mode; 3.3.4 "Increasing the CPU frequency" steps 1 and 2 (write LATENCY, then read
+// FLASH_ACR until it holds the new value). The `within 1ms` bound is a fixture value: RM0440 states no time.
+// ~1GCJYXK: rechecked against RM0440 Rev 9: verified. Section 3 is the flash of category 3 devices, which the
+// G474 is (1.5 Table 1). FLASH_ACR bits RUN_PD 13, SLEEP_PD 14, DBG_SWEN 18 (reset 1) lie in the `_: u19` below.
+register ACR @ 0x00: Acr { LATENCY: u4 rw, _: u4, PRFTEN: bool rw, ICEN: bool rw, DCEN: bool rw, ICRST: bool rw, DCRST: bool rw, _: u19 };
+sequence art_i_on(f) { steps { f.ACR.ICEN = true; } }
+sequence art_d_on(f) { steps { f.ACR.DCEN = true; } }
+sequence latency_4ws(f) { steps { f.ACR.LATENCY = 4; await f.ACR.LATENCY == 4 within 1ms; } }

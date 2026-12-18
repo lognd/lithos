@@ -180,6 +180,18 @@ class ConformanceLint(unittest.TestCase):
         self.assertEqual(r['differential_required_missing'], 2)  # one absent, one stub
         self.assertEqual(f.get('differential_required_missing'), 2, out)
 
+    def test_stub_differential_may_hold_workspaces(self):
+        c = add_differentials(corpus(self.spec, good_cases()))
+        d = 'lithos/differential/qz_g1_rename'
+        write(c, d + '/expect.toml', 'status = "stub"\n' + (DIFF % 'a'))
+        write(c, d + '/a/lithos.toml', 'x\n')
+        write(c, d + '/b/lithos.toml', 'x\n')
+        rc, r, out = lint(self.spec, c)
+        self.assertIsNone(r['fails'].get('stub_has_workspace'), out)
+        write(c, d + '/refuse/x.qz', 'x\n')
+        rc, r, out = lint(self.spec, c)
+        self.assertEqual(r['fails'].get('stub_has_workspace'), 1, out)
+
     def test_long_refuse_source_warns(self):
         c = add_differentials(corpus(self.spec, good_cases()))
         write(c, 'quartzite/Q00001_alpha_bad/refuse/src/main.qz', 'abcdef\n' * 41)

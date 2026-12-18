@@ -1,0 +1,28 @@
+# The motor controller of lithos 14.5: one board (board/) and its firmware (firmware/).
+# Members need no manifest of their own. The hashes and the operator key are placeholders:
+# no toolchain release exists, and the slice tests write the real values into a scratch copy.
+edition = "0.1"
+
+[workspace]
+members = ["board", "firmware"]
+operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-01..=2099-12-31" } }
+
+[toolchain]
+lithos = "0.1.0"
+build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
+
+[dependencies]
+"lib.st"      = { version = "0.1", path = "pkgs/lib.st" }
+"lib.ti"      = { version = "0.1", path = "pkgs/lib.ti" }
+"lib.example" = { version = "0.1", path = "pkgs/lib.example" }
+"lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
+"lib.arm"     = { version = "0.1", path = "pkgs/lib.arm" }
+
+[sim]
+backends = ["host"]
+
+[policy]
+waivers = 0
+dep_waivers = 0
+retire_waivers = 0
+min_serials = 3

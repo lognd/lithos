@@ -1,0 +1,19 @@
+block: NVIC;
+// fixture: conformance/quartzite/_fixtures/g4/nvic.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: ARMv7-M ARM B3.4.3 Table B3-8 NVIC register summary (offsets from
+// 0xE000_E100: NVIC_ISERn at 0x000 + 4n, NVIC_IPRn at 0x300 + 4n, i.e. 0xE000_E400 + 4n) and B3.2.26 STIR
+// (0xE000_EF00, offset 0xE00). Only the fields the G474 fixture's vectors name are declared. ~1GCJYXK: every row
+// checked against the text of Arm DDI 0403E.e (developer.arm.com, ID021621): verified unless a row says otherwise.
+register ISER0 @ 0x000: Iser0 { _: u18, SETENA_18: bool w1s, _: u5, SETENA_24: bool w1s, SETENA_25: bool w1s, _: u6 };   // verified B3.4.4: ISERn bit m enables interrupt 32n + m
+register ISER1 @ 0x004: Iser1 { _: u22, SETENA_54: bool w1s, SETENA_55: bool w1s, _: u8 };   // verified B3.4.4: ISERn bit m enables interrupt 32n + m (54 bit 22, 55 bit 23)
+register ISER2 @ 0x008: Iser2 { _: u21, SETENA_85: bool w1s, SETENA_86: bool w1s, SETENA_87: bool w1s, SETENA_88: bool w1s, _: u7 };   // verified B3.4.4: 85 to 88 at bits 21 to 24
+register IPR4 @ 0x310: Ipr4 { PRI_16: u8 rw, PRI_17: u8 rw, PRI_18: u8 rw, PRI_19: u8 rw };   // verified B3.4.9
+register IPR6 @ 0x318: Ipr6 { PRI_24: u8 rw, PRI_25: u8 rw, PRI_26: u8 rw, PRI_27: u8 rw };   // verified B3.4.9
+register IPR13 @ 0x334: Ipr13 { PRI_52: u8 rw, PRI_53: u8 rw, PRI_54: u8 rw, PRI_55: u8 rw };   // verified B3.4.9: IPRn field k is interrupt 4n + k, bits [8k+7:8k]
+register IPR21 @ 0x354: Ipr21 { PRI_84: u8 rw, PRI_85: u8 rw, PRI_86: u8 rw, PRI_87: u8 rw };   // verified B3.4.9
+register IPR22 @ 0x358: Ipr22 { PRI_88: u8 rw, PRI_89: u8 rw, PRI_90: u8 rw, PRI_91: u8 rw };   // verified B3.4.9
+register STIR @ 0xE00: Stir { INTID: u9 wo, _: u23 };   // verified B3.2.26: INTID [8:0], write-only, value = exception number - 16
+sequence pend_85(n) { steps { n.STIR.INTID = 85; } }   // verified B3.2.26: a STIR write pends the interrupt as an ISPR bit would
+sequence pend_86(n) { steps { n.STIR.INTID = 86; } }
+sequence pend_87(n) { steps { n.STIR.INTID = 87; } }
+sequence pend_88(n) { steps { n.STIR.INTID = 88; } }
