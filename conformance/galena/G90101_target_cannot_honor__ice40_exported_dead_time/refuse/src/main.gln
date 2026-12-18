@@ -1,0 +1,17 @@
+use cuprite:esc_f@r1.board_netlist as board;     // a board subject always carries its revision (lithos 2.4)
+use cuprite:esc_f@r1.power_modes as modes;       // drive(f_pwm, align) for std.carrier
+carry interface: Interface role value {          // an authored literal: computed_from [] (CANON K8, K36)
+    btn_rst: in bool { io_standard: .lvcmos33, role: .reset } source "reset supervisor output",
+    gates: out bits<2> { io_standard: .lvcmos33 } source "bit 0 = leg high, bit 1 = leg low",
+} source "leg ICD r1";
+fabric {
+    clocks: { sys: { from: kit.hfosc(div: 1), buffer: .global } },   // on-die oscillator (6.15, GA-41)
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
+    target: lattice.ice40up@0,
+}
+module leg(gates: out bits<2>) on sys {
+    inst pwm = std.carrier#(mode: modes.drive)();
+    inst ph = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: 0.5, kill: false, enable: true);
+    gates = ph.lo.as_bits() ++ ph.hi.as_bits();   // pin-bound: exports board.<bridge>.t_dead_ctl (6.10)
+}
+inst ctl = leg(gates: board.gates) on sys;
