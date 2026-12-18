@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T05:47:16Z"
+digest = "00e119c81d0aac1465e004a2a4f5ce072774eab69db5f0472a5dbdd83e57770d"
+exit_code = 0
+head = "48afd4a6fdc964f322c2287d4465f5ac4c753838"
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -p cup"
+size = 19157
+status = "measured"
+test_count = 183
+tests_digest = "c71e865c0b2666ee007064977b8b79fc321224d22bbf8367ef2ccca9fd7ff709"
+uri = "dir:.git/frob/artifacts/00e119c81d0aac1465e004a2a4f5ce072774eab69db5f0472a5dbdd83e57770d"
+at = "2026-12-18T05:47:16Z"
+actor = "logandapp"
+rev = 1

@@ -12,5 +12,5 @@ scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformanc
 
 [[acceptance]]
 text = "Given a board whose net reaches two ground refs no bond joins, when cup check compiles it, then C51201 ground_reference refuses it once; bonded, rail-only and single-ground boards are accepted and erc:E12 is no longer listed unchecked"
-bound = false
+bound = true
 +++
