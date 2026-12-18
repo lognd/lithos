@@ -1,0 +1,8 @@
+kind = "create"
+title = "Raise sibling_timeout_secs to 400 for the grimble sibling check"
+type = "chore"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T09:41:13Z"
+actor = "logandapp"
+rev = 1
