@@ -1,0 +1,9 @@
+# refdes.tsv: instance path, reference (derived copy of the [refdes] section)
+# psu@a, first export (not locked) and after lithos lock
+r_led	R1
+q[0]	Q1
+u1	U1
+# psu@b: r_pull is a new instance path; R1 is never reused
+r_pull	R2
+q[0]	Q1
+u1	U1
