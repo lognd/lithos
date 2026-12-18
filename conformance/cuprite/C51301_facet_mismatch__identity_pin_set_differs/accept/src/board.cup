@@ -1,0 +1,16 @@
+use lib.fx.fx_dup_same;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_dup_same;
+  part u2: fx_load;
+  port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
+  rail vbat from j1.vin { u1.in }
+  rail v3v3 from u1.out { u2.vdd }
+  testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

@@ -821,3 +821,62 @@ fn the_g4_facet_states_its_identity_facts() {
         Some(&Exact::ratio(1, 1_000_000).expect("1 us"))
     );
 }
+
+// ---- V1a: the register reset value, `= <value>` of the shared register row (N14-L524, 16.1) ----
+
+const RESET_OK: &str = "conformance/quartzite/_toolchain/src/facts_reset/reset_ok.qzp";
+const RESET_REFUSED: &str = "conformance/quartzite/_toolchain/src/facts_reset_refused";
+
+#[test]
+fn a_register_row_carries_its_reset_value_as_data() {
+    let mut set = blinky_fact_paths();
+    set.push(RESET_OK.to_owned());
+    let db = compile(&read(&set)).expect("the reset file compiles");
+    let b = s("RESET_OK");
+    let reset = |r: &str| {
+        db.register(&b, &s(r))
+            .unwrap_or_else(|| panic!("{r}"))
+            .reset
+    };
+    assert_eq!(reset("CR"), Some(0x0000_0500));
+    assert_eq!(reset("ARR"), Some(0xFFFF_FFFF));
+    assert_eq!(reset("PSC"), Some(1500));
+    assert_eq!(reset("MODE"), Some(0b1010_0101));
+    assert_eq!(reset("WIDE"), Some(u64::MAX));
+    // An explicit zero is a value; no `=` is unknown, never zero.
+    assert_eq!(reset("ZERO"), Some(0));
+    assert_eq!(reset("NOVAL"), None);
+    assert_eq!(reset("NOVAL_L"), None);
+}
+
+#[test]
+fn an_ill_formed_or_out_of_range_reset_value_is_refused_not_dropped() {
+    let mut names: Vec<String> = std::fs::read_dir(root().join(RESET_REFUSED))
+        .expect("the refused reset files")
+        .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    assert!(names.len() >= 10, "{names:?}");
+    for file in names {
+        let path = format!("{RESET_REFUSED}/{file}");
+        // The value forms are `Q07010 reset_value_invalid` (decision N14-L570); the field-level
+        // `=` and the `reset` word are not reset values and stay the syntax refusal.
+        let syntax = file.starts_with("field_level") || file.starts_with("reset_word");
+        let want = if syntax { "R10201" } else { "Q07010" };
+        // Beside the g4 set, so that only the reset value can be what is refused.
+        let mut set = blinky_fact_paths();
+        set.push(path.clone());
+        match compile(&read(&set)) {
+            Err(FrontFailure::User(ds)) => {
+                let c = ds.first().expect("a diagnostic").code().to_string();
+                assert!(c.starts_with(want), "{path}: {c}, wanted {want}");
+                assert!(
+                    format!("{:?}", ds[0]).contains(&path),
+                    "{path}: not located in its file"
+                );
+            }
+            Err(e) => panic!("{path}: unexpected refusal {e:?}"),
+            Ok(_) => panic!("{path}: accepted, the reset value was dropped or invented"),
+        }
+    }
+}

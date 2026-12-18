@@ -134,6 +134,7 @@ fn led_ops(active_high: bool) -> OutputOps {
         bits: 32,
         access: Some(Access::Wo),
         fields: Vec::new(),
+        reset: None,
     }];
     output_ops_from(&pin, &port, &set, &clear, &regs).expect("the fixture's pin sequences lower")
 }
