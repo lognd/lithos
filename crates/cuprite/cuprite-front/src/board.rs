@@ -1728,7 +1728,12 @@ fn board(c: &mut Cursor<'_>, b: &mut Board, at: &Pos) -> Result<(), Failure> {
     }
     for what in ["boundary", "derating", "layout", "power_mode"] {
         if !seen.contains(&what) {
-            let args = [("board", b.name.as_str()), ("what", what)];
+            let args = [
+                ("board", b.name.as_str()),
+                ("what", what),
+                ("lo", "-40 degC"),
+                ("hi", "85 degC"),
+            ];
             return Err(Failure::user("C53110", at, &args));
         }
     }
