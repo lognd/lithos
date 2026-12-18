@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:15:08Z"
+digest = "c1eb00319bc303029a9d0e8706c801ab30cfadd62104e232e0ee67b7cc917130"
+head = "18990ec59005e10f37f6ac77b09a8102408d1e91"
+provider = "file"
+ref = "docs/spec/cuprite/7_5_erc_obligations.md"
+size = 71384
+status = "measured"
+at = "2026-12-18T20:15:08Z"
+actor = "logandapp"
+rev = 1
