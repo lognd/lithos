@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:34:25Z"
+digest = "1dfdc78abbcb9972fc3afa62fd8b3712a3c8edb02b70dc51ff2ff577f1a10ddd"
+head = "96c75000f61b0bd7a78927cc6cd9eb94e252d7aa"
+provider = "file"
+ref = "docs/spec/lithos/11_testing/11_6_bench_flow.md"
+size = 106599
+status = "measured"
+at = "2026-12-18T20:34:25Z"
+actor = "logandapp"
+rev = 1
