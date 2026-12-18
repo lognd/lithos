@@ -8,7 +8,7 @@ use std::process::Command;
 
 use quartzite_corpus::repo_root;
 
-const CASES: [&str; 25] = [
+const CASES: [&str; 26] = [
     "Q43001_resource_taken_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
@@ -34,6 +34,7 @@ const CASES: [&str; 25] = [
     "R26328_widening_zero__zero_band",
     "Q25513_duty_out_of_range",
     "Q25513_duty_out_of_range__run_time_interval",
+    "Q25513_duty_out_of_range__run_time_interval_u8",
 ];
 
 fn read(p: &Path) -> String {
@@ -137,7 +138,7 @@ fn strings(expect: &str, key: &str) -> Vec<String> {
 
 /// The `fn` body cases of the numerics rulings D16..D22 (quartzite 3.1, 7.1, 8.1; N14-Q295 to
 /// N14-Q301): each fragment is one `fn` item and follows the preamble beside the shipped prelude.
-const FN_CASES: [&str; 29] = [
+const FN_CASES: [&str; 32] = [
     "quartzite/Q25511_pct_width_invalid",
     "quartzite/Q25512_pct_literal_unitless",
     "quartzite/Q25511_pct_width_invalid__zero_width",
@@ -165,6 +166,9 @@ const FN_CASES: [&str; 29] = [
     "quartzite/Q25514_pct_range_invalid",
     "quartzite/Q25514_pct_range_invalid__empty_interval",
     "quartzite/Q25514_pct_range_invalid__past_the_width",
+    "quartzite/Q25514_pct_range_invalid__u8_off_the_step",
+    "quartzite/Q25514_pct_range_invalid__u8_past_the_width",
+    "quartzite/Q25505_fixed_scales_mixed__pct_u8_beside_u16",
     "lithos/R25001_narrowing_without_mode__pct_into_duty",
     "lithos/R25001_narrowing_without_mode__pct_into_narrower_range",
 ];

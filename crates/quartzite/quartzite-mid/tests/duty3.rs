@@ -693,3 +693,50 @@ fn a_decimal_compare_that_leaves_the_register_is_refused() {
     let w = refusal(lower(&single_task(true), &narrow, &pct_one()));
     assert!(w.contains("16-bit") && w.contains("compare"), "{w}");
 }
+
+/// `pct_one` at the scale of `pct<u8>` (one count is 1%, `100% = 100`; N14-L491), interval `0..=hi`.
+fn pct8(hi: i128) -> FnBind {
+    let mut f = pct_one();
+    f.fields[0].dec = 2;
+    f.fields[0].hi = hi;
+    f
+}
+
+/// The compare of the duty `m / 100` clamped into `0..=hi`, by the front's own conversion.
+fn pct8_oracle(m: i32, hi: i32, arr: u32) -> u64 {
+    let clamped = i64::from(m.clamp(0, hi));
+    u64::from(duty_compare(&ratio(clamped, 100), &take(arr)).expect("a compare"))
+}
+
+/// A run-time `pct<u8>` duty: every count of its interval converts as the front converts the
+/// ratio `m / 100`, a plain `Pwm` takes `0..=100` only, `0..=255` is `Q25513` naming `255%`.
+#[test]
+fn a_run_time_pct_u8_duty_is_exact_or_refused_by_name() {
+    let mut b = bind(4250, 32, Exact::one(), 1);
+    b.max = None;
+    for m in 0..=100 {
+        let u = lower(&single_task(false), &b, &pct8(100)).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run_stub(u, &stub_one(m));
+        let want = if m == 100 {
+            4251
+        } else {
+            pct8_oracle(m, 100, 4250)
+        };
+        assert_eq!(got.compares, [want], "compare at {m}");
+    }
+    let (code, note) = user_refusal(lower(&single_task(false), &b, &pct8(255)));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("255%"), "{note}");
+    let (code, note) = user_refusal(lower(&single_task(false), &b, &pct8(101)));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("101%"), "{note}");
+    // a `Saturating` handle clamps at its `max` and reports it
+    let s = bind(4250, 32, ratio(22, 25), 1);
+    for m in [0, 1, 50, 87, 88, 89, 100, 255] {
+        let u = lower(&single_task(true), &s, &pct8(255)).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run_stub(u, &stub_one(m));
+        let clamped = u64::from(m > 88);
+        assert_eq!(got.compares, [pct8_oracle(m, 88, 4250)], "compare at {m}");
+        assert_eq!(got.face, Some((clamped, clamped)), "face at {m}");
+    }
+}
