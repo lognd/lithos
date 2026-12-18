@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:00:19Z"
+digest = "5d9f0cbe51fa946131c3553d9cbaab1277a99a4dab210550d62dbcd97e36d80b"
+head = "a28f1bfebd500fc9e15034f74e653d1a9f8d9cf3"
+provider = "file"
+ref = "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/02_23_2_panics_the_finite_set.md"
+size = 4780
+status = "measured"
+at = "2026-12-18T21:00:19Z"
+actor = "logandapp"
+rev = 1
