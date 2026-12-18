@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "fixed inside ~DGM0HC2 (C53110 emitter fills lo/hi); no separate work needed"
+at = "2026-12-18T23:24:08Z"
+actor = "logandapp"
+rev = 1

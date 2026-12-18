@@ -2,12 +2,13 @@
 id = "01MA5Q91H9M98FDSPKPV376A80"
 title = "C53110 board_declaration_missing renders unfilled <lo>/<hi> placeholders"
 type = "bug"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T23:19:59Z"
-updated = "2026-12-18T23:19:59Z"
+updated = "2026-12-18T23:24:08Z"
 scope = ["crates/cuprite/cuprite-front/src/board.rs"]
 
 [[acceptance]]
