@@ -2,12 +2,12 @@
 id = "01MA5CJ1RDSV3TX4M50P34SRCY"
 title = "CA3: barrier rows read unproved: mechanical (VB6)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:12:39Z"
-updated = "2026-12-18T20:12:39Z"
+updated = "2026-12-18T20:12:45Z"
 labels = ["creates:conformance/cuprite/reports/barrier_unproved_mechanical*/**", "creates:changelog.d/**"]
 scope = ["docs/spec/cuprite/7_7_reference_layer.md", "conformance/cuprite/reports/barrier_unproved_mechanical*/**", "changelog.d/**"]
 
