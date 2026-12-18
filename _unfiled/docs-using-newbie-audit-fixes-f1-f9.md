@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:55:07Z"
-updated = "2026-12-18T20:55:10Z"
+updated = "2026-12-18T21:03:43Z"
 scope = ["docs/using_*.md", "docs/build.md", "examples/hello/README.md"]
 
 [[acceptance]]
