@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T10:58:54Z"
+digest = "59f73ac085e83047a1e8a8afd82014a8c3845cb2583bd98c82c338cf99f1071e"
+exit_code = 0
+head = "63a1ec2d7ab3f23ff94eade260c0de5f6ffc7f96"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.00s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID cfe9ef37-3ef5-41d5-8157-3e6485237b8e with nextest profile: default
+    Starting 1 test across 179 binaries (1476 tests skipped)
+        SLOW [> 60.000s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+        PASS [  60.189s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  60.192s] 1 test run: 1 passed (1 slow), 1476 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "no_rendered_message_has_an_unfilled_placeholder"
+size = 725
+status = "measured"
+test_count = 1
+tests_digest = "8b55675bb6a38140e75532ad812b4ee92d6f1483454d886fdc48c62814a79ae0"
+at = "2026-12-18T10:58:54Z"
+actor = "logandapp"
+rev = 1
