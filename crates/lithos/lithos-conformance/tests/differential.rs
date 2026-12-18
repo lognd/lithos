@@ -386,8 +386,8 @@ fn corpus_case(name: &str) -> PathBuf {
 }
 
 /// Every file under `dir`, relative, sorted, with its text.
-fn tree(dir: &Path) -> Vec<(String, String)> {
-    fn walk(root: &Path, dir: &Path, out: &mut Vec<(String, String)>) {
+fn tree(dir: &Path) -> Vec<(PathBuf, String)> {
+    fn walk(root: &Path, dir: &Path, out: &mut Vec<(PathBuf, String)>) {
         let mut entries: Vec<_> = fs::read_dir(dir)
             .expect("readable")
             .map(|e| e.expect("entry").path())
@@ -397,11 +397,7 @@ fn tree(dir: &Path) -> Vec<(String, String)> {
             if p.is_dir() {
                 walk(root, &p, out);
             } else {
-                let rel = p
-                    .strip_prefix(root)
-                    .expect("rel")
-                    .to_string_lossy()
-                    .replace('\\', "/");
+                let rel = p.strip_prefix(root).expect("rel").to_path_buf();
                 out.push((rel, fs::read_to_string(&p).unwrap_or_default()));
             }
         }
@@ -411,10 +407,10 @@ fn tree(dir: &Path) -> Vec<(String, String)> {
     out
 }
 
-fn text_of(files: &[(String, String)], path: &str) -> String {
+fn text_of(files: &[(PathBuf, String)], path: &str) -> String {
     files
         .iter()
-        .find(|(p, _)| p == path)
+        .find(|(p, _)| p == Path::new(path))
         .map_or_else(|| panic!("{path} is not in the tree"), |(_, t)| t.clone())
 }
 
@@ -455,13 +451,19 @@ fn the_g1_cases_have_both_workspaces_and_a_golden() {
         let case = corpus_case(name);
         for side in ["a", "b"] {
             let files = tree(&case.join(side));
-            let paths: Vec<&str> = files.iter().map(|(p, _)| p.as_str()).collect();
-            assert!(paths.contains(&"lithos.toml"), "{name}/{side}: {paths:?}");
-            assert!(paths.contains(&"firmware/esc.qz"), "{name}/{side}");
+            let paths: Vec<&Path> = files.iter().map(|(p, _)| p.as_path()).collect();
+            assert!(
+                paths.contains(&Path::new("lithos.toml")),
+                "{name}/{side}: {paths:?}"
+            );
+            assert!(
+                paths.contains(&Path::new("firmware").join("esc.qz").as_path()),
+                "{name}/{side}"
+            );
             assert!(
                 paths
                     .iter()
-                    .all(|p| !p.starts_with("derived/") && !p.starts_with(".lithos/")),
+                    .all(|p| !p.starts_with("derived") && !p.starts_with(".lithos")),
                 "{name}/{side} holds a generated file"
             );
         }
@@ -495,8 +497,11 @@ fn the_rename_case_renames_every_alias_a_declares_and_nothing_else() {
             && !tb.contains("5amp,")
     );
     assert!(tb.contains("unit ampere_name = A;") && tb.contains("unit volt_name = V;"));
-    let others = |t: &[(String, String)]| -> Vec<(String, String)> {
-        t.iter().filter(|(p, _)| p != step).cloned().collect()
+    let others = |t: &[(PathBuf, String)]| -> Vec<(PathBuf, String)> {
+        t.iter()
+            .filter(|(p, _)| p != Path::new(step))
+            .cloned()
+            .collect()
     };
     assert_eq!(others(&a), others(&b), "only the aliased file differs");
 }
@@ -505,7 +510,7 @@ fn the_rename_case_renames_every_alias_a_declares_and_nothing_else() {
 fn the_noclaims_case_removes_inline_claim_rows_and_keeps_the_exceptions() {
     let case = corpus_case("qz_g1_noclaims");
     let (a, b) = (tree(&case.join("a")), tree(&case.join("b")));
-    let count = |t: &[(String, String)], needle: &str| -> usize {
+    let count = |t: &[(PathBuf, String)], needle: &str| -> usize {
         t.iter().map(|(_, s)| s.matches(needle).count()).sum()
     };
     assert_eq!(count(&a, "\nrequire i_bound"), 1);
