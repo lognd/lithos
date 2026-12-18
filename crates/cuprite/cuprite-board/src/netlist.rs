@@ -981,6 +981,7 @@ pub fn compile_board(
             return Err(Failure::not_built(what, &inst.at));
         }
     }
+    let unread = crate::untyped_value::check_untyped_values(&board)?;
     check_refdes(&board, &pins)?;
     crate::facet_consistency::check_facet_consistency(&board, &pins, &facets)?;
     crate::axis::check_axes(&board, &pins)?;
@@ -1014,10 +1015,13 @@ pub fn compile_board(
         .collect();
     request.insert("facets", Value::Map(deps));
 
-    let erc = crate::erc::Erc {
+    let mut erc = crate::erc::Erc {
         complete: crate::erc::is_complete(&board),
         ..crate::erc::Erc::default()
     };
+    for why in &unread {
+        erc.unproved("E14", why);
+    }
     Ok(Compiled {
         carry: seal(&board, request, &values),
         board: board.name,
