@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T05:03:27Z"
+digest = "44042677d0a6834387e9578af89c9c0c13bf1b96fb318305add22966a5209bf2"
+head = "f4f34202519be9ed29464ada1ca6bf16bfb08b47"
+provider = "file"
+ref = "docs/spec_review/GALENA_FOLLOWUP_GAPS.md"
+size = 2346
+status = "measured"
+at = "2026-12-18T05:03:27Z"
+actor = "logandapp"
+rev = 1
