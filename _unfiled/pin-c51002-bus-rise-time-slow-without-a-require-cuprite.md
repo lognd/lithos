@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T14:39:17Z"
-updated = "2026-12-18T14:44:51Z"
+updated = "2026-12-18T16:00:16Z"
 labels = ["creates:crates/cuprite/cuprite-board/tests/pull_rise.rs"]
 scope = ["crates/cuprite/cuprite-board/src/pull_rise.rs", "crates/cuprite/cuprite-board/tests/pull_rise.rs", "conformance/cuprite/C51002_bus_rise_time_slow__*/**"]
 
