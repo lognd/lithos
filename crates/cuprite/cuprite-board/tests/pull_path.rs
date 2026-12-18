@@ -201,8 +201,8 @@ fn two_pulls_with_a_driver_that_states_no_iol_are_refused_by_name() {
 }
 
 #[test]
-fn two_pulls_with_a_resistance_that_has_no_tolerance_are_refused_by_name() {
-    let (code, message, _) = refusal(compile(&two_pulls(R47, "4.7kohm")));
+fn two_pulls_with_a_one_sided_resistance_are_refused_by_name() {
+    let (code, message, _) = refusal(compile(&two_pulls(R47, ">= 4.7kohm")));
     assert_eq!(code, "C50302");
     assert!(
         message.contains("not computable") && message.contains("r2"),

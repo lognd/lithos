@@ -1,3 +1,3 @@
 # loadable bytes of the image `qz build` writes in a/ (cup check first); gated host, a tripwire (N14-L528)
 # command: qz build; image: derived/quartzite/firmware/@default.elf
-firmware sha256:8a260b6d0cfe735a213af937d639bc9dd12688635baaf191d60634dc5b818f12
+firmware sha256:9844a08fba97f2df9ab38577b54acf449d0f0ba23d655324b382392413763c5e

@@ -132,7 +132,7 @@ fn an_edit_that_changes_the_image_fails_as_erasure_violated() {
 
 #[test]
 fn a_wrong_golden_fails() {
-    let wrong = golden().replace("8a260b6d", "00000000");
+    let wrong = golden().replace("9844a08f", "00000000");
     let dir = case("wrong", Some(&wrong), delete_claims);
     let msg = failure(&run(&dir));
     assert!(msg.contains("differs from its golden"), "{msg}");

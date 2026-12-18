@@ -1019,6 +1019,7 @@ pub fn compile_board(
         complete: crate::erc::is_complete(&board),
         ..crate::erc::Erc::default()
     };
+    crate::untyped_value::note_unproved(&board, &mut erc)?;
     if erc.complete && !e12_subject {
         erc.empty_subject("E12");
     }

@@ -2,8 +2,10 @@
 Status: current
 
 The conformance suite tests the toolchain, not a design. Every registered diagnostic code has at
-least one case: a minimal workspace an implementation must refuse with exactly that diagnostic,
-beside the same workspace with the one fix applied, which it must accept (U-D26). This file restates
+least one case directory: a minimal workspace an implementation must refuse with exactly that
+diagnostic, beside the same workspace with the one fix applied, which it must accept (U-D26).
+About half of the case directories are still stubs (`status = "stub"`: a stanza and a card, no
+workspace); a stub is counted, never passed. This file restates
 [lithos 11.11](../docs/spec/lithos/11_testing/11_11_conformance_suite.md) and
 [lithos 14.1.7](../docs/spec/lithos/14_implementation_plan/14_1_repo_and_crates.md) for
 contributors; where the two differ, the spec wins. Open questions found while transcribing the
@@ -85,6 +87,16 @@ TOML; top-level keys first, then tables. Comment lines (`# case: ..`) are inform
 | `exit`, `[[ledger]]`, `[[diagnostic]]` | slice | exit code; ledger rows (`row`, `outcome`, `grade`, `cause`, `by`); diagnostics (`code`, `slug`, `subject`, `count`, `level`, `message_contains`, `witness`) |
 
 Any other key fails the stanza lint.
+
+## What runs today
+
+`cargo run -p lithos-conformance -- lint conformance/` parses and lints every stanza (exit 0 when
+all are valid); CI runs it. Lint counts a stub as valid; it does not run a case.
+
+The lithos-driven runner, `lithos-conformance run --lithos <path>`, is pending: it needs a real
+`lithos` binary, and the `lithos` of this tree is a stub that exits 3, so every case it runs fails.
+Nothing below has been run end to end against a toolchain yet. The rest of this section is the
+design the runner follows.
 
 ## How a case passes
 

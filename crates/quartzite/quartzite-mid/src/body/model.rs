@@ -192,8 +192,15 @@ pub fn pid_step(cfg: &PidCfg, st: &mut PidState, e: i64, sat: SatFace, r: i64) -
         di += round_shift64(kb_ts * (u - u_raw), 15);
     }
     // the hold (4.12 step 7, N14-L445): a reported clamp stops `i` in that direction only, and
-    // the face carries no magnitude
-    if (sat.saturated_pos && di > 0) || (sat.saturated_neg && di < 0) {
+    // the face carries no magnitude; with both set, only when `di * st.i >= 0` (N14-L601, the
+    // sign of `st.i` before the update)
+    let both = sat.saturated_pos && sat.saturated_neg;
+    let hold = if both {
+        di.signum() * st.i.signum() >= 0
+    } else {
+        (sat.saturated_pos && di > 0) || (sat.saturated_neg && di < 0)
+    };
+    if hold {
         di = 0;
     }
     st.i = match cfg.aw {

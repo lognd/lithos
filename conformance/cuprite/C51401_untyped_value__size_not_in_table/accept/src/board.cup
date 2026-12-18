@@ -1,0 +1,8 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part r1: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  unused { r1.p1, r1.p2 }: nc;
+}
