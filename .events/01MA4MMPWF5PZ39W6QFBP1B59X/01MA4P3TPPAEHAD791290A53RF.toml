@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "C0 (~Z3MEGNM, b89ec7194) moved the allow onto cases(); workspace clippy -D warnings, fmt and grammar gate clean on experimental 6c3c3e3a0"
+at = "2026-12-18T13:40:25Z"
+actor = "logandapp"
+rev = 1

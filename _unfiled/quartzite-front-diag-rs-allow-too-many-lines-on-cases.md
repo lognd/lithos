@@ -2,11 +2,12 @@
 id = "01MA4MMPWF5PZ39W6QFBP1B59X"
 title = "quartzite-front diag.rs: allow too_many_lines on cases()"
 type = "chore"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T13:14:41Z"
-updated = "2026-12-18T13:14:43Z"
+updated = "2026-12-18T13:40:25Z"
 scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "changelog.d/**"]
 
 [[acceptance]]
