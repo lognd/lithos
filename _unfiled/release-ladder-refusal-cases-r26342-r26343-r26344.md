@@ -2,12 +2,12 @@
 id = "01MA4TKNNR47NJBM729VRVH5QK"
 title = "release-ladder refusal cases R26342 R26343 R26344 (conformance/lithos)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T14:58:58Z"
-updated = "2026-12-18T14:58:58Z"
+updated = "2026-12-18T14:59:01Z"
 scope = ["conformance/lithos/R26342_gating_debt_exceeded/**", "conformance/lithos/R26343_residual_open_at_release/**", "conformance/lithos/R26344_waiver_ceiling_exceeded/**"]
 
 [[acceptance]]
