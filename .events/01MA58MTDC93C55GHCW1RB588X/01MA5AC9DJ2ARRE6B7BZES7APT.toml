@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:33Z"
+digest = "6c586c311d6e003a0a81dac10a83d2953399e8433b70a8eb921b97bd7c9461f3"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "conformance/galena/G30204_sync_hold_short__ppm_edge/expect.toml"
+size = 205
+status = "measured"
+at = "2026-12-18T19:34:33Z"
+actor = "logandapp"
+rev = 1
