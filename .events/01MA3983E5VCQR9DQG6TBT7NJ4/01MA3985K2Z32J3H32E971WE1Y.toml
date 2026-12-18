@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["every front diagnostic renders: Q25515 case in diag.rs table passes"]
+moved = []
+at = "2026-12-18T00:36:21Z"
+actor = "logandapp"
+rev = 1

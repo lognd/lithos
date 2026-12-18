@@ -4,7 +4,13 @@ title = "quartzite front diag.rs: Q25515 case in the rendered-diagnostic table"
 type = "bug"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-18T00:36:19Z"
-updated = "2026-12-18T00:36:19Z"
+updated = "2026-12-18T00:36:21Z"
+scope = ["crates/quartzite/quartzite-front/tests/**", "changelog.d/**"]
+
+[[acceptance]]
+text = "every front diagnostic renders: Q25515 case in diag.rs table passes"
+bound = false
 +++
