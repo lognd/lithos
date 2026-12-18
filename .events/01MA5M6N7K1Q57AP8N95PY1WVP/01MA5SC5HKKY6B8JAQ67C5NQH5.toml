@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T23:56:34Z"
+digest = "0cda7bbc3107dc23ff437f4f2a97134fffbf2eac38bf7bc8ab7d14df8174f3e3"
+exit_code = 0
+head = "21d1b031c06678fa28b298af04f2052e28e9ccd3"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.62s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 84d88b9a-9db2-410f-8abe-085ba7a1ff3e with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.018s] quartzite-corpus tests::hex_forms
+        PASS [   0.024s] quartzite-corpus tests::the_skeleton_e2e_case_reads
+        PASS [   0.043s] quartzite-corpus tests::every_case_of_every_kind_reads
+        PASS [   0.063s] quartzite-corpus::forms case_toml_reads_waits_then_and_source_strictly
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.063s] 4 tests run: 4 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-corpus"
+size = 991
+status = "measured"
+test_count = 4
+tests_digest = "43544c366abeb1d6008feb26f249ba726548d299b8fea320b54b4ca34e877009"
+at = "2026-12-18T23:56:34Z"
+actor = "logandapp"
+rev = 1
