@@ -4,7 +4,13 @@ title = "quartzite: pct<u8> and ranged pct<u8> (N14-L491 scale), pct spec gaps n
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-18T03:07:26Z"
-updated = "2026-12-18T03:07:26Z"
+updated = "2026-12-18T03:07:33Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "conformance/quartzite/**", "changelog.d/**"]
+
+[[acceptance]]
+text = "pct<u8> and pct<u8, lo%..=hi%> follow the N14-L491 scale (1% per count); every pairing exact or coded refusal (nextest pct_pairs_follow_the_section_8_table)"
+bound = false
 +++

@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["pct<u8> and pct<u8, lo%..=hi%> follow the N14-L491 scale (1% per count); every pairing exact or coded refusal (nextest pct_pairs_follow_the_section_8_table)"]
+moved = []
+at = "2026-12-18T03:07:33Z"
+actor = "logandapp"
+rev = 1
