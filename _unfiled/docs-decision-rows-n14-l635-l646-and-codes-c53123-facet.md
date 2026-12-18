@@ -7,11 +7,11 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T14:44:34Z"
-updated = "2026-12-18T14:44:40Z"
+updated = "2026-12-18T14:57:23Z"
 labels = ["spec"]
 scope = ["docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "DECISIONS.md carries rows N14-L635..L646 and the in-place edits to N14-C68/C161/L592/L595/L598; CODES.md carries the cuprite row edits and C53123 facet_value_nonpositive with Contents counts 143 and 1411; codes_lint, codes_index check, link_check, ascii_check and gates pass"
-bound = false
+bound = true
 +++
