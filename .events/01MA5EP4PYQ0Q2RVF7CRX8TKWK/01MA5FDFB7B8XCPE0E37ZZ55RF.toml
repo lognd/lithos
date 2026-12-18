@@ -1,0 +1,20 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:02:32Z"
+digest = "39c117e87c3eb824e8c379c29b52bfe022b2356fd7603055572f1fb0b6141003"
+exit_code = 0
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+inline = """
+tsv rows 1362; hand-table words 917; generated rows: registered_since_bootstrap 221, grouped 785, homonyms 87\r
+WARN tsv_class line 113 typ '--'\r
+WARNINGS {"tsv_class": 1}\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/keywords_check.py docs/spec"
+size = 184
+status = "measured"
+at = "2026-12-18T21:02:32Z"
+actor = "logandapp"
+rev = 1
