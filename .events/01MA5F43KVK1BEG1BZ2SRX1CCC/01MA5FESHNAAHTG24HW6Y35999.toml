@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T21:03:11Z"
+digest = "22147a6c213e2cf5eae98de1241e4bfeacd626d48a61c360f0dcb84bf121b170"
+head = "625877103963bc7622be4005b277ada2fe8e80c9"
+provider = "file"
+ref = "conformance/quartzite/Q22201_storage_layout_migration_missing__no_n_minus_1/expect.toml"
+size = 290
+status = "measured"
+at = "2026-12-18T21:03:11Z"
+actor = "logandapp"
+rev = 1
