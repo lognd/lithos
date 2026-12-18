@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:02:58Z"
+digest = "f48c178bd1a1d1a14f01df152b94e1c6ae3d26f913186c2d9313ee8278c5c40f"
+head = "625877103963bc7622be4005b277ada2fe8e80c9"
+provider = "file"
+ref = "conformance/quartzite/Q68201_panic_site_over_budget__fault_site/expect.toml"
+size = 267
+status = "measured"
+at = "2026-12-18T21:02:58Z"
+actor = "logandapp"
+rev = 1
