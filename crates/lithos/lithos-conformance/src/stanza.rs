@@ -176,7 +176,7 @@ const EMITTERS: [&str; 8] = [
 ];
 
 /// The top-level `verb` values (`build <variant>` is written in `[run]` only).
-const VERBS: [&str; 8] = [
+const VERBS: [&str; 9] = [
     "check",
     "check --release",
     "check --ladder",
@@ -184,6 +184,7 @@ const VERBS: [&str; 8] = [
     "bench import",
     "bench plan",
     "derive",
+    "derive --relock",
     "lock",
 ];
 
