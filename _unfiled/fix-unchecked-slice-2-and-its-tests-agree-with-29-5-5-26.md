@@ -4,9 +4,10 @@ title = "fix: UNCHECKED_SLICE_2 and its tests agree with 29.5.5 (26 names, image
 type = "bug"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-18T06:42:37Z"
-updated = "2026-12-18T06:42:37Z"
+updated = "2026-12-18T06:42:48Z"
 scope = ["crates/quartzite/quartzite-mid/**", "changelog.d/**"]
 
 [[acceptance]]
