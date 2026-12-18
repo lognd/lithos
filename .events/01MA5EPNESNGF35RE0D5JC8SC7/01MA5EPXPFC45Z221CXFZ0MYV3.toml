@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["conformance/cuprite/C53123_facet_value_nonpositive/**"]
+new = ["conformance/cuprite/C53123_facet_value_nonpositive/**", "changelog.d/01MA5EPNESNGF35RE0D5JC8SC7.changed.md"]
+at = "2026-12-18T20:50:16Z"
+actor = "logandapp"
+rev = 1
