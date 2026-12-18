@@ -352,12 +352,8 @@ struct Extra {
     start: Option<(i32, i32)>,
 }
 
-fn execute_with(
-    mut unit: LirUnit,
-    dump: &[(String, u64)],
-    face: (bool, bool),
-    extra: &Extra,
-) -> Vec<i32> {
+/// Seeds the data items of a run: the extra data, the saturation face and the start state.
+fn seed_data(unit: &mut LirUnit, face: (bool, bool), extra: &Extra) {
     unit.data.extend(extra.data.iter().cloned());
     for (name, on) in [("pos", face.0), ("neg", face.1)] {
         let s = sym(&format!("ctx.pidt.sat.sat.{name}"));
@@ -379,6 +375,15 @@ fn execute_with(
         b.extend(e0.to_le_bytes());
         d.init = vec![Init::Bytes(b)];
     }
+}
+
+fn execute_with(
+    mut unit: LirUnit,
+    dump: &[(String, u64)],
+    face: (bool, bool),
+    extra: &Extra,
+) -> Vec<i32> {
+    seed_data(&mut unit, face, extra);
     let mut t = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");
     t.push_str("fn @main() -> void {\nb0():\n");
     t.push_str("    v0: i32 = iconst 1207960596\n    call @ctx.pidt.entry()\n");
