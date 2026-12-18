@@ -27,6 +27,7 @@ use quartzite_lir::{
     ArithOp, DataKind, IcmpPred, Init, LirData, LirTy, MemClass, Op, Place, ShiftBitOp, SpanPos,
     Symbol, Value,
 };
+use regolith_diag::{Diagnostic, Span};
 use regolith_num::Exact;
 
 use super::call::{ParamBind, gcd, parts, round_even_i128};
@@ -221,13 +222,43 @@ fn limit_m(x: &Exact, fu: u8, what: &str) -> Result<i128, String> {
     Ok(n)
 }
 
+/// `Q25517 pct_form_not_built` for a `pid` whose `Q` or `U` is a decimal scale (`pct<u16>`): its
+/// gains and limits are binary mantissas (N14-L492). `None` for binary fixed.
+fn pct_refusal(cfg: &Cfg, task: &Task, at: &SpanPos) -> Option<MidFailure> {
+    if cfg.q.dec == 0 && cfg.u.dec == 0 {
+        return None;
+    }
+    let span = match at {
+        SpanPos::Source { path, line, col } => Span {
+            file: path.clone(),
+            line: *line,
+            col: *col,
+            end_line: *line,
+            end_col: *col,
+        },
+        SpanPos::Generated(_) => Span {
+            file: String::new(),
+            line: 0,
+            col: 0,
+            end_line: 0,
+            end_col: 0,
+        },
+    };
+    let note = format!(
+        "task `{}`: a `pid` over `pct` (`Q` or `U` is a decimal scale) is not built: its gains and \
+         limits are binary mantissas; write `Q` and `U` as binary `fixed` and convert the channel \
+         duty with `.to(Duty, .round, .sat)`",
+        task.name
+    );
+    Some(MidFailure::User(vec![
+        Diagnostic::new(super::code("Q25517")).note(note).span(span),
+    ]))
+}
+
 fn plan(cfg: &Cfg, period: &Exact) -> Result<Plan, String> {
+    // a decimal scale is refused with `Q25517` before the plan (`pct_refusal`); fail closed here too
     if cfg.q.dec != 0 || cfg.u.dec != 0 {
-        return Err(
-            "a `pid` over a decimal scale (`pct<u16>`) is not built: its gains and limits are \
-             binary mantissas (N14-L492)"
-                .to_owned(),
-        );
+        return Err("a `pid` over a decimal scale is not built".to_owned());
     }
     let (fq, fu) = (cfg.q.frac, cfg.u.frac);
     let (np, dp) = frac_of(&scaled(&cfg.kp, fu, fq)?, "kp")?;
@@ -386,9 +417,11 @@ impl FnBuilder<'_> {
             .iter()
             .find(|c| &c.name == cfg_name)
             .ok_or_else(|| refuse(format!("`{cfg_name}` is no const of the program")))?;
-        let plan = cfg_of(item)
-            .and_then(|c| plan(&c, period))
-            .map_err(&refuse)?;
+        let cfg = cfg_of(item).map_err(&refuse)?;
+        if let Some(f) = pct_refusal(&cfg, task, at) {
+            return Err(f);
+        }
+        let plan = plan(&cfg, period).map_err(&refuse)?;
         prove(&plan).map_err(&refuse)?;
         let Rich::Ref(st) = state_arg else {
             return Err(refuse("the state argument is not `&<state>`".to_owned()));
