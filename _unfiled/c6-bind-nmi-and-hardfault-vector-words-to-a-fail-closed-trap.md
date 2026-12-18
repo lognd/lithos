@@ -4,7 +4,8 @@ title = "C6: bind NMI and HardFault vector words to a fail-closed trap"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-18T05:17:50Z"
-updated = "2026-12-18T05:17:50Z"
+updated = "2026-12-18T05:17:57Z"
 +++
