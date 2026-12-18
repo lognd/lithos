@@ -1,0 +1,1 @@
+Spec: vet audit rulings N14-L570 to N14-L576 (reset value meaning, NMI and HardFault vector words, pct against fixed, prefix-only differential, sim closure, annotation inputs); new codes Q07010 reset_value_invalid, Q51012 reg_reset_unknown, Q25516 pct_beside_fixed.
