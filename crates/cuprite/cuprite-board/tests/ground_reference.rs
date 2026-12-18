@@ -142,6 +142,10 @@ fn e12_is_never_unproved_and_a_netless_complete_board_has_no_subject() {
         c.erc
     );
     assert!(c.erc.unproved.iter().all(|(row, _)| row != "E12"));
+}
+
+#[test]
+fn a_board_with_a_net_has_a_subject() {
     let withnet = format!("ref gnd: ground {{ j1.gnd, a.gnd, b.gnd }}\n  {NET}");
     let c = compile(&board(&withnet)).expect("compiles");
     assert!(
