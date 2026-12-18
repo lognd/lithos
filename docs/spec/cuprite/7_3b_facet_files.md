@@ -133,7 +133,7 @@ facet ldo_3v3_150ma {
     } source datasheet(page: 6, table: "electrical characteristics"),
     thermal: {
         t_j_max: 125degC,
-        theta_jp: 50[K/W] basis: .guaranteed,             // as the datasheet prints it, the unit required (`C53122 facet_unit_missing`); stored as the conductance `g_jp` = 0.02 W/K, a lower bound for a `.guaranteed` row (`.typ` or unstated makes E7 `estimated`; 7.3 `thermal`, decision N14-C130, N14-L621)
+        theta_jp: 50[K/W],                                // `basis: .guaranteed` (not read by the grammar yet); as the datasheet prints it, the unit required (`C53122 facet_unit_missing`); stored as the conductance `g_jp` = 0.02 W/K, a lower bound for a `.guaranteed` row (`.typ` or unstated makes E7 `estimated`; 7.3 `thermal`, decision N14-C130, N14-L621)
     } source datasheet(page: 5, table: "thermal information"),
 }
 ```
@@ -150,6 +150,7 @@ Seven spellings the sensor board's facets use, each printed once (decision N14-C
 |---|---|---|
 | `i2c` | `i2c: { i2c1: { mode: fast, rise_time_max: 300ns } }`: one record per bus controller of the part | an MCU or sensor that drives or joins an I2C bus |
 | `i2c_target` | `i2c_target: { addr: "0x28 + com3", strap: [com3] }`: the target address and the pins that select it | an I2C target |
+| `spi` | `spi: { mode: 0 }`: the SPI mode, 2*CPOL + CPHA, a fixed mode of a sensor or memory | an SPI target |
 | `feature` | `feature: mounting_hole`: the mechanical feature the part is | a `mounting_hole` class facet |
 | `d` | `d: 3.2mm`: the hole diameter | the same |
 | `conductive` | `conductive: true`: a `bond .. at <hole>` may land on it (7.7) | the same |

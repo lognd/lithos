@@ -1,0 +1,1 @@
+cuprite spec: vet rulings V01-V14 applied to 7.3, 7.5, 7.11, 7.18 and 7.21 (E3 pull_path result is never proved, E2 unmated float, E5/E15 clarifications, policy pack ratios, C53121 derating_ratio_invalid) with red conformance cases.
