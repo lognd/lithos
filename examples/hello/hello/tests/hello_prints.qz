@@ -1,0 +1,9 @@
+use cuprite:sensor_board@b.board_netlist as board;   // the 7.19 board (a member of this workspace)
+probe tx_falls: board.uart_tx.fell();                // falling edges on the transmit line: the start bit of each byte, and every 1 to 0 data transition
+
+// Written for the design, not an exact byte check: the language has no probe that decodes a UART frame, so
+// this only asks for line activity within 1.5 s of the first release. The bytes `hello, world\n` are not asserted anywhere.
+test hello_prints for hello runs [sim] {
+    duration 1500ms;
+    expect line_active: count(tx_falls) in 1..=1000;
+}
