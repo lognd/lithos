@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "own lease lapsed (renew hit leases.lock timeout under load); re-acquire to land"
+at = "2026-12-18T09:29:49Z"
+actor = "logandapp"
+rev = 1
