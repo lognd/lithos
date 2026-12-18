@@ -2,7 +2,8 @@
 id = "01MA3FHXG9K0AVD5BK00MZF1B9"
 title = "Fix-forward: R26327 row template has unfilled <scope> placeholder"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "critical"
 class = "expedite"
 points = 1
