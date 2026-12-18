@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T14:36:58Z"
-updated = "2026-12-18T14:37:13Z"
+updated = "2026-12-18T14:37:14Z"
 labels = ["creates:crates/cuprite/cuprite-board/src/bridge_netlist.rs", "creates:crates/cuprite/cuprite-board/tests/bridge_netlist.rs"]
-scope = ["crates/cuprite/cuprite-board/src/bridge_netlist.rs", "crates/cuprite/cuprite-board/tests/bridge_netlist.rs", "crates/cuprite/cup/src/check.rs", "crates/cuprite/cup/tests/cli.rs", "conformance/cuprite/C52601_bridge_netlist_mismatch*/**"]
+scope = ["crates/cuprite/cuprite-board/src/bridge_netlist.rs", "crates/cuprite/cuprite-board/tests/bridge_netlist.rs", "crates/cuprite/cup/src/check.rs", "conformance/cuprite/C52601_bridge_netlist_mismatch*/**"]
 
 [[acceptance]]
 text = "for every std.half_bridges and std.chopper instance, the netlist agrees with the declared high/low/driver through the gate-driver and FET pin roles (gate pairing, every gate_*_out used or nc, foreign driver/FET refused, power topology), raising exactly one C52601 bridge_netlist_mismatch per bridge with the first failing FET gate (order high then low) as witness; clause 4 notes bridge_phase_pin:<bridge> when the driver facet states no phase_sh; clause 5 (C52602) stays unbuilt."
