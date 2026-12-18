@@ -1,0 +1,11 @@
+kind = "create"
+title = "examples: adc_batt, fade, button workspaces for first programs 2-4 (NB-01)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["examples/adc_batt/**", "examples/fade/**", "examples/button/**", "crates/quartzite/qz/tests/examples.rs"]
+acceptance = ["examples/adc_batt, examples/fade are kept live only if qz accepts them (check run, exit 0; a test pins it), else a .gap file records the first refusal verbatim; examples/button is a .gap record with the first refusal; each has a README stating built or gap"]
+at = "2026-12-18T18:56:01Z"
+actor = "logandapp"
+rev = 1
