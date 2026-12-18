@@ -1,0 +1,37 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T13:56:20Z"
+digest = "07aa3afea0535f3f3202fa01986f27a81ef91e86fa98e95cf09d82687b17c875"
+exit_code = 0
+head = "f8567c1a07833d2d0d4513dab1562673b57325f5"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.42s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID eabb7813-c3d7-44a9-8a7d-4b0c074364e5 with nextest profile: default
+    Starting 12 tests across 2 binaries
+        PASS [   0.041s] cuprite-board::corpus the_placeholder_scan_finds_a_name_and_ignores_a_comparison
+        PASS [   0.209s] cuprite-board::untyped_value a_nominal_with_a_unit_and_no_tolerance_is_refused
+        PASS [   0.209s] cuprite-board::untyped_value a_nominal_with_a_unit_and_a_tolerance_compiles
+        PASS [   0.229s] cuprite-board::untyped_value a_toleranced_value_with_a_listed_size_compiles
+        PASS [   0.249s] cuprite-board::untyped_value a_bound_needs_no_tolerance
+        PASS [   0.289s] cuprite-board::untyped_value a_size_outside_the_eia_table_is_refused
+        PASS [   0.300s] cuprite-board::untyped_value a_number_with_no_unit_is_refused_before_the_value_check
+        PASS [   0.322s] cuprite-board::untyped_value a_quoted_value_is_refused_naming_the_text
+        PASS [   0.325s] cuprite-board::untyped_value a_metric_size_compiles
+        PASS [   1.259s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  40.416s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+        PASS [  59.096s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  59.097s] 12 tests run: 12 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board --test untyped_value --test corpus"
+size = 1652
+status = "measured"
+test_count = 12
+tests_digest = "addd8c471f571577705268b487b77b3e9f142a64e090a6447229edab4877dac2"
+at = "2026-12-18T13:56:20Z"
+actor = "logandapp"
+rev = 1
