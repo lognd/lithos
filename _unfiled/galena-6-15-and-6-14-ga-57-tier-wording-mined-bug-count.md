@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:31:14Z"
-updated = "2026-12-18T20:44:54Z"
+updated = "2026-12-18T20:45:00Z"
 labels = ["creates:conformance/galena/G90101_target_cannot_honor__*/**", "creates:changelog.d/01MA5DM27461MA6B17CFXPBN4J.changed.md"]
 scope = ["docs/spec/galena/6_15_v0_cut_and_tiers.md", "docs/spec/galena/6_14_evidence_and_prior_art.md", "conformance/galena/G90101_target_cannot_honor__*/**", "changelog.d/01MA5DM27461MA6B17CFXPBN4J.changed.md"]
 
