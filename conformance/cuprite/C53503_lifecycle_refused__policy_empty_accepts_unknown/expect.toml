@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53503_lifecycle_refused__policy_empty_accepts_unknown/
+schema = 1
+code = "C53503"
+slug = "lifecycle_refused"
+emitter = "cuprite"
+stage = 5
+verb = "check --release"
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["u1", "unknown", "release_refuses"]
+witness = { part = "u1", state = "unknown" }
+[accept]
+allow = []
