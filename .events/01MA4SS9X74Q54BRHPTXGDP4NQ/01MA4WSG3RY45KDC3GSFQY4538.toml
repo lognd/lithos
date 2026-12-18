@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/CODES.md"]
+new = ["docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/cuprite/7_18_diagnostics.md", "changelog.d/01MA4SS9X74Q54BRHPTXGDP4NQ.changed.md"]
+at = "2026-12-18T15:28:58Z"
+actor = "logandapp"
+rev = 1
