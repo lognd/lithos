@@ -1,0 +1,11 @@
+kind = "create"
+title = "qz example tests: scratch dir collision gives os error 32 in clear_dir"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["crates/quartzite/qz/tests/**"]
+acceptance = ["qz examples tests never share a scratch dir; nextest of package qz green"]
+at = "2026-12-18T02:21:39Z"
+actor = "logandapp"
+rev = 1
