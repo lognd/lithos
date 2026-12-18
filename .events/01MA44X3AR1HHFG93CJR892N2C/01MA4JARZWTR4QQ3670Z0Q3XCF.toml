@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "own lease expired while idle (two hour ttl); re-acquire"
+at = "2026-12-18T12:34:18Z"
+actor = "logandapp"
+rev = 1
