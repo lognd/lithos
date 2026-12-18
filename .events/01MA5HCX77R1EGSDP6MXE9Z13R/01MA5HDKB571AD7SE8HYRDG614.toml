@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["grammar accepts the migrate clause per N14-Q168", "grammar gate new_fail=0"]
+moved = []
+at = "2026-12-18T21:37:30Z"
+actor = "logandapp"
+rev = 1
