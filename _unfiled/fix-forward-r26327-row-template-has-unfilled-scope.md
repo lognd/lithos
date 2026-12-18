@@ -9,7 +9,7 @@ points = 1
 reporter = "logandapp"
 assignee = "me"
 created = "2026-12-18T02:26:32Z"
-updated = "2026-12-18T02:35:38Z"
+updated = "2026-12-18T02:45:08Z"
 scope = ["docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md"]
 
 [[acceptance]]
