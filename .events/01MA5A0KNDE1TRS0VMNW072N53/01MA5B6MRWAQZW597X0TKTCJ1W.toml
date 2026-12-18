@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:46:09Z"
+digest = "8f9977399a7798229ec3d3f3f69d5b096e7e44d34362e740b03e1122f20aad47"
+exit_code = 0
+head = "5f1e9a5859bf32fb462440467548773579c1a9fe"
+passed = true
+provider = "nextest"
+ref = "package(quartzite-front) and test(/shared_pct/)"
+size = 40836
+status = "measured"
+test_count = 397
+tests_digest = "da263890e53a1e0e076c5c83ac17ff5dfa6b5782c0a6be6294cb2e80e8ae917d"
+uri = "dir:.git/frob/artifacts/8f9977399a7798229ec3d3f3f69d5b096e7e44d34362e740b03e1122f20aad47"
+at = "2026-12-18T19:46:09Z"
+actor = "logandapp"
+rev = 1
