@@ -1,0 +1,11 @@
+kind = "evidence"
+captured_at = "2026-12-18T15:25:35Z"
+digest = "2ea5a64ec91d74789444d8eb0e75c7f686979b742e964fc512d1e4652ef577ca"
+head = "83e3a17b56b266908a371d182b5991a22afca76b"
+provider = "file"
+ref = "examples/blinky/blinky/tests/blink_toggles.qz"
+size = 437
+status = "measured"
+at = "2026-12-18T15:25:35Z"
+actor = "logandapp"
+rev = 1
