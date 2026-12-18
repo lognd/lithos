@@ -1298,6 +1298,13 @@ impl Gen<'_> {
         }
         let mut vectors: Vec<Option<Symbol>> = vec![None; (words - 1) as usize];
         vectors[0] = Some(sym(RESET_FN));
+        // Thumb: words 2 (NMI) and 3 (HardFault) are never zero in a passing image (ticket C6,
+        // L571). Unbound, they name the fail-closed panic entry (outputs safed, then a spin).
+        // AVR words 2 and 3 are ordinary interrupt slots and stay as the plan binds them.
+        if !self.input.isa.as_str().starts_with("avr") && words >= 4 {
+            vectors[1] = Some(sym("rt.panic.enter"));
+            vectors[2] = Some(sym("rt.panic.enter"));
+        }
         for (w, c, _) in self.bound_vectors()? {
             if w < 2 || w >= words {
                 return Err(internal(format!("vector word {w} outside the table")));
