@@ -52,8 +52,10 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
 ## What the board expresses
 
 - Two pyro channels, each a `std.one_shot` (cuprite CU-B7) with a series fire FET and an arm element:
-  channel A arms through a second FET, channel B through a user-set arm switch. `cup check` reports no refusal and lists no
-  `one_shot_solve` note for either channel (single point, no fire, under fire rules). The rule reads each
+  channel A arms through a second FET, channel B through a user-set arm switch. `cup check` reports no refusal and prints no
+  `one_shot_solve` note for either channel, so the firing rules (single point, no fire, under fire) ran on the fixture
+  facts and found no fault. That is not a safety result: the facts are fixtures, the cases are the ones the rule
+  enumerates, and the `require one_shot` rows are not evaluated. The rule reads each
   gate through a buffer with a pull-down and a low reset level: a bare
   gate pull-down made the check report a false single point through the ground group.
 - ADC continuity sensing on each channel and a battery divider, as sense chains.
@@ -71,8 +73,9 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
 
 ## Not checked or not lowered
 
-- `cup check` does not run: `carry`, 15 `erc:E<n>` rows, `require`, `testpoint`. The one-shot rows
-  `require one_shot ...` are therefore not evaluated as requirements.
+- `cup check` does not run: `carry`, the `erc:E<n>` rows listed above, `pull_path`, `pull_rise_time`, `pull_sink_limit`,
+  `pull_supply_budget`, `require`, `testpoint`. The `require one_shot ...` rows are not evaluated as
+  requirements, so no pyro-safety claim of the board is discharged. Do not read the absence of a note as proof.
 - `qz build`: 37 checks are not run; the build is not a release input. `layout` is carried, not lowered.
 - Not built by `qz` (each refused with `not built`): the OneShot handle (`board.pyro_a.one_shot()`), the
   I2C, SPI and USART takes and `part` profiles, `mode` and `event`, `test`, comparisons of plain

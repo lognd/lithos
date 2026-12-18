@@ -360,7 +360,12 @@ fn the_baseline_program_builds_to_a_verified_image() {
         .filter(|(_, i)| matches!(i, Init::Addr { .. }))
         .map(|(k, _)| k)
         .collect();
-    assert_eq!(bound, [0, 1], "the stack word and the reset slot alone");
+    // Ticket C6 (L571): NMI and HardFault (words 2 and 3) are bound to the panic entry.
+    assert_eq!(
+        bound,
+        [0, 1, 2, 3],
+        "the stack word, the reset slot, and the NMI and HardFault traps"
+    );
     assert_eq!(b.regions.arch.as_str(), "thumbv7em");
     assert_inside_ledger(&c, &b, &runs);
     double_run(&c);

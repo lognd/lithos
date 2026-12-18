@@ -20,8 +20,10 @@ On Windows:
 
 - Clone with `git clone -c core.longpaths=true`: some paths in the specification are longer than
   Windows allows by default, and the checkout fails without it.
-- The MSVC target needs the Visual Studio C++ build tools for your architecture. In Git Bash,
+- The MSVC target (the rustup default on Windows) needs the Visual Studio C++ build tools for your architecture. A GNU-host rustup works with its own linker. In Git Bash,
   its own `link` program can hide the MSVC linker; use PowerShell.
+- The commands in these pages use forward slashes (`../../target/debug/cup`): run them in PowerShell
+  or Git Bash; cmd.exe needs backslashes.
 
 ## Build the compiler
 
@@ -55,7 +57,8 @@ If `CARGO_TARGET_DIR` is set, the binaries are under it instead of `target/`.
 cargo test --workspace
 ```
 
-CI uses `cargo nextest run --workspace` (below).
+CI uses `cargo nextest run --workspace` (below). The first full run builds every crate and is
+long; its time was not measured.
 
 ## Repository checks
 
@@ -66,7 +69,7 @@ runs:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo nextest run --workspace
-cargo deny check
+cargo deny --locked check
 cargo shear
 ```
 
