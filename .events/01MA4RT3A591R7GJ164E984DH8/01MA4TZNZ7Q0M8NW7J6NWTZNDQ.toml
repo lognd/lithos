@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T14:57:35Z"
+digest = "de6dbe32cbfe2881e131dc351e677700e6cc18e1efd9e06f439d8d28b6578fb1"
+exit_code = 0
+head = "cfd4dd0ef600166b6ea95261e7e56ff356b4963b"
+passed = true
+provider = "nextest"
+ref = "test(shared_pct) or test(shared_ranged_pct) or test(shared_pct_cases)"
+size = 45520
+status = "measured"
+test_count = 448
+tests_digest = "3a4542699cf4edbfd4249b86f8eb2a93e0c9fdce210b1572006593e1a278f7f5"
+uri = "dir:.git/frob/artifacts/de6dbe32cbfe2881e131dc351e677700e6cc18e1efd9e06f439d8d28b6578fb1"
+at = "2026-12-18T14:57:35Z"
+actor = "logandapp"
+rev = 1
