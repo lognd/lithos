@@ -90,28 +90,38 @@ fn two_unbonded_grounds_on_one_net_are_refused_once() {
     }
 }
 
+const REFS: &str =
+    "ref gnd: ground { j1.gnd }\n  ref mid: ground { a.gnd }\n  ref far: ground { b.gnd }";
+
 #[test]
-fn one_bond_joins_two_refs_and_a_chain_joins_three() {
-    let refs =
-        "ref gnd: ground { j1.gnd }\n  ref mid: ground { a.gnd }\n  ref far: ground { b.gnd }";
-    let one = format!("{refs}\n  bond gnd -> mid at a;\n  {NET}");
+fn one_bond_does_not_join_three_refs() {
+    let one = format!("{REFS}\n  bond gnd -> mid at a;\n  {NET}");
     assert_eq!(refusal(compile(&board(&one))).0, "C51201");
-    let chain = format!("{refs}\n  bond gnd -> mid at a;\n  bond far -> mid at a;\n  {NET}");
+}
+
+#[test]
+fn a_chain_of_bonds_joins_three_refs() {
+    let chain = format!("{REFS}\n  bond gnd -> mid at a;\n  bond far -> mid at a;\n  {NET}");
     let r = compile(&board(&chain));
     assert!(r.is_ok(), "{:?}", r.err());
 }
+
+const TIE_BOARD: &str = "part nt: nt_2p;\n  ref gnd: ground { j1.gnd, a.gnd, nt.p1 }\n  ref agnd: ground { b.gnd, nt.p2 }";
 
 /// 7.7: `bond` is the only join. A `net_tie` part on the board whose two pins sit in the two
 /// refs, with no `bond` naming it, joins nothing.
 #[test]
 fn a_net_tie_part_without_a_bond_does_not_join() {
-    let tie = "part nt: nt_2p;\n  ref gnd: ground { j1.gnd, a.gnd, nt.p1 }\n  ref agnd: ground { b.gnd, nt.p2 }";
-    let body = format!("{tie}\n  {NET}");
+    let body = format!("{TIE_BOARD}\n  {NET}");
     let (code, message) = refusal(compile(&board(&body)));
     assert_eq!(code, "C51201");
     assert!(message.contains("bond"), "{message}");
-    let bonded = format!("{body}\n  bond gnd -> agnd at nt;");
-    let r = compile(&board(&bonded));
+}
+
+#[test]
+fn a_net_tie_part_named_by_a_bond_joins() {
+    let body = format!("{TIE_BOARD}\n  {NET}\n  bond gnd -> agnd at nt;");
+    let r = compile(&board(&body));
     assert!(r.is_ok(), "{:?}", r.err());
 }
 
