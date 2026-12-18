@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T00:15:27Z"
-updated = "2026-12-18T00:31:54Z"
+updated = "2026-12-18T00:39:29Z"
 scope = ["crates/quartzite/qz/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[links]]
@@ -16,7 +16,7 @@ target = "01MA37SDENV8BRQKQNNVDQ9YHF"
 
 [[acceptance]]
 text = "qz check and qz build --deny-unchecked exit 1 with M00129 unchecked_denied when the claims line or the not-a-release-input list is non-empty; without the flag exits are unchanged (nextest)"
-bound = false
+bound = true
 +++
 
 cup half landed in ~VDQ9YHF with code M00129 and decision N14-L502 (text already says qz). Hook: crates/quartzite/qz/src/cli.rs Args plus FLAGS; claims_line in claims.rs; report.rs unchecked list. qz --release is refused by M00113 and is not this flag; ci.yml does not use qz --release. Blocked on the lease of ~TMWV3KJ (qz/**).
