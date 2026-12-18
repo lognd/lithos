@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "f8567c1a07833d2d0d4513dab1562673b57325f5"
+branch = "ticket/MAVPCNA"
+pushed = false
+at = "2026-12-18T11:51:02Z"
+actor = "logandapp"
+rev = 1
