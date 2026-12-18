@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T20:34:44Z"
+digest = "3b7c842dd2ec35051020f0e5d6f932a12a17329275d97ea18cadec86fc2a59e1"
+exit_code = 0
+head = "96c75000f61b0bd7a78927cc6cd9eb94e252d7aa"
+inline = """
+rows 1542 (active 1415, retired 127); parse problems 0; regenerated index equals CODES.md\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/codes_index.py check docs/spec"
+size = 103
+status = "measured"
+at = "2026-12-18T20:34:44Z"
+actor = "logandapp"
+rev = 1
