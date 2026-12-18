@@ -797,6 +797,20 @@ fn cases() -> Vec<Case> {
                 replace_bytes(&b, "register STIR @ 0xE00", b"register STIR @ @ 0xE00")
             })),
         ),
+        case(
+            "a reset value wider than its register",
+            "Q07010",
+            facts_run(facts_with("nvic.qzp", |b| {
+                replace_bytes(&b, "_: u23 };", b"_: u23 } = 0x1_0000_0000;")
+            })),
+        ),
+        case(
+            "a signed reset value",
+            "Q07010",
+            facts_run(facts_with("nvic.qzp", |b| {
+                replace_bytes(&b, "_: u23 };", b"_: u23 } = -1;")
+            })),
+        ),
         case("a clock plan the part does not state", "Q07121", {
             let files = fact_files();
             let db = compile(&files).expect("the g4 facts");
