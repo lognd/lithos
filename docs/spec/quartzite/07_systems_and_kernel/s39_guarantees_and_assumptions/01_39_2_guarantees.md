@@ -2,7 +2,7 @@
 
 ## 39.2 Guarantees (zero counted waivers)
 
-- **G1 No undefined behaviour.** Every runtime failure is unrepresentable, a typed outcome, or a listed panic site (0.1, 23.2); `unreachable` is proved or waived, and `fault(c)` and generated sites count toward `panic_sites` (C8, `Q48101 unreachable_unproved`).
+- **G1 No undefined behaviour.** Every runtime failure is unrepresentable, a typed outcome, or a listed panic site (0.1, 23.2); `unreachable` is proved or waived, `fault(c)` sites count toward `panic_sites` and generated sites toward `premise_sites` (C8, decision N14-L709, `Q48101 unreachable_unproved`).
 - **G2 No data race** on `shared`, plain-bit statics, registers or DMA memory; a cancelled or timed-out transfer returns its buffer only after the engine acknowledges the disable (15.1, 19.1, 21.1, 30.2).
 - **G3 Linearity.** Every linear handle is consumed exactly once on every path, error, cancel and fault paths included (19.1, 23.3).
 - **G4 Typestate.** No operation runs in a typestate that does not admit it, including after a callee's error exit (19.1; C7, `Q43103 typestate_exit_state_mismatch`).
@@ -29,7 +29,7 @@
 | C5 wake points | store-then-recheck lowering, cond sources, one waiter | 3, 6 | `Q34214 await_cond_reads_no_shared`, `Q34218 await_cond_source_not_shared`, `Q34219 await_cond_only_waiter_writes`, `Q34215 wait_object_two_waiters` | G13 |
 | C6 trip bounds | suspending loops in budgeted contexts | 3 | `Q34213 loop_suspending_unbounded_in_budget` | G7, G8 |
 | C7 exit typestate | `&mut H<S>` parameters at every exit | 4 | `Q43103 typestate_exit_state_mismatch` | G4 |
-| C8 panic-site accounting | `unreachable` proofs, `fault(c)` and generated sites in `panic_sites` | 4 | `Q48101 unreachable_unproved` | G1 |
+| C8 panic-site accounting | `unreachable` proofs, `fault(c)` in `panic_sites`, generated sites in `premise_sites` | 4 | `Q48101 unreachable_unproved` | G1 |
 | C9 lock-class order | the graph of class nesting and `acquires` through calls and function-pointer types is a sub-order of the declared `inside` order | 3 | `Q34116 lock_order_cycle`, `Q34117 lock_class_undeclared_nesting`, `Q34118 lock_same_class_unordered`, `Q34119 fnptr_acquires_undeclared` | G15 |
 | C10 trusted residual check | the `Affine` bisection bound of the linearization residual, the equilibrium term, no derivative rule | 2 | `Q26303 model_not_equilibrium`, `Q26305 model_residual_unboundable`, `Q26306 model_discontinuity_unwaived`, `Q26308 model_hand_residual_below_bound` | G14 |
 | C11 marked-access and dependency discipline | `lockfree` objects marked-only with ordering words, `Dep` chains, RCU borrows and domains; the LIR verifier asserts the compiler obligations of 41.5 | 2, 3, 4 | `Q29101 ordering_unspecified`, `Q29102 ordering_word_not_admitted`, `Q29103 mixed_plain_marked_access`, `Q29104 rcu_domain_mismatch`, `Q29105 ordering_no_hw_lowering`, `Q39101 plain_access_race`, `Q49101 dependency_chain_broken`, `Q49103 rcu_borrow_escapes_read`, `Q49104 rcu_retired_released_early` | G15 |

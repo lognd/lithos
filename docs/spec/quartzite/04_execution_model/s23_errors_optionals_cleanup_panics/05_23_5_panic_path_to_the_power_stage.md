@@ -21,4 +21,4 @@ Cuprite's CU-B2 obligation has two rows (CANON K37): row 1 `require hard_fault: 
 
 Conformance cases: `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `Q33106 heartbeat_unrooted` and `C53808 panic_path_unproved` are in [cards/CARDS.md](../../cards/CARDS.md).
 
-**Stack-guard site in v0 (decision N14-Q172).** Exception entry on an overflowed stack can lock up before the prologue runs, so the K37 proof never routes the stack-guard site through case (a); it uses case (b) or (c), which need no stack. A dedicated fault stack, a reserve below the guard and the LOCKUP-to-break facet fact are v0.5.
+**Stack-guard site in v0 (decision N14-Q172).** Exception entry on an overflowed stack can lock up before the prologue runs, so the K37 proof never routes the stack-guard site through case (a); it uses case (c) in v0 and case (b) or (c) from v0.5, when the LOCKUP-to-break facet fact ships; neither needs a stack (decision N14-L727). A dedicated fault stack, a reserve below the guard and the LOCKUP-to-break facet fact are v0.5.
