@@ -2,12 +2,12 @@
 id = "01MA5CAW4K6V2GF58MFVPD5JA3"
 title = "Cuprite audit CA2: 7_20 refdes v0 and Export rules split (VB2, NB1)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:08:44Z"
-updated = "2026-12-18T20:08:44Z"
+updated = "2026-12-18T20:08:51Z"
 labels = ["creates:conformance/cuprite/export_refdes__worked_example/**", "creates:conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
 scope = ["docs/spec/cuprite/7_20_interchange.md", "conformance/cuprite/export_refdes__worked_example/**", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
 
