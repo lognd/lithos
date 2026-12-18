@@ -7,8 +7,9 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:01:03Z"
-updated = "2026-12-18T20:01:03Z"
-scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*", "conformance/cuprite/C53110_*/**", "changelog.d/*"]
+updated = "2026-12-18T20:01:07Z"
+labels = ["creates:conformance/cuprite/C53110_**"]
+scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*/**", "changelog.d/*", "conformance/cuprite/C53110_**"]
 
 [[acceptance]]
 text = "7.19 First board states the run command (form of 1.7) and README E-list names the rows the table prints"
