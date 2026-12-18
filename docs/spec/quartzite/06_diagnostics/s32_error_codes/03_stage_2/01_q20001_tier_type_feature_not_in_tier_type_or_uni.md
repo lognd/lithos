@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
-| `Q20302 spelling_kelvin_as_delta` | no trigger remains: plain `K` in a difference slot is the spelling (2.3, N14-L365). Folded into `R10214 spelling_retired` with the other `spelling_*` codes when the N14-L358 folds are applied (RENUMBER, r4 allocations); the row stays until then | error | 2 THIR | 2.6, 7 | row |
+| `Q20302 spelling_kelvin_as_delta` | retired (decision N14-L707): no trigger remains, plain `K` in a difference slot is the spelling (2.3, N14-L365) and a glued `ddegC` is `R10214 spelling_retired`; the row leaves this page in the commit that moves the CODES row to the retired table | error | 2 THIR | 2.6, 7 | row |
 | `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
 | `Q20304 spelling_set_bits_update` | layout field update x.set_bits(k: v) | error | 2 THIR | 2.6, 15.4 | row |
 | `Q20305 spelling_flag_has` | f.has(.a) on flags | error | 2 THIR | 2.6, 6.1 | row |
@@ -23,9 +23,9 @@
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
 | `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |
-| `Q22203 storage_layout_changed_same_version` | layout `<n>` differs from the locked release at version `<v>`; bump `version` and add `migrate(from: <v>)` | error, emitted from v0.5 | 2 THIR | 25 | row |
-| `Q22204 storage_version_regressed` | layout `<n>` version `<v>` is below the locked `<w>`; versions only rise | error, emitted from v0.5 | 2 THIR | 25 | row |
-| `Q22205 storage_history_unlocked` | `storage_history` of `<program>` is not locked; run `lithos lock quartzite:<program>.storage_history` and commit before tagging the next release | error, emitted from v0.5 | 2 THIR | 25 | row |
+| `Q22203 storage_layout_changed_same_version` | layout `<n>` differs from the locked release at version `<v>`; bump `version` and add `migrate(from: <v>)` | error | 2 THIR | 25 | row |
+| `Q22204 storage_version_regressed` | layout `<n>` version `<v>` is below the locked `<w>`; versions only rise | error | 2 THIR | 25 | row |
+| `Q22205 storage_history_unlocked` | `storage_history` of `<program>` is not locked; run `lithos lock quartzite:<program>.storage_history` and commit before tagging the next release | error | 2 THIR | 25 | row |
 | `Q23501 pin_drive_mode_unsupported` | drive mode unsupported by the pin's output type | error | 2 THIR | 5.1 | row |
 | `Q24801 instant_narrow_stored` | narrow Instant stored in shared or static | error | 2 THIR | 13 | row |
 | `Q25002 store_loop_carried_not_affine` | loop-carried store whose step is not affine | error | 2 THIR | 3.1 | row |
