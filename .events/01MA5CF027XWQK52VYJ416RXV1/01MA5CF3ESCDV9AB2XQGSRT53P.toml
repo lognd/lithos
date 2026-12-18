@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["7_9 making-capacity and trip-curve rows state unproved missing_fact, never skipped (N14-C190)", "four cases added (making, making_ok, ip_unavailable, curve_missing) with expect.toml and cards", "spec gates and grammar gate pass, new_fail=0"]
+moved = []
+at = "2026-12-18T20:11:03Z"
+actor = "logandapp"
+rev = 1

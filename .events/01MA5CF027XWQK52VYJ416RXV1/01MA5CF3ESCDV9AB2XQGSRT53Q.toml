@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/cuprite/C53401_interrupting_rating__*/**", "creates:conformance/cuprite/C53404_coordination_overlap__*/**"]
+at = "2026-12-18T20:11:03Z"
+actor = "logandapp"
+rev = 1
