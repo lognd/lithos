@@ -333,6 +333,10 @@ fn a_fn_let_carries_the_interval() {
     let f = r.summary.unwrap_or_else(|| panic!("{:?}", r.diags));
     let f = &f.fields[0];
     assert_eq!((f.lo, f.hi), (0, 8192));
+}
+
+#[test]
+fn a_fn_let_of_a_wider_interval_is_r25001() {
     // a wider interval into it is a narrowing: R25001, nothing is widened to fit
     let src = "fn f(x: fixed<i16, 13>) -> fixed<int<0..=8192>, 13> \
                { let y: fixed<int<0..=8192>, 13> = x; return y; }";
@@ -350,6 +354,10 @@ fn a_fn_to_target_gives_exactly_the_written_interval() {
         .unwrap_or_else(|| panic!("{:?} {:?}", r.diags, r.not_built));
     let f = &s.fields[0];
     assert_eq!((f.lo, f.hi, f.scale.num, f.scale.den), (0, 8192, 1, 8192));
+}
+
+#[test]
+fn a_fn_to_target_without_a_range_word_is_r25001() {
     // without a range word the input -32768..=32767 does not fit: R25001 (existing)
     let src = "fn f(x: fixed<i16, 13>) -> fixed<int<0..=8192>, 13> \
                { return x.to(fixed<int<0..=8192>, 13>, .round); }";
@@ -398,6 +406,10 @@ fn a_task_to_target_and_let_carry_the_interval() {
     assert_eq!((from.lo, from.hi, from.frac), (-32768, 32767, 13));
     assert_eq!((to.lo, to.hi, to.frac, to.dec), (0, 8192, 13, 0));
     assert_eq!(*range, Some(RangeMode::Sat));
+}
+
+#[test]
+fn a_task_to_target_without_a_range_word_is_r25001() {
     // without the range word: R25001, as for any narrowing
     let c = codes(with_task(
         "task blink(led: Output) { state x: fixed<i16, 13> = 0; state on: bool = false; \
@@ -427,10 +439,18 @@ fn a_sum_beside_fixed_i16_at_one_scale_is_the_exact_interval_sum() {
         .summary
         .unwrap_or_else(|| panic!("{:?} {:?}", r.diags, r.not_built));
     assert_eq!((s.fields[0].lo, s.fields[0].hi), (-32768, 40959));
+}
+
+#[test]
+fn a_sum_one_count_short_on_the_high_side_is_r25001() {
     // one count short on the high side is a narrowing, so the sum is not narrower than that
     let src = "fn f(x: fixed<int<0..=8192>, 13>, y: fixed<i16, 13>) \
                -> fixed<int<-32768..=40958>, 13> { return x + y; }";
     assert_eq!(codes_of(&run(src, "f")), ["R25001"]);
+}
+
+#[test]
+fn a_sum_into_i16_needs_a_range_word() {
     // into i16 it needs a range word
     let src = "fn f(x: fixed<int<0..=8192>, 13>, y: fixed<i16, 13>) -> fixed<i16, 13> \
                { return x + y; }";
