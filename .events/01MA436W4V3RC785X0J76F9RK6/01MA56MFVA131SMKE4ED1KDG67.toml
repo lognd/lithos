@@ -1,0 +1,9 @@
+kind = "comment"
+subtype = "note"
+body = """
+The land train found this ticket red: [union] DUP002 crates/cuprite/cuprite-board/src/generic.rs: 3 copies of a 57-token block, identical up to renamed identifiers: crates/cuprite/cuprite-board/src/generic.rs:65, crates/cuprite/cuprite-board/src/one_shot_solve.rs:24, crates/cuprite/cuprite-board/src/untyped_value.rs:59
+
+Fix the cause, commit, and run `frob land --train` again; the ticket is still leased."""
+at = "2026-12-18T17:58:32Z"
+actor = "logandapp"
+rev = 1
