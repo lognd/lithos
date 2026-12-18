@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/507AT67; scope: docs/spec/cuprite/7_12_netlist_demand_select.md, conformance/cuprite/C53503_lifecycle_refused/**, conformance/cuprite/C53501_at_risk/**, conformance/cuprite/C53503_lifecycle_refused__*/**, conformance/cuprite/C53124_any_of_guarantee_empty*/**, conformance/lithos/M00101_lock_mismatch__*/**; ttl 7200s"
+at = "2026-12-18T20:01:12Z"
+actor = "logandapp"
+rev = 1
