@@ -2,7 +2,8 @@
 id = "01MA4BM73Z9QD3YPEFNKS2R0SQ"
 title = "docs: apply simulation spec vet rulings R-A..R-F and lower findings"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
