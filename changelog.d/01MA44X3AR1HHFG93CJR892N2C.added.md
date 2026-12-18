@@ -1,0 +1,1 @@
+Corpus: the `qz_g1_rename` and `qz_g1_noclaims` differential cases now hold their `a/` and `b/` workspaces (copies of the G.1 `bldc_esc` slice) and a `golden.txt`; both stay stubs, and the runner tests cover them.

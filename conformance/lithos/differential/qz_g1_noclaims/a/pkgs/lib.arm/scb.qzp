@@ -1,0 +1,9 @@
+block: SCB;
+// fixture: conformance/quartzite/_fixtures/g4/scb.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: ARMv7-M ARM B3.2.2 Table B3-4 System control block register summary
+// (offsets from 0xE000_ED00). ~1GCJYXK: every row checked against the text of Arm DDI 0403E.e (ARMv7-M ARM,
+// developer.arm.com, ID021621): verified unless a row says otherwise.
+register ICSR @ 0x04: Icsr { VECTACTIVE: u9 ro, _: u18, PENDSVCLR: bool wo, PENDSVSET: bool w1s, _: u3 };   // verified B3.2.4: 0xE000_ED04, VECTACTIVE [8:0], PENDSVCLR 27 "write only" (~1GCJYXK: was w1s), PENDSVSET 28
+register VTOR @ 0x08: u32 rw;                // verified B3.2.5: 0xE000_ED08, TBLOFF [31:7], bits [6:0] reserved
+register SHPR3 @ 0x20: Shpr3 { _: u16, PRI_14: u8 rw, PRI_15: u8 rw };   // verified B3.2.12: 0xE000_ED20, PRI_14 (PendSV) [23:16], PRI_15 (SysTick) [31:24]
+sequence pend_pendsv(s) { steps { s.ICSR.PENDSVSET = true; } }   // verified B3.2.4: writing 1 to PENDSVSET makes PendSV pending
