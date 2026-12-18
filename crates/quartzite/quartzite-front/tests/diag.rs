@@ -469,6 +469,20 @@ fn case(name: &'static str, code: &'static str, run: (Got, Inputs)) -> Case {
     }
 }
 
+/// The saturating-product refusal (Q25515, decisions N14-L490, N14-L499).
+fn sat_cases() -> Vec<Case> {
+    vec![
+        case(
+            "a saturating product whose corners pass 63 bits",
+            "Q25515",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: u32 = 0; state b: u32 = 0; let q = a *| b;",
+            )),
+        ),
+    ]
+}
+
 #[allow(clippy::too_many_lines)] // one case per code the front raises
 fn cases() -> Vec<Case> {
     let policy_identity = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
@@ -840,6 +854,7 @@ fn cases() -> Vec<Case> {
     v.extend(serial_cases());
     v.extend(i2c_cases());
     v.extend(spi_cases());
+    v.extend(sat_cases());
 
     v.push(unlocated("a carry for another part", "Q07009", &|c| {
         let text = String::from_utf8(read(CARRY)).expect("ASCII");
