@@ -7,8 +7,9 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-18T05:47:49Z"
-updated = "2026-12-18T05:47:49Z"
-scope = ["docs/spec/cuprite/**, conformance/cuprite/**, docs/notes/CV0_GAPS.md, docs/notes/ERC_RULINGS.md, docs/notes/PULL_PATH_RULING.md, docs/notes/ERC_ROWS_READINESS.md, changelog.d/**"]
+updated = "2026-12-18T05:47:54Z"
+labels = ["creates:conformance/cuprite/C5*/**", "creates:changelog.d/**"]
+scope = ["docs/spec/cuprite/**", "conformance/cuprite/C5*/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "Given the vet rulings V01-V14, when applied, then spec prose, decision rows, CODES rows and red cases exist and the doc gates pass"
