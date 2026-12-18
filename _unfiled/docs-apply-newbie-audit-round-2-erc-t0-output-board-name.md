@@ -2,7 +2,8 @@
 id = "01MA3SX4PGAF3XHAWZNSTDYGW5"
 title = "docs: apply newbie audit round 2 (ERC T0 output, board name, refusal classes, terms)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
