@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T05:27:26Z"
-updated = "2026-12-18T05:31:59Z"
+updated = "2026-12-18T05:42:11Z"
 scope = ["README.md", "docs/using_cup.md", "docs/using_qz.md", "docs/build.md", "examples/*/README.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "docs match source for each applied NEWBIE_AUDIT_ROUND2 finding; declined ones in docs/notes/NEWBIE_R2_DECLINED.md"
-bound = false
+bound = true
 +++
