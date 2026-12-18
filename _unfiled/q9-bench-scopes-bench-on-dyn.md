@@ -2,7 +2,8 @@
 id = "01MA3C3TXN6G8MMKD71ZGSAKB0"
 title = "Q9 bench_scopes: bench on dyn"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
