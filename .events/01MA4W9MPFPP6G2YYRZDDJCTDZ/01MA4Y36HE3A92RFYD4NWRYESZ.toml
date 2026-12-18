@@ -1,0 +1,182 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T15:58:18Z"
+digest = "532368e22229c1aac95bcb3b68e36fcd58ec7079811ddcd9f96376c160bc8209"
+exit_code = 100
+failed_tests = ["error_reversal_with_both_flags_set_is_seen_by_the_integrator"]
+head = "46b0846a100025d6f35ff8609a814da59534f6b7"
+inline = '''
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 10d1a892-efff-4e5e-9b43-0cbd3d4d2ae7 with nextest profile: default
+    Starting 412 tests across 34 binaries
+        PASS [   0.069s] quartzite-mid rt::ratio::tests::canonical_text_reads_to_the_rational_it_names
+        PASS [   0.079s] quartzite-mid body::call::tests::a_second_word_is_refused_by_name
+        PASS [   0.089s] quartzite-mid rt::ratio::tests::arithmetic_and_order_are_exact
+        PASS [   0.171s] quartzite-mid body::call::tests::a_clamp_is_planned_only_where_the_range_is_reached
+        PASS [   0.211s] quartzite-mid lower::tests::the_clock_input_carries_the_whole_apply_list
+        PASS [   0.212s] quartzite-mid::body a_bound_comparison_of_hi_and_lo_lowers_to_counts_against_a_rounded_threshold
+        PASS [   0.214s] quartzite-mid::body a_committed_literal_duty_is_one_whole_register_store_of_the_compare
+        PASS [   0.299s] quartzite-mid lower::tests::the_gpio_mode_and_rcc_enable_sequences_reach_the_runtime
+        PASS [   0.299s] quartzite-mid body::call::tests::a_unit_mismatch_is_refused_by_name
+        PASS [   0.261s] quartzite-mid::body a_comparison_in_another_unit_is_refused_by_name
+        PASS [   0.155s] quartzite-mid::body a_face_against_a_non_quantity_or_a_field_is_refused_by_name
+        PASS [   0.361s] quartzite-mid lower::tests::the_settle_count_comes_from_the_fact
+        PASS [   0.288s] quartzite-mid::body a_conversion_between_i32_and_u32_clamps_or_copies_the_word
+        PASS [   0.158s] quartzite-mid::body a_pid_state_is_two_zero_words_of_bss
+        PASS [   0.198s] quartzite-mid::body a_named_quantity_const_is_the_threshold_of_a_face
+        PASS [   0.127s] quartzite-mid::body a_pin_outside_the_state_space_is_unsupported
+        PASS [   0.474s] quartzite-mid lower::tests::the_watchdog_dividers_come_from_the_divide_fact
+        PASS [   0.150s] quartzite-mid::body a_threshold_beyond_the_counts_is_a_constant_condition
+        PASS [   0.124s] quartzite-mid::body an_aggregate_without_a_layout_is_refused_by_name
+        PASS [   0.279s] quartzite-mid::body a_pct_state_is_lowered_as_its_mantissa_never_refused_and_never_a_plain_count
+        PASS [   0.193s] quartzite-mid::body a_pid_state_over_a_bool_is_refused_by_name
+        PASS [   0.121s] quartzite-mid::body an_equality_on_a_bound_is_refused_by_name
+        PASS [   0.174s] quartzite-mid::body a_wrap_on_a_decimal_scale_and_a_decimal_state_read_are_refused_by_name
+        PASS [   0.211s] quartzite-mid::body a_quantity_on_the_left_swaps_the_comparison
+        PASS [   0.187s] quartzite-mid::body an_exact_u32_product_compares_unsigned_in_32_bits
+        PASS [   0.138s] quartzite-mid::body and_of_two_bools_lowers_to_their_conjunction
+        PASS [   0.121s] quartzite-mid::body count::an_angle_that_is_not_exact_or_a_cover_too_large_is_refused_by_name
+        PASS [   0.192s] quartzite-mid::body an_unsigned_compare_of_u32_states_orders_past_i32_max
+        PASS [   0.138s] quartzite-mid::body latest::a_latest_get_is_one_address_and_one_volatile_load_of_the_shared_object
+        PASS [   0.195s] quartzite-mid::body count::a_wound_encoder_angle_is_one_load_one_exact_multiply_and_a_mask
+        PASS [   0.191s] quartzite-mid::body latest::a_view_bound_to_no_object_or_an_odd_width_is_refused_by_name
+        PASS [   0.152s] quartzite-mid::body plain::a_field_against_a_field_of_one_type_is_one_compare
+        PASS [   0.223s] quartzite-mid::body every_body_instruction_has_a_source_span
+        PASS [   0.180s] quartzite-mid::body or_of_two_bools_lowers_to_their_disjunction
+        PASS [   0.136s] quartzite-mid::body plain::a_field_against_a_named_int_const_is_one_compare
+        PASS [   0.137s] quartzite-mid::body plain::a_field_against_an_integer_is_one_signed_compare
+        PASS [   0.145s] quartzite-mid::body plain::a_field_in_a_unit_against_a_quantity_is_one_compare
+        PASS [   0.167s] quartzite-mid::body plain::operands_that_are_not_exact_words_are_refused_by_name
+        PASS [   0.109s] quartzite-mid::body shared_write::a_class_with_no_row_has_no_estimate_and_no_refusal
+        PASS [   0.800s] quartzite-mid body::call::tests::the_plan_of_a_reading_is_the_exact_rounded_and_saturated_mantissa
+        PASS [   0.116s] quartzite-mid::body shared_write::a_budget_the_estimate_fits_is_stated_in_the_report
+        PASS [   0.169s] quartzite-mid::body return_ends_the_release_and_the_code_after_it_runs_on_the_other_path
+        PASS [   0.101s] quartzite-mid::body shared_write::a_raise_that_cannot_be_built_is_refused_by_name
+        PASS [   0.096s] quartzite-mid::body shared_write::a_region_is_priced_from_the_rows_and_reported
+        PASS [   0.134s] quartzite-mid::body shared_write::a_read_outside_a_lock_is_one_address_and_one_volatile_load
+        PASS [   0.134s] quartzite-mid::body shared_write::a_word_wide_write_needs_no_trunc
+        PASS [   0.093s] quartzite-mid::body shared_write::an_estimate_over_the_budget_is_q64501
+        PASS [   0.190s] quartzite-mid::body shared_write::a_preempted_lock_raises_to_the_ceiling_and_restores
+        PASS [   0.186s] quartzite-mid::body shared_write::a_write_bound_to_no_object_or_an_odd_width_is_refused_by_name
+        PASS [   0.169s] quartzite-mid::body shared_write::an_unpreempted_lock_is_elided_to_one_load_and_one_store
+        PASS [   0.183s] quartzite-mid::body shared_write::a_write_is_one_address_a_trunc_and_one_volatile_store
+        PASS [   0.190s] quartzite-mid::body two_releases_of_blink_store_on_then_off
+        PASS [   0.122s] quartzite-mid::duty3 a_decimal_scale_beside_a_binary_one_on_a_duty_is_refused
+        PASS [   0.159s] quartzite-mid::duty3 a_decimal_compare_that_leaves_the_register_is_refused
+        PASS [   0.213s] quartzite-mid::body the_counts_are_the_field_of_the_result_register
+        PASS [   0.978s] quartzite-mid::body a_decimal_conversion_is_the_exact_ratio_or_refused_by_name
+        PASS [   0.182s] quartzite-mid::duty3 a_duty3_of_a_decimal_channel_is_refused
+        PASS [   0.099s] quartzite-mid::duty3 a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name
+        PASS [   0.284s] quartzite-mid::body the_saturating_product_corners_of_card_c3_10_hold
+        PASS [   0.111s] quartzite-mid::duty3 a_plain_pwm_refuses_a_pct_u8_interval_past_full
+        PASS [   0.228s] quartzite-mid::duty3 a_full_scale_bound_stores_the_reload_plus_one_for_a_hundred_percent
+        PASS [   0.189s] quartzite-mid::duty3 a_plain_pwm_refuses_an_interval_past_its_max
+        PASS [   0.271s] quartzite-mid::duty3 a_duty3_result_is_stored_clamped_and_converted_with_the_face_set
+        PASS [   0.345s] quartzite-mid::duty3 a_duty3_call_written_directly_equals_the_one_written_by_name
+        PASS [   0.402s] quartzite-mid::duty3 a_compare_that_leaves_a_word_or_the_register_is_refused_by_name
+        PASS [   0.167s] quartzite-mid::duty3 a_plain_pwm_takes_a_decimal_duty_interval_inside_its_range
+        PASS [   0.235s] quartzite-mid::duty3 a_plain_pwm_refuses_one_count_past_full
+        PASS [   0.248s] quartzite-mid::duty3 a_group_of_other_than_three_channels_is_refused
+        PASS [   0.204s] quartzite-mid::duty3 a_quantity_over_a_decimal_scale_is_no_scalar_duty
+        PASS [   0.220s] quartzite-mid::duty3 a_pwm_parameter_without_a_face_stores_no_face
+        PASS [   0.235s] quartzite-mid::duty3 a_plain_pwm_refuses_the_full_pct_width_interval
+        PASS [   0.237s] quartzite-mid::duty3 a_run_time_pct_u16_duty_is_stored_clamped_and_converted_exactly
+        PASS [   0.142s] quartzite-mid::duty3 a_value_that_is_no_call_result_is_refused
+        PASS [   0.184s] quartzite-mid::duty3 a_scalar_duty_on_a_single_channel_is_stored_clamped_and_converted
+        PASS [   0.220s] quartzite-mid::duty3 a_saturating_handle_takes_any_decimal_duty_interval
+        PASS [   0.214s] quartzite-mid::duty3 a_single_channel_duty_that_is_no_scalar_is_refused_in_words_of_a_scalar
+        PASS [   0.174s] quartzite-mid::duty3 the_face_is_two_one_byte_items_per_saturating_parameter
+        PASS [   0.225s] quartzite-mid::duty3 a_sixteen_bit_compare_register_gets_a_narrowed_store
+        PASS [   0.252s] quartzite-mid::duty3 a_scalar_duty_on_a_single_channel_without_max_clamps_at_a_hundred_percent
+        PASS [   0.299s] quartzite-mid::duty3 a_saturating_pwm_clamps_a_pct_u8_duty_and_sets_the_face
+        PASS [   0.208s] quartzite-mid::fnlower inv_park_returns_the_d16_vectors
+        PASS [   0.376s] quartzite-mid::duty3 a_run_time_pct_u8_duty_is_exact_or_refused_by_name
+        PASS [   0.161s] quartzite-mid::fnlower round_even_of_two_words_is_a_power_of_two_or_a_refusal
+        PASS [   0.078s] quartzite-mid::freeze the_spi_startup_input_is_the_frozen_one
+        PASS [   0.315s] quartzite-mid::fnlower clarke_park_returns_the_d16_vectors
+        PASS [   0.155s] quartzite-mid::freeze the_i2c_startup_input_is_the_frozen_one
+        PASS [   0.151s] quartzite-mid::freeze the_serial_port_startup_input_is_the_frozen_one
+        PASS [   0.099s] quartzite-mid::freeze the_unchecked_list_of_slice_2_is_the_twenty_six_names_of_29_5_5
+        PASS [   0.116s] quartzite-mid::freeze the_stage_3_to_6_signatures_are_the_frozen_ones
+        PASS [   0.236s] quartzite-mid::fnlower the_e2e_fn_units_are_the_lowering
+        PASS [   0.232s] quartzite-mid::freeze the_decimal_scale_and_lock_binds_are_the_frozen_ones
+        PASS [   0.288s] quartzite-mid::fnlower svm_returns_the_d16_vectors
+        PASS [   0.540s] quartzite-mid::graph a_plant_and_a_layout_are_carried_and_reported_not_lowered
+        PASS [   0.730s] quartzite-mid::graph a_missing_runtime_entry_is_q34401
+        PASS [   0.721s] quartzite-mid::graph a_reset_cause_parameter_is_held_and_the_report_says_it_is_not_latched
+        PASS [   0.850s] quartzite-mid::graph a_body_call_of_a_built_fn_passes_the_scalars_and_one_result_block
+        PASS [   0.742s] quartzite-mid::graph a_released_task_no_leaf_names_is_q37210
+        PASS [   0.837s] quartzite-mid::graph a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call
+        PASS [   0.801s] quartzite-mid::graph a_nonzero_shared_object_is_a_data_item_of_its_mantissas_little_endian
+        PASS [   0.832s] quartzite-mid::graph a_program_with_no_shared_object_has_no_rt_shared_unit
+        PASS [   0.893s] quartzite-mid::graph a_list_and_a_nested_call_result_are_passed_element_and_field_by_field
+        PASS [   0.962s] quartzite-mid::graph a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name
+        PASS [   1.563s] quartzite-mid::fnlower round_even_by_any_divisor_is_the_exact_quotient
+        PASS [   0.940s] quartzite-mid::graph a_shared_initial_value_the_reader_does_not_evaluate_is_refused
+        PASS [   0.865s] quartzite-mid::graph a_shared_object_wider_than_atomic_width_is_refused_at_its_line
+        PASS [   0.871s] quartzite-mid::graph a_task_that_names_board_directly_is_q34018
+        PASS [   0.908s] quartzite-mid::graph a_typed_fn_binds_its_scalar_parameters_at_their_scale
+        PASS [   0.816s] quartzite-mid::graph a_zero_shared_object_is_one_aligned_bss_item_of_the_rt_shared_unit
+        PASS [   0.912s] quartzite-mid::graph a_typed_fn_binds_a_list_and_an_aggregate_parameter_by_shape
+        PASS [   0.986s] quartzite-mid::graph a_shared_object_within_atomic_width_is_built_and_reported
+        PASS [   0.980s] quartzite-mid::graph a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line
+        PASS [   0.940s] quartzite-mid::graph an_evaluated_const_is_not_refused_by_the_mid
+        PASS [   0.235s] quartzite-mid::helpers clamp_bounds_the_integrator_to_the_limits
+        PASS [   1.137s] quartzite-mid::graph a_typed_fn_is_one_unit_of_the_image
+        PASS [   0.350s] quartzite-mid::helpers a_pid_step_runs_to_the_stated_values
+        PASS [   0.336s] quartzite-mid::helpers clarke_park_matches_the_real_number_vectors
+        PASS [   0.810s] quartzite-mid::graph an_unbuilt_item_is_refused_by_the_mid_at_its_line
+        PASS [   0.215s] quartzite-mid::helpers error_reversal_resumes_once_the_flags_drop
+        PASS [   0.478s] quartzite-mid::helpers back_calculation_stops_the_integrator_winding_up
+        PASS [   0.287s] quartzite-mid::helpers svm_matches_the_real_number_vectors_without_a_clamp
+        FAIL [   0.400s] quartzite-mid::helpers error_reversal_with_both_flags_set_is_seen_by_the_integrator
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'error_reversal_with_both_flags_set_is_seen_by_the_integrator' (4468) panicked at crates\quartzite\quartzite-mid\tests\helpers.rs:182:5:
+    assertion `left == right` failed: H2: shrinks |i|, seen at once
+      left: 300
+     right: 250
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test error_reversal_with_both_flags_set_is_seen_by_the_integrator ... FAILED
+
+    failures:
+
+    failures:
+        error_reversal_with_both_flags_set_is_seen_by_the_integrator
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.13s
+
+
+  Cancelling due to test failure: 11 tests still running
+        PASS [   0.502s] quartzite-mid::helpers inv_park_matches_the_real_number_vectors
+        PASS [   0.997s] quartzite-mid::graph an_unsupported_form_of_the_graph_carries_its_position
+        PASS [   0.924s] quartzite-mid::graph blinky_graph_has_its_contexts_levels_and_taken_resources
+        PASS [   0.464s] quartzite-mid::helpers the_face_adds_no_magnitude_to_the_back_calculation
+        PASS [   0.460s] quartzite-mid::helpers the_first_step_takes_no_derivative_kick
+        PASS [   0.406s] quartzite-mid::helpers the_hold_lets_the_integrator_unwind_against_the_clamp
+        PASS [   0.910s] quartzite-mid::graph the_unchecked_list_is_exactly_this
+        PASS [   0.437s] quartzite-mid::helpers the_hold_at_the_bottom_stops_a_falling_integrator
+        PASS [   0.291s] quartzite-mid::helpers the_hold_stops_the_integrator_in_the_clamped_direction
+        PASS [   1.419s] quartzite-mid::graph every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template
+        PASS [   3.449s] quartzite-mid::duty3 every_pct_count_converts_as_the_front_converts_a_ratio
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   4.738s] 132/412 tests run: 131 passed, 1 failed, 0 skipped
+        FAIL [   0.400s] quartzite-mid::helpers error_reversal_with_both_flags_set_is_seen_by_the_integrator
+warning: 280/412 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p quartzite-mid -p qz"
+size = 14878
+status = "measured"
+test_count = 132
+tests_digest = "8c5b2e3a92594b73cb164e95f379ed5fe689e7dbb15976088d5edd1e5bd87d4f"
+at = "2026-12-18T15:58:18Z"
+actor = "logandapp"
+rev = 1
