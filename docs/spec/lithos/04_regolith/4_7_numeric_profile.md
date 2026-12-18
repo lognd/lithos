@@ -267,7 +267,7 @@ magnitudes of the entries, and bounds every entry's magnitude.
   the elementary range is `R25414 operand_outside_domain`. The entries are intervals: source
   identity is dropped, every entry is an enclosure source and the result is `conservative`.
 - **Quantiles.** Profile v1 holds only the exact `uniform` and `trunc(uniform, ..)` quantiles
-  (the distribution-set row above).
+  (the distribution-set row above). A `.q(p)` over a source whose quantile is not in the profile is refused unless a `feldspar-stats` carry is read; the future `norm` quantile is the first-order normal model of 4.4, clamped to `.wc`.
 
 Constants are kernel constants, not physical defaults: they fix how a routine computes, never a value of the world. They enter `fidelity` through the lowering-manifest digest (CANON K72, K1). Fuel (`sym.fuel`, the const-evaluation fuel that bounds a DFT length) and region caps are policy values from the `std.policy` package, never kernel constants.
 
