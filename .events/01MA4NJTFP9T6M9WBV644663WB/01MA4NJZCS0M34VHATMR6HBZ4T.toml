@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Round 5 docs findings 1-13 applied; codes, links, ascii and docs-reading tests pass"]
+moved = []
+at = "2026-12-18T13:31:13Z"
+actor = "logandapp"
+rev = 1
