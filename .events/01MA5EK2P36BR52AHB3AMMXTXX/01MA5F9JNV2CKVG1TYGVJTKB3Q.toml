@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T21:00:26Z"
+digest = "7b292b94401d54569cd8b8a2c9ff1ee8b1c618d2a9c54f24f6cf661f93ec83e0"
+head = "a28f1bfebd500fc9e15034f74e653d1a9f8d9cf3"
+provider = "file"
+ref = "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/05_23_5_panic_path_to_the_power_stage.md"
+size = 5243
+status = "measured"
+at = "2026-12-18T21:00:26Z"
+actor = "logandapp"
+rev = 1
