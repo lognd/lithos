@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "codes_lint fails (unregistered cites of the new codes in the spec) and conformance_lint fails (unregistered_code for the new case dirs) until the RF ticket registers the codes in CODES.md, 4_11 and 6_13; see the untracked RF handoff note. Not faked, not baselined."
+at = "2026-12-18T20:45:22Z"
+actor = "logandapp"
+rev = 1
