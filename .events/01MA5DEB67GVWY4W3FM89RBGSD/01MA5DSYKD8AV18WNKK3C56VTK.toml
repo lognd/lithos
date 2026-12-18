@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:34:26Z"
+digest = "c89b49069c100e696aa1be827fd53487332e8e21d67a2a442e582e734b10aedb"
+head = "96c75000f61b0bd7a78927cc6cd9eb94e252d7aa"
+provider = "file"
+ref = "docs/spec/lithos/11_testing/11_5_cosimulation.md"
+size = 25464
+status = "measured"
+at = "2026-12-18T20:34:26Z"
+actor = "logandapp"
+rev = 1
