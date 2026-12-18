@@ -2,7 +2,8 @@
 id = "01MA3XYQQMDBX20T5GWYQ790NJ"
 title = "D2: pct and Duty rulings spec edits, rows N14-L580..L585, Q25517, red cases"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
