@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "changelog.d/**", "conformance/quartzite/Q2551*/**", "conformance/quartzite/Q25505*/**"]
+new = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "changelog.d/**", "conformance/quartzite/Q2551*/**", "conformance/quartzite/Q25505*/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
+at = "2026-12-18T03:14:13Z"
+actor = "logandapp"
+rev = 1

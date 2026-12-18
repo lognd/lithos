@@ -7,8 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T03:07:26Z"
-updated = "2026-12-18T03:07:42Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "changelog.d/**", "conformance/quartzite/Q2551*/**", "conformance/quartzite/Q25505*/**"]
+updated = "2026-12-18T03:14:13Z"
+labels = ["creates:docs/spec/DECISIONS.md", "creates:docs/spec/CODES.md", "creates:docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "changelog.d/**", "conformance/quartzite/Q2551*/**", "conformance/quartzite/Q25505*/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
 
 [[acceptance]]
 text = "pct<u8> and pct<u8, lo%..=hi%> follow the N14-L491 scale (1% per count); every pairing exact or coded refusal (nextest pct_pairs_follow_the_section_8_table)"
