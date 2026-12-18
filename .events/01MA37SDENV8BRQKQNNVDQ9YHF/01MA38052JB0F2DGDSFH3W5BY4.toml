@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cup/**", "docs/using_qz.md", "docs/using_cup.md", "docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/cuprite/**", "changelog.d/**", "conformance/lithos/M00129_unchecked_denied/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "crates/regolith/regolith-diag/tests/registry.rs"]
+new = ["crates/cuprite/cup/**", "docs/using_qz.md", "docs/using_cup.md", "docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/cuprite/**", "changelog.d/**", "conformance/lithos/M00129_unchecked_denied/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
+at = "2026-12-18T00:14:30Z"
+actor = "logandapp"
+rev = 1
