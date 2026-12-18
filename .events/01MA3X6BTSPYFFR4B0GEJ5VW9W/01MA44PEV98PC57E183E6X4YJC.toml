@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "own lease expired while waiting for DECISIONS.md holder"
+at = "2026-12-18T08:36:01Z"
+actor = "logandapp"
+rev = 1
