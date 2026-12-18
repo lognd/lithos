@@ -181,6 +181,17 @@ fn states_tolerance(text: &str) -> bool {
         || text.contains("..")
 }
 
+/// Run the check and record each unread field as an unproved E14 row.
+///
+/// # Errors
+/// [`Failure::User`] `C51401` at the first untyped value.
+pub(crate) fn note_unproved(board: &Board, erc: &mut crate::erc::Erc) -> Result<(), Failure> {
+    for why in check_untyped_values(board)? {
+        erc.unproved("E14", &why);
+    }
+    Ok(())
+}
+
 /// Refuse a generic part field that is no typed quantity, bound, enum word or size row
 /// (`C51401 untyped_value`, at the value); the facts left unread come back as
 /// `missing_fact <class>.<field>` for the row to report `unproved`.

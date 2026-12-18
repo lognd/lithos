@@ -981,7 +981,6 @@ pub fn compile_board(
             return Err(Failure::not_built(what, &inst.at));
         }
     }
-    let unread = crate::untyped_value::check_untyped_values(&board)?;
     check_refdes(&board, &pins)?;
     crate::facet_consistency::check_facet_consistency(&board, &pins, &facets)?;
     crate::axis::check_axes(&board, &pins)?;
@@ -1020,9 +1019,7 @@ pub fn compile_board(
         complete: crate::erc::is_complete(&board),
         ..crate::erc::Erc::default()
     };
-    for why in &unread {
-        erc.unproved("E14", why);
-    }
+    crate::untyped_value::note_unproved(&board, &mut erc)?;
     if erc.complete && !e12_subject {
         erc.empty_subject("E12");
     }
