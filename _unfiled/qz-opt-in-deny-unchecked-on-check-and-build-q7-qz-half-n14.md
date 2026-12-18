@@ -2,7 +2,8 @@
 id = "01MA381WP16H49AE9ZYQ3DRT65"
 title = "qz: opt-in --deny-unchecked on check and build (Q7 qz half, N14-L502, M00129)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
