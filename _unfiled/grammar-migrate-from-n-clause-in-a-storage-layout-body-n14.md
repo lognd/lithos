@@ -6,7 +6,7 @@ category = "todo"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-18T21:37:13Z"
-updated = "2026-12-18T21:44:43Z"
+updated = "2026-12-18T21:57:04Z"
 labels = ["creates:conformance/quartzite/_examples/valid/s25_migrate*.qz"]
 scope = ["docs/spec/lithos/03_syntax/grammar.ebnf.md", "tools/grammar/cst_checks.py", "tools/grammar/tests/**", "conformance/quartzite/_examples/index.toml", "conformance/quartzite/_examples/valid/s25_migrate*.qz"]
 
