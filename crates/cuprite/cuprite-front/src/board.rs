@@ -411,10 +411,27 @@ pub struct Inst {
     pub name: String,
     /// The pattern name.
     pub pattern: String,
-    /// The arguments: each is the words it lists (one word unless written `[..]`).
+    /// The arguments: each is the words it lists (one word unless written `[..]`), flat, in the
+    /// order written: the flat view of `elements` (one writer, `inst()`).
     pub args: Vec<(String, Vec<String>)>,
+    /// The arguments as elements (decisions N14-L623, N14-L646): each argument is a list of
+    /// elements, each element a non-empty list of part words. A bare `q[1]` is the one-element
+    /// list `[q[1]]`; a non-list argument is one one-word element; `high: [[q[0], q[6]], q[2]]`
+    /// is two elements (two paralleled FETs, one FET).
+    pub elements: Vec<(String, Vec<Vec<String>>)>,
     /// Where.
     pub at: Pos,
+}
+
+impl Inst {
+    /// The words of argument `name` flat, in channel-major order (empty when not written).
+    #[must_use]
+    pub fn flat(&self, name: &str) -> Vec<&str> {
+        self.args
+            .iter()
+            .find(|(k, _)| k == name)
+            .map_or_else(Vec::new, |(_, v)| v.iter().map(String::as_str).collect())
+    }
 }
 
 /// `refdes { .. }`: the references a board gives its parts.
@@ -1151,6 +1168,82 @@ fn module_inst(
     })
 }
 
+/// One part word of an element: a part or `name[i]`, never a pin reference.
+fn element_word(c: &mut Cursor<'_>) -> Result<String, Failure> {
+    let at = c.pos();
+    let head = c.peek();
+    if !head.starts_with(|ch: char| ch.is_ascii_alphabetic() || ch == '_') {
+        let note = format!("`{head}` is not a part of an element of a `high` or `low` list");
+        return Err(Failure::user_note("R10201", &at, note));
+    }
+    let part = part_ref(c)?;
+    if c.peek() == "." {
+        let note = format!("a pin reference after `{part}`: an element lists parts, not pins");
+        return Err(Failure::user_note("R10201", &c.pos(), note));
+    }
+    Ok(part)
+}
+
+/// After an item of a list: a `,` continues, a `]` ends (the list's `]` is eaten); anything else
+/// is `R10201 syntax_unexpected`.
+fn more(c: &mut Cursor<'_>) -> Result<bool, Failure> {
+    if c.eat(",") {
+        return Ok(true);
+    }
+    if c.eat("]") {
+        return Ok(false);
+    }
+    let note = format!("`{}` in a list of elements: expected `,` or `]`", c.peek());
+    Err(Failure::user_note("R10201", &c.pos(), note))
+}
+
+/// The elements of a `high` or `low` list, its `[` (at `open`) eaten: `elem := part |
+/// "[" part {"," part} [","] "]"`, one nesting level, a trailing `,` allowed, never empty.
+fn element_list(c: &mut Cursor<'_>, open: &Pos) -> Result<Vec<Vec<String>>, Failure> {
+    let mut out = Vec::new();
+    while !c.eat("]") {
+        let at = c.pos();
+        match c.peek() {
+            "," => {
+                let note = "an empty element: a `,` with no part before it".to_owned();
+                return Err(Failure::user_note("R10201", &at, note));
+            }
+            "[" => {
+                c.next();
+                let mut el = Vec::new();
+                while !c.eat("]") {
+                    if c.peek() == "[" {
+                        let note = "a list nested deeper than an element of parts".to_owned();
+                        return Err(Failure::user_note("R10201", &c.pos(), note));
+                    }
+                    if c.peek() == "," {
+                        let note = "an empty element: a `,` with no part before it".to_owned();
+                        return Err(Failure::user_note("R10201", &c.pos(), note));
+                    }
+                    el.push(element_word(c)?);
+                    if !more(c)? {
+                        break;
+                    }
+                }
+                if el.is_empty() {
+                    let note = "an empty element `[]`".to_owned();
+                    return Err(Failure::user_note("R10201", &at, note));
+                }
+                out.push(el);
+            }
+            _ => out.push(vec![element_word(c)?]),
+        }
+        if !more(c)? {
+            break;
+        }
+    }
+    if out.is_empty() {
+        let note = "an empty list: `high` and `low` list at least one element".to_owned();
+        return Err(Failure::user_note("R10201", open, note));
+    }
+    Ok(out)
+}
+
 fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
     let name = c.word()?.to_owned();
     c.expect("=")?;
@@ -1167,28 +1260,44 @@ fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
         return Err(Failure::not_built(what, &target_at));
     };
     let pattern = (*pattern).to_owned();
-    let mut args = Vec::new();
+    let mut elements = Vec::new();
     c.expect("(")?;
     c.list(")", |c| {
         let key = c.word()?.to_owned();
         c.expect(":")?;
-        let mut words = Vec::new();
-        if c.eat("[") {
-            c.list("]", |c| {
-                words.push(part_ref(c)?);
-                Ok(())
-            })?;
+        let mut rows: Vec<Vec<String>> = Vec::new();
+        if c.peek() == "[" {
+            let open = c.pos();
+            c.next();
+            if key == "high" || key == "low" {
+                rows = element_list(c, &open)?;
+            } else {
+                c.list("]", |c| {
+                    if c.peek() == "[" {
+                        let note = format!(
+                            "a nested list in `{key}`: only `high` and `low` take elements"
+                        );
+                        return Err(Failure::user_note("R10201", &c.pos(), note));
+                    }
+                    rows.push(vec![part_ref(c)?]);
+                    Ok(())
+                })?;
+            }
         } else if c.eat(".") {
-            words.push(c.word()?.to_owned());
+            rows.push(vec![c.word()?.to_owned()]);
         } else {
-            words.push(part_ref(c)?);
+            rows.push(vec![part_ref(c)?]);
             if c.peek() == "(" {
                 c.skip_group()?;
             }
         }
-        args.push((key, words));
+        elements.push((key, rows));
         Ok(())
     })?;
+    let args = elements
+        .iter()
+        .map(|(k, rows)| (k.clone(), rows.concat()))
+        .collect();
     if c.eat("source") {
         c.next();
     }
@@ -1196,6 +1305,7 @@ fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
         name,
         pattern,
         args,
+        elements,
         at,
     });
     Ok(())
