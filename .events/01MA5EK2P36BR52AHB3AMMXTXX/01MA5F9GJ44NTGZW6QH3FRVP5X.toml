@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:00:24Z"
+digest = "69b2721f62e7cfbc75b9ad44c9c560bec18e79cefbee1ddd177f7caf97733d65"
+head = "a28f1bfebd500fc9e15034f74e653d1a9f8d9cf3"
+provider = "file"
+ref = "docs/spec/quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/01_39_2_guarantees.md"
+size = 15865
+status = "measured"
+at = "2026-12-18T21:00:24Z"
+actor = "logandapp"
+rev = 1
