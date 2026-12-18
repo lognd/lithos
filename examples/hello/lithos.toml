@@ -1,5 +1,5 @@
 # Hello workspace (a copy of the hello layout) (lithos 10.2). No toolchain release exists, so the build hash is a
-# placeholder that `qz` does not compare (N14-L425). `[cuprite]` is left out: neither `cup check` nor `qz` needs it.
+# placeholder that `qz` does not compare (on any host: the key is a label, not checked) (N14-L425). `[cuprite]` is left out: neither `cup check` nor `qz` needs it.
 edition = "0.1"
 
 [workspace]

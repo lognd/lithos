@@ -98,6 +98,14 @@ A diagnostic is a code, a slug, a message and the place in the source:
 
 Codes are listed in the [code registry](spec/CODES.md).
 
+The first sentence after the slug is the registry's general description of the code; it can be
+broader than your mistake. The line that starts `= note:` is about your line, and a `= fix:` line
+says what to write. A reference such as `(21.4)` or `(3. Syntax)` is a section number of the
+quartzite specification (`docs/spec/quartzite/`); cuprite numbers are `7.x` and shared ones are
+written `lithos N`. Find a section with `grep -rn "^# 21.4" docs/spec`. Example: `led.set(1)` in
+the blinky task is `R25301 kind_mismatch`, whose registry paragraph talks about torque and energy;
+the `= note:` line (a number where a `bool` is expected) is the cause.
+
 A second kind of message begins with `qz: not built:`. It means that the program uses something
 this toolchain does not implement yet. The program may be valid.
 
