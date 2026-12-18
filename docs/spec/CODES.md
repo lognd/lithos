@@ -15,7 +15,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (782 codes)
+- [quartzite](#quartzite) (785 codes)
 - [galena](#galena) (98 codes)
 - [cuprite](#cuprite) (135 codes)
 - [hematite](#hematite) (66 codes)
