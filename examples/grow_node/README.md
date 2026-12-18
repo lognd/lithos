@@ -53,7 +53,7 @@ Not built (written in firmware/not_built/*.draft, which qz does not read; each .
   store two_slot`), identity and fault records.
 - Tests: firmware/tests/heater_trip.qz is parsed and its names are checked against the design, but `qz test` does not execute it (counted as not executed, exit 3), so it
   proves nothing.
-- In cuprite: `carry`, `correlated`, 15 `erc:E<n>` rows, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
+- In cuprite: `carry`, `correlated`, the `erc:E<n>` rows listed above, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
   budget, safe-state or thermal claim in the board has been verified; the heater `require progress` line names a claim
   nothing proves; the NTC has no temperature curve in v0 (its facet `r:` row is its 25 degC value).
 - Unverified chip and part data: every pin number, alternate function number, vector number, base address and

@@ -302,6 +302,19 @@ fn deny_unchecked_refuses_the_erc_rows_it_never_runs_and_publishes_nothing() {
 }
 
 #[test]
+fn a_board_that_states_no_unproved_row_prints_none_and_counts_the_base_rows() {
+    // N14-L507: the set is computed per board; with no row run yet that can be unproved or have
+    // no subject, the line is the base list and nothing is claimed checked.
+    let root = workspace("erc_base", BOARD);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let se = text(&out.stderr);
+    assert!(!se.contains("unproved"), "{se}");
+    assert!(!se.contains("checked: no subject"), "{se}");
+    assert!(se.contains("and 15 erc rows;"), "{se}");
+}
+
+#[test]
 fn deny_unchecked_names_each_unchecked_require_row() {
     let extra = "    require budget: v3v3.i_load <= 1mA over power_mode;\n";
     let with = BOARD.replacen(

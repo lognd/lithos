@@ -10,6 +10,7 @@ mod case_space;
 mod chain;
 mod conduct;
 mod contention;
+mod erc;
 mod generic;
 mod internal_node;
 mod layout;
@@ -25,5 +26,6 @@ mod rows;
 mod transfer;
 mod unconnected;
 
+pub use erc::Erc;
 pub use layout::{Component, Hole, Layout, NetPads, Outline, ThermalPad};
 pub use netlist::{Compiled, compile_board};

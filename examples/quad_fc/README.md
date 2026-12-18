@@ -61,6 +61,8 @@ not a release input: 30 checks not run
   group (95% cap), the fourth is a single channel.
 - `rate_loop` every 1 ms: two `std.control.pid` loops (roll, pitch error, anti-windup against the
   group's saturation), mixed into a `Duty3` committed at `tim1.update`, and into a scalar `fixed<i16, 13>` duty for motor 4 (`mix4`), committed to its single channel at the same event (decision [N14-L491](../../docs/spec/DECISIONS.md#n14-l491), not yet confirmed by the project owner).
+  The commit is at the PWM update event (400 Hz center-aligned: 2.5 ms), so the 1 ms loop's duty lands at most
+  2.5 ms after the store, as the `commit` lines say.
 - `guard` every 10 ms: reads the battery sense chain and writes `mode = 2` (failsafe) under `lock`
   when the divided pin voltage is below 3300 mV.
 - `status` every 500 ms: toggles an LED. A `supervise` tree over the three tasks on `board.iwdg`.
