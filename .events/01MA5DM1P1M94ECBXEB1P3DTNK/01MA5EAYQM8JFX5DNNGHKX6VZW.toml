@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:43Z"
+digest = "77afebb3aaa3b935785cfb9df9a920ecc50c969204dd99505ec1846cb28e7b25"
+head = "821e63c557d8c8a6cafb705eb9bd28878c5c0737"
+provider = "file"
+ref = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+size = 32578
+status = "measured"
+at = "2026-12-18T20:43:43Z"
+actor = "logandapp"
+rev = 1
