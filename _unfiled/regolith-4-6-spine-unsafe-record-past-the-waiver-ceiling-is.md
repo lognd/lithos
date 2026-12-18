@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T20:31:13Z"
-updated = "2026-12-18T20:44:42Z"
+updated = "2026-12-18T20:44:44Z"
 labels = ["creates:conformance/lithos/R26344_waiver_ceiling_exceeded__*/**", "creates:changelog.d/01MA5DM15SNERSR73K3K4PWDQR.changed.md"]
 scope = ["docs/spec/lithos/04_regolith/4_6_obligation_spine.md", "conformance/lithos/R26344_waiver_ceiling_exceeded__*/**", "changelog.d/01MA5DM15SNERSR73K3K4PWDQR.changed.md"]
 
