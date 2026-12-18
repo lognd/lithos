@@ -4,9 +4,10 @@ title = "qz harness for the quartzite spelling refusals Q103xx Q203xx"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-18T17:49:56Z"
-updated = "2026-12-18T17:50:01Z"
+updated = "2026-12-18T17:50:04Z"
 labels = ["creates:crates/quartzite/qz/tests/spelling_cases.rs"]
 scope = ["crates/quartzite/qz/tests/spelling_cases.rs"]
 
