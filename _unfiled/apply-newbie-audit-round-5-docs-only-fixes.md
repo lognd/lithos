@@ -4,9 +4,10 @@ title = "Apply newbie audit round 5 docs-only fixes"
 type = "docs"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-18T13:31:08Z"
-updated = "2026-12-18T13:31:13Z"
+updated = "2026-12-18T13:31:15Z"
 scope = ["README.md", "docs/README.md", "docs/using_cup.md", "docs/using_qz.md", "docs/using_lithos.md", "changelog.d/*"]
 
 [[acceptance]]
