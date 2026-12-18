@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "high"
 reporter = "logandapp"
 created = "2026-12-18T13:49:29Z"
-updated = "2026-12-18T14:26:19Z"
+updated = "2026-12-18T14:26:28Z"
 scope = ["crates/regolith/regolith-syntax/src/check.rs", "changelog.d/**"]
 
 [[acceptance]]
