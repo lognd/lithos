@@ -2,12 +2,12 @@
 id = "01MA4ERY6X35V1C3EW0SVWF17C"
 title = "docs: index spec_review notes, drop stale DOC007 defers"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T11:32:08Z"
-updated = "2026-12-18T11:32:11Z"
+updated = "2026-12-18T11:32:13Z"
 scope = ["docs/spec_review/**", "docs/README.md", "changelog.d/**"]
 
 [[acceptance]]
