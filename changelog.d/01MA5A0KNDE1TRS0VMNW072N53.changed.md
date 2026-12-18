@@ -1,0 +1,1 @@
+quartzite: a shared object of pct type takes an exact initial value; a lost written decimal is R25009 fixed_precision_lost, a value outside the interval R25001 narrowing_without_mode, a bare number Q25512 pct_literal_unitless.

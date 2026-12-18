@@ -235,29 +235,30 @@ fn emit(
 
 /// The mantissa of a number value at the scale of its type, which must be a whole number.
 fn mantissa(n: &Num, v: &ConstVal) -> Result<i128, String> {
-    if n.dec != 0 {
-        return Err(
-            "an initial value of a decimal scale (`pct<u16>`) in a shared object is not built \
-             (N14-L492)"
-                .to_owned(),
-        );
+    let dec = Exact::from_int(10i64.pow(u32::from(n.dec)));
+    if n.dec != 0 && !matches!(v, ConstVal::Quantity { unit, .. } if unit.as_str() == "1") {
+        return Err(format!(
+            "the initial value {v:?} of a decimal scale (`pct`) must be a `%` literal or a \
+             constant of one; a bare number is not a percentage (Q25512 pct_literal_unitless)"
+        ));
     }
     let scaled = match v {
         ConstVal::Int(i) => Exact::from_int(*i)
             .checked_mul(&Exact::from_int(1i64 << n.frac))
             .ok(),
-        ConstVal::Quantity { value, .. } => {
-            value.checked_mul(&Exact::from_int(1i64 << n.frac)).ok()
-        }
+        ConstVal::Quantity { value, .. } => value
+            .checked_mul(&Exact::from_int(1i64 << n.frac))
+            .and_then(|x| x.checked_mul(&dec))
+            .ok(),
         ConstVal::Fixed { mant, frac } if *frac == n.frac => Some(Exact::from_int(*mant)),
         _ => None,
     }
     .ok_or_else(|| format!("the value {v:?} is not a number of this type"))?;
     scaled.to_canonical().parse::<i128>().map_err(|_| {
         format!(
-            "the initial value is not a whole number of 2^-{} of its unit: it would be \
+            "the initial value is not a whole number of 2^-{} 10^-{} of its unit: it would be \
                  rounded, and an initial value is never rounded",
-            n.frac
+            n.frac, n.dec
         )
     })
 }
