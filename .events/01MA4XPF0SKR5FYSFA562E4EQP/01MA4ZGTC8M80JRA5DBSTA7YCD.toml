@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T16:23:47Z"
+digest = "7333966953890a1aefa2d9caa840a91a38f51b9d07abd6995e91938b91584681"
+exit_code = 0
+head = "75ea7d3ab6a0875e61002229e07b2cf4da560826"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.46s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 55248a68-d605-474d-9287-bb321e30f10f with nextest profile: default
+    Starting 2 tests across 1 binary (1 test skipped)
+        PASS [   0.032s] qz::numeric_cases numeric_pending_are_well_formed
+        PASS [   0.076s] qz::numeric_cases numeric_run_cases
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.077s] 2 tests run: 2 passed, 1 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --test numeric_cases"
+size = 653
+status = "measured"
+test_count = 2
+tests_digest = "684db752554289d95d60b968c3acdba8a9e6fd88bd05ea941442215b911ea4ca"
+at = "2026-12-18T16:23:47Z"
+actor = "logandapp"
+rev = 1
