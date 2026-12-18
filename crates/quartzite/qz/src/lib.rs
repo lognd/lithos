@@ -475,6 +475,22 @@ fn denied(subject: &Symbol, claims: Option<&str>, release_input: &[&str]) -> Opt
     )
 }
 
+/// Removes the published files `rels` under `root`; a file that is not there is already gone.
+///
+/// # Errors
+/// The path and the host's text for the first removal the host refuses.
+fn forget_artifacts(root: &Path, rels: &[String]) -> Result<(), (String, String)> {
+    for rel in rels {
+        let gone = std::fs::remove_file(root.join(rel));
+        if let Err(e) = gone
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err((rel.clone(), e.to_string()));
+        }
+    }
+    Ok(())
+}
+
 fn run_verb(
     o: RunOutcome,
     start: &Path,
@@ -539,16 +555,11 @@ fn run_verb(
         if let Some(d) = denied(&sel.program, built.claims_line.as_deref(), &items) {
             o.diagnostics.push(d);
             // Nothing is written, and an earlier published image is removed as for any refusal.
-            for (rel, _) in artifacts(&built, &sel.program, &sel.stem) {
-                match std::fs::remove_file(root.join(&rel)) {
-                    Ok(()) => {}
-                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                    Err(e) => {
-                        o.io = Some((rel, e.to_string()));
-                        break;
-                    }
-                }
-            }
+            let rels: Vec<String> = artifacts(&built, &sel.program, &sel.stem)
+                .into_iter()
+                .map(|(rel, _)| rel)
+                .collect();
+            o.io = forget_artifacts(&root, &rels).err();
             return o;
         }
     }

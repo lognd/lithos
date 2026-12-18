@@ -96,6 +96,17 @@ pub(crate) fn not_release_input(own: &[&'static str]) -> Vec<&'static str> {
     names
 }
 
+/// The `not a release input` block of a build: the count line, then one name per line.
+fn release_input_block(own: &[&'static str]) -> String {
+    let names = not_release_input(own);
+    let mut out = format!("not a release input: {} checks not run\n", names.len());
+    for n in names {
+        out.push_str(n);
+        out.push('\n');
+    }
+    out
+}
+
 /// The note line after a tool defect (lithos 10.1, Outcomes without a code).
 const DEFECT_NOTE: &str =
     "  = note: a defect or a limit of this toolchain, not an error in the workspace";
@@ -250,15 +261,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         stderr.push('\n');
     }
     if !o.written.is_empty() {
-        let names = not_release_input(&o.unchecked);
-        let _ = writeln!(
-            stderr,
-            "not a release input: {} checks not run",
-            names.len()
-        );
-        for n in names {
-            let _ = writeln!(stderr, "{n}");
-        }
+        stderr.push_str(&release_input_block(&o.unchecked));
     }
     Rendered {
         stdout: stdout.into_bytes(),
