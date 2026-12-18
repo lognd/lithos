@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/quartzite-mid/tests/runtime.rs", "crates/quartzite/qz/tests/differential.rs", "crates/quartzite/qz/tests/examples.rs", "crates/quartzite/qz/tests/source.rs"]
+at = "2026-12-18T05:51:53Z"
+actor = "logandapp"
+rev = 1

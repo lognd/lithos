@@ -7,7 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T05:17:50Z"
-updated = "2026-12-18T05:31:40Z"
+updated = "2026-12-18T05:51:53Z"
+scope = ["conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/quartzite-mid/tests/runtime.rs", "crates/quartzite/qz/tests/differential.rs", "crates/quartzite/qz/tests/examples.rs", "crates/quartzite/qz/tests/source.rs"]
 
 [[acceptance]]
 text = "Given a built Thumb example image, when its vector words 2 and 3 are read, then both are non-zero, carry the Thumb bit and point into an executable segment"
