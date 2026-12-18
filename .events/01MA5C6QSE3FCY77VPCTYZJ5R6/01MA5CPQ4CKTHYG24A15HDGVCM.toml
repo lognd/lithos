@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:15:11Z"
+digest = "71099850606346307085ee33ca67e7d4b17e5da65d2755d38340b3f6003bdb69"
+head = "18990ec59005e10f37f6ac77b09a8102408d1e91"
+provider = "file"
+ref = "conformance/cuprite/C50701_dissipation/card.md"
+size = 586
+status = "measured"
+at = "2026-12-18T20:15:11Z"
+actor = "logandapp"
+rev = 1
