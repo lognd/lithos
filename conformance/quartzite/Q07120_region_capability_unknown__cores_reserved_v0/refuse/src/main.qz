@@ -1,0 +1,2 @@
+use cuprite:esc_a@r1.board_netlist as board;
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 0 }

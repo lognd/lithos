@@ -1,0 +1,4 @@
+fn m(a: u8, n: int<0..=9>) -> u8 {
+    let (q, _) = a.divmod(n);
+    return q;
+}

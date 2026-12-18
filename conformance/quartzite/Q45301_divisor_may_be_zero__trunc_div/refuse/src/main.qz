@@ -1,0 +1,3 @@
+fn m(a: u8, n: int<0..=9>) -> u8 {
+    return a.trunc_div(n);
+}
