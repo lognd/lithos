@@ -7,19 +7,19 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:01:03Z"
-updated = "2026-12-18T20:01:08Z"
+updated = "2026-12-18T20:09:52Z"
 labels = ["creates:conformance/cuprite/C53110_**"]
 scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*/**", "changelog.d/*", "conformance/cuprite/C53110_**"]
 
 [[acceptance]]
 text = "7.19 First board states the run command (form of 1.7) and README E-list names the rows the table prints"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "C53110 variant cases no_derating, no_layout, no_power_mode, all_present_accept exist; base card names boundary; grammar gate new_fail=0"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "spec gates (codes_lint, codes_index, link, ascii, keywords, conformance_lint, gates.py) pass as before"
-bound = false
+bound = true
 +++
