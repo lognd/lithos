@@ -2,7 +2,8 @@
 id = "01MA4CMMWNH7T1GP2QPZ3MEGNM"
 title = "C0: quartzite-front reads fixed<int<lo..=hi>, f> (N14-L580..L585 follow-up)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
