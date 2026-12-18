@@ -2,12 +2,12 @@
 id = "01MA5F43KVK1BEG1BZ2SRX1CCC"
 title = "Corpus: quartzite cases Q68201 panic_sites split and Q22201 migrate(from: n-1) (lithos core audit B LB-C1 part, N14-L709 N14-L725)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:57:28Z"
-updated = "2026-12-18T20:57:28Z"
+updated = "2026-12-18T20:57:32Z"
 labels = ["creates:conformance/quartzite/Q68201_panic_site_over_budget__*/**", "creates:conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 scope = ["conformance/quartzite/Q68201_panic_site_over_budget__*/**", "conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 
