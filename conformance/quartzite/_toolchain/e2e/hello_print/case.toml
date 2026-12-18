@@ -1,0 +1,19 @@
+# e2e/hello_print, ticket ~15MD0D7 (hello ticket T0): RED, the case is written before the lowering exists.
+# What it will assert once T1..T7 land: a reset run to the first idle `wait` (LI8), then the transmit-source entries
+# that move the bytes of the literal to TDR one per entry. The byte list the program must store, in order, is
+# expect_tx_bytes.txt (`hello, world\n`, 13 bytes, ASCII); the interpreter and the emulator must give the same list.
+# NOT YET OWED here and deliberately absent: trace.txt (the access stream needs the T4 lowering and the vector word of
+# the USART interrupt from the part facet; deriving it by hand now would invent it) and the script and [[then]] rows
+# (they follow from the facet's ISR and TDR rows). Until then `qz build` on source.toml is refused by name
+# (tuple let, then the Usart<Tx> parameter, then print), which is the red state this case records.
+entry = "reset"
+args = []
+ram = "reset"
+step_limit = 100000
+script = []
+waits = 1
+
+[map]
+stack = ["0x20007000", "0x20008000"]   # board.sram1[0x7000..0x8000], as e2e/blinky
+symbols = { }
+extents = { }

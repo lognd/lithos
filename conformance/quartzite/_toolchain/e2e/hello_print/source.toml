@@ -1,0 +1,24 @@
+# e2e/hello_print: a from-source case (quartzite 29.5.7, N14-Q243), ticket ~15MD0D7 (hello ticket T0, red first).
+# Same fact set as e2e/blinky (the G474 fixtures, usart_v2 included). Paths from the repository root.
+program = "hello_print"
+sources = ["conformance/quartzite/_toolchain/e2e/hello_print/hello.qz"]
+carries = ["conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart"]
+facts = [
+    "conformance/quartzite/_fixtures/g4/cortex_m4.qzp",
+    "conformance/quartzite/_fixtures/g4/scb.qzp",
+    "conformance/quartzite/_fixtures/g4/nvic.qzp",
+    "conformance/quartzite/_fixtures/g4/stm32g474.qzf",
+    "conformance/quartzite/_fixtures/g4/tim_adv.qzp",
+    "conformance/quartzite/_fixtures/g4/tim_gp32.qzp",
+    "conformance/quartzite/_fixtures/g4/tim_gp16.qzp",
+    "conformance/quartzite/_fixtures/g4/tim_basic.qzp",
+    "conformance/quartzite/_fixtures/g4/iwdg_v1.qzp",
+    "conformance/quartzite/_fixtures/g4/i2c_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/pwr_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/usart_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/rcc_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/flash_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/gpio_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/dbgmcu_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/adc_v2.qzp",
+]
