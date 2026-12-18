@@ -383,6 +383,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
             })?;
         let _ = writeln!(out.stdout, "{} -> {rel}", c.carry.subject());
         push_not_checked(out, c);
+        push_erc_report(out, c);
         push_unchecked_claims(out, c);
         push_notes(out, c);
         let committed = rel
@@ -448,17 +449,23 @@ fn push_not_checked(out: &mut Run, c: &Compiled) {
         unchecked_names(c).join(", ")
     );
     out.stderr.push_str(&line);
+}
+
+/// The erc lines of one compiled board (stderr): the rows checked with no subject and the
+/// missing fact of each `unproved` row (decision N14-L507).
+fn push_erc_report(out: &mut Run, c: &Compiled) {
     let report = erc_report::report(&ERC_NOT_RUN, &c.erc);
+    let subject = c.carry.subject();
     if !report.no_subject.is_empty() {
-        let _ = writeln!(
-            out.stderr,
-            "{}: checked: no subject: {}",
-            c.carry.subject(),
+        let line = format!(
+            "{subject}: checked: no subject: {}\n",
             report.no_subject.join(", ")
         );
+        out.stderr.push_str(&line);
     }
     for why in &report.why {
-        let _ = writeln!(out.stderr, "{}: unproved: {why}", c.carry.subject());
+        let line = format!("{subject}: unproved: {why}\n");
+        out.stderr.push_str(&line);
     }
 }
 
