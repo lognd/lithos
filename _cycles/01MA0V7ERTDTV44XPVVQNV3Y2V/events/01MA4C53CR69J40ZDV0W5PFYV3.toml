@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4C4XDB3T35APXZ12YGT732"
+text = "CI red on fcdf91d95: grammar gate new_fail=1, coordinator task"
+at = "2026-12-18T10:46:20Z"
+actor = "logandapp"
+rev = 1
