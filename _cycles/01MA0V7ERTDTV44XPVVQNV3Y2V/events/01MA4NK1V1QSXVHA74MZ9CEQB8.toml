@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4NJTFP9T6M9WBV644663WB"
+text = "owner-directed newbie audit patch"
+at = "2026-12-18T13:31:15Z"
+actor = "logandapp"
+rev = 1
