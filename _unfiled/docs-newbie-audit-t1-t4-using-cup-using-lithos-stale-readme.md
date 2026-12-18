@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T03:40:38Z"
-updated = "2026-12-18T03:44:57Z"
+updated = "2026-12-18T04:02:01Z"
 labels = ["creates:docs/using_cup.md", "creates:docs/using_lithos.md"]
 scope = ["README.md", "examples/*/README.md", "examples/grow_node/firmware/**", "changelog.d/**", "docs/README.md", "docs/build.md", "docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md"]
 
