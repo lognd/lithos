@@ -2,7 +2,8 @@
 id = "01MA3X63GXKXJDZ8Q8CJ17WYXC"
 title = "Apply newbie audit round 3 to README and guides"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
