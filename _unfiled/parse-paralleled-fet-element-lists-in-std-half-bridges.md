@@ -7,11 +7,11 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T15:09:01Z"
-updated = "2026-12-18T19:46:21Z"
+updated = "2026-12-18T20:49:38Z"
 labels = ["creates:crates/cuprite/cuprite-front/tests/inst_elements.rs"]
 scope = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/tests/inst_elements.rs"]
 
 [[acceptance]]
 text = "high: [[q[0], q[6]], q[2], q[4]] parses to three elements (two FETs, one, one); a bare element and a one-element list read identically; every malformed list shape is R10201 syntax_unexpected at the offending token; flat boards compile exactly as before"
-bound = false
+bound = true
 +++

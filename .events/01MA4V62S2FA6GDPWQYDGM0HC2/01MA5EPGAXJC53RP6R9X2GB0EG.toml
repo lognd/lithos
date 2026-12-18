@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:49:38Z"
+digest = "ab5f17317357dd53ae809d58707d1c625452c878f27b23bc7d0bcf7b4ec8aac9"
+exit_code = 0
+head = "faf9d299e1c84521af94cadc93c2ccfc87d1e8f8"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.79s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 35fa2f5a-0957-40ab-b65a-5d6b8048ae18 with nextest profile: default
+    Starting 13 tests across 1 binary (1 binary skipped)
+        PASS [   0.154s] cuprite-front::inst_elements a_trailing_comma_is_accepted_as_in_every_list
+        PASS [   0.166s] cuprite-front::inst_elements nested_list_parses_to_elements
+        PASS [   0.189s] cuprite-front::inst_elements flat_args_are_the_flat_view_of_the_elements
+        PASS [   0.203s] cuprite-front::inst_elements a_chopper_keeps_single_elements
+        PASS [   0.236s] cuprite-front::inst_elements non_part_word_in_element_is_r10201
+        PASS [   0.238s] cuprite-front::inst_elements bare_and_singleton_list_are_equal
+        PASS [   0.239s] cuprite-front::inst_elements empty_inner_list_is_r10201
+        PASS [   0.278s] cuprite-front::inst_elements empty_list_is_r10201
+        PASS [   0.287s] cuprite-front::inst_elements nested_list_in_driver_is_r10201
+        PASS [   0.313s] cuprite-front::inst_elements pin_in_element_is_r10201
+        PASS [   0.319s] cuprite-front::inst_elements the_refusal_names_the_offending_token
+        PASS [   0.347s] cuprite-front::inst_elements doubled_comma_is_r10201
+        PASS [   0.214s] cuprite-front::inst_elements three_deep_is_r10201
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.374s] 13 tests run: 13 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-front -E 'binary(inst_elements)'"
+size = 1814
+status = "measured"
+test_count = 13
+tests_digest = "d17e3815c6bfa3980124b1afea3f65e70b91ea753a8a66d84d73d71bbb3f78cc"
+at = "2026-12-18T20:49:38Z"
+actor = "logandapp"
+rev = 1
