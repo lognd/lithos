@@ -7,9 +7,9 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:06:29Z"
-updated = "2026-12-18T20:06:48Z"
-labels = ["creates:conformance/cuprite/C50701_dissipation__theta_wrong_unit/**"]
-scope = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*", "conformance/cuprite/C50701_dissipation/**", "conformance/cuprite/C53122_facet_unit_missing/**", "conformance/cuprite/C50701_dissipation__theta_wrong_unit/**"]
+updated = "2026-12-18T20:08:56Z"
+labels = ["creates:conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/**"]
+scope = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*", "conformance/cuprite/C50701_dissipation/**", "conformance/cuprite/C53122_facet_unit_missing/**", "conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/**"]
 
 [[acceptance]]
 text = "7_5 E7 rows (C50701, C50702) use P.hi * theta_jp.hi, theta_jp is K/W, no g_jp reciprocal"
