@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["quartzite-front reads the register reset value = <value> into RegisterFact.reset; bad values are Q07010 reset_value_invalid"]
+moved = []
+at = "2026-12-18T07:13:16Z"
+actor = "logandapp"
+rev = 1
