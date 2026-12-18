@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T04:54:29Z"
-updated = "2026-12-18T08:13:11Z"
+updated = "2026-12-18T08:30:14Z"
 
 [[acceptance]]
 text = "quartzite-front reads the register reset value = <value> into RegisterFact.reset; bad values are Q07010 reset_value_invalid"
