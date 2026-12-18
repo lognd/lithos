@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T16:08:45Z"
+digest = "baff9f094cd12ce219042ad467d8a3f20c2386431367454bb5006949cfe79a07"
+head = "aae8331432786f75de0a6661b4e685a818e5133a"
+provider = "file"
+ref = "docs/spec/cuprite/7_22_decision_index.md"
+size = 45227
+status = "measured"
+at = "2026-12-18T16:08:45Z"
+actor = "logandapp"
+rev = 1
