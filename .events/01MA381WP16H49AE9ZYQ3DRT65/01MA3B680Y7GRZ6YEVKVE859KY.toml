@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at 11ffd02011ce (ci required (failure) https://github.com/lognd/lithos/actions/runs/50193023611/job/154796928784; coverage (failure) https://github.com/lognd/lithos/actions/runs/50193023611/job/154794911610; rust (ubuntu-latest) (failure) https://github.com/lognd/lithos/actions/runs/50193023611/job/154794911366): base red at 11ffd0201 is the Q25515 diag.rs table case, fix-forward agent owns it; this change adds no code (reuses M00129), qz/front/mid/cup packages pass"
+at = "2026-12-18T01:04:41Z"
+actor = "logandapp"
+rev = 1
