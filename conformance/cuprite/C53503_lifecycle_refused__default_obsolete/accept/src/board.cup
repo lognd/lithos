@@ -1,0 +1,16 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= 100mA and lifecycle == .active
+            rank by cost from vendor.lcsc@2026-10-01 explain;
+  part u2: fx_load;
+  port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
+  rail v5 from j1.vin { u1.in }
+  rail v3v3 from u1.out { u2.vdd }
+  testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
