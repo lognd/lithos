@@ -2,7 +2,8 @@
 id = "01MA4NJTFP9T6M9WBV644663WB"
 title = "Apply newbie audit round 5 docs-only fixes"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
