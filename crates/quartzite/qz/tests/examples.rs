@@ -1242,3 +1242,58 @@ fn a_pct_u16_state_builds_as_its_decimal_mantissa() {
     assert_eq!(code, Some(0), "{out}");
     clear_dir(&ws);
 }
+
+/// `examples/hello` (README): the serial take builds and nothing is sent, `qz check` and `qz build`
+/// exit 0 with the image. The program as designed is kept in `gaps/hello.qz.gap` and `qz` does not
+/// read it; nothing here claims a byte reaches the line.
+#[test]
+fn the_hello_example_takes_the_port_and_sends_nothing_as_its_readme_states() {
+    let ws = stress_copy("hello");
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(
+        out.contains("baud 115200 asked, 115176 given (brr 1476), tx_queue 64 (not allocated: the transmit path is not built)"),
+        "{out}"
+    );
+    assert!(out.contains("not a release input:"), "{out}");
+    let elf = ws.join("derived/quartzite/hello/@default.elf");
+    assert!(std::fs::metadata(&elf).expect("no image").len() > 0);
+    clear_dir(&ws);
+}
+
+/// The first stops of the real hello program (README "What does not"): with the gap text laid in
+/// place of the take and the task, `qz build` refuses by name at the tuple `let` and then, with
+/// `split` removed, at the `Usart<Tx>` parameter. If either starts building, this test is the
+/// prompt to update the README.
+#[test]
+fn the_hello_program_as_designed_stops_where_the_readme_says() {
+    let ws = stress_copy_as("hello", "hello_gap");
+    let src = ws.join("hello/hello.qz");
+    let text = std::fs::read_to_string(&src).expect("the program");
+    let (head, _) = text.split_once("task greet() { }").expect("the stub task");
+    let real = "let (tx, rx) = uart.split();\ntask greet(out: Usart<Tx>) { out.print(\"hello, world\\n\"); }\nrun greet(tx) every 1s budget 200us;\n";
+    let tail = text
+        .split_once("run greet() every 1s budget 200us;\n")
+        .expect("run")
+        .1;
+    std::fs::write(&src, format!("{head}{real}{tail}")).expect("write");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains("qz: not built:"), "{out}");
+    assert!(out.contains("`(` is not built by this toolchain"), "{out}");
+    let text = std::fs::read_to_string(&src).expect("the program");
+    let text = text
+        .replace("let (tx, rx) = uart.split();\n", "")
+        .replace("greet(tx)", "greet(uart)");
+    std::fs::write(&src, text).expect("write");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(
+        out.contains("`Usart` is not built by this toolchain: the parameter type `Usart<Tx>`"),
+        "{out}"
+    );
+    assert!(!ws.join("derived/quartzite/hello/@default.elf").exists());
+    clear_dir(&ws);
+}
