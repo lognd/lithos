@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T18:52:37Z"
+digest = "5511211b59e53d31e02e0e3a37b4a6523536fa18113b58bd067239bc1a37cd6e"
+head = "2f9cf128427671dd4e2e633fdea638420731cdc2"
+provider = "file"
+ref = "README.md"
+size = 10380
+status = "measured"
+at = "2026-12-18T18:52:37Z"
+actor = "logandapp"
+rev = 1
