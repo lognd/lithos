@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:crates/quartzite/quartzite-mid/tests/shared*.rs"]
+new = ["creates:crates/quartzite/quartzite-mid/tests/shared*.rs", "creates:crates/quartzite/qz/tests/shared_pct.rs"]
+at = "2026-12-18T14:28:24Z"
+actor = "logandapp"
+rev = 1
