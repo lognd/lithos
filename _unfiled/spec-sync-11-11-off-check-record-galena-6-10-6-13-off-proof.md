@@ -2,7 +2,8 @@
 id = "01MA4QYHTP5NSEFVKPBVBMMK2M"
 title = "Spec sync: 11.11 off-check record, galena 6.10/6.13 off-proof row, quartzite pct trunc/wrap"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
