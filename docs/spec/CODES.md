@@ -15,14 +15,14 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (786 codes)
+- [quartzite](#quartzite) (787 codes)
 - [galena](#galena) (98 codes)
 - [cuprite](#cuprite) (142 codes)
 - [hematite](#hematite) (66 codes)
 - [fluorite](#fluorite) (55 codes)
 - [regolith](#regolith) (168 codes)
 - [tools](#tools) (29 codes)
-- [testing](#testing) (58 codes)
+- [testing](#testing) (61 codes)
 - [producers](#producers) (8 codes)
 
 ## quartzite
@@ -787,6 +787,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q82105 boot_record_mismatch` | the two programs of one product differ in the hash of their resolved `record:` or `mailbox:` | v1 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/quartzite/Q82105_boot_record_mismatch/` |
 | `Q82106 update_task_wrong_image` | update task run, or a `Slots` part passed, outside the program whose `vectors:` is its app image | v1 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q82106_update_task_wrong_image/` |
 | `Q82107 image_format_unmet` | bootloader `<b>` expects image format `<f>`; the image produces no `fixed .. = from link(<generator>)` record for it | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q82107_image_format_unmet/` |
+| `Q82108 fault_slot_bound` | vector slot `<n>` (NMI or HardFault) of the image is bound to `<row>`, not to the vector stub of `@rt.panic.enter` | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q82108_fault_slot_bound/` |
 | `Q84420 runtime_ledger_escape` | generated `<unit>` writes `<register block>`; `<resource>` is not in the runtime ledger; or, note `ram`: the image reserves RAM cell `<symbol>` that is no program static, frame or ledger row (compiler defect; report it) | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84420_runtime_ledger_escape/` |
 | `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`, among them an undefined weak reference and a common symbol, decision N14-Q229); `<fix>` | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84421_extern_object_escapes/` |
 | `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block (runs only where `[toolchain].cc` exists, N14-Q222) | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84422_extern_header_mismatch/` |
@@ -1455,9 +1456,12 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `T50405 fidelity_requirement_unmet` | `result of t omits dead_time_distortion; the requirement needs fidelity covers [dead_time_distortion]` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/galena/T50405_fidelity_requirement_unmet/;conformance/lithos/T50405_fidelity_requirement_unmet/` |
 | `T50406 within_across_resampler` | `within(rel_eps) across resampler world.rate -> imu.rate; compare at one rate` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/galena/T50406_within_across_resampler/` |
 | `T50407 b2b_mismatch` | `b2b bitexact on i_dq differs at step 412 (sim 0x1a3f, twin 0x1a40); fix the lowering or write b2b within(<term>)` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/lithos/T50407_b2b_mismatch/` |
+| `T50408 tick_overflow` | `run <r>: master tick overflowed u64 at step <n>; shorten the run or coarsen the lcm rate` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/lithos/T50408_tick_overflow/` |
+| `T50409 cross_check_absent` | `test <t> at sim: no cross-backend check ran; add a backend to [sim] backends or run with the second backend` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/lithos/T50409_cross_check_absent/` |
 | `T50501 sim_obligation_open` | `sim obligation open: board.u3.hang (no run reached it); add a test or assume(sim_obligation: board.u3.hang, because: .., expires: ..)` | v0 | [11_11_conformance_suite.md](lithos/11_testing/11_11_conformance_suite.md) | `conformance/lithos/T50501_sim_obligation_open/` |
 | `T50502 compliance_test_unmeasured` | release with a compliance `test` rule closed only by a `document` row or a `sim` result; message: `compliance rule iec62368.touch_current is a test rule; it closes only on a passing bench_result for its rung` | v0 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/lithos/T50502_compliance_test_unmeasured/` |
 | `T50503 world_model_absent` | test `<t>` at `<level>`: world `<w>` has no model of `<resource>` taken by the program, or the test declares no fake of foreign function `<fn>` (quartzite 41.10a); the test did not run; add the model or run at bench | v0 | [11_4_scenarios_worlds_faults.md](lithos/11_testing/11_4_scenarios_worlds_faults.md) | `conformance/lithos/T50503_world_model_absent/` |
+| `T50504 p_claim_inexact_variates` | `test <t>: world <w> uses midpoint variates; p(..) is not a sample of the distribution; use sampled variates or state a bound` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/lithos/T50504_p_claim_inexact_variates/` |
 | `T50601 validation_overlaps_fit` | `lithos identify .. --from r0042 --validate r0042`; message: `validation set overlaps fit set (serial 0042); name a held-out bench_result` | v0 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/lithos/T50601_validation_overlaps_fit/` |
 | `T50602 fit_workspace_dirty` | `check --release` reads a fit carry whose request records `vcs_revision: <hash> dirty`; message: `fit app.plant.k was run from a dirty workspace; commit and re-run lithos identify` | v0 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/lithos/T50602_fit_workspace_dirty/` |
 | `T50603 spent_data_leak` | `trace esc.trace.spin_down.bench.article.3 is spent by fit cuprite:esc_a.drive_a.fit; name a trace no fit consumed` | v0 | [11_5_cosimulation.md](lithos/11_testing/11_5_cosimulation.md) | `conformance/lithos/T50603_spent_data_leak/` |
