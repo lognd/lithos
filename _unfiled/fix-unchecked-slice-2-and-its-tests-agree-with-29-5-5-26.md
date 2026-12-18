@@ -2,12 +2,12 @@
 id = "01MA3Y6TM09WCPM202VN533R0Y"
 title = "fix: UNCHECKED_SLICE_2 and its tests agree with 29.5.5 (26 names, image_* unbuilt)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T06:42:37Z"
-updated = "2026-12-18T06:42:48Z"
+updated = "2026-12-18T06:43:32Z"
 scope = ["crates/quartzite/quartzite-mid/**", "changelog.d/**"]
 
 [[acceptance]]
