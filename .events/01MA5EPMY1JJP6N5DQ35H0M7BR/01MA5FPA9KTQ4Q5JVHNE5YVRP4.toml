@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:07:19Z"
+digest = "199527ec449af3d713d9cdce30e86994cabcf574f789c5a42f1914e96aca9420"
+head = "e9912006e716509ca09d356ff9c8203819b69ff6"
+provider = "file"
+ref = "docs/spec/lithos/registry/keywords.tsv"
+size = 213199
+status = "measured"
+at = "2026-12-18T21:07:19Z"
+actor = "logandapp"
+rev = 1
