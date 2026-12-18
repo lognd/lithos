@@ -287,7 +287,7 @@ fn a_missing_runtime_entry_is_q34401() {
 fn the_unchecked_list_is_exactly_this() {
     let g = blinky_graph();
     let want = spec_unchecked_list();
-    assert_eq!(want.len(), 22, "29.5.5 names twenty-two checks: {want:?}");
+    assert_eq!(want.len(), 26, "29.5.5 names twenty-six checks: {want:?}");
     assert_eq!(g.unchecked(), want.as_slice());
     assert_eq!(g.unchecked(), UNCHECKED_SLICE_2);
 }
