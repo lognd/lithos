@@ -1,0 +1,8 @@
+kind = "create"
+title = "quartzite: pct<u8> and ranged pct<u8> (N14-L491 scale), pct spec gaps note"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T03:07:26Z"
+actor = "logandapp"
+rev = 1
