@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/pct.rs", "conformance/quartzite/Q25517_pct_form_not_built__wrap*/**", "crates/quartzite/quartzite-front/tests/wrap_decimal.rs"]
+new = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/pct.rs", "conformance/quartzite/Q25517_pct_form_not_built__wrap*/**", "crates/quartzite/quartzite-front/tests/wrap_decimal.rs", "crates/quartzite/quartzite-front/tests/diag.rs"]
+at = "2026-12-18T16:53:20Z"
+actor = "logandapp"
+rev = 1
