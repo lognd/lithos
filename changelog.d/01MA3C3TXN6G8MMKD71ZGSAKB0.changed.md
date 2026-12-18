@@ -1,0 +1,1 @@
+quartzite and cuprite workspaces declare bench scopes in lithos.toml [bench_scopes]; a bench on a dyn term is accepted only for a declared article scope, undeclared and rig scopes are refused R26327 (N14-L504).
