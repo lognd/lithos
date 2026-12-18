@@ -2,12 +2,12 @@
 id = "01MA436VPX432BA82B9MAVPCNA"
 title = "ERC E13: cross-facet identity compare (C51301 facet_mismatch)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T08:10:01Z"
-updated = "2026-12-18T08:10:21Z"
+updated = "2026-12-18T08:10:22Z"
 scope = ["crates/cuprite/cuprite-board/src/facet_consistency.rs", "crates/cuprite/cuprite-board/tests/facet_consistency.rs", "conformance/cuprite/C51301*/**", "conformance/cuprite/_fixtures/pkgs/lib.fx/**", "docs/notes/ERC_E13_E14_GAPS.md"]
 
 [[acceptance]]

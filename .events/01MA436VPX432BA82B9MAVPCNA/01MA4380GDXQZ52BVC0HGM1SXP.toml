@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/MAVPCNA; scope: crates/cuprite/cuprite-board/src/facet_consistency.rs, crates/cuprite/cuprite-board/tests/facet_consistency.rs, conformance/cuprite/C51301*/**, conformance/cuprite/_fixtures/pkgs/lib.fx/**, docs/notes/ERC_E13_E14_GAPS.md; ttl 7200s"
+at = "2026-12-18T08:10:22Z"
+actor = "logandapp"
+rev = 1
