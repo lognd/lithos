@@ -1,0 +1,11 @@
+kind = "evidence"
+captured_at = "2026-12-18T21:03:45Z"
+digest = "3973a5cbe6cf6c7ee96be50b420521e6d46c7faa026b7a0c659de31b2061756d"
+head = "90680957beea3f621b2fb9d819f9833cee21ae55"
+provider = "file"
+ref = "docs/using_cup.md"
+size = 9067
+status = "measured"
+at = "2026-12-18T21:03:45Z"
+actor = "logandapp"
+rev = 1
