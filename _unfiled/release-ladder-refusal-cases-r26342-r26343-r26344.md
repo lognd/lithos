@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T14:58:58Z"
-updated = "2026-12-18T14:59:01Z"
+updated = "2026-12-18T16:08:35Z"
 scope = ["conformance/lithos/R26342_gating_debt_exceeded/**", "conformance/lithos/R26343_residual_open_at_release/**", "conformance/lithos/R26344_waiver_ceiling_exceeded/**"]
 
 [[acceptance]]
 text = "R26343 residual_open_at_release, R26342 gating_debt_exceeded and R26344 waiver_ceiling_exceeded each have a live non-stub case with a refuse side and an accept twin differing by the one stated fix; stanza lint and conformance gates pass"
-bound = false
+bound = true
 +++
