@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA5P267JKC0PA7M5W6TVZ39A"
+text = "ci red on experimental: corpus stanza lint"
+at = "2026-12-18T22:58:53Z"
+actor = "logandapp"
+rev = 1
