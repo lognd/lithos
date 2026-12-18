@@ -7,9 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:01:08Z"
-updated = "2026-12-18T20:01:12Z"
+updated = "2026-12-18T20:02:28Z"
 labels = ["creates:conformance/cuprite/C53503_lifecycle_refused__*/**", "creates:conformance/cuprite/C53124_any_of_guarantee_empty*/**", "creates:conformance/lithos/M00101_lock_mismatch__*/**"]
-scope = ["docs/spec/cuprite/7_12_netlist_demand_select.md", "conformance/cuprite/C53503_lifecycle_refused/**", "conformance/cuprite/C53501_at_risk/**", "conformance/cuprite/C53503_lifecycle_refused__*/**", "conformance/cuprite/C53124_any_of_guarantee_empty*/**", "conformance/lithos/M00101_lock_mismatch__*/**"]
+scope = ["docs/spec/cuprite/7_12_netlist_demand_select.md", "conformance/cuprite/C53503_lifecycle_refused/**", "conformance/cuprite/C53501_at_risk/**", "conformance/cuprite/C53503_lifecycle_refused__*/**", "conformance/cuprite/C53124_any_of_guarantee_empty*/**", "conformance/lithos/M00101_lock_mismatch__*/**", "conformance/cuprite/_examples/invalid/7_12_select_facet_mismatch.cup", "conformance/cuprite/_examples/index.toml"]
 
 [[acceptance]]
 text = "7_12 l.43, Locking row, swap row 1, Naming row, u5 comment, Alternates, any_of sentence and Lifecycle paragraph carry the CUPRITE_AUDIT rulings VB1 VB2 VB3 VB4 text"
