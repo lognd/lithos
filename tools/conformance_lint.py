@@ -193,6 +193,10 @@ def check_case(case, rel, reg, st, err, warn, dir_name=None, differential=False)
                 err('dir_not_emitter', '%s emitter %s wants %s/' % (rel, emitter, '/'.join(sorted(want))))
     has_ws = [d for d in ('refuse', 'accept', 'a', 'b') if os.path.isdir(os.path.join(case, d))]
     if status == 'stub':
+        # a stub differential case may hold its a/ b/ workspaces and golden.txt (11.11: it stays a
+        # stub until `lithos check` passes on a/); refuse/ and accept/ are never allowed in a stub
+        if kind == 'differential':
+            has_ws = [d for d in has_ws if d not in ('a', 'b')]
         if has_ws:
             err('stub_has_workspace', '%s has %s' % (rel, ', '.join(has_ws)))
         return t

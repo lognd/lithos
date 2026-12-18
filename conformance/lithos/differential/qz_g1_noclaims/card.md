@@ -1,3 +1,5 @@
 R26345 erasure_violated -- differential case qz_g1_noclaims
-the quartzite G.1 workspace, edit (b) (decision N14-L73); a/ and b/ not yet written (DEFECTS.md D-DIFF-1)
+the quartzite G.1 workspace (the BLDC `esc` slice of lithos 14.5, a copy of `examples/bldc_esc`), edit (b) (decision N14-L73); b/ removes every inline `require` and `expect` row except `require hard_fault` (C53813 hard_fault_row_missing; the board has no heartbeat row): the firmware `require i_bound` row, the board `require` rows other than `hard_fault`, and the `expect` row of the test; the `progress`, `unmodelled` and `variant` rows stay (keyworded rows export carries, 11.11 differential rules)
+join: not run (M1): `lithos check` publishes no carry yet, so the case stays a stub (decision N14-L545); a/ and b/ and golden.txt exist and the golden is the hash of a real `qz build` of a/
+note: the `board` member is not quartzite, so the runner returns not_run for edit (b) until it compares canonical bodies (docs/notes/LC1_GAPS.md G2); the cup netlist bodies of a/ and b/ differ only in their `request_hash`, `hash`, `self_hash` and `source` lines
 fix: a defect of the tool: report it with the case; the design needs no change

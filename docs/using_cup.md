@@ -24,26 +24,30 @@ cup check [<board>] [--workspace <dir>] [--deny-unchecked]
 | `--deny-unchecked` | refuse any board with an item reported unchecked (below); given once |
 
 The workspace is the nearest directory, from the current one upwards, whose `lithos.toml` has a
-`[workspace]` table. A board is a `.cup` file under a member directory; `derived/` and
+`[workspace]` table. Run from anywhere else (the repository root, a directory with no
+`lithos.toml`) or with a `--workspace` that is not one, `cup` and `qz` print `M00125
+manifest_incomplete: missing [workspace]` and exit 1: `cd` into the example, or pass
+`--workspace <dir>`. A board is a `.cup` file under a member directory; `derived/` and
 directories whose name starts with `.` are not read.
 
 Any other verb is refused as `M00104 argument_unresolved`, exit 1. `cup export` is the one
-verb that is named and not built: it prints `cup: not built: the verb export` and exits 3.
+verb that is named and not built: it prints ``cup: not built: the verb `export` `` and exits 3.
 The line `check: 0 error, 0 report; exit 3` that follows the `not built` message reads like
 success: exit 3 is not success.
 
 There is no `--help`, `--version` or `--format`; an unknown flag, `--deny-unchecked` written
-twice or a second board name is `M00104`.
+twice or a second board name is `M00104 argument_unresolved`.
 
 ## What a run prints
 
 For each board, in this order (`not checked`, `unchecked claims` and the notes go to stderr; the
 arrow line and the last line go to stdout, so a terminal may interleave them differently):
 
+The transcript below is shortened: a real `not checked` line lists every name, and the counts
+are those of this board and of an earlier build (the erc count falls as electrical rules gain
+code, so your build prints the current number).
+
 ```text
-(shortened here: a real `not checked` line lists every name; the counts are those of this board
-and of an earlier build: the erc count falls as electrical rules gain code, so your build prints
-the current number)
 cuprite:sensor_board@b: not checked: assumed, carry, correlated, erc:E10, erc:E11, ..
 cuprite:sensor_board@b: unchecked claims: 7 require rows, 23 other rows, and N erc rows; none of them changes the exit code
 cuprite:sensor_board@b -> .lithos/run/board/cuprite/sensor_board@b.board_netlist.lart
@@ -104,8 +108,8 @@ Without the flag the lists above never change the exit code. With it (decision
 [N14-L502](spec/DECISIONS.md#n14-l502)), every board that reports an unchecked item is refused
 as `M00129 unchecked_denied`, exit 1, naming the board and each item, `erc:E<n> unproved`
 included. While any `erc` row has no running code it is among the items, so on this build
-`cup check --deny-unchecked` refuses every board and writes nothing. It is for a future build in which the list can be empty; do not put it in a
-script yet.
+`cup check --deny-unchecked` refuses every board and writes nothing. It is for a future build in which the list can be empty;
+do not put it in a script yet.
 
 ## A refused run leaves no netlist
 

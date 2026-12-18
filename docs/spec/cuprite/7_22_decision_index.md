@@ -38,7 +38,7 @@ Every design question this chapter once left open is decided below, or cut to a 
 | Q791 `stackup` record provenance and a two-layer example | one record-level `source` after the closing brace covers every field; a field's own `source` overrides it; the two-layer form is shown | v0 | a fab stackup sheet is one document | [7.19](7_19_complete_example.md) |
 | Q728 binding a stackup layer to a ref or rail | layer names are labels in v0 and v0.5; binding, and split-plane regions, v1 | v1 | `return_path` stays derived from refs until a plane source exists | [7.19](7_19_complete_example.md) |
 | the sensor board's `board_mech` | the board authors a `mech { }` block (CU-M1), exported as `cuprite:sensor_board@b.board_mech`, which hematite's examples read | v0 | the authoring form exists; hematite's examples read it | [7.19](7_19_complete_example.md) |
-| the sensor board's thermal export | replaced by `temp_assumed u1` (CU-B4), a v0 row; rev b is unproved by the water loop (ambient), rev c is proved | v0 | the board-wide assumed temperature and `thermal_load` export no longer exist | [7.19](7_19_complete_example.md) |
+| the sensor board's thermal export | replaced by `require part_temp u1` (spelled `temp_assumed u1` before N14-C115) (CU-B4), a v0 row; rev b is unproved by the water loop (ambient), rev c is proved | v0 | the board-wide assumed temperature and `thermal_load` export no longer exist | [7.19](7_19_complete_example.md) |
 | the second complete example | `esc_a rev r1` (BLDC inverter) in final syntax with its expected results; `esc_f` as its RTL-PWM variant | v0 | the drive rules need one worked board | [7.19](7_19_complete_example.md) |
 | spelling of a sense-chain divider stage | `stage div = divider(top: <r>, bottom: <r>);`, the form of `rc(r:, c:)` | v0 | the example named an undeclared part | [7.19](7_19_complete_example.md) |
 
@@ -87,8 +87,8 @@ Every design question this chapter once left open is decided below, or cut to a 
 | Item | Decision | Tier | Rationale | Rule in |
 |---|---|---|---|---|
 | Q115 more than one tier per compiler in a toolchain | one tier per compiler per release; the version key only refuses a mismatch | v0 | no second version axis | [7.21](7_21_v0_cut_and_tiers.md) |
-| Q44 thermal outcome of a board no fluorite system proves | its `temp_assumed` rows are `C53905 thermal_intent_unproved` and refuse release; a board with no row releases with `thermal: unchecked` | v0 | the obligation is visible; air-cooled boards have a fluorite v0 path | [7.21](7_21_v0_cut_and_tiers.md) |
-| Q152 per-part assumed temperature | one `temp_assumed` row per part; no board-wide value | v0 | one spelling, already required by the fluorite rows | [7.3](7_3_board_model.md), [7.21](7_21_v0_cut_and_tiers.md) |
+| Q44 thermal outcome of a board no fluorite system proves | its `part_temp` rows (spelled `temp_assumed` before N14-C115) are `C53905 thermal_intent_unproved` and refuse release; a board with no row releases with `thermal: unchecked` | v0 | the obligation is visible; air-cooled boards have a fluorite v0 path | [7.21](7_21_v0_cut_and_tiers.md) |
+| Q152 per-part assumed temperature | one `part_temp` row per part (spelled `temp_assumed` before N14-C115); no board-wide value | v0 | one spelling, already required by the fluorite rows | [7.3](7_3_board_model.md), [7.21](7_21_v0_cut_and_tiers.md) |
 | Q339 passive power rating | within E7 | v0.5 | E7 computes per-element dissipation from v0.5 | [7.21](7_21_v0_cut_and_tiers.md) |
 | Q584 hot loop | the `hot_loop` row of `pcb_intent`, proved by `layout_check` | v0.5 | the bridge commutation loop is its second instance | [7.21](7_21_v0_cut_and_tiers.md), [7.14](7_14_pcb_intent_layout.md) |
 | Q585 I2C pull-up lower bound | within E10 | v0.5 | one bus rule, both bounds | [7.21](7_21_v0_cut_and_tiers.md) |

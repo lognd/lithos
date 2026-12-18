@@ -2,6 +2,9 @@
 
 Status: current
 
+New here: the quickstart is in the [repository README](../README.md#quickstart); the runnable
+workspaces are in [examples/](../examples).
+
 ## Guides
 
 - [Building lithos](build.md): prerequisites, build, tests, contributing.

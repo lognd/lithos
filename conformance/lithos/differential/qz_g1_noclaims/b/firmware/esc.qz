@@ -1,0 +1,54 @@
+use cuprite:esc_a@r1.board_netlist as board;          // 2.1; the board carry (16.1)
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 0 }   // slice 1 has no `requires: ladder` line and no counted waiver (IP-7)
+runtime {
+    tick: periodic(board.tim6, at: 50kHz), cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
+    dispatch: [board.pendsv, board.spare(0)], budget_timer: board.tim7,
+    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: [zero(.bss), copy(.data, from: flash)],
+    vectors: board.image.app, idle: wfi, fpu: save_in_isr(false),
+    panic: reset_after(blackbox), timing: measured,    // every architecture exception no context survives reaches the generated prologue (CANON K37 (a))
+}
+let cause = board.reset_cause;
+plant drive = cuprite:esc_a.drive_a#fit=0;            // slice 1 pins fit 0 (IP-6); quartzite G.1 pins #fit=2
+let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // 5.1a; CANON K2 carrier premise; K37 break path admitted
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
+let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
+let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
+let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);   // chopper brake_a (cuprite 7.19): the main output drives the low, sinking switch (net role brake_sink, cuprite 7.3); board.brake_a.t_dead_ctl; its break joins the prologue (CANON K37 (a))
+let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
+let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + sample_time: the hold instant, quartzite 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
+let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
+let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
+let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
+task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
+    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    state st_q: PidState<V<fixed<i16, 11>>> = .zero;
+    let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
+    let rf = r.get() orelse return;
+    let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
+    let vd = std.control.pid(rf.id - i.d, cfg_d, &st_d, pwm.sat);         // aw: back_calc(kb) (CANON K28); the error input is Q +/- auto (34.0)
+    let vq = std.control.pid(rf.iq - i.q, cfg_q, &st_q, pwm.sat);
+    pwm.duty(svm(inv_park([vd, vq], theta))) commit at tim1.update;       // T20202 commit_point_missing met; owner quartzite (CANON K6a); one grouped write
+}
+task regen(vbus: Sensor<auto>, brake: Pwm) {
+    let v = vbus.read() orelse return;
+    unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }   // cuprite 7.19 cites quartzite:esc.regen.terms.detect
+    if v.hi > 31.2V { brake.duty(100%) commit at tim1.update; } else if v.lo < 30.5V { brake.duty(0%) commit at tim1.update; }   // H14 action, guard rule (cuprite 7.5 H14): set on .hi at the row's when level 31.2V (10.1), release on .lo below 30.5V, above the 30V supply top (12.7); the 125us bound: period 20 + deadline 20 + commit wait 50 + v_bus chain delay 31.8 + conversion age 1.1 = 122.9us (12.7)
+}
+adc1.eos -> run current(ia, ib, enc, refs, pwm, &cause) deadline 40us budget 18us;   // released by the sequence tim1.update triggered: T = 50us from the route, no tick (22.2)
+run regen(vbus, brake) every 20us deadline 20us budget 4us;               // above current: derived levels (20.1)
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf current; leaf regen; }   // alive bounds derived (21.4): detection 250ms + T_hw; MCU-timer PWM: no heartbeat clause; CU-B2 row 1 proved by task current's prologue (23.5, CANON K37)
+
+progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;             // regen path, H14; matches cuprite 7.19's row (same bound, observable `v_bus`, same `when` arm, CANON K7)
+unmodelled rel_eps {
+    a1a_on:  dyn     on i_dq = band(+-0.5%) source("lib.st.stm32g474ceu6 timer and adc rows, authored") retire: twin,
+    a1a_off: dyn     on i_dq = band(+-1%) source("lib.example.shunt_1m_2512 tolerance row, authored") retire: identify(conform),
+    a1b:     dyn     on fault = band(0..=1) source("stm32g4 errata ES0430, authored") retire: identify(fault_inject),   // not excepted in slice 1 (IP-7)
+    a2       = board.i_a.terms.offset,                                  // cited, owned by cuprite (CANON K3)
+    t_adc    = board.i_a.terms.trigger_delay,                           // cited; not re-banded
+    a5:      delay   on duty_abc = band(expr(max(0, response_time.hi - deadline_assumed) + jitter.hi)) source(wcet.current) retire: twin,   // CANON K9 A5 row
+    a6:      param   on i_dq = exact source(proof(a6_manifest)) retire: proof,   // Proof@1 from the lowering_manifest derivation plus the zero-mismatch b2b run of this image (CANON K9, K32, K33)
+    a7:      delay   on duty_abc = band(0ns..=2.5ns) source("board oscillator 50 ppm x 50 us carrier period, authored") retire: bench(clock),
+}
+variant release within(rel_eps);
