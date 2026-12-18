@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q26506_rate_step_below_grid/
+schema = 1
+code = "Q26506"
+slug = "rate_step_below_grid"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "4.12"
+message_contains = []
