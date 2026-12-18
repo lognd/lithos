@@ -7,11 +7,11 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T03:21:01Z"
-updated = "2026-12-18T03:21:40Z"
+updated = "2026-12-18T03:25:19Z"
 labels = ["creates:examples/hello/**"]
 scope = ["examples/hello/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
 text = "qz build of examples/hello exits 0 and prints the usart1 take line; the designed program stops at named not-built messages (nextest in qz examples)"
-bound = false
+bound = true
 +++

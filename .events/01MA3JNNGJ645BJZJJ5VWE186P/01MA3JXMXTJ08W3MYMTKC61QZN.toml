@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T03:25:19Z"
+digest = "81adfb7d36a29350a5aed0cf53cc0f45b4288438d261ffc849f3a79ea4500316"
+exit_code = 0
+head = "6738ed3b6135f256aaef0903de3c02ecbeb0dc04"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b40ac8b0-6c46-4788-9de1-45f81df937ad with nextest profile: default
+    Starting 2 tests across 23 binaries (199 tests skipped)
+        PASS [   1.032s] qz::examples the_hello_program_as_designed_stops_where_the_readme_says
+        PASS [   1.170s] qz::examples the_hello_example_takes_the_port_and_sends_nothing_as_its_readme_states
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.171s] 2 tests run: 2 passed, 199 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(hello)'"
+size = 676
+status = "measured"
+test_count = 2
+tests_digest = "8793ef1e4c42f9b3ccb5958bfd7c61aeb6a32ca17cf7cf991bc7241661650b7e"
+at = "2026-12-18T03:25:19Z"
+actor = "logandapp"
+rev = 1
