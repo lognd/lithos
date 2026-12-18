@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4PMEECF23CTN717X32ZT74"
+text = "base ci red on experimental (corpus conformance_sources_parse)"
+at = "2026-12-18T13:49:33Z"
+actor = "logandapp"
+rev = 1
