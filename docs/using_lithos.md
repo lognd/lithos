@@ -1,6 +1,6 @@
 # Using lithos
 
-Status: current
+Status: current for the binaries built from the checkout you read; rebuild after `git pull` (see [Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed; lines marked as varying differ per build.
 
 `lithos` is the umbrella command of the toolchain: the specification gives it the core verbs, the
 simulation test run, `identify`, the workspace join and the release record

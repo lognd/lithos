@@ -24,7 +24,20 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ../../target/debug/cup check
 ../../target/debug/qz check
 ../../target/debug/qz build
+../../target/debug/qz test
 ```
+
+If you set `CARGO_TARGET_DIR`, replace `../../target` with that directory. Show the exit status
+with `echo $?` (Git Bash) or `$LASTEXITCODE` (PowerShell).
+
+`cup check` prints, to stderr, a `not checked:` line and an `unchecked claims:` line, then
+`cuprite:sensor_board@b -> .lithos/run/board/cuprite/sensor_board@b.board_netlist.lart` and
+`check: 0 error, 0 report; exit 0` (see [Using cup](../../docs/using_cup.md)). `qz build` writes
+`derived/quartzite/hello/@default.elf`, `@default.lir` and `@default.annotation.json`, and lists the
+32 release checks it did not run. `qz test` is run from this directory: it prints
+`tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, a `qz: not built:`
+line for `hello/tests/hello_prints.qz`, and exits 3. `hello/gaps/hello.qz.gap` is never read: `qz`
+reads only `.qz` files.
 
 `qz check` and `qz build` end exit 0 (the empty task and the port setup were accepted). Both print
 `usart usart1: 8n1, baud 115200 asked, 115176 given (brr 1476), tx_queue 64 (not allocated: the transmit path is not built)`;

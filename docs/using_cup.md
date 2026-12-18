@@ -1,6 +1,6 @@
 # Using cup
 
-Status: current
+Status: current for the binaries built from the checkout you read; rebuild after `git pull` (see [Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed; lines marked as varying differ per build.
 
 `cup` is the checker of cuprite, the board language of lithos. This page says what the `cup`
 built from this tree does today. Build it first ([Building lithos](build.md)). The language
@@ -9,6 +9,11 @@ much more than is built.
 
 `cup check` is the first step of every example: it writes the board's netlist, and `qz` reads
 that netlist for the pins and peripherals of the firmware ([Using qz](using_qz.md)).
+
+Terms used below (netlist, facet, carry, erc, workspace, member) are defined in
+[Words used here](using_qz.md#words-used-here) and the [glossary](spec/GLOSSARY.md). To run it,
+`cd` into an example workspace and run `../../target/debug/cup check` (replace `../../target` with
+`CARGO_TARGET_DIR` if you set it; `.exe` on Windows).
 
 ## Verbs and flags
 
@@ -36,7 +41,10 @@ The line `check: 0 error, 0 report; exit 3` that follows the `not built` message
 success: exit 3 is not success.
 
 There is no `--help`, `--version` or `--format`; an unknown flag, `--deny-unchecked` written
-twice or a second board name is `M00104 argument_unresolved`.
+twice or a second board name is `M00104 argument_unresolved` (`cup --version` prints it with the
+note that `--version` is not a verb of `cup`). The specification gives every product binary
+`--version` and every verb `--format` ([the lithos command](spec/lithos/10_tools/10_1_lithos_cli.md));
+`cup` has neither yet, `qz` has both. This is a known gap, not a choice.
 
 ## What a run prints
 

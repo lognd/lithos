@@ -1,6 +1,6 @@
 # Building lithos
 
-Status: current
+Status: current for the binaries built from the checkout you read; rebuild after `git pull` (see [Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed; lines marked as varying differ per build.
 
 How to build the toolchain from source and run the repository checks. To use the compiler once it
 is built, read [Using qz](using_qz.md).
@@ -37,6 +37,9 @@ The binaries are `target/debug/cup` and `target/debug/qz` (`.exe` on Windows). `
 (`cargo build --workspace`) is a stub that prints nothing and exits 3 ([Using lithos](using_lithos.md)). On a machine with little
 memory, limit the parallel jobs with `cargo build -p cup -p qz -j 2`.
 
+After `git pull`, run `cargo build -p cup -p qz` again: a stale binary reads the examples with an
+old grammar and refuses package files with `R10201 syntax_unexpected`.
+
 Check the build on the example workspace:
 
 ```sh
@@ -46,8 +49,10 @@ cd examples/blinky
 ../../target/debug/qz build
 ```
 
-`qz check` and `qz build` finish with `0 error, 0 report; exit 0`. `qz test` ends exit 3 by
-design: it executes no test yet ([Using qz](using_qz.md)).
+`cup check`, `qz check` and `qz build` finish with `0 error, 0 report; exit 0`. `qz test` ends
+exit 3 by design: it executes no test yet. Run it from `examples/blinky` to see the line
+`tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, then `qz: not built:`
+for `blinky/tests/blink_toggles.qz` ([Using qz](using_qz.md)).
 
 If `CARGO_TARGET_DIR` is set, the binaries are under it instead of `target/`.
 

@@ -1,6 +1,6 @@
 # Using qz
 
-Status: current
+Status: current for the binaries built from the checkout you read; rebuild after `git pull` (see [Building lithos](build.md#build-the-compiler)). A transcript is shown as it was observed; lines marked as varying differ per build.
 
 `qz` is the compiler of quartzite, the firmware language of lithos. This page says what the
 `qz` built from this tree does today. Build it first ([Building lithos](build.md)). The language
@@ -40,7 +40,7 @@ A second argument, or any argument to `check`, is `M00104 argument_unresolved`.
 |---|---|
 | `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
 | `qz build` | checks, then writes the ELF image and two companion files |
-| `qz test` | checks the names of the test files and judges each `test` item; executes none yet (below) |
+| `qz test` | checks the names the test files use and refuses a bad `skip`; executes no test yet, so every run ends `tests: executed 0 ..` and exit 3 (not a failure of your program; below) |
 | `qz --version` | prints the version (`qz 0.1.0 build=none` from a source build; a `build=none` qz cannot do a release build, see `--release` below) |
 
 | Flag | Meaning |
@@ -67,6 +67,9 @@ so it refuses every release build; N14-L425).
 name with `R20201 name_unresolved` or `Q18212 expect_not_probe`), refuses a `skip` without `assumed(..)`
 as `T10101 skip_unwaived`, then prints `tests: executed N (passed P, failed F), waived W, refused R,
 not executed X` and one line per test it did not execute, naming the file, the test and the reason.
+Run from `examples/blinky` it prints `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not
+executed 1`, then `test: 0 error, 0 report; exit 3`, then a `qz: not built:` line that names
+`blinky/tests/blink_toggles.qz:4:1` and says the `sim` world has no model of the board.
 A test it did not execute is never counted as passed; while any is not executed the exit is 3.
 
 ## The example workspace
@@ -86,6 +89,11 @@ cd examples/blinky
 ../../target/debug/qz check
 ../../target/debug/qz build
 ```
+
+If you set `CARGO_TARGET_DIR`, replace `../../target` with that directory. Show the exit status
+with `echo $?` (Git Bash) or `$LASTEXITCODE` (PowerShell). A run from `examples/blinky` ends
+`0 error, 0 report; exit 0` for `cup check`, `qz check` and `qz build`; `qz test` is described
+below.
 
 `cup check` (built with `cargo build -p cup`) writes the board's netlist under `.lithos/run/`,
 which `qz` reads. If you run `qz` before `cup check`, or after a refused or cleaned run, `qz`
@@ -118,9 +126,13 @@ Codes are listed in the [code registry](spec/CODES.md).
 
 The first sentence after the slug is the registry's general description of the code; it can be
 broader than your mistake. The line that starts `= note:` is about your line, and a `= fix:` line
-says what to write. A reference such as `(21.4)` or `(3. Syntax)` is a section number of the
-quartzite specification (`docs/spec/quartzite/`); cuprite numbers are `7.x` and shared ones are
-written `lithos N`. Find a section with `grep -rn "^# 21.4" docs/spec`. Example: `led.set(1)` in
+says what to write. A reference such as `(21.4)` is a section number of the quartzite
+specification (`docs/spec/quartzite/`); cuprite numbers are `7.x`; a number written `lithos N` or a
+name such as `(3. Syntax; 13. Compiler)` is a section of the lithos specification
+(`docs/spec/lithos/`). Section titles start with the number, so `grep -rn "^# 21\.4 " docs/spec`
+finds `# 21.4 ..`. A whole-number section can exist in several products (`# 13.` is lithos
+Compiler architecture and quartzite Time), so name the product directory:
+`grep -rn "^# 13\. " docs/spec/lithos`. Example: `led.set(1)` in
 the blinky task is `R25301 kind_mismatch`, whose registry paragraph talks about torque and energy;
 the `= note:` line (a number where a `bool` is expected) is the cause.
 
