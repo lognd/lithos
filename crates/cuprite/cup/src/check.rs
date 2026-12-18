@@ -9,6 +9,8 @@ use cuprite_board::{Compiled, compile_board};
 use cuprite_front::{Failure, Source, read_board};
 use regolith_diag::{Diagnostic, ExitClass, Registry, exit_class, render_text};
 
+use crate::erc_report;
+
 const MANIFEST: &str = "lithos.toml";
 const SUFFIX: &str = ".board_netlist.lart";
 
@@ -381,6 +383,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
             })?;
         let _ = writeln!(out.stdout, "{} -> {rel}", c.carry.subject());
         push_not_checked(out, c);
+        push_erc_report(out, c);
         push_unchecked_claims(out, c);
         push_notes(out, c);
         let committed = rel
@@ -400,25 +403,28 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
 /// N14-L505). A row leaves this list when its code runs and either proves or refuses; a row
 /// that is only partly read (E10 reads the pull rise time of C51002 only, E13 the part
 /// resolution only) stays on it. E1, E3 and E4 run; E7, E9, E17, E18 and the bank half of E11
-/// are v0.5 and E21 to E24 are no rows (7.5).
+/// are v0.5 and E21 to E24 are no rows (7.5). The per-board set is this list plus the rows the
+/// board leaves `unproved` (`erc_report`, N14-L507).
 const ERC_NOT_RUN: [&str; 15] = [
     "erc:E2", "erc:E5", "erc:E6", "erc:E8", "erc:E10", "erc:E11", "erc:E12", "erc:E13", "erc:E14",
     "erc:E15", "erc:E16", "erc:E19", "erc:E20", "erc:E25", "erc:E26",
 ];
 
-/// The names a compiled board reports unchecked: each erc row no build runs and every skipped
-/// row, each once, sorted (the `not checked` line of stderr).
-fn unchecked_names(c: &Compiled) -> Vec<&str> {
-    let mut names = ERC_NOT_RUN.to_vec();
-    names.extend(c.skipped.iter().map(String::as_str));
+/// The names a compiled board reports unchecked: each erc row no build runs or that the board
+/// leaves `unproved`, and every skipped row, each once, sorted (the `not checked` line of
+/// stderr). Computed per board (decision N14-L507).
+fn unchecked_names(c: &Compiled) -> Vec<String> {
+    let mut names = erc_report::report(&ERC_NOT_RUN, &c.erc).unchecked;
+    names.extend(c.skipped.iter().cloned());
     names.sort_unstable();
     names.dedup();
     names
 }
 
 /// `M00129 unchecked_denied` for one compiled board under `--deny-unchecked` (N14-L502). The
-/// erc rows that have no code are among the names (N14-L505), so a denied run refuses until the
-/// last v0 row runs: nothing is published.
+/// erc rows that have no code and the rows left `unproved` are among the names (N14-L505,
+/// N14-L507), so a denied run refuses until the last v0 row runs and proves: nothing is
+/// published.
 fn denied(c: &Compiled) -> Diagnostic {
     diagnostic("M00129")
         .arg("subject", c.carry.subject())
@@ -445,15 +451,34 @@ fn push_not_checked(out: &mut Run, c: &Compiled) {
     out.stderr.push_str(&line);
 }
 
+/// The erc lines of one compiled board (stderr): the rows checked with no subject and the
+/// missing fact of each `unproved` row (decision N14-L507).
+fn push_erc_report(out: &mut Run, c: &Compiled) {
+    let report = erc_report::report(&ERC_NOT_RUN, &c.erc);
+    let subject = c.carry.subject();
+    if !report.no_subject.is_empty() {
+        let line = format!(
+            "{subject}: checked: no subject: {}\n",
+            report.no_subject.join(", ")
+        );
+        out.stderr.push_str(&line);
+    }
+    for why in &report.why {
+        let line = format!("{subject}: unproved: {why}\n");
+        out.stderr.push_str(&line);
+    }
+}
+
 /// The fixed `unchecked claims` line of one compiled board (stderr): a count a reader cannot
 /// take for a pass.
 fn push_unchecked_claims(out: &mut Run, c: &Compiled) {
     let requires = c.skipped.iter().filter(|w| *w == "require").count();
+    let erc_rows = erc_report::report(&ERC_NOT_RUN, &c.erc).unchecked.len();
     let line = format!(
         "{}: unchecked claims: {requires} require rows, {} other rows, and {} erc rows; none of them changes the exit code\n",
         c.carry.subject(),
         c.skipped.len() - requires,
-        ERC_NOT_RUN.len()
+        erc_rows
     );
     out.stderr.push_str(&line);
 }

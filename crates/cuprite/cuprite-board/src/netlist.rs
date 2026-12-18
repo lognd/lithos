@@ -36,6 +36,9 @@ pub struct Compiled {
     /// What a `layout: kicad_pcb(..)` line is compared with (cuprite 7.20); `None` without such
     /// a line. The `Err` is the construct the view does not build.
     pub layout: Option<Result<Layout, Failure>>,
+    /// What the ERC rows reported besides refusals: unproved rows, empty subjects and whether
+    /// the netlist was complete (cuprite 7.5, decision N14-L507).
+    pub erc: crate::erc::Erc,
 }
 
 /// `text` as a quoted string.
@@ -1010,6 +1013,10 @@ pub fn compile_board(
         .collect();
     request.insert("facets", Value::Map(deps));
 
+    let erc = crate::erc::Erc {
+        complete: crate::erc::is_complete(&board),
+        ..crate::erc::Erc::default()
+    };
     Ok(Compiled {
         carry: seal(&board, request, &values),
         board: board.name,
@@ -1017,6 +1024,7 @@ pub fn compile_board(
         skipped: board.skipped,
         notes,
         layout,
+        erc,
     })
 }
 

@@ -1,0 +1,32 @@
+module chan() {
+  port din: Signal.in { transient: none(because: "fixture") }
+}
+
+// The part of the blinky sensor_board (cuprite 7.19) that the compiler reads today: facet
+// parts only, fixture facets from conformance/cuprite/_fixtures/pkgs.
+use lib.st.stm32g474ceu6 as mcu;
+use lib.fx.fx_rn4 as res;
+use lib.fx.fx_vsrc as vsrc;
+use lib.generic.led_green_0603 as led_g;
+
+board sensor_board rev b {
+    boundary { temp_amb: -20degC..=60degC source "fixture" }
+    derating: none;
+    layout: none source "fixture";
+
+    part u2: mcu;
+    part u9: vsrc;
+    part r_led: res;
+    part r_ledpd: res;
+    part d1: led_g;
+    inst ch = chan();
+
+    ref gnd: ground { u2.vss, u2.ep, r_ledpd.p2, d1.k };
+    rail v3v3 from u9.o { u2.vdd, u2.vdda, u2.vref_p, u2.vbat };
+    net led: push_pull { u2.pa5 as gpio.out, r_led.p1, r_ledpd.p1 } safe(off: low);
+    net led_a: analog { r_led.p2, d1.a }
+
+    unused u2: analog; unused { r_led.p3, r_led.p4, r_led.p5, r_led.p6, r_led.p7, r_led.p8, r_ledpd.p3, r_ledpd.p4, r_ledpd.p5, r_ledpd.p6, r_ledpd.p7, r_ledpd.p8 }: nc;
+    boot u2 { mode: fixed -> .flash, debug: swd, reset: u2.nrst }
+    power_mode run { u2: run(sysclk: 170MHz) }
+}
