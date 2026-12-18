@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "base CI of experimental is red from pre-existing checks unrelated to this change; quartzite-mid and qz nextest green on a quiet rebuild"
+at = "2026-12-18T17:11:57Z"
+actor = "logandapp"
+rev = 1
