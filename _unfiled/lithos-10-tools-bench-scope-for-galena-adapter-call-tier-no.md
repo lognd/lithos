@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:50:06Z"
-updated = "2026-12-18T21:04:07Z"
+updated = "2026-12-18T21:04:19Z"
 labels = ["creates:changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
 scope = ["docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/lithos/10_tools/10_2_magnetite.md", "changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
 
