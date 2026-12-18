@@ -1,0 +1,93 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T09:06:30Z"
+digest = "a47705142f60a98d0597abb48de3940e042bb53017bff513f73ff9a633a124f1"
+exit_code = 100
+failed_tests = ["a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set", "a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity", "every_case_of_a_checked_code_passes_both_runs"]
+head = "a4233a62faf8708c947a2c71972cb7eb383b5c40"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3f95bf4d-9b7d-43c7-998e-4bd78651e110 with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.122s] cuprite-board::corpus the_placeholder_scan_finds_a_name_and_ignores_a_comparison
+        FAIL [   0.233s] cuprite-board::facet_consistency a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set' (11872) panicked at crates\cuprite\cuprite-board\tests\facet_consistency.rs:46:9:
+    expected a refusal
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set ... FAILED
+
+    failures:
+
+    failures:
+        a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.20s
+
+
+  Cancelling due to test failure: 6 tests still running
+        PASS [   0.241s] cuprite-board::facet_consistency the_order_the_pins_are_written_in_is_no_fact
+        FAIL [   0.288s] cuprite-board::facet_consistency a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity' (21468) panicked at crates\cuprite\cuprite-board\tests\facet_consistency.rs:46:9:
+    expected a refusal
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity ... FAILED
+
+    failures:
+
+    failures:
+        a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.23s
+
+
+        PASS [   0.293s] cuprite-board::facet_consistency two_loaded_facets_that_agree_are_accepted
+        PASS [   1.336s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        FAIL [  55.031s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'every_case_of_a_checked_code_passes_both_runs' (19900) panicked at crates\cuprite\cuprite-board\tests\corpus.rs:273:5:
+    C51301_facet_mismatch__identity_agrees: refuse: compiled
+    C51301_facet_mismatch__identity_package_differs: refuse: compiled
+    C51301_facet_mismatch__identity_pin_set_differs: refuse: compiled
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test every_case_of_a_checked_code_passes_both_runs ... FAILED
+
+    failures:
+
+    failures:
+        every_case_of_a_checked_code_passes_both_runs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 54.98s
+
+
+        SLOW [> 60.000s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+        PASS [  86.425s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  86.426s] 8 tests run: 5 passed (1 slow), 3 failed, 0 skipped
+        FAIL [  55.031s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+        FAIL [   0.288s] cuprite-board::facet_consistency a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity
+        FAIL [   0.233s] cuprite-board::facet_consistency a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board --test facet_consistency --test corpus"
+size = 3983
+status = "measured"
+test_count = 8
+tests_digest = "6fc80e43e1c727976e9c800bcd1abfe88c001f6094601f4475266680ddc5c486"
+at = "2026-12-18T09:06:30Z"
+actor = "logandapp"
+rev = 1

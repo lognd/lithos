@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T08:10:01Z"
-updated = "2026-12-18T08:59:50Z"
+updated = "2026-12-18T09:06:30Z"
 scope = ["crates/cuprite/cuprite-board/src/facet_consistency.rs", "crates/cuprite/cuprite-board/tests/facet_consistency.rs", "conformance/cuprite/C51301*/**", "conformance/cuprite/_fixtures/pkgs/lib.fx/**", "docs/notes/ERC_E13_E14_GAPS.md", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs"]
 
 [[acceptance]]
