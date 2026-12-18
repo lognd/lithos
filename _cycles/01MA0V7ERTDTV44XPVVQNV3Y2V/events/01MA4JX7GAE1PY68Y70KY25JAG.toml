@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4JW4Z1XEDYKMH3AATATEAP"
+text = "grammar gate red on experimental (new_fail)"
+at = "2026-12-18T12:44:22Z"
+actor = "logandapp"
+rev = 1
