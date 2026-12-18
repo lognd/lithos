@@ -1,0 +1,11 @@
+kind = "create"
+title = "docs: using_* newbie audit fixes (F1-F9)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["docs/using_*.md", "docs/build.md", "examples/hello/README.md"]
+acceptance = ["NEWBIE_AUDIT_USING_DOCS F1-F9 applied with qz/cup output observed from a fresh build; F4 recorded as gap; lints clean"]
+at = "2026-12-18T20:55:07Z"
+actor = "logandapp"
+rev = 1
