@@ -2,7 +2,8 @@
 id = "01MA436W4V3RC785X0J76F9RK6"
 title = "ERC E14: generic part values typed (C51401 untyped_value)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
