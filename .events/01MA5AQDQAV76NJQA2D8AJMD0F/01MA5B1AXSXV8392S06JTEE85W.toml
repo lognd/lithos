@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:46:02Z"
+digest = "d2ab4111601f2571e372d76e8f3edd00f116439ce9e0dfcd93a1da1f5c7a4512"
+head = "bb33751798c0aefcd09b66e9574d011a717a81a1"
+provider = "file"
+ref = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/02_3_1_rules.md"
+size = 12936
+status = "measured"
+at = "2026-12-18T19:46:02Z"
+actor = "logandapp"
+rev = 1
