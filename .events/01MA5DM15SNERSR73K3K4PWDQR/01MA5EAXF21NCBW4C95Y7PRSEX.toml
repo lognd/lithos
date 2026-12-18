@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:42Z"
+digest = "6438401a86c9e67f54d655cdfa34fce957514b9f15ae28a2041b5b27d277e137"
+head = "ede0b1f8a54bbda22def9f581f8a0c2af67f3589"
+provider = "file"
+ref = "conformance/lithos/R26344_waiver_ceiling_exceeded__unsafe_block_waivers_zero/expect.toml"
+size = 265
+status = "measured"
+at = "2026-12-18T20:43:42Z"
+actor = "logandapp"
+rev = 1
