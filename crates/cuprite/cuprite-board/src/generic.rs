@@ -62,10 +62,7 @@ fn nominal(field: &GenericField, base: &str) -> Result<Option<String>, Failure> 
     if text.contains("..") || !text.starts_with(|c: char| c.is_ascii_digit()) {
         return Ok(None);
     }
-    let end = text
-        .find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '_'))
-        .unwrap_or(text.len());
-    let (number, rest) = text.split_at(end);
+    let (number, rest) = crate::untyped_value::split_number(text);
     let symbol: &str = rest
         .split(|c: char| !c.is_ascii_alphabetic())
         .next()

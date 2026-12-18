@@ -53,13 +53,15 @@ fn class_row(class: &str) -> Option<(&'static [&'static str], &'static [&'static
     })
 }
 
+/// `text` split after its leading number (digits, `.`, `_`): the number and the rest.
+pub(crate) fn split_number(text: &str) -> (&str, &str) {
+    let end = text.find(|c: char| !matches!(c, '0'..='9' | '.' | '_')).unwrap_or(text.len());
+    text.split_at(end)
+}
+
 /// Whether `text` is a number then a unit the table knows (`2.2kohm`, `16V`).
 fn quantity(text: &str, units: &UnitTable) -> bool {
-    let text = text.trim();
-    let end = text
-        .find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '_'))
-        .unwrap_or(text.len());
-    let (number, symbol) = text.split_at(end);
+    let (number, symbol) = split_number(text.trim());
     number.starts_with(|c: char| c.is_ascii_digit())
         && !symbol.is_empty()
         && units.parse_unit(symbol).is_ok()
