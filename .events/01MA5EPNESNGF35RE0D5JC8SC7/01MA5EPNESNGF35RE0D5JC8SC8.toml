@@ -1,0 +1,12 @@
+kind = "create"
+title = "cuprite corpus: C53123 facet_value_nonpositive case dir (audit B LB-C3 part, A3, N14-L645)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["creates:conformance/cuprite/C53123_facet_value_nonpositive/**"]
+scope = ["conformance/cuprite/C53123_facet_value_nonpositive/**"]
+acceptance = ["conformance/cuprite/C53123_facet_value_nonpositive/ exists with card.md and expect.toml (stub, v0, rule quoted from N14-L645); conformance_lint and gates run and recorded"]
+at = "2026-12-18T20:50:08Z"
+actor = "logandapp"
+rev = 1
