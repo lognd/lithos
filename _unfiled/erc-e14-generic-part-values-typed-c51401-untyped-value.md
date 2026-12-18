@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T08:10:02Z"
-updated = "2026-12-18T13:58:22Z"
-scope = ["crates/cuprite/cuprite-board/src/untyped_value.rs", "crates/cuprite/cuprite-board/tests/untyped_value.rs", "conformance/cuprite/C51401*/**", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs"]
+updated = "2026-12-18T13:58:28Z"
+scope = ["crates/cuprite/cuprite-board/src/untyped_value.rs", "crates/cuprite/cuprite-board/tests/untyped_value.rs", "conformance/cuprite/C51401*/**", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs"]
 
 [[acceptance]]
 text = "Given a generic part with a quoted string, an unknown size code, an enum outside its closed set or a value field with no tolerance, when cup check compiles it, then C51401 untyped_value refuses it once at the value; bounds, typed quantities, listed sizes and a source trailer are accepted"
