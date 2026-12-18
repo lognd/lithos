@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA5HCX77R1EGSDP6MXE9Z13R"
+text = "grammar gap blocking case Q22201 per LB-Q handoff"
+at = "2026-12-18T21:37:52Z"
+actor = "logandapp"
+rev = 1
