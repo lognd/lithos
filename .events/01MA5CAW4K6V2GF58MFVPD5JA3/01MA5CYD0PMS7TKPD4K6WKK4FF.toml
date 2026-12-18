@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T20:19:23Z"
+digest = "85bddf99c4788f28df54fc56a2662f0814cd5051af63e40264b192115f93fb2c"
+head = "129a6e9ad7a4d73d07f7824f7c9e92368ce43941"
+provider = "file"
+ref = "conformance/cuprite/reports/export_refdes_worked_example/expect_report.txt"
+size = 241
+status = "measured"
+at = "2026-12-18T20:19:23Z"
+actor = "logandapp"
+rev = 1
