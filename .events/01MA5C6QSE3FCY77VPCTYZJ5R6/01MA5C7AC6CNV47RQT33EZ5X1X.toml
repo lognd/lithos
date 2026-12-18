@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/C50701_**", "conformance/cuprite/C53122_**", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*"]
+new = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*", "conformance/cuprite/C50701_dissipation/**", "conformance/cuprite/C53122_facet_unit_missing/**", "conformance/cuprite/C50701_dissipation__theta_wrong_unit/**"]
+at = "2026-12-18T20:06:48Z"
+actor = "logandapp"
+rev = 1
