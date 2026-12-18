@@ -74,7 +74,10 @@ fn the_ic_qz_block_names_every_bump_since_the_slice_3_freeze() {
         "N14-L467", "N14-L468", "N14-L469", "N14-L470", "N14-L472", "N14-L476", "N14-L477",
         "N14-L478", "N14-L484", "N14-L485", "N14-L492", "N14-L494", "N14-L497", "N14-L502",
     ] {
-        assert!(block.contains(row), "the IC-QZ block of 14.4 does not name {row}");
+        assert!(
+            block.contains(row),
+            "the IC-QZ block of 14.4 does not name {row}"
+        );
     }
     // The one non-additive change since N14-L428 (Board::sysclk_hz, N14-L503): the contract text
     // states the real, fail-closed signature and no longer the removed `(&self, mode)` one.
@@ -94,6 +97,9 @@ fn the_ic_qz_block_names_every_bump_since_the_slice_3_freeze() {
         "SharedItem",
         "ConstVal::Fixed",
     ] {
-        assert!(block.contains(item), "the IC-QZ block of 14.4 does not list `{item}`");
+        assert!(
+            block.contains(item),
+            "the IC-QZ block of 14.4 does not list `{item}`"
+        );
     }
 }
