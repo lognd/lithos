@@ -4,7 +4,8 @@ title = "V1a: parse facet register reset value (= <value>) per N14-L524"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-18T04:54:29Z"
-updated = "2026-12-18T04:54:29Z"
+updated = "2026-12-18T04:54:33Z"
 +++
