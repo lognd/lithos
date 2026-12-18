@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T18:45:31Z"
-updated = "2026-12-18T18:52:40Z"
+updated = "2026-12-18T18:52:43Z"
 scope = ["docs/spec/quartzite/00_front/01_first_programs.md", "README.md", "docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md", "docs/spec/quartzite/00_front/how_to_read_this_document.md", "docs/spec/GLOSSARY.md"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "how_to_read_this_document.md and GLOSSARY.md: handoff/ replaced by docs/spec/, Q and N14-L notation explained, glossary entries pct, Duty, scale, mantissa, profile (qz), bringup disambiguation, commit at (qz) added (NB-12, NB-13, NB-19)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "ascii_check, link_check, codes_lint, codes_index, keywords_check, conformance_lint and gates.py are clean on the branch (only the 7 known differential_required_missing may fail)"
