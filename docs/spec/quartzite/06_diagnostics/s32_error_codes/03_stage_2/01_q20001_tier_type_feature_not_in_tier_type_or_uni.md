@@ -159,6 +159,9 @@
 | `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither a reaction (`on [..] -> ..`) nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
 | `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
 | `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |
+| `Q26504 aw_gain_out_of_range` | `kb * ts` is `<v>`: outside `(0, 1]`. Choose `kb` so that `0 < kb * ts <= 1`. | error | 2 THIR | 34 | A |
+| `Q26505 pid_limits_invalid` | limit `<v>` is not an exact value on the grid of `<U>`, or `lo > hi`. Write exact limits on the grid with `lo <= hi`. | error | 2 THIR | 34 | A |
+| `Q26506 rate_step_below_grid` | `<rate> * ts` is `<n>` of the least step of `<U>` (`<lsb>`): below one step. Raise the rate or the period, or widen `<U>`. | error | 2 THIR | 34 | A |
 | `Q26701 module_cycle` | `use` cycle between local modules | error | 2 THIR | 16.1 | row |
 | `Q26702 private_item_used` | use of an item that is not `pub` in another module | error | 2 THIR | 16.1 | row |
 | `Q26703 import_shadowed` | local item with the name of an imported item | error | 2 THIR | 16.1 | row |
