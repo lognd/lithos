@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/1P3DTNK; scope: docs/spec/galena/6_3_module_inst_state_protocols.md, conformance/galena/G22305_debounce_time_nonpositive/**, conformance/galena/G60303_mem_init_length_mismatch/**, conformance/galena/G60303_mem_init_length_mismatch__*/**, conformance/galena/G60304_mem_init_value_out_of_range/**, conformance/galena/reports/fsm_*/**, conformance/galena/reports/debounce_*/**, changelog.d/01MA5DM1P1M94ECBXEB1P3DTNK.changed.md; ttl 7200s"
+at = "2026-12-18T20:32:24Z"
+actor = "logandapp"
+rev = 1
