@@ -1,0 +1,1 @@
+lithos 11 testing: the no-rig test --level bench refusal starts no run (N14-L719); CI gate 10 runs program mutation only in v0 (N14-L731); a regenerated corpus golden is a named .candidate file with a unified diff (audit B LB-L5 part).
