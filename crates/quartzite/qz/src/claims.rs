@@ -66,6 +66,14 @@ pub(crate) fn claims_line(items: &Items, board: &Board, facts: &FactDb) -> Optio
     Some(render([r, p, v], observed, &unresolved, evidence))
 }
 
+/// The unchecked item the claims of `line` name for `--deny-unchecked` (N14-L502): the line up to
+/// its first `;`, which is the count of claims read and not proved.
+pub(crate) fn denied_item(line: &str) -> String {
+    let head = line.split(';').next().unwrap_or(line);
+    head.strip_prefix("unchecked claims: ")
+        .map_or_else(|| head.to_owned(), |h| format!("unchecked claims ({h})"))
+}
+
 /// The words of the line: counts of `[require, progress, variant]` claims, observed names, the
 /// unresolved ones and the evidence names.
 fn render(

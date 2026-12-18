@@ -44,6 +44,7 @@ fn the_slice_command_lines_parse() {
         verb,
         format,
         workspace: workspace.map(str::to_owned),
+        deny_unchecked: false,
     };
     let build = |v: Option<&str>| Verb::Build {
         variant: v.map(str::to_owned),
@@ -156,5 +157,33 @@ fn an_argument_outside_the_grammar_is_refused_as_h6_decides() {
         if let Some(n) = nearest {
             assert!(t.contains(n), "`qz {line}`: the message names `{n}`: {t}");
         }
+    }
+}
+
+/// Q7 (N14-L502): `--deny-unchecked` is taken before or after the verb, once; the equals form,
+/// a second copy and `--version` with it are `M00104 argument_unresolved`.
+#[test]
+fn deny_unchecked_parses_in_any_order_and_never_twice() {
+    for line in [
+        "check --deny-unchecked",
+        "--deny-unchecked check",
+        "check --format json --deny-unchecked",
+        "build --deny-unchecked fast",
+        "build fast --deny-unchecked --workspace ws",
+    ] {
+        assert!(parsed(line).deny_unchecked, "`qz {line}`");
+    }
+    for line in ["check", "build fast", "check --format json"] {
+        assert!(!parsed(line).deny_unchecked, "`qz {line}`");
+    }
+    for line in [
+        "check --deny-unchecked --deny-unchecked",
+        "--deny-unchecked build --deny-unchecked",
+        "check --deny-unchecked=1",
+        "--version --deny-unchecked",
+        "--deny-unchecked",
+    ] {
+        let d = refused_once(line);
+        assert_eq!(code(&d), "M00104", "`qz {line}`: {}", text(&d));
     }
 }

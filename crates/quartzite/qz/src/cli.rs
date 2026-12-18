@@ -35,6 +35,8 @@ pub struct Args {
     pub format: Format,
     /// `--workspace <dir>`, as written.
     pub workspace: Option<String>,
+    /// `--deny-unchecked`: refuse any item the run reports unchecked, `M00129` (N14-L502).
+    pub deny_unchecked: bool,
 }
 
 /// Why a command line was not taken.
@@ -54,7 +56,7 @@ const UNBUILT_VERBS: [&str; 8] = [
     "flash", "test", "pin", "show", "explain", "profile", "accept", "bind",
 ];
 /// The flags this slice builds.
-const FLAGS: [&str; 3] = ["--format", "--workspace", "--version"];
+const FLAGS: [&str; 4] = ["--format", "--workspace", "--version", "--deny-unchecked"];
 /// The flags of the 10.1 grammar this slice does not build (`--release` has its own row).
 const UNBUILT_FLAGS: [&str; 5] = [
     "--depfile",
@@ -206,6 +208,7 @@ pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure> {
     let mut version = false;
     let mut format = Format::Text;
     let mut workspace = None;
+    let mut deny_unchecked = false;
     let mut seen: Vec<&str> = Vec::new();
     let mut it = argv.iter();
     while let Some(a) = it.next() {
@@ -225,6 +228,7 @@ pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure> {
                 }
                 "--workspace" => workspace = Some(value(&mut it, a, "<dir>")?.to_owned()),
                 "--version" => version = true,
+                "--deny-unchecked" => deny_unchecked = true,
                 "--release" => return Err(release_refused()),
                 f if UNBUILT_FLAGS.contains(&f) => return Err(ArgFailure::Unsupported(f.into())),
                 f => {
@@ -270,6 +274,12 @@ pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure> {
             }
         }
     }
+    if version && deny_unchecked {
+        return Err(unresolved(
+            "`--version` takes no `--deny-unchecked`".into(),
+            "write `qz --version` alone".into(),
+        ));
+    }
     let verb = match (verb, version) {
         (None, true) => Verb::Version,
         (Some(v), false) => v,
@@ -290,5 +300,6 @@ pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure> {
         verb,
         format,
         workspace,
+        deny_unchecked,
     })
 }

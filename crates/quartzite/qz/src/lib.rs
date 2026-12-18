@@ -33,7 +33,7 @@ use quartzite_lir::{ForeignSym, LirUnit, Refusal, verify_all};
 use quartzite_mc::{McTable, thumb};
 use quartzite_native::native_thumb;
 use quartzite_obj::{Backend, BackendDefect};
-use regolith_diag::{Diagnostic, ExitClass, Registry};
+use regolith_diag::{Diagnostic, ExitClass, Registry, Symbol};
 
 /// Why a build failed; every variant but `Link` is a tool defect (exit class 3).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -405,7 +405,12 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
         .as_deref()
         .map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
     Printed::Outcome(
-        run_verb(outcome(verb, variant.clone()), &start, variant.as_deref()),
+        run_verb(
+            outcome(verb, variant.clone()),
+            &start,
+            variant.as_deref(),
+            parsed.deny_unchecked,
+        ),
         parsed.format,
     )
 }
@@ -454,7 +459,28 @@ fn date_of(days: u64) -> String {
     format!("{year:04}-{month:02}-{:02}", left + 1)
 }
 
-fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
+/// `M00129 unchecked_denied` for `--deny-unchecked` (N14-L502): the claims of the `unchecked
+/// claims` line and, for a build, the checks of the `not a release input` list. `None` when the
+/// run reports nothing unchecked. Fail closed: any item refuses.
+fn denied(subject: &Symbol, claims: Option<&str>, release_input: &[&str]) -> Option<Diagnostic> {
+    let mut items: Vec<String> = claims.map(claims::denied_item).into_iter().collect();
+    items.extend(release_input.iter().map(|n| (*n).to_owned()));
+    if items.is_empty() {
+        return None;
+    }
+    Some(
+        Diagnostic::new("M00129".parse().expect("a registered code"))
+            .arg("subject", subject.as_str())
+            .arg("items", items.join(", ")),
+    )
+}
+
+fn run_verb(
+    o: RunOutcome,
+    start: &Path,
+    variant: Option<&str>,
+    deny_unchecked: bool,
+) -> RunOutcome {
     let root = match find_root(start) {
         Ok(r) => r,
         Err(e) => return load_failed(o, e),
@@ -480,13 +506,18 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
     if o.verb == "check" {
         return match check_all_reporting(&input, &native_thumb(), thumb(), &today, Some(&ceilings))
         {
-            Ok((g, diagnostics)) => RunOutcome {
-                diagnostics,
-                ledger_line: Some(g.ledger_line),
-                unchecked: g.unchecked,
-                claims_line: g.claims_line,
-                ..o
-            },
+            Ok((g, mut diagnostics)) => {
+                if deny_unchecked {
+                    diagnostics.extend(denied(&sel.program, g.claims_line.as_deref(), &[]));
+                }
+                RunOutcome {
+                    diagnostics,
+                    ledger_line: Some(g.ledger_line),
+                    unchecked: g.unchecked,
+                    claims_line: g.claims_line,
+                    ..o
+                }
+            }
             Err(all) => all.into_iter().fold(o, program_failed),
         };
     }
@@ -503,6 +534,24 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
         diagnostics: reports,
         ..o
     };
+    if deny_unchecked {
+        let items = report::not_release_input(&built.unchecked);
+        if let Some(d) = denied(&sel.program, built.claims_line.as_deref(), &items) {
+            o.diagnostics.push(d);
+            // Nothing is written, and an earlier published image is removed as for any refusal.
+            for (rel, _) in artifacts(&built, &sel.program, &sel.stem) {
+                match std::fs::remove_file(root.join(&rel)) {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(e) => {
+                        o.io = Some((rel, e.to_string()));
+                        break;
+                    }
+                }
+            }
+            return o;
+        }
+    }
     // One set: every file is replaced, or none is (lithos 10.1, Outcomes without a code (2);
     // finding R7 of ~04Y1TJR).
     let set = artifacts(&built, &sel.program, &sel.stem);

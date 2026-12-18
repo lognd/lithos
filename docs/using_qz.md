@@ -20,6 +20,7 @@ much more than is built.
 |---|---|
 | `--workspace <dir>` | the workspace to read, instead of the one around the current directory |
 | `--format text` or `--format json` | how diagnostics are printed; `text` is the default |
+| `--deny-unchecked` | on `check` and `build`: refuse any item the run reports unchecked (below) |
 
 Write a flag's value as the next argument: `--format json`, not `--format=json`. There is no
 `--help`. The other verbs and flags of the specification (`flash`, `--release` and the rest) are
@@ -95,6 +96,15 @@ this toolchain does not implement yet. The program may be valid.
   is neither declared by the program nor a name of the board. Those names are listed, not refused: the
   names a claim observes are the pins of a `Plant@1` carry, which this toolchain does not read (spec
   quartzite 35, decision N14-Q285). The exit code is the one without the line.
+- `--deny-unchecked` (decision N14-L502) turns those reports into a refusal. It is opt-in, given once
+  in any position (`qz build --deny-unchecked`, `qz --deny-unchecked check`; twice is `M00104
+  argument_unresolved`), and without it nothing changes. With it, `qz check` refuses a program whose
+  `unchecked claims` line exists, and `qz build` also refuses any check of the `not a release input`
+  list: `M00129 unchecked_denied`, exit 1, naming the program and each item. A refused build writes
+  nothing and removes the image an earlier build published. No build of this toolchain has an empty
+  `not a release input` list, so `qz build --deny-unchecked` always refuses; `qz check
+  --deny-unchecked` passes a program that writes no claim. This is not `--release`, which is refused
+  by `M00113`.
 
 ## The subset that builds
 

@@ -84,6 +84,18 @@ const CLI_UNCHECKED: [&str; 6] = [
     "image_bin",
 ];
 
+/// The checks a build did not run: its own, then the command line's, each once. Not empty for
+/// every build of this toolchain (the list printed as `not a release input`; N14-L423).
+pub(crate) fn not_release_input(own: &[&'static str]) -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = Vec::new();
+    for n in own.iter().chain(&CLI_UNCHECKED) {
+        if !names.contains(n) {
+            names.push(n);
+        }
+    }
+    names
+}
+
 /// The note line after a tool defect (lithos 10.1, Outcomes without a code).
 const DEFECT_NOTE: &str =
     "  = note: a defect or a limit of this toolchain, not an error in the workspace";
@@ -238,12 +250,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         stderr.push('\n');
     }
     if !o.written.is_empty() {
-        let mut names: Vec<&str> = Vec::new();
-        for n in o.unchecked.iter().chain(&CLI_UNCHECKED) {
-            if !names.contains(n) {
-                names.push(n);
-            }
-        }
+        let names = not_release_input(&o.unchecked);
         let _ = writeln!(
             stderr,
             "not a release input: {} checks not run",
