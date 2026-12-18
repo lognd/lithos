@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T19:34:30Z"
+digest = "8e3ab8fb8dc3877dd01cc3447831e5465493860120773b1346124e1c4302d874"
+head = "3e9dba6130fe6da79db6566a16704101e6304ade"
+provider = "file"
+ref = "docs/spec/galena/6_8_register_map.md"
+size = 18935
+status = "measured"
+at = "2026-12-18T19:34:30Z"
+actor = "logandapp"
+rev = 1
