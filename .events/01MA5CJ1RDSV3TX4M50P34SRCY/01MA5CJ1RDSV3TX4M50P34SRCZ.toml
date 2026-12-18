@@ -1,0 +1,12 @@
+kind = "create"
+title = "CA3: barrier rows read unproved: mechanical (VB6)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+labels = ["creates:conformance/cuprite/reports/barrier_unproved_mechanical*/**", "creates:changelog.d/**"]
+scope = ["docs/spec/cuprite/7_7_reference_layer.md", "conformance/cuprite/reports/barrier_unproved_mechanical*/**", "changelog.d/**"]
+acceptance = ["7_7 l.30 reads unproved: mechanical and l.24 states mechanical is not a waiver slug in v0 (N14-C184)", "report cases barrier_unproved_mechanical and __waiver_refused exist and pass the grammar gate", "pre-land spec gates pass"]
+at = "2026-12-18T20:12:39Z"
+actor = "logandapp"
+rev = 1
