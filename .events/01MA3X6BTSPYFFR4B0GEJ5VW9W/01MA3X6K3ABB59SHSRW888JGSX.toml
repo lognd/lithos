@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["conformance/cuprite/C50703_*/**", "conformance/cuprite/C52602_*/**", "conformance/cuprite/C53122_*/**", "conformance/cuprite/C53818_*/**", "conformance/cuprite/C53907_*/**", "conformance/cuprite/C53908_*/**", "docs/spec/lithos/10_tools/**", "docs/notes/TD_GAPS.md", "changelog.d/**"]
+new = ["conformance/cuprite/C50703_*/**", "conformance/cuprite/C52602_*/**", "conformance/cuprite/C53122_*/**", "conformance/cuprite/C53818_*/**", "conformance/cuprite/C53907_*/**", "conformance/cuprite/C53908_*/**", "docs/spec/lithos/10_tools/**", "changelog.d/**"]
+at = "2026-12-18T06:24:58Z"
+actor = "logandapp"
+rev = 1

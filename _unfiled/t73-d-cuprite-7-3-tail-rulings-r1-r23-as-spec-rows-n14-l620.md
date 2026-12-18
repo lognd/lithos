@@ -7,8 +7,8 @@ priority = "medium"
 points = 13
 reporter = "logandapp"
 created = "2026-12-18T06:24:54Z"
-updated = "2026-12-18T06:24:54Z"
-scope = ["conformance/cuprite/C50703_*/**", "conformance/cuprite/C52602_*/**", "conformance/cuprite/C53122_*/**", "conformance/cuprite/C53818_*/**", "conformance/cuprite/C53907_*/**", "conformance/cuprite/C53908_*/**", "docs/spec/lithos/10_tools/**", "docs/notes/TD_GAPS.md", "changelog.d/**"]
+updated = "2026-12-18T06:24:58Z"
+scope = ["conformance/cuprite/C50703_*/**", "conformance/cuprite/C52602_*/**", "conformance/cuprite/C53122_*/**", "conformance/cuprite/C53818_*/**", "conformance/cuprite/C53907_*/**", "conformance/cuprite/C53908_*/**", "docs/spec/lithos/10_tools/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "Given the 7.3 tail rulings R1-R23, when applied, then spec prose, decision rows, CODES rows and red stub cases exist and the doc gates pass"
