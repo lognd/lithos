@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T14:12:29Z"
-updated = "2026-12-18T14:12:31Z"
+updated = "2026-12-18T14:20:12Z"
 scope = ["docs/spec/lithos/11_testing/11_11_conformance_suite.md", "docs/spec/galena/6_10_imports_and_exports.md", "docs/spec/galena/6_13_diagnostics.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md", "conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 
 [[acceptance]]
 text = "spec text applied and all spec gates green"
-bound = false
+bound = true
 +++

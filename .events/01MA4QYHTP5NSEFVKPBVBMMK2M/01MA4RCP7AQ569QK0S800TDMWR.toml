@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T14:20:12Z"
+digest = "d557e7cff6c0c95f262baff5e67e6b9ca871023069bdc4e565a487eb8903436c"
+head = "83d40ba1236d4b40e8d4995c76d4668de1f6a42c"
+provider = "file"
+ref = "docs/spec/lithos/11_testing/11_11_conformance_suite.md"
+size = 46157
+status = "measured"
+at = "2026-12-18T14:20:12Z"
+actor = "logandapp"
+rev = 1
