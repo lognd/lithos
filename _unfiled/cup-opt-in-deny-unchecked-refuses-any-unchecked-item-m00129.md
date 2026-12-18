@@ -2,7 +2,8 @@
 id = "01MA37SDENV8BRQKQNNVDQ9YHF"
 title = "cup: opt-in --deny-unchecked refuses any unchecked item, M00129 (Q7 cup half, N14-L502)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
