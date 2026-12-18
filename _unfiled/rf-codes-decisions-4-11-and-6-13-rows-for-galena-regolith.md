@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:59:10Z"
-updated = "2026-12-18T22:51:21Z"
+updated = "2026-12-18T22:51:23Z"
 labels = ["creates:changelog.d/01MA5F773BEDRSR5VCK0TXGC9G.changed.md"]
 scope = ["docs/spec/galena/6_13_diagnostics.md", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "changelog.d/01MA5F773BEDRSR5VCK0TXGC9G.changed.md"]
 
