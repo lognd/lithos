@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-18T20:15:13Z"
+digest = "45f8c4ee0de17ea01d1421243fdf69b17450554eea53f48a2e30230d7daea1a0"
+head = "18990ec59005e10f37f6ac77b09a8102408d1e91"
+provider = "file"
+ref = "conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/card.md"
+size = 537
+status = "measured"
+at = "2026-12-18T20:15:13Z"
+actor = "logandapp"
+rev = 1
