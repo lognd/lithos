@@ -969,7 +969,11 @@ fn a_saturating_product_is_the_exact_product_converted_with_sat() {
     );
     assert_eq!((from.lo, from.hi, to.lo, to.hi), (-16256, 16384, -128, 127));
     assert_eq!(range, Some(RangeMode::Sat));
-    // a negative product into an unsigned left operand converts into `u8` (clamps to 0 at run time)
+}
+
+#[test]
+fn a_negative_saturating_product_into_an_unsigned_left_operand_converts_into_it() {
+    // the conversion is into `u8`, so a negative product clamps to 0 at run time (C3.10)
     let Expr::Conv {
         from, to, range, ..
     } = sat_product("u8", "i8", "u8")
