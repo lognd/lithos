@@ -257,11 +257,19 @@ fn check_notes_the_sketch_parts_a_chain_map_is_read_over() {
 }
 
 #[test]
-fn check_says_why_a_chain_has_no_map() {
+fn check_refuses_a_divider_resistor_with_no_tolerance() {
     let out = esc_with_divider("inline_notol", "r: 10kohm");
+    assert_ne!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let err = text(&out.stderr);
+    assert!(text(&out.stdout).contains("C51401 untyped_value"), "{err}");
+}
+
+#[test]
+fn check_says_why_a_chain_has_no_map() {
+    let out = esc_with_divider("inline_bound", "r: >= 10kohm");
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let err = text(&out.stderr);
-    assert!(err.contains("note: sense_chain.v_bus: no transfer map: stage `div`, bottom: generic part `r_vb` states `r: 10kohm` with no tolerance"), "{err}");
+    assert!(err.contains("note: sense_chain.v_bus: no transfer map: stage `div`, bottom: generic part `r_vb` states `r: >= 10kohm` with no tolerance"), "{err}");
 }
 
 #[test]

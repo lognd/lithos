@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51401_untyped_value__size_not_in_table/
+schema = 1
+code = "C51401"
+slug = "untyped_value"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:56"
+message_contains = ["size", "0999"]
+witness = { text = "0999" }
+[accept]
+allow = []
