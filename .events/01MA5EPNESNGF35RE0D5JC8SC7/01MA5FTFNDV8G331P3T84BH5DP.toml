@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:09:35Z"
+digest = "0a2eac9f2a9f0e10fafe4b258b7dcb5913942f19667ca52b77338d5bb7d33d15"
+head = "082afafa89cdfe513b3dbc9c644f41eaf7c47b00"
+provider = "file"
+ref = "conformance/cuprite/C53123_facet_value_nonpositive/card.md"
+size = 689
+status = "measured"
+at = "2026-12-18T21:09:35Z"
+actor = "logandapp"
+rev = 1
