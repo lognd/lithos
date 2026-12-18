@@ -1,0 +1,6 @@
+block: I2C_V2;
+// fixture: conformance/quartzite/_fixtures/g4/i2c_v2.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). A placeholder block: the G474 facet names peripheral i2c1 of this block (it is in
+// the cuprite fixture), and 16.1b gives one file per block the facet names. Blinky takes nothing of it, so only one
+// register is written. source: ST RM0440 register map. ~1GCJYXK: checked against RM0440 Rev 9 (st.com).
+register CR1 @ 0x00: Cr1 { PE: bool rw, _: u31 };   // verified 39.9.1 I2C_CR1, offset 0x00, PE bit 0

@@ -1,0 +1,156 @@
+// fixture: conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp (`.cupp` form, 7.3b)
+// Every `lib.example` part `esc_a` places is here. Where lithos 14.5.5 fixes a row (N14-L190: the motor
+// `motor.pole_pairs: 7`, `motor.encoder.per_rev: 4096`, both `.vendor`, exact, and the 50 ppm oscillator term
+// `a7` reads) the row is that one; every other value is illustrative (14.5.5), not datasheet data.
+facet bldc_24v {
+    mpn: "FX-BLDC-24V", maker: "fixture", class: motor, package: "FX-MOTOR", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_bldc_24v.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-12" },
+    placement: .off_board,
+    pins: { a: { pads: [1], kind: passive }, b: { pads: [2], kind: passive }, c: { pads: [3], kind: passive } },
+    motor: {
+        pole_pairs: 7,                         // exact; the firmware's `pole_pairs` (quartzite G.1 prelude); i_dq reads it (cuprite 7.13)
+        encoder: { per_rev: 4096 },            // exact, edges per mechanical turn; the firmware's `per_rev 4096`; the plant's `encoder = j_enc` counter
+        l_phase: 27uH..=33uH,                  // 7.19: l_phase 30uH
+        r_phase: 81mohm..=99mohm,              // 7.19: r_phase 90mohm
+        ke: 0.027[V*s/rad]..=0.033[V*s/rad],
+        i_stall: 0A..=270A,
+        omega_max: 0[rad/s]..=600[rad/s],      // plant drive_a valid box
+        efficiency: 0.70..=0.90,
+        i_regen: 0A..=10A,                     // H14 (cuprite 7.19: i_regen 10 A)
+    },
+} source datasheet(page: 1, table: "fixture")
+facet osc_8m_50ppm {
+    mpn: "FX-OSC-8M-50PPM", maker: "fixture", class: ic, package: "FX-OSC", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_osc.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-12" },
+    pins: { out: { pads: [1], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: low }, vdd: { pads: [2], kind: power_in }, gnd: { pads: [3], kind: ground } },
+    rail_groups: { vdd: [vdd] },
+    pin_rail: { out: vdd },
+    clock: { f: 8MHz, stability: -50[ppm]..=50[ppm] },   // term a7: 50 ppm x 50 us carrier period = 2.5 ns (lithos 14.5.4)
+} source datasheet(page: 1, table: "fixture")
+// ~RT0SAZS: the bridge FET of `esc_a` and the cards (`lib.example.fet_40v_2m5`, 7.3b Excerpt). FIXTURE VALUES:
+// the `switching` and `dissipation` rows are the 7.3b excerpt's; the header, pins, pin roles and ratings that
+// the excerpt omits are fixture values, not a vendor datasheet's. No switching-time bands, so the dead-time
+// row uses the gate-charge bound (7.19, 14.5.5; `C53726 switching_band_missing` does not apply).
+facet fet_40v_2m5 {
+    mpn: "FX-FET-40V-2M5", maker: "fixture", class: fet, package: "FX-PQFN-5x6", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_fet_40v_2m5.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    pins: {
+        g:   { pads: [4], kind: signal, input: true },
+        s:   { pads: [1, 2, 3], kind: passive },
+        d:   { pads: [5, 6, 7, 8], kind: passive },
+        tab: { pads: [9], kind: exposed_pad, joins: d },   // the drain tab (7.3b excerpt: "the drain tab is the pin of kind exposed_pad")
+    },
+    pin_roles: { gate: g, drain: d, source: s, thermal: tab },
+    ratings: {
+        vds: { pins: [d, s], abs_max: 0V..=40V },           // 7.19: "the FETs are 40 V"
+        vgs: { pins: [g, s], abs_max: -20V..=20V },
+        d:   { i_max: 0A..=100A },
+    },
+    switching: {
+        rds_on: { vgs: 10V, at_25degc: 1.9mohm..=2.5mohm, at_100degc: 2.4mohm..=3.6mohm },   // 7.3b excerpt
+        qg: 0nC..=62nC, v_th: 1.2V..=2.2V, t_sc_withstand: 3us..=10us,                       // 7.3b excerpt; 7.19 (62 nC / 2 A = 31 ns)
+    },
+    dissipation: [
+        { drive: 0W..=2.5W, brake: 0W..=2.5W, coast: 0W..=0.05W, fault_safe: 0W..=0W,
+          valid: { i_phase: 0A..=30A, v_bus: 18V..=30V, f_pwm: 10kHz..=25kHz, t_pad: -40degC..=100degC, modulation: [svm] } }
+        source "loss sheet fx-40v r2, 100degC tab",                                            // 7.3b excerpt; 14.5.5
+    ],
+    thermal: { t_j_max: 175degC, theta_jp: 1.0[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// ~RT0SAZS: the four-terminal phase shunt of `esc_a` (`lib.example.shunt_1m_2512`, 7.19 listing comment: force p1, p2;
+// Kelvin sense s1 of p1, s2 of p2; 1 mohm +/- 1%). FIXTURE VALUES; the power rating is a fixture value.
+facet shunt_1m_2512 {
+    mpn: "FX-SHUNT-1M-2512", maker: "fixture", class: resistor, package: "2512-4T", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_shunt_1m.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive }, s1: { pads: [3], kind: passive }, s2: { pads: [4], kind: passive } },
+    pin_roles: { force: [p1, p2], kelvin: [s1, s2] },
+    r: 1mohm +/- 1%,
+    ratings: { p: 0W..=3W },
+} source datasheet(page: 1, table: "fixture")
+// The rest of the parts `esc_a` places. FIXTURE VALUES throughout: none is a vendor datasheet's.
+facet vin_hdr {
+    mpn: "FX-VIN_HDR", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    family: fx.hdr2,
+    genders: [receptacle, plug],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 40A, voltage: 60V, order: normal, direction: bidir }, 2: { current: 40A, voltage: 60V, order: first, direction: bidir } },
+    mate_table: { vin_hdr: [1 <-> 1, 2 <-> 2] },
+} source datasheet(page: 1, table: "fixture")
+facet enc_hdr {
+    mpn: "FX-ENC_HDR", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    family: fx.hdr4,
+    genders: [receptacle, plug],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { enc_hdr: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4] },
+} source datasheet(page: 1, table: "fixture")
+facet swd_hdr {
+    mpn: "FX-SWD_HDR", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    family: fx.hdr4,
+    genders: [receptacle, plug],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { swd_hdr: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4] },
+} source datasheet(page: 1, table: "fixture")
+facet cap_470u_35v {
+    mpn: "FX-CAP_470U_35V", maker: "fixture", class: capacitor, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    c: 470uF +/- 20%,
+    ratings: { v: { abs_max: 0V..=35V } },
+} source datasheet(page: 1, table: "fixture")
+facet gate_driver_hb_60v {
+    mpn: "FX-GATE_DRIVER_HB_60V", maker: "fixture", class: gate_driver, package: "FX-SOIC-8", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pin_roles: { gate_hi_out: [out_h], gate_lo_out: [out_l], pwm_hi_in: [in_h], pwm_lo_in: [in_l] },
+    pins: {
+        vcc:   { pads: [1], kind: power_in },
+        gnd:   { pads: [2], kind: ground },
+        in_h:  { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm },
+        in_l:  { pads: [4], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm },
+        out_h: { pads: [5], kind: signal, drive: push_pull },
+        out_l: { pads: [6], kind: signal, drive: push_pull },
+    },
+} source datasheet(page: 1, table: "fixture")
+facet reverse_block_40v {
+    mpn: "FX-REVERSE_BLOCK_40V", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { in: { pads: [1], kind: passive }, out: { pads: [2], kind: passive }, gnd: { pads: [3], kind: ground } },
+    ratings: { v: { abs_max: -40V..=40V } },
+} source datasheet(page: 1, table: "fixture")
+facet res_2r2_50w {
+    mpn: "FX-RES_2R2_50W", maker: "fixture", class: resistor, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 2.2ohm +/- 5%,
+    ratings: { p: 0W..=50W },
+} source datasheet(page: 1, table: "fixture")
+facet r_100k_0603_0p1pct {
+    mpn: "FX-R_100K_0603", maker: "fixture", class: resistor, package: "0603", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 100kohm +/- 0.1%,
+    ratings: { p: 0W..=0.1W },
+} source datasheet(page: 1, table: "fixture")
+facet r_10k_0603_0p1pct {
+    mpn: "FX-R_10K_0603", maker: "fixture", class: resistor, package: "0603", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 0.1%,
+    ratings: { p: 0W..=0.1W },
+} source datasheet(page: 1, table: "fixture")
+facet r_10k_0402_1pct {
+    mpn: "FX-R_10K_0402", maker: "fixture", class: resistor, package: "0402", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
+} source datasheet(page: 1, table: "fixture")

@@ -24,6 +24,7 @@ extend node lithos.conformance {
   may env.read at "crates/lithos/lithos-conformance/src/runner.rs" because="the runner passes the case environment to the lithos process it spawns (runner.rs:176)";
   may fs.read at "crates/lithos/lithos-conformance/src/**" because="the runner reads case directories, expect.toml stanzas and run output (main.rs:35, runner.rs:148-356)";
   may fs.read at "crates/lithos/lithos-conformance/tests/corpus.rs" because="the corpus test reads the expect.toml and card.md of each D16..D23 stub case to check the stub status and the sources the card carries";
+  may fs.read at "crates/lithos/lithos-conformance/tests/differential.rs" because="the G.1 corpus tests read the a/ and b/ workspaces and golden.txt of qz_g1_rename and qz_g1_noclaims to check the edit pair and the golden line per member";
   may fs.write at "crates/lithos/lithos-conformance/src/runner.rs" because="each case runs in a scratch copy of its refuse/ or accept/ workspace, removed on drop (runner.rs:123-168)";
   may fs.write at "crates/lithos/lithos-conformance/tests/**" because="the runner tests build fixture case trees in a temp dir (tests/runner.rs)";
   may process.spawn at "crates/lithos/lithos-conformance/src/runner.rs" because="the runner executes `lithos check --format json` per case (14.1.3; runner.rs:62)";

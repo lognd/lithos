@@ -66,6 +66,7 @@ impl Ctx<'_> {
                 for c in node.nodes() {
                     if matches!(c.kind, NodeKind::Entry(_)) {
                         self.entry_start(c);
+                        self.second_equals(c);
                     }
                     self.walk(c);
                 }
@@ -238,6 +239,50 @@ impl Ctx<'_> {
                     ),
                 );
                 return;
+            }
+        }
+    }
+
+    /// `tail` of the PEG allows exactly one `=` before the entry's `;` (a brace between two of
+    /// them starts the `{ .. } = value ;` form, which has its own single `=`): a second `=` at the
+    /// top level of one entry is `R10201 syntax_unexpected` at that `=`.
+    fn second_equals(&mut self, entry: &Node) {
+        // an error token already refused this entry; its tail is not read past it
+        if items(entry).iter().any(|i| {
+            i.tok().is_some_and(|t| {
+                matches!(
+                    t.kind,
+                    TokenKind::Error | TokenKind::BadNumber | TokenKind::Unknown
+                )
+            })
+        }) {
+            return;
+        }
+        let mut seen = false;
+        let mut prev: [&str; 2] = ["", ""];
+        for it in items(entry) {
+            let cur = match it {
+                Item::Tok(t) => t.text(self.src),
+                Item::Node(_) => "",
+            };
+            let pin = prev == ["#", "fit"]; // `locator#fit=N` is a pin, not a tail
+            prev = [prev[1], cur];
+            match it {
+                Item::Tok(_) if pin && cur == "=" => {}
+                Item::Node(n) if matches!(n.kind, NodeKind::Block) => seen = false,
+                Item::Tok(t) if t.text(self.src) == ";" => return,
+                Item::Tok(t) if t.text(self.src) == "=" => {
+                    if seen {
+                        self.diag(
+                            "R10201",
+                            t.span,
+                            "a second `=` in one item: the tail takes exactly one `= value`",
+                        );
+                        return;
+                    }
+                    seen = true;
+                }
+                _ => {}
             }
         }
     }
