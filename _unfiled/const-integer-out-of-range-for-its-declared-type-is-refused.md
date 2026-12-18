@@ -2,12 +2,12 @@
 id = "01MA55VPR9CYRJRKGG3N1QXEP1"
 title = "const integer out of range for its declared type is refused (Q25102 const_not_fit_destination)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "high"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T18:15:36Z"
-updated = "2026-12-18T18:15:36Z"
+updated = "2026-12-18T18:15:38Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/const_range.rs"]
 scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-front/tests/const_range.rs"]
 
