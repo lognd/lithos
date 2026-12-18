@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "T50504"
+slug = "p_claim_inexact_variates"
+stage = 5
+emitter = "runner"
+tier = "v0"
+section = "lithos/11_testing/11_5_cosimulation.md"
+message_contains = []
