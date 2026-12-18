@@ -2,7 +2,8 @@
 id = "01MA3KSKDJS0WS05EG34JQMTRK"
 title = "docs: newbie audit T1-T4 (using_cup, using_lithos, stale README/build/using_qz, example READMEs)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
