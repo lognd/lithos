@@ -6,6 +6,7 @@
 //! construct the netlist is not built from, is refused by name with exit class 3.
 
 mod check;
+mod erc_report;
 
 use std::io::Write;
 
