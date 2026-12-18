@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "codes_lint unregistered C53124 resolves in ~XPDX113 landing next; each fails alone"
+at = "2026-12-18T22:06:21Z"
+actor = "logandapp"
+rev = 1

@@ -2,12 +2,13 @@
 id = "01MA5BWYD9ZENFVFFY0507AT67"
 title = "cuprite 7.12: lock outcomes, any_of empty guarantee, lifecycle defaults (audit CA1)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:01:08Z"
-updated = "2026-12-18T20:18:36Z"
+updated = "2026-12-18T22:06:21Z"
 labels = ["creates:conformance/cuprite/C53503_lifecycle_refused__*/**", "creates:conformance/cuprite/C53124_any_of_guarantee_empty*/**", "creates:conformance/lithos/M00101_lock_mismatch__*/**"]
 scope = ["docs/spec/cuprite/7_12_netlist_demand_select.md", "conformance/cuprite/C53503_lifecycle_refused/**", "conformance/cuprite/C53501_at_risk/**", "conformance/cuprite/C53503_lifecycle_refused__*/**", "conformance/cuprite/C53124_any_of_guarantee_empty*/**", "conformance/lithos/M00101_lock_mismatch__*/**", "conformance/cuprite/_examples/invalid/7_12_select_facet_mismatch.cup", "conformance/cuprite/_examples/index.toml"]
 
