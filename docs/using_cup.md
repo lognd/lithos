@@ -41,9 +41,11 @@ For each board, in this order (`not checked`, `unchecked claims` and the notes g
 arrow line and the last line go to stdout, so a terminal may interleave them differently):
 
 ```text
-(shortened here: a real `not checked` line lists every name; the counts are those of this board)
+(shortened here: a real `not checked` line lists every name; the counts are those of this board
+and of an earlier build: the erc count falls as electrical rules gain code, so your build prints
+the current number)
 cuprite:sensor_board@b: not checked: assumed, carry, correlated, erc:E10, erc:E11, ..
-cuprite:sensor_board@b: unchecked claims: 7 require rows, 23 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:sensor_board@b: unchecked claims: 7 require rows, 23 other rows, and N erc rows; none of them changes the exit code
 cuprite:sensor_board@b -> .lithos/run/board/cuprite/sensor_board@b.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -61,8 +63,8 @@ check: 0 error, 0 report; exit 0
   board to judge (for example no I2C bus for an I2C rule). It is a statement about the board,
   not a pass of the rule on a part. It is printed only when the whole netlist was read; on an
   incomplete one the row stays on `not checked`.
-
-Both lines are printed only when they apply; the example above shows neither.
+  The `unproved` and `checked: no subject` lines are printed only when they apply; the
+  example above shows neither.
 - `unchecked claims:` counts the `require` rows, the other listed rows and the `erc` rows (the
   unproved ones included). It does not change the exit code.
 - `<board> -> <path>` is the netlist just written under `.lithos/run/`; the run cache is not

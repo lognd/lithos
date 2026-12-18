@@ -1,13 +1,13 @@
 # tools/ -- spec gate scripts
 Status: current
 
-Repository tooling of lithos 14.1.1: Python standard library only, run as `python3 -I` (on this
-Windows machine `python3` is the Store alias stub; use `python -I`, 3.11 or later for `tomllib`).
+Repository tooling of lithos 14.1.1: Python standard library only, run as `python3 -I` (on
+Windows `python3` can be the Store alias stub; use `python -I`, 3.11 or later for `tomllib`).
 Latest findings: [REPORT.md](REPORT.md).
 
-The scripts in the table are rebuilds written before the handoff's original gate scripts were
-found in the research tree (`lithos-research/_work/nov14/tools/`, `_work/nov08/tools/R1/`); a count
-here is this tool's count, not the old gate's. The original strict grammar gate is imported under
+The scripts in the table are rebuilds written before the original gate scripts (not in this
+repository) were found; a count here is this tool's count, not the old gate's. The original
+strict grammar gate is imported under
 [grammar/](grammar/README.md).
 
 | Script | Checks | Spec |
