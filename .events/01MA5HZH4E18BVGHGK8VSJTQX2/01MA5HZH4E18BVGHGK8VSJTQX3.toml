@@ -1,0 +1,10 @@
+kind = "create"
+title = "newbie spec path D2: lithos 1 and 3 readability"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["docs/spec/lithos/03_syntax/3_2_lexical_grammar.md", "docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/01_*/1_2_*.md", "docs/spec/lithos/01_*/1_5_*.md", "docs/notes/D2_ROWS_HANDOFF.md"]
+at = "2026-12-18T21:47:18Z"
+actor = "logandapp"
+rev = 1
