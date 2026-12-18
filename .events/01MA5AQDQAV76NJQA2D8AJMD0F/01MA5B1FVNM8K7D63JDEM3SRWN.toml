@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-18T19:46:08Z"
+digest = "97d3835355a8e6b42261388ed8869760481b1dcd5a6dfe5703407bf23d99769a"
+head = "bb33751798c0aefcd09b66e9574d011a717a81a1"
+provider = "file"
+ref = "docs/spec/quartzite/08_appendices/app_d_coverage_of_the_incident_corpus_against_the_mech/01_d_1_incident_rows.md"
+size = 12412
+status = "measured"
+at = "2026-12-18T19:46:08Z"
+actor = "logandapp"
+rev = 1
