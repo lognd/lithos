@@ -2,7 +2,8 @@
 id = "01MA3718W5N62T1YMRNTMWV3KJ"
 title = "quartzite front: Q25515 sat_product_past_63_bits for *| past 63 bits"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
