@@ -6,7 +6,7 @@ Status: current
 simulation test run, `identify`, the workspace join and the release record
 ([the lithos command](spec/lithos/10_tools/10_1_lithos_cli.md)).
 
-**In this tree it is a stub.** The binary is built by `cargo build --workspace`
+**In this tree it is a stub.** The binary is built by `cargo build --workspace` or `cargo build -p lithos-cli`
 (`crates/lithos/lithos-cli`). It has no verb and no flag, reads no argument, prints nothing and
 always exits 3, the status of something this toolchain has not built. If you run it and see
 nothing, the install is not broken: there is nothing to see.

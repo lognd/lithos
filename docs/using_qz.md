@@ -47,7 +47,10 @@ Write a flag's value as the next argument: `--format json`, not `--format=json`.
 `--inject-defect`) prints `qz: not built: ..` and exits 3, after a summary line that says
 `0 error`: exit 3 is not success. A name it does not know (`diff`, `why`, `--help`) is `M00104`,
 exit 1, except after `qz test`: a flag it does not know there is refused as `not built`, exit 3
-(this build; it is not `M00104`). `--release` is `M00113`, exit 5. `qz test` reads the test items and executes none yet: it first checks the names the test files use
+(this build; it is not `M00104 argument_unresolved`).
+`--release` is `M00113 toolchain_mismatch`, exit 5 (a `build=none` qz equals no `[toolchain]` pin,
+so it refuses every release build; N14-L425).
+`qz test` reads the test items and executes none yet: it first checks the names the test files use
 (the same check as `qz check`, which refuses an unknown task, parameter, board net, world or `expect`
 name with `R20201 name_unresolved` or `Q18212 expect_not_probe`), refuses a `skip` without `assumed(..)`
 as `T10101 skip_unwaived`, then prints `tests: executed N (passed P, failed F), waived W, refused R,
@@ -143,7 +146,7 @@ exit table ([Using cup](using_cup.md#exit-status)).
   nothing and removes the image an earlier build published. No build of this toolchain has an empty
   `not a release input` list, so `qz build --deny-unchecked` always refuses; `qz check
   --deny-unchecked` passes a program that writes no claim. This is not `--release`, which is refused
-  by `M00113`.
+  by `M00113 toolchain_mismatch`.
 
 ## The subset that builds
 
