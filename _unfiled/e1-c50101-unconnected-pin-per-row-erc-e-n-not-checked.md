@@ -2,12 +2,12 @@
 id = "01MA3FFF99VWBQTCY8WHG1T3SV"
 title = "E1 C50101 unconnected_pin; per-row erc:E<n> not-checked entries (N14-L505)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T02:25:12Z"
-updated = "2026-12-18T02:25:12Z"
+updated = "2026-12-18T02:25:23Z"
 scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "examples/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**"]
 
 [[acceptance]]
