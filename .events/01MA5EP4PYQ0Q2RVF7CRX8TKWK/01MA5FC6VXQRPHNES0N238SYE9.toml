@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:01:53Z"
+digest = "713d8e5e72cc50c1f9fc167d6201a6c56b68dd00714509c36d3b57c549c04b95"
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+provider = "file"
+ref = "docs/spec/lithos/13_compiler/13_3_stage_0_fact_base.md"
+size = 4852
+status = "measured"
+at = "2026-12-18T21:01:53Z"
+actor = "logandapp"
+rev = 1
