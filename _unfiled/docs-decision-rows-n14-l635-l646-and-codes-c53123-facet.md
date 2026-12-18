@@ -2,7 +2,8 @@
 id = "01MA4SS9X74Q54BRHPTXGDP4NQ"
 title = "docs: decision rows N14-L635..L646 and CODES C53123 facet_value_nonpositive"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
