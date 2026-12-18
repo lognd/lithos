@@ -1,0 +1,11 @@
+kind = "create"
+title = "C53110 board_declaration_missing renders unfilled <lo>/<hi> placeholders"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["crates/cuprite/cuprite-front/src/board.rs"]
+acceptance = ["corpus no_rendered_message_has_an_unfilled_placeholder passes with the C53110 example text rendered"]
+at = "2026-12-18T23:19:59Z"
+actor = "logandapp"
+rev = 1
