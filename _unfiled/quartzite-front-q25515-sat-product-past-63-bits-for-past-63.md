@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T23:57:38Z"
-updated = "2026-12-18T00:02:14Z"
+updated = "2026-12-18T00:04:08Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/Q25515*/**", "crates/quartzite/qz/tests/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "Q25515 emitted for *| past 63 bits; corpus case and C3.10 corner tests pass"
-bound = false
+bound = true
 +++

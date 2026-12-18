@@ -1,0 +1,32 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T00:04:08Z"
+digest = "eb750865d362e9bf91a585ca57318e31cc39499bd574298379a1b47a3efe1dc0"
+exit_code = 0
+head = "01ff8469d38920b80375bb43f40b7f7bf5d9642f"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID f2ef0eec-b11b-4ccf-a8ef-dbfe0baa939e with nextest profile: default
+    Starting 8 tests across 49 binaries (644 tests skipped)
+        PASS [   0.042s] quartzite-mid::body the_saturating_product_corners_of_card_c3_10_hold
+        PASS [   0.087s] quartzite-front::numerics a_saturating_product_with_a_zero_factor_is_exact
+        PASS [   0.101s] quartzite-front::numerics a_saturating_product_is_the_exact_product_converted_with_sat
+        PASS [   0.171s] quartzite-front::numerics a_saturating_product_past_63_bits_is_q25515
+        PASS [   0.929s] qz::examples a_saturating_product_past_63_bits_is_q25515
+        PASS [   1.069s] qz::examples an_apogee_fc_variant_with_a_saturating_multiply_builds
+        PASS [   2.653s] qz::examples a_bad_saturating_multiply_is_refused
+        PASS [   3.224s] qz::pwm_cases the_const_operand_cases_refuse_and_accept
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   3.225s] 8 tests run: 8 passed, 644 skipped
+'''
+passed = true
+provider = "nextest"
+ref = '-p quartzite-front -p quartzite-mid -p qz -E "test(sat_product) or test(saturating_product) or test(saturating_multiply) or test(const_operand_cases)"'
+size = 1203
+status = "measured"
+test_count = 7
+tests_digest = "9e5b719a7d1af20f5c2236198f7ab5e3bdea2fb934d72ea1d200048b53f0a67d"
+at = "2026-12-18T00:04:08Z"
+actor = "logandapp"
+rev = 1
