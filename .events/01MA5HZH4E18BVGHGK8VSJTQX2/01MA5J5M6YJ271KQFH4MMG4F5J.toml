@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/lithos/03_syntax/3_2_lexical_grammar.md", "docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/01_*/1_2_*.md", "docs/spec/lithos/01_*/1_5_*.md", "docs/notes/D2_ROWS_HANDOFF.md"]
+new = ["docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/01_*/1_2_*.md", "docs/spec/lithos/01_*/1_5_*.md"]
+at = "2026-12-18T21:50:37Z"
+actor = "logandapp"
+rev = 1
