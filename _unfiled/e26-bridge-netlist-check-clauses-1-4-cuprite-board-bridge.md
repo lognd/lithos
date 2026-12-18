@@ -7,7 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T14:36:58Z"
-updated = "2026-12-18T14:36:58Z"
+updated = "2026-12-18T14:37:00Z"
+labels = ["creates:crates/cuprite/cuprite-board/src/bridge_netlist.rs", "creates:crates/cuprite/cuprite-board/tests/bridge_netlist.rs"]
 scope = ["crates/cuprite/cuprite-board/src/bridge_netlist.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-board/tests/bridge_netlist.rs", "crates/cuprite/cup/src/check.rs", "crates/cuprite/cup/tests/cli.rs", "conformance/cuprite/C52601_bridge_netlist_mismatch*/**"]
 
 [[acceptance]]
