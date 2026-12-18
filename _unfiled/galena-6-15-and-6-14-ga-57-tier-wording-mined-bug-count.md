@@ -2,12 +2,12 @@
 id = "01MA5DM27461MA6B17CFXPBN4J"
 title = "galena 6.15 and 6.14: GA-57 tier wording, mined-bug count, iCE40 G90101 cases (audit B RG2)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:31:14Z"
-updated = "2026-12-18T20:31:25Z"
+updated = "2026-12-18T20:32:51Z"
 labels = ["creates:conformance/galena/G90101_target_cannot_honor__*/**", "creates:changelog.d/01MA5DM27461MA6B17CFXPBN4J.changed.md"]
 scope = ["docs/spec/galena/6_15_v0_cut_and_tiers.md", "docs/spec/galena/6_14_evidence_and_prior_art.md", "conformance/galena/G90101_target_cannot_honor__*/**", "changelog.d/01MA5DM27461MA6B17CFXPBN4J.changed.md"]
 
