@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:48Z"
+digest = "aac77d491070f36bd2b0aba7cb0172ba26f2c5a0c885ef26ec51fd1b4747ea12"
+head = "821e63c557d8c8a6cafb705eb9bd28878c5c0737"
+provider = "file"
+ref = "conformance/galena/reports/fsm_others_binary_non_pow2/card.md"
+size = 647
+status = "measured"
+at = "2026-12-18T20:43:48Z"
+actor = "logandapp"
+rev = 1
