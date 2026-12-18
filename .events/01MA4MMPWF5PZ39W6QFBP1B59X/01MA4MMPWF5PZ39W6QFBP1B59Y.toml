@@ -1,0 +1,8 @@
+kind = "create"
+title = "quartzite-front diag.rs: allow too_many_lines on cases()"
+type = "chore"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T13:14:41Z"
+actor = "logandapp"
+rev = 1
