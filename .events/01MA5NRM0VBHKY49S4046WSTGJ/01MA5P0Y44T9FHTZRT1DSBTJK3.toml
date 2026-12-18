@@ -1,0 +1,55 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-18T22:58:01Z"
+digest = "91c3462c042b4486d472f6dea20daee7bd721241e2bb2e91a2cd1f99bfbcb1a6"
+exit_code = 0
+head = "4f3875b9a355e823ba9111bbfd6f149d68625bdd"
+inline = '''
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.00s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID f78b2df2-84ac-4faf-865a-5f9c1f97dcd5 with nextest profile: default
+    Starting 29 tests across 7 binaries
+        PASS [   0.055s] lithos-cli::cli_args a_manifest_without_a_workspace_table_is_not_a_workspace
+        PASS [   0.063s] lithos-cli::cli_args no_workspace_is_m00125_for_every_verb_but_init
+        PASS [   0.065s] lithos-cli::cli_args a_refused_command_line_has_span_null_and_names_the_nearest
+        PASS [   0.065s] lithos-cli::cli_args a_number_looking_argument_is_passed_through_as_text
+        PASS [   0.065s] lithos-cli::cli_args the_grammar_parses_global_flags_in_any_position
+        PASS [   0.078s] lithos-cli::cli_args an_argument_outside_the_grammar_is_m00104
+        PASS [   0.078s] lithos-cli::cli_args every_verb_of_the_index_parses
+        PASS [   0.078s] lithos-cli::cli_args an_invalid_manifest_is_refused_not_skipped
+        PASS [   0.088s] lithos-cli::cli_args json_mode_prints_the_one_summary_object_with_the_class
+        PASS [   0.090s] lithos-cli::cli_args the_workspace_is_found_in_an_ancestor_and_by_the_flag
+        PASS [   0.038s] lithos-cli::cli_args version_prints_build_none_and_exits_0
+        PASS [   0.035s] lithos-cli::exit_classes a_clean_closure_is_passed_through
+        PASS [   0.044s] lithos-cli::exit_classes a_string_panic_payload_is_named_too
+        PASS [   0.049s] lithos-cli::exit_classes a_panic_is_one_tool_defect_line_and_class_3
+        PASS [   0.121s] lithos-cli::cli_args nothing_is_written_by_any_run
+        PASS [   0.121s] lithos-cli::cli_args every_other_verb_is_named_not_built_and_exits_3
+        PASS [   0.054s] lithos-protocol::diagnostic a_null_span_and_null_fixit_are_accepted
+        PASS [   0.050s] lithos-protocol::diagnostic emitter_and_witness_are_read_when_present
+        PASS [   0.063s] lithos-cli::exit_classes the_binary_catches_a_panic_without_the_default_message
+        PASS [   0.054s] lithos-protocol::diagnostic severity_warn_is_not_a_severity
+        PASS [   0.056s] lithos-protocol::diagnostic the_spec_diagnostic_example_deserializes
+        PASS [   0.059s] lithos-protocol::diagnostic the_spec_summary_example_deserializes
+        PASS [   0.052s] lithos-protocol::exit_table an_unlisted_code_is_a_design_refusal
+        PASS [   0.053s] lithos-protocol::exit_table conformance_exit_rs_holds_no_literal_table
+        PASS [   0.050s] lithos-protocol::exit_table every_listed_code_has_its_class
+        PASS [   0.107s] lithos-cli::exit_classes a_non_unicode_argument_is_m00104_not_a_panic
+        PASS [   0.056s] lithos-protocol::exit_table it_agrees_with_regolith_diag
+        PASS [   0.051s] lithos-protocol::exit_table the_classes_are_disjoint_and_the_table_is_the_spec_table
+        PASS [   0.195s] lithos-cli::exit_classes the_binary_exits_by_class
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.273s] 29 tests run: 29 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-cli -p lithos-protocol"
+size = 3260
+status = "measured"
+test_count = 29
+tests_digest = "c8fd53a00c9cdbeb572a7110a2ba7b57853df9d586f1b7d6dd992fd72edc1eff"
+at = "2026-12-18T22:58:01Z"
+actor = "logandapp"
+rev = 1
