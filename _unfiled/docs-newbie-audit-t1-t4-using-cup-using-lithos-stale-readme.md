@@ -2,12 +2,12 @@
 id = "01MA3KSKDJS0WS05EG34JQMTRK"
 title = "docs: newbie audit T1-T4 (using_cup, using_lithos, stale README/build/using_qz, example READMEs)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T03:40:38Z"
-updated = "2026-12-18T03:40:47Z"
+updated = "2026-12-18T03:40:48Z"
 labels = ["creates:docs/using_cup.md", "creates:docs/using_lithos.md"]
 scope = ["README.md", "examples/*/README.md", "examples/grow_node/firmware/**", "changelog.d/**", "docs/README.md", "docs/build.md", "docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md"]
 
