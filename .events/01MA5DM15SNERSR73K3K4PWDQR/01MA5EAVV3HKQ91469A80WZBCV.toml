@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:40Z"
+digest = "a71e85780e57bc2e025a529ae487a3da82084f12d081a26140ce9fe1103ea28f"
+head = "ede0b1f8a54bbda22def9f581f8a0c2af67f3589"
+provider = "file"
+ref = "docs/spec/lithos/04_regolith/4_6_obligation_spine.md"
+size = 32584
+status = "measured"
+at = "2026-12-18T20:43:40Z"
+actor = "logandapp"
+rev = 1
