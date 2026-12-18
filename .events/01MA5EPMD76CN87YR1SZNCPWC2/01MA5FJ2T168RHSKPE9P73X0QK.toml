@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:05:00Z"
+digest = "dd27fa7e6ede1a5f70105918201df17117c9cc303a1d9c74808fbd08d2f3d934"
+head = "e4676bbed5af89af9d688d5bbd9594bf400bf4d6"
+provider = "file"
+ref = "docs/spec/lithos/11_testing/11_14_goldens.md"
+size = 4691
+status = "measured"
+at = "2026-12-18T21:05:00Z"
+actor = "logandapp"
+rev = 1
