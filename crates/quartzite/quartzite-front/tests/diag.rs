@@ -638,6 +638,14 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a saturating product whose corners pass 63 bits",
+            "Q25515",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: u32 = 0; state b: u32 = 0; let q = a *| b;",
+            )),
+        ),
+        case(
             "a bare slash on numbers",
             "Q25304",
             program(&blinky_with(
