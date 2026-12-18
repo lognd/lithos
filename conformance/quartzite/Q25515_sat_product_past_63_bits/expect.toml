@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25515_sat_product_past_63_bits/
+schema = 1
+code = "Q25515"
+slug = "sat_product_past_63_bits"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:9"
+message_contains = ["past 63 bits"]
+witness = {}
+[accept]
+allow = []

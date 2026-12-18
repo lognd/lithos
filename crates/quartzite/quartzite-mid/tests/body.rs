@@ -1971,3 +1971,61 @@ fn a_pct_state_is_lowered_as_its_mantissa_never_refused_and_never_a_plain_count(
     };
     assert_eq!((on(3750), on(38)), (0x20, 0x20_0000));
 }
+
+/// `a *| b` as the front reads it (card C3.10): the exact product converted into `to` with `sat`,
+/// run on the interpreter for the states `(ta, a)` and `(tb, b)`; true when the result is `want`.
+fn sat_product_is(
+    (ta, a): ((i64, i64), i64),
+    (tb, b): ((i64, i64), i64),
+    to: (i64, i64),
+    want: i64,
+) -> bool {
+    use quartzite_front::{BinOp, CmpOp, Num, RangeMode};
+    let num = |(lo, hi)| Num {
+        lo,
+        hi,
+        frac: 0,
+        dec: 0,
+    };
+    let corners = [ta.0 * tb.0, ta.0 * tb.1, ta.1 * tb.0, ta.1 * tb.1];
+    let from = (
+        corners.into_iter().min().expect("corners"),
+        corners.into_iter().max().expect("corners"),
+    );
+    let product = Expr::Bin(
+        BinOp::Mul,
+        Box::new(Expr::State(0)),
+        Box::new(Expr::State(1)),
+    );
+    let conv = Expr::Conv {
+        value: Box::new(product),
+        from: num(from),
+        to: num(to),
+        round: None,
+        range: Some(RangeMode::Sat),
+    };
+    let eq = Expr::Cmp(CmpOp::Eq, Box::new(conv), Box::new(Expr::Const(want)));
+    states_drive_led((Ty::Num(num(ta)), a), (Ty::Num(num(tb)), b), eq) == 0x20
+}
+
+/// Card C3.10: each corner of the saturating product has one answer.
+#[test]
+fn the_saturating_product_corners_of_card_c3_10_hold() {
+    let (i8t, u8t) = ((-128, 127), (0, 255));
+    // signed min times minus one is 128 exactly, which saturates to 127 at i8
+    assert!(sat_product_is((i8t, -128), (i8t, -1), i8t, 127));
+    assert!(!sat_product_is((i8t, -128), (i8t, -1), i8t, -128));
+    // the other signed corners: max times max and min times min saturate, inside values are exact
+    assert!(sat_product_is((i8t, 127), (i8t, 127), i8t, 127));
+    assert!(sat_product_is((i8t, -128), (i8t, -128), i8t, 127));
+    assert!(sat_product_is((i8t, 127), (i8t, -128), i8t, -128));
+    assert!(sat_product_is((i8t, -7), (i8t, 9), i8t, -63));
+    // a negative product into an unsigned left operand is 0
+    assert!(sat_product_is((u8t, 200), (i8t, -2), u8t, 0));
+    assert!(!sat_product_is((u8t, 200), (i8t, -2), u8t, 156));
+    // a positive product past the type saturates at its maximum
+    assert!(sat_product_is((u8t, 200), (i8t, 2), u8t, 255));
+    // a zero factor is exact
+    assert!(sat_product_is((u8t, 200), (i8t, 0), u8t, 0));
+    assert!(sat_product_is((u8t, 0), (i8t, -128), u8t, 0));
+}

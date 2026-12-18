@@ -1288,6 +1288,9 @@ impl Cx<'_> {
             )
             .into());
         }
+        if op == "*|" {
+            self.sat_product_in_63_bits(rd, (lhs, rhs), whole)?;
+        }
         let Opd::Typed(e, Ty::Num(from)) = self.binary(rd, &op[..1], at, lhs, rhs, whole)? else {
             return Err(Unsup::new(op, at, format!("`{op}` of two literals")).into());
         };
@@ -1301,6 +1304,45 @@ impl Cx<'_> {
             }),
         };
         conv_num(rd, e, from, whole, whole.text(rd.src), cv)
+    }
+
+    /// `a *| b` needs its exact product held in 63 bits: a corner of the operand intervals past
+    /// them is `Q25515 sat_product_past_63_bits`, never wrapped (3.1 rule 8, card C3.10).
+    fn sat_product_in_63_bits(
+        &self,
+        rd: &mut Rd<'_>,
+        (lhs, rhs): (&Val, &Val),
+        whole: Span,
+    ) -> R<()> {
+        let (left, right) = (self.operand(rd, lhs)?, self.operand(rd, rhs)?);
+        if matches!((&left, &right), (Opd::Lit(_), Opd::Lit(_))) {
+            return Ok(());
+        }
+        let (_, na, _, nb) = pair_typed(rd, left, right, true, (lhs.span, rhs.span))?;
+        let past = [
+            (na.lo, nb.lo),
+            (na.lo, nb.hi),
+            (na.hi, nb.lo),
+            (na.hi, nb.hi),
+        ]
+        .into_iter()
+        .any(|(x, y)| x.checked_mul(y).is_none());
+        if past {
+            return Err(rd.user_note(
+                "Q25515",
+                whole,
+                format!(
+                    "`{}`: the exact product of {}..={} and {}..={} has interval corners past 63 bits; \
+                     narrow an operand with `.to` and a mode or give it an interval",
+                    whole.text(rd.src),
+                    na.lo,
+                    na.hi,
+                    nb.lo,
+                    nb.hi
+                ),
+            ));
+        }
+        Ok(())
     }
 
     /// `sqrt(x)`, `sin(t)`, `cos(t)`: integer kernels with a stated error (lithos 14.5.4).

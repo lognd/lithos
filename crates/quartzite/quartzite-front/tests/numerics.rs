@@ -930,3 +930,97 @@ fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
     }
     assert!(n >= 13 * 13 - 8 * 8, "the store table ran {n} cases");
 }
+
+// Card C3.10 (decisions N14-L489, N14-L490, N14-L499): `a *| b` is the exact product converted into
+// the type of `a`, saturating; a product whose interval corners pass 63 bits is `Q25515`.
+
+/// The conversion a `c = a *| b;` of states `a`, `b` (`ta`, `tb`) into `c` (`tc`) is read as.
+fn sat_product(ta: &str, tb: &str, tc: &str) -> Expr {
+    let items = ok(&format!(
+        "task blink(led: Output) {{ state a: {ta} = 0; state b: {tb} = 0; state c: {tc} = 0; \
+         state on: bool = false; c = a *| b; led.set(on); }}"
+    ));
+    let Stmt::Assign { value, .. } = &items.tasks[0].body[0] else {
+        panic!("assign first")
+    };
+    value.clone()
+}
+
+#[test]
+fn a_saturating_product_is_the_exact_product_converted_with_sat() {
+    // C3.10: i8 min times minus one is 128 exactly, which saturates to 127 in the type of `a`
+    let Expr::Conv {
+        value,
+        from,
+        to,
+        range,
+        ..
+    } = sat_product("i8", "i8", "i8")
+    else {
+        panic!("a conversion")
+    };
+    assert_eq!(
+        *value,
+        Expr::Bin(
+            BinOp::Mul,
+            Box::new(Expr::State(0)),
+            Box::new(Expr::State(1))
+        )
+    );
+    assert_eq!((from.lo, from.hi, to.lo, to.hi), (-16256, 16384, -128, 127));
+    assert_eq!(range, Some(RangeMode::Sat));
+    // a negative product into an unsigned left operand converts into `u8` (clamps to 0 at run time)
+    let Expr::Conv {
+        from, to, range, ..
+    } = sat_product("u8", "i8", "u8")
+    else {
+        panic!("a conversion")
+    };
+    assert_eq!((from.lo, from.hi, to.lo, to.hi), (-32640, 32385, 0, 255));
+    assert_eq!(range, Some(RangeMode::Sat));
+}
+
+#[test]
+fn a_saturating_product_with_a_zero_factor_is_exact() {
+    // `d *| 0`: the product interval is 0..=0, so the conversion never clamps
+    let items = ok(
+        "task blink(led: Output) { state d: u8 = 200; state c: u8 = 0; state on: bool = false; \
+         c = d *| 0; led.set(on); }",
+    );
+    let Stmt::Assign { value, .. } = &items.tasks[0].body[0] else {
+        panic!("assign first")
+    };
+    let Expr::Conv { from, to, .. } = value else {
+        panic!("a conversion, got {value:?}")
+    };
+    assert_eq!((from.lo, from.hi, to.hi), (0, 0, 255));
+}
+
+#[test]
+fn a_saturating_product_past_63_bits_is_q25515() {
+    let want = ["Q25515"];
+    for body in [
+        "state h: u32 = 0; state v: u32 = 0; v = h *| h;",
+        "state h: u32 = 0; state v: u32 = 0; v *|= h;",
+        "state h: u32 = 0; let p = h *| h;",
+        "state h: u32 = 0; state v: i32 = 0; v = h *| h;",
+    ] {
+        let c = codes(with_task(&format!(
+            "task blink(led: Output) {{ state on: bool = false; {body} led.set(on); }}"
+        )));
+        assert_eq!(c, want, "{body}");
+    }
+    // a product inside 63 bits is not Q25515, and neither is the plain `*`
+    for body in [
+        "state h: u16 = 0; state v: u32 = 0; v = h *| h;",
+        "state h: u32 = 0; let p = h * h;",
+    ] {
+        let got = with_task(&format!(
+            "task blink(led: Output) {{ state on: bool = false; {body} led.set(on); }}"
+        ));
+        assert!(
+            !matches!(&got, Err(FrontFailure::User(ds)) if ds.iter().any(|d| d.code().to_string() == "Q25515")),
+            "{body}: {got:?}"
+        );
+    }
+}

@@ -1141,11 +1141,11 @@ fn an_apogee_fc_variant_with_a_saturating_multiply_builds() {
     clear_dir(&ws);
 }
 
-/// A `*|` product past 32 bits, a literal left operand and the ungrammared `*%` are refused by name.
+/// A `*|` product past 63 bits is `Q25515` (exit 1); a product past 32 bits, a literal left operand
+/// and the ungrammared `*%` are refused as not built (exit 3).
 #[test]
 fn a_bad_saturating_multiply_is_refused() {
     for (tag, stmt) in [
-        ("wide", "    big *|= big;"),
         ("lit", "    lap = 5 *| lap;"),
         ("narrow", "    lap = lap *| lap;"),
         ("wrap", "    lap = lap *% 2;"),
@@ -1170,6 +1170,32 @@ fn a_bad_saturating_multiply_is_refused() {
         assert!(all.contains("not built"), "{tag}: {all}");
         clear_dir(&ws);
     }
+}
+
+/// `big *|= big` on a `u32` state: the exact product has corners past 63 bits, which is
+/// `Q25515 sat_product_past_63_bits`, not a not-built refusal (3.1 rule 8, card C3.10).
+#[test]
+fn a_saturating_product_past_63_bits_is_q25515() {
+    let ws = stress_copy_as("apogee_fc", "apogee_smb_wide");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 0;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    big *|= big;",
+    );
+    let (code, out) = qz_check(&ws);
+    let (_, built) = qz_build(&ws);
+    let all = format!("{out}{built}");
+    assert_eq!(code, Some(1), "{all}");
+    assert!(all.contains("Q25515"), "{all}");
+    assert!(!all.contains("not built"), "{all}");
+    clear_dir(&ws);
 }
 
 /// A `pct<u16>` state is typed by the front (N14-L491) and lowered by the mid end as its mantissa,

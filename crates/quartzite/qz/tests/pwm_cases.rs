@@ -831,7 +831,7 @@ fn the_and_and_or_cases_refuse_and_accept() {
 
 /// The scalar `const` operand cases (N14-L480): a const keeps its kind and its exact value.
 /// The last is the scalar duty on a single channel (N14-L491, speculative).
-const CONST_CASES: [&str; 9] = [
+const CONST_CASES: [&str; 12] = [
     "lithos/R25301_kind_mismatch__const_operand_kind",
     "lithos/R25001_narrowing_without_mode__const_wider_than_target",
     "lithos/R25001_narrowing_without_mode__u32_into_u16",
@@ -841,6 +841,9 @@ const CONST_CASES: [&str; 9] = [
     "lithos/R25001_narrowing_without_mode__sat_add_keeps_left_type",
     "lithos/R25001_narrowing_without_mode__sat_mul_keeps_left_type",
     "lithos/R25001_narrowing_without_mode__scalar_duty_single_channel",
+    "quartzite/Q25515_sat_product_past_63_bits",
+    "quartzite/Q25515_sat_product_past_63_bits__compound_assign",
+    "quartzite/Q25515_sat_product_past_63_bits__let_bound",
 ];
 
 #[test]
