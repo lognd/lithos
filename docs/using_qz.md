@@ -120,7 +120,7 @@ The first sentence after the slug is the registry's general description of the c
 broader than your mistake. The line that starts `= note:` is about your line, and a `= fix:` line
 says what to write. A reference such as `(21.4)` or `(3. Syntax)` is a section number of the
 quartzite specification (`docs/spec/quartzite/`); cuprite numbers are `7.x` and shared ones are
-written `lithos N`. Find a section with `grep -rn "^# 21.4" docs/spec`. Example: `led.set(1)` in
+written `lithos N`. Find a section with `grep -rnE "^#+ 21\.4" docs/spec` (the heading level varies, so `^#+`). Example: `led.set(1)` in
 the blinky task is `R25301 kind_mismatch`, whose registry paragraph talks about torque and energy;
 the `= note:` line (a number where a `bool` is expected) is the cause.
 
@@ -166,8 +166,11 @@ exit table ([Using cup](using_cup.md#exit-status)).
 
 The toolchain builds what the example needs and a little around it: tasks that take an `Output`,
 `bool` state, periodic `run` lines with a written budget, a runtime block, one supervision root.
-It has no profile, so the `#![profile(..)]` line that opens the programs of
-[First programs](spec/quartzite/00_front/01_first_programs.md) is refused.
+It builds no profile, so the `#![profile(..)]` line that opens the programs of
+[First programs](spec/quartzite/00_front/01_first_programs.md) is refused as `qz: not built` (exit
+3, no diagnostic code). Delete the line and write each decision it would default, as
+`examples/blinky/blinky/blinky.qz` does; the "Build status" table on that page says which of its
+programs build.
 
 Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses
 by name. The decision column is where the rule is recorded.
