@@ -1,0 +1,28 @@
+kind = "evidence"
+captured_at = "2026-12-18T05:30:26Z"
+digest = "00c529bc715aa3e5fd149efa55105cfb4280ae0e544803e3f3d350e9e7eb2c7f"
+exit_code = 0
+head = "0b24c1dcee87206ce8bb22076840622f985eefa2"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c9d831d3-c218-420a-8b02-9d6d95fda924 with nextest profile: default
+    Starting 5 tests across 34 binaries (400 tests skipped)
+        PASS [   0.246s] quartzite-mid::units runtime::the_boot_plan_names_every_bound_vector_and_no_other
+        PASS [   0.301s] quartzite-mid::runtime the_boot_plan_names_every_bound_vector_and_no_other
+        PASS [   0.666s] qz::source the_baseline_program_builds_to_a_verified_image
+        PASS [   3.016s] qz::differential deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+        PASS [   6.496s] qz::examples every_example_image_binds_nmi_and_hardfault_to_a_trap_handler
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   6.660s] 5 tests run: 5 passed, 400 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -p quartzite-mid -E 'test(every_example_image_binds) | test(the_boot_plan_names) | test(the_baseline_program_builds) | test(deleting_the_claim_rows)'"
+size = 969
+status = "measured"
+test_count = 5
+tests_digest = "da7c9d1fde8592d4d3ded82844900ce146e3661103de2427a95639aa79d9c413"
+at = "2026-12-18T05:30:26Z"
+actor = "logandapp"
+rev = 1
