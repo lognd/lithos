@@ -2,7 +2,8 @@
 id = "01MA3CAP8CP9ZX333ZMDNVAJDZ"
 title = "IC-QZ contract bump (major): record sysclk_hz signature change, pin additive types since N14-L428"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
