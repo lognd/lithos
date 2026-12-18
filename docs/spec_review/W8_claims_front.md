@@ -2,8 +2,6 @@
 
 Status: draft
 
-<!-- frob:defer DOC007 because="a spec-review note, linked from no root page until the decision row lands" ticket=01M9WQFX6NAVXKP8JYYDJ88BTH -->
-
 No new code was needed: R26324 eps_unaccounted, R26327 widening_unretirable, R26328 widening_zero,
 R10201 syntax_unexpected, R20201 name_unresolved and Q07009 hardware_absent cover every refusal.
 

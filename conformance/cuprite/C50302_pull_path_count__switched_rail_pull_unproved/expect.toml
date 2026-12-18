@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C50302_pull_path_count__switched_rail_pull_unproved/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C50302"
+slug = "pull_path_count"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = []

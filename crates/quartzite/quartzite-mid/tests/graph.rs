@@ -728,7 +728,7 @@ fn a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line() {
     }
 }
 
-// ---- ticket ~8BBB3TS: `shared` objects (design: docs/notes/shared_items_design_2026-12-15.md) ----
+// ---- ticket ~8BBB3TS: `shared` objects (quartzite 21.1, 29.5.5) ----
 
 const DQ: &str = "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n";
 

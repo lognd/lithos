@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25001_narrowing_without_mode__fixed_int_range_target/
+schema = 1
+code = "R25001"
+slug = "narrowing_without_mode"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:24:9"
+message_contains = []
+witness = {}
+[accept]
+allow = []

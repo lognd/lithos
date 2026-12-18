@@ -141,6 +141,7 @@ Gaps of the slice 1 test writers decided in quartzite 29.5 (N14-Q235..Q239, N14-
 ### Other records
 
 - 04Y1TJR: [findings](spec_review/04Y1TJR/findings.md)
+- 1F6TDBN: [ROWS](spec_review/1F6TDBN/ROWS.md)
 - 2GJAT8A: [ROWS](spec_review/2GJAT8A/ROWS.md)
 - 4WFE9R6: [ROWS](spec_review/4WFE9R6/ROWS.md)
 - 5E5KJS4: [ROWS](spec_review/5E5KJS4/ROWS.md)
@@ -160,3 +161,5 @@ Gaps of the slice 1 test writers decided in quartzite 29.5 (N14-Q235..Q239, N14-
 - VTBBTGT: [ROWS-H](spec_review/VTBBTGT/ROWS-H.md), [ROWS-I](spec_review/VTBBTGT/ROWS-I.md), [ROWS-Q](spec_review/VTBBTGT/ROWS-Q.md)
 - XH6SC52: [ROWS](spec_review/XH6SC52/ROWS.md)
 - lithos: [REVIEW](spec_review/lithos/REVIEW.md)
+- galena follow-ups: [GALENA_FOLLOWUP_GAPS](spec_review/GALENA_FOLLOWUP_GAPS.md)
+- W8 front: [W8_claims_front](spec_review/W8_claims_front.md)
