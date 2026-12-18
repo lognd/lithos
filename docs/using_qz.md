@@ -18,6 +18,12 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 - waiver: a written, counted exception to a refusal; `policy { waivers: .. }` sets how many are allowed.
 - not a release input: the image was built, but checks the specification requires did not run; do not flash it to anything that matters.
 - unchecked: the tool read the item and did not evaluate it. It is never a pass.
+- carry: a typed file one tool writes and another reads; the board's netlist is a carry, written as a `.lart` file.
+- erc: the electrical rule check of cuprite; `E<n>` numbers its rules.
+- workspace: the directory tree whose `lithos.toml` has a `[workspace]` table; a member is a directory it lists.
+- file extensions: `.qz` firmware, `.cup` board, `.cupp` part facets, `.qzp` register blocks, `.qzf` chip facts.
+- `derived/` holds committed outputs of a build; `.lithos/run/` is the run cache (the netlist), not committed.
+- `LIR@1`: the format of the low-level program text a build writes.
 - `Plant@1`, `unmodelled`, `proved_by`: parts of a claim about the physical world (a plant model, an error band, the unit that discharges a board requirement). They are read and listed, not proved.
 
 ## Verbs and flags
@@ -27,7 +33,7 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 | `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
 | `qz build` | checks, then writes the ELF image and two companion files |
 | `qz test` | checks the names of the test files and judges each `test` item; executes none yet (below) |
-| `qz --version` | prints the version |
+| `qz --version` | prints the version (`qz 0.1.0 build=none` from a source build; a `build=none` qz cannot do a release build, see `--release` below) |
 
 | Flag | Meaning |
 |---|---|
@@ -36,8 +42,11 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 | `--deny-unchecked` | on `check` and `build`: refuse any item the run reports unchecked (below) |
 
 Write a flag's value as the next argument: `--format json`, not `--format=json`. There is no
-`--help`. The other verbs and flags of the specification (`flash`, `--release` and the rest) are
-refused by name. `qz test` reads the test items and executes none yet: it first checks the names the test files use
+`--help`. A verb or flag the specification names and this build has not built (`flash`, `pin`,
+`show`, `explain`, `profile`, `accept`, `bind`, `--member`, `--depfile`, `--carries`, `--as-of`,
+`--inject-defect`) prints `qz: not built: ..` and exits 3, after a summary line that says
+`0 error`: exit 3 is not success. A name it does not know (`diff`, `why`, `--help`) is `M00104`,
+exit 1. `--release` is `M00113`, exit 5. `qz test` reads the test items and executes none yet: it first checks the names the test files use
 (the same check as `qz check`, which refuses an unknown task, parameter, board net, world or `expect`
 name with `R20201 name_unresolved` or `Q18212 expect_not_probe`), refuses a `skip` without `assumed(..)`
 as `T10101 skip_unwaived`, then prints `tests: executed N (passed P, failed F), waived W, refused R,
@@ -112,7 +121,7 @@ exit table ([Using cup](using_cup.md#exit-status)).
   the netlist of its last run, so run `cup check` again after editing the board.
 - The build's own list of checks not run names the rest.
 - A program that writes `require`, `progress` or `variant` claims gets one stderr line from `qz check` and
-  `qz build`, `unchecked claims: <r> require, <p> progress, <v> variant claims are read, not proved; ..`.
+  `qz build`, `unchecked claims: <r> require, <p> progress, <v> variant claims are read, not proved; ..` (shortened here; the real line goes on to the counts and names).
   It counts the claims, the names they observe and the evidence names, and lists each observed name that
   is neither declared by the program nor a name of the board. Those names are listed, not refused: the
   names a claim observes are the pins of a `Plant@1` carry, which this toolchain does not read (spec

@@ -17,11 +17,12 @@ and peripherals of the program come from the board's netlist, and the policy a p
 enforced (for the rules this build implements; the rest are listed as not checked).
 
 This is the heart of [the example program](examples/blinky/blinky/blinky.qz), which blinks an
-LED on a board described by a netlist:
+LED on a board described by a netlist (lines 1, 20, 21 and 23 of `blinky.qz`; the runtime block
+and the policy line are left out):
 
 ```text
 use cuprite:sensor_board@b.board_netlist as board;
-
+// ..
 task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
 run blink(board.led)                              every 500ms budget 20us;
 
@@ -53,7 +54,7 @@ cd examples/blinky
 ../../target/debug/qz build
 ```
 
-`cup check` prints the netlist it wrote and the rows it did not check. `qz check` prints:
+`cup check` prints the path of the netlist it wrote and the rows it did not check. `qz check` prints:
 
 ```text
 check: 0 error, 0 report; exit 0
@@ -67,7 +68,8 @@ There is also a `lithos` binary; it is a stub that prints nothing and exits 3
 ([Using lithos](docs/using_lithos.md)).
 
 On Windows, clone with `git clone -c core.longpaths=true` (some paths are long); the binary is
-`qz.exe`. See [Building lithos](docs/build.md),
+`qz.exe`. Run the commands above in PowerShell or Git Bash (cmd.exe needs backslashes in
+`..\..\target\debug\cup`). See [Building lithos](docs/build.md),
 [Using cup](docs/using_cup.md) and [Using qz](docs/using_qz.md) for more.
 
 ## What works today
@@ -91,7 +93,7 @@ None of this is built. It is what the specification describes.
 - galena (`gln`, FPGA), hematite (`hem`, mechanics) and fluorite (`flu`, fluids and thermal).
 
 Some mistakes you might expect to be caught are not yet: two tasks driving one pin, or a task
-that is never run.
+that is never run (`cup` lists nets with more than one output as notes and does not judge them).
 
 ## Documentation
 

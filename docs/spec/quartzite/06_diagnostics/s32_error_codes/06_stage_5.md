@@ -15,6 +15,7 @@
 | `Q51009 reg_write_unknown_field` | write of a field with unknown trust state | error | 5 HAIR | 17.1 | row |
 | `Q51010 reg_field_requires_unmet` | group field requires not satisfied | error | 5 HAIR | 17.2 | row |
 | `Q51011 timer_immediate_store_running_output` | store to an immediate-effect field of a running output | error | 5 HAIR | 13.1 | row |
+| `Q51012 reg_reset_unknown` | `..reset` on a register whose fact file states no reset value (decision N14-L570) | error | 5 HAIR | 17.1 | row |
 | `Q51101 reg_field_owned_by_group` | field owned by a group written directly | error | 5 HAIR | 17.2 | row |
 | `Q51102 reg_field_not_owned_by_handle` | handle reaches a field it does not own | error | 5 HAIR | 17.1 | row |
 | `Q51103 raw_mmio_owned` | raw access to a block that a fact layer describes and that a context, `runtime`, the supervision root or a `Slots` owns | error, emitted from v1 | 5 HAIR | 17.1 | row |

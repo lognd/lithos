@@ -26,7 +26,7 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 `cup check` compiles the board and writes its netlist under `.lithos/run/` (not committed),
 which the firmware imports; run it again after editing the board. It also prints a `not checked:`
 line, an `unchecked claims:` line (`7 require rows, 23 other rows, and 15 erc rows; none of them changes the exit
-code`) and the line `check: 0 error, 0 report; exit 0`; see [Using cup](../../docs/using_cup.md). `qz` reports `0 error` and
+code`; your erc count may differ from the one shown, as it falls when electrical rules gain code) and the line `check: 0 error, 0 report; exit 0`; see [Using cup](../../docs/using_cup.md). `qz` reports `0 error` and
 exit 0. `build` writes the ELF, its lowered form and an annotation
 file under `derived/quartzite/blinky/` (not committed).
 
