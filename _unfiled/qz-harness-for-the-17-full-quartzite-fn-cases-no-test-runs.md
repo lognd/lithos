@@ -2,12 +2,12 @@
 id = "01MA53NE3P2NKQ4WSF64C74Z08"
 title = "qz harness for the 17 full quartzite fn cases no test runs"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T17:37:13Z"
-updated = "2026-12-18T17:37:13Z"
+updated = "2026-12-18T17:37:24Z"
 labels = ["creates:crates/quartzite/qz/tests/fn_cases_full.rs"]
 scope = ["crates/quartzite/qz/tests/fn_cases_full.rs"]
 
