@@ -2,7 +2,8 @@
 id = "01MA436VPX432BA82B9MAVPCNA"
 title = "ERC E13: cross-facet identity compare (C51301 facet_mismatch)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
