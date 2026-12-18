@@ -125,3 +125,39 @@ fn the_i2c_startup_input_is_the_frozen_one() {
     let _ = |i: quartzite_mid::rt::RtInput| i.i2c;
     assert!(std::any::type_name::<quartzite_mid::rt::I2cIn>().ends_with("I2cIn"));
 }
+
+#[test]
+fn the_decimal_scale_and_lock_binds_are_the_frozen_ones() {
+    // IC-QZ bump N14-L503 records what N14-L497 and N14-L467/N14-L468 added without a pin:
+    // `ParamBind.dec` and `FieldBind.dec` (the decimal scale exponent, additive), and the
+    // `LatestBind.preempted` flag, `Raise` and `Cost` of a lock region.
+    let _ = |p: quartzite_mid::body::ParamBind| -> u8 { p.dec };
+    let _ = |f: quartzite_mid::body::FieldBind| -> u8 { f.dec };
+    let _ = |l: quartzite_mid::body::LatestBind| -> bool { l.preempted };
+    let _ = |r: quartzite_mid::body::Raise| match r {
+        quartzite_mid::body::Raise::Unneeded => 0,
+        quartzite_mid::body::Raise::Basepri(_) => 1,
+        quartzite_mid::body::Raise::Refused(_) => 2,
+    };
+    let _ = |c: quartzite_mid::body::Cost| {
+        let quartzite_mid::body::Cost {
+            arch: _,
+            rows: _,
+            sysclk_hz: _,
+        } = c;
+    };
+}
+
+#[test]
+fn the_spi_startup_input_is_the_frozen_one() {
+    // IC-QZ bump N14-L503 (records N14-L494, additive): `RtInput.spi`, one `SpiIn` per SPI master
+    // take with a bus clocking (19.1).
+    let _ = |u: quartzite_mid::rt::SpiIn| {
+        let quartzite_mid::rt::SpiIn {
+            peripheral: _,
+            div: _,
+        } = u;
+    };
+    let _ = |i: quartzite_mid::rt::RtInput| i.spi;
+    assert!(std::any::type_name::<quartzite_mid::rt::SpiIn>().ends_with("SpiIn"));
+}
