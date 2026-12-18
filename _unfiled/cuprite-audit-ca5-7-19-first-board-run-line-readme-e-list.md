@@ -2,12 +2,12 @@
 id = "01MA5BWSF4ZPV53PKAV8DTG70C"
 title = "cuprite audit CA5: 7.19 First board run line, README E-list, C53110 variant cases"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:01:03Z"
-updated = "2026-12-18T20:01:07Z"
+updated = "2026-12-18T20:01:08Z"
 labels = ["creates:conformance/cuprite/C53110_**"]
 scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*/**", "changelog.d/*", "conformance/cuprite/C53110_**"]
 
