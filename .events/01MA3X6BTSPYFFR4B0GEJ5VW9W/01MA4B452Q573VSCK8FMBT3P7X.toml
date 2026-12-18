@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T10:28:19Z"
+digest = "93bf231d7ce6b7dbe6d404b8f25991b98c3d98b97042a63cb86d61c1de10424e"
+exit_code = 101
+head = "fcdf91d953a6770f06e883db25fff87d78338011"
+inline = '''
+error: expected a version like "1.32"
+error: command `'~\.rustup\toolchains\1.98.0-aarch64-pc-windows-msvc\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics --package cuprite-board --package cup --package regolith-diag --package quartzite-front:` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "cargo nextest run -p cuprite-board -p cup -p regolith-diag -p quartzite-front: 487 passed"
+size = 304
+status = "measured"
+at = "2026-12-18T10:28:19Z"
+actor = "logandapp"
+rev = 1
