@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T21:00:29Z"
+digest = "93e924819c9591e450efd8b3fac1afad1326d0329ec8b60e004e1a97cffff178"
+head = "a28f1bfebd500fc9e15034f74e653d1a9f8d9cf3"
+provider = "file"
+ref = "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/03_23_3_policy.md"
+size = 16592
+status = "measured"
+at = "2026-12-18T21:00:29Z"
+actor = "logandapp"
+rev = 1
