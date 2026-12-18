@@ -995,6 +995,7 @@ pub fn compile_board(
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins, hand_written)?;
+    let e12_subject = crate::ground_reference::check_ground_references(&board, &pins)?;
     let values = values(&board, &mut pins)?;
     crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
     let mut slots = BTreeMap::new();
@@ -1013,10 +1014,13 @@ pub fn compile_board(
         .collect();
     request.insert("facets", Value::Map(deps));
 
-    let erc = crate::erc::Erc {
+    let mut erc = crate::erc::Erc {
         complete: crate::erc::is_complete(&board),
         ..crate::erc::Erc::default()
     };
+    if erc.complete && !e12_subject {
+        erc.empty_subject("E12");
+    }
     Ok(Compiled {
         carry: seal(&board, request, &values),
         board: board.name,

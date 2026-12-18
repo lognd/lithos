@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51201_ground_reference__part_two_grounds/
+schema = 1
+code = "C51201"
+slug = "ground_reference"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:18:7"
+message_contains = ["gnd", "gnd_iso", "bond"]
+witness = { net = "n", g1 = "gnd", g2 = "gnd_iso" }
+[accept]
+allow = []
