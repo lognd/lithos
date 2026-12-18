@@ -2,12 +2,12 @@
 id = "01MA5EZS6V2BVCPPPKN4TYNBJY"
 title = "docs: using_* newbie audit fixes (F1-F9)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:55:07Z"
-updated = "2026-12-18T20:55:07Z"
+updated = "2026-12-18T20:55:10Z"
 scope = ["docs/using_*.md", "docs/build.md", "examples/hello/README.md"]
 
 [[acceptance]]
