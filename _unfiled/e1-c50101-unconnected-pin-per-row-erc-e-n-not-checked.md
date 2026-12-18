@@ -2,7 +2,8 @@
 id = "01MA3FFF99VWBQTCY8WHG1T3SV"
 title = "E1 C50101 unconnected_pin; per-row erc:E<n> not-checked entries (N14-L505)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
