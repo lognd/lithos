@@ -2,12 +2,12 @@
 id = "01MA5EPKTPX7V652SBET3HSXS2"
 title = "lithos 10 tools: bench scope for galena, adapter call tier, no-rig fix-it, exit rows, delta wording (audit B LB-L4, N14-L708 L717 L718 L719 L733)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:50:06Z"
-updated = "2026-12-18T20:50:12Z"
+updated = "2026-12-18T20:50:49Z"
 labels = ["creates:changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
 scope = ["docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/lithos/10_tools/10_2_magnetite.md", "changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
 
