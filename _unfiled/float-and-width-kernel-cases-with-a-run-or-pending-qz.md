@@ -2,12 +2,12 @@
 id = "01MA4XPF0SKR5FYSFA562E4EQP"
 title = "float and width kernel cases with a run-or-pending qz harness"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T15:52:55Z"
-updated = "2026-12-18T15:52:59Z"
+updated = "2026-12-18T15:53:01Z"
 labels = ["creates:crates/quartzite/qz/tests/numeric_cases.rs"]
 scope = ["crates/quartzite/qz/tests/numeric_cases.rs", "conformance/lithos/R25506_float_equality*/**", "conformance/lithos/R25502_float_class_implicit*/**", "conformance/lithos/R25503_float_class_crossing*/**", "conformance/lithos/R25101_intermediate_over_64*/**", "conformance/lithos/R25104_intermediate_over_budget*/**"]
 
