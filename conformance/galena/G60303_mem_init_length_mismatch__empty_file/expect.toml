@@ -1,0 +1,11 @@
+schema = 1
+code = "G60303"
+slug = "mem_init_length_mismatch"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:108"
+message_contains = ["lut", "data/lut.txt", "4"]
+witness = { k = "0", n = "4" }
+[accept]
+allow = []
