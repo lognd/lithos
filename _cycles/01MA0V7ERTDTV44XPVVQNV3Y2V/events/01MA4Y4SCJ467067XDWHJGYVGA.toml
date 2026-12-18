@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA4Y4KY1HXVWXD9W06J3N008"
+text = "docs follow-up to landed ticket XGDP4NQ; spec cells for decision rows L635..L646"
+at = "2026-12-18T16:00:45Z"
+actor = "logandapp"
+rev = 1
