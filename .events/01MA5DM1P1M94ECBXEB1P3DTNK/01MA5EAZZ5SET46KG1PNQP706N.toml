@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T20:43:45Z"
+digest = "4c853493c2d9036b399023e912cd91cea352fb7dd277548d8cee6c6d1a8e411f"
+head = "821e63c557d8c8a6cafb705eb9bd28878c5c0737"
+provider = "file"
+ref = "conformance/galena/G22305_debounce_time_nonpositive/expect.toml"
+size = 210
+status = "measured"
+at = "2026-12-18T20:43:45Z"
+actor = "logandapp"
+rev = 1
