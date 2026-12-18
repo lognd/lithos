@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T13:38:58Z"
+digest = "41212d8b42c60b9e42df442aad447effa812f263dce96a3c68f7ee146abb13ad"
+exit_code = 0
+head = "5504af3841c4f2afa4710eb43227af7deaec665c"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0549b812-0381-46f8-87ab-cfb74308cf7a with nextest profile: default
+    Starting 1 test across 23 binaries (201 tests skipped)
+        PASS [   0.042s] qz::pwm_cases the_using_page_names_what_is_built
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.043s] 1 test run: 1 passed, 201 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --locked -E test(the_using_page_names_what_is_built)"
+size = 542
+status = "measured"
+test_count = 1
+tests_digest = "21d12675a105d5f59cfc83071cbf99cc2f2e06ac77df56f1784ea2a25cf2e52c"
+at = "2026-12-18T13:38:58Z"
+actor = "logandapp"
+rev = 1

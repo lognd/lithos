@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T13:31:08Z"
-updated = "2026-12-18T13:31:15Z"
+updated = "2026-12-18T13:38:58Z"
 scope = ["README.md", "docs/README.md", "docs/using_cup.md", "docs/using_qz.md", "docs/using_lithos.md", "changelog.d/*"]
 
 [[acceptance]]
 text = "Round 5 docs findings 1-13 applied; codes, links, ascii and docs-reading tests pass"
-bound = false
+bound = true
 +++
