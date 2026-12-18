@@ -1,1 +1,1 @@
-fn keep(raw: ieee f32) -> f32 { raw }
+fn mag(x: f32) -> f32 { sqrt(x) }

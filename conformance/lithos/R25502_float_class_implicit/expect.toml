@@ -5,8 +5,8 @@ slug = "float_class_implicit"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:33"
-message_contains = ["inf", "nan"]
+at = "src/main.qz:1:25"
+message_contains = ["nan"]
 witness = {}
 [accept]
 allow = []

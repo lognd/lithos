@@ -28,7 +28,7 @@ const PENDING: [(&str, &str); 6] = [
     ),
     (
         "lithos/R25502_float_class_implicit",
-        "`ieee f32` and `f32` are not built in fn bodies; emitter ticket unfiled: R25502",
+        "`f32` and `sqrt` are not built in fn bodies; emitter ticket unfiled: R25502",
     ),
     (
         "lithos/R25503_float_class_crossing",

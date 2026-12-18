@@ -1,1 +1,1 @@
-fn keep(raw: ieee f32) -> f32 { match raw { .finite(v) => v, .inf(s) => 0.0, .nan => 0.0 } }
+fn mag(x: f32 in 0..=1e6) -> f32 { sqrt(x) }
