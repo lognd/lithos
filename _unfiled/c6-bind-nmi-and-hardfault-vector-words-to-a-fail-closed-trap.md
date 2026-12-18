@@ -7,9 +7,9 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T05:17:50Z"
-updated = "2026-12-18T05:31:39Z"
+updated = "2026-12-18T05:31:40Z"
 
 [[acceptance]]
 text = "Given a built Thumb example image, when its vector words 2 and 3 are read, then both are non-zero, carry the Thumb bit and point into an executable segment"
-bound = false
+bound = true
 +++

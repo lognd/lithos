@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T05:31:40Z"
+digest = "5097d19318ec945824f631018a2341b7daadc8fbd6bb5939f41028e21e7305b7"
+exit_code = 0
+head = "0b24c1dcee87206ce8bb22076840622f985eefa2"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 595ff5b3-ba75-4bfa-9b56-862f8cd12ab3 with nextest profile: default
+    Starting 2 tests across 34 binaries (402 tests skipped)
+        PASS [   0.045s] quartzite-mid::runtime the_boot_plan_names_every_bound_vector_and_no_other
+        PASS [   0.056s] quartzite-mid::units runtime::the_boot_plan_names_every_bound_vector_and_no_other
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.058s] 2 tests run: 2 passed, 402 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -p quartzite-mid -E 'test(every_example_image_binds) | test(the_boot_plan_names)'"
+size = 677
+status = "measured"
+test_count = 2
+tests_digest = "84455f39abde835cc36e9a1f577ec4eb43e5d1a1bab56127497dcbfbbea5f6a6"
+at = "2026-12-18T05:31:40Z"
+actor = "logandapp"
+rev = 1
