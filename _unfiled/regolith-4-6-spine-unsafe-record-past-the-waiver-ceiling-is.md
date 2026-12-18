@@ -2,12 +2,12 @@
 id = "01MA5DM15SNERSR73K3K4PWDQR"
 title = "regolith 4.6 spine: unsafe record past the waiver ceiling is R26344 (audit B RB2, N14-L699)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T20:31:13Z"
-updated = "2026-12-18T20:31:21Z"
+updated = "2026-12-18T20:31:57Z"
 labels = ["creates:conformance/lithos/R26344_waiver_ceiling_exceeded__*/**", "creates:changelog.d/01MA5DM15SNERSR73K3K4PWDQR.changed.md"]
 scope = ["docs/spec/lithos/04_regolith/4_6_obligation_spine.md", "conformance/lithos/R26344_waiver_ceiling_exceeded__*/**", "changelog.d/01MA5DM15SNERSR73K3K4PWDQR.changed.md"]
 
