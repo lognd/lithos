@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["cup check --deny-unchecked exits nonzero with M00129 unchecked_denied when any not-checked item is reported (nextest evidence)", "qz check and qz build --deny-unchecked exit nonzero with M00129 unchecked_denied when claims or unchecked checks are reported; without the flag exits are unchanged"]
+new = ["cup check --deny-unchecked exits nonzero with M00129 unchecked_denied when any not-checked item is reported (nextest evidence)"]
+moved = [1, 0]
+at = "2026-12-18T00:11:23Z"
+actor = "logandapp"
+rev = 1
