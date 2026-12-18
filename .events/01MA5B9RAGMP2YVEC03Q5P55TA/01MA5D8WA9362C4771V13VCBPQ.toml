@@ -1,0 +1,74 @@
+kind = "evidence"
+captured_at = "2026-12-18T20:24:40Z"
+digest = "450dc3e190299b3a91607db0558a78bbc32478e770adefba659379644b75dc6f"
+exit_code = 0
+inline = '''
+   Compiling lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7982748f-7fba-44ad-ae63-5102e8cdfa39 with nextest profile: default
+    Starting 50 tests across 13 binaries (49 tests skipped)
+        PASS [   0.062s] lithos-cli::freeze the_skeleton_signatures_are_the_frozen_ones
+        PASS [   0.112s] lithos-cli::cli_args version_alone_is_the_version_verb
+        PASS [   0.217s] lithos-cli::run a_manifest_that_cannot_be_read_is_io_class_2
+        PASS [   0.217s] lithos-cli::freeze args_fields_are_frozen_whole
+        PASS [   0.217s] lithos-cli::cli_args a_verb_with_the_global_flags_parses
+        PASS [   0.229s] lithos-cli::cli_args a_misspelt_verb_names_the_nearest_verbs
+        PASS [   0.228s] lithos-cli::cli_args the_arguments_of_a_verb_are_kept_for_its_own_grammar
+        PASS [   0.236s] lithos-cli::cli_args an_argument_outside_the_grammar_is_m00104_class_1_span_null
+        PASS [   0.236s] lithos-cli::cli_args every_verb_of_the_index_is_known
+        PASS [   0.306s] lithos-cli::run a_form_not_built_is_never_exit_0_and_the_verb_args_are_named
+        PASS [   0.333s] lithos-cli::run an_argument_outside_the_grammar_is_class_1_before_any_workspace_lookup
+        PASS [   0.197s] lithos-cli::run init_needs_no_existing_workspace
+        PASS [   0.302s] lithos-cli::run every_built_verb_is_none_and_names_itself_as_not_built
+        PASS [   0.248s] lithos-cli::run version_prints_the_dev_build_form_and_exits_0
+        PASS [   0.484s] lithos-cli::run a_manifest_without_a_workspace_table_is_no_workspace
+        PASS [   0.321s] lithos-cli::run the_nearest_ancestor_workspace_is_found_and_workspace_overrides_it
+        PASS [   0.345s] lithos-cli::run no_workspace_is_m00125_class_1_in_text_and_json
+        PASS [   0.352s] lithos-cli::run json_prints_exactly_one_summary_object_with_the_class
+        PASS [   0.085s] lithos-conformance::exit_classes a_string_that_is_no_code_is_class_1_as_before
+        PASS [   0.206s] lithos-conformance::differential a_stub_lithos_check_fails_the_case
+        PASS [   0.070s] lithos-conformance::exit_classes the_runner_table_is_the_regolith_diag_table
+        PASS [   0.194s] lithos-conformance::differential edit_e_is_not_run
+        PASS [   0.358s] lithos-conformance::differential a_stub_differential_case_is_uncased_and_edit_e_is_not_run
+        PASS [   0.168s] lithos-conformance::judge a_missing_message_substring_fails
+        PASS [   0.156s] lithos-conformance::judge also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run
+        PASS [   0.319s] lithos-conformance::differential run_case_runs_lithos_check_then_qz_build_per_quartzite_member
+        PASS [   0.192s] lithos-conformance::judge a_wrong_span_fails
+        PASS [   0.250s] lithos-conformance::judge a_further_refuse_entry_is_matched_by_its_own_code
+        PASS [   0.279s] lithos-conformance::judge a_missing_refusal_fails
+        PASS [   0.233s] lithos-conformance::judge a_witness_mismatch_or_absence_fails
+        PASS [   0.617s] lithos-conformance::differential a_fake_image_does_not_match_the_g1_golden
+        PASS [   0.156s] lithos-conformance::judge level_off_is_ignored
+        PASS [   0.141s] lithos-conformance::judge the_accept_run_must_not_emit_the_code_and_only_allowed_others
+        PASS [   0.316s] lithos-conformance::judge another_error_in_the_refuse_run_fails
+        PASS [   0.222s] lithos-conformance::judge the_emitter_and_slug_must_match
+        PASS [   0.222s] lithos-conformance::judge the_expected_refusal_and_a_clean_accept_pass
+        PASS [   0.255s] lithos-conformance::judge the_code_must_appear_exactly_once
+        PASS [   0.162s] lithos-conformance::runner a_short_carry_fixture_form_is_not_run_until_expansion_exists
+        PASS [   0.289s] lithos-conformance::judge the_refuse_exit_follows_the_exit_class
+        PASS [   0.253s] lithos-conformance::runner a_kind_the_runner_does_not_implement_is_not_run_never_passed
+        PASS [   0.314s] lithos-conformance::runner a_failing_build_line_fails_the_case_before_any_run
+        PASS [   0.283s] lithos-conformance::runner a_nonconforming_product_fails_with_reasons
+        PASS [   0.399s] lithos-conformance::runner a_conforming_product_passes_and_is_invoked_as_the_spec_says
+        PASS [   0.235s] lithos-conformance::runner a_stub_is_uncased_and_never_run
+        PASS [   0.231s] lithos-conformance::runner the_build_line_runs_first_in_the_scratch_case_root
+        PASS [   0.264s] lithos-conformance::runner an_invalid_stanza_is_reported_and_not_run
+        PASS [   0.177s] lithos-conformance::runner unparsable_output_fails_the_case
+        PASS [   1.353s] lithos-cli::run a_panic_inside_is_a_tool_defect_class_3
+        PASS [   1.076s] lithos-conformance::differential a_stub_lithos_check_fails_closed_on_the_g1_cases
+        PASS [   1.319s] lithos-cli::run the_binary_exits_with_the_class
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.550s] 50 tests run: 50 passed, 49 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-cli -p lithos-conformance -E '(package(=lithos-cli) & (test(=a_form_not_built_is_never_exit_0_and_the_verb_args_are_named) | test(=a_manifest_that_cannot_be_read_is_io_class_2) | test(=a_manifest_without_a_workspace_table_is_no_workspace) | test(=a_misspelt_verb_names_the_nearest_verbs) | test(=a_panic_inside_is_a_tool_defect_class_3) | test(=a_verb_with_the_global_flags_parses) | test(=an_argument_outside_the_grammar_is_class_1_before_any_workspace_lookup) | test(=an_argument_outside_the_grammar_is_m00104_class_1_span_null) | test(=args_fields_are_frozen_whole) | test(=every_built_verb_is_none_and_names_itself_as_not_built) | test(=every_verb_of_the_index_is_known) | test(=init_needs_no_existing_workspace) | test(=json_prints_exactly_one_summary_object_with_the_class) | test(=no_workspace_is_m00125_class_1_in_text_and_json) | test(=the_arguments_of_a_verb_are_kept_for_its_own_grammar) | test(=the_binary_exits_with_the_class) | test(=the_nearest_ancestor_workspace_is_found_and_workspace_overrides_it) | test(=the_skeleton_signatures_are_the_frozen_ones) | test(=version_alone_is_the_version_verb) | test(=version_prints_the_dev_build_form_and_exits_0))) | (package(=lithos-conformance) & (test(=a_conforming_product_passes_and_is_invoked_as_the_spec_says) | test(=a_failing_build_line_fails_the_case_before_any_run) | test(=a_fake_image_does_not_match_the_g1_golden) | test(=a_further_refuse_entry_is_matched_by_its_own_code) | test(=a_kind_the_runner_does_not_implement_is_not_run_never_passed) | test(=a_missing_message_substring_fails) | test(=a_missing_refusal_fails) | test(=a_nonconforming_product_fails_with_reasons) | test(=a_short_carry_fixture_form_is_not_run_until_expansion_exists) | test(=a_string_that_is_no_code_is_class_1_as_before) | test(=a_stub_differential_case_is_uncased_and_edit_e_is_not_run) | test(=a_stub_is_uncased_and_never_run) | test(=a_stub_lithos_check_fails_closed_on_the_g1_cases) | test(=a_stub_lithos_check_fails_the_case) | test(=a_witness_mismatch_or_absence_fails) | test(=a_wrong_span_fails) | test(=also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run) | test(=an_invalid_stanza_is_reported_and_not_run) | test(=another_error_in_the_refuse_run_fails) | test(=edit_e_is_not_run) | test(=level_off_is_ignored) | test(=run_case_runs_lithos_check_then_qz_build_per_quartzite_member) | test(=the_accept_run_must_not_emit_the_code_and_only_allowed_others) | test(=the_build_line_runs_first_in_the_scratch_case_root) | test(=the_code_must_appear_exactly_once) | test(=the_emitter_and_slug_must_match) | test(=the_expected_refusal_and_a_clean_accept_pass) | test(=the_refuse_exit_follows_the_exit_class) | test(=the_runner_table_is_the_regolith_diag_table) | test(=unparsable_output_fails_the_case)))'"
+size = 5299
+status = "measured"
+test_count = 50
+tests_digest = "9d038f4877d7d929eb6051f5e053b31a513300b08eab53bec556f49d87a68394"
+at = "2026-12-18T20:24:40Z"
+actor = "logandapp"
+rev = 1

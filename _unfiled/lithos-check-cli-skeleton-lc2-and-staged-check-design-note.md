@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T19:50:39Z"
-updated = "2026-12-18T19:50:43Z"
+updated = "2026-12-18T20:24:40Z"
 labels = ["creates:docs/spec_review/LC0_*"]
 scope = ["crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**", "crates/lithos/lithos-conformance/src/exit.rs", "docs/spec_review/LC0_*"]
 
