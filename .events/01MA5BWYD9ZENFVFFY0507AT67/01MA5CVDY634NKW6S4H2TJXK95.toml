@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-18T20:17:44Z"
+digest = "330276fbc0defae53adb8000a59e7dfdb38a3be1337ae96035d9ec7eec8b9c09"
+head = "1ccddd9cffc84b3d1ed1ba92cdf916b372017b7e"
+provider = "file"
+ref = "docs/spec/cuprite/7_12_netlist_demand_select.md"
+size = 19335
+status = "measured"
+at = "2026-12-18T20:17:44Z"
+actor = "logandapp"
+rev = 1
