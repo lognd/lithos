@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T14:10:32Z"
+digest = "bfab0a41d1169f881b954f4136e04c4c2b931858f9b34ee1bf862be2d68b8c99"
+exit_code = 0
+head = "eb0f0b90ab285b9d440814025707f9c2cdd00da8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 154b7df2-e549-4956-8695-2f7d2c9f6a03 with nextest profile: default
+    Starting 3 tests across 7 binaries (74 tests skipped)
+        PASS [   0.084s] lithos-conformance::differential the_g1_cases_have_both_workspaces_and_a_golden
+        PASS [   0.186s] lithos-conformance::differential a_fake_image_does_not_match_the_g1_golden
+        PASS [   0.201s] lithos-conformance::differential a_stub_lithos_check_fails_closed_on_the_g1_cases
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.202s] 3 tests run: 3 passed, 74 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance g1"
+size = 779
+status = "measured"
+test_count = 3
+tests_digest = "0eca3cc27065228b9187ff1a8d88ef46c405346141948ec3f268444023d2e928"
+at = "2026-12-18T14:10:32Z"
+actor = "logandapp"
+rev = 1
