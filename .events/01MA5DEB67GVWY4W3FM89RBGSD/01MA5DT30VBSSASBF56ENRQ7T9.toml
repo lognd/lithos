@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T20:34:31Z"
+digest = "9fa80b02532cb5ed509a5bbbde3e127699856364f6c2b1b0bd1524654f099260"
+head = "96c75000f61b0bd7a78927cc6cd9eb94e252d7aa"
+provider = "file"
+ref = "conformance/lithos/reports/t50212_excluded_marker/expect_report.txt"
+size = 660
+status = "measured"
+at = "2026-12-18T20:34:31Z"
+actor = "logandapp"
+rev = 1
