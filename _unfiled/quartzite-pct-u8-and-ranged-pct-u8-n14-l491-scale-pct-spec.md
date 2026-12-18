@@ -2,7 +2,8 @@
 id = "01MA3HWTDS1B6VQB3A1B3SS2HD"
 title = "quartzite: pct<u8> and ranged pct<u8> (N14-L491 scale), pct spec gaps note"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
