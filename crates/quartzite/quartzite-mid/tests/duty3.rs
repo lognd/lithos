@@ -726,9 +726,9 @@ fn a_run_time_pct_u8_duty_is_exact_or_refused_by_name() {
     }
 }
 
-/// A plain `Pwm` refuses a `pct<u8>` interval past 100%, naming it; a `Saturating` handle clamps.
+/// A plain `Pwm` refuses a `pct<u8>` interval past 100%, naming it.
 #[test]
-fn a_plain_pwm_refuses_a_pct_u8_interval_past_full_and_a_saturating_one_clamps() {
+fn a_plain_pwm_refuses_a_pct_u8_interval_past_full() {
     let mut b = bind(4250, 32, Exact::one(), 1);
     b.max = None;
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct8(255)));
@@ -737,7 +737,11 @@ fn a_plain_pwm_refuses_a_pct_u8_interval_past_full_and_a_saturating_one_clamps()
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct8(101)));
     assert_eq!(code, "Q25513");
     assert!(note.contains("101%"), "{note}");
-    // a `Saturating` handle clamps at its `max` and reports it
+}
+
+/// A `Saturating` handle clamps a `pct<u8>` duty at its `max` and reports it.
+#[test]
+fn a_saturating_pwm_clamps_a_pct_u8_duty_and_sets_the_face() {
     let s = bind(4250, 32, ratio(22, 25), 1);
     for m in [0, 1, 50, 87, 88, 89, 100, 255] {
         let u = lower(&single_task(true), &s, &pct8(255)).unwrap_or_else(|e| panic!("{e:?}"));
