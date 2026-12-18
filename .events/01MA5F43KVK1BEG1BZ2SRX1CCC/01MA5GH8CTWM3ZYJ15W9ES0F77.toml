@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "question"
+body = "Criterion 2 stopped: the Q22201 storage_layout_migration_missing__no_n_minus_1 case was written and withdrawn. The grammar gate refuses both sources at the clause migrate(from: 1) { .. } inside the layout body (R10201 syntax_unexpected, reason owner_edit_pending:nov14-r1, new_fail=2): N14-Q168 puts migrate(from: n) { <fields> } in the layout body but the Notation grammar has no production for it. Needs a grammar/Notation ticket first; then the case can return. Coordinator: requeue or reword criterion 2."
+at = "2026-12-18T21:22:07Z"
+actor = "logandapp"
+rev = 1
