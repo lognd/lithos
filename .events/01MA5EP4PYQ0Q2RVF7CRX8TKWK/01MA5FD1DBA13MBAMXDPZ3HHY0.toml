@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T21:02:10Z"
+digest = "ad798e0cd233cea52182c09ca4cf6f1e5951a2d4628c65ee5384dc9fc8df7265"
+exit_code = 0
+head = "bf77f84601e022b3a52b04d340e486f005ce3ad7"
+inline = """
+links 11151 ok 11151 external 0 missing_file 0 missing_anchor 0 escapes_root 0\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/link_check.py docs/spec"
+size = 92
+status = "measured"
+at = "2026-12-18T21:02:10Z"
+actor = "logandapp"
+rev = 1
