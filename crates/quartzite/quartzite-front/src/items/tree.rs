@@ -145,15 +145,18 @@ pub(crate) fn is_punct(t: &Tt<'_>, src: &str, p: &str) -> bool {
 pub(crate) fn split_commas<'a, 'n>(ts: &'a [Tt<'n>], src: &str) -> Vec<&'a [Tt<'n>]> {
     let mut out = Vec::new();
     let mut start = 0;
-    // inside the `<..>` of `fixed<iN, f>` and `pct<u16, lo..=hi>` a comma separates no part
-    let mut angle = false;
+    // inside the `<..>` of `fixed<iN, f>`, `fixed<int<lo..=hi>, f>` and `pct<u16, lo..=hi>` a comma
+    // separates no part: a depth, since the repr of a `fixed` may itself be `int<..>`
+    let mut angle = 0usize;
     for (i, t) in ts.iter().enumerate() {
-        if is_punct(t, src, "<") && i > 0 && matches!(word(&ts[i - 1], src), Some("fixed" | "pct"))
+        if is_punct(t, src, "<")
+            && i > 0
+            && matches!(word(&ts[i - 1], src), Some("fixed" | "pct" | "int"))
         {
-            angle = true;
+            angle += 1;
         } else if is_punct(t, src, ">") {
-            angle = false;
-        } else if is_punct(t, src, ",") && !angle {
+            angle = angle.saturating_sub(1);
+        } else if is_punct(t, src, ",") && angle == 0 {
             out.push(&ts[start..i]);
             start = i + 1;
         }
