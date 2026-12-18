@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/7_5_erc_obligations.md", "docs/spec/DECISIONS.md"]
+new = ["docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/7_5_erc_obligations.md"]
+at = "2026-12-18T13:41:55Z"
+actor = "logandapp"
+rev = 1
