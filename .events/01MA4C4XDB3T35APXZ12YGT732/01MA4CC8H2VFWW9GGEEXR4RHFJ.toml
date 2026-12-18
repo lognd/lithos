@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "superseded: CV0 (~6RQB22H) fixes 7_3b line 136 in its own ticket (coordinator)"
+at = "2026-12-18T10:50:15Z"
+actor = "logandapp"
+rev = 1
