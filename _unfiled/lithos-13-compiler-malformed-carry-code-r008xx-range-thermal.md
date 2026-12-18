@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:49:51Z"
-updated = "2026-12-18T21:02:01Z"
+updated = "2026-12-18T21:02:04Z"
 labels = ["creates:changelog.d/01MA5EP4PYQ0Q2RVF7CRX8TKWK.changed.md"]
 scope = ["docs/spec/lithos/13_compiler/13_3_stage_0_fact_base.md", "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md", "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md", "docs/spec/lithos/13_compiler/13_11_diagnostics.md", "docs/spec/lithos/13_compiler/13_12_decisions_applied.md", "changelog.d/01MA5EP4PYQ0Q2RVF7CRX8TKWK.changed.md"]
 
