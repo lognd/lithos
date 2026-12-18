@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["spec text, decision rows and CODES.md rows for accepted SIM_VET rulings applied; each new code has a stub refuse/accept case dir"]
+moved = []
+at = "2026-12-18T10:37:17Z"
+actor = "logandapp"
+rev = 1
