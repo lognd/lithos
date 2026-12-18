@@ -6,5 +6,6 @@
 #   (image: derived/quartzite/firmware/@default.elf, 18628 bytes, 18512 loadable; the netlist
 #   cup check writes equals conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart)
 # Re-blessed for ticket C6 (NMI and HardFault words bound to the panic entry; image grew).
+# Re-blessed for N14-L601 (pid step 7: both-set hold reads the sign of the stored i; code grew).
 # Re-bless only when the example firmware or the code generator changes the image on purpose.
-firmware sha256:8a260b6d0cfe735a213af937d639bc9dd12688635baaf191d60634dc5b818f12
+firmware sha256:9844a08fba97f2df9ab38577b54acf449d0f0ba23d655324b382392413763c5e

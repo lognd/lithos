@@ -166,17 +166,33 @@ fn the_hold_at_the_bottom_stops_a_falling_integrator() {
 }
 
 #[test]
-fn error_reversal_with_both_flags_set_keeps_the_integrator_frozen() {
-    // N14-L496: an error that reverses while both bools are set is not seen by i
+fn error_reversal_with_both_flags_set_is_seen_by_the_integrator() {
+    // N14-L601: with both set, di is held only when di * st.i >= 0 (st.i before the step);
+    // cfg(Clamp): di = e / 2 exactly for even e
     let c = cfg(Aw::Clamp);
+    let step = |i: i64, e: i64| {
+        let mut st = PidState {
+            i,
+            ..PidState::default()
+        };
+        pid_step(&c, &mut st, e, BOTH, 0);
+        st.i
+    };
+    assert_eq!(step(300, 100), 300, "H1: grows |i|, held");
+    assert_eq!(step(300, -100), 250, "H2: shrinks |i|, seen at once");
+    assert_eq!(step(-300, 100), -250, "H3");
+    assert_eq!(step(-300, -100), -300, "H4: grows |i|, held");
+    assert_eq!(step(0, 100), 0, "H5: i = 0 holds either sign");
+    assert_eq!(step(0, -100), 0, "H5");
+    // H6: crossing zero, the next step is held
     let mut st = PidState {
-        i: 300,
+        i: 20,
         ..PidState::default()
     };
-    pid_step(&c, &mut st, 100, BOTH, 0);
-    assert_eq!(st.i, 300, "outward error held");
     pid_step(&c, &mut st, -100, BOTH, 0);
-    assert_eq!(st.i, 300, "reversed error held too: fail closed");
+    assert_eq!(st.i, -30, "H6: 20 - 50, not held");
+    pid_step(&c, &mut st, -100, BOTH, 0);
+    assert_eq!(st.i, -30, "H6: (-50)(-30) > 0, held");
 }
 
 #[test]
@@ -186,7 +202,9 @@ fn error_reversal_resumes_once_the_flags_drop() {
         i: 300,
         ..PidState::default()
     };
-    pid_step(&c, &mut st, -100, BOTH, 0);
+    // an error that grows |i| is held while flagged
+    pid_step(&c, &mut st, 100, BOTH, 0);
+    assert_eq!(st.i, 300);
     pid_step(&c, &mut st, -100, SatFace::default(), 0);
     assert_eq!(st.i, 250);
 }

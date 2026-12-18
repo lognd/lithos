@@ -13,7 +13,9 @@
 //! - `back_calc`: `dinum = A e + C (u5 - P)` over `D = lcm(b, d dp)`, `A = a D / b`,
 //!   `C = c D / (d dp)`; `clamp`: `dinum = a e` over `D = b`;
 //! - the hold zeroes `dinum` when the face reports a clamp in its direction (the two bytes
-//!   `@<unit>.sat.<param>.pos` and `.neg`, written by the PWM write; D13);
+//!   `@<unit>.sat.<param>.pos` and `.neg`, written by the PWM write; D13) and, with both set, only
+//!   when `di * st.i >= 0` (N14-L601; the signs are compared, no product is formed, and `st.i` is
+//!   the value stored before this step);
 //! - `i' = i + round_even(dinum / D)`, saturated at the range of `U` (`back_calc`) or at the limits
 //!   (`clamp`); `i` is stored at +0 and `e` at +4 of the state item.
 //!
@@ -545,7 +547,7 @@ impl FnBuilder<'_> {
             let back = self.arith(ArithOp::Mul, diff, kc, at);
             dinum = self.arith(ArithOp::Add, dinum, back, at);
         }
-        // the hold: a clamp the face reports, in the direction of the step, zeroes it
+        // the hold: a clamp the face reports, in the direction of the step, zeroes it (4.12 step 7)
         let zero = self.word(0, at);
         let one = self.word(1, at);
         let zero8 = self.iconst(LirTy::I8, 0, at);
@@ -561,7 +563,21 @@ impl FnBuilder<'_> {
         let h2 = self.select(dn, lt1, zero, at);
         let mask = self.bitv(ShiftBitOp::Or, h1, h2, at);
         let hold = self.icmp(IcmpPred::Ne, mask, zero, at);
-        let dinum = self.select(hold, zero, dinum, at);
+        let kept = self.select(hold, zero, dinum, at);
+        // both set (N14-L601): the face lost the direction, so a step that shrinks |i| (the sign
+        // of the step against the sign of the stored i, before this update) is not held; no
+        // product is formed, only signs are compared
+        let i_below = self.icmp(IcmpPred::Slt, iv, zero, at);
+        let i_above = self.icmp(IcmpPred::Slt, zero, iv, at);
+        let i_below1 = self.select(i_below, one, zero, at);
+        let i_above1 = self.select(i_above, one, zero, at);
+        let s1 = self.select(gt, i_below1, zero, at);
+        let s2 = self.select(lt, i_above1, zero, at);
+        let shrink = self.bitv(ShiftBitOp::Or, s1, s2, at);
+        let dn_shrink = self.select(dn, shrink, zero, at);
+        let both_shrink = self.select(up, dn_shrink, zero, at);
+        let release = self.icmp(IcmpPred::Ne, both_shrink, zero, at);
+        let dinum = self.select(release, dinum, kept, at);
 
         let step = if plan.d_den == 1 {
             dinum

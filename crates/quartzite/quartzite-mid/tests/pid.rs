@@ -292,10 +292,20 @@ fn clamp(x: R, lo: R, hi: R) -> R {
 /// kp = 4/5, ki*ts = 1200 / 20000, kb*ts = 1/40000, limits +-12 V. Returns the result mantissas, the
 /// integrator mantissa and the previous error mantissa.
 fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128, i128) {
+    oracle_from(0, steps, face, aw)
+}
+
+/// `oracle` from the stored integrator mantissa `i0` (the state item of the first call).
+fn oracle_from(
+    i0: i128,
+    steps: &[(i64, i64)],
+    face: (bool, bool),
+    aw: &Aw,
+) -> (Vec<i128>, i128, i128) {
     let scale = r(2048, 1);
     let (gain_p, step_i, step_b) = (r(4, 5), r(1200, 20000), r(1, 40000));
     let (lo, hi) = (r(-12, 1), r(12, 1));
-    let mut i_m: i128 = 0;
+    let mut i_m: i128 = i0;
     let mut out = Vec::new();
     let mut e_m: i128 = 0;
     for (plus, minus) in steps {
@@ -309,7 +319,16 @@ fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128
         if matches!(aw, Aw::BackCalc) {
             di = di.add(step_b.mul(u.sub(u_raw)));
         }
-        if (face.0 && di.sign() > 0) || (face.1 && di.sign() < 0) {
+        // 4.12 step 7, N14-L601: one bool holds its direction; both hold unless di * i < 0,
+        // tested on the stored i before the update
+        let against = (di.sign() > 0 && iv.sign() < 0) || (di.sign() < 0 && iv.sign() > 0);
+        let held = match face {
+            (true, true) => !against,
+            (true, false) => di.sign() > 0,
+            (false, true) => di.sign() < 0,
+            (false, false) => false,
+        };
+        if held {
             di = r(0, 1);
         }
         let next = iv.add(di);
@@ -324,24 +343,17 @@ fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128
 
 // ---- the interpreter ----
 
-/// Runs the entry of `unit` once and returns the words of `dump` (symbol, offset) read afterwards.
-fn execute(unit: LirUnit, dump: &[(String, u64)], face: (bool, bool)) -> Vec<i32> {
-    execute_with(unit, dump, face, &Extra::default())
-}
-
 /// What a run adds to the task unit: items of data and a unit of stub functions (ticket ~55ZFQ0T).
 #[derive(Default)]
 struct Extra {
     data: Vec<LirData>,
     stubs: Option<String>,
+    /// the state item of the call (`i`, `e_d_prev`) before the first step; 8 bytes
+    start: Option<(i32, i32)>,
 }
 
-fn execute_with(
-    mut unit: LirUnit,
-    dump: &[(String, u64)],
-    face: (bool, bool),
-    extra: &Extra,
-) -> Vec<i32> {
+/// Seeds the data items of a run: the extra data, the saturation face and the start state.
+fn seed_data(unit: &mut LirUnit, face: (bool, bool), extra: &Extra) {
     unit.data.extend(extra.data.iter().cloned());
     for (name, on) in [("pos", face.0), ("neg", face.1)] {
         let s = sym(&format!("ctx.pidt.sat.sat.{name}"));
@@ -351,6 +363,27 @@ fn execute_with(
             d.init = vec![Init::Bytes(vec![1])];
         }
     }
+    if let Some((i0, e0)) = extra.start {
+        let s = sym("ctx.pidt.state.st");
+        let d = unit
+            .data
+            .iter_mut()
+            .find(|d| d.sym == s)
+            .expect("the state item");
+        d.kind = DataKind::Data;
+        let mut b = i0.to_le_bytes().to_vec();
+        b.extend(e0.to_le_bytes());
+        d.init = vec![Init::Bytes(b)];
+    }
+}
+
+fn execute_with(
+    mut unit: LirUnit,
+    dump: &[(String, u64)],
+    face: (bool, bool),
+    extra: &Extra,
+) -> Vec<i32> {
+    seed_data(&mut unit, face, extra);
     let mut t = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");
     t.push_str("fn @main() -> void {\nb0():\n");
     t.push_str("    v0: i32 = iconst 1207960596\n    call @ctx.pidt.entry()\n");
@@ -424,6 +457,17 @@ fn execute_with(
 
 /// Lower, run and compare with the oracle.
 fn check(steps: &[(i64, i64)], face: (bool, bool), cfg: &Cfg) {
+    check_from(0, steps, face, cfg);
+}
+
+/// `check` from the stored integrator `i0`; the run and the oracle both start there.
+fn check_from(i0: i32, steps: &[(i64, i64)], face: (bool, bool), cfg: &Cfg) {
+    run_from(i0, steps, face, cfg);
+}
+
+/// Lowers and runs; returns the result mantissas, the final `i` and the final `e_d_prev`, and
+/// asserts them equal to the oracle.
+fn run_from(i0: i32, steps: &[(i64, i64)], face: (bool, bool), cfg: &Cfg) -> Vec<i128> {
     let t = task(steps, false, true);
     let u = lower(&t, cfg, Some(&esc_period()), &[]).unwrap_or_else(|e| panic!("{e:?}"));
     let mut dump: Vec<(String, u64)> = (0..steps.len())
@@ -431,11 +475,16 @@ fn check(steps: &[(i64, i64)], face: (bool, bool), cfg: &Cfg) {
         .collect();
     dump.push(("ctx.pidt.state.st".to_owned(), 0));
     dump.push(("ctx.pidt.state.st".to_owned(), 4));
-    let got = execute(u, &dump, face);
-    let (res, i_m, e_m) = oracle(steps, face, &cfg.aw);
+    let extra = Extra {
+        start: (i0 != 0).then_some((i0, 0)),
+        ..Extra::default()
+    };
+    let got = execute_with(u, &dump, face, &extra);
+    let (res, i_m, e_m) = oracle_from(i128::from(i0), steps, face, &cfg.aw);
     let want: Vec<i128> = res.into_iter().chain([i_m, e_m]).collect();
     let got: Vec<i128> = got.into_iter().map(i128::from).collect();
-    assert_eq!(got, want, "steps {steps:?} face {face:?}");
+    assert_eq!(got, want, "i0 {i0} steps {steps:?} face {face:?}");
+    got
 }
 
 /// e = plus - minus; the pair `(m, 0)` is the error `m`, and `(32767, -32768)` is 65535.
@@ -508,6 +557,9 @@ fn the_clamp_kind_bounds_the_integrator_to_the_limits() {
     check(&errors(&[25, -25, 75, 1000]), (false, false), &cfg);
 }
 
+// Note: from the zero state of `check`, `i = 0` holds every step with both bools set under either
+// rule (di * 0 >= 0), so this test cannot tell the old both-set rule from N14-L601; the test
+// `error_reversal_with_both_bools_set_follows_the_hold_of_step_7` below does.
 #[test]
 fn a_saturated_face_holds_the_integrator_in_that_direction_only() {
     let es = errors(&[1000, -1000, 25, -25, 0, 65535, -65535, 3]);
@@ -791,6 +843,7 @@ mod fields {
         Extra {
             data: vec![shared],
             stubs: Some(stub + &spans),
+            start: None,
         }
     }
 
@@ -1024,6 +1077,7 @@ mod args {
                 one("mix"),
                 one("norm")
             )),
+            start: None,
         }
     }
 
@@ -1159,5 +1213,233 @@ mod args {
             w.contains("`r0`") && w.contains("unit `V`") && w.contains("unit `A`"),
             "{w}"
         );
+    }
+}
+
+/// One row of the reversal table: the mantissa words are written out, not read from the oracle.
+struct Row {
+    id: &'static str,
+    aw: Aw,
+    face: (bool, bool),
+    i0: i32,
+    es: &'static [i64],
+    out: &'static [i128],
+    i1: i128,
+}
+
+const B: (bool, bool) = (true, true);
+const P: (bool, bool) = (true, false);
+const N: (bool, bool) = (false, true);
+const O: (bool, bool) = (false, false);
+
+const ROWS: [Row; 19] = {
+    use Aw::{BackCalc as Bc, Clamp as Cl};
+    [
+        Row {
+            id: "E1",
+            aw: Cl,
+            face: B,
+            i0: 3000,
+            es: &[100],
+            out: &[3080],
+            i1: 3000,
+        },
+        Row {
+            id: "E2",
+            aw: Cl,
+            face: B,
+            i0: 3000,
+            es: &[-100],
+            out: &[2920],
+            i1: 2994,
+        },
+        Row {
+            id: "E3",
+            aw: Cl,
+            face: B,
+            i0: -3000,
+            es: &[100],
+            out: &[-2920],
+            i1: -2994,
+        },
+        Row {
+            id: "E4",
+            aw: Cl,
+            face: B,
+            i0: -3000,
+            es: &[-100],
+            out: &[-3080],
+            i1: -3000,
+        },
+        Row {
+            id: "E5a",
+            aw: Cl,
+            face: B,
+            i0: 0,
+            es: &[100],
+            out: &[80],
+            i1: 0,
+        },
+        Row {
+            id: "E5b",
+            aw: Cl,
+            face: B,
+            i0: 0,
+            es: &[-100],
+            out: &[-80],
+            i1: 0,
+        },
+        Row {
+            id: "E6",
+            aw: Cl,
+            face: B,
+            i0: 2,
+            es: &[-100, -100],
+            out: &[-78, -84],
+            i1: -4,
+        },
+        Row {
+            id: "E7a",
+            aw: Cl,
+            face: B,
+            i0: 3000,
+            es: &[-25],
+            out: &[2980],
+            i1: 2998,
+        },
+        Row {
+            id: "E8",
+            aw: Bc,
+            face: B,
+            i0: 30000,
+            es: &[-100],
+            out: &[24576],
+            i1: 29994,
+        },
+        Row {
+            id: "E9",
+            aw: Bc,
+            face: B,
+            i0: -30000,
+            es: &[-100],
+            out: &[-24576],
+            i1: -30000,
+        },
+        Row {
+            id: "E10",
+            aw: Bc,
+            face: B,
+            i0: -30000,
+            es: &[100],
+            out: &[-24576],
+            i1: -29994,
+        },
+        Row {
+            id: "E11",
+            aw: Bc,
+            face: B,
+            i0: 30000,
+            es: &[100],
+            out: &[24576],
+            i1: 30000,
+        },
+        Row {
+            id: "E12",
+            aw: Cl,
+            face: B,
+            i0: 20,
+            es: &[-100; 5],
+            out: &[-60, -66, -72, -78, -84],
+            i1: -4,
+        },
+        Row {
+            id: "E13",
+            aw: Cl,
+            face: B,
+            i0: 100,
+            es: &[5, 5, 5],
+            out: &[104, 104, 104],
+            i1: 100,
+        },
+        Row {
+            id: "S1",
+            aw: Cl,
+            face: P,
+            i0: -3000,
+            es: &[100],
+            out: &[-2920],
+            i1: -3000,
+        },
+        Row {
+            id: "S2",
+            aw: Cl,
+            face: N,
+            i0: 3000,
+            es: &[-100],
+            out: &[2920],
+            i1: 3000,
+        },
+        Row {
+            id: "S3",
+            aw: Cl,
+            face: P,
+            i0: 3000,
+            es: &[-100],
+            out: &[2920],
+            i1: 2994,
+        },
+        Row {
+            id: "S4",
+            aw: Cl,
+            face: O,
+            i0: 3000,
+            es: &[-100],
+            out: &[2920],
+            i1: 2994,
+        },
+        Row {
+            id: "S5",
+            aw: Cl,
+            face: O,
+            i0: 3000,
+            es: &[100],
+            out: &[3080],
+            i1: 3006,
+        },
+    ]
+};
+
+/// 4.12 step 7(c), N14-L601: with both bools set `di` is held only when `di * st.i >= 0`
+/// (`st.i` as stored before the step). Vector E1-E13 (E7a: even `i`, tie agrees with N14-L600
+/// being open) and S1-S5; every `out` and `i1` is exact arithmetic by hand.
+#[test]
+fn error_reversal_with_both_bools_set_follows_the_hold_of_step_7() {
+    for row in ROWS {
+        let cfg = Cfg {
+            aw: row.aw,
+            ..Cfg::esc()
+        };
+        let steps = errors(row.es);
+        let got = run_from(row.i0, &steps, row.face, &cfg);
+        let want: Vec<i128> = row
+            .out
+            .iter()
+            .copied()
+            .chain([row.i1, i128::from(*row.es.last().expect("a step"))])
+            .collect();
+        assert_eq!(got, want, "row {}", row.id);
+    }
+}
+
+/// The sign logic over single steps from stored states on both sides of zero, both bools set; the
+/// oracle encodes the rule independently of the lowering.
+#[test]
+fn the_both_bools_hold_sweeps_every_sign_pair_against_the_oracle() {
+    for i0 in [-3000, -1, 0, 1, 3000] {
+        for e in [-100, -1, 0, 1, 100] {
+            for aw in [Aw::Clamp, Aw::BackCalc] {
+                check_from(i0, &errors(&[e]), B, &Cfg { aw, ..Cfg::esc() });
+            }
+        }
     }
 }
