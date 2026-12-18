@@ -7,9 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T16:36:58Z"
-updated = "2026-12-18T16:37:06Z"
+updated = "2026-12-18T16:37:19Z"
 labels = ["creates:conformance/quartzite/Q25517_pct_form_not_built__wrap*/**"]
-scope = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/pct.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/tests/**", "conformance/quartzite/Q25517_pct_form_not_built__wrap*/**"]
+scope = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/pct.rs", "crates/quartzite/quartzite-front/tests/**", "conformance/quartzite/Q25517_pct_form_not_built__wrap*/**"]
 
 [[acceptance]]
 text = ".to(T, .wrap) where the source or the target is a decimal-scale type (pct<u8>, pct<u16>) is refused in the front with Q25517 pct_form_not_built (fix-it names .sat or a rounding word); binary-only .wrap is unchanged; the uncoded mid failure for these programs is no longer reachable"
