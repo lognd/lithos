@@ -262,3 +262,90 @@ fn no_rendered_meaning_is_truncated() {
         .collect();
     assert!(cut.is_empty(), "{} cut: {cut:#?}", cut.len());
 }
+
+/// The rendered template of a one-row table whose meaning cell is `cell`.
+fn rendered(cell: &str) -> String {
+    let text = format!("{HEAD}| `C50101 a_one` | {cell} | v0 | [s](s.md) | `c/` |\n");
+    let reg = Registry::from_codes_md(&text).expect("one-row table");
+    reg.get(code("C50101")).expect("row").template().to_owned()
+}
+
+#[test]
+fn a_decision_id_nested_in_a_part_is_stripped() {
+    assert_eq!(
+        rendered("x (a form (decision N14-L762), y)"),
+        "x (a form, y)"
+    );
+    assert_eq!(
+        rendered("x (a, b (decision N14-L786), c); tail"),
+        "x (a, b, c); tail"
+    );
+}
+
+#[test]
+fn a_nested_part_that_is_only_a_note_goes_whole() {
+    assert_eq!(rendered("x (y (decisions N14-L1, N14-L2))"), "x (y)");
+    assert_eq!(rendered("x (decision N14-L1 (N14-L2))"), "x");
+    assert_eq!(rendered("x (a, (decision N14-L1), b)"), "x (a, b)");
+}
+
+#[test]
+fn nesting_is_stripped_to_a_bounded_depth_without_panic() {
+    let deep = format!("x {}decision N14-L1{}", "(a ".repeat(40), ")".repeat(40));
+    let _ = rendered(&deep);
+}
+
+#[test]
+fn a_task_id_is_a_whole_token() {
+    // A clause naming a decision goes; a clause naming a table does not.
+    assert_eq!(rendered("keep; see N14-Table"), "keep; see N14-Table");
+    assert_eq!(rendered("keep; decision N14-L763"), "keep");
+    // The caller trims one trailing punctuation mark.
+    assert_eq!(rendered("keep; see N14-L763."), "keep");
+    assert_eq!(rendered("keep; see N14-L763,"), "keep");
+    // Not ids: no digits after the letter, no task number, a longer tail.
+    assert_eq!(rendered("keep; see N14-L"), "keep; see N14-L");
+    assert_eq!(rendered("keep; see N-L1"), "keep; see N-L1");
+    assert_eq!(rendered("keep; see N14-Lfoo-bar"), "keep; see N14-Lfoo-bar");
+    assert_eq!(rendered("keep; see N14-L7x"), "keep; see N14-L7x");
+}
+
+#[test]
+fn q25517_keeps_its_form_list_with_a_nested_decision_id() {
+    let cell = "a valid `pct` form the compiler does not build (`pct<u32>`, division of a `pct` by a divisor that is not a compile-time constant (decision N14-L786), `.wrap` on a decimal scale); the message names it and the binary or `.to` workaround";
+    let msg = rendered(cell);
+    assert!(
+        !msg.contains("N14-L786") && !msg.contains("decision"),
+        "{msg}"
+    );
+    assert!(msg.contains("`.wrap` on a decimal scale"), "{msg}");
+    assert!(msg.contains("the message names it"), "{msg}");
+}
+
+#[test]
+fn no_rendered_text_has_empty_parentheses_or_a_dangling_separator() {
+    let bad = |t: &str| {
+        // Code spans quote source text such as `()`.
+        let prose: String = t
+            .split('`')
+            .enumerate()
+            .map(|(i, s)| if i % 2 == 1 { "x" } else { s })
+            .collect();
+        [" ()", "(, ", "(; ", ", )", "; )", ", ,", "; ;"]
+            .iter()
+            .any(|p| prose.contains(p))
+            || prose.trim_end().ends_with([',', ';'])
+    };
+    let found: Vec<String> = Registry::builtin()
+        .rows()
+        .iter()
+        .flat_map(|r| {
+            [Some(r.template()), r.fixit()]
+                .into_iter()
+                .flatten()
+                .filter(|t| bad(t))
+                .map(|t| format!("{} {}: {t}", r.code(), r.slug()))
+        })
+        .collect();
+    assert!(found.is_empty(), "{found:#?}");
+}

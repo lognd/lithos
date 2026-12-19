@@ -319,6 +319,19 @@ fn split_meaning(meaning: &str) -> (String, Option<String>) {
 /// message. A parenthesis (closed or cut off) loses its `; ` and `, ` separated parts that are
 /// such notes, and goes when none is left; outside one, a `; ` clause naming a decision goes.
 fn strip_notes(s: &str) -> String {
+    let out = strip_nested(s, 0);
+    let clauses: Vec<&str> = out
+        .split("; ")
+        .filter(|c| !c.split_whitespace().any(is_task_id_word))
+        .collect();
+    clauses.join("; ").trim().to_owned()
+}
+
+/// How many parentheses deep `strip_notes` looks; a part nested deeper is kept unchanged.
+const MAX_NOTE_DEPTH: usize = 8;
+
+/// `s` with the notes of every parenthesis at any depth up to `MAX_NOTE_DEPTH` removed.
+fn strip_nested(s: &str, level: usize) -> String {
     let mut out = String::new();
     let mut rest = s;
     while let Some(open) = rest.find('(') {
@@ -333,7 +346,7 @@ fn strip_notes(s: &str) -> String {
         let kept = if call {
             body.to_owned()
         } else {
-            strip_parts(body)
+            strip_parts(body, level)
         };
         out.push_str(&rest[..open]);
         if kept == body {
@@ -350,15 +363,12 @@ fn strip_notes(s: &str) -> String {
         rest = close.map_or("", |c| &rest[c + 1..]);
     }
     out.push_str(rest);
-    let clauses: Vec<&str> = out
-        .split("; ")
-        .filter(|c| !c.split_whitespace().any(is_task_id))
-        .collect();
-    clauses.join("; ").trim().to_owned()
+    out
 }
 
-/// `body` without its parts that are notes, each kept part with the separator before it.
-fn strip_parts(body: &str) -> String {
+/// `body` without its parts that are notes, each kept part with the separator before it. A part
+/// holding a parenthesis is stripped in turn, and goes when nothing but a note is left of it.
+fn strip_parts(body: &str, level: usize) -> String {
     let mut out = String::new();
     let (mut depth, mut start, mut sep) = (0i32, 0, "");
     let bytes = body.as_bytes();
@@ -378,7 +388,13 @@ fn strip_parts(body: &str) -> String {
             None => "",
         };
         let part = body[start..i].trim();
-        if !is_note(part) {
+        let part = if part.contains('(') && level < MAX_NOTE_DEPTH && !is_note(part) {
+            strip_nested(part, level + 1)
+        } else {
+            part.to_owned()
+        };
+        let part = part.trim();
+        if !part.is_empty() && !is_note(part) {
             if !out.is_empty() {
                 out.push_str(sep);
             }
@@ -431,15 +447,22 @@ fn is_round(word: &str) -> bool {
         .is_some_and(|d| (1..=2).contains(&d.len()) && d.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// A decision id of a numbered task, such as `N14-L358`.
+/// A decision id of a numbered task, whole token: `N`, task digits, `-`, one upper-case letter
+/// and row digits, such as `N14-L358`. `N14-Table`, `N14-L` and `N14-L7x` are not ids.
 fn is_task_id(word: &str) -> bool {
     word.strip_prefix('N')
         .and_then(|w| w.split_once('-'))
         .is_some_and(|(task, row)| {
+            let digits = row.strip_prefix(|c: char| c.is_ascii_uppercase());
             !task.is_empty()
                 && task.bytes().all(|b| b.is_ascii_digit())
-                && row.starts_with(|c: char| c.is_ascii_uppercase())
+                && digits.is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
         })
+}
+
+/// A word of running text that is a task id once one trailing `.`, `,`, `;` or `)` is dropped.
+fn is_task_id_word(word: &str) -> bool {
+    is_task_id(word.strip_suffix(['.', ',', ';', ')']).unwrap_or(word))
 }
 
 /// The text of a leading quoted string, or the clause up to `; ` or an unbalanced `)`.
