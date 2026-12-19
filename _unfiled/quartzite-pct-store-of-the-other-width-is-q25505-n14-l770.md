@@ -8,10 +8,10 @@ class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-19T06:18:43Z"
-updated = "2026-12-19T06:18:50Z"
+updated = "2026-12-19T06:26:12Z"
 scope = ["crates/quartzite/quartzite-front/**"]
 
 [[acceptance]]
 text = "A store of pct<u16> into pct<u8> (let, result, state) reports Q25505 fixed_scales_mixed, never R25009; pct<u8> into pct<u16> is Q25505; nextest in quartzite-front passes"
-bound = false
+bound = true
 +++
