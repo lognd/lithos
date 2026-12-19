@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/**", "docs/spec/galena/**", "conformance/quartzite/Q25523_fixed_form_not_built/**"]
+new = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/**", "docs/spec/galena/**", "conformance/quartzite/Q25523_fixed_form_not_built/**", "changelog.d/01MA6E7M236RHQHVKKQ3ZA1RYN.changed.md"]
+at = "2026-12-19T06:08:35Z"
+actor = "logandapp"
+rev = 1
