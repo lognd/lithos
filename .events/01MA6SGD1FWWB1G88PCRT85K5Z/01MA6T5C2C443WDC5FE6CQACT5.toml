@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "main sha 1c4aadefd ci and nightly green (gh run list); one comment line changed; preland --fast PASS, preland guard test OK"
+at = "2026-12-19T09:25:04Z"
+actor = "logandapp"
+rev = 1
