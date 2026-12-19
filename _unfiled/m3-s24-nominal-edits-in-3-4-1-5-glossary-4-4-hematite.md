@@ -22,7 +22,7 @@ bound = true
 
 [[acceptance]]
 text = "the three .nominal definitions are identical"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "examples 10.0075mm, 9.9925mm, 7.95mm stated"

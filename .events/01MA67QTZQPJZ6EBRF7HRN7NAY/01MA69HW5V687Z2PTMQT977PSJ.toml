@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-19T04:39:22Z"
+digest = "39549688af4c0b1447f17a2970d07338781ba7fa355d893e7f89a81bc8b7b966"
+exit_code = 0
+head = "75540e327d25ee8523072c4a7f4713e1c3ecdd47"
+inline = """
+ok 2\r
+"""
+passed = true
+provider = "command"
+ref = "python -I ~/AppData/Local/Temp/m3/chk.py 2"
+size = 6
+status = "measured"
+at = "2026-12-19T04:39:22Z"
+actor = "logandapp"
+rev = 1
