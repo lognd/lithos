@@ -1,0 +1,1 @@
+spec: register R00815 measured_unsigned, G22305 debounce_time_nonpositive, G60303 mem_init_length_mismatch, G60304 mem_init_value_out_of_range and M00131 tag_date_behind; widen M00116 host_date_behind; amend R00810 signature_invalid, R26342 gating_debt_exceeded and R26344 waiver_ceiling_exceeded; decision rows N14-L695..N14-L705 (galena and regolith audit B).
