@@ -1,0 +1,11 @@
+kind = "create"
+title = "HE1 hello_blink emulator run test"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["crates/quartzite/qz/tests/**", "examples/hello_blink/**", "changelog.d/*"]
+acceptance = ["nextest hello_blink_run passes: BSRR set then clear on the two dispatch entries; README states scripted-world store trace"]
+at = "2026-12-19T13:31:45Z"
+actor = "logandapp"
+rev = 1
