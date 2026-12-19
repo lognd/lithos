@@ -2,12 +2,13 @@
 id = "01MA5DEB67GVWY4W3FM89RBGSD"
 title = "CA4 cuprite audit VB12: T50212 serial_nonconforming 1/5 exclusion bound layered on the failing-serial refusal"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:28:07Z"
-updated = "2026-12-18T20:35:52Z"
+updated = "2026-12-19T01:55:36Z"
 labels = ["creates:conformance/lithos/T50212_serial_nonconforming__*/**", "creates:conformance/lithos/R25905_waiver_unused__serial_not_excluded/**", "creates:conformance/lithos/R25905_waiver_unused__t50212_level_line/**", "creates:conformance/lithos/reports/t50212_excluded_marker/**", "creates:changelog.d/*"]
 scope = ["docs/spec/lithos/11_testing/11_6_bench_flow.md", "docs/spec/lithos/11_testing/11_5_cosimulation.md", "docs/spec/lithos/11_testing/11_11_conformance_suite.md", "docs/spec/cuprite/7_15_bring_up_plan.md", "conformance/lithos/T50212_serial_nonconforming/**", "conformance/lithos/T50212_serial_nonconforming__*/**", "conformance/lithos/R25905_waiver_unused__serial_not_excluded/**", "conformance/lithos/R25905_waiver_unused__t50212_level_line/**", "conformance/lithos/reports/t50212_excluded_marker/**", "changelog.d/*"]
 
