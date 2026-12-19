@@ -59,9 +59,13 @@ fn pin_row_carries_gate_out_state_per_power_state() {
 }
 
 #[test]
-fn a_gate_out_state_word_outside_low_high_hiz_is_refused() {
+fn a_gate_out_state_level_word_outside_low_high_hiz_is_refused() {
     let row = "g: { pads: [1], kind: signal, gate_out_state: { reset: .floating } }";
     assert_eq!(code(try_facet("gate_driver", row, "")), "R10201");
+}
+
+#[test]
+fn a_gate_out_state_level_without_leading_dot_is_refused() {
     let row = "g: { pads: [1], kind: signal, gate_out_state: { reset: low } }";
     assert_eq!(code(try_facet("gate_driver", row, "")), "R10201");
 }
