@@ -4,9 +4,10 @@ title = "VF3 L790 audit fixes: B8.3 remedy and five wrong conformance stubs"
 type = "chore"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-19T13:08:56Z"
-updated = "2026-12-19T13:08:56Z"
+updated = "2026-12-19T13:08:59Z"
 scope = ["docs/spec/**", "conformance/quartzite/**"]
 
 [[acceptance]]
