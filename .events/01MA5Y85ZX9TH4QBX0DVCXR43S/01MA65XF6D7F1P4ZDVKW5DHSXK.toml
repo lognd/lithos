@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "HB3 hello_blink docs/refinement only; experimental merged in, base CI override per standing 2026-12-17 permission"
+at = "2026-12-19T03:26:19Z"
+actor = "logandapp"
+rev = 1
