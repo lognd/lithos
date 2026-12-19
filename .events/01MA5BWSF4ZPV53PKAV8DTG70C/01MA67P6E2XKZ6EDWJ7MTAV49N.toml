@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "base experimental CI was red from stub [[refuse]] entries missing at; fixed by ~J9R6N61 which has landed; 8DTG70C merged experimental and re-passed spec gates"
+at = "2026-12-19T04:01:46Z"
+actor = "logandapp"
+rev = 1
