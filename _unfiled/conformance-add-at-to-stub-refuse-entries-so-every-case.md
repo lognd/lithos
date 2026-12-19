@@ -7,7 +7,8 @@ priority = "high"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T03:27:47Z"
-updated = "2026-12-19T03:27:50Z"
+updated = "2026-12-19T03:29:04Z"
+scope = ["conformance/lithos/R25905_waiver_unused__*/**", "conformance/lithos/T50212_serial_nonconforming*/**"]
 
 [[acceptance]]
 text = "lithos-conformance corpus every_case_stanza_parses_and_lints passes: the 11 R25905/T50212 stub cases parse (each [[refuse]] entry has at)"
