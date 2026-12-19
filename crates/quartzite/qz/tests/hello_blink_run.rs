@@ -150,7 +150,7 @@ fn hello_blink_sets_then_clears_its_led_pin_on_alternate_dispatch_entries() {
 
     // The LED pin and its port, from the facts and the netlist (not typed in).
     let facts_db = compile_facts(&ff).expect("the facts compile");
-    let carry = regolith_carry::parse(&kf[0].bytes, KindRegistry::builtin(), &[PROFILE_V1])
+    let carry = regolith_carry::parse(kf[0].bytes, KindRegistry::builtin(), &[PROFILE_V1])
         .expect("the carry is accepted");
     let board = bind_board(&Symbol::new("board"), &carry, &facts_db).expect("the board binds");
     let pin = board.pin(&Symbol::new("led")).expect("led").clone();
