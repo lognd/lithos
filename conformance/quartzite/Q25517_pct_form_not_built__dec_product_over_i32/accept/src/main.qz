@@ -1,0 +1,2 @@
+fn f(a: fixed<i16, dec: 2>, b: fixed<i16, dec: 2>) -> fixed<i32, dec: 4> { a * b }
+fn g(a: fixed<u16, dec: 2>, b: fixed<u16, dec: 2>) -> fixed<u32, dec: 4> { a * b }

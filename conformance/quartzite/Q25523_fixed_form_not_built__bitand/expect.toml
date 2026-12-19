@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25523_fixed_form_not_built__bitand/
+schema = 1
+code = "Q25523"
+slug = "fixed_form_not_built"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:64"
+message_contains = ["bitwise"]
+witness = {}
+[accept]
+allow = []

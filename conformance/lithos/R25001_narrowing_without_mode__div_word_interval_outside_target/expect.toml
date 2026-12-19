@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25001_narrowing_without_mode__div_word_interval_outside_target/
+schema = 1
+code = "R25001"
+slug = "narrowing_without_mode"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:62"
+message_contains = ["narrow"]
+witness = {}
+[accept]
+allow = []

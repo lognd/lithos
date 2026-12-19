@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25519_fixed_sign_mixed__uq_difference_plus_sq/
+schema = 1
+code = "Q25519"
+slug = "fixed_sign_mixed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:83"
+message_contains = ["uq", "sq"]
+witness = {}
+[accept]
+allow = []

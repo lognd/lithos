@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25523_fixed_form_not_built__div_bang_on_sq/
+schema = 1
+code = "Q25523"
+slug = "fixed_form_not_built"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:62"
+message_contains = ["/!"]
+witness = {}
+[accept]
+allow = []

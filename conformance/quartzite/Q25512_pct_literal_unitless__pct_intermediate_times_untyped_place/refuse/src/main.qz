@@ -1,0 +1,4 @@
+fn f(a: pct<u16>) -> pct<u16> {
+    var k = 2;
+    (a * a * k).to(pct<u16>, .round, .sat)
+}

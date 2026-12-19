@@ -5,7 +5,7 @@ slug = "int_runtime_slash"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:74"
+at = "src/main.qz:1:76"
 message_contains = ["/~", ".div"]
 witness = {}
 [accept]

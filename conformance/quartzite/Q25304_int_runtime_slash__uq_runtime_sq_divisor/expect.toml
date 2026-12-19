@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25304_int_runtime_slash__uq_runtime_sq_divisor/
+schema = 1
+code = "Q25304"
+slug = "int_runtime_slash"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:66"
+message_contains = ["/~", ".div"]
+witness = {}
+[accept]
+allow = []

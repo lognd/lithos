@@ -1,0 +1,1 @@
+fn f(a: fixed<i16, 11>) -> fixed<i16, 11> { a / 24V }

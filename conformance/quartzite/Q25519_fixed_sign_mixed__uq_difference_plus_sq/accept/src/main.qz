@@ -1,0 +1,1 @@
+fn g(a: fixed<u16, 11>, b: fixed<u16, 11>, c: fixed<i16, 11>) -> fixed<i32, 11> { (a - b).to(fixed<i32, 11>) + c }

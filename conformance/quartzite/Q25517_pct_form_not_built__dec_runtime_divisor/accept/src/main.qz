@@ -1,0 +1,1 @@
+fn g(a: fixed<i16, dec: 2>) -> fixed<i16, dec: 3> { a / 10 }

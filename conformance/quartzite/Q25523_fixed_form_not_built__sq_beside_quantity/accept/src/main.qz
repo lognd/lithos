@@ -1,0 +1,1 @@
+fn g(u: V<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> V<fixed<i32, 11>> { u + v }

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45301_divisor_may_be_zero__div_word_divisor_may_be_zero/
+schema = 1
+code = "Q45301"
+slug = "divisor_may_be_zero"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:1:58"
+message_contains = ["n", "zero"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25512_pct_literal_unitless__pct_times_half_literal/
+schema = 1
+code = "Q25512"
+slug = "pct_literal_unitless"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:33"
+message_contains = ["unitless", "50%"]
+witness = {}
+[accept]
+allow = []

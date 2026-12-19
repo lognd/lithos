@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25523_fixed_form_not_built__dec_bit_not/
+schema = 1
+code = "Q25523"
+slug = "fixed_form_not_built"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:53"
+message_contains = ["decimal"]
+witness = {}
+[accept]
+allow = []

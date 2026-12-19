@@ -1,0 +1,2 @@
+const k = 2;
+fn g(a: pct<u16>) -> pct<u16> { (a * a * k).to(pct<u16>, .round, .sat) }
