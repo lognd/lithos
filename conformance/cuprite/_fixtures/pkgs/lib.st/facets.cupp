@@ -90,5 +90,5 @@ facet stm32g474ceu6 {
         nrst: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
         i_inj_max: 0uA..=5uA,                               // 7.19: <= 4.2uA injected is inside the facet's i_inj_max
     },
-    thermal: { t_j_max: 125degC, theta_jp: 0.05[W/K] },
+    thermal: { t_j_max: 125degC, theta_jp: 20[K/W] },
 } source datasheet(page: 1, table: "fixture")
