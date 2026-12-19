@@ -2,7 +2,7 @@
 id = "01MA76PWZWHYGPJWC1AJ068X5M"
 title = "VF3 L790 audit fixes: B8.3 remedy and five wrong conformance stubs"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
