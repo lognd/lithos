@@ -2,13 +2,14 @@
 id = "01MA6Z7VV3PGWRM62ZTJW6S46Y"
 title = "CD1: conformance cases for fixed sum, sign, unary, width, mantissa"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T10:58:23Z"
-updated = "2026-12-19T11:10:41Z"
+updated = "2026-12-19T11:15:29Z"
 scope = ["conformance/**"]
 
 [[acceptance]]

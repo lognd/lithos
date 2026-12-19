@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "verified: base CI red is pre-existing; green CI run 50476595789 on 03ddfeb46; this ticket only adds conformance case files"
+at = "2026-12-19T11:15:29Z"
+actor = "logandapp"
+rev = 1
