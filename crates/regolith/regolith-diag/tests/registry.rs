@@ -292,7 +292,8 @@ fn a_nested_part_that_is_only_a_note_goes_whole() {
 #[test]
 fn nesting_is_stripped_to_a_bounded_depth_without_panic() {
     let deep = format!("x {}decision N14-L1{}", "(a ".repeat(40), ")".repeat(40));
-    let _ = rendered(&deep);
+    // Past the depth cap the part is kept as written; it must not overflow or panic.
+    assert!(rendered(&deep).starts_with('x'));
 }
 
 #[test]
