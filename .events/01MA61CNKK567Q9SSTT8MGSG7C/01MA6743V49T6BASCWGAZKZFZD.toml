@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec-only ticket (M0 mixed-precision rows and codes); base CI state is unrelated to docs/spec edits, all spec gates and grammar gate re-run green locally on the final tree; expedite so dependent code tickets M7/M8 can proceed"
+at = "2026-12-19T03:26:19Z"
+actor = "logandapp"
+rev = 1

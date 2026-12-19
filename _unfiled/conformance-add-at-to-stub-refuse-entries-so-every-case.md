@@ -2,12 +2,13 @@
 id = "01MA65ESBYXH704H9R0J9R6N61"
 title = "conformance: add at to stub [[refuse]] entries so every_case_stanza_parses_and_lints passes"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T03:27:47Z"
-updated = "2026-12-19T03:35:17Z"
+updated = "2026-12-19T03:26:19Z"
 scope = ["conformance/lithos/R25905_waiver_unused__*/**", "conformance/lithos/T50212_serial_nonconforming*/**"]
 
 [[acceptance]]
