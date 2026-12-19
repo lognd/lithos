@@ -8,10 +8,10 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T14:05:27Z"
-updated = "2026-12-19T14:05:38Z"
+updated = "2026-12-19T14:15:46Z"
 scope = ["docs/spec/**", "conformance/quartzite/**", "changelog.d/*"]
 
 [[acceptance]]
 text = "S08 vet audit M1 M2 M3 M5 and mechanical Lows applied; N14-L791 recorded; conformance_sources_parse and grammar gate pass"
-bound = false
+bound = true
 +++
