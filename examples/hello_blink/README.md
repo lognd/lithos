@@ -1,6 +1,7 @@
 # hello_blink
 
-The smallest board and firmware that blink an LED: a template to copy.
+The smallest board and firmware that `cup` and `qz` accept for a 500 ms LED toggle: checked, built and run on the
+emulator as a scripted store trace, not run on hardware. A template to copy.
 
 ```
 lithos.toml             the workspace manifest: members, toolchain, dependencies, policy ceiling
@@ -21,20 +22,34 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ../../target/debug/qz build
 ```
 
+Run them from this directory (from the repository root they stop with `M00125 manifest_incomplete`), and run
+`cup check` first: `qz` reads the netlist `cup check` writes, and without it stops with `R26003 subject_unresolved`.
+`qz` ends a run it did not build with `qz: not built: ..` and exit 3, even when the summary line says `0 error`:
+exit 3 is not success.
+
 `cup check` forms the netlist under `.lithos/run/` (not committed) and ends `check: 0 error, 0 report; exit 0`;
 `qz check` and `qz build` end the same way, and `build` writes the ELF under `derived/quartzite/blink/`.
 
+## What runs
+
+`cargo nextest run -p qz --test hello_blink_run` (from the repository root) builds this workspace's firmware, forms
+the netlist from `board/blink_board.cup` in the test, and runs the image on the quartzite Thumb emulator against the
+fixture part: reset, then 500 tick entries, one dispatch entry, 500 tick entries, one dispatch entry. The test
+asserts that the store into the LED pin's port is `BSRR` (`0x4800_0018`) bit 5 at the first dispatch entry and bit 21
+at the second, that no other entry stores into that port, and that every access lies in a region the build took.
+That is a scripted-world trace of register stores, an estimate: loads read scripted words, the emulator models no
+peripheral, so it shows no timing, no pin level and no LED, and nothing here has run on hardware.
+
 ## What is not checked
 
-`cup check` runs no electrical rule check (it names the rows it skipped). Nothing here runs the image:
-the emulator has no pin, timer or interrupt model, so no claim is made that the LED blinks. The build hash in
-`lithos.toml` is a placeholder.
+`cup check` runs no electrical rule check (it names the rows it skipped). The simulation tests in `blink/tests/`
+are not executed (see Tests). The build hash in `lithos.toml` is a placeholder.
 
 ## Tests
 
 `blink/tests/` holds `blink_toggles` (the LED rises 2 or 3 times in 2 s) and `blink_period` (it falls 4 or 5 times in
-5 s). `qz check` reads them; `qz test` reports them `not executed` and exits 3, because the emulator does not yet run
-timers or pins. The negative test `led_contention` is in `board/blink_board.cup`: two push-pull drivers on one net
+5 s). `qz check` reads them; `qz test` reports them `not executed` and exits 3, because no simulation world runs
+them yet. The negative test `led_contention` is in `board/blink_board.cup`: two push-pull drivers on one net
 must be refused as `C50301 driver_contention`. `cup check` lists `test` among the rows it does not evaluate.
 
 ## How it was refined
