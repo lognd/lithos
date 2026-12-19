@@ -2,7 +2,7 @@
 id = "01MA6P96HYQ6YHA3RZV5V5F33Z"
 title = "Add tools/preland.sh single pre-land gate script"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
