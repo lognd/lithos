@@ -209,7 +209,7 @@ interval, so a wider store is `R25001 narrowing_without_mode` and `.to(int<a..=b
 stored into a narrower state without a mode is `R25001 narrowing_without_mode`. `u32` is not read as a `shared`,
 `fixed` or unit type.
 
-A plain `const` of an integer or `fixed<iN, f>` type with no unit, or of type `bool`, is an operand
+A plain `const` of an integer or `sq<m, n>` type (the former `fixed<iN, f>`, with `m = N - f`) with no unit, or of type `bool`, is an operand
 of a write and of a comparison, arithmetic or `and` expression in a task body, read as
 its exact value; a `const` with a unit is not a scalar operand and is refused by name.
 
@@ -217,3 +217,21 @@ A `shared T` parameter `n` is written with `n.write(e);` and read with `let v = 
 each is one access, and a read followed by a write of a value computed from it, with another task writing the
 object, is `Q34134 shared_rmw_split` unless both sit in one `lock n { .. }`. `n.read();` as a statement and
 `n.read(..)` with an argument are refused by name.
+
+### Numeric types this qz builds
+
+The `pct` rows follow quartzite s08 8.1 (tables 2.1 and 2.4). A width or form that is not built is refused by code, never silently.
+
+| type or form | built | refusal when not |
+|---|---|---|
+| `pct<u8>` (scale 10^-2, `100% = 100`) | built | |
+| `pct<u16>` (scale 10^-4, `100% = 10000`) | built | |
+| `Duty` (a `pct<u16>` family type, scale 10^-4) | built | |
+| ranged `pct<u8, lo%..=hi%>`, `pct<u16, lo%..=hi%>` | built | |
+| `pct<u32>`, `pct<u64>`, signed `pct<i8>` .. `pct<i64>` | not built | `Q25517 pct_form_not_built` |
+| any other width (`u7`, `u9`, `u24`, `i24`, bare `pct`, `pct<>`) | not built | `Q25511 pct_width_invalid` |
+| a `%` literal with 5 or more decimals; `/`, unary `-`, `abs`, wrap or saturating operators on a pct | not built | `Q25517 pct_form_not_built` |
+| `pct` beside a binary or decimal `fixed`, `sq` or `uq` | refused | `Q25516 pct_beside_fixed` |
+| `pct` beside a `Band`, a quantity or a dimensionless value outside a ratio position | refused | `Q25520 pct_beside_quantity` |
+| `pct<u8>` with `pct<u16>` in `+ - compare min max`, or in a store without `.to` | refused | `Q25505 fixed_scales_mixed` |
+| `sq` and `uq` mixed pairings | pending the open ruling on sq scale (R-5) | pending |
