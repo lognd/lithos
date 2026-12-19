@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "docs-only spec edit (pct literal rules); base CI red is unrelated and the python spec gates pass"
+at = "2026-12-19T04:56:06Z"
+actor = "logandapp"
+rev = 1
