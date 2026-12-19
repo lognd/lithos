@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25505_fixed_scales_mixed__duty3_binary_scales/
+schema = 1
+code = "Q25505"
+slug = "fixed_scales_mixed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:10:5"
+message_contains = ["scale"]
+witness = {}
+[accept]
+allow = []

@@ -1,10 +1,12 @@
+# case: conformance/quartzite/Q25513_duty_out_of_range__duty3_field_negative/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "Q25513"
 slug = "duty_out_of_range"
-stage = 2
 emitter = "quartzite"
-tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md"
-message_contains = []
+stage = 2
+[[refuse]]
+at = "src/main.qz:9:5"
+message_contains = ["0%"]
+witness = {}
+[accept]
+allow = []
