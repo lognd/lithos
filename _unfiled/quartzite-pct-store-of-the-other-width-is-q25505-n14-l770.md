@@ -4,10 +4,11 @@ title = "quartzite: pct store of the other width is Q25505 (N14-L770)"
 type = "bug"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-19T06:18:43Z"
-updated = "2026-12-19T06:18:47Z"
+updated = "2026-12-19T06:18:50Z"
 scope = ["crates/quartzite/quartzite-front/**"]
 
 [[acceptance]]

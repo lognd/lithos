@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "prior cycle overdue; the owner never asked for it to be closed by agents; narrow spec-conformance fix"
+at = "2026-12-19T06:18:50Z"
+actor = "logandapp"
+rev = 1
