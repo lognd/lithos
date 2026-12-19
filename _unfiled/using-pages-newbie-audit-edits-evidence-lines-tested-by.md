@@ -2,7 +2,7 @@
 id = "01MA6D6TCCBDCATXWE4MFQYKMF"
 title = "using pages: newbie audit edits, evidence lines, tested-by sections"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
