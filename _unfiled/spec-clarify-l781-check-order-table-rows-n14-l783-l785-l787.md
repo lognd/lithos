@@ -2,7 +2,7 @@
 id = "01MA6RKW1E35P0WTBR075KC3H2"
 title = "spec: clarify L781 check-order table (rows N14-L783, L785..L787)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
