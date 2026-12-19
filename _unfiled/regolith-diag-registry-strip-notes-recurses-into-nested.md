@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T10:02:58Z"
-updated = "2026-12-19T10:15:43Z"
+updated = "2026-12-19T10:22:51Z"
 scope = ["crates/regolith/regolith-diag/**"]
 
 [[acceptance]]
