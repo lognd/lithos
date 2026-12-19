@@ -1,0 +1,1 @@
+vendor_lcsc = { pinned = "2026-10-01", expires = "2027-04-01", rows = [ { mpn = "fx_reg_a", class = "regulators", maker = "maker_a", cost = "0.42", lifecycle = "unknown" }, { mpn = "fx_reg_b", class = "regulators", maker = "maker_b", cost = "0.55", lifecycle = "active" }, { mpn = "fx_load", class = "loads", maker = "maker_a", cost = "0.10", lifecycle = "active" } ] }

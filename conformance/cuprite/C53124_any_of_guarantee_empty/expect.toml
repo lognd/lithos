@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53124_any_of_guarantee_empty/
+schema = 1
+code = "C53124"
+slug = "any_of_guarantee_empty"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["u1", "v_out", "any_of"]
+witness = { id = "u1", field = "v_out" }
+[accept]
+allow = []
