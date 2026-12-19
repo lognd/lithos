@@ -71,8 +71,9 @@
 | `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale or target, `.trunc` of a possibly negative source, sqrt, sin, cos, quotient or remainder on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
 | `Q25518 duty3_scale_out_of_range` | a `Duty3` whose binary fields share one scale outside `2^-1..2^-30`; a `Duty3` of pct fields is `Q25517 pct_form_not_built`, never `Q25518 duty3_scale_out_of_range` (decision N14-L648) | error | 2 THIR | 8.1 | row |
 | `Q25519 fixed_sign_mixed` | an `sq` with a `uq` in one operation, compare, `min`, `max` or store with no `.to`, or unary minus or `abs` of a `uq` (decision N14-L762) | error | 2 THIR | 8.1 | row |
-| `Q25520 pct_beside_quantity` | a `pct` value beside a `Band`, a quantity, a ratio constant or a dimensionless value outside a ratio position (decision N14-L761) | error | 2 THIR | 8.1 | row |
+| `Q25520 pct_beside_quantity` | a `pct` value beside a `Band`, a quantity, a ratio constant or a typed dimensionless band outside a ratio position (decision N14-L761) | error | 2 THIR | 8.1 | row |
 | `Q25521 fixed_range_invalid` | a ranged `sq` or `uq` target whose interval is empty, leaves the width's range or has a bound off `2^-n` (decision N14-L764) | error | 2 THIR | 8.1 | row |
+| `Q25523 fixed_form_not_built` | an `sq` or `uq` operator form that is not built: a shift, bitwise, wrapping or saturating operator or remainder, or an `sq` or `uq` beside an integer, a `Band` or a quantity | error | 2 THIR | 8.1 | row |
 | `Q25522 duty3_field_invalid` | a `Duty3(..)` constructor with a missing, repeated or unknown field (the fields are `a`, `b`, `c`, each exactly once); the message names the field (decision N14-L754) | error | 2 THIR | 5.1a | row |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
