@@ -658,3 +658,16 @@ fn a_facet_class_outside_the_list_is_refused() {
     });
     assert!(matches!(bad, Err(Failure::User(_))), "{bad:?}");
 }
+
+/// C53110 fills its `<lo>..=<hi>` example, so the rendered message reads as text.
+#[test]
+fn board_declaration_missing_renders_a_filled_example() {
+    let Err(Failure::User(ds)) = compile(&BOARD.replace("    derating: none;\n", "")) else {
+        panic!("expected a user refusal");
+    };
+    let reg = regolith_diag::Registry::builtin();
+    let j = regolith_diag::render_json(&ds[0], reg).expect("registered");
+    let m = j["message"].as_str().expect("message");
+    assert!(m.contains("-40 degC..=85 degC"), "{m}");
+    assert!(!m.contains("<lo>") && !m.contains("<hi>"), "{m}");
+}
