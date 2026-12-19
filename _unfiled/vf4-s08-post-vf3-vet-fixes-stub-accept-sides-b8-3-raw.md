@@ -2,13 +2,13 @@
 id = "01MA79YCN1NKMVK757BT2GBZ60"
 title = "VF4: s08 post-VF3 vet fixes (stub accept sides, B8.3 raw interval, array spelling, L1 ruling)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T14:05:27Z"
-updated = "2026-12-19T14:05:37Z"
+updated = "2026-12-19T14:05:38Z"
 scope = ["docs/spec/**", "conformance/quartzite/**", "changelog.d/*"]
 
 [[acceptance]]
