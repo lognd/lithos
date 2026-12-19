@@ -4,10 +4,11 @@ title = "SPEC-RUL-FIX: vet fixes for ERC and pull_path rulings N14-L792..L799"
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T14:40:33Z"
-updated = "2026-12-19T14:40:43Z"
+updated = "2026-12-19T14:40:45Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/lithos/registry/**", "conformance/cuprite/**", "changelog.d/*"]
 
 [[acceptance]]
