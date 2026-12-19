@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "mixed-precision spec follow-up of landed M0; prior cycle ~QNV3Y2V overdue, must not be closed by dispatcher"
+at = "2026-12-19T04:09:38Z"
+actor = "logandapp"
+rev = 1
