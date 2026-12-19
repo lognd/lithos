@@ -263,6 +263,22 @@ class RealSpec(unittest.TestCase):
         g, edges, _, _ = layer_lint.load(SPEC)
         self.assertEqual(layer_lint.check_metadata(g, edges, meta)[0], [])
 
+    def test_planned_elem_edges(self):
+        # regolith-elem (N14-L782): new L0-kernel crate; uncertain -> elem and profile -> elem are fenced edges,
+        # elem -> structured or elem -> uncertain is refused.
+        g, edges, _, _ = layer_lint.load(SPEC)
+        pk = [pkg('regolith-num', 'regolith'),
+              pkg('regolith-elem', 'regolith', [('regolith-num', None), ('toml', None)]),
+              pkg('regolith-uncertain', 'regolith', [('regolith-elem', None)]),
+              pkg('regolith-profile', 'regolith', [('regolith-elem', None)])]
+        found, planned = layer_lint.check_metadata(g, edges, metadata(pk))
+        self.assertEqual(found, [])
+        self.assertNotIn('regolith-elem', planned)
+        pk.append(pkg('regolith-structured', 'regolith'))
+        pk[1] = pkg('regolith-elem', 'regolith', [('regolith-num', None), ('regolith-structured', None)])
+        found, _ = layer_lint.check_metadata(g, edges, metadata(pk))
+        self.assertTrue(any('unlisted_edge regolith-elem -> regolith-structured' in str(f) for f in found), found)
+
 
 if __name__ == '__main__':
     unittest.main()
