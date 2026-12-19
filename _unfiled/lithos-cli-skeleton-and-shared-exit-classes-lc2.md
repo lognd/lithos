@@ -7,9 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T22:53:32Z"
-updated = "2026-12-18T22:58:10Z"
+updated = "2026-12-19T00:24:47Z"
 labels = ["creates:crates/lithos/lithos-cli/**", "creates:crates/lithos/lithos-protocol/**"]
-scope = ["crates/lithos/lithos-conformance/src/exit.rs", "Cargo.lock", "crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**"]
+scope = ["crates/lithos/lithos-conformance/src/exit.rs", "Cargo.lock", "crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**", "design/caps/lithos.grmb", "design/model.grmb"]
 
 [[acceptance]]
 text = "lithos-cli exit_classes and cli_args: arg grammar, --version prints 'lithos <version> build=none', --format text|json, --workspace; unknown verb or flag, missing value, repeat, no verb are M00104 argument_unresolved (span null); no lithos.toml with [workspace] is M00125 manifest_incomplete; every other verb prints 'lithos: not built: <verb>' and exits 3; a panic is one tool-defect line and exit 3"

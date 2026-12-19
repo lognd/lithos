@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/lithos/lithos-conformance/src/exit.rs", "Cargo.lock", "crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**"]
+new = ["crates/lithos/lithos-conformance/src/exit.rs", "Cargo.lock", "crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**", "design/caps/lithos.grmb", "design/model.grmb"]
+at = "2026-12-19T00:24:47Z"
+actor = "logandapp"
+rev = 1
