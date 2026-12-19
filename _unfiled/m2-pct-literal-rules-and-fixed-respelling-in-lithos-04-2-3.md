@@ -4,10 +4,11 @@ title = "M2: pct literal rules and fixed<> respelling in lithos 04_2_3, 02_3_1 a
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:07:41Z"
+updated = "2026-12-19T04:09:39Z"
 idempotency_key = "plan-2026-12-19-M2"
 scope = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md"]
 
