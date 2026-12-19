@@ -1,0 +1,15 @@
++++
+id = "01MA75Q20C49NMZVGDBANXHQWB"
+title = "preland: touch every CARGO_MANIFEST_DIR source before nextest"
+type = "bug"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-19T12:51:32Z"
+updated = "2026-12-19T12:51:32Z"
+scope = ["tools"]
+
+[[acceptance]]
+text = "preland s_nextest touches every tests/*.rs and src/*.rs containing CARGO_MANIFEST_DIR; tool test passes"
+bound = false
++++

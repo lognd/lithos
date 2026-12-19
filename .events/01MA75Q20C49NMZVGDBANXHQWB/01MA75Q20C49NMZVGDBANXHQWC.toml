@@ -1,0 +1,10 @@
+kind = "create"
+title = "preland: touch every CARGO_MANIFEST_DIR source before nextest"
+type = "bug"
+category = "todo"
+priority = "medium"
+scope = ["tools"]
+acceptance = ["preland s_nextest touches every tests/*.rs and src/*.rs containing CARGO_MANIFEST_DIR; tool test passes"]
+at = "2026-12-19T12:51:32Z"
+actor = "logandapp"
+rev = 1
