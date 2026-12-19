@@ -1,0 +1,17 @@
+kind = "create"
+title = "LC4: cup check --format records (carry per board netlist)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+idempotency_key = "plan-2026-12-19-LC4"
+scope = ["crates/cuprite/cup/src/**", "crates/cuprite/cup/tests/**"]
+acceptance = ["nextest cup::records_stream_equals_plain_carries passes", "work tree unchanged after a records run"]
+body = "Plan: docs/notes/LITHOS_CHECK_PLAN_2026-12-19.md section 3. Needs cargo: yes. Fail closed; every unrun check named; no invented codes (grep CODES.md first, STOP and report if absent). (LC4). Depends on: LC3 ~MR0CZKD; ERC tickets holding crates/cuprite/cup/src/check.rs must have landed (run frob lease list before dispatch). One carry per board netlist, one diagnostic per not-checked entry, one summary; byte-equal to plain-mode carries; writes no file; flags --workspace --member --carries."
+at = "2026-12-19T04:07:19Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MA67PXW4Z2QHM5Z96MR0CZKD"
