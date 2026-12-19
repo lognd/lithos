@@ -8,9 +8,9 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T01:21:50Z"
-updated = "2026-12-19T02:55:04Z"
+updated = "2026-12-19T02:56:06Z"
 labels = ["creates:examples/hello_blink/blink/tests/**", "creates:examples/hello_blink/board/tests/**", "creates:changelog.d/*hello_blink_tests*"]
-scope = ["examples/hello_blink/blink/tests/**", "examples/hello_blink/board/tests/**", "changelog.d/*hello_blink_tests*", "examples/bldc_esc/pkgs/lib.example/facets.cupp"]
+scope = ["examples/hello_blink/blink/tests/**", "examples/hello_blink/board/tests/**", "changelog.d/*hello_blink_tests*", "examples/bldc_esc/pkgs/lib.example/facets.cupp", "examples/bldc_esc/pkgs/**", "conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart"]
 
 [[acceptance]]
 text = "the test files are read by cup check and qz check/qz test without a syntax or name error; qz test reports not executed, honestly"
