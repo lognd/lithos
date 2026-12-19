@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "green CI run on main 438484a01 / caf43aa44 pending"
+at = "2026-12-19T11:36:32Z"
+actor = "logandapp"
+rev = 1
