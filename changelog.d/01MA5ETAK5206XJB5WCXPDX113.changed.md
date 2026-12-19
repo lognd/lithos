@@ -1,0 +1,1 @@
+spec: decision rows N14-C180 to N14-C194 (lock reasons, C53124 any_of_guarantee_empty, lifecycle default release_refuses, unproved: mechanical not waivable in v0, theta_jp in K/W, T50212 exclusion bound, E2 pin drive per power state) with their CODES, 7.18 and 4.11 rows.
