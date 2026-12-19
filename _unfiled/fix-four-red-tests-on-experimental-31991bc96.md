@@ -2,12 +2,13 @@
 id = "01MA67MTXENVHH3X640DN1R9V6"
 title = "Fix four red tests on experimental 31991bc96"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T04:06:02Z"
-updated = "2026-12-19T04:26:31Z"
+updated = "2026-12-19T04:29:51Z"
 scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "crates/regolith/regolith-diag/src/registry.rs", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**", "conformance/quartzite/_fixtures/sensor_board_b/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "crates/quartzite/qz/tests/wp_r_findings.rs"]
 
 [[acceptance]]

@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "experimental 31991bc96 CI is red on exactly the tests this ticket fixes, so base CI cannot be green first"
+at = "2026-12-19T04:29:51Z"
+actor = "logandapp"
+rev = 1
