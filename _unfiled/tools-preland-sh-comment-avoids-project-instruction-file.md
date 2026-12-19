@@ -7,10 +7,10 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T09:18:11Z"
-updated = "2026-12-19T09:18:13Z"
+updated = "2026-12-19T09:20:02Z"
 scope = ["tools/preland.sh"]
 
 [[acceptance]]
 text = "tools/preland.sh names no model, vendor or assistant file; preland --fast and test_preland_matches_ci pass"
-bound = false
+bound = true
 +++

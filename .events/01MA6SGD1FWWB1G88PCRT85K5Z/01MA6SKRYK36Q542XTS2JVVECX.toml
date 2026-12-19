@@ -1,0 +1,22 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T09:20:02Z"
+digest = "a1da776176037fbcd07ab34a561d6c7a992252f0bf692608a43de9dc24fcf1bf"
+dirty = true
+exit_code = 0
+head = "1e31f27707fcf58f9a50d0c59cdbf0526fe3830a"
+inline = """
+..\r
+----------------------------------------------------------------------\r
+Ran 2 tests in 0.001s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -m unittest discover -s tools/tests -p test_preland_matches_ci.py"
+size = 105
+status = "measured"
+at = "2026-12-19T09:20:02Z"
+actor = "logandapp"
+rev = 1
