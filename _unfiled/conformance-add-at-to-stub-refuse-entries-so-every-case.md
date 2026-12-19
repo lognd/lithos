@@ -1,0 +1,17 @@
++++
+id = "01MA65ESBYXH704H9R0J9R6N61"
+title = "conformance: add at to stub [[refuse]] entries so every_case_stanza_parses_and_lints passes"
+type = "bug"
+category = "todo"
+priority = "high"
+class = "expedite"
+reporter = "logandapp"
+created = "2026-12-19T03:27:47Z"
+updated = "2026-12-19T03:27:47Z"
+
+[[acceptance]]
+text = "lithos-conformance corpus every_case_stanza_parses_and_lints passes: the 11 R25905/T50212 stub cases parse (each [[refuse]] entry has at)"
+bound = false
++++
+
+CI red on experimental 5a92ff5d4: 11 stub cases (R25905_waiver_unused__serial_not_excluded, __t50212_level_line; T50212_serial_nonconforming and 8 __*_refuse variants) have [[refuse]] entries with no at, which Refuse requires. Add a placeholder at site; real sites are written when the ledger fixture lands. Test not weakened.
