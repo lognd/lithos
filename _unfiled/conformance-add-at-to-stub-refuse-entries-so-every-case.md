@@ -2,12 +2,12 @@
 id = "01MA65ESBYXH704H9R0J9R6N61"
 title = "conformance: add at to stub [[refuse]] entries so every_case_stanza_parses_and_lints passes"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "high"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T03:27:47Z"
-updated = "2026-12-19T03:27:47Z"
+updated = "2026-12-19T03:27:50Z"
 
 [[acceptance]]
 text = "lithos-conformance corpus every_case_stanza_parses_and_lints passes: the 11 R25905/T50212 stub cases parse (each [[refuse]] entry has at)"
