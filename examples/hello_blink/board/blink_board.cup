@@ -1,0 +1,29 @@
+use lib.st.stm32g474ceu6 as mcu;
+
+board blink_board rev a {
+    boundary { temp_amb: -20degC..=60degC source "product spec" }
+    derating: std.policy.derating;
+    layout: none source "the example carries no layout file";
+
+    part u2: mcu;
+    part d1: lib.generic.led_green_0603;                  // the LED the firmware blinks
+    part r_led: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }       // about 1.3 mA at a 2.0 V forward drop
+    part r_ledpd: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }   // holds the pin low before firmware runs
+    part c_d2: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }
+
+    port j1: Power.dc.in on lib.generic.hdr_2p { v_oc: 3.0Vdc..=3.6Vdc, i: 0mA..=50mA, pins { vin: 1, gnd: 2 },
+                                                 esd: none(because: "bench supply") }
+
+    ref gnd: ground { j1.gnd, u2.vss, u2.ep, c_d2.p2, d1.k, r_ledpd.p2 }
+    rail v3v3 from j1.vin { u2.vdd, u2.vdda, u2.vref_p, u2.vbat, c_d2.p1 }
+
+    net led: push_pull { u2.pa5 as gpio.out, r_led.p1, r_ledpd.p1 } safe(off: low);   // board.led, active high
+    net led_a: analog { r_led.p2, d1.a }
+    unused u2: analog;
+    boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u2.nrst }
+    power_mode run { u2: run(sysclk: 170MHz) }
+
+    carry board_netlist: BoardNetlist role value = board.elaborate();
+    carry pin_map: PinMap role value = board.pins(mcu: u2);
+    carry power_modes: PowerModes role value = board.power_modes();
+}
