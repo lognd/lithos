@@ -1,0 +1,41 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T15:33:22Z"
+digest = "d1694571e0aa271c7a9d486321b21d4f8f8f6aee1663731b828f1a68177beff0"
+exit_code = 0
+head = "f891e4d4a743e911bb4d894864a0ef4de2e10624"
+inline = '''
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.19s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 26f48b2b-72e7-46f6-be27-bc7b14e2be0c with nextest profile: default
+    Starting 1 test across 190 binaries (1603 tests skipped)
+        PASS [   0.023s] cuprite-front::facet_pins pin_row_carries_voh_vil_vih_ioh
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.026s] 1 test run: 1 passed, 1603 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "pin_row_carries_voh_vil_vih_ioh"
+size = 1787
+status = "measured"
+test_count = 1
+tests_digest = "e49a1d821fddcc44f5ff6a4200489405660c5cfbb3aaa7241d06998acb88770f"
+at = "2026-12-19T15:33:22Z"
+actor = "logandapp"
+rev = 1
