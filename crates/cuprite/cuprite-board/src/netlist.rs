@@ -617,11 +617,14 @@ fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
             return Err(Failure::user("C53108", &inst.at, &args));
         }
     }
-    let (high, low) = (
-        crate::bridge_netlist::elements(inst, "high"),
-        crate::bridge_netlist::elements(inst, "low"),
-    );
-    if high.len() != low.len() {
+    check_lengths(inst)
+}
+
+/// `high` and `low` name the same number of elements.
+fn check_lengths(inst: &Inst) -> Result<(), Failure> {
+    let high = crate::bridge_netlist::elements(inst, "high").len();
+    let low = crate::bridge_netlist::elements(inst, "low").len();
+    if high != low {
         let what = "`high` and `low` lists of different lengths";
         return Err(Failure::not_built(what, &inst.at));
     }
