@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:36:36Z"
+updated = "2026-12-19T04:39:22Z"
 idempotency_key = "plan-2026-12-19-M3"
 scope = ["docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/03_syntax/1_5_words_met_early.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/04_regolith/4_4_affine_engine_and_two_bounds.md", "docs/spec/hematite/HEMATITE_SPEC.md"]
 
@@ -18,7 +18,7 @@ target = "01MA61CNKK567Q9SSTT8MGSG7C"
 
 [[acceptance]]
 text = "S24 edits 1 to 4 carry the data-flow rule and R25420 nominal_on_exact_value"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the three .nominal definitions are identical"
