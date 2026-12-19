@@ -176,6 +176,7 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25220 pi_powers_inexact` | a proof-position expression mixing pi powers (`1rad + 1deg`), which is only a tight interval (4.2) |
 | `R25221 posture_waiver_misplaced` | a posture-waiver slug used away from its registered site, or twice in one program (4.6); in edition 0.1 no language registers a posture-waiver site, so the slug `timing_measured` written in any waiver is this code (quartzite timing is the A5 release premise, quartzite s00); not waivable |
 | `R25222 fixed_raw_container` | a store or cast of a `bits<k>`, integer or byte value into `sq<m,n>` / `uq<m,n>` without `T.from_bits`, or `from_bits` with `k` not equal to `m+n` or the container width |
+| `R25223 fixed_width_over_64` | `sq<m,n>` or `uq<m,n>` with `m + n > 64`; not waivable (decision N14-L764) |
 | `R25301 kind_mismatch` | same dimension, different kind (`N*m` with `J`), or unequal dimensions in a sum, a difference, a comparison or a store: every kind fixes its dimension, so a dimension mismatch is a missing row of the kind operation table and prints this code with both exponent vectors (decision Q286) ([3. Syntax](../03_syntax/README.md)) |
 | `R25302 gauge_absolute_mixed` | a gauge pressure combined with an absolute one ([3. Syntax](../03_syntax/README.md)) |
 | `R25303 absolute_in_delta_position` | an absolute temperature in a delta position ([3. Syntax](../03_syntax/README.md)); template: "`<expr>` is an absolute temperature (`degC`) where a temperature difference is expected. Write the difference in the plain scale unit (`25K`), or subtract two absolute temperatures." (the glued unit `ddegC` is retired, 3.4, 3.A) |
@@ -205,6 +206,7 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25415 interval_half_open_quantity` | `a..b` on a non-integer quantity (3.4, CANON K15); fixed `report`, not waivable; fix-it `..=` |
 | `R25416 stat_in_bound_position` | a `Stat` value (`.stat(k sigma)`) where a bound is required (4.4, 4.5, 4.6); fix-it `.wc`; not waivable (decision N14-L316) |
 | `R25418 exact_value_over_cap` | a kernel exact value passes the cap: more than 65536 bits in a numerator or denominator, or `\|k\| > 64` in `pi_pow` (4.2; decision N14-L688); not waivable |
+| `R25420 nominal_on_exact_value` | `.nominal` of a value with no tolerance sources (decision N14-L765) |
 | `R25502 float_class_implicit` | an implicit `ieee f32` to `f32` conversion, which could introduce NaN or infinity ([quartzite](../../quartzite/README.md)) |
 | `R25503 float_class_crossing` | a float class crossing with no stated conversion: `f32` and `f64` mixed, or float with int ([quartzite](../../quartzite/README.md); kernel predicate, first raised by quartzite; a quartzite program mixing float with int gets `Q25502 implicit_int_float_conversion`; decision [N14-L690](../../DECISIONS.md#n14-l690)) |
 | `R25505 overflow_path` | a plain operator whose result can overflow (kernel predicate, first raised by [quartzite](../../quartzite/README.md)) |
