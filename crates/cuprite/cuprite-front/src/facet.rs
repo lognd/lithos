@@ -58,6 +58,9 @@ pub struct Facet {
     pub af: BTreeMap<String, Vec<String>>,
     /// The keys of `power_states:`.
     pub power_states: Vec<String>,
+    /// The `pins:` key of each power state that states one (decision N14-C194), by state. A state
+    /// with no `pins` key has no entry: there is no default.
+    pub state_pins: BTreeMap<String, StatePins>,
     /// `states:`: each state's values (`pos: [open, closed]`); `set_by`, `pin` and `levels` are
     /// not states.
     pub states: BTreeMap<String, Vec<String>>,
@@ -171,6 +174,43 @@ pub struct PinAttr {
     pub sink: SinkAttr,
     /// `c_pin:` as written (`0pF..=10pF`), empty when the row states none.
     pub c_pin: String,
+    /// `voh_min:` as written (`2.4V`), empty when not stated (empty is "not stated", never zero).
+    pub voh_min: String,
+    /// `vil_max:` as written, empty when not stated.
+    pub vil_max: String,
+    /// `vih_min:` as written, empty when not stated.
+    pub vih_min: String,
+    /// `ioh:` as written (`8mA`), the current `voh_min` holds at; empty when not stated.
+    pub ioh: String,
+    /// `role:` of the pin (`enable`), empty when not stated.
+    pub role: String,
+    /// `gate_out_state:` by power state (`unpowered`, `uvlo`, `reset`): `.low`, `.high` or `.hiz`
+    /// as written. Empty when the row states none.
+    pub gate_out_state: BTreeMap<String, String>,
+}
+
+/// The key a power-state record reads its per-state pin drive from (decision N14-C194). One
+/// constant so a later ruling is one edit.
+const STATE_PINS_KEY: &str = "pins";
+
+/// The power states a `gate_out_state` row may name (decision N14-L623).
+const GATE_STATES: [&str; 3] = ["unpowered", "uvlo", "reset"];
+
+/// The words a `gate_out_state` value may take (decision N14-L623).
+const GATE_LEVELS: [&str; 3] = [".low", ".high", ".hiz"];
+
+/// The `pins:` key of one power state (decision N14-C194): a word `held` or `reset`, or a record
+/// of per-pin lists. Carried as written; the ERC rows read it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct StatePins {
+    /// `held` or `reset` when the key is a word; empty when it is a record.
+    pub word: String,
+    /// `held: [..]` of the record form.
+    pub held: Vec<String>,
+    /// `reset: [..]` of the record form.
+    pub reset: Vec<String>,
+    /// `high_z: [..]` of the record form.
+    pub high_z: Vec<String>,
 }
 
 /// `vol_max:` and `iol:` of a pin row as written, empty when the row states none.
@@ -333,13 +373,19 @@ fn pin_rows(
                     "joins" => {
                         joins.insert(pin.to_owned(), c.peek().to_owned());
                     }
-                    "vol_max" | "iol" | "c_pin" => {
+                    "role" => c.peek().clone_into(&mut attr.role),
+                    "gate_out_state" if c.peek() == "{" => gate_out_state(c, &mut attr)?,
+                    "vol_max" | "iol" | "c_pin" | "voh_min" | "vil_max" | "vih_min" | "ioh" => {
                         let from = c.mark();
                         c.skip_until(&[",", "}"]);
                         let text = c.slice(from);
                         match key {
                             "iol" => attr.sink.iol = text,
                             "c_pin" => attr.c_pin = text,
+                            "voh_min" => attr.voh_min = text,
+                            "vil_max" => attr.vil_max = text,
+                            "vih_min" => attr.vih_min = text,
+                            "ioh" => attr.ioh = text,
                             _ => attr.sink.vol_max = text,
                         }
                         return Ok(());
@@ -360,6 +406,84 @@ fn pin_rows(
         Ok(())
     })?;
     Ok(out)
+}
+
+/// `gate_out_state: { unpowered: .low, uvlo: .low, reset: .low }` of a pin row.
+fn gate_out_state(c: &mut Cursor<'_>, attr: &mut PinAttr) -> Result<(), Failure> {
+    record(c, |c, state| {
+        let at = c.pos();
+        let dot = c.eat(".");
+        let level = format!("{}{}", if dot { "." } else { "" }, c.peek());
+        if !GATE_STATES.contains(&state) || !GATE_LEVELS.contains(&level.as_str()) {
+            let note = format!(
+                "`gate_out_state` takes `unpowered`, `uvlo` or `reset` with one of {}; `{state}: {level}` is neither",
+                GATE_LEVELS.join(", ")
+            );
+            return Err(Failure::user_note("R10201", &at, note));
+        }
+        c.next();
+        attr.gate_out_state.insert(state.to_owned(), level);
+        Ok(())
+    })
+}
+
+/// `power_states: { <state>: { <supply>: <band>, pins: .. } }`: the state names, and the `pins`
+/// key of each state that states one.
+fn power_state_rows(c: &mut Cursor<'_>, f: &mut Facet) -> Result<(), Failure> {
+    let mut names = Vec::new();
+    record(c, |c, state| {
+        names.push(state.to_owned());
+        if c.peek() != "{" {
+            c.skip_until(&[",", "}"]);
+            return Ok(());
+        }
+        record(c, |c, key| {
+            if key == STATE_PINS_KEY {
+                let rec = state_pins(c)?;
+                f.state_pins.insert(state.to_owned(), rec);
+            } else {
+                c.skip_until(&[",", "}"]);
+            }
+            Ok(())
+        })
+    })?;
+    f.power_states = names;
+    Ok(())
+}
+
+/// The value of a state's `pins` key: `held`, `reset` or `{ held: [..], reset: [..], high_z: [..] }`.
+fn state_pins(c: &mut Cursor<'_>) -> Result<StatePins, Failure> {
+    let at = c.pos();
+    let bad = |what: &str| {
+        let note = format!(
+            "`{STATE_PINS_KEY}:` of a power state is `held`, `reset` or a record of `held`, `reset` and `high_z` pin lists, not {what}"
+        );
+        Failure::user_note("R10201", &at, note)
+    };
+    let mut rec = StatePins::default();
+    if c.peek() == "{" {
+        record(c, |c, list| {
+            let target = match list {
+                "held" => &mut rec.held,
+                "reset" => &mut rec.reset,
+                "high_z" => &mut rec.high_z,
+                other => return Err(bad(&format!("the key `{other}`"))),
+            };
+            if c.peek() != "[" {
+                return Err(bad("a value that is not a pin list"));
+            }
+            *target = c.word_list()?;
+            Ok(())
+        })?;
+    } else {
+        let word = c.peek();
+        if word != "held" && word != "reset" {
+            return Err(bad(&format!("`{word}`")));
+        }
+        word.clone_into(&mut rec.word);
+        c.next();
+    }
+    Ok(rec)
 }
 
 fn keys(c: &mut Cursor<'_>) -> Result<Vec<String>, Failure> {
@@ -462,7 +586,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 })?,
                 "i2c" if c.peek() == "{" => i2c_section(c, &mut f)?,
                 "debug" => f.debug = keys(c)?,
-                "power_states" => f.power_states = keys(c)?,
+                "power_states" => power_state_rows(c, &mut f)?,
                 "states" => record(c, |c, state| {
                     if c.peek() == "[" && state != "levels" {
                         f.states.insert(state.to_owned(), c.word_list()?);

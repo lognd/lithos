@@ -3,6 +3,7 @@
 //! diagnostic of its own beyond the shared `R10201 syntax_unexpected`.
 
 use cuprite_front::{Facet, Failure, Source, read_facets};
+use regolith_diag::{Registry, render_json};
 
 const HEAD: &str = r#"mpn: "X", maker: "m", package: "P", origin: .assumed, author: "t""#;
 
@@ -23,7 +24,13 @@ fn facet(class: &str, pins: &str, extra: &str) -> Facet {
 }
 
 fn code(r: Result<Vec<Facet>, Failure>) -> String {
-    format!("{:?}", r.expect_err("a loader failure"))
+    match r {
+        Err(Failure::User(d)) => {
+            let j = render_json(&d[0], Registry::builtin()).expect("registered");
+            j["code"].as_str().unwrap_or_default().to_owned()
+        }
+        other => panic!("expected a registered refusal, got {other:?}"),
+    }
 }
 
 const LEVELS: &str = "o: { pads: [1], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, reset: high_z }";
@@ -54,9 +61,9 @@ fn pin_row_carries_gate_out_state_per_power_state() {
 #[test]
 fn a_gate_out_state_word_outside_low_high_hiz_is_refused() {
     let row = "g: { pads: [1], kind: signal, gate_out_state: { reset: .floating } }";
-    assert!(code(try_facet("gate_driver", row, "")).contains("R10201"));
+    assert_eq!(code(try_facet("gate_driver", row, "")), "R10201");
     let row = "g: { pads: [1], kind: signal, gate_out_state: { reset: low } }";
-    assert!(code(try_facet("gate_driver", row, "")).contains("R10201"));
+    assert_eq!(code(try_facet("gate_driver", row, "")), "R10201");
 }
 
 #[test]
@@ -82,7 +89,7 @@ fn a_state_pins_word_or_value_that_is_not_the_form_is_refused() {
     let pins = "a: { pads: [1], kind: signal }";
     for bad in ["pins: bogus", "pins: 1mA..=2mA", "pins: { floaty: [a] }"] {
         let extra = format!("power_states: {{ run: {{ {bad} }}, stop: {{ vdd: 0uA..=1uA }} }}");
-        assert!(code(try_facet("mcu", pins, &extra)).contains("R10201"), "{bad}");
+        assert_eq!(code(try_facet("mcu", pins, &extra)), "R10201", "{bad}");
     }
 }
 
@@ -95,7 +102,11 @@ fn pin_row_role_enable_is_carried() {
 
 #[test]
 fn absent_keys_leave_defaults_empty() {
-    let f = facet("mcu", "p: { pads: [1], kind: signal, drive: push_pull }", "");
+    let f = facet(
+        "mcu",
+        "p: { pads: [1], kind: signal, drive: push_pull }",
+        "",
+    );
     let a = &f.pin_attrs["p"];
     assert!(a.voh_min.is_empty() && a.vil_max.is_empty() && a.vih_min.is_empty());
     assert!(a.ioh.is_empty() && a.role.is_empty());
