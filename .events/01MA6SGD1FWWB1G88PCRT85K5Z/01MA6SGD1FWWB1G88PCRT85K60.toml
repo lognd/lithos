@@ -1,0 +1,11 @@
+kind = "create"
+title = "tools: preland.sh comment avoids project-instruction file name"
+type = "chore"
+category = "todo"
+priority = "medium"
+class = "expedite"
+scope = ["tools/preland.sh"]
+acceptance = ["tools/preland.sh names no model, vendor or assistant file; preland --fast and test_preland_matches_ci pass"]
+at = "2026-12-19T09:18:11Z"
+actor = "logandapp"
+rev = 1
