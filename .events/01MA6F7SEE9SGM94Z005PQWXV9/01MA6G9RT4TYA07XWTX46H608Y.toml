@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "base CI is for an unrelated spec-only commit; this change is quartzite-front only and fully tested locally"
+at = "2026-12-19T06:32:43Z"
+actor = "logandapp"
+rev = 1
