@@ -2,7 +2,7 @@
 id = "01MA4SBC36P65535FYR7B0SJAP"
 title = "E26 bridge netlist check, clauses 1-4 (cuprite-board bridge_netlist)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 8
