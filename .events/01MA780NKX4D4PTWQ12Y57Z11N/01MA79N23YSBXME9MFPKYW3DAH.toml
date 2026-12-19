@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T14:00:18Z"
+digest = "f03f3998eb59ca5c0014f2a8a411863af32171d81c35e0e308c2585bd53cbeca"
+exit_code = 0
+head = "f4458b001f88d1ae10cda5a622da63e0571270cf"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3aa8eb09-b667-4dfb-b023-6b72daac10bf with nextest profile: default
+    Starting 1 test across 189 binaries (1594 tests skipped)
+        PASS [   0.715s] qz::hello_blink_run hello_blink_sets_then_clears_its_led_pin_on_alternate_dispatch_entries
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.717s] 1 test run: 1 passed, 1594 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "hello_blink_sets_then_clears"
+size = 587
+status = "measured"
+test_count = 1
+tests_digest = "f9d29e5350ffc1cf2503ce039d97c8b4d601f4919abd57555c4e6726af485e79"
+at = "2026-12-19T14:00:18Z"
+actor = "logandapp"
+rev = 1

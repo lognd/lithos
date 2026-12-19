@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T13:31:45Z"
-updated = "2026-12-19T13:45:33Z"
+updated = "2026-12-19T14:00:18Z"
 scope = ["crates/quartzite/qz/tests/**", "examples/hello_blink/**", "changelog.d/*"]
 
 [[acceptance]]
