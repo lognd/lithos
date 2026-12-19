@@ -2,13 +2,13 @@
 id = "01MA6T6BWDEYGWY2GFJ5NNAZP2"
 title = "SP2: exhaustive mixed-precision pairing tables in s08, row N14-L784"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T09:30:11Z"
-updated = "2026-12-19T09:30:14Z"
+updated = "2026-12-19T09:30:15Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
 
 [[acceptance]]
