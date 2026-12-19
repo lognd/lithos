@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T11:25:49Z"
+digest = "f45fa8d43579e3cc9c2a2764ea0c3024efa235fd816b22f3961e337151861869"
+exit_code = 0
+head = "2c020985934c4145d49647fa7d855786bfd5d8b1"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ad4679d1-50df-4fbf-b304-cf6eba256ec1 with nextest profile: default
+    Starting 6 tests across 188 binaries (1588 tests skipped)
+        PASS [   0.015s] regolith-carry::accept r26002_registry_mismatch
+        PASS [   0.016s] regolith-carry::kinds a_duplicate_row_fails_the_registry_build
+        PASS [   0.023s] regolith-carry::api registry_rows
+        PASS [   0.027s] regolith-units::units every_registry_symbol_resolves
+        PASS [   0.036s] regolith-syntax::stage3 body_kinds_come_from_the_registry
+        PASS [   0.060s] regolith-diag::registry the_builtin_registry_loads_every_row_of_codes_md
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.062s] 6 tests run: 6 passed, 1588 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "registry"
+size = 952
+status = "measured"
+test_count = 6
+tests_digest = "a3405c920124a8a6722cb1d4812525f5471c2b0ed2c5901de3eb0b03957f8658"
+at = "2026-12-19T11:25:49Z"
+actor = "logandapp"
+rev = 1
