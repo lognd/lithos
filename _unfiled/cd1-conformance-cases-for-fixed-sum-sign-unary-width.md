@@ -2,7 +2,7 @@
 id = "01MA6Z7VV3PGWRM62ZTJW6S46Y"
 title = "CD1: conformance cases for fixed sum, sign, unary, width, mantissa"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
