@@ -34,7 +34,9 @@ The workspace is the nearest directory, from the current one upwards, whose `lit
 `[workspace]` table. Run from anywhere else (the repository root, a directory with no
 `lithos.toml`) or with a `--workspace` that is not one, `cup` and `qz` print `M00125
 manifest_incomplete: missing [workspace]` and exit 1: `cd` into the example, or pass
-`--workspace <dir>`. In your own project, add a `[workspace]` table with `members = [...]` to its `lithos.toml`. A board is a `.cup` file under a member directory; `derived/` and
+`--workspace <dir>`; the directory is where the upward search for the `lithos.toml` starts, and
+`--workspace` takes the next word even if it starts with `--`, so `cup check --workspace --deny-unchecked`
+reads `--deny-unchecked` as the directory and does not set the flag. In your own project, add a `[workspace]` table with `members = [...]` to its `lithos.toml`. A board is a `.cup` file under a member directory; `derived/` and
 directories whose name starts with `.` are not read.
 
 Any other verb, and no verb at all, is refused as `M00104 argument_unresolved`, exit 1. `cup export` is the one
@@ -101,8 +103,9 @@ an unconnected pin (`C50101 unconnected_pin`) and the other refusals of the [cod
 registry](spec/CODES.md). A refusal prints the diagnostic (code, slug, message, place) on stdout
 and exit 1.
 
-Some names on the `not checked` line, one clause each. `carry` is a published export of the
-board that cup keeps and does not read. `driver_contention` is the note above. `pull_path`,
+Some names on the `not checked` line, one clause each. `carry` is a typed, hashed `.lart` file that moves a fact from the tool that writes it to the one
+that reads it (the board's netlist is one: a `carry board_netlist: ..` row of the board); cup keeps the
+export of the board and does not read it back. `driver_contention` is the note above. `pull_path`,
 `pull_rise_time`, `pull_sink_limit` and `pull_supply_budget` are the pull-up rules of an
 open-drain bus (path, rise time, sink current, supply budget); a name is listed when a fact
 the rule needs is not written. `parasitic` (a declared bus capacitance), `correlated` (parts
@@ -128,6 +131,9 @@ selected boards. A refused run (or a run with `--deny-unchecked`) therefore leav
 
 ## Exit status
 
+Exit 3 is not success: a run that prints `check: 0 error, 0 report; exit 3` has refused nothing
+and built nothing it was asked for (a `not built` form or verb).
+
 | Status | Meaning |
 |---|---|
 | 0 | the board or boards were read and the netlist written |
@@ -137,6 +143,15 @@ selected boards. A refused run (or a run with `--deny-unchecked`) therefore leav
 
 Statuses 4 and 5 of the [exit classes](spec/lithos/10_tools/10_1_lithos_cli.md) are not returned by
 `cup` today.
+
+## Where this is tested
+
+`crates/cuprite/cup/tests/cli.rs` runs `cup` on throwaway workspaces: the verbs and flags, the exit
+classes, `--deny-unchecked`, a refused run leaving no netlist, and `--workspace` taking the next word.
+The conformance cases with programs are `conformance/cuprite/C50101_unconnected_pin`,
+`conformance/cuprite/C52201_af_illegal` and `conformance/lithos/M00104_argument_unresolved`. The cases
+for `M00125 manifest_incomplete`, `M00129 unchecked_denied` and `M00113 toolchain_mismatch` are stubs:
+the code is reserved and no refuse or accept program exists yet.
 
 ## What is not checked yet
 

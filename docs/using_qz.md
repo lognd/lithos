@@ -18,6 +18,12 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 - waiver: a written, counted exception to a refusal; `policy { waivers: .. }` sets how many are allowed.
 - not a release input: the image was built, but checks the specification requires did not run; do not flash it to anything that matters.
 - unchecked: the tool read the item and did not evaluate it. It is never a pass.
+- refused by name: the program uses a form this build does not implement, so `qz` prints `qz: not built: ..` and exits 3. It is not a registered code, and the program may be valid.
+- ELF: the executable image `qz build` writes; the companion files are its annotation files (the low-level program text and the build report).
+- task, `run`, budget: a task is a unit of firmware; a `run` line gives it a period and a written time budget (`run blink(board.led) every 500ms budget 20us;`).
+- kernel clock, `timingr`: the clock that feeds a peripheral, and the part's table of i2c timing words, one row per (kernel clock, speed) pair.
+- alternate function: the pin setting that connects a pin to a peripheral signal.
+- supervision root: the `supervise root: Watchdog(..) every .. startup .. { leaf ..; }` line of `examples/blinky/blinky/blinky.qz`, which names the tasks a watchdog keeps alive.
 - carry: a typed file one tool writes and another reads; the board's netlist is a carry, written as a `.lart` file.
 - erc: the electrical rule check of cuprite; `E<n>` numbers its rules.
 - workspace: the directory tree whose `lithos.toml` has a `[workspace]` table; a member is a directory it lists.
@@ -60,13 +66,18 @@ Write a flag's value as the next argument: `--format json`, not `--format=json`.
 `0 error`: exit 3 is not success. A name it does not know (`diff`, `why`, `--help`) is `M00104`,
 exit 1, except after `qz test`: a flag it does not know there is refused as `not built`, exit 3
 (this build; it is not `M00104 argument_unresolved`).
+`--format records` is also `not built`, exit 3; `--format xml` is `M00104 argument_unresolved`, exit 1,
+and `qz --version` takes no verb and no flag (`M00104 argument_unresolved`).
 `--release` is `M00113 toolchain_mismatch`, exit 5 (a `build=none` qz equals no `[toolchain]` pin,
-so it refuses every release build; N14-L425).
-`qz test` reads the test items and executes none yet: it first checks the names the test files use
-(the same check as `qz check`, which refuses an unknown task, parameter, board net, world or `expect`
-name with `R20201 name_unresolved` or `Q18212 expect_not_probe`), refuses a `skip` without `assumed(..)`
-as `T10101 skip_unwaived`, then prints `tests: executed N (passed P, failed F), waived W, refused R,
-not executed X` and one line per test it did not execute, naming the file, the test and the reason.
+so it refuses every release build; [N14-L425](spec/DECISIONS.md#n14-l425)).
+`qz test` reads the test items and executes none yet. It does, in order:
+
+1. checks the names the test files use, the same check as `qz check`: an unknown task, parameter,
+   board net, world or `expect` name is `R20201 name_unresolved` or `Q18212 expect_not_probe`;
+2. refuses a `skip` without `assumed(..)` as `T10101 skip_unwaived`;
+3. prints `tests: executed N (passed P, failed F), waived W, refused R, not executed X` and one line
+   per test it did not execute, naming the file, the test and the reason.
+
 A test it did not execute is never counted as passed; while any is not executed the exit is 3.
 
 ## The example workspace
@@ -120,9 +131,22 @@ The first sentence after the slug is the registry's general description of the c
 broader than your mistake. The line that starts `= note:` is about your line, and a `= fix:` line
 says what to write. A reference such as `(21.4)` or `(3. Syntax)` is a section number of the
 quartzite specification (`docs/spec/quartzite/`); cuprite numbers are `7.x` and shared ones are
-written `lithos N`. Find a section with `grep -rn "^# 21.4" docs/spec`. Example: `led.set(1)` in
-the blinky task is `R25301 kind_mismatch`, whose registry paragraph talks about torque and energy;
-the `= note:` line (a number where a `bool` is expected) is the cause.
+written `lithos N`. Find a section with `grep -rn "^# 21.4" docs/spec` (PowerShell:
+`Get-ChildItem -Recurse -File docs/spec | Select-String '^# 21\.4'`).
+
+Example: in `examples/blinky/blinky/blinky.qz`, change line 20 from `led.set(on);` to `led.set(1);` and run
+`qz check`:
+
+```text
+R25301 kind_mismatch: Same dimension, different kind (..)
+  --> blinky/blinky.qz:20:72
+  = note: a number `1` where a `bool` is expected
+check: 1 error, 0 report; exit 1
+```
+
+The registry paragraph (shortened here) talks about torque and energy; the `= note:` line is the
+cause. The case `conformance/lithos/R25301_kind_mismatch__and_number_operand` is the same code in
+a smaller program (see Where this is tested).
 
 A second kind of message begins with `qz: not built:`. It means that the program uses something
 this toolchain does not implement yet. The program may be valid.
@@ -162,6 +186,27 @@ exit table ([Using cup](using_cup.md#exit-status)).
   --deny-unchecked` passes a program that writes no claim. This is not `--release`, which is refused
   by `M00113 toolchain_mismatch`.
 
+## Where this is tested
+
+Each case is a directory under `conformance/` holding a program that is refused (`refuse/`), one
+that is accepted (`accept/`) and an `expect.toml`. Some cases are stubs: the code and slug are
+reserved and there is no program yet, so not every code named on this page has a pair.
+
+| Behaviour | Case or test |
+|---|---|
+| a number where a `bool` is wanted, in `and`, `or` and a const operand | `conformance/lithos/R25301_kind_mismatch__and_number_operand`, `__or_number_operand`, `__const_operand_kind` |
+| narrowing a `u32` or an `int<a..=b>` without a mode | `conformance/lithos/R25001_narrowing_without_mode__u32_into_u16`, `__u32_to_i32`, `__int_range_state`, `__sat_add_keeps_left_type` |
+| `a and b or c` | `conformance/lithos/R10205_precedence_undefined_between_groups` |
+| a read then a write of a shared object | `conformance/quartzite/Q34134_shared_rmw_split` |
+| baud, spi clock, bus rise time, pct scales | `conformance/quartzite/Q06101_clock_baud_unreachable`, `Q03512_elec_spi_clock_above_max__spi_take`, `Q03517_elec_bus_rise_time`, `Q25505_fixed_scales_mixed` |
+| an unknown or repeated argument | `conformance/lithos/M00104_argument_unresolved` |
+
+`crates/quartzite/qz/tests/pwm_cases.rs` runs the R25301, R25001, Q34134, Q06101, Q03512, Q03517 and Q25505 cases above and checks that this page
+names what is built; `examples.rs` has an `R10205` test of `a and b or c`. The command line, exit classes, `qz test`, `--deny-unchecked` and the examples are
+covered by the other files in `crates/quartzite/qz/tests/` (`cli.rs`, `cli_args.rs`, `exit_classes.rs`,
+`test_runner.rs`, `deny_unchecked.rs`, `examples.rs`). A constant with a unit used as an operand is refused
+by `examples.rs::an_apogee_fc_variant_with_a_unit_const_operand_is_refused`; that test checks the refusal, not its code.
+
 ## The subset that builds
 
 The toolchain builds what the example needs and a little around it: tasks that take an `Output`,
@@ -174,14 +219,14 @@ by name. The decision column is where the rule is recorded.
 
 | Take | What it reads and writes | Refused as | Decision |
 |---|---|---|---|
-| `board.usart<n>.take(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud over the 2% error limit: `Q06101 clock_baud_unreachable`; `.9e1` is refused as `qz: not built:` (exit 3): too wide | |
+| `board.usart<n>.take(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud whose error exceeds 2% (this build has no profile to change the limit): `Q06101 clock_baud_unreachable`; `.9e1` is refused as `qz: not built:` (exit 3): too wide | |
 | `board.i2c<n>.take(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 decision_i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
 | `board.spi<n>.take()` | no argument: enables the clock and writes nothing else (`spi <name>: clock gate only`) | any other argument is refused naming it | [N14-L494](spec/DECISIONS.md#n14-l494) |
 | `board.spi<n>.take(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the take never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
 | `board.tim<n>.take(..)` | a PWM take | what it does not build, by name as `qz: not built:`: PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges, channels of two timers | |
 | any peripheral | | a peripheral the part facet has no row for: `Q07009 hardware_absent` | |
 
-`board.tim<n>.take(at: <rate> +/- <pct>, count: .edge | .center, ..)` and `board.adc<n>.take(
+`board.tim<n>.take(at: <rate> +/- <tolerance>, count: .edge | .center, ..)` and `board.adc<n>.take(
 trigger: <timer>.update, offset: .., sample_time: ..)` (or `continuous, sample_time: ..`) are
 built too; see `examples/bldc_esc/firmware/esc.qz` and `examples/apogee_fc/firmware/apogee.qz`
 for working lines. No example uses an i2c or spi take; the cases under
@@ -220,7 +265,7 @@ object, is `Q34134 shared_rmw_split` unless both sit in one `lock n { .. }`. `n.
 
 ### Numeric types this qz builds
 
-The `pct` rows follow quartzite s08 8.1 (tables 2.1 and 2.4). A width or form that is not built is refused by code, never silently.
+The `pct` rows follow [section 8.1 of the scaled numbers](spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md) (tables 2.1 and 2.4). A width or form that is not built is refused by code, never silently.
 
 | type or form | built | refusal when not |
 |---|---|---|
@@ -234,4 +279,4 @@ The `pct` rows follow quartzite s08 8.1 (tables 2.1 and 2.4). A width or form th
 | `pct` beside a binary or decimal `fixed`, `sq` or `uq` | refused | `Q25516 pct_beside_fixed` |
 | `pct` beside a `Band`, a quantity or a dimensionless value outside a ratio position | refused | `Q25520 pct_beside_quantity` |
 | `pct<u8>` with `pct<u16>` in `+ - compare min max`, or in a store without `.to` | refused | `Q25505 fixed_scales_mixed` |
-| `sq` and `uq` mixed pairings | pending the open ruling on sq scale (R-5) | pending |
+| `sq` and `uq` mixed pairings | not decided yet | none yet |

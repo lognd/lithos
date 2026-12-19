@@ -363,6 +363,18 @@ fn the_flag_is_taken_before_or_after_the_board_and_never_twice() {
     assert!(text(&twice.stdout).contains("M00104 argument_unresolved"));
 }
 
+/// `--workspace` takes the next word as its directory, even a word that starts with `--`
+/// (`docs/using_cup.md`): `--deny-unchecked` written there is the directory, not the flag, so the
+/// run is not refused. The directory is the place the search for the workspace starts from.
+#[test]
+fn workspace_takes_the_next_word_even_when_it_is_a_flag() {
+    let root = workspace("workspace_swallows", BOARD);
+    let out = cup(&root, &["check", "--workspace", "--deny-unchecked"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert!(!text(&out.stdout).contains("M00129"));
+    assert!(root.join(OUT).exists());
+}
+
 #[test]
 fn without_the_flag_the_exit_and_the_published_netlist_are_unchanged() {
     let root = workspace("deny_off", BOARD);

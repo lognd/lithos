@@ -30,3 +30,6 @@ Use the product tools instead:
 | check and build a firmware program | `qz check`, `qz build` | [Using qz](using_qz.md) |
 
 A plain `cargo build -p cup -p qz` does not build `lithos`.
+
+No test covers this stub: `crates/lithos/lithos-cli` has no `tests/` directory, and the exit 3 is
+the one line in its `main.rs`.
