@@ -9,6 +9,13 @@ much more than is built.
 
 `cup check` is the first step of every example: it writes the board's netlist, and `qz` reads
 that netlist for the pins and peripherals of the firmware ([Using qz](using_qz.md)).
+For example: `cd examples/blinky`, then `../../target/debug/cup check` (after `cargo build -p cup`;
+the binary is under `$CARGO_TARGET_DIR/debug` if you set that variable, `.exe` on Windows). It
+should end `check: 0 error, 0 report; exit 0`.
+
+Terms (netlist, facet, ERC, carry, workspace) are defined under 'Words used here' in
+[Using qz](using_qz.md#words-used-here). A `.lart` file is a typed file one tool writes for
+another to read; `cup` writes the netlist as one.
 
 ## Verbs and flags
 
@@ -20,18 +27,18 @@ cup check [<board>] [--workspace <dir>] [--deny-unchecked]
 |---|---|
 | `check` | the only verb built: reads the boards of the workspace, forms each netlist and writes it |
 | `<board>` | check only the board of that name: the name after `board` in the `.cup` file (`sensor_board`), not the `sensor_board@b` printed in the output, where `@b` is the revision; with none, every board of every member is checked |
-| `--workspace <dir>` | the workspace to read, instead of the one around the current directory; written twice, the last value is used and nothing is said |
+| `--workspace <dir>` | the workspace to read, instead of the one around the current directory; written twice, the last value is used and nothing is said; the value is the next word (`--workspace ws`, not `--workspace=ws`), and the `=` form or a missing value is `M00104 argument_unresolved` |
 | `--deny-unchecked` | refuse any board with an item reported unchecked (below); given once |
 
 The workspace is the nearest directory, from the current one upwards, whose `lithos.toml` has a
 `[workspace]` table. Run from anywhere else (the repository root, a directory with no
 `lithos.toml`) or with a `--workspace` that is not one, `cup` and `qz` print `M00125
 manifest_incomplete: missing [workspace]` and exit 1: `cd` into the example, or pass
-`--workspace <dir>`. A board is a `.cup` file under a member directory; `derived/` and
+`--workspace <dir>`. In your own project, add a `[workspace]` table with `members = [...]` to its `lithos.toml`. A board is a `.cup` file under a member directory; `derived/` and
 directories whose name starts with `.` are not read.
 
-Any other verb is refused as `M00104 argument_unresolved`, exit 1. `cup export` is the one
-verb that is named and not built: it prints ``cup: not built: the verb `export` `` and exits 3.
+Any other verb, and no verb at all, is refused as `M00104 argument_unresolved`, exit 1. `cup export` is the one
+verb that is named and not built: it prints ``cup: not built: the verb `export` `` followed by `  = note: a limit of this toolchain build; the workspace may be valid as written` on stderr, and exits 3.
 The line `check: 0 error, 0 report; exit 3` that follows the `not built` message reads like
 success: exit 3 is not success.
 
@@ -74,6 +81,8 @@ check: 0 error, 0 report; exit 0
 - `<board> -> <path>` is the netlist just written under `.lithos/run/`; the run cache is not
   committed.
 - `check: <n> error, 0 report; exit <c>` ends every run.
+
+Seeing `not checked` lines is normal on a clean run: it lists what was not evaluated and is never a failure.
 
 A board can also print these on stderr:
 
