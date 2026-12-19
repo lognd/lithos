@@ -4,10 +4,11 @@ title = "Add tools/preland.sh single pre-land gate script"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T08:21:50Z"
-updated = "2026-12-19T08:21:50Z"
+updated = "2026-12-19T08:21:57Z"
 scope = ["tools/preland.sh", "tools/tests/preland_red.sh", "tools/tests/test_preland_matches_ci.py", "tools/README.md", "docs/build.md", "changelog.d/**"]
 
 [[acceptance]]
