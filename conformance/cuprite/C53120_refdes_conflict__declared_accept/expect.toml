@@ -5,7 +5,7 @@ slug = "refdes_conflict"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:55"
+at = "src/board.cup:9:54"
 message_contains = ["R12", "r1", "r2"]
 witness = { ref = "R12", a = "r1", b = "r2" }
 [accept]

@@ -25,12 +25,14 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 6] = [
+const LITERAL_IN_TEMPLATE: [&str; 8] = [
     "<yyyy-mm-dd>",
     "<rig scope>",
     "<dur>",
-    // the `Q25517` row names the widths it refuses
+    // the `Q25511`, `Q25517` and `R25009` rows name the widths it refuses
     "<u7>",
+    "<u8>",
+    "<i7>",
     "<u32>",
     "<u64>",
 ];

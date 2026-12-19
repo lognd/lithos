@@ -395,6 +395,7 @@ fn is_note(part: &str) -> bool {
     ["decision ", "decisions ", "split from ", "CANON "]
         .iter()
         .any(|p| part.starts_with(p))
+        || is_id_link(part)
         || part.split_whitespace().next().is_some_and(is_round)
         || (!part.is_empty() && part.split_whitespace().all(is_id))
 }
@@ -415,6 +416,13 @@ fn is_id(word: &str) -> bool {
         || word
             .split_once('-')
             .is_some_and(|(a, b)| (a == "U" || numbered(a)) && numbered(b))
+}
+
+/// A markdown link whose text is a decision id, `[N14-L763](DECISIONS.md#n14-l763)`.
+fn is_id_link(part: &str) -> bool {
+    part.strip_prefix('[')
+        .and_then(|p| p.split_once("]("))
+        .is_some_and(|(text, _)| is_id(text))
 }
 
 /// A renumbering round, `r2`.
