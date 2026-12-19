@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T04:12:27Z"
+digest = "632213fdf5cfcabe2ed6b5ab4e7b28d1297f79eb2d77de340e01c714614d217e"
+exit_code = 0
+head = "aef4d7b60a0d8718295b33a6f02b84cddef51242"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.91s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID cf6dcda5-91a1-4712-98f7-de4231c6918d with nextest profile: default
+    Starting 3 tests across 1 binary
+        PASS [   0.081s] quartzite-front::diag check_over_a_facet_without_the_identity_facts_is_q07119
+        PASS [   0.087s] quartzite-front::diag an_unsupported_form_carries_its_position
+        PASS [   2.110s] quartzite-front::diag every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.111s] 3 tests run: 3 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front --test diag"
+size = 1233
+status = "measured"
+test_count = 3
+tests_digest = "11e941a346e5f19491064213a2f30e4fd3baf846e54989eeb2dbc25d28c58390"
+at = "2026-12-19T04:12:27Z"
+actor = "logandapp"
+rev = 1
