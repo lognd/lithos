@@ -1,0 +1,1 @@
+Conformance stub cases for Q25519 fixed_sign_mixed, Q25520 pct_beside_quantity, Q25521 fixed_range_invalid, Q25523 fixed_form_not_built, R25222 fixed_raw_container, R25223 fixed_width_over_64 and R25420 nominal_on_exact_value; counted as stubs until the checks are built.
