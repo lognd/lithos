@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "stale cycle is overdue and the lane is free; small corpus-only stub addition for seven new registry codes"
+at = "2026-12-19T05:27:54Z"
+actor = "logandapp"
+rev = 1
