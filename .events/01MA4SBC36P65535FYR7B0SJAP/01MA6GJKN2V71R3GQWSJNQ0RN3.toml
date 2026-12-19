@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "resume: prior session left no lease or work"
+at = "2026-12-19T06:42:07Z"
+actor = "logandapp"
+rev = 1
