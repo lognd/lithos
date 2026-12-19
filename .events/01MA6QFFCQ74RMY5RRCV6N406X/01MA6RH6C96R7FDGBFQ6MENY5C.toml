@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "verified main ci run 50464972772 success; tools test only, preland PASS"
+at = "2026-12-19T08:56:36Z"
+actor = "logandapp"
+rev = 1

@@ -2,13 +2,14 @@
 id = "01MA6QFFCQ74RMY5RRCV6N406X"
 title = "E0: layer_lint test for planned regolith-elem edges"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T08:42:44Z"
-updated = "2026-12-19T08:48:46Z"
+updated = "2026-12-19T08:56:36Z"
 scope = ["tools/tests/test_layer_lint.py"]
 
 [[acceptance]]
