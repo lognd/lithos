@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/**", "docs/spec/galena/**", "conformance/quartzite/Q25523_fixed_form_not_built/**"]
+at = "2026-12-19T06:02:55Z"
+actor = "logandapp"
+rev = 1
