@@ -8,9 +8,9 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:39:23Z"
+updated = "2026-12-19T04:44:00Z"
 idempotency_key = "plan-2026-12-19-M3"
-scope = ["docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/03_syntax/1_5_words_met_early.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/04_regolith/4_4_affine_engine_and_two_bounds.md", "docs/spec/hematite/HEMATITE_SPEC.md"]
+scope = ["docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/03_syntax/1_5_words_met_early.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/04_regolith/4_4_affine_engine_and_two_bounds.md", "docs/spec/hematite/HEMATITE_SPEC.md", "docs/spec/lithos/01_overview/1_5_words_met_early.md"]
 
 [[links]]
 kind = "blocked-by"
