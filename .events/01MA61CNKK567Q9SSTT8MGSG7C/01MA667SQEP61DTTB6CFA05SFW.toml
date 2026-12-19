@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-19T03:41:26Z"
+digest = "06ae3816e7e273c3c4de8e145130b15e5d4bb1186a6fff66a5a921b34c372d6c"
+exit_code = 0
+head = "30befed8651d8556e57cf0dc3bb8d5e14f0b1646"
+inline = """
+docs/spec/CODES.md:1
+docs/spec/DECISIONS.md:2
+"""
+passed = true
+provider = "command"
+ref = 'git grep -c -e "N14-L767 " -e "R25420 nominal_on_exact_value" -e "100\*10\^16 | 10^-18" -- docs/spec/DECISIONS.md docs/spec/CODES.md docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md'
+size = 46
+status = "measured"
+at = "2026-12-19T03:41:26Z"
+actor = "logandapp"
+rev = 1
