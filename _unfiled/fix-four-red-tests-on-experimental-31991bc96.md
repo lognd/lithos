@@ -7,7 +7,7 @@ priority = "high"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T04:06:02Z"
-updated = "2026-12-19T04:13:19Z"
+updated = "2026-12-19T04:13:21Z"
 scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "crates/regolith/regolith-diag/src/registry.rs", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**", "conformance/quartzite/_fixtures/sensor_board_b/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "regolith-diag messages_carry_no_internal_notes passes (Q25505 decision links stripped)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "full nextest workspace green"
