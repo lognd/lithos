@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T02:37:06Z"
-updated = "2026-12-19T02:39:50Z"
+updated = "2026-12-19T02:39:54Z"
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**", "conformance/galena/DEFECTS.md"]
 
 [[acceptance]]
@@ -21,7 +21,7 @@ bound = true
 
 [[acceptance]]
 text = "DEFECTS.md no longer calls the case a stub; SatFace vector E1-E13 S1-S5 H1-H6 verified already present in quartzite-mid tests (ticket ~DDJCTDZ), no code change"
-bound = false
+bound = true
 +++
 
 Class expedite: ~QNV3Y2V overdue (galena follow-ups). Other reasons (vacuous, timeout, bmc_unavailable) are not source-reachable; timeout may be a sibling case once a ruling names the directory qualifier.
