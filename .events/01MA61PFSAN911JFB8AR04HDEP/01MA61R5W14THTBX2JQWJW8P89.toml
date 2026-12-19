@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T02:22:58Z"
+digest = "317fd35676daffe026c131ccdc5c6e224ec5d3bc2156524038baf9173b1c6c75"
+exit_code = 0
+head = "3a700a2b06d1b6754c82b532b3b4fedd4b7e5703"
+inline = """
+ascii 0 em_dash 0 ctrl 0 odd_fences 0 bad_utf8 0 files 437\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/ascii_check.py docs examples"
+size = 72
+status = "measured"
+at = "2026-12-19T02:22:58Z"
+actor = "logandapp"
+rev = 1
