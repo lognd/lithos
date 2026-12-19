@@ -2,13 +2,13 @@
 id = "01MA6K6MVBH38P2GJ9FAFNEXC5"
 title = "esc example packages equal fixtures; repo_root found at run time"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "high"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T07:28:00Z"
-updated = "2026-12-19T07:28:05Z"
+updated = "2026-12-19T07:36:14Z"
 scope = ["examples/bldc_esc/pkgs/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/qz/tests/**"]
 
 [[acceptance]]
