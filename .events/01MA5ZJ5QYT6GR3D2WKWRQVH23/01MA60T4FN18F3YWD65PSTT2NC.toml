@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "cycle ~QNV3Y2V overdue, cannot close while landing in flight"
+at = "2026-12-19T02:06:36Z"
+actor = "logandapp"
+rev = 1

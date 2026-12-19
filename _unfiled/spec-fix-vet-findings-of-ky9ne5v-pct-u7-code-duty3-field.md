@@ -4,10 +4,11 @@ title = "Spec: fix vet findings of KY9NE5V (pct u7 code, duty3 field code, amend
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T01:44:46Z"
-updated = "2026-12-19T01:44:46Z"
+updated = "2026-12-19T02:06:36Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "docs/spec/galena/6_13_diagnostics.md", "docs/spec/quartzite/**", "conformance/quartzite/**"]
 
 [[acceptance]]
