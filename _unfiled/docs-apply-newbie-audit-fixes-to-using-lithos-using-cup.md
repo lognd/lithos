@@ -5,9 +5,10 @@ type = "docs"
 category = "in-progress"
 priority = "medium"
 class = "expedite"
+points = 1
 reporter = "logandapp"
 created = "2026-12-19T02:22:05Z"
-updated = "2026-12-19T02:22:12Z"
+updated = "2026-12-19T02:22:26Z"
 labels = ["expedite_reason=qnv3y2v_overdue"]
 scope = ["docs/using_lithos.md", "docs/using_cup.md", "examples/hello/README.md"]
 
