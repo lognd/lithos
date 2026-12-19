@@ -4,10 +4,11 @@ title = "using pages: newbie audit edits, evidence lines, tested-by sections"
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T05:43:15Z"
-updated = "2026-12-19T05:43:16Z"
+updated = "2026-12-19T05:43:20Z"
 
 [[acceptance]]
 text = "using_qz, using_cup, using_lithos carry verified evidence lines and where-this-is-tested sections; every cited case and test exists"
