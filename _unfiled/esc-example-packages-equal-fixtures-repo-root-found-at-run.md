@@ -8,10 +8,10 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T07:28:00Z"
-updated = "2026-12-19T07:38:16Z"
+updated = "2026-12-19T07:44:15Z"
 scope = ["examples/bldc_esc/pkgs/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/_fixtures/bldc_esc/**"]
 
 [[acceptance]]
 text = "qz examples the_esc_packages_equal_the_conformance_fixtures passes and the full workspace nextest is green; repo_root() resolves the workspace root at run time and fails closed with a message when no workspace Cargo.toml is found"
-bound = false
+bound = true
 +++

@@ -1,0 +1,37 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T07:44:15Z"
+digest = "830b5b51bd33c5292dd5c1be16eeade2dd1857fccca091b13656b07cb6c78ef5"
+exit_code = 0
+head = "7491418a29a819c93ca1f271fa52a188293bcfb7"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling winnow v1.0.5
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.29s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 322b0551-a4fa-4ac0-a75a-cc2fae09a5ba with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.024s] quartzite-corpus tests::repo_root_is_this_checkout
+        PASS [   0.032s] quartzite-corpus tests::hex_forms
+        PASS [   0.043s] quartzite-corpus tests::the_skeleton_e2e_case_reads
+        PASS [   0.063s] quartzite-corpus tests::the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one
+        PASS [   0.072s] quartzite-corpus tests::every_case_of_every_kind_reads
+        PASS [   0.178s] quartzite-corpus::forms case_toml_reads_waits_then_and_source_strictly
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.179s] 6 tests run: 6 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-corpus"
+size = 1256
+status = "measured"
+test_count = 6
+tests_digest = "04005d4e06aa7e7034732dffbeb99209405c5ba1d971e8d080f7571e7263a447"
+at = "2026-12-19T07:44:15Z"
+actor = "logandapp"
+rev = 1
