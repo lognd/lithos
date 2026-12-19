@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-19T04:12:34Z"
+digest = "558e6bc9ed8248e0d8fa0559104b2a78799a153352851c214cbcd43821931d4e"
+exit_code = 0
+head = "aef4d7b60a0d8718295b33a6f02b84cddef51242"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ee3c669b-25f8-4b56-b230-af47cf1c685e with nextest profile: default
+    Starting 4 tests across 1 binary
+        PASS [   0.015s] cuprite-board::corpus the_placeholder_scan_finds_a_name_and_ignores_a_comparison
+        PASS [   0.712s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  33.633s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+        PASS [  43.134s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  43.134s] 4 tests run: 4 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board --test corpus"
+size = 904
+status = "measured"
+test_count = 4
+tests_digest = "a39238349683f3cd352e532542fa12691bc41c18fc693fa43c08d637131c83db"
+at = "2026-12-19T04:12:34Z"
+actor = "logandapp"
+rev = 1
