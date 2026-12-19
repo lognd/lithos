@@ -1,0 +1,16 @@
+# case: conformance/lithos/M00101_lock_mismatch__phys_changed/
+# cuprite 7.12 Locking: reason `phys_changed`; refuse/ holds a locked netlist hash that differs from the
+# recomputed one, accept/ the matching hash. Fixture only: the netlist source lives in the cuprite corpus.
+schema = 1
+code = "M00101"
+slug = "lock_mismatch"
+emitter = "cli"
+stage = 0
+verb = "derive --relock"
+args = ["cuprite:t@a"]
+[[refuse]]
+at = "lithos.lock:3:1"
+message_contains = ["phys_changed"]
+witness = { reason = "phys_changed" }
+[accept]
+allow = []
