@@ -2,7 +2,7 @@
 id = "01MA6W2CGTZXS4ASMKQSFDR8ND"
 title = "regolith-diag registry: strip_notes recurses into nested parentheses; is_task_id whole-token"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
