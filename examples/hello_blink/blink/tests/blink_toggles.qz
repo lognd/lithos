@@ -1,0 +1,7 @@
+use cuprite:blink_board@a.board_netlist as board;
+probe led_rises: board.led.rose();                   // one rising edge per 1s: blink toggles every 500ms
+
+test blink_toggles for blink runs [sim] {
+    duration 2s;
+    expect toggles: count(led_rises) in 2..=3;        // 2 or 3 rises: the band holds for either first-run phase of an every-p task (quartzite 20)
+}
