@@ -2,12 +2,13 @@
 id = "01MA5F773BEDRSR5VCK0TXGC9G"
 title = "RF: CODES, DECISIONS, 4_11 and 6_13 rows for galena/regolith audit B (R00815 G22305 G60303 G60304, N14-L695..L704)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:59:10Z"
-updated = "2026-12-18T22:56:04Z"
+updated = "2026-12-19T00:50:45Z"
 labels = ["creates:changelog.d/01MA5F773BEDRSR5VCK0TXGC9G.changed.md"]
 scope = ["docs/spec/galena/6_13_diagnostics.md", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "changelog.d/01MA5F773BEDRSR5VCK0TXGC9G.changed.md"]
 
