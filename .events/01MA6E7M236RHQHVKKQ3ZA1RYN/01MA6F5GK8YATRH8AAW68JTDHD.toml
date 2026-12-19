@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec-only change; gates and nextest pass locally; base CI standing override per owner"
+at = "2026-12-19T06:12:53Z"
+actor = "logandapp"
+rev = 1

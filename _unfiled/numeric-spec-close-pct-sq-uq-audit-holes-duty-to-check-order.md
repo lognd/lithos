@@ -2,13 +2,14 @@
 id = "01MA6E7M236RHQHVKKQ3ZA1RYN"
 title = "Numeric spec: close pct/sq/uq audit holes (Duty .to, check order, sq*int, sign of intermediates)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 8
 reporter = "logandapp"
 created = "2026-12-19T06:01:09Z"
-updated = "2026-12-19T06:08:35Z"
+updated = "2026-12-19T06:12:53Z"
 labels = ["creates:changelog.d/01MA6E7M236RHQHVKKQ3ZA1RYN.changed.md"]
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/**", "docs/spec/galena/**", "conformance/quartzite/Q25523_fixed_form_not_built/**", "changelog.d/01MA6E7M236RHQHVKKQ3ZA1RYN.changed.md"]
 
