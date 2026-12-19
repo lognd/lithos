@@ -8,9 +8,9 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T12:18:09Z"
-updated = "2026-12-19T12:18:18Z"
+updated = "2026-12-19T12:34:21Z"
 
 [[acceptance]]
 text = "False remedy phrase 'a binary fixed, the division words there' absent from docs/spec; cards B8.2 and B8.3 match the tables; 'pct sum' absent from CODES.md; N14-L790 row present; no bare codes; no Rust"
-bound = false
+bound = true
 +++
