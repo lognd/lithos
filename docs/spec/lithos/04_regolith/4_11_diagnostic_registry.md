@@ -171,7 +171,7 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25214 wrap_ordered` | an order comparison on a `wrap` value ([quartzite](../../quartzite/README.md)) |
 | `R25216 epoch_mismatch` | instants of two epochs subtracted or compared (4.9 `time`); first raised by quartzite `Instant` ([quartzite](../../quartzite/README.md)) |
 | `R25217 polarity_mixed` | `and` or `or` on two `signal`s of different polarity ([quartzite](../../quartzite/README.md)) |
-| `R25218 bare_int_to_port` | a bare integer written to a port ([quartzite](../../quartzite/README.md)) |
+| `R25218 bare_int_to_port` | a bare integer written to a port, also a bare number as the `duty(..)` argument or a `Duty3` field ([quartzite](../../quartzite/README.md)) |
 | `R25219 serial_width_invalid` | `before` or `after` width outside `1..=64` |
 | `R25220 pi_powers_inexact` | a proof-position expression mixing pi powers (`1rad + 1deg`), which is only a tight interval (4.2) |
 | `R25221 posture_waiver_misplaced` | a posture-waiver slug used away from its registered site, or twice in one program (4.6); in edition 0.1 no language registers a posture-waiver site, so the slug `timing_measured` written in any waiver is this code (quartzite timing is the A5 release premise, quartzite s00); not waivable |

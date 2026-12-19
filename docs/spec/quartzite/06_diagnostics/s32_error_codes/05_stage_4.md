@@ -48,7 +48,7 @@
 | `Q44802 age_across_reset` | `.rebase(..)` of a retained `Instant` across a reset epoch | error | 4 QMIR | 25 | A |
 | `Q45201 noreturn_fn_returns` | return in a fn declared -> noreturn | error | 4 QMIR | 3.0 | row |
 | `Q45202 noreturn_fn_path_completes` | path of a -> noreturn fn that can complete | error | 4 QMIR | 3.0 | row |
-| `Q45301 divisor_may_be_zero` | divisor interval may contain zero | error | 4 QMIR | 3.2 | row |
+| `Q45301 divisor_may_be_zero` | divisor interval may contain zero; stage 4, reported only after a clean stage 2; a division word divisor that may be zero | error | 4 QMIR | 3.2 | row |
 | `Q45302 index_may_be_out_of_range` | index `<i>` is `<lo>..=<hi>`, not inside `0..<n>` of `<a>`; prove it (`if i < a.len`), iterate (`for x in a`), or use `a.get(i)` | error | 4 QMIR | 14.0 | row |
 | `Q45801 fallible_unconsumed` | fallible value never consumed | error | 4 QMIR | 23.1 | row |
 | `Q45802 must_use_field_unread` | must-use field never read on some path | error | 4 QMIR | 2.1, 20.2 | row |
