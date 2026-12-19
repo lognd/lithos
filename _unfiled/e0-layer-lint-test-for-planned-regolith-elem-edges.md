@@ -2,7 +2,7 @@
 id = "01MA6QFFCQ74RMY5RRCV6N406X"
 title = "E0: layer_lint test for planned regolith-elem edges"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
