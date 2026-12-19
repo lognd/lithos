@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:crates/cuprite/cuprite-front/tests/facet_pins.rs"]
+at = "2026-12-19T15:05:47Z"
+actor = "logandapp"
+rev = 1

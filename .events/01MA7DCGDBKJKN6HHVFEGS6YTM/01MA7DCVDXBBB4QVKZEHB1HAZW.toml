@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-board/tests/facet_elements.rs", "changelog.d/*", "crates/cuprite/cuprite-front/tests/facet_pins.rs"]
+at = "2026-12-19T15:05:47Z"
+actor = "logandapp"
+rev = 1
