@@ -850,9 +850,16 @@ pub fn repo_root() -> PathBuf {
 
 /// The nearest ancestor of `start` (itself included) whose `Cargo.toml` has a `[workspace]` table.
 fn find_workspace_root(start: &Path) -> Option<PathBuf> {
+    find_workspace_root_with(start, &|d| fs::read_to_string(d.join("Cargo.toml")).ok())
+}
+
+/// [`find_workspace_root`] over `manifest`, which returns the `Cargo.toml` text of a directory.
+fn find_workspace_root_with(
+    start: &Path,
+    manifest: &dyn Fn(&Path) -> Option<String>,
+) -> Option<PathBuf> {
     start.ancestors().find_map(|d| {
-        let text = fs::read_to_string(d.join("Cargo.toml")).ok()?;
-        let table: Table = text.parse().ok()?;
+        let table: Table = manifest(d)?.parse().ok()?;
         table.contains_key("workspace").then(|| d.to_path_buf())
     })
 }
@@ -1090,18 +1097,20 @@ pub fn hex_bytes(s: &str) -> Result<Vec<u8>, String> {
 mod tests {
     use super::*;
 
-    // frob:accept CAP001 because="the test writes marker Cargo.toml files into a scratch directory of its own under the temp dir to prove the ancestor search; nothing outside it is touched"
     #[test]
     fn the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one() {
-        let base = std::env::temp_dir().join(format!("qcorpus_root_{}", std::process::id()));
-        let nested = base.join("a/b");
-        fs::create_dir_all(&nested).unwrap();
-        assert_eq!(find_workspace_root(&nested), None);
-        fs::write(base.join("Cargo.toml"), "[package]\nname = \"x\"\n").unwrap();
-        assert_eq!(find_workspace_root(&nested), None);
-        fs::write(base.join("Cargo.toml"), "[workspace]\nmembers = []\n").unwrap();
-        assert_eq!(find_workspace_root(&nested), Some(base.clone()));
-        fs::remove_dir_all(&base).unwrap();
+        let nested = Path::new("/w/a/b");
+        let none = |_: &Path| None;
+        assert_eq!(find_workspace_root_with(nested, &none), None);
+        let package_only =
+            |d: &Path| (d == Path::new("/w")).then(|| "[package]\nname = \"x\"\n".to_string());
+        assert_eq!(find_workspace_root_with(nested, &package_only), None);
+        let workspace =
+            |d: &Path| (d == Path::new("/w")).then(|| "[workspace]\nmembers = []\n".to_string());
+        assert_eq!(
+            find_workspace_root_with(nested, &workspace),
+            Some(PathBuf::from("/w"))
+        );
     }
 
     #[test]
