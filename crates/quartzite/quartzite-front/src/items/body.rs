@@ -674,6 +674,7 @@ fn locked_store(
                 to,
                 round: None,
                 range: Some(RangeMode::Sat),
+                unbuilt: None,
             };
             let text = at.text(rd.src).to_owned();
             (conv_num(rd, e, from, at, &text, cv)?, at)
@@ -951,6 +952,18 @@ fn store(rd: &mut Rd<'_>, opd: Opd, target: Ty, at: Span) -> R<Expr> {
         }
         (Opd::Typed(e, Ty::Num(a)), Ty::Num(t)) => {
             match scale_den(a).cmp(&scale_den(t)) {
+                // N14-L770: two decimal scales that differ are `Q25505` in both directions
+                std::cmp::Ordering::Greater if a.dec > 0 && t.dec > 0 => {
+                    return Err(rd.user_note(
+                        "Q25505",
+                        at,
+                        format!(
+                            "`{text}` has scale {} and the place {}; write .to(<type>, .round)",
+                            scale_text(a),
+                            scale_text(t)
+                        ),
+                    ));
+                }
                 std::cmp::Ordering::Greater => {
                     return Err(rd.user_note(
                         "R25009",
@@ -1341,6 +1354,7 @@ impl Cx<'_> {
             } else {
                 RangeMode::Sat
             }),
+            unbuilt: None,
         };
         conv_num(rd, e, from, whole, whole.text(rd.src), cv)
     }
@@ -1594,6 +1608,8 @@ struct Conv {
     to: Num,
     round: Option<Round>,
     range: Option<RangeMode>,
+    /// `.trap` or `.check`: no range word is built for them; on a pct it is `Q25517` (N14-L771).
+    unbuilt: Option<(&'static str, Span)>,
 }
 
 /// The target type and words of `.to(<type>, <word>, ..)`.
@@ -1623,7 +1639,7 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
         )
         .into());
     };
-    let (mut round, mut range) = (None, None);
+    let (mut round, mut range, mut unbuilt) = (None, None, None);
     for arg in &args[1..] {
         let V::Dot(w) = &arg.val.v else {
             return Err(rd
@@ -1637,6 +1653,8 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
             "round" => round = Some(Round::Nearest),
             "sat" => range = Some(RangeMode::Sat),
             "wrap" => range = Some(RangeMode::Wrap),
+            "trap" => unbuilt = Some(("trap", arg.val.span)),
+            "check" => unbuilt = Some(("check", arg.val.span)),
             other => {
                 return Err(Unsup::new(
                     other,
@@ -1650,12 +1668,23 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
             }
         }
     }
-    Ok(Conv { to, round, range })
+    Ok(Conv {
+        to,
+        round,
+        range,
+        unbuilt,
+    })
 }
 
 /// A literal converted: the mantissa at the target's scale, rounded and ranged as written.
 fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
-    let Conv { to, round, range } = cv;
+    let Conv {
+        to,
+        round,
+        range,
+        unbuilt,
+    } = cv;
+    unbuilt_word(rd, unbuilt, to.dec > 0 || l.pct, at)?;
     if to.dec > 0 && !l.pct {
         return Err(unitless_pct(rd, at, src_text));
     }
@@ -1695,6 +1724,38 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
     Ok(Opd::Typed(Expr::Const(m), Ty::Num(to)))
 }
 
+/// `.trap` and `.check` build for no scale: on a decimal (`pct`) scale `Q25517 pct_form_not_built`
+/// (N14-L771), elsewhere an unsupported word as before.
+fn unbuilt_word(
+    rd: &mut Rd<'_>,
+    unbuilt: Option<(&'static str, Span)>,
+    decimal: bool,
+    at: Span,
+) -> R<()> {
+    let Some((w, sp)) = unbuilt else {
+        return Ok(());
+    };
+    if decimal {
+        let call = at.text(rd.src).trim().to_owned();
+        return Err(rd.user_note(
+            "Q25517",
+            at,
+            format!(
+                "`{call}` uses `.{w}` over a decimal scale (`pct`), which is not built; write .sat \
+                 to clamp, or `.to(<fixed type>)` for a binary scale"
+            ),
+        ));
+    }
+    Err(Unsup::new(
+        w,
+        sp,
+        format!(
+            "the word `.{w}`; this toolchain reads `.floor .ceil .trunc .round` and `.sat .wrap`"
+        ),
+    )
+    .into())
+}
+
 /// `Q25517 pct_form_not_built`: a `.wrap` conversion touching a decimal (`pct`) scale (N14-L584).
 /// The note names the conversion as written and the two forms that are built.
 fn wrap_on_decimal(rd: &mut Rd<'_>, at: Span) -> Stop {
@@ -1711,7 +1772,13 @@ fn wrap_on_decimal(rd: &mut Rd<'_>, at: Span) -> Stop {
 
 /// A typed number converted: the scale first, then the range word.
 fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
-    let Conv { to, round, range } = cv;
+    let Conv {
+        to,
+        round,
+        range,
+        unbuilt,
+    } = cv;
+    unbuilt_word(rd, unbuilt, from.dec != 0 || to.dec != 0, at)?;
     if range == Some(RangeMode::Wrap) && (from.dec != 0 || to.dec != 0) {
         return Err(wrap_on_decimal(rd, at));
     }
@@ -1852,7 +1919,9 @@ fn gcd(a: u128, b: u128) -> u128 {
 /// so the mid stage needs no new node.
 #[allow(clippy::too_many_lines)] // one conversion, one desugaring per rule of 8.1
 fn conv_dec(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
-    let Conv { to, round, range } = cv;
+    let Conv {
+        to, round, range, ..
+    } = cv;
     let i32_range = |n: Num| n.lo >= I32_LO && n.hi <= I32_HI;
     if !i32_range(from) || !i32_range(to) {
         return Err(not_built_dec(at.text(rd.src), at, "a `u32` conversion"));

@@ -103,3 +103,44 @@ fn binary_wrap_is_not_a_decimal_refusal() {
     );
     assert!(!codes(&r).contains(&"Q25517"), "{:?}", r.diags);
 }
+
+// N14-L770: a store never changes a scale; the S4 into S2 store is Q25505, not R25009.
+#[test]
+fn a_result_store_of_pct_u16_into_pct_u8_is_q25505() {
+    let r = one("return x;", "x: pct<u16>", "pct<u8>");
+    assert_eq!(codes(&r), ["Q25505"], "{:?}", r.diags);
+}
+
+#[test]
+fn a_result_store_of_pct_u8_into_pct_u16_is_q25505() {
+    let r = one("return x;", "x: pct<u8>", "pct<u16>");
+    assert_eq!(codes(&r), ["Q25505"], "{:?}", r.diags);
+}
+
+#[test]
+fn an_annotated_let_of_pct_u16_into_pct_u8_is_q25505() {
+    let r = one("let y: pct<u8> = x; return y;", "x: pct<u16>", "pct<u8>");
+    assert_eq!(codes(&r), ["Q25505"], "{:?}", r.diags);
+}
+
+#[test]
+fn trap_and_check_on_a_pct_are_q25517() {
+    for w in [".trap", ".check"] {
+        let r = one(
+            &format!("return x.to(pct<u8>, .round, {w});"),
+            "x: pct<u16>",
+            "pct<u8>",
+        );
+        assert_eq!(codes(&r), ["Q25517"], "{w}: {:?}", r.diags);
+    }
+}
+
+#[test]
+fn pct_u8_to_pct_u16_widens_exactly_and_to_duty_needs_a_range_word() {
+    let ok = one("return x.to(pct<u16>);", "x: pct<u8>", "pct<u16>");
+    assert!(ok.diags.is_empty(), "{:?}", ok.diags);
+    let bad = one("return x.to(Duty);", "x: pct<u8>", "Duty");
+    assert_eq!(codes(&bad), ["R25001"], "{:?}", bad.diags);
+    let sat = one("return x.to(Duty, .sat);", "x: pct<u8>", "Duty");
+    assert!(sat.diags.is_empty(), "{:?}", sat.diags);
+}

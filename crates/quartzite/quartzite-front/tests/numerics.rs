@@ -861,7 +861,8 @@ fn percent_literals_into_pct_u8_are_exact_or_refused() {
         two("let r = q.to(pct<u8>, .round, .sat); on = r == p;"),
         Out::Ok
     );
-    assert_eq!(two("let r: pct<u8> = q;"), code("R25009"));
+    // N14-L770: a store never changes a scale, either direction: Q25505, not R25009
+    assert_eq!(two("let r: pct<u8> = q;"), code("Q25505"));
 }
 
 /// Written places are a type: a coarser `%` literal needs `.to`, a finer-or-equal one is exact.
@@ -907,6 +908,36 @@ fn a_bound_percent_literal_converts_exactly_or_is_refused() {
         one("let r = p + 10%; on = r < 5;"),
         Out::Code("Q25512".to_owned())
     );
+}
+
+/// N14-L769, N14-L771 (s08 8.1): `.to` from `pct<u8>` into `pct<u16>` is exact and fits; into
+/// `Duty` it needs a range word (255 percent rescales to `25_500` counts, past `10_000`), no rounding word;
+/// `.wrap`, `.trap` and `.check` on a pct are `Q25517`; `.sat` is built.
+#[test]
+fn pct_to_pct_widening_and_the_range_words() {
+    let two = |s: &str| {
+        outcome(&format!(
+            "task blink(led: Output) {{ state p: pct<u8> = 10%; state q: pct<u16> = 10%; \
+             state on: bool = false; {s} led.set(on); }}"
+        ))
+    };
+    let code = |c: &str| Out::Code(c.to_owned());
+    assert_eq!(two("let r = p.to(pct<u16>); on = r == q;"), Out::Ok);
+    assert_eq!(two("let r = p.to(Duty); on = r == q;"), code("R25001"));
+    assert_eq!(two("let r = p.to(Duty, .sat); on = r == q;"), Out::Ok);
+    assert_eq!(two("let r: Duty = p;"), code("Q25505"));
+    for w in [".wrap", ".trap", ".check"] {
+        assert_eq!(
+            two(&format!("let r = p.to(pct<u16>, {w}); on = r == q;")),
+            code("Q25517"),
+            "{w}"
+        );
+        assert_eq!(
+            two(&format!("let r = q.to(pct<u8>, .round, {w}); on = r == p;")),
+            code("Q25517"),
+            "{w}"
+        );
+    }
 }
 
 /// pct to a binary fixed type and back goes through `.to` with a rounding word; a bare mix is
@@ -1000,6 +1031,8 @@ fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
             let want = match da.cmp(&db) {
                 std::cmp::Ordering::Equal if b.1 <= a.1 && a.2 <= b.2 => Out::Ok,
                 std::cmp::Ordering::Equal => Out::Code("R25001".to_owned()),
+                // N14-L770: two decimal scales differing is Q25505 in both directions
+                std::cmp::Ordering::Greater if a.4 > 0 && b.4 > 0 => Out::Code("Q25505".to_owned()),
                 std::cmp::Ordering::Greater => Out::Code("R25009".to_owned()),
                 std::cmp::Ordering::Less => Out::Code("Q25505".to_owned()),
             };

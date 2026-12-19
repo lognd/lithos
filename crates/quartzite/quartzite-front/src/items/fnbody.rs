@@ -1492,11 +1492,15 @@ impl Ty<'_> {
             return Err(Fail::Skip);
         };
         let (mut rm, mut sat, mut wrap) = (None, false, false);
+        // `.trap` and `.check` are range words a pct refuses by name (N14-L771)
+        let mut other_range = None;
         for w in words {
             if w == "sat" {
                 sat = true;
             } else if w == "wrap" {
                 wrap = true;
+            } else if w == "trap" || w == "check" {
+                other_range = Some(w.as_str());
             } else if let Some(r) = Rm::of(w) {
                 rm = Some(r);
             } else {
@@ -1505,6 +1509,12 @@ impl Ty<'_> {
         }
         let v = self.eval(x)?;
         let from_pct = matches!(&v, Val::N(n) if n.pct);
+        if let Some(w) = other_range {
+            if tl.pct || from_pct {
+                return Err(self.pct_refused(s, &format!("`.{w}` on or from a decimal scale")));
+            }
+            return Err(Fail::Skip);
+        }
         if wrap {
             // `.wrap` on or from a decimal scale, any pair: refused by name (N14-L642); a binary
             // `.wrap` stays untyped here as before
@@ -2142,7 +2152,7 @@ impl Ty<'_> {
             n.clone()
         };
         if n.s != l.s {
-            return Err(if n.s.cmp(l.s) == Ordering::Less {
+            return Err(if n.s.cmp(l.s) == Ordering::Less && !(n.pct && l.pct) {
                 self.dg(
                     "R25009",
                     at,
@@ -2157,7 +2167,17 @@ impl Ty<'_> {
                 self.dg(
                     "Q25505",
                     at,
-                    format!("`{tx}` is coarser than the result type; end it with `.to(T)`"),
+                    if n.s.cmp(l.s) == Ordering::Less {
+                        format!(
+                            "`{tx}` is at scale {} and the result type at {}: a store never \
+                             changes a scale; narrow it with `.to(T, .round)` or another rounding \
+                             word",
+                            scale_text(n.s),
+                            scale_text(l.s)
+                        )
+                    } else {
+                        format!("`{tx}` is coarser than the result type; end it with `.to(T)`")
+                    },
                 )
             });
         }
