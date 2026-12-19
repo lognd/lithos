@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T02:37:06Z"
-updated = "2026-12-19T02:39:43Z"
+updated = "2026-12-19T02:39:50Z"
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**", "conformance/galena/DEFECTS.md"]
 
 [[acceptance]]
