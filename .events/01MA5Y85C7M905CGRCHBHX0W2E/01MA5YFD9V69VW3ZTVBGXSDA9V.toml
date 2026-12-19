@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:examples/hello_blink/lithos.toml", "creates:examples/hello_blink/board/*.cup", "creates:examples/hello_blink/blink/blink.qz", "creates:examples/hello_blink/pkgs/**", "creates:changelog.d/*hello_blink_example*"]
+new = ["creates:examples/hello_blink/lithos.toml", "creates:examples/hello_blink/board/*.cup", "creates:examples/hello_blink/blink/blink.qz", "creates:examples/hello_blink/pkgs/**", "creates:changelog.d/*hello_blink_example*", "creates:examples/hello_blink/README.md"]
+at = "2026-12-19T01:25:43Z"
+actor = "logandapp"
+rev = 1

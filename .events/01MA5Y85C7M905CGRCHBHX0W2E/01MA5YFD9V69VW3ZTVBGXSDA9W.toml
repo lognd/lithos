@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["examples/hello_blink/lithos.toml", "examples/hello_blink/board/*.cup", "examples/hello_blink/blink/blink.qz", "examples/hello_blink/pkgs/**", "changelog.d/*hello_blink_example*"]
+new = ["examples/hello_blink/lithos.toml", "examples/hello_blink/board/*.cup", "examples/hello_blink/blink/blink.qz", "examples/hello_blink/pkgs/**", "changelog.d/*hello_blink_example*", "crates/quartzite/qz/tests/examples.rs", "examples/hello_blink/README.md"]
+at = "2026-12-19T01:25:43Z"
+actor = "logandapp"
+rev = 1
