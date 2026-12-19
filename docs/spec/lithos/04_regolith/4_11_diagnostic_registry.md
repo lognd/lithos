@@ -206,7 +206,7 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25416 stat_in_bound_position` | a `Stat` value (`.stat(k sigma)`) where a bound is required (4.4, 4.5, 4.6); fix-it `.wc`; not waivable (decision N14-L316) |
 | `R25418 exact_value_over_cap` | a kernel exact value passes the cap: more than 65536 bits in a numerator or denominator, or `\|k\| > 64` in `pi_pow` (4.2; decision N14-L688); not waivable |
 | `R25502 float_class_implicit` | an implicit `ieee f32` to `f32` conversion, which could introduce NaN or infinity ([quartzite](../../quartzite/README.md)) |
-| `R25503 float_class_crossing` | a float class crossing with no stated conversion: `f32` and `f64` mixed, or float with int ([quartzite](../../quartzite/README.md); kernel predicate) |
+| `R25503 float_class_crossing` | a float class crossing with no stated conversion: `f32` and `f64` mixed, or float with int ([quartzite](../../quartzite/README.md); kernel predicate, first raised by quartzite; a quartzite program mixing float with int gets `Q25502 implicit_int_float_conversion`; decision [N14-L690](../../DECISIONS.md#n14-l690)) |
 | `R25505 overflow_path` | a plain operator whose result can overflow (kernel predicate, first raised by [quartzite](../../quartzite/README.md)) |
 | `R25506 float_equality` | `==` on a float (4.2) |
 | `R25507 tolerance_under_error` | a tolerance narrower than the computed error ([quartzite](../../quartzite/README.md)) |

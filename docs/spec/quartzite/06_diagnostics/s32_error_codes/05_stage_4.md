@@ -81,7 +81,7 @@
 | `Q48516 handoff_by_jump` | application image whose `Slots` has an `anchor` exits to an image slot of the same `Slots` | error, emitted from v1 | 4 QMIR | 26 | row |
 | `Q48517 secret_variable_time` | variable-time operation on a `secret` value | error | 4 QMIR | 26 | row |
 | `Q48518 double_check_missing` | `hardened if` without its redundant double check | error | 4 QMIR | 26 | row |
-| `Q48519 image_version_not_increased` | image version `<v>` is not above the locked `<w>`; raise it | error, emitted from v0.5 | 4 QMIR | 25 | row |
+| `Q48519 image_version_not_increased` | image version `<v>` is not above the locked `<w>`; raise it | error, emitted from v0 | 4 QMIR | 25 | row |
 | `Q49001 sys_mmu_maintenance_unproved` | page-table or MPU object mutated with no proved maintenance | error | 4 QMIR | 37 | row |
 | `Q49002 arena_value_escapes` | arena value escapes its block | error, emitted from v1 | 4 QMIR | 41 | row |
 | `Q49101 dependency_chain_broken` | address or data dependency of a Dep value broken before the dependent access | error | 4 QMIR | 41.5 | row |

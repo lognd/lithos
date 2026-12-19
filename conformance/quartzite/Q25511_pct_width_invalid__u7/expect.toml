@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25511_pct_width_invalid__u7/
+schema = 1
+code = "Q25511"
+slug = "pct_width_invalid"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["pct"]
+witness = {}
+[accept]
+allow = []
