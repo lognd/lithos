@@ -25,7 +25,15 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 3] = ["<yyyy-mm-dd>", "<rig scope>", "<dur>"];
+const LITERAL_IN_TEMPLATE: [&str; 6] = [
+    "<yyyy-mm-dd>",
+    "<rig scope>",
+    "<dur>",
+    // the `Q25517` row names the widths it refuses
+    "<u7>",
+    "<u32>",
+    "<u64>",
+];
 
 type Inputs = Vec<(String, Vec<u8>)>;
 
@@ -500,34 +508,13 @@ fn reset_cases() -> Vec<Case> {
     ]
 }
 
-#[allow(clippy::too_many_lines)] // one case per code the front raises
-fn cases() -> Vec<Case> {
-    let policy_identity = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
-    let mut v = vec![
-        // ---- stage 1, the program source (plan 3.3 E6, E7) ----
-        case(
-            "a lone CR (E6)",
-            "R10101",
-            program(&blinky_with("on = not on;", "on = not on;\r")),
-        ),
-        case(
-            "a byte that is not UTF-8 (lithos 3.2 Encoding)",
-            "R10101",
-            {
-                let src = replace_bytes(blinky().as_bytes(), "led.set(on);", b"led.set(on); \xff");
-                program_over(&fact_files(), &src)
-            },
-        ),
-        case(
-            "a `;` dropped after `led.set(on)` (E7)",
-            "R10201",
-            program(&blinky_with("led.set(on);", "led.set(on)")),
-        ),
-        case(
-            "an extra `}` after the task",
-            "R10201",
-            program(&blinky_with("led.set(on); }", "led.set(on); } }")),
-        ),
+const POLICY_IDENTITY: &str = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
+
+/// The rows of the items block: one input per item-level code.
+#[allow(clippy::too_many_lines)] // one case per item-level code
+fn item_cases() -> Vec<Case> {
+    let policy_identity = POLICY_IDENTITY;
+    vec![
         // ---- items ----
         case(
             "a retired runtime spelling (E8)",
@@ -640,6 +627,14 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a wrap over a decimal scale",
+            "Q25517",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: pct<u16> = 0%; state b: pct<u8> = 0%; b = a.to(pct<u8>, .wrap);",
+            )),
+        ),
+        case(
             "two scales in one operation",
             "Q25505",
             program(&blinky_with(
@@ -657,6 +652,14 @@ fn cases() -> Vec<Case> {
             "Q25514",
             program(&format!(
                 "{}\nfn small(x: pct<u16, 0%..=100.005%>) -> pct<u16> {{ x }}\n",
+                blinky()
+            )),
+        ),
+        case(
+            "a wrap out of a decimal scale in a fn body",
+            "Q25517",
+            program(&format!(
+                "{}\nfn narrow(x: pct<u16>) -> pct<u8> {{ return x.to(pct<u8>, .wrap); }}\n",
                 blinky()
             )),
         ),
@@ -780,6 +783,12 @@ fn cases() -> Vec<Case> {
                 program_over(&facts, blinky().as_bytes())
             },
         ),
+    ]
+}
+
+/// The rows of the stage 0 block: one input per fact-file code.
+fn stage0_cases() -> Vec<Case> {
+    vec![
         // ---- stage 0, the fact files ----
         case("the architecture file twice", "Q07003", {
             let mut files = fact_files();
@@ -825,8 +834,38 @@ fn cases() -> Vec<Case> {
             };
             (got, files)
         }),
-    ];
+    ]
+}
 
+fn cases() -> Vec<Case> {
+    let mut v = vec![
+        // ---- stage 1, the program source (plan 3.3 E6, E7) ----
+        case(
+            "a lone CR (E6)",
+            "R10101",
+            program(&blinky_with("on = not on;", "on = not on;\r")),
+        ),
+        case(
+            "a byte that is not UTF-8 (lithos 3.2 Encoding)",
+            "R10101",
+            {
+                let src = replace_bytes(blinky().as_bytes(), "led.set(on);", b"led.set(on); \xff");
+                program_over(&fact_files(), &src)
+            },
+        ),
+        case(
+            "a `;` dropped after `led.set(on)` (E7)",
+            "R10201",
+            program(&blinky_with("led.set(on);", "led.set(on)")),
+        ),
+        case(
+            "an extra `}` after the task",
+            "R10201",
+            program(&blinky_with("led.set(on); }", "led.set(on); } }")),
+        ),
+    ];
+    v.extend(item_cases());
+    v.extend(stage0_cases());
     // ---- the board's unconnected MCU pins and no `pins.unused` entry ----
     v.push({
         let files = fact_files();

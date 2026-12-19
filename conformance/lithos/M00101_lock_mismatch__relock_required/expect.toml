@@ -1,0 +1,15 @@
+# case: conformance/lithos/M00101_lock_mismatch__relock_required/
+# cuprite 7.12 Locking: reason `relock_required`; refuse/ holds a locked netlist hash that differs from the
+# recomputed one, accept/ the matching hash. Fixture only: the netlist source lives in the cuprite corpus.
+schema = 1
+code = "M00101"
+slug = "lock_mismatch"
+emitter = "cli"
+stage = 0
+verb = "check --release"
+[[refuse]]
+at = "lithos.lock:3:1"
+message_contains = ["relock_required"]
+witness = { reason = "relock_required" }
+[accept]
+allow = []

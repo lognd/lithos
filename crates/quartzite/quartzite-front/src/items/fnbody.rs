@@ -856,6 +856,27 @@ impl Ty<'_> {
         Fail::Stop
     }
 
+    /// `Q25517 pct_form_not_built` for a decimal-scale form that is not built (N14-L642).
+    fn pct_refused(&mut self, s: &S, what: &str) -> Fail {
+        self.dg(
+            "Q25517",
+            s,
+            format!(
+                "{what} is not built; write `.sat` or a rounding word (`.floor`, `.ceil`, `.round`) \
+                 on a source that fits the target"
+            ),
+        )
+    }
+
+    /// `.trunc` of a source whose mantissa can be negative into a decimal scale: the front has no
+    /// toward-zero division, and a floor would change the value (N14-L642).
+    fn trunc_negative(&mut self, s: &S) -> Fail {
+        self.pct_refused(
+            s,
+            "`.trunc` of a possibly negative value into a decimal scale",
+        )
+    }
+
     fn text(&self, s: &S) -> String {
         self.src[s.a - self.base..s.b - self.base].trim().to_owned()
     }
@@ -1470,10 +1491,12 @@ impl Ty<'_> {
         let Some(Tp::Leaf(tl)) = tp(t) else {
             return Err(Fail::Skip);
         };
-        let (mut rm, mut sat) = (None, false);
+        let (mut rm, mut sat, mut wrap) = (None, false, false);
         for w in words {
             if w == "sat" {
                 sat = true;
+            } else if w == "wrap" {
+                wrap = true;
             } else if let Some(r) = Rm::of(w) {
                 rm = Some(r);
             } else {
@@ -1481,9 +1504,21 @@ impl Ty<'_> {
             }
         }
         let v = self.eval(x)?;
+        let from_pct = matches!(&v, Val::N(n) if n.pct);
+        if wrap {
+            // `.wrap` on or from a decimal scale, any pair: refused by name (N14-L642); a binary
+            // `.wrap` stays untyped here as before
+            if tl.pct || from_pct {
+                return Err(self.pct_refused(s, "`.wrap` on or from a decimal scale"));
+            }
+            return Err(Fail::Skip);
+        }
         let mut node = NO_NODE;
         let (lo, hi, f, base) = match v {
             Val::Irr(i) => {
+                if tl.pct && rm == Some(Rm::Trunc) && i.coef.n < 0 {
+                    return Err(self.trunc_negative(s));
+                }
                 if tl.dim != Dim::dimensionless() {
                     return Err(self.dg(
                         "R25301",
@@ -1524,6 +1559,9 @@ impl Ty<'_> {
                         s,
                         format!("`{t}` does not have the dimension of the target type"),
                     ));
+                }
+                if tl.pct && rm == Some(Rm::Trunc) && n.lo < 0 {
+                    return Err(self.trunc_negative(s));
                 }
                 let ratio = n.s.div(tl.s).ok_or(Fail::Skip)?;
                 let (a, b) = (ratio.n, ratio.d);
