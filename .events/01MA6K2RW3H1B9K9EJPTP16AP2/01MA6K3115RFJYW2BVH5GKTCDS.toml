@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/quartzite/Q25518_duty3_scale_out_of_range/**"]
+at = "2026-12-19T07:26:02Z"
+actor = "logandapp"
+rev = 1
