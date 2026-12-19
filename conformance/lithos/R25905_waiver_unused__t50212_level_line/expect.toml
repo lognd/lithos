@@ -10,9 +10,11 @@ tier = "v0"
 section = "lithos/04_regolith/4_11_diagnostic_registry.md"
 message_contains = []
 [[refuse]]
+at = "src/main.qz:1:1"
 message_contains = ["serial_nonconforming"]
 witness = {}
 [[refuse]]
+at = "src/main.qz:1:1"
 code = "T50212"
 slug = "serial_nonconforming"
 message_contains = ["0042", "failing"]

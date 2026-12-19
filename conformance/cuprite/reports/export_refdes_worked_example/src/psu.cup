@@ -1,0 +1,18 @@
+board psu rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part r_led: r_10k;
+  part q[0]: nfet_x;
+  part u1: ldo_x;
+}
+board psu rev b {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part r_pull: r_10k;
+  part q[0]: nfet_x;
+  part u1: ldo_x;
+}

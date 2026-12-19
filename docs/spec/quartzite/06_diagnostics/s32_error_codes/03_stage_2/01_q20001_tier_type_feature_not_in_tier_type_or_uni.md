@@ -58,7 +58,7 @@
 | `Q25501 float_subnormal_in_budgeted_loop` | loop reaching subnormals under a budget without flush | error | 2 THIR | 9.1 | row |
 | `Q25502 implicit_int_float_conversion` | implicit int/float conversion in a quartzite program (the quartzite spelling of the kernel predicate `R25503 float_class_crossing`, decision N14-L690) | error | 2 THIR | 9.1 | row |
 | `Q25504 int_to_float_rounding_missing` | int.to(f32) without rounding where the interval exceeds the mantissa | error | 2 THIR | 9.1 | row |
-| `Q25505 fixed_scales_mixed` | mixed runtime fixed scales in one operation | error | 2 THIR | 8.1 | row |
+| `Q25505 fixed_scales_mixed` | mixed fixed scales in one operation, store, compare, `min` or `max`, including intermediates (decisions N14-L762, N14-L763) | error | 2 THIR | 8.1 | row |
 | `Q25508 nonfinite_into_state` | `ieee f32` from a port, bus or DMA reaches a `state` update without `.to(f32, .check)` | error | 2 THIR | 9 | A |
 | `Q25509 nan_passes_range` | range check `not (x in lo..=hi)` on `f32 \| nan` (use `match` with a `nan` arm) | error | 2 THIR | 9 | A |
 | `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | error | 2 THIR | 28 | B |
@@ -68,8 +68,11 @@
 | `Q25514 pct_range_invalid` | a ranged percent type whose interval is empty, is no percent interval such as `0%..=100%`, has a bound that is not a whole count (0.01% for `u16`), or leaves the width's own interval | error | 2 THIR | 8.1 | row |
 | `Q25515 sat_product_past_63_bits` | `a *\| b` or `x *\|= e` whose exact product has interval corners past 63 bits (narrow an operand with `.to` and a mode, or give it an interval) | error | 2 THIR | 3.1 | row |
 | `Q25516 pct_beside_fixed` | `pct<uN>` and a `fixed` value in one operation or store with no `.to`, also at equal scale (write `.to(T)`; decision N14-L572) | error | 2 THIR | 8.1 | row |
-| `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
+| `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale or target, `.trunc` of a possibly negative source, sqrt, sin, cos, quotient or remainder on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
 | `Q25518 duty3_scale_out_of_range` | a `Duty3` whose binary fields share one scale outside `2^-1..2^-30`; a `Duty3` of pct fields is `Q25517 pct_form_not_built`, never `Q25518 duty3_scale_out_of_range` (decision N14-L648) | error | 2 THIR | 8.1 | row |
+| `Q25519 fixed_sign_mixed` | an `sq` with a `uq` in one operation, compare, `min`, `max` or store with no `.to`, or unary minus or `abs` of a `uq` (decision N14-L762) | error | 2 THIR | 8.1 | row |
+| `Q25520 pct_beside_quantity` | a `pct` value beside a `Band`, a quantity, a ratio constant or a dimensionless value outside a ratio position (decision N14-L761) | error | 2 THIR | 8.1 | row |
+| `Q25521 fixed_range_invalid` | a ranged `sq` or `uq` target whose interval is empty, leaves the width's range or has a bound off `2^-n` (decision N14-L764) | error | 2 THIR | 8.1 | row |
 | `Q25522 duty3_field_invalid` | a `Duty3(..)` constructor with a missing, repeated or unknown field (the fields are `a`, `b`, `c`, each exactly once); the message names the field (decision N14-L754) | error | 2 THIR | 5.1a | row |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
