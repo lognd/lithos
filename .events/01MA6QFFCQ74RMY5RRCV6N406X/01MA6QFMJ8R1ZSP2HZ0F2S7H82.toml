@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "cycle 2026-12-17..2026-12-18 is overdue and not mine to close; small docs/tools-only test, expedite lane free"
+at = "2026-12-19T08:42:49Z"
+actor = "logandapp"
+rev = 1

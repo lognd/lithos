@@ -4,10 +4,11 @@ title = "E0: layer_lint test for planned regolith-elem edges"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T08:42:44Z"
-updated = "2026-12-19T08:42:44Z"
+updated = "2026-12-19T08:42:49Z"
 scope = ["tools/tests/test_layer_lint.py"]
 
 [[acceptance]]
