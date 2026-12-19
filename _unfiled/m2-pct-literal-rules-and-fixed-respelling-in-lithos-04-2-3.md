@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:49:39Z"
+updated = "2026-12-19T04:49:40Z"
 idempotency_key = "plan-2026-12-19-M2"
 scope = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md"]
 
@@ -22,7 +22,7 @@ bound = true
 
 [[acceptance]]
 text = "fixed<> spellings respelled"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "numeric-types-this-qz-builds table lists pct rows with built / not built per row"
