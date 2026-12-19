@@ -8,11 +8,11 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-19T02:22:05Z"
-updated = "2026-12-19T02:22:26Z"
+updated = "2026-12-19T02:22:51Z"
 labels = ["expedite_reason=qnv3y2v_overdue"]
 scope = ["docs/using_lithos.md", "docs/using_cup.md", "examples/hello/README.md"]
 
 [[acceptance]]
 text = "using_lithos.md, using_cup.md and examples/hello/README.md carry the verifiable newbie-audit fixes (build path, shells, terms, cup verb and workspace refusals, stderr note); docs gates pass"
-bound = false
+bound = true
 +++
