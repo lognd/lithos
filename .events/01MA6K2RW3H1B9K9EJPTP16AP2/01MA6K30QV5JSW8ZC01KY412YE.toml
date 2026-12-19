@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "cycle overdue"
+at = "2026-12-19T07:26:01Z"
+actor = "logandapp"
+rev = 1
