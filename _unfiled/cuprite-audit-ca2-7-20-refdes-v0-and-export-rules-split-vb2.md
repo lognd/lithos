@@ -7,9 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T20:08:44Z"
-updated = "2026-12-19T01:50:51Z"
+updated = "2026-12-19T03:21:01Z"
 labels = ["creates:conformance/cuprite/export_refdes__worked_example/**", "creates:conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
-scope = ["docs/spec/cuprite/7_20_interchange.md", "conformance/cuprite/export_refdes__worked_example/**", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**"]
+scope = ["docs/spec/cuprite/7_20_interchange.md", "conformance/cuprite/export_refdes__worked_example/**", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**", "conformance/cuprite/reports/export_refdes_worked_example/card.md", "conformance/cuprite/reports/export_refdes_worked_example/expect_report.txt", "conformance/cuprite/reports/export_refdes_worked_example/src/psu.cup"]
 
 [[acceptance]]
 text = "7_20 refdes line says v0 citing N14-C149"
