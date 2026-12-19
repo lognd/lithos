@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T12:53:33Z"
+digest = "f7a9e27e194540a35d7730df4be22984cedb12346fbe61934eed5cd2fd448f29"
+exit_code = 0
+head = "8b9cf8df97949088e4c632863cf1ec8299a7687d"
+inline = """
+..\r
+----------------------------------------------------------------------\r
+Ran 2 tests in 0.181s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/tests/test_touch_manifest_sources.py"
+size = 105
+status = "measured"
+at = "2026-12-19T12:53:33Z"
+actor = "logandapp"
+rev = 1

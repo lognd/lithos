@@ -8,10 +8,10 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T12:51:32Z"
-updated = "2026-12-19T12:51:55Z"
+updated = "2026-12-19T12:53:33Z"
 scope = ["tools"]
 
 [[acceptance]]
 text = "preland s_nextest touches every tests/*.rs and src/*.rs containing CARGO_MANIFEST_DIR; tool test passes"
-bound = false
+bound = true
 +++
