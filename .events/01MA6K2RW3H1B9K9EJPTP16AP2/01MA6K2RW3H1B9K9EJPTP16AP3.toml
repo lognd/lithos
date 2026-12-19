@@ -1,0 +1,10 @@
+kind = "create"
+title = "spec: N14 rows L780-L782 (duty3 scale code, numeric check order, regolith-elem toml)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+acceptance = ["DECISIONS rows for Duty3 scale Q25518, one global numeric check order, regolith-elem toml are recorded; s05, s08, s32, CODES, 14.2 and design/model.grmb agree; case Q25505 duty3_scale_range renamed to Q25518; all spec gates pass"]
+at = "2026-12-19T07:25:53Z"
+actor = "logandapp"
+rev = 1
