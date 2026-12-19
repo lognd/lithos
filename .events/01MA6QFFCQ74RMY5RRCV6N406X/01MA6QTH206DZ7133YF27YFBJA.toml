@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T08:48:44Z"
+digest = "8cf8801e01741fc754f1f7675361675699fc52a2a1e90a74f6dc5bbe7d747587"
+exit_code = 0
+head = "c0c0d89ad2d9b048c9912bc04a6ef480e0f11dae"
+inline = """
+....................\r
+----------------------------------------------------------------------\r
+Ran 20 tests in 1.174s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -m unittest tools.tests.test_layer_lint"
+size = 124
+status = "measured"
+at = "2026-12-19T08:48:44Z"
+actor = "logandapp"
+rev = 1
