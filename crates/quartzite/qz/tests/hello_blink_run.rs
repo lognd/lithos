@@ -32,7 +32,6 @@ fn read(p: &Path) -> Vec<u8> {
     std::fs::read(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
-// frob:accept SYS013 because="the test forms the netlist with cuprite-board as the board compiler does and hands it to qz as bytes; qz carries no library edge to cuprite outside tests; drop when the carry flow is declared"
 /// The `BoardNetlist@1` text the cuprite compiler forms from the example's board over its packages.
 fn netlist() -> Vec<u8> {
     let ws = example();
