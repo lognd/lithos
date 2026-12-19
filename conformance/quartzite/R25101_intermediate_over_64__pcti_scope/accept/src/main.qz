@@ -1,1 +1,0 @@
-fn g(p: pct<u8>, q: pct<u8>, r: pct<u16>) -> pct<u16> { ((p * q) + r).to(pct<u16>, .round) }

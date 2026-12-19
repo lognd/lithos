@@ -6,7 +6,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:1:76"
-message_contains = ["not built in v0"]
+message_contains = ["decimal", "32"]
 witness = {}
 [accept]
 allow = []

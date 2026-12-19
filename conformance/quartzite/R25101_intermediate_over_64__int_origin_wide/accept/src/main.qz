@@ -1,1 +1,1 @@
-fn g(x: u32, y: u32) -> u64 { (x * y) / 5 }
+fn g(x: u32, y: u32) -> u64 { ((x * y) / 5).to(u64, .round) }

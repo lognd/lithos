@@ -1,7 +1,7 @@
 ### Q25513 duty_out_of_range
 Status: current. Pending: written before the check is built (decision N14-L790); the refuse/ source stays red until the checker emits this code.
 
-Rule: a plain pct<u8> is not admitted as a Pwm duty (N14-L790 M9). Layer: quartzite stage 2 (THIR, typed).
+Rule: a plain pct<u8> is not admitted as a Pwm duty (N14-L790). Layer: quartzite stage 2 (THIR, typed).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

@@ -6,7 +6,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:1:49"
-message_contains = [".to(sq<9, 31>)"]
+message_contains = [".to(sq<9, 15>"]
 witness = {}
 [accept]
 allow = []

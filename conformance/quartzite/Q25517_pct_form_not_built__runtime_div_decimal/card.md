@@ -1,7 +1,7 @@
 ### Q25517 pct_form_not_built
 Status: current. Pending: written before the check is built (decision N14-L790); the refuse/ source stays red until the checker emits this code.
 
-Rule: decimal divided by a run-time divisor is refused without a binary-fixed workaround (N14-L790 H1). Layer: quartzite stage 2 (THIR, typed).
+Rule: decimal divided by a run-time divisor is refused without a binary-fixed workaround (N14-L790). Layer: quartzite stage 2 (THIR, typed).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

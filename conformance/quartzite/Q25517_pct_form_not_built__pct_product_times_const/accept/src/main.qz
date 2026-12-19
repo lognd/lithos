@@ -1,0 +1,1 @@
+fn g(p: pct<u16>, q: pct<u16>) -> pct<u16> { (p * q).to(pct<u16>, .round, .sat) }

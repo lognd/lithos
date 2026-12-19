@@ -1,7 +1,7 @@
 ### R25001 narrowing_without_mode
 Status: current. Pending: written before the check is built (decision N14-L790); the refuse/ source stays red until the checker emits this code.
 
-Rule: raw.to(q31) with no mode is refused; raw.to(q31, .sat) is the accepted form (N14-L790 H2). Layer: quartzite stage 2 (THIR, typed).
+Rule: raw.to(q31) with no mode is refused; raw.to(q31, .sat) is the accepted form (N14-L790). Layer: quartzite stage 2 (THIR, typed).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

@@ -1,7 +1,7 @@
 ### Q25523 fixed_form_not_built
 Status: current. Pending: written before the check is built (decision N14-L790); the refuse/ source stays red until the checker emits this code.
 
-Rule: a shift on an sq is refused; the message gives the exact-form remedy (N14-L790 H2). Layer: quartzite stage 2 (THIR, typed).
+Rule: a shift on an sq is refused; the message gives the exact-form remedy (N14-L790). Layer: quartzite stage 2 (THIR, typed).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

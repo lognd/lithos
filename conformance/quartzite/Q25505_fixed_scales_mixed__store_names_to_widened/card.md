@@ -1,7 +1,7 @@
 ### Q25505 fixed_scales_mixed
 Status: current. Pending: written before the check is built (decision N14-L790); the refuse/ source stays red until the checker emits this code.
 
-Rule: the store message names the widened .to(sq<9, 31>) remedy (N14-L790 H2). Layer: quartzite stage 2 (THIR, typed).
+Rule: the store message names the .to(sq<9, 15>, ..) remedy of the target type (N14-L790). Layer: quartzite stage 2 (THIR, typed).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

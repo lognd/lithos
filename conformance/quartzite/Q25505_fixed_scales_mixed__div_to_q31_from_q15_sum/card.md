@@ -1,7 +1,7 @@
 ### Q25505 fixed_scales_mixed
 Status: current. Pending: written before the check is built (decision N14-L790); the refuse/ source stays red until the checker emits this code.
 
-Rule: `.div(n, .round, to: q31)` from a q15 sum uses the store rule (N14-L790 M5). Layer: quartzite stage 2 (THIR, typed).
+Rule: `.div(n, .round, to: q31)` from a q15 sum uses the store rule (N14-L790). Layer: quartzite stage 2 (THIR, typed).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
