@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["A store of pct<u16> into pct<u8> (let, result, state) reports Q25505 fixed_scales_mixed, never R25009; pct<u8> into pct<u16> is Q25505; nextest in quartzite-front passes"]
+moved = []
+at = "2026-12-19T06:18:47Z"
+actor = "logandapp"
+rev = 1
