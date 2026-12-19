@@ -2,13 +2,14 @@
 id = "01MA61PFSAN911JFB8AR04HDEP"
 title = "docs: apply newbie audit fixes to using_lithos, using_cup, hello README"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-19T02:22:05Z"
-updated = "2026-12-19T02:22:58Z"
+updated = "2026-12-19T01:55:36Z"
 labels = ["expedite_reason=qnv3y2v_overdue"]
 scope = ["docs/using_lithos.md", "docs/using_cup.md", "examples/hello/README.md"]
 
