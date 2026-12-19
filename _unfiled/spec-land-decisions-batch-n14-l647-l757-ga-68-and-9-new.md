@@ -4,10 +4,11 @@ title = "Spec: land decisions batch N14-L647..L757, GA-68 and 9 new codes"
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-19T01:00:47Z"
-updated = "2026-12-19T01:00:56Z"
+updated = "2026-12-19T01:01:17Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "docs/spec/galena/6_13_diagnostics.md", "docs/spec/lithos/04_regolith/4_4_affine_engine_and_two_bounds.md", "docs/spec/lithos/03_syntax/3_4_quantities.md"]
 
 [[acceptance]]
