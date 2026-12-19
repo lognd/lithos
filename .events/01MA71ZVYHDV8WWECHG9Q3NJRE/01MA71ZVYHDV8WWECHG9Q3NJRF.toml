@@ -1,0 +1,11 @@
+kind = "create"
+title = "CD2: conformance cases for dec/pct/rational/division-word fixed checks (red until checker)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["conformance/**"]
+acceptance = ["CD2 case dirs lint clean at the differential_required_missing 7 baseline; Q25304 fixed_runtime_divisor at corrected to the operator column"]
+at = "2026-12-19T11:46:27Z"
+actor = "logandapp"
+rev = 1
