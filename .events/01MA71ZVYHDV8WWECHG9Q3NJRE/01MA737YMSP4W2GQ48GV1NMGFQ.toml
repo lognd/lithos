@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "real: green CI run 50481103504 on caf43aa44; VF1 tip push pending"
+at = "2026-12-19T12:03:41Z"
+actor = "logandapp"
+rev = 1

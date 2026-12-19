@@ -2,13 +2,14 @@
 id = "01MA71ZVYHDV8WWECHG9Q3NJRE"
 title = "CD2: conformance cases for dec/pct/rational/division-word fixed checks (red until checker)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T11:46:27Z"
-updated = "2026-12-19T11:46:59Z"
+updated = "2026-12-19T12:03:41Z"
 scope = ["conformance/**"]
 
 [[acceptance]]
