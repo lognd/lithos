@@ -69,6 +69,7 @@
 | `Q25515 sat_product_past_63_bits` | `a *\| b` or `x *\|= e` whose exact product has interval corners past 63 bits (narrow an operand with `.to` and a mode, or give it an interval) | error | 2 THIR | 3.1 | row |
 | `Q25516 pct_beside_fixed` | `pct<uN>` and a `fixed` value in one operation or store with no `.to`, also at equal scale (write `.to(T)`; decision N14-L572) | error | 2 THIR | 8.1 | row |
 | `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u7>`, `pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
+| `Q25518 duty3_scale_out_of_range` | a `Duty3` whose binary fields share one scale outside `2^-1..2^-30`; a `Duty3` of pct fields is `Q25517 pct_form_not_built`, never `Q25518 duty3_scale_out_of_range` (decision N14-L648) | error | 2 THIR | 8.1 | row |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
 | `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | error | 2 THIR | 12.2 | row |

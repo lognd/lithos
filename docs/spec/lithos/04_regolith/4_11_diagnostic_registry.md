@@ -172,8 +172,10 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25216 epoch_mismatch` | instants of two epochs subtracted or compared (4.9 `time`); first raised by quartzite `Instant` ([quartzite](../../quartzite/README.md)) |
 | `R25217 polarity_mixed` | `and` or `or` on two `signal`s of different polarity ([quartzite](../../quartzite/README.md)) |
 | `R25218 bare_int_to_port` | a bare integer written to a port ([quartzite](../../quartzite/README.md)) |
+| `R25219 serial_width_invalid` | `before` or `after` width outside `1..=64` |
 | `R25220 pi_powers_inexact` | a proof-position expression mixing pi powers (`1rad + 1deg`), which is only a tight interval (4.2) |
 | `R25221 posture_waiver_misplaced` | a posture-waiver slug used away from its registered site, or twice in one program (4.6); in edition 0.1 no language registers a posture-waiver site, so the slug `timing_measured` written in any waiver is this code (quartzite timing is the A5 release premise, quartzite s00); not waivable |
+| `R25222 fixed_raw_container` | a store or cast of a `bits<k>`, integer or byte value into `sq<m,n>` / `uq<m,n>` without `T.from_bits`, or `from_bits` with `k` not equal to `m+n` or the container width |
 | `R25301 kind_mismatch` | same dimension, different kind (`N*m` with `J`), or unequal dimensions in a sum, a difference, a comparison or a store: every kind fixes its dimension, so a dimension mismatch is a missing row of the kind operation table and prints this code with both exponent vectors (decision Q286) ([3. Syntax](../03_syntax/README.md)) |
 | `R25302 gauge_absolute_mixed` | a gauge pressure combined with an absolute one ([3. Syntax](../03_syntax/README.md)) |
 | `R25303 absolute_in_delta_position` | an absolute temperature in a delta position ([3. Syntax](../03_syntax/README.md)); template: "`<expr>` is an absolute temperature (`degC`) where a temperature difference is expected. Write the difference in the plain scale unit (`25K`), or subtract two absolute temperatures." (the glued unit `ddegC` is retired, 3.4, 3.A) |
@@ -202,9 +204,10 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25414 operand_outside_domain` | `<op>` over `<expr>` whose worst-case interval `<lo>..=<hi>` leaves the domain of `<op>` (a divisor containing zero, a negative `sqrt` or `log` operand) (4.4), or an exact argument outside a member's inline domain, an argument at which the 4.7 ladder ends without a pair included (4.7, Ladder exhaustion; decision N14-L401); emitter `kernel(type_spine)` (crate `regolith-uncertain`), stage 2, v0 |
 | `R25415 interval_half_open_quantity` | `a..b` on a non-integer quantity (3.4, CANON K15); fixed `report`, not waivable; fix-it `..=` |
 | `R25416 stat_in_bound_position` | a `Stat` value (`.stat(k sigma)`) where a bound is required (4.4, 4.5, 4.6); fix-it `.wc`; not waivable (decision N14-L316) |
+| `R25418 exact_value_over_cap` | a kernel exact value passes the cap: more than 65536 bits in a numerator or denominator, or `\|k\| > 64` in `pi_pow` (4.2; decision N14-L688); not waivable |
 | `R25502 float_class_implicit` | an implicit `ieee f32` to `f32` conversion, which could introduce NaN or infinity ([quartzite](../../quartzite/README.md)) |
-| `R25503 float_class_crossing` | an implicit `f32` to `f64` widening with no stated conversion ([quartzite](../../quartzite/README.md)) |
-| `R25505 overflow_path` | a plain operator whose result can overflow ([quartzite](../../quartzite/README.md)) |
+| `R25503 float_class_crossing` | a float class crossing with no stated conversion: `f32` and `f64` mixed, or float with int ([quartzite](../../quartzite/README.md); kernel predicate) |
+| `R25505 overflow_path` | a plain operator whose result can overflow (kernel predicate, first raised by [quartzite](../../quartzite/README.md)) |
 | `R25506 float_equality` | `==` on a float (4.2) |
 | `R25507 tolerance_under_error` | a tolerance narrower than the computed error ([quartzite](../../quartzite/README.md)) |
 | `R25610 stateful_mode_on_var` | a stateful storage mode on a `var` ([quartzite](../../quartzite/README.md)) |
@@ -218,6 +221,7 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R25906 waiver_binding_changed` | a waiver whose bound carry `self_hash` or site content address changed since the waiver was written (4.6; never a record of slug `unsafe`; decision Q259); template: "the waived `<thing>` changed since the waiver at `<site>` was written. Re-review the waiver and re-commit it, or delete it." |
 | `R25907 spread_cycle` | a spread `..<x>` that reaches its own body (3.6 Spread, decision N14-L347); not waivable |
 | `R25908 spread_kind_differs` | a spread `..<x>` of a kind other than the body's (3.6 Spread, decision N14-L347); not waivable |
+| `R25910 row_without_expiry` | a `.vendor`, `.shop_measured` or `.assumed` capability row with no `expires:` (4.9); not waivable (decision N14-L721) |
 | `R26001 no_edge` | a `use` whose (exporter product, reader product, name) is not in the edge table (CANON K4, [2.4.7](../02_boundaries/2_4_interface_catalogue.md)) ([2.4.6](../02_boundaries/2_4_interface_catalogue.md) check 1) |
 | `R26002 registry_mismatch` | a carry name unregistered, or its stored type or schema version differs from the registry ([2.4.6](../02_boundaries/2_4_interface_catalogue.md) check 2) |
 | `R26003 subject_unresolved` | a subject, `@rev` or `#key` that does not exist, is unregistered or is orphaned ([2.4.6](../02_boundaries/2_4_interface_catalogue.md) check 3), or a carry that reads a `derived` binding before its first `derive` ([4.8](4_8_carries.md)) |
