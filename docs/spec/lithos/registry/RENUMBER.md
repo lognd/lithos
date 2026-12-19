@@ -439,6 +439,7 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | code | slug | owner | tier | decision and family |
 |---|---|---|---|---|
 | C50303 | net_type_mismatch | cuprite | v0 | nov14 round 1, decision N14-C14, ERC E3; family 503 |
+| C50312 | pull_path_not_waivable | cuprite ERC E3 | v0 | decision N14-L799; family 503, C50310 and C50311 reserved |
 | C53110 | board_declaration_missing | cuprite | v0 | nov14 round 1, decision N14-C4; family 531 |
 | C53111 | series_pin_placed_twice | cuprite | v0.5 | nov14 round 1, decision N14-C15; family 531 |
 | C53112 | series_part_not_two_terminal | cuprite | v0.5 | nov14 round 1, decision N14-C15; family 531 |

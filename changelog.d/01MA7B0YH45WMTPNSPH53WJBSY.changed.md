@@ -1,0 +1,1 @@
+Spec: twelve provisional ERC and pull_path rulings recorded as decision rows N14-L792 to N14-L799; the 7.5 intro no longer calls the whole of E7 v0.5 (only the rise half is); new code C50312 pull_path_not_waivable; E5, E6, E10, E16 and E25 cells and the 7.11 derating paragraph gain the ruled reading.

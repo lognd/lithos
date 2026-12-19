@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C50312_pull_path_not_waivable/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C50312"
+slug = "pull_path_not_waivable"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["pull_path"]
