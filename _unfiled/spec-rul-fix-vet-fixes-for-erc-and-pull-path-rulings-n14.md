@@ -8,10 +8,10 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T14:40:33Z"
-updated = "2026-12-19T14:40:45Z"
+updated = "2026-12-19T14:58:56Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/lithos/registry/**", "conformance/cuprite/**", "changelog.d/*"]
 
 [[acceptance]]
 text = "All three High and eight Medium findings of the ERC rulings vet are resolved in DECISIONS, 7_5, 7_18, CODES and RENUMBER; new rulings have conformance case stubs; preland passes"
-bound = false
+bound = true
 +++
