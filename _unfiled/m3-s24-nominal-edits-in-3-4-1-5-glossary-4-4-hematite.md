@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:39:22Z"
+updated = "2026-12-19T04:39:23Z"
 idempotency_key = "plan-2026-12-19-M3"
 scope = ["docs/spec/lithos/03_syntax/3_4_quantities.md", "docs/spec/lithos/03_syntax/1_5_words_met_early.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/04_regolith/4_4_affine_engine_and_two_bounds.md", "docs/spec/hematite/HEMATITE_SPEC.md"]
 
@@ -26,7 +26,7 @@ bound = true
 
 [[acceptance]]
 text = "examples 10.0075mm, 9.9925mm, 7.95mm stated"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "gates.py shows no new rc=1"
