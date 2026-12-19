@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "corpus-only stub cases; base CI red for unrelated in-flight spec work, local gates (lint, gates.py, fmt, clippy, nextest lithos-conformance) green"
+at = "2026-12-19T05:33:42Z"
+actor = "logandapp"
+rev = 1
