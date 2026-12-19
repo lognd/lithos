@@ -11,7 +11,8 @@ setup were accepted; the image sends no byte. Do not read this example as a work
 lithos.toml                     the workspace manifest (the blinky layout)
 board/sensor_board.cup          the board (cuprite): usart1 on pa9 and pa10
 hello/hello.qz                  the firmware: takes and initialises usart1; the task body is empty
-hello/gaps/hello.qz.gap         the real program (split, Usart<Tx>, print); qz does not read it
+hello/gaps/hello.qz.gap         the real program, kept as text: `split` divides a serial port into send and receive handles,
+                                `Usart<Tx>` is the send-only handle type, `print` writes a string to it; qz does not read it
 hello/tests/hello_prints.qz     a simulation test: written, not executed
 pkgs/                           vendored packages (the serial fixture rows are laid over lib.st)
 ```
@@ -26,9 +27,13 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ../../target/debug/qz build
 ```
 
+(Use `$CARGO_TARGET_DIR/debug/cup` and `qz` if that variable is set; `.exe` on Windows.)
+
 `qz check` and `qz build` end exit 0 (the empty task and the port setup were accepted). Both print
 `usart usart1: 8n1, baud 115200 asked, 115176 given (brr 1476), tx_queue 64 (not allocated: the transmit path is not built)`;
 that line is the report of the port setup, not output of the program, which prints nothing.
+`brr` is the baud-rate register value the setup writes; 115176 is the nearest rate the clock divides to,
+about 0.02 percent off the 115200 asked.
 
 ## What works
 

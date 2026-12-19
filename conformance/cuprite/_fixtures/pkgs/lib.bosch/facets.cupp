@@ -45,5 +45,5 @@ facet bno055 {
         normal:  { vdd: 8mA..=13.2mA, vddio: 0mA..=0.26mA },
         suspend: { vdd: 0uA..=40uA, vddio: 0uA..=8uA },
     },
-    thermal: { t_j_max: 125degC, theta_jp: 0.01[W/K] },
+    thermal: { t_j_max: 125degC, theta_jp: 100[K/W] },
 } source datasheet(page: 1, table: "fixture")
