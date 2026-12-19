@@ -2,7 +2,7 @@
 id = "01MA5X1KMZ0WD8F1PWRKY9NE5V"
 title = "Spec: land decisions batch N14-L647..L757, GA-68 and 9 new codes"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
