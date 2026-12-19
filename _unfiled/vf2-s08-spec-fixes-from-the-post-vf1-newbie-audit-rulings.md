@@ -2,7 +2,7 @@
 id = "01MA73SX85JQ552J5ZB7KF1HB1"
 title = "VF2 -- s08 spec fixes from the post-VF1 newbie audit (rulings 2026-12-19)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
