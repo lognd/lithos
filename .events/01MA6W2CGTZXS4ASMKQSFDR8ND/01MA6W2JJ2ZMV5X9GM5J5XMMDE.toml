@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "CI-red hardening fix; prior cycle 2026-12-17..18 is overdue and closing it belongs to the dispatcher, not this ticket"
+at = "2026-12-19T10:03:04Z"
+actor = "logandapp"
+rev = 1
