@@ -1,0 +1,51 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T07:05:26Z"
+digest = "64b57c9afe407c40bdf98ca54bb4880cb02decfe1d6024ca160ebe648710727a"
+exit_code = 0
+head = "cee9b9108752f281c22477f8b17d1751e9b7e09a"
+inline = '''
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.28s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 16779422-fc78-4852-af4c-5680117d4486 with nextest profile: default
+    Starting 23 tests across 2 binaries
+        PASS [   0.162s] cup::cli an_unbuilt_construct_and_an_unbuilt_verb_exit_3
+        PASS [   0.182s] cup::cli a_board_that_states_no_unproved_row_prints_none_and_counts_the_base_rows
+        PASS [   0.193s] cup::cli an_unknown_argument_and_an_unknown_board_are_refused
+        PASS [   0.194s] cup::cli deny_unchecked_names_each_unchecked_require_row
+        PASS [   0.349s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+        PASS [   0.168s] cup::cli unchecked_requires_are_counted_and_do_not_change_the_exit_code
+        PASS [   0.354s] cup::cli a_wrong_board_is_refused_and_leaves_no_netlist
+        PASS [   0.356s] cup::cli deny_unchecked_refuses_the_erc_rows_it_never_runs_and_publishes_nothing
+        PASS [   0.168s] cup::cli workspace_takes_the_next_word_even_when_it_is_a_flag
+        PASS [   0.170s] cup::cli without_the_flag_the_exit_and_the_published_netlist_are_unchanged
+        PASS [   0.015s] cup::bin/cup erc_report::tests::a_row_with_no_code_is_never_no_subject
+        PASS [   0.018s] cup::bin/cup erc_report::tests::an_empty_subject_on_a_complete_netlist_is_checked_no_subject
+        PASS [   0.017s] cup::bin/cup erc_report::tests::an_empty_subject_on_an_incomplete_netlist_is_unchecked
+        PASS [   0.020s] cup::bin/cup erc_report::tests::an_unproved_row_is_unchecked_and_named_unproved
+        PASS [   0.017s] cup::bin/cup erc_report::tests::an_unproved_row_replaces_its_plain_entry
+        PASS [   0.022s] cup::bin/cup erc_report::tests::nothing_reported_is_the_base_set
+        PASS [   0.025s] cup::bin/cup erc_report::tests::unproved_beats_an_empty_subject
+        PASS [   0.440s] cup::cli check_says_why_a_chain_has_no_map
+        PASS [   0.466s] cup::cli the_bldc_esc_example_board_forms_its_netlist
+        PASS [   0.477s] cup::cli check_notes_the_sketch_parts_a_chain_map_is_read_over
+        PASS [   0.481s] cup::cli check_refuses_a_divider_resistor_with_no_tolerance
+        PASS [   0.511s] cup::cli check_compares_the_layout_file_the_board_names
+        PASS [   0.379s] cup::cli the_flag_is_taken_before_or_after_the_board_and_never_twice
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.542s] 23 tests run: 23 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup"
+size = 2854
+status = "measured"
+test_count = 23
+tests_digest = "5f5d12e5525676404bc94a459eaf6c79b3695aa355bf6f6fd9b2f526743f00a7"
+at = "2026-12-19T07:05:26Z"
+actor = "logandapp"
+rev = 1
