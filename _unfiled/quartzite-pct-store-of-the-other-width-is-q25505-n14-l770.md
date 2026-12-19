@@ -2,7 +2,7 @@
 id = "01MA6F7SEE9SGM94Z005PQWXV9"
 title = "quartzite: pct store of the other width is Q25505 (N14-L770)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
