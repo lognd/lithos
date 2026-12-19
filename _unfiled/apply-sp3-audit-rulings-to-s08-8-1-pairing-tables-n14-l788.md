@@ -2,7 +2,7 @@
 id = "01MA6XQSXG0KW8FXW3T2VYAZVF"
 title = "Apply SP3 audit rulings to s08 8.1 pairing tables, N14-L788, CODES and mirrors"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
