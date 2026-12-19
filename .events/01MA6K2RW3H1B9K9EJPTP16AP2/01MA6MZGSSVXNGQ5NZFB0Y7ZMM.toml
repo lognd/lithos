@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec-only ticket; no Rust changed; gates run in worktree"
+at = "2026-12-19T07:50:00Z"
+actor = "logandapp"
+rev = 1
