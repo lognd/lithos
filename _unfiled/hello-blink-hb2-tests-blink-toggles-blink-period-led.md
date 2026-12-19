@@ -8,11 +8,11 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T01:21:50Z"
-updated = "2026-12-19T01:30:46Z"
+updated = "2026-12-19T01:43:44Z"
 labels = ["creates:examples/hello_blink/blink/tests/**", "creates:examples/hello_blink/board/tests/**", "creates:changelog.d/*hello_blink_tests*"]
 scope = ["examples/hello_blink/blink/tests/**", "examples/hello_blink/board/tests/**", "changelog.d/*hello_blink_tests*"]
 
 [[acceptance]]
 text = "the test files are read by cup check and qz check/qz test without a syntax or name error; qz test reports not executed, honestly"
-bound = false
+bound = true
 +++
