@@ -1366,3 +1366,40 @@ fn every_example_image_binds_nmi_and_hardfault_to_a_trap_handler() {
         clear_dir(&ws);
     }
 }
+
+/// The `hello_blink` template: its small board forms a netlist, `qz check` and `qz build` accept the
+/// firmware over it, exit 0. The ELF is written; nothing here runs the image (`qz test` executes no
+/// pin, timer or interrupt behaviour yet).
+#[test]
+fn the_hello_blink_template_checks_and_builds() {
+    let ws = scratch_dir("hello_blink");
+    clear_dir(&ws);
+    copy_dir(&examples().join("hello_blink"), &ws);
+    clear_dir(&ws.join(".lithos"));
+    let board = std::fs::read_to_string(ws.join("board/blink_board.cup")).expect("the board");
+    let run = ws.join(".lithos/run/board/cuprite");
+    std::fs::create_dir_all(&run).expect("mkdir");
+    std::fs::write(
+        run.join("blink_board@a.board_netlist.lart"),
+        netlist_of(&ws, &board),
+    )
+    .expect("write");
+    for verb in ["check", "build"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+            .arg(verb)
+            .current_dir(&ws)
+            .output()
+            .expect("qz runs");
+        let all = [out.stdout, out.stderr].concat();
+        let all = String::from_utf8_lossy(&all);
+        assert_eq!(out.status.code(), Some(0), "{verb}: {all}");
+        assert!(
+            all.contains(&format!("{verb}: 0 error, 0 report; exit 0")),
+            "{all}"
+        );
+    }
+    assert!(
+        ws.join("derived/quartzite/blink").is_dir(),
+        "no build output"
+    );
+}

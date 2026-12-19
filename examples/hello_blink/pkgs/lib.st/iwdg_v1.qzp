@@ -1,0 +1,19 @@
+block: IWDG_V1;
+// fixture: conformance/quartzite/_fixtures/g4/iwdg_v1.qzp, tickets ~MEQPQZ0, ~MVX70PM, form of quartzite 16.1b (N14-Q244,
+// N14-Q254). FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 Rev 9 (March 2025) 35.4 IWDG registers: KR @ 0x00
+// (keys 0xCCCC start, 0x5555 access, 0xAAAA refresh, 35.3.2), PR @ 0x04 (PR[2:0], 35.4.2), RLR @ 0x08 (RL[11:0]),
+// SR @ 0x0C (PVU bit 0, RVU bit 1, WVU bit 2, 35.4.4); the start order is 35.3.2 "window option is disabled" steps
+// 1 to 6 (N14-Q261, ticket ~NE3CGSC: step 5 awaits PVU and RVU before the refresh; 35.4.4 waives the wait only
+// outside low-power entry, and a refresh during RVU has no stated reload; 42ms is five periods of LSI / 256 at 31 kHz).
+// ~1GCJYXK: offsets, fields, keys, dividers and steps rechecked against RM0440 Rev 9: verified. Not verified: the
+// 42ms bound. 35.4.4 says an update "takes up to five cycles" without naming the clock; read as the divided LSI,
+// five periods at the DS12288 Table 45 minimum of 29.5 kHz are 43.4 ms, more than 42ms.
+register KR @ 0x00: Kr { KEY: u16 wo, _: u16 };
+register PR @ 0x04: Pr { PR: u3 rw, _: u29 };
+register RLR @ 0x08: Rlr { RL: u12 rw, _: u20 };
+register SR @ 0x0C: Sr { PVU: bool ro, RVU: bool ro, WVU: bool ro, _: u29 };
+register WINR @ 0x10: Winr { WIN: u12 rw, _: u20 } = 0x0FFF;   // RM0440 Rev 9 35.4.5 (reset 0x0FFF); WVU of SR gates the update (35.4.4); read once, not rechecked
+divide { prescaler: { field: PR.PR, by: [4, 8, 16, 32, 64, 128, 256, 256] } }   // source: RM0440 Rev 9 35.4.2, PR 000 /4 to 110 /256, 111 /256
+sequence start(w, prescaler, reload) { steps { w.KR.KEY = 0xCCCC; w.KR.KEY = 0x5555; w.PR.PR = prescaler; w.RLR.RL = reload; await w.SR.PVU == false within 42ms; await w.SR.RVU == false within 42ms; w.KR.KEY = 0xAAAA; } }
+sequence kick(w) { steps { w.KR.KEY = 0xAAAA; } }
+sequence window(w, win) { steps { w.KR.KEY = 0x5555; w.WINR.WIN = win; await w.SR.WVU == false within 42ms; } }   // the `window p%` word of `supervise root` (quartzite 21.4); absent from a block without WINR

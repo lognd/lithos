@@ -1,0 +1,7 @@
+use cuprite:blink_board@a.board_netlist as board;
+probe led_falls: board.led.fell();                   // one falling edge per 1s; no probe sees both edges, so the period is read on the falls
+
+test blink_period for blink runs [sim] {
+    duration 5s;
+    expect period: count(led_falls) in 4..=5;         // falls 1s apart over 5s: 4 or 5 depending on the first-run phase
+}

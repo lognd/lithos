@@ -175,7 +175,7 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 - New full cases: `G40301_comb_cycle__out_port_self` (GA-59), `G70301_safe_off_unproved__kill_not_trip` and `__beat_source` (GA-62), `G90101_target_cannot_honor__block_param`, `G30102_reset_domain_crossing__no_reset_entry` (GA-63), `G20502_elab_arg_missing__stages` (GA-64, the first runnable case of the code).
 - New stub cases (sketched sources in the card, no workspace): `G70301_safe_off_unproved__off_check_refuted` (needs the off-proof checker), `G30102_reset_domain_crossing__other_domain`, `G90101_target_cannot_honor__clock_source`, `__pll_ref_set`, `__t_co_skew` (each needs a cuprite board fixture variant, named in its card).
 - `G70301_safe_off_unproved__two_heartbeat_ports` is renamed `__heartbeat_ports` (the cause word, GA-62). The five older `G70301` stanzas now carry `witness = { cause = "<word>" }` and the word in `message_contains`; the unqualified case is `enable_field_missing`.
-- `off_check_unproved` of `G70301 safe_off_unproved` is cased by the stub `G70301_safe_off_unproved__off_check_unproved` (ticket 9XJ9CYN); a `timeout` reason needs the fixture proving stage of 11.11 (UNVERIFIED).
+- `off_check_unproved` of `G70301 safe_off_unproved` is cased by the case `G70301_safe_off_unproved__off_check_unproved` (reason `bound_k`, fixture outcome per N14-L644); other reasons have no source route.
 - `G40302_comb_path_unassigned` (A108): the second site moved to the port in the header (`1:20`, message `led`), GA-60.
 - Weak check, kept (U4): A52's `message_contains` holds `aux_rst` and `sys_rst`, which the template does not print.
 
@@ -188,6 +188,6 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
   `G30102_reset_domain_crossing` and `__no_reset_entry` -> `G30112_reset_entry_count` and `G30112_reset_entry_count__no_reset_entry`; `G30102_..__other_domain` -> `G30102_reset_domain_crossing` (stub);
   `G90101_..__t_co_skew`, `__block_param`, `__part_family`, `__clock_source`, `__pll_ref_set` -> `G90108_gate_outputs_split_banks` (stub), `G90109_block_kit_param`, `G90110_part_not_in_kit`, `G90111_clock_source_unknown`, `G90112_pll_ref_set_unsupported`.
 - New stub case: `G70311_duty_cone_leaf_unchecked` (release-build refusal of a model-free duty-cone leaf; needs the 6.9 cone walk).
-- `off_check_unproved`: see the stub `G70301_safe_off_unproved__off_check_unproved`.
+- `off_check_unproved`: see the case `G70301_safe_off_unproved__off_check_unproved`.
 - The weak check on A52 (`aux_rst`, `sys_rst`) is kept; the card now sits under `G30112 reset_entry_count`.
 - Not in this lane: `docs/spec/quartzite/.../00_17_registers_and_register_groups.md` line 70 still cites `G70301 safe_off_unproved` for the enable field; it is now `G70306 enable_field_missing` / `G70307 enable_not_reset_on_trip`.

@@ -184,7 +184,7 @@ The `T` block this chapter owns (11.5) has these cases (all under `conformance/l
 | `T50207 twin_disagreement` | `check` | a twin and a bench result that disagree inside `.wc` (level `report`) | matching results |
 | `T50208 cal_expired` | `check --release --as-of <date>` | an instrument whose `cal` window ends before the reading | an instrument in calibration |
 | `T50209 rev_netlist_changed`, `T50210 site_unresolved` | `check --release` | a netlist edit under a benched `@rev`; a waiver on a vanished site | `rev c`; remap the site |
-| `T50211 retest_limit`, `T50212 serial_nonconforming` | `check --release` | three retest dispositions; a nonconforming serial with a `fail` entry | two retests; a counted `assume(..)` |
+| `T50211 retest_limit`, `T50212 serial_nonconforming` | `check --release` | three retest dispositions; a nonconforming serial with a `fail` entry; 3 of 10 serials excluded, all passing | two retests; a counted `assume(serial_nonconforming, ..)` per serial |
 | `T50213 rig_undeclared` | `bench import --rig bench9` | no `rig bench9` declaration | declare the rig |
 | `T50301 custody_missing` | `bench import` | a sheet whose operator is not the key's manifest name | the matching operator |
 | `T50302 bench_ledger_unresolved` to `T50307 bench_ledger_clock_behind` | `check --release`, `bench import --submit` | a store fixture missing an entry, behind, diverged, locked, with a bad `supersedes` link, or with a head dated after the clock | the consistent store |
