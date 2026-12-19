@@ -154,3 +154,33 @@ facet r_10k_0402_1pct {
     r: 10kohm +/- 1%,
     ratings: { p: 0W..=0.063W },
 } source datasheet(page: 1, table: "fixture")
+facet gate_driver_3ph {
+    mpn: "FX-GATE_DRIVER_3PH", maker: "fixture", class: gate_driver, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-19" },
+    pin_roles: { gate_hi_out: [gha, ghb, ghc], gate_lo_out: [gla, glb, glc], phase_sh: [sha, shb, shc] },
+    pins: {
+        gha: { pads: [1], kind: signal, drive: push_pull },
+        ghb: { pads: [2], kind: signal, drive: push_pull },
+        ghc: { pads: [3], kind: signal, drive: push_pull },
+        gla: { pads: [4], kind: signal, drive: push_pull },
+        glb: { pads: [5], kind: signal, drive: push_pull },
+        glc: { pads: [6], kind: signal, drive: push_pull },
+        sha: { pads: [7], kind: signal, input: true },
+        shb: { pads: [8], kind: signal, input: true },
+        shc: { pads: [9], kind: signal, input: true },
+    },
+} source datasheet(page: 1, table: "fixture")
+
+facet gate_driver_3ph_nosh {
+    mpn: "FX-GATE_DRIVER_3PH_NOSH", maker: "fixture", class: gate_driver, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-19" },
+    pin_roles: { gate_hi_out: [gha, ghb, ghc], gate_lo_out: [gla, glb, glc] },
+    pins: {
+        gha: { pads: [1], kind: signal, drive: push_pull },
+        ghb: { pads: [2], kind: signal, drive: push_pull },
+        ghc: { pads: [3], kind: signal, drive: push_pull },
+        gla: { pads: [4], kind: signal, drive: push_pull },
+        glb: { pads: [5], kind: signal, drive: push_pull },
+        glc: { pads: [6], kind: signal, drive: push_pull },
+    },
+} source datasheet(page: 1, table: "fixture")

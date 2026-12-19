@@ -38,7 +38,7 @@ use toml::{Table, Value};
 
 /// The corpus root, `conformance/quartzite/_toolchain/` of the workspace.
 pub fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/quartzite/_toolchain")
+    repo_root().join("conformance/quartzite/_toolchain")
 }
 
 /// The kinds of toolchain case (29.5.7 table).
@@ -820,8 +820,48 @@ pub fn read_source(case_dir: &Path) -> Result<SourceToml, String> {
 }
 
 /// The repository root, against which the paths of a [`SourceToml`] are read.
+///
+/// Found at run time, never baked in at compile time: worktrees share one build directory, so a path
+/// recorded by a build made in another (since removed) checkout would be stale here.
+///
+/// # Panics
+/// When no ancestor of the working directory or of the test executable holds a workspace
+/// `Cargo.toml` (fail closed, rather than read from a guessed place).
 pub fn repo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+    use std::sync::OnceLock;
+    static ROOT: OnceLock<PathBuf> = OnceLock::new();
+    ROOT.get_or_init(|| {
+        let starts = [std::env::current_dir().ok(), std::env::current_exe().ok()];
+        starts
+            .iter()
+            .flatten()
+            .find_map(|s| find_workspace_root(s))
+            .unwrap_or_else(|| {
+                panic!(
+                    "quartzite-corpus: no workspace Cargo.toml (with [workspace]) above the working \
+                     directory {:?} or the executable {:?}; run the tests from inside the checkout",
+                    std::env::current_dir().ok(),
+                    std::env::current_exe().ok()
+                )
+            })
+    })
+    .clone()
+}
+
+/// The nearest ancestor of `start` (itself included) whose `Cargo.toml` has a `[workspace]` table.
+fn find_workspace_root(start: &Path) -> Option<PathBuf> {
+    find_workspace_root_with(start, &|d| fs::read_to_string(d.join("Cargo.toml")).ok())
+}
+
+/// [`find_workspace_root`] over `manifest`, which returns the `Cargo.toml` text of a directory.
+fn find_workspace_root_with(
+    start: &Path,
+    manifest: &dyn Fn(&Path) -> Option<String>,
+) -> Option<PathBuf> {
+    start.ancestors().find_map(|d| {
+        let table: Table = manifest(d)?.parse().ok()?;
+        table.contains_key("workspace").then(|| d.to_path_buf())
+    })
 }
 
 /// `trace.txt` of an `interp` or `e2e` case, as bytes.
@@ -1056,6 +1096,31 @@ pub fn hex_bytes(s: &str) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one() {
+        let nested = Path::new("/w/a/b");
+        let none = |_: &Path| None;
+        assert_eq!(find_workspace_root_with(nested, &none), None);
+        let package_only =
+            |d: &Path| (d == Path::new("/w")).then(|| "[package]\nname = \"x\"\n".to_string());
+        assert_eq!(find_workspace_root_with(nested, &package_only), None);
+        let workspace =
+            |d: &Path| (d == Path::new("/w")).then(|| "[workspace]\nmembers = []\n".to_string());
+        assert_eq!(
+            find_workspace_root_with(nested, &workspace),
+            Some(PathBuf::from("/w"))
+        );
+    }
+
+    #[test]
+    fn repo_root_is_this_checkout() {
+        assert!(
+            repo_root()
+                .join("conformance/quartzite/_toolchain")
+                .is_dir()
+        );
+    }
 
     #[test]
     fn hex_forms() {
