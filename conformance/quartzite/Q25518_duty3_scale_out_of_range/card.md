@@ -1,7 +1,7 @@
-### Q25505 fixed_scales_mixed
+### Q25518 duty3_scale_out_of_range
 Status: current
 
-Rule: a `Duty3` whose binary fields are at several scales, or all at one scale outside `2^-1..2^-30`, is refused `Q25505 fixed_scales_mixed` (quartzite 8.1, N14-L643); it is not a new code, and a `Duty3` of `pct` fields is `Q25517 pct_form_not_built` instead. Case: all three fields at `f = 0` (`2^0`, outside `2^-1..2^-30`).
+Rule: a `Duty3` whose binary fields share one scale outside `2^-1..2^-30` is refused `Q25518 duty3_scale_out_of_range` (quartzite 8.1, decisions N14-L648, N14-L780); the message names the allowed range and the scale found and never a `.to`. Fields at several scales stay `Q25505 fixed_scales_mixed`, and a `Duty3` of `pct` fields is `Q25517 pct_form_not_built` instead. Case: all three fields at `f = 0` (`2^0`, outside `2^-1..2^-30`).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
@@ -19,7 +19,7 @@ task chop(pwm: Pwm3) {
 run chop(pwm) every 20us deadline 20us budget 4us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf chop; }
 ```
-Expected: `Q25505 fixed_scales_mixed` at `src/main.qz:10:5`.
+Expected: `Q25518 duty3_scale_out_of_range` at `src/main.qz:10:5`.
 
 Fix (`accept/`): write the fields at one scale inside `2^-1..2^-30`, such as `f = 13`.
 

@@ -41,13 +41,14 @@ name    := [a-z0-9-]+                   ; SP is one or more spaces
 Reading rules, each a gate 1 failure when broken: (1) names are unique across records; (2) a dependency pattern expands over `crate` records only and never to the record itself, and must match at least one; (3) every workspace package (from `cargo metadata`) is either the name of one `crate` record or matched by the members of exactly one `group` record; (4) the package's manifest directory is `crates/<area>/<package>/` (14.1.2); (5) the expanded graph is acyclic; (6) the 14.2.1 fence equals the derived layers, one line per layer, nodes in the order of their records here. A record may name a crate that does not exist yet; the lint reports it as `planned`, not as an error.
 
 ```crate-graph
-# L0. Externals: regolith-num (bigint, serde), regolith-diag (serde, toml), lithos-protocol (serde).
+# L0. Externals: regolith-num (bigint, serde), regolith-diag (serde, toml), lithos-protocol (serde). Also toml: regolith-units, regolith-carry, regolith-elem.
 crate regolith-num         regolith : -
 crate regolith-diag        regolith : -
 crate lithos-protocol      lithos   : -
 # Kernel. regolith-elem holds the numeric-profile members a band or a variate needs (14.1.3).
 crate regolith-units       regolith : regolith-num regolith-diag
 crate regolith-hash        regolith : regolith-num
+# External: toml (parse, serde) for data/profile_v1.toml (decision N14-L782); no edge to regolith-structured or regolith-uncertain.
 crate regolith-elem        regolith : regolith-num
 crate regolith-uncertain   regolith : regolith-num regolith-units regolith-hash regolith-elem regolith-diag
 crate regolith-syntax      regolith : regolith-num regolith-units regolith-hash regolith-diag

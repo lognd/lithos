@@ -25,7 +25,35 @@
 
 Policy (decisions N14-L760, N14-L762): a store, compare, sum or `min`/`max` never changes a scale; widen with `.to` (exact in that direction, no rounding word). Integer widening is silent only because every integer has scale 1. A message that refuses a mixed scale names the `.to` that aligns it.
 
-**Check order at one site (decision N14-L770).** First the operand-class codes, which refuse a pairing outright (`Q25502`, `Q25512`, `Q25516`, `Q25517`, `Q25520`, `Q25523`; operand types are formed and checked at their own declaration). Then, for the types and values at the site, in this one global order: `Q25505 fixed_scales_mixed`, `R10201 syntax_unexpected`, `R25223 fixed_width_over_64`, `Q25521 fixed_range_invalid`, `R25222 fixed_raw_container`, `R25101 intermediate_over_64`, `R25009 fixed_precision_lost`, `R25001 narrowing_without_mode`, `Q25519 fixed_sign_mixed`. `R10201`, `R25223` and `Q25521` apply to a type written at the site. The store of an `S4` value into an `S2` place is `Q25505` everywhere; `.to` from `S4` to `S2` keeps its `R25009` rounding-word requirement.
+**Check order at one site (decisions N14-L770, N14-L781).** One diagnostic per site, every site checked. A site is one operator, store, constructor, `.to`, written type or literal; it reports the first code of the table below that it violates and no other. The sites of a file are visited in evaluation order (inner before outer, left to right), so each faulty site reports once and the report order is fixed. A site whose operand is a refused sub-expression is not checked against codes that depend on that operand and adds no cascade code; the build is refused through the sub-site. Where the table is silent the earlier code wins and the site is refused, never accepted.
+
+| Phase | Step | Code | Fault |
+|---|---|---|---|
+| type formation | T0 | `Q25517 pct_form_not_built` | a `%` literal of more than 4 written places (before any other fault) |
+| type formation | T1 | `Q25511 pct_width_invalid` | a `pct` width that is no standard width (`pct<u5>`, `pct<u7>`, `pct<i7>`, `pct<f32>`) |
+| type formation | T2 | `Q25517 pct_form_not_built` | a valid `pct` form that is not built (`pct<u32>`, signed `pct`, `Duty3` of `pct`) |
+| type formation | T3 | `Q25514 pct_range_invalid` | an empty, off-step or past-the-width `pct` interval |
+| type formation | T4 | `R10201 syntax_unexpected` | a fixed type written with no `sq` or `uq` spelling (`fixed<iN, f>` with `f >= N`) |
+| type formation | T5 | `R25223 fixed_width_over_64` | `sq` or `uq` wider than 64 bits |
+| type formation | T6 | `Q25521 fixed_range_invalid` | a ranged `sq` or `uq` target that is empty, past the width or off the step |
+| type formation | T7 | `Q25522 duty3_field_invalid` | a `Duty3` constructor with a field missing, repeated or unknown |
+| operand class | O1 | `Q25517 pct_form_not_built` | an operator form of `pct` that is not built (`/`, unary minus, `abs`, wrapping or saturating) |
+| operand class | O2 | `Q25523 fixed_form_not_built` | an `sq` or `uq` operator form that is not built |
+| operand class | O3 | `Q25520 pct_beside_quantity` | `pct` beside a `Band`, a quantity or a ratio constant |
+| operand class | O4 | `Q25516 pct_beside_fixed` | `pct` beside a typed fixed value |
+| operand class | O5 | `Q25512 pct_literal_unitless` | `pct` beside a bare integer, an untyped literal, constant or place |
+| operand class | O6 | `Q25502 implicit_int_float_conversion` | an integer beside `f32` |
+| scale and sign | S1 | `Q25505 fixed_scales_mixed` | mixed fixed scales, including the store of an `S4` value into an `S2` place |
+| scale and sign | S2 | `Q25518 duty3_scale_out_of_range` | a `Duty3` of binary fields at one scale outside `2^-1..2^-30` |
+| scale and sign | S3 | `Q25519 fixed_sign_mixed` | an `sq` with a `uq` |
+| width and store | W1 | `R25222 fixed_raw_container` | a raw bits, integer or byte value stored into `sq` or `uq` without `from_bits` |
+| width and store | W2 | `R25101 intermediate_over_64` | an exact intermediate wider than 64 bits |
+| width and store | W3 | `R25009 fixed_precision_lost` | precision lost with no rounding word |
+| width and store | W4 | `R25001 narrowing_without_mode` | narrowing with no range word |
+| outcome | X1 | `Q25513 duty_out_of_range` | a duty not proven inside `0%..=max` |
+| outcome | X2 | `R25218 bare_int_to_port` | a bare integer written to a port |
+
+O1 to O6 are checked pair by pair, left to right, and the first refused pair wins; for one pair O3 to O6 are exclusive (a quantity with a fixed first slot is `Q25520`, never `Q25516`), so their order matters only for `min`, `max` and a pair that carries both an operator-form fault and an operand fault (O1 and O2 win). `Q25523` is `pct`-free and `Q25517` is `sq`- and `uq`-free, so O1 and O2 never both fire. `T0` to `T7` apply to a type or literal written at the site, operand types being checked at their own declaration; the type-formation phase precedes `Q25505`. The store of an `S4` value into an `S2` place is `Q25505` everywhere; `.to` from `S4` to `S2` keeps its `R25009` rounding-word requirement.
 
 **pct width and default scale (decision N14-L758).** Counts `M = 2^N - 1`; `k` is the largest integer with `100 * 10^k <= M`; the scale is `10^-(k+2)` and `100%` is `100 * 10^k` counts. A width with `M < 100` (`N <= 6`) cannot hold `100%`. Only `u8` and `u16` are built.
 

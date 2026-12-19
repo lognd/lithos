@@ -24,7 +24,7 @@ use "usecases/*.grmb";
 // The members of the `quartzite` group (N14-L399: front, mid, mc, native, link, rt, flash, emit, qz) are one
 // node here, as the fence has one record; toolchain.grmb refines that node into its members and the
 // `LIR@1`, `Obj@1` and annotation flows of quartzite 29.5. layer_lint reads only nodes with `attr crate`.
-// Deferred records (no directory yet): regolith-elem, regolith-solve (IC-SOLVE, N14-L363; with T24), regolith-lsp, feldspar-net, feldspar-cad, feldspar-mech, feldspar-fea, feldspar-tol, feldspar-alloc, feldspar-media, feldspar-trace, feldspar-lti, feldspar-linalg, feldspar-sym, feldspar-cfd, galena, hematite, fluorite.
+// Deferred records (no directory yet): regolith-solve (IC-SOLVE, N14-L363; with T24), regolith-lsp, feldspar-net, feldspar-cad, feldspar-mech, feldspar-fea, feldspar-tol, feldspar-alloc, feldspar-media, feldspar-trace, feldspar-lti, feldspar-linalg, feldspar-sym, feldspar-cfd, galena, hematite, fluorite.
 // Deferred contracts (crate exists, no item bound): IC-CHECK, IC-COSIM, IC-IO, IC-LEDGER, IC-LIR, IC-LTI, IC-MAGNETITE, IC-NET, IC-OBJ, IC-PRODUCER, IC-PROTO, IC-QUERY, IC-RECORDS-SCHEMA, IC-SCENARIO, IC-SCHED, IC-STRUCT, IC-TIR.
 
 namespace cuprite {
@@ -166,6 +166,18 @@ namespace regolith {
     attr layer = 0;
     attr ships = "0.1";
     attr task = "T07";
+  }
+
+  /// regolith-elem: the elementary-function and constants part of the numeric profile, reading `data/profile_v1.toml` (decision N14-L782)
+  node elem : trusted {
+    kind component;
+    clearance Internal;
+    owns "crates/regolith/regolith-elem/**";
+    attr crate = "regolith-elem";
+    attr ic = ["IC-PROFILE"];
+    attr layer = 1;
+    attr ships = "0.1";
+    attr task = "T11e";
   }
 
   /// regolith-hash: SHA-256, `len_prefixed`, the canonical-JSON projection (JCS with numbers as exact decimal strings), the K8 hash, the published test vectors
@@ -1093,6 +1105,62 @@ flow regolith_num_to_regolith_carry : regolith.num -> regolith.carry {
 flow regolith_num_to_regolith_checkers : regolith.num -> regolith.checkers {
   producer "crates/regolith/regolith-num/src/**";
   consumer "crates/regolith/regolith-checkers/src/**";
+  contract ic_num;
+  label Internal;
+}
+
+/// regolith-elem -> cuprite (14.2.2: cuprite depends on regolith-elem).
+flow regolith_elem_to_cuprite_cuprite : regolith.elem -> cuprite.cuprite {
+  producer "crates/regolith/regolith-elem/src/**";
+  consumer "crates/cuprite/{cup,cuprite-*}/src/**";
+  contract ic_profile;
+  label Internal;
+}
+
+/// regolith-elem -> feldspar-stats (14.2.2: feldspar-stats depends on regolith-elem).
+flow regolith_elem_to_feldspar_stats : regolith.elem -> feldspar.stats {
+  producer "crates/regolith/regolith-elem/src/**";
+  consumer "crates/feldspar/feldspar-stats/src/**";
+  contract ic_profile;
+  label Internal;
+}
+
+/// regolith-elem -> quartzite (14.2.2: quartzite depends on regolith-elem).
+flow regolith_elem_to_quartzite_quartzite : regolith.elem -> quartzite.quartzite {
+  producer "crates/regolith/regolith-elem/src/**";
+  consumer "crates/quartzite/{qz,quartzite-*}/src/**";
+  contract ic_profile;
+  label Internal;
+}
+
+/// regolith-elem -> regolith-profile (14.2.2: regolith-profile depends on regolith-elem).
+flow regolith_elem_to_regolith_profile : regolith.elem -> regolith.profile {
+  producer "crates/regolith/regolith-elem/src/**";
+  consumer "crates/regolith/regolith-profile/src/**";
+  contract ic_profile;
+  label Internal;
+}
+
+/// regolith-elem -> regolith-rng (14.2.2: regolith-rng depends on regolith-elem).
+flow regolith_elem_to_regolith_rng : regolith.elem -> regolith.rng {
+  producer "crates/regolith/regolith-elem/src/**";
+  consumer "crates/regolith/regolith-rng/src/**";
+  contract ic_profile;
+  label Internal;
+}
+
+/// regolith-elem -> regolith-uncertain (14.2.2: regolith-uncertain depends on regolith-elem).
+flow regolith_elem_to_regolith_uncertain : regolith.elem -> regolith.uncertain {
+  producer "crates/regolith/regolith-elem/src/**";
+  consumer "crates/regolith/regolith-uncertain/src/**";
+  contract ic_profile;
+  label Internal;
+}
+
+/// regolith-num -> regolith-elem (14.2.2: regolith-elem depends on regolith-num).
+flow regolith_num_to_regolith_elem : regolith.num -> regolith.elem {
+  producer "crates/regolith/regolith-num/src/**";
+  consumer "crates/regolith/regolith-elem/src/**";
   contract ic_num;
   label Internal;
 }

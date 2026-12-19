@@ -1,7 +1,7 @@
-# case: conformance/quartzite/Q25505_fixed_scales_mixed__duty3_scale_range/
+# case: conformance/quartzite/Q25518_duty3_scale_out_of_range/
 schema = 1
-code = "Q25505"
-slug = "fixed_scales_mixed"
+code = "Q25518"
+slug = "duty3_scale_out_of_range"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
