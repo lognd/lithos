@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec-and-stubs-only change; PRELAND PASS 15/15 on the ticket head"
+at = "2026-12-19T12:45:56Z"
+actor = "logandapp"
+rev = 1
