@@ -27,3 +27,12 @@ board blink_board rev a {
     carry pin_map: PinMap role value = board.pins(mcu: u2);
     carry power_modes: PowerModes role value = board.power_modes();
 }
+
+// A negative test: two push-pull drivers on one net must be refused (driver_contention).
+test led_contention expects driver_contention {
+    board t rev a {
+        part a: generic.gpio_out;                         // the std fixture generic: one push-pull output pin `o`
+        part b: generic.gpio_out;
+        net n: push_pull { a.o, b.o }                     // two push-pull outputs on one net, no arbitrated_by
+    }
+}
