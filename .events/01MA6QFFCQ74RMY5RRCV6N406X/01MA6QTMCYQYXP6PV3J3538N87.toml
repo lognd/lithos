@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T08:48:46Z"
+digest = "1d10f6acd9d79f0f2ca636ebd2913e48974c3b6f60892241f5f4ce6cf7eac8a5"
+exit_code = 0
+head = "c0c0d89ad2d9b048c9912bc04a6ef480e0f11dae"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.61s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b9d6a96c-c340-4316-bea1-674ba357a1f1 with nextest profile: default
+    Starting 1 test across 3 binaries (5 tests skipped)
+        PASS [   0.017s] lithos-io::io a_failed_write_leaves_the_earlier_file_whole
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.017s] 1 test run: 1 passed, 5 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-io a_failed_write_leaves_the_earlier_file_whole"
+size = 770
+status = "measured"
+test_count = 1
+tests_digest = "b2e4332362ea5e11e6a5b80c6e5c33596819fddde54cf5ad5ddf4b097c7ad672"
+at = "2026-12-19T08:48:46Z"
+actor = "logandapp"
+rev = 1
