@@ -8,10 +8,10 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T14:24:19Z"
-updated = "2026-12-19T14:24:29Z"
+updated = "2026-12-19T14:33:31Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/lithos/registry/**", "conformance/cuprite/C50312_pull_path_not_waivable/**", "changelog.d/*"]
 
 [[acceptance]]
 text = "Spec gates (codes_lint, ascii_check, link_check) and tools/preland.sh pass"
-bound = false
+bound = true
 +++
