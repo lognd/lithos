@@ -2,7 +2,7 @@
 id = "01MA6E7M236RHQHVKKQ3ZA1RYN"
 title = "Numeric spec: close pct/sq/uq audit holes (Duty .to, check order, sq*int, sign of intermediates)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 8
