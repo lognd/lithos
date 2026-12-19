@@ -8,11 +8,11 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T01:21:50Z"
-updated = "2026-12-19T01:25:43Z"
+updated = "2026-12-19T01:27:07Z"
 labels = ["creates:examples/hello_blink/lithos.toml", "creates:examples/hello_blink/board/*.cup", "creates:examples/hello_blink/blink/blink.qz", "creates:examples/hello_blink/pkgs/**", "creates:changelog.d/*hello_blink_example*", "creates:examples/hello_blink/README.md"]
 scope = ["examples/hello_blink/lithos.toml", "examples/hello_blink/board/*.cup", "examples/hello_blink/blink/blink.qz", "examples/hello_blink/pkgs/**", "changelog.d/*hello_blink_example*", "crates/quartzite/qz/tests/examples.rs", "examples/hello_blink/README.md"]
 
 [[acceptance]]
 text = "cup check, qz check and qz build in examples/hello_blink exit 0 (run and recorded)"
-bound = false
+bound = true
 +++
