@@ -23,9 +23,9 @@
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
 | `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |
-| `Q22203 storage_layout_changed_same_version` | layout `<n>` differs from the locked release at version `<v>`; bump `version` and add `migrate(from: <v>)` | error, emitted from v0.5 | 2 THIR | 25 | row |
-| `Q22204 storage_version_regressed` | layout `<n>` version `<v>` is below the locked `<w>`; versions only rise | error, emitted from v0.5 | 2 THIR | 25 | row |
-| `Q22205 storage_history_unlocked` | `storage_history` of `<program>` is not locked; run `lithos lock quartzite:<program>.storage_history` and commit before tagging the next release | error, emitted from v0.5 | 2 THIR | 25 | row |
+| `Q22203 storage_layout_changed_same_version` | layout `<n>` differs from the locked release at version `<v>`; bump `version` and add `migrate(from: <v>)` | error, emitted from v0 | 2 THIR | 25 | row |
+| `Q22204 storage_version_regressed` | layout `<n>` version `<v>` is below the locked `<w>`; versions only rise | error, emitted from v0 | 2 THIR | 25 | row |
+| `Q22205 storage_history_unlocked` | `storage_history` of `<program>` is not locked; run `lithos lock quartzite:<program>.storage_history` and commit before tagging the next release | error, emitted from v0 | 2 THIR | 25 | row |
 | `Q23501 pin_drive_mode_unsupported` | drive mode unsupported by the pin's output type | error | 2 THIR | 5.1 | row |
 | `Q24801 instant_narrow_stored` | narrow Instant stored in shared or static | error | 2 THIR | 13 | row |
 | `Q25002 store_loop_carried_not_affine` | loop-carried store whose step is not affine | error | 2 THIR | 3.1 | row |
@@ -56,19 +56,21 @@
 | `Q25405 anytime_target_unreachable` | anytime until-target unreachable within the budget | error | 2 THIR | 15.6 | row |
 | `Q25409 clamp_bounds_unproved` | `clamp(x, lo, hi)` with `lo <= hi` not proved | error | 2 THIR | 9 | A |
 | `Q25501 float_subnormal_in_budgeted_loop` | loop reaching subnormals under a budget without flush | error | 2 THIR | 9.1 | row |
-| `Q25502 implicit_int_float_conversion` | implicit int/float conversion | error | 2 THIR | 9.1 | row |
+| `Q25502 implicit_int_float_conversion` | implicit int/float conversion in a quartzite program (the quartzite spelling of the kernel predicate `R25503 float_class_crossing`, decision N14-L690) | error | 2 THIR | 9.1 | row |
 | `Q25504 int_to_float_rounding_missing` | int.to(f32) without rounding where the interval exceeds the mantissa | error | 2 THIR | 9.1 | row |
 | `Q25505 fixed_scales_mixed` | mixed runtime fixed scales in one operation | error | 2 THIR | 8.1 | row |
 | `Q25508 nonfinite_into_state` | `ieee f32` from a port, bus or DMA reaches a `state` update without `.to(f32, .check)` | error | 2 THIR | 9 | A |
 | `Q25509 nan_passes_range` | range check `not (x in lo..=hi)` on `f32 \| nan` (use `match` with a `nan` arm) | error | 2 THIR | 9 | A |
 | `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | error | 2 THIR | 28 | B |
-| `Q25511 pct_width_invalid` | `pct<uN>` or `pct<iN>` whose width cannot hold 100 percent, or whose width is zero, non-integer, a float or bool | error | 2 THIR | 8.1 | row |
+| `Q25511 pct_width_invalid` | `pct<T>` whose argument is not one of the standard integer types `u8 u16 u32 u64 i8 i16 i32 i64`: a width that cannot hold 100 percent, a zero or odd width (`pct<u7>`, `pct<i7>`), a non-integer, a float, a bool, a bare or empty argument (decision [N14-L660](../../../../DECISIONS.md#n14-l660)) | error | 2 THIR | 8.1 | row |
 | `Q25512 pct_literal_unitless` | a bare number where a `pct` value is expected (write it with `%`) | error | 2 THIR | 8.1 | row |
 | `Q25513 duty_out_of_range` | a duty whose value or interval is not inside 0% to 100% (or the channel's `max:`): a constant duty, a run-time decimal or binary fixed duty on a plain `Pwm`, or a `Duty3` field of a plain `Pwm3`, whose interval is wider than `0%..=max`; a `Saturating` handle clamps and reports instead; an unranged `pct<u8>` is `0%..=255%`, so the refusal names that interval and the fix is `.to(Duty, .round, .sat)` | error | 2 THIR | 5.1a, 8.1 | row |
 | `Q25514 pct_range_invalid` | a ranged percent type whose interval is empty, is no percent interval such as `0%..=100%`, has a bound that is not a whole count (0.01% for `u16`), or leaves the width's own interval | error | 2 THIR | 8.1 | row |
 | `Q25515 sat_product_past_63_bits` | `a *\| b` or `x *\|= e` whose exact product has interval corners past 63 bits (narrow an operand with `.to` and a mode, or give it an interval) | error | 2 THIR | 3.1 | row |
 | `Q25516 pct_beside_fixed` | `pct<uN>` and a `fixed` value in one operation or store with no `.to`, also at equal scale (write `.to(T)`; decision N14-L572) | error | 2 THIR | 8.1 | row |
-| `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u7>`, `pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
+| `Q25517 pct_form_not_built` | a valid `pct` form the compiler does not build (`pct<u32>`, `pct<u64>`, signed `pct<iN>`, a `Duty3` of `pct` fields, `pid` over `pct`, `.wrap` on a decimal scale); the message names it and the binary or `.to` workaround (decision N14-L583) | error | 2 THIR | 8.1 | row |
+| `Q25518 duty3_scale_out_of_range` | a `Duty3` whose binary fields share one scale outside `2^-1..2^-30`; a `Duty3` of pct fields is `Q25517 pct_form_not_built`, never `Q25518 duty3_scale_out_of_range` (decision N14-L648) | error | 2 THIR | 8.1 | row |
+| `Q25522 duty3_field_invalid` | a `Duty3(..)` constructor with a missing, repeated or unknown field (the fields are `a`, `b`, `c`, each exactly once); the message names the field (decision N14-L754) | error | 2 THIR | 5.1a | row |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
 | `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | error | 2 THIR | 12.2 | row |

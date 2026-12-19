@@ -281,5 +281,5 @@ facet tps63001drcr {
         on:  { in: 0.02mA..=0.05mA, vina: 0mA..=0mA },      // quiescent; the load is charged through `regulator` (7.11)
         off: { in: 0uA..=1uA, vina: 0uA..=0uA },
     },
-    thermal: { t_j_max: 125degC, theta_jp: 0.02[W/K] },     // fixture values
+    thermal: { t_j_max: 125degC, theta_jp: 50[K/W] },     // fixture values
 } source datasheet(page: 1, table: "fixture")

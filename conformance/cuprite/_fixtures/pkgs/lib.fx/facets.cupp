@@ -133,7 +133,7 @@ facet fx_buck {
     pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 3.3V +/- 2% }, gnd: { pads: [3], kind: ground } },
     ratings: { in: { operating: 4.5V..=5.5V }, out: { i_max: 0mA..=500mA } },
     dissipation: { run: 0W..=1.5W },
-    thermal: { t_j_max: 125degC, theta_jp: 0.05[W/K] },
+    thermal: { t_j_max: 125degC, theta_jp: 20[K/W] },
 } source datasheet(page: 1, table: "fixture")
 facet fx_ldo_nojp {
     mpn: "FX-LDO_NOJP", maker: "fixture", class: regulator, package: "SOT23", origin: .vendor, author: "t43",
@@ -147,7 +147,7 @@ facet fx_ldo_jp {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 3.3V +/- 2% }, gnd: { pads: [3], kind: ground } },
     ratings: { in: { operating: 4.5V..=5.5V }, out: { i_max: 0mA..=150mA } },
-    thermal: { t_j_max: 125degC, theta_jp: 0.02[W/K] },
+    thermal: { t_j_max: 125degC, theta_jp: 50[K/W] },
 } source datasheet(page: 1, table: "fixture")
 facet cap_470u_35v {
     mpn: "FX-CAP_470U_35V", maker: "fixture", class: capacitor, package: "FX", origin: .vendor, author: "t43",

@@ -1,0 +1,3 @@
+unproved: mechanical barrier iso1 creepage
+waiver: refused mechanical is not a waiver slug in v0
+release: blocked
