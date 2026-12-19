@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T07:25:53Z"
-updated = "2026-12-19T07:34:20Z"
+updated = "2026-12-19T07:34:25Z"
 labels = ["creates:conformance/quartzite/Q25518_duty3_scale_out_of_range/**"]
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md", "docs/spec/lithos/14_implementation_plan/14_2_dependency_dag_and_layers.md", "design/model.grmb", "conformance/quartzite/Q25505_fixed_scales_mixed__duty3_scale_range/**", "conformance/quartzite/Q25518_duty3_scale_out_of_range/**"]
 
