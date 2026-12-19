@@ -131,7 +131,8 @@ s_clippy() { cargo clippy --workspace --all-targets --locked -- -D warnings; }
 s_doc() { RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --locked; }
 s_nextest() {
   need_cargo_tool nextest
-  touch crates/quartzite/quartzite-corpus/src/lib.rs   # mtime only: drop the stale baked CARGO_MANIFEST_DIR
+  # mtime only: drop stale baked CARGO_MANIFEST_DIR paths (binaries from other worktrees)
+  sh tools/touch_manifest_sources.sh .
   cargo nextest run --profile ci --workspace --locked
 }
 s_deny() { need_cargo_tool deny; cargo deny --locked check; }
