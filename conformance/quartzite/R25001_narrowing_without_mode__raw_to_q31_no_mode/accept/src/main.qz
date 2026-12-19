@@ -1,0 +1,1 @@
+fn g(raw: sq<9, 31>) -> q31 { raw.to(q31, .sat) }

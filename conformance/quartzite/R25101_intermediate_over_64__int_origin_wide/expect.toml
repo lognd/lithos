@@ -1,0 +1,12 @@
+# case: conformance/quartzite/R25101_intermediate_over_64__int_origin_wide/
+schema = 1
+code = "R25101"
+slug = "intermediate_over_64"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:31"
+message_contains = ["64"]
+witness = {}
+[accept]
+allow = []

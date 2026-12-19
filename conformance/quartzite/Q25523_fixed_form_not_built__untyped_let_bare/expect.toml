@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25523_fixed_form_not_built__untyped_let_bare/
+schema = 1
+code = "Q25523"
+slug = "fixed_form_not_built"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:44"
+message_contains = ["BARE"]
+witness = {}
+[accept]
+allow = []

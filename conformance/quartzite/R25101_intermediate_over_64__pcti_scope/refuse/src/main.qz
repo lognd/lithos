@@ -1,0 +1,1 @@
+fn f(p: pct<u16>, q: pct<u16>) -> pct<u16> { (p * q) * 2 }

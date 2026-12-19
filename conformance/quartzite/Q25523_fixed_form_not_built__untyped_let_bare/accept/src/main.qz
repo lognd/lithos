@@ -1,0 +1,1 @@
+const k: u8 = 3; fn g(d: pct<u16>) -> pct<u16> { d * k }

@@ -1,0 +1,1 @@
+fn g(a: pct<u16>) -> pct<u16> { (a / 2).to(pct<u16>, .round) }

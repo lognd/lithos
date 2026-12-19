@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25517_pct_form_not_built__pct_sum_message/
+schema = 1
+code = "Q25517"
+slug = "pct_form_not_built"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:38"
+message_contains = [".sum()", "pct"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+fn f() -> Duty { let d: pct<u16> = 69%; let e: Duty = d; e }

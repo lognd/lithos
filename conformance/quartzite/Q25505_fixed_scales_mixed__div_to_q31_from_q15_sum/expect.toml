@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25505_fixed_scales_mixed__div_to_q31_from_q15_sum/
+schema = 1
+code = "Q25505"
+slug = "fixed_scales_mixed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:37"
+message_contains = ["store"]
+witness = {}
+[accept]
+allow = []

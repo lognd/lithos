@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25505_fixed_scales_mixed__store_names_to_widened/
+schema = 1
+code = "Q25505"
+slug = "fixed_scales_mixed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:49"
+message_contains = [".to(sq<9, 31>)"]
+witness = {}
+[accept]
+allow = []

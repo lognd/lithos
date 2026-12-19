@@ -1,0 +1,1 @@
+fn f(d: pct<u8>) -> Pwm { Pwm.duty(d) }

@@ -1,0 +1,1 @@
+fn g(a: [q15; 16], n: u16) -> q15 { a.sum().div(n, .round, to: q15) }
