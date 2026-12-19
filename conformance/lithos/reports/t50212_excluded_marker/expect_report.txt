@@ -1,0 +1,12 @@
+Status: stub (no ledger-fixture runner; no src/ yet)
+
+Decision N14-C193, 11.6 Unit defects. Fixture: the base T50212 case (m=10, serial 0042 excluded with an
+unsuperseded `fail` entry of P that would refute claim row r_sda_rise) plus a counted
+assume(serial_nonconforming, serial: "0042", ..). Run `lithos check --release` and
+`lithos show ledger@release=<selector> --pack`. Hash shown as sha256:.. (masked).
+
+check, claim row:
+r_sda_rise  <verdict>  excluded: 0042 sha256:..
+
+--pack, exclusion row (serial, nonconformance text, entry hash, reason, assume):
+excluded 0042 "r_sda replaced by hand" sha256:.. failing assume(serial_nonconforming, serial: "0042")
