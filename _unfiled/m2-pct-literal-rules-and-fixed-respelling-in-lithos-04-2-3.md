@@ -8,9 +8,9 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:49:41Z"
+updated = "2026-12-19T04:52:51Z"
 idempotency_key = "plan-2026-12-19-M2"
-scope = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md"]
+scope = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/04_2_3_literals_and_unit_position.md", "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/02_3_1_rules.md", "docs/using_qz.md"]
 
 [[links]]
 kind = "blocked-by"

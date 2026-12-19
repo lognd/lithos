@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md"]
+new = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/04_2_3_literals_and_unit_position.md", "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/02_3_1_rules.md", "docs/using_qz.md"]
+at = "2026-12-19T04:52:51Z"
+actor = "logandapp"
+rev = 1
