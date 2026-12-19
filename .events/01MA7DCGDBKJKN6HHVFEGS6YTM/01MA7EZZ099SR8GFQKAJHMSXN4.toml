@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T15:33:39Z"
+digest = "d3fb29e486e489586f23c0bef7c6bf8c6f4fd2b6263a2a7980c1a32701d762bc"
+exit_code = 0
+head = "f891e4d4a743e911bb4d894864a0ef4de2e10624"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c0ffdc66-c7e6-4f5f-92fd-d56f0f210a68 with nextest profile: default
+    Starting 1 test across 190 binaries (1603 tests skipped)
+        PASS [   0.023s] cuprite-front::facet_pins pin_row_carries_gate_out_state_per_power_state
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.025s] 1 test run: 1 passed, 1603 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "pin_row_carries_gate_out_state_per_power_state"
+size = 569
+status = "measured"
+test_count = 1
+tests_digest = "8e646dd73e08baea756e2e07bcaa94c3cdee3c32684c31418f1ea8b9496c1628"
+at = "2026-12-19T15:33:39Z"
+actor = "logandapp"
+rev = 1
