@@ -2,13 +2,14 @@
 id = "01MA6RKW1E35P0WTBR075KC3H2"
 title = "spec: clarify L781 check-order table (rows N14-L783, L785..L787)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T09:02:37Z"
-updated = "2026-12-19T09:07:50Z"
+updated = "2026-12-19T09:13:27Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
 
 [[acceptance]]

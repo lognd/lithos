@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "main sha 1c4aadefd ci and nightly runs are green (gh run list); change is spec only, preland --fast PASS 11/11"
+at = "2026-12-19T09:13:27Z"
+actor = "logandapp"
+rev = 1
