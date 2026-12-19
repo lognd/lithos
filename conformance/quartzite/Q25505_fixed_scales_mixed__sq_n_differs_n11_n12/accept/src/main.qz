@@ -1,0 +1,2 @@
+fn f(a: fixed<i16, 11>, b: fixed<i16, 12>) -> fixed<i32, 12> { a.to(fixed<i32, 12>) + b.to(fixed<i32, 12>) }
+fn g(a: fixed<i8, 4>, b: fixed<i16, 4>) -> fixed<i32, 4> { a + b }

@@ -1,0 +1,4 @@
+const n: i16 = 5;
+const z: fixed<i16, 11> = 5.0;
+fn f(a: fixed<i16, 11>) -> fixed<i32, 11> { a + z }
+fn g(a: fixed<i16, 11>) -> fixed<i32, 11> { a * n }

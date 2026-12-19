@@ -1,0 +1,1 @@
+fn f(a: fixed<u16, 11>) -> fixed<u16, 12> { (a / -2).to(fixed<u16, 12>, .sat) }

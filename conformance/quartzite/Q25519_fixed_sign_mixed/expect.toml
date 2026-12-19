@@ -1,10 +1,12 @@
+# case: conformance/quartzite/Q25519_fixed_sign_mixed/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "Q25519"
 slug = "fixed_sign_mixed"
-stage = 2
 emitter = "quartzite"
-tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md"
-message_contains = []
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:64"
+message_contains = ["sign", ".to"]
+witness = {}
+[accept]
+allow = []

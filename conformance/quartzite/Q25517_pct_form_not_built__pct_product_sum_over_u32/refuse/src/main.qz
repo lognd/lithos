@@ -1,0 +1,4 @@
+fn f(a: pct<u16>, b: pct<u16>, c: pct<u16>, d: pct<u16>) -> pct<u16> {
+    let s = a * b + c * d;
+    s.to(pct<u16>, .round, .sat)
+}

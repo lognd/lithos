@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25101_intermediate_over_64__uq64_plus_uq64/
+schema = 1
+code = "R25101"
+slug = "intermediate_over_64"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:61"
+message_contains = ["64"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+fn f(a: fixed<i32, 0>, b: fixed<i64, 40>) -> fixed<i64, 0> { a + b.to(fixed<i32, 0>, .round, .sat) }

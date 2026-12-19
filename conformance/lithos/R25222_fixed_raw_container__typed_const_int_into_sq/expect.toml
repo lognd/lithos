@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25222_fixed_raw_container__typed_const_int_into_sq/
+schema = 1
+code = "R25222"
+slug = "fixed_raw_container"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:28"
+message_contains = ["raw"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+fn f(a: fixed<u32, 0>) -> fixed<i64, 0> { -(a.to(fixed<i64, 0>)) }

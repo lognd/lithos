@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25519_fixed_sign_mixed__neg_of_uq_intermediate/
+schema = 1
+code = "Q25519"
+slug = "fixed_sign_mixed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:59"
+message_contains = ["sign", ".to"]
+witness = {}
+[accept]
+allow = []
