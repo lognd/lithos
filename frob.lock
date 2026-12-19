@@ -83,6 +83,17 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-corpus/src/lib.rs::tests.the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one"
+symref = "crates/quartzite/quartzite-corpus/src/lib.rs::tests.the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one"
+sig = "04b15b49f33f9d6da2e6b84def37c98d681ebb80543f630f7632da2f97f2fbb2"
+body = "84e87f5cc7fc272225630fa764134bf2d7ac9a8e2be5b233ad908bab327a3090"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "3f3a4d7857ab0f28131432da10e75ccb4eec6b4ab12e001dd15f5ea25516dda5"
+contract = "c7f882324869886d6b17fd66fc32c94caffedee22b8456bc61dcd6442bb09c1c"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-19T07:54:37.341701Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/board/mod.rs::Board.names"
 symref = "crates/quartzite/quartzite-front/src/board/mod.rs::Board.names"
 sig = "d1afd21b2125f7a8042955dba883310aa0c188b914481c9bfd05f217ebda92b4"
