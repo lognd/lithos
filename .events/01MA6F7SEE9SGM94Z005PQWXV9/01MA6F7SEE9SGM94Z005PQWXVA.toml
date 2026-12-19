@@ -1,0 +1,9 @@
+kind = "create"
+title = "quartzite: pct store of the other width is Q25505 (N14-L770)"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 5
+at = "2026-12-19T06:18:43Z"
+actor = "logandapp"
+rev = 1
