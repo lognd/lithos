@@ -4,10 +4,11 @@ title = "hello_blink HB3: refinement steps and READMEs"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T01:21:51Z"
-updated = "2026-12-19T01:21:51Z"
+updated = "2026-12-19T01:22:23Z"
 labels = ["creates:examples/hello_blink/refinement/**", "creates:examples/hello_blink/README.md", "creates:changelog.d/*hello_blink_docs*"]
 scope = ["examples/hello_blink/refinement/**", "examples/hello_blink/README.md", "changelog.d/*hello_blink_docs*"]
 
