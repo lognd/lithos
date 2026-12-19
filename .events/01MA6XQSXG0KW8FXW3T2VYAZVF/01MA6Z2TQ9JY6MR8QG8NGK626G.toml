@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "base CI red for unrelated reasons; spec-only change verified by preland 15/15 and codes_lint; base green run 50473939753 on 622d87419"
+at = "2026-12-19T10:51:01Z"
+actor = "logandapp"
+rev = 1

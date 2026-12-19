@@ -2,13 +2,14 @@
 id = "01MA6XQSXG0KW8FXW3T2VYAZVF"
 title = "Apply SP3 audit rulings to s08 8.1 pairing tables, N14-L788, CODES and mirrors"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T10:32:08Z"
-updated = "2026-12-19T10:40:16Z"
+updated = "2026-12-19T10:51:01Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md"]
 
 [[acceptance]]
