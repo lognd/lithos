@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "HB2 is stacked on HB1 (unlanded): its own scope rules and the examples test fail without HB1 on base; branch ticket/SGTWAMC kept at cc92882c8, resume after HB1 lands. Frees the expedite lane for HB3."
+at = "2026-12-19T01:56:57Z"
+actor = "logandapp"
+rev = 1
