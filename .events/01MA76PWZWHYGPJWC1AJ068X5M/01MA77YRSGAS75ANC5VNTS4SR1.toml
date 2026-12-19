@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec and conformance only edits; preland PASS 15/15, base CI unrelated"
+at = "2026-12-19T13:24:33Z"
+actor = "logandapp"
+rev = 1
