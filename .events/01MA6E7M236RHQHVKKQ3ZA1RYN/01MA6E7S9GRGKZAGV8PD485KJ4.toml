@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "audit findings are fail-closed numeric holes; the previous cycle is overdue and closing cycles is out of scope for this task"
+at = "2026-12-19T06:01:15Z"
+actor = "logandapp"
+rev = 1
