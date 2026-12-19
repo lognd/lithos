@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "E26 clauses 1-4 done with conformance cases and nextest evidence; standing OK to override base CI"
+at = "2026-12-19T07:16:00Z"
+actor = "logandapp"
+rev = 1
