@@ -7,8 +7,8 @@ priority = "high"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T04:06:02Z"
-updated = "2026-12-19T04:15:39Z"
-scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "crates/regolith/regolith-diag/src/registry.rs", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**", "conformance/quartzite/_fixtures/sensor_board_b/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
+updated = "2026-12-19T04:26:31Z"
+scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "crates/regolith/regolith-diag/src/registry.rs", "conformance/cuprite/C53120_refdes_conflict__declared_accept/**", "conformance/quartzite/_fixtures/sensor_board_b/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "crates/quartzite/qz/tests/wp_r_findings.rs"]
 
 [[acceptance]]
 text = "quartzite-front diag every_user_diagnostic test passes (R25009, Q25511 literal type names)"
