@@ -2,7 +2,7 @@
 id = "01MA71ZVYHDV8WWECHG9Q3NJRE"
 title = "CD2: conformance cases for dec/pct/rational/division-word fixed checks (red until checker)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
