@@ -1,0 +1,17 @@
+kind = "evidence"
+captured_at = "2026-12-19T09:50:55Z"
+digest = "ec427a5d101b3b4478aec1b57fade1276449d9d0f406ee92d081f99d2f9b9dc1"
+exit_code = 0
+head = "69fbcd58126aa1a50b1135e7d9aa2301b0f424ee"
+inline = """
+ascii 0 em_dash 0 ctrl 0 odd_fences 0 bad_utf8 0 files 0\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/ascii_check.py docs/spec/CODES.md docs/spec/DECISIONS.md docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"
+size = 70
+status = "measured"
+at = "2026-12-19T09:50:55Z"
+actor = "logandapp"
+rev = 1
