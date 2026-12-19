@@ -1,0 +1,25 @@
+board t rev a {
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
+    derating: none;
+    layout: none source "case fixture";
+    part drv: gate_driver_3ph_nosh;
+    part q[6]: fet_40v_2m5;
+    part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    net vbus: analog { q[0].d, q[2].d, q[4].d, q[0].tab, q[2].tab, q[4].tab }
+    ref gnd: ground { rs[0].p2, rs[1].p2, rs[2].p2 }
+    net ph_a: analog { q[0].s, q[1].d, q[1].tab }
+    net ph_b: analog { q[2].s, q[3].d, q[3].tab }
+    net ph_c: analog { q[4].s, q[5].d, q[5].tab }
+    net ls_a: analog { q[1].s, rs[0].p1 }
+    net ls_b: analog { q[3].s, rs[1].p1 }
+    net ls_c: analog { q[5].s, rs[2].p1 }
+    net g_ah: push_pull { drv.gha, q[0].g }
+    net g_al: push_pull { drv.gla, q[1].g }
+    net g_bh: push_pull { drv.glb, q[2].g }
+    net g_bl: push_pull { drv.ghb, q[3].g }
+    net g_ch: push_pull { drv.ghc, q[4].g }
+    net g_cl: push_pull { drv.glc, q[5].g }
+}

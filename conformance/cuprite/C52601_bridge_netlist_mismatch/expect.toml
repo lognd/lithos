@@ -5,8 +5,8 @@ slug = "bridge_netlist_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:27"
+at = "src/board.cup:21:27"
 message_contains = ["br", "q[2]", "gate_lo_out[1]"]
-witness = { bridge = "br", pin = "drv.gate_lo_out[1]", net = "g_bh" }
+witness = { bridge = "br", pin = "q[2].gate", net = "g_bh" }
 [accept]
-allow = ["C50101", "C50402", "C53722", "C53808"]
+allow = []

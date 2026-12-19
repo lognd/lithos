@@ -1,11 +1,7 @@
-Status: current; red until TB2 (B6) (stub: the corpus runner runs CHECKED codes only)
+Status: current
 
-Rule: 7.3 bridges, decision N14-L623: a `high[i]` or `low[i]` element may be a list of paralleled FETs on one gate net (no current-share credit in v0).
+Rule: 7.3 bridges, decision N14-L623: a `high[i]` or `low[i]` element may be a list of paralleled FETs on one gate net (no current-share credit in v0); a paralleled FET on another channel's gate net is refused.
 
-Board (src/board.cup, illustrative sketch; the owning ticket writes the case against the real board form):
+Refused, `C52601 bridge_netlist_mismatch`: `net g_al: push_pull { drv.gla, q[1].g, q[6].g }` (src/board.cup)
 
-```
-inst bridge_a = std.half_bridges(driver: drv, high: [[q[0], q[6]], q[2], q[4]], low: [q[1], q[3], q[5]], ..)
-```
-
-Expected: accepted: both paralleled FETs on `gate_hi_out[0]`'s net; no `C52601`.
+Fix: `net g_ah: push_pull { drv.gha, q[0].g, q[6].g }` (src/board.cup)

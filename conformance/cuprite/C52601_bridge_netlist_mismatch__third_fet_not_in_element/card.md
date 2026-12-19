@@ -1,11 +1,7 @@
-Status: current; red until TB2 (B6) (stub: the corpus runner runs CHECKED codes only)
+Status: current
 
 Rule: 7.5 E26 clause 1: every FET of the element is on the channel's gate net.
 
-Board (src/board.cup, illustrative sketch; the owning ticket writes the case against the real board form):
+Refused, `C52601 bridge_netlist_mismatch`: `part q[7]: fet_40v_2m5;` (src/board.cup); `inst br = std.half_bridges(driver: drv, high: [[q[0], q[6]], q[2], q[4]], low: [q[1], q[3], q[5]]);` (src/board.cup); `net g_bh: push_pull { drv.ghb, q[2].g, q[6].g }` (src/board.cup)
 
-```
-as paralleled_fets, `q[6]` listed in `high[0]` but its gate on another net
-```
-
-Expected: refused `C52601 bridge_netlist_mismatch`: q[6].gate not driven by `drv.gate_hi_out[0]`.
+Fix: `net g_ah: push_pull { drv.gha, q[0].g, q[6].g }` (src/board.cup)

@@ -1,11 +1,7 @@
-Status: current; red until TB2 (B6) (stub: the corpus runner runs CHECKED codes only)
+Status: current
 
 Rule: 7.5 E26 clause 4, decision N14-L623: the source net of `high[i]` equals the drain net of `low[i]` and is distinct per channel.
 
-Board (src/board.cup, illustrative sketch; the owning ticket writes the case against the real board form):
+Refused, `C52601 bridge_netlist_mismatch`: `net ph_a: analog { q[0].s, q[3].d, q[3].tab, drv.sha }` (src/board.cup); `net ph_b: analog { q[2].s, q[1].d, q[1].tab, drv.shb }` (src/board.cup); note `power_topology`
 
-```
-channel 1 low FET drain on channel 2's phase node
-```
-
-Expected: refused `C52601` (note `power_topology`): channel 1 low drain on channel 2's node.
+Fix: `net ph_a: analog { q[0].s, q[1].d, q[1].tab, drv.sha }` (src/board.cup); `net ph_b: analog { q[2].s, q[3].d, q[3].tab, drv.shb }` (src/board.cup)

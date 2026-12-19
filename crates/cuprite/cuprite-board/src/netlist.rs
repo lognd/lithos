@@ -617,7 +617,11 @@ fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
             return Err(Failure::user("C53108", &inst.at, &args));
         }
     }
-    if argument(inst, "high").len() != argument(inst, "low").len() {
+    let (high, low) = (
+        crate::bridge_netlist::elements(inst, "high"),
+        crate::bridge_netlist::elements(inst, "low"),
+    );
+    if high.len() != low.len() {
         let what = "`high` and `low` lists of different lengths";
         return Err(Failure::not_built(what, &inst.at));
     }
@@ -675,7 +679,7 @@ fn chopper_gate(fet: &str, pins: &Pins, inst: &Inst) -> Result<String, Failure> 
 }
 
 /// The pin of channel `i` of a driver role: element `i` of a list, or the one pin for channel 0.
-fn channel_pin<'a>(facet: &'a Facet, role: &str, i: usize) -> Option<&'a String> {
+pub(crate) fn channel_pin<'a>(facet: &'a Facet, role: &str, i: usize) -> Option<&'a String> {
     match facet.pin_role_lists.get(role) {
         Some(list) => list.get(i),
         None => facet.pin_roles.get(role).filter(|_| i == 0),
@@ -698,12 +702,19 @@ fn channel_roles(
         ("high", "gate_hi_out", "gate_hi", "pwm_hi", "pwm_hi_in"),
         ("low", "gate_lo_out", "gate_lo", "pwm_lo", "pwm_lo_in"),
     ] {
-        for (i, fet) in argument(inst, param).iter().enumerate() {
+        for (i, element) in crate::bridge_netlist::elements(inst, param)
+            .iter()
+            .enumerate()
+        {
             if let Some(pin) = channel_pin(&facet, input, i)
                 && let Some(net) = nets.get(&(driver.clone(), pin.clone()))
             {
                 rows.insert(format!("{pwm_role}[{i}]"), leaf(net));
             }
+            // Paralleled FETs share one gate net: the first FET's path is the channel's.
+            let Some(fet) = element.first() else {
+                continue;
+            };
             let gate = pins.facet(fet, &inst.at)?.pin_roles.get("gate").cloned();
             if let (Some(pin), Some(gate)) = (channel_pin(&facet, out, i), gate) {
                 let from = (driver.clone(), pin.clone());
@@ -926,6 +937,7 @@ fn seal(board: &Board, request: Section, values: &BTreeMap<String, Value>) -> Ca
 /// for a construct the netlist is not built from yet.
 // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::the_fields_quartzite_reads_match_the_authored_fixture
 // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::connectivity_moves_h_phys_and_a_power_mode_does_not
+#[allow(clippy::too_many_lines)]
 pub fn compile_board(
     source: Source<'_>,
     packages: &[(&str, Source<'_>)],
@@ -1015,11 +1027,13 @@ pub fn compile_board(
         .collect();
     request.insert("facets", Value::Map(deps));
 
+    let complete = crate::erc::is_complete(&board);
     let mut erc = crate::erc::Erc {
-        complete: crate::erc::is_complete(&board),
+        complete,
         ..crate::erc::Erc::default()
     };
     crate::untyped_value::note_unproved(&board, &mut erc)?;
+    crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
     if erc.complete && !e12_subject {
         erc.empty_subject("E12");
     }

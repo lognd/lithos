@@ -1,11 +1,7 @@
-Status: current; red until TB2 (B6) (stub: the corpus runner runs CHECKED codes only)
+Status: current
 
 Rule: 7.5 E26 clause 4: the driver's `phase_sh[i]` pin is on the channel's switch node.
 
-Board (src/board.cup, illustrative sketch; the owning ticket writes the case against the real board form):
+Refused, `C52601 bridge_netlist_mismatch`: `net ph_a: analog { q[0].s, q[1].d, q[1].tab, drv.shb }` (src/board.cup); `net ph_b: analog { q[2].s, q[3].d, q[3].tab, drv.sha }` (src/board.cup); note `power_topology`
 
-```
-drv.sha on channel b's phase node
-```
-
-Expected: refused `C52601` (note `power_topology`): `phase_sh[0]` on the wrong node.
+Fix: `net ph_a: analog { q[0].s, q[1].d, q[1].tab, drv.sha }` (src/board.cup); `net ph_b: analog { q[2].s, q[3].d, q[3].tab, drv.shb }` (src/board.cup)
