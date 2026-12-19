@@ -2,7 +2,7 @@
 id = "01MA7DCGDBKJKN6HHVFEGS6YTM"
 title = "F0a: facet.rs per-state pins and drive/level facts"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
