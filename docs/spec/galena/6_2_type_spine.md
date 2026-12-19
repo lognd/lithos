@@ -103,7 +103,7 @@ Operators widen so they never lose information; narrowing is a named call with i
 | `a * b` | `u<wa+wb>` for `u * u`, `i<wa+wb>` for `i * i`; operands of mixed signedness are `G22102 sign_mismatch` (write `u.to_signed()` first); the same holds for `+` and `-` |
 | `a +% b`, `a -% b` | identical operand types, same result type, modular (mod `2^w`; for `int<a..=b>` mod `b - a + 1`) |
 | `a +\| b`, `a -\| b` | identical types, saturating |
-| `a + b`, `a - b` on `sq<ma,na>`, `sq<mb,nb>` | `sq<max(ma,mb)+1, max(na,nb)>` (the same for `uq`); a `sq` operand with a `uq` operand is `G22102 sign_mismatch`, as for integers |
+| `a + b`, `a - b` on `sq<ma,na>`, `sq<mb,nb>` | `a + b` gives `sq<max(ma,mb)+1, max(na,nb)>` and, for `uq`, `uq<max(ma,mb)+1, max(na,nb)>`; `a - b` on two `uq` gives `sq<max(ma,mb)+1, max(na,nb)>` (a difference of two unsigned values can be negative); a `sq` operand with a `uq` operand is `G22102 sign_mismatch`, as for integers (quartzite refuses unequal `n` with `Q25505 fixed_scales_mixed` and aligns only with `.to`; a quartzite `uq - uq` is likewise a signed interval) |
 | `a * b` on `sq<ma,na>`, `sq<mb,nb>` | `sq<ma+mb, na+nb>` |
 | `x.to(sq<m,n>, overflow, round)` | `sq<m,n>`; `overflow` is `.wrap \| .sat \| .check \| .exact` and `round` is `.trunc \| .floor \| .round_half_even` (`.floor` toward minus infinity, free on two's complement, decision N14-M227; `.trunc` toward zero, as quartzite 8.1, which spells ties-to-even `.round_even`; `.round_half_even` is quartzite `.round_even`, and lithos 4.12 says "nearest, ties to even"); both are required and neither has a default, and a missing rounding mode is `G22301 fixed_point_rounding_missing`; `.exact` is accepted only when the regolith interval fact of the operand fits the target range; `.check` gives `?sq<m,n>`, empty on overflow; the `.sat` lowering is defined for every width and printed in the build report |
 | `b << k`, `b >> k` on `bits<w>`, `k` const | `bits<w + k>` and `bits<w>` (zero fill); numerics shift by named methods below, never by `<<` or `>>` |
@@ -114,11 +114,11 @@ Operators widen so they never lose information; narrowing is a named call with i
 | `x[hi:lo]`, `x.chunk(n)[i]` | `bits<..>`; `x` is a `bits<w>` (a `u` or `i` value is sliced after `.as_bits()`); `hi` and `lo` are const, a variable single-bit index `x[i]` gives `bits<1>` (index type `int<0..=width-1>` or `u<w>` with `2^w == width`, else `G22106 index_range_mismatch`, the array rule), and `bits<1>` converts to `bool` with `.bool()` and a `bool` to `bits<1>` with `b.as_bits()` |
 | `a ++ b` | `bits<wa+wb>` |
 | comparisons | value semantics across widths; a `u` against an `i` is `G22102 sign_mismatch` (write `.to_signed()`); `bits` compares only `==`/`!=` at equal width |
-| comparisons on `sq`, `uq` | value semantics across formats (`sq<3,12> < sq<8,24>` compares the values); a `sq` against a `uq` is `G22102 sign_mismatch` |
+| comparisons on `sq`, `uq` | value semantics across formats (`sq<3,12> < sq<8,24>` compares the values; porting note: quartzite compares only at equal `n`, unequal `n` is `Q25505 fixed_scales_mixed`); a `sq` against a `uq` is `G22102 sign_mismatch` |
 | `-a` on `i<w>`, `sq<m,n>` | `i<w+1>`, `sq<m+1,n>` (the most negative value has a negation); `-a` on `u` or `uq` is `G22102 sign_mismatch` (write `.to_signed()` first) |
-| `a.abs()` on `i<w>`, `sq<m,n>` | `u<w>`, `uq<m,n>` |
+| `a.abs()` on `i<w>`, `sq<m,n>` | `u<w>`, `uq<m,n>` (sound: the largest result `2^(m-1)` fits `uq<m,n>`) |
 | `a.min(b)`, `a.max(b)` | identical operand types, same type |
-| `sq * int`, `uq * int` | the integer is read as `sq<w,0>` or `uq<w,0>`, then the `sq` product rule |
+| `sq * int`, `uq * int` | the integer is read as `sq<w,0>` or `uq<w,0>`, then the `sq` product rule (porting note: quartzite allows `*` only by a compile-time constant integer, exact at the same scale; a run-time integer is `Q25523 fixed_form_not_built`) |
 | `/`, `%` | constants only (compile-time); division of a signal is a std module, never an operator |
 
 The `.sat` lowering is stated for every width because a saturating narrowing of operands wider than 31 bits crashed the GHDL 5.0.1 Yosys plugin in a public FOC controller ([A] CGainsWorks/fpga-pmsm-foc-controller@c953bc8, low-weight: one small repository's history, not a rate).
