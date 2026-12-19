@@ -86,6 +86,23 @@ CI also runs `cargo doc --workspace --no-deps --locked`, the spelling check (`ty
 the workflow files and the Python specification gates, so a green local run of the commands
 above can still fail there.
 
+## Before landing: `tools/preland.sh`
+
+One script runs the CI command lines in CI order and prints one PASS or FAIL line per step:
+
+```sh
+sh tools/preland.sh           # msrv, python gates, fmt, clippy, doc, full nextest, conformance lint
+sh tools/preland.sh --fast    # spec-only change: msrv, python gates, fmt
+sh tools/preland.sh --full    # default plus workflows lint, typos, deny, shear
+```
+
+It finds the checkout that holds it (a ticket worktree or the primary one), exits nonzero unless
+every planned step ran and passed, and treats a missing tool as a failure, never a skip. Use
+`--fast` only when the change touches no `crates/`, `examples/`, `conformance/` fixture or Cargo
+file. Run it again after the last edit or rebase. `tools/tests/test_preland_matches_ci.py` fails
+when `ci.yml` and the script drift apart; `tools/tests/preland_red.sh` checks that the script
+fails closed.
+
 ## Making a change
 
 frob (https://github.com/lognd/frob) is the ticket tool this repository uses; contributing needs it. To only build and run the

@@ -20,6 +20,8 @@ strict grammar gate is imported under
 | `keywords_check.py <spec>` | keywords.tsv schema; every hand-table word of keywords.md registered; the generated block of keywords.md equals this generator's output | grammar.ebnf.md, Specification checks |
 | `conformance_lint.py <spec> <conformance> [--allow-missing]` | every active code has a case; case names, directory rules, `expect.toml` schema 1 keys and shapes, `at` positions inside the refuse file, stubs, differential and defect cases; full / stub / missing per code letter | lithos 11.11, 14.1.7 |
 
+`preland.sh [--fast|--full]` (this directory) runs every CI step locally in CI order, fail closed; see [docs/build.md](../docs/build.md). `tests/preland_red.sh` is its fail-closed check (run by hand).
+
 Every script prints a final `SUMMARY {..}` line (`{}` = pass) and exits 1 on failure. `--list`
 prints the individual findings where a script has more than it shows by default.
 
