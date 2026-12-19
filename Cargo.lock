@@ -156,7 +156,6 @@ dependencies = [
 name = "lithos-protocol"
 version = "0.1.0"
 dependencies = [
- "regolith-diag",
  "serde",
  "serde_json",
 ]

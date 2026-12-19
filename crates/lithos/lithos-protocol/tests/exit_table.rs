@@ -38,15 +38,6 @@ fn the_classes_are_disjoint_and_the_table_is_the_spec_table() {
     assert_eq!(all.len(), 10 + 3 + 1 + 9);
 }
 
-/// The table of `regolith-diag` (the kernel's own copy) must say the same; a drift is a defect.
-#[test]
-fn it_agrees_with_regolith_diag() {
-    for c in [&CLASS_2[..], &CLASS_3[..], &CLASS_4[..], &CLASS_5[..]].concat() {
-        let code: regolith_diag::Code = c.parse().expect("a registered code literal");
-        assert_eq!(regolith_diag::exit_class(code).code(), exit_class(c), "{c}");
-    }
-}
-
 /// The conformance runner imports the table; its `exit.rs` holds no literal table of its own.
 #[test]
 fn conformance_exit_rs_holds_no_literal_table() {

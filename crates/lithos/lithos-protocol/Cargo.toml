@@ -12,7 +12,6 @@ publish.workspace = true
 serde = { workspace = true }
 
 [dev-dependencies]
-regolith-diag = { path = "../../regolith/regolith-diag" }
 serde_json = { workspace = true }
 
 [lints]

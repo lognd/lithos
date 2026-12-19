@@ -31,6 +31,20 @@ extend node lithos.conformance {
   may stdio.write at "crates/lithos/lithos-conformance/src/log.rs" because="prints per-case results and totals (log.rs:14-40)";
 }
 
+extend node lithos.cli {
+  may env.read at "crates/lithos/lithos-cli/src/main.rs" because="the binary reads the current directory to find the workspace (main.rs)";
+  may env.read("LITHOS_TEST_INJECT") at "crates/lithos/lithos-cli/src/lib.rs" because="the debug-only panic hook the panic-guard test sets; compiled out of release builds (lib.rs, run_inner)";
+  may fs.read at "crates/lithos/lithos-cli/src/lib.rs" because="workspace discovery reads lithos.toml of the nearest directory holding one (lib.rs, find_workspace)";
+  may fs.read at "crates/lithos/lithos-cli/tests/**" because="the tests list the scratch workspace before and after a run to show nothing is written (tests/cli_args.rs)";
+  may fs.write at "crates/lithos/lithos-cli/tests/**" because="the tests build and remove scratch workspaces in a temp dir (tests/cli_args.rs, tests/exit_classes.rs)";
+  may process.spawn at "crates/lithos/lithos-cli/tests/**" because="the tests run the built lithos binary (CARGO_BIN_EXE_lithos)";
+  may stdio.write at "crates/lithos/lithos-cli/src/main.rs" because="the binary prints a run's stdout and stderr bytes and its io defect line (main.rs)";
+}
+
+extend node lithos.protocol {
+  may fs.read at "crates/lithos/lithos-protocol/tests/**" because="the exit table test reads lithos-conformance exit.rs to show it holds no literal table (tests/exit_table.rs)";
+}
+
 extend node lithos.io {
   may fs.read at "crates/lithos/lithos-io/tests/**" because="the writer tests read back and list what was written in a scratch workspace (tests/io.rs)";
   may fs.write at "crates/lithos/lithos-io/src/lib.rs" because="the one writer: temp file and rename under derived/ only (IC-IO; write_artifact, write_artifacts)";

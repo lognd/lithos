@@ -3,6 +3,8 @@
 //! Spec: lithos 10.1 Exit codes and machine output (classes 2 to 5 from `lithos-protocol`, one
 //! table), Outcomes without a code (N14-L423 tool defect line and note), 14.3 T19a.
 
+mod common;
+
 use std::process::Command;
 
 use lithos_cli::guard;
@@ -46,9 +48,7 @@ fn a_clean_closure_is_passed_through() {
 
 #[test]
 fn the_binary_exits_by_class() {
-    let dir = std::env::temp_dir().join(format!("lithos_cli_bin_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let dir = common::fresh_dir("lithos_cli_bin");
     // No workspace: class 1.
     let o = lithos().arg("check").current_dir(&dir).output().unwrap();
     assert_eq!(o.status.code(), Some(1));

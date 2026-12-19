@@ -6,6 +6,8 @@
 //! `M00125 manifest_incomplete` without a workspace) and Outcomes without a code (N14-L423 a form
 //! not built is `lithos: not built: <text>`, class 3, never silent, never exit 0).
 
+mod common;
+
 use std::path::Path;
 
 use lithos_cli::{Command, Format, Rendered, parse_args, run};
@@ -35,9 +37,7 @@ fn run_in(s: &str, dir: &Path) -> Rendered {
 }
 
 fn workspace(tag: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("lithos_cli_args_{tag}_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).expect("temp dir");
+    let d = common::fresh_dir(&format!("lithos_cli_args_{tag}"));
     std::fs::write(
         d.join("lithos.toml"),
         "edition = \"2026\"\n[workspace]\nmembers = []\n",
@@ -47,23 +47,28 @@ fn workspace(tag: &str) -> std::path::PathBuf {
 }
 
 fn bare_dir(tag: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("lithos_cli_bare_{tag}_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).expect("temp dir");
-    d
+    common::fresh_dir(&format!("lithos_cli_bare_{tag}"))
+}
+
+#[test]
+fn the_global_flags_default_to_text_and_no_workspace() {
+    let a = parsed("check");
+    assert_eq!(a.format, Format::Text);
+    assert_eq!(a.workspace, None);
 }
 
 #[test]
 fn the_grammar_parses_global_flags_in_any_position() {
-    let a = parsed("check");
-    assert_eq!(a.format, Format::Text);
-    assert_eq!(a.workspace, None);
     let a = parsed("--format json --workspace ws check --ladder");
     assert_eq!(a.format, Format::Json);
     assert_eq!(a.workspace.as_deref(), Some("ws"));
     let b = parsed("check --ladder --format json --workspace ws");
     assert_eq!(a.format, b.format);
     assert!(matches!(b.command, Command::Verb { .. }));
+}
+
+#[test]
+fn the_version_flag_parses_to_the_version_command() {
     assert!(matches!(parsed("--version").command, Command::Version));
 }
 
@@ -289,13 +294,17 @@ fn nothing_is_written_by_any_run() {
 }
 
 #[test]
-fn a_number_looking_argument_is_passed_through_as_text() {
+fn a_date_flag_value_is_passed_through_as_text() {
     // The CLI holds no numeric type: `--as-of` dates and subjects are strings (LC2 mixed precision).
     let a = parsed("check --readonly --as-of 2027-01-01");
     let Command::Verb { flags, .. } = a.command else {
         panic!("a verb")
     };
     assert!(flags.contains(&("--as-of".to_owned(), Some("2027-01-01".to_owned()))));
+}
+
+#[test]
+fn a_number_looking_positional_is_passed_through_as_text() {
     let a = parsed("explain 1e400");
     let Command::Verb { positionals, .. } = a.command else {
         panic!("a verb")
