@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "base CI red at 5f2db3133 (run 50470963390, quartzite-front wrap_decimal) from the registry defect this ticket fixes; preland PASS and workspace nextest pass locally"
+at = "2026-12-19T10:26:18Z"
+actor = "logandapp"
+rev = 1

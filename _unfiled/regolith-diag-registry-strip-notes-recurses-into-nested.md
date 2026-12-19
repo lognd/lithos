@@ -2,13 +2,14 @@
 id = "01MA6W2CGTZXS4ASMKQSFDR8ND"
 title = "regolith-diag registry: strip_notes recurses into nested parentheses; is_task_id whole-token"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T10:02:58Z"
-updated = "2026-12-19T10:23:00Z"
+updated = "2026-12-19T10:26:18Z"
 scope = ["crates/regolith/regolith-diag/**"]
 
 [[acceptance]]
