@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 fn ratio(u: V<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> fixed<i32, 11> { u / v }
 ```
-Expected: `Q25304 int_runtime_slash` at `src/main.qz:1:76`.
+Expected: `Q25304 int_runtime_slash` at `src/main.qz:1:74`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
