@@ -30,7 +30,7 @@ bound = true
 
 [[acceptance]]
 text = "gates.py shows no new rc=1"
-bound = false
+bound = true
 +++
 
 Plan: docs/notes/MIXED_PRECISION_RULINGS_2026-12-19.md section 5. Depends on: M0 ~8MGSG7C (done). Needs cargo: no (python gates only: python -I tools/gates.py docs/spec --conformance conformance --allow-missing; do not claim other gates passed). Never use bare codes: write Q25505 fixed_scales_mixed style. (M3). Rulings R-7 (N14-L765). No dependency on the open R-5 flag. Keep the plain-exact-constant line: its .nominal is the written value.
