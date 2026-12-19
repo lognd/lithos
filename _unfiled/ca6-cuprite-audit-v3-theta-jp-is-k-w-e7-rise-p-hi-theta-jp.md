@@ -2,12 +2,13 @@
 id = "01MA5C6QSE3FCY77VPCTYZJ5R6"
 title = "CA6 cuprite audit V3: theta_jp is K/W, E7 rise P.hi * theta_jp.hi"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:06:29Z"
-updated = "2026-12-18T20:15:16Z"
+updated = "2026-12-19T01:55:36Z"
 labels = ["creates:conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/**"]
 scope = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*", "conformance/cuprite/C50701_dissipation/**", "conformance/cuprite/C53122_facet_unit_missing/**", "conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/**"]
 
