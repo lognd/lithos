@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/06_diagnostics", "docs/spec/lithos/03_shared_syntax_and_type_spine", "conformance/quartzite"]
+new = ["docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/06_diagnostics", "conformance/quartzite", "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/02_3_1_rules.md"]
+at = "2026-12-19T11:21:40Z"
+actor = "logandapp"
+rev = 1
