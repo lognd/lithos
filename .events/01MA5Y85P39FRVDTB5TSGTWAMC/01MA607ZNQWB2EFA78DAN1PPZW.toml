@@ -1,0 +1,117 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T01:56:29Z"
+digest = "7de34533e5eeb7abd723dd7fa1995c6ad7c7488020c4c86e9a5bf0b9239b52ca"
+exit_code = 100
+failed_tests = ["an_example_has_one_root_manifest_and_one_per_package"]
+head = "6ad68d768d42599cd88482c33c075db519be6403"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 895197aa-78d0-417a-ae98-163251fdf728 with nextest profile: default
+    Starting 202 tests across 23 binaries
+        PASS [   0.065s] qz::build a_refused_lir_unit_is_a_tool_defect_naming_the_rule
+        PASS [   0.076s] qz tests::a_day_number_is_its_calendar_date
+        PASS [   0.097s] qz::build binary_verifier_mismatch_is_tool_defect
+        PASS [   0.274s] qz::build a_hand_written_lir_build_becomes_a_verified_image
+        PASS [   0.349s] qz::claims_line a_claim_whose_names_all_resolve_lists_none
+        PASS [   0.367s] qz::cli an_unsupported_form_exits_3_naming_the_form_and_its_line
+        PASS [   0.376s] qz::build double_run_gives_identical_lir_obj_and_image_bytes
+        PASS [   0.411s] qz::claims_line a_program_without_a_claim_prints_no_claims_line
+        PASS [   0.424s] qz::claims_line claims_are_counted_and_unresolved_names_are_listed_without_changing_the_exit
+        PASS [   0.048s] qz::cli_args a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it
+        PASS [   0.480s] qz::cli a_refused_build_writes_nothing_and_leaves_the_earlier_image
+        PASS [   0.104s] qz::cli version_prints_the_form_h10_decides
+        PASS [   0.047s] qz::cli_args deny_unchecked_parses_in_any_order_and_never_twice
+        PASS [   0.090s] qz::cli_args an_argument_outside_the_grammar_is_refused_as_h6_decides
+        PASS [   0.057s] qz::cli_args the_slice_command_lines_parse
+        PASS [   0.082s] qz::decisions a_halting_panic_is_refused
+        PASS [   0.104s] qz::decisions a_missing_semicolon_points_at_itself
+        PASS [   0.674s] qz::cli a_build_from_a_member_directory_and_with_workspace_find_the_same_root
+        PASS [   0.101s] qz::decisions a_program_without_policy_names_every_open_decision
+        PASS [   0.139s] qz::decisions a_relaxed_std_entry_needs_its_waiver
+        PASS [   0.481s] qz::cli qz_check_on_the_example_exits_0_and_writes_no_file
+        PASS [   0.085s] qz::decisions a_value_outside_the_subset_is_refused_at_its_column
+        PASS [   0.093s] qz::decisions a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303
+        PASS [   0.679s] qz::cli qz_build_on_the_example_writes_the_image_of_row_49
+        PASS [   0.125s] qz::decisions a_waiver_needs_because_and_expires
+        PASS [   0.801s] qz::cli a_second_build_writes_equal_bytes
+        PASS [   0.058s] qz::decisions an_inner_attribute_is_refused_at_its_place_in_plain_words
+        PASS [   0.096s] qz::decisions deleted_and_unknown_policy_keys_are_refused
+        PASS [   0.095s] qz::decisions no_reset_cause_let_is_q37203
+        PASS [   0.102s] qz::decisions blinky_still_builds
+        PASS [   0.086s] qz::decisions no_supervise_root_is_q37202
+        PASS [   0.111s] qz::decisions no_startup_identity_decision_is_q07216
+        PASS [   0.095s] qz::decisions waivers_over_the_ceiling_are_r26344
+        PASS [   0.181s] qz::decisions pins_unused_is_a_policy_key
+        PASS [   0.273s] qz::deny_unchecked a_repeated_flag_is_argument_unresolved
+        PASS [   0.231s] qz::differential a_missing_golden_fails
+        PASS [   0.862s] qz::cli the_netlist_formed_from_the_board_is_what_a_build_reads
+        PASS [   0.486s] qz::deny_unchecked check_without_a_claim_passes_with_the_flag
+        PASS [   0.670s] qz::deny_unchecked check_with_claims_is_refused_naming_the_claims_and_changes_nothing_without_the_flag
+        PASS [   0.955s] qz::deny_unchecked the_flag_order_is_free_and_json_names_the_code
+        PASS [   1.006s] qz::deny_unchecked build_with_the_flag_always_refuses_and_removes_an_earlier_artifact
+        PASS [   0.482s] qz::examples a_chain_with_no_map_is_not_built_by_name
+        PASS [   1.901s] qz::differential an_edit_that_changes_the_image_fails_as_erasure_violated
+        PASS [   2.046s] qz::differential a_wrong_golden_fails
+        PASS [   1.959s] qz::differential deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+        PASS [   0.062s] qz::examples a_scratch_dir_is_never_handed_out_twice_for_one_tag
+        PASS [   1.362s] qz::examples a_pct_u16_state_builds_as_its_decimal_mantissa
+        PASS [   1.016s] qz::examples a_readable_revision_id_prints_no_board_only_line
+        PASS [   1.071s] qz::examples a_regen_task_reading_the_bus_sensor_builds
+        PASS [   1.416s] qz::examples a_saturating_product_past_63_bits_is_q25515
+        PASS [   4.606s] qz::cli each_first_error_is_one_diagnostic_at_the_edited_line
+        PASS [   4.392s] qz::cli text_and_json_report_the_same_diagnostics
+        PASS [   5.358s] qz::cli no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date
+        PASS [   4.073s] qz::examples a_bad_saturating_multiply_is_refused
+        PASS [   1.061s] qz::examples an_apogee_fc_variant_with_a_unit_const_operand_is_refused
+        PASS [   1.539s] qz::examples an_apogee_fc_variant_with_a_saturating_multiply_builds
+        PASS [   1.575s] qz::examples an_apogee_fc_variant_with_an_exact_u32_product_builds
+        PASS [   1.581s] qz::examples an_apogee_fc_variant_with_an_int_range_state_builds
+        PASS [   6.096s] qz::cli the_stated_change_clears_each_first_error
+        FAIL [   0.143s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'an_example_has_one_root_manifest_and_one_per_package' (13648) panicked at crates\quartzite\qz\tests\examples.rs:38:9:
+    <worktree>\crates\quartzite\quartzite-corpus\../../..\examples\hello_blink
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test an_example_has_one_root_manifest_and_one_per_package ... FAILED
+
+    failures:
+
+    failures:
+        an_example_has_one_root_manifest_and_one_per_package
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.05s
+
+
+  Cancelling due to test failure: 11 tests still running
+        PASS [   1.738s] qz::examples an_apogee_fc_variant_with_scalar_consts_builds
+        PASS [   1.805s] qz::examples an_apogee_fc_variant_with_saturating_and_wrapping_operators_builds
+        PASS [   5.787s] qz::examples a_bad_saturating_or_wrapping_operator_is_refused
+        PASS [   1.727s] qz::examples an_apogee_fc_variant_with_u32_compares_builds
+        PASS [   4.603s] qz::examples a_u32_conversion_beyond_the_two_words_is_refused
+        PASS [   4.474s] qz::examples a_u32_result_beyond_32_bits_is_refused_by_name
+        PASS [   6.612s] qz::examples a_bad_int_range_is_refused
+        PASS [   1.538s] qz::examples an_apogee_fc_variant_with_u32_state_copies_and_builds
+        PASS [   1.676s] qz::examples an_apogee_fc_variant_with_u32_i32_conversions_builds
+        PASS [   5.387s] qz::examples a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name
+        PASS [   4.918s] qz::examples an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  10.353s] 71/202 tests run: 70 passed, 1 failed, 0 skipped
+        FAIL [   0.143s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+warning: 131/202 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p qz"
+size = 7465
+status = "measured"
+test_count = 71
+tests_digest = "06b4941e5e007960a76ee903cf8ac95ba4b6f8102dca16658534764758556d15"
+at = "2026-12-19T01:56:29Z"
+actor = "logandapp"
+rev = 1
