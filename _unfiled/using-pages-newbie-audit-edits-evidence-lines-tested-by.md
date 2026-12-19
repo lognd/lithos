@@ -8,10 +8,10 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T05:43:15Z"
-updated = "2026-12-19T05:45:50Z"
+updated = "2026-12-19T05:46:00Z"
 scope = ["docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md", "crates/cuprite/cup/tests/cli.rs"]
 
 [[acceptance]]
 text = "using_qz, using_cup, using_lithos carry verified evidence lines and where-this-is-tested sections; every cited case and test exists"
-bound = false
+bound = true
 +++
