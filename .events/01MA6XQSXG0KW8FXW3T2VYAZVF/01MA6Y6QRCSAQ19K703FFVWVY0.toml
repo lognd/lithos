@@ -1,0 +1,36 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T10:40:16Z"
+digest = "9780833b2c4767a982bf066093cb0b05ec7a1fb525c3a2733c0d846903cf3f21"
+exit_code = 0
+head = "e050e70f7bfabae2b524034aff9861988a142cff"
+inline = """
+registry rows 1566 (active 1439, retired table 127 {'vacant': 6, 'retired': 89, 'dropped': 32})\r
+cites 16567: bare=855 data=710 slug_mismatch_allowed=1 slugged=14925 unregistered_allowed=15 vacant=61\r
+bare cites 855\r
+  bare   358 DECISIONS.md\r
+  bare   345 lithos/registry/RENUMBER.md\r
+  bare    84 CODES.md\r
+  bare    26 quartzite/02_numerics_and_measurement/s08_scaled_numbers.md\r
+  bare     8 cuprite/7_5_erc_obligations.md\r
+  bare     6 galena/6_16_decision_index.md\r
+  bare     6 lithos/04_regolith/4_10_module_inventory.md\r
+  bare     4 cuprite/7_3_board_model.md\r
+  bare     3 cuprite/7_21_v0_cut_and_tiers.md\r
+  bare     3 cuprite/cards/CARDS.md\r
+  bare     2 lithos/11_testing/11_6_bench_flow.md\r
+  bare     1 cuprite/7_19_complete_example.md\r
+  bare     1 cuprite/7_20_interchange.md\r
+  bare     1 cuprite/7_20a_manufacturing_handoff.md\r
+  bare     1 cuprite/7_22_decision_index.md\r
+cites of retired/dropped codes outside CODES, DECISIONS, registry/: 125\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/codes_lint.py docs/spec"
+size = 978
+status = "measured"
+at = "2026-12-19T10:40:16Z"
+actor = "logandapp"
+rev = 1
