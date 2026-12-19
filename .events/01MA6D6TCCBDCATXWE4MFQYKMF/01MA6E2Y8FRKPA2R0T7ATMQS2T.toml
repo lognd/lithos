@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "docs-only change; qz and cup nextest (226 tests), fmt, clippy and spec gates green locally"
+at = "2026-12-19T05:54:04Z"
+actor = "logandapp"
+rev = 1

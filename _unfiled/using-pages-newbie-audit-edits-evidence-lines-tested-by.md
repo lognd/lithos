@@ -2,13 +2,14 @@
 id = "01MA6D6TCCBDCATXWE4MFQYKMF"
 title = "using pages: newbie audit edits, evidence lines, tested-by sections"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T05:43:15Z"
-updated = "2026-12-19T05:46:00Z"
+updated = "2026-12-19T05:54:04Z"
 scope = ["docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md", "crates/cuprite/cup/tests/cli.rs"]
 
 [[acceptance]]
