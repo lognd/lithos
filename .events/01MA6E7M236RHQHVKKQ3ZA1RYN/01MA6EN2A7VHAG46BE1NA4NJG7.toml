@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T06:08:10Z"
+digest = "9d1ec94c3cf80ed01a017202d693316fb97eddbac68a1ae123b94de34cd4d373"
+exit_code = 0
+head = "0d71970f47497380cb3853a3c45fcdeff54590b4"
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p regolith-diag -p lithos-conformance"
+size = 41892
+status = "measured"
+test_count = 427
+tests_digest = "78353ab694be4011c3f756ef85df88cc06aa0002af85b562b25be266e944e01f"
+uri = "dir:.git/frob/artifacts/9d1ec94c3cf80ed01a017202d693316fb97eddbac68a1ae123b94de34cd4d373"
+at = "2026-12-19T06:08:10Z"
+actor = "logandapp"
+rev = 1
