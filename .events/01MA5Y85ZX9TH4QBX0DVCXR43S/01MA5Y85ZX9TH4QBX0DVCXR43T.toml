@@ -1,0 +1,12 @@
+kind = "create"
+title = "hello_blink HB3: refinement steps and READMEs"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+labels = ["creates:examples/hello_blink/refinement/**", "creates:examples/hello_blink/README.md", "creates:changelog.d/*hello_blink_docs*"]
+scope = ["examples/hello_blink/refinement/**", "examples/hello_blink/README.md", "changelog.d/*hello_blink_docs*"]
+acceptance = ["each refinement step passes qz check and qz build in a temp copy; README transcripts and refusal codes copied from real runs"]
+at = "2026-12-19T01:21:51Z"
+actor = "logandapp"
+rev = 1
