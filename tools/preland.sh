@@ -52,7 +52,7 @@ fi
 [ -n "$ROOT" ] && is_root "$ROOT" || die "no workspace root (need rust-toolchain.toml, frob.toml, [workspace])"
 cd "$ROOT" || die "cannot cd to $ROOT"
 
-# ---- env block (CLAUDE.md, native Windows ARM64) ----
+# ---- env block (project instructions, native Windows ARM64) ----
 CHANNEL=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
 [ -n "$CHANNEL" ] || die "no channel in rust-toolchain.toml"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; *) WIN=0 ;; esac
