@@ -4,10 +4,11 @@ title = "HE1 hello_blink emulator run test"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T13:31:45Z"
-updated = "2026-12-19T13:31:45Z"
+updated = "2026-12-19T13:31:49Z"
 scope = ["crates/quartzite/qz/tests/**", "examples/hello_blink/**", "changelog.d/*"]
 
 [[acceptance]]
