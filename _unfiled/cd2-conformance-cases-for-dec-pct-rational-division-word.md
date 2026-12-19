@@ -4,10 +4,11 @@ title = "CD2: conformance cases for dec/pct/rational/division-word fixed checks 
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T11:46:27Z"
-updated = "2026-12-19T11:46:27Z"
+updated = "2026-12-19T11:46:31Z"
 scope = ["conformance/**"]
 
 [[acceptance]]
