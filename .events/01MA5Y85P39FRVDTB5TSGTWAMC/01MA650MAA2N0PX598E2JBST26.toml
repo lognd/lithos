@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "5a92ff5d4b71c1c1ffc38f54f5bb3b4ceba302de"
+branch = "ticket/SGTWAMC"
+pushed = false
+at = "2026-12-19T01:55:36Z"
+actor = "logandapp"
+rev = 1

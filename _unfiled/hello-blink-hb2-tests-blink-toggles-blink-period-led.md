@@ -2,13 +2,14 @@
 id = "01MA5Y85P39FRVDTB5TSGTWAMC"
 title = "hello_blink HB2: tests (blink_toggles, blink_period, led_contention)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T01:21:50Z"
-updated = "2026-12-19T02:57:31Z"
+updated = "2026-12-19T01:55:36Z"
 labels = ["creates:examples/hello_blink/blink/tests/**", "creates:examples/hello_blink/board/tests/**", "creates:changelog.d/*hello_blink_tests*"]
 scope = ["examples/hello_blink/blink/tests/**", "examples/hello_blink/board/tests/**", "changelog.d/*hello_blink_tests*", "examples/bldc_esc/pkgs/lib.example/facets.cupp", "examples/bldc_esc/pkgs/**", "conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart"]
 
