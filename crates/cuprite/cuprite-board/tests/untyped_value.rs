@@ -75,3 +75,30 @@ fn a_nominal_with_a_unit_and_no_tolerance_is_refused() {
 fn a_nominal_with_a_unit_and_a_tolerance_compiles() {
     assert!(compile("part r1: generic.resistor { r: 2.2kohm +/- 1%, size: 0402 }").is_ok());
 }
+
+/// A rendered `C51401` message names the field and the reason, with no placeholder left.
+fn pinned(part: &str, field: &str, reason: &str) {
+    let m = refused(part);
+    assert!(!m.contains("<what>") && !m.contains("<field>"), "{m}");
+    assert!(m.contains(&format!("`{field}`")), "{m}");
+    assert!(m.contains(reason), "{m}");
+}
+
+#[test]
+fn the_message_names_the_field_and_reason_with_no_placeholder() {
+    pinned(
+        r#"part r1: generic.resistor { r: "4.7k", size: 0402 }"#,
+        "r",
+        "quoted string",
+    );
+    pinned(
+        "part r1: generic.resistor { r: 2.2kohm, size: 0402 }",
+        "r",
+        "no tolerance or bound",
+    );
+    pinned(
+        "part r1: generic.resistor { r: 2.2kohm +/- 1%, size: 0999 }",
+        "size",
+        "not in std.tables.eia_size",
+    );
+}

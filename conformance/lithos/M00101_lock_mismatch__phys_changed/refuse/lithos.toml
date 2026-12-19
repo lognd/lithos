@@ -1,0 +1,9 @@
+edition = "0.1"
+
+[workspace]
+members = []
+
+[policy]
+waivers = 0
+dep_waivers = 0
+retire_waivers = 0

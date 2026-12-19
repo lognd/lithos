@@ -1,4 +1,4 @@
 part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= v3v3.i_load.wc.hi
           rank by cost from vendor.lcsc@2026-10-01 explain;
 part u4: any_of(lib.ti.tps63001drcr, lib.ti.tps63031dskr);   // refused: C51301 facet_mismatch, a DRC and a DSK package differ in `package` string and pin set
-part u5: any_of(lib.ti.tps63001drcr, lib.ti.tps63000drcr);   // refused (illustrative): same DRC package and pinout, but the adjustable member's facet states no fixed `v_out`, so the v_out intersection is empty (C51301 facet_mismatch; decision N14-C36); a legal slot lists members whose guarantees intersect
+part u5: any_of(lib.ti.tps63001drcr, lib.ti.tps63000drcr);   // refused (illustrative): same DRC package and pinout, but the adjustable member's facet states no fixed `v_out`, so the v_out intersection is empty (C53124 any_of_guarantee_empty; decisions N14-C36, N14-C182); a legal slot lists members whose guarantees intersect
