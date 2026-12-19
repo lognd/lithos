@@ -7,9 +7,13 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:26Z"
-updated = "2026-12-19T04:07:26Z"
+updated = "2026-12-19T04:07:32Z"
 idempotency_key = "plan-2026-12-19-LC5b"
 scope = ["crates/lithos/lithos-cli/src/init.rs", "crates/lithos/magnetite/**"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MA67QC1QHGB830YQZAWR9SVE"
 
 [[acceptance]]
 text = "nextest lithos-cli::init_writes_packages passes"
