@@ -4,10 +4,11 @@ title = "Spec: apply 12 provisional ERC and pull_path rulings (N14-L792..L799, C
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T14:24:19Z"
-updated = "2026-12-19T14:24:28Z"
+updated = "2026-12-19T14:24:29Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/lithos/registry/**", "conformance/cuprite/C50312_pull_path_not_waivable/**", "changelog.d/*"]
 
 [[acceptance]]
