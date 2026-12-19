@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "the overdue cycle is owned by the dispatcher, this ticket only adds conformance case files and must not wait on the cycle close"
+at = "2026-12-19T10:59:06Z"
+actor = "logandapp"
+rev = 1
