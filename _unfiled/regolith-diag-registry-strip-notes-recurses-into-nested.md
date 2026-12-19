@@ -4,9 +4,10 @@ title = "regolith-diag registry: strip_notes recurses into nested parentheses; i
 type = "bug"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-19T10:02:58Z"
-updated = "2026-12-19T10:02:58Z"
+updated = "2026-12-19T10:03:00Z"
 
 [[acceptance]]
 text = "A decision id inside a nested parenthesis of a CODES.md meaning cell is stripped at every depth, no () or dangling separator is left, is_task_id accepts only N<digits>-<Upper><digits>, and cargo test -p regolith-diag and quartzite-front wrap_decimal pass"
