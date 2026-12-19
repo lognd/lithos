@@ -2,7 +2,7 @@
 id = "01MA7B0YH45WMTPNSPH53WJBSY"
 title = "Spec: apply 12 provisional ERC and pull_path rulings (N14-L792..L799, C50312)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
