@@ -55,6 +55,7 @@ facet drv8323rs {
         pwm_hi_in: [inha, inhb, inhc], pwm_lo_in: [inla, inlb, inlc],
         csa_in_p: [spa, spb, spc], csa_in_n: [sna, snb, snc], csa_out: [soa, sob, soc],
         enable_in: enable, fault_out: nfault,
+        phase_sh: [sha, shb, shc],
     },
     rail_groups: { vm: [vm, vdrain] },
     // settings (7.3 Gate-driver and CSA datasheet facts): the SPI variant declares register sources with reset values
