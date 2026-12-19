@@ -1090,6 +1090,7 @@ pub fn hex_bytes(s: &str) -> Result<Vec<u8>, String> {
 mod tests {
     use super::*;
 
+    // frob:accept CAP001 because="the test writes marker Cargo.toml files into a scratch directory of its own under the temp dir to prove the ancestor search; nothing outside it is touched"
     #[test]
     fn the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one() {
         let base = std::env::temp_dir().join(format!("qcorpus_root_{}", std::process::id()));
