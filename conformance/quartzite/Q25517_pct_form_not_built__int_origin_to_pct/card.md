@@ -5,7 +5,7 @@ Rule: an INT-origin rational intermediate stored to a pct is refused (N14-L790).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(x: u16) -> pct<u16> { (x * 3).to(pct<u16>, .round) }
+fn f(x: u16) -> pct<u16> { (x * 3 / 4).to(pct<u16>, .round) }
 ```
 Expected: `Q25517 pct_form_not_built` at `src/main.qz:1:28`.
 

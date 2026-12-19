@@ -1,1 +1,1 @@
-fn f(x: u16) -> pct<u16> { (x * 3).to(pct<u16>, .round) }
+fn f(x: u16) -> pct<u16> { (x * 3 / 4).to(pct<u16>, .round) }

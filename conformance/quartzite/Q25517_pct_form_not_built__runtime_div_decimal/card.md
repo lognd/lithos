@@ -5,7 +5,7 @@ Rule: decimal divided by a run-time divisor is refused without a binary-fixed wo
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(a: fixed<i64, dec: 2>, n: i64) -> fixed<i64, dec: 2> { a / n }
+fn f(a: fixed<i16, dec: 2>, n: i16) -> fixed<i16, dec: 2> { a / n }
 ```
 Expected: `Q25517 pct_form_not_built` at `src/main.qz:1:61`.
 

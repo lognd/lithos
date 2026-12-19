@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25518_duty3_scale_out_of_range__remedy_sat_inside_accept/
+schema = 1
+code = "Q25518"
+slug = "duty3_scale_out_of_range"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:10:5"
+message_contains = ["scale"]
+witness = {}
+[accept]
+allow = []

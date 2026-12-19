@@ -5,7 +5,7 @@ Rule: an INT-origin rational stored into an INT target loses precision (N14-L790
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(x: u16) -> u16 { x * 3 / 4 }
+fn f(x: u16) -> u32 { x * 3 / 4 }
 ```
 Expected: `R25009 fixed_precision_lost` at `src/main.qz:1:23`.
 

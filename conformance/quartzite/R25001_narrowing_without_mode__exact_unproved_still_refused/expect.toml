@@ -1,0 +1,12 @@
+# case: conformance/quartzite/R25001_narrowing_without_mode__exact_unproved_still_refused/
+schema = 1
+code = "R25001"
+slug = "narrowing_without_mode"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:35"
+message_contains = ["mode"]
+witness = {}
+[accept]
+allow = []

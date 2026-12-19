@@ -1,0 +1,1 @@
+fn g(a: q15) -> q31 { a.to(q31, .round) }

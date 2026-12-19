@@ -5,7 +5,7 @@ slug = "fixed_scales_mixed"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:37"
+at = "src/main.qz:1:45"
 message_contains = ["store"]
 witness = {}
 [accept]

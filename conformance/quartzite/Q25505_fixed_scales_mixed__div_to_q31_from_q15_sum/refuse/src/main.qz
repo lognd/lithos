@@ -1,1 +1,1 @@
-fn f(a: [16]q15, n: u16) -> q31 { a.sum().div(n, .round, to: q31) }
+fn f(a: [16]q15, n: int<1..=16>) -> q31 { a.sum().div(n, .round, to: q31) }
