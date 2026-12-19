@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C51102_io_standard_illegal__cup_no_carry/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C51102"
+slug = "io_standard_illegal"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["io_standard"]
