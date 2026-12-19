@@ -1,0 +1,9 @@
+kind = "create"
+title = "Conformance stubs: Q25519 Q25520 Q25521 Q25523 R25222 R25223 R25420"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["Seven stub case dirs exist with expect.toml and card.md sources, conformance_lint clean, no code claimed passing"]
+at = "2026-12-19T05:27:46Z"
+actor = "logandapp"
+rev = 1
