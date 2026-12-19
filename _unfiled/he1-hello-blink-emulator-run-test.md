@@ -2,7 +2,7 @@
 id = "01MA780NKX4D4PTWQ12Y57Z11N"
 title = "HE1 hello_blink emulator run test"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
