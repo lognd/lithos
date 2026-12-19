@@ -2,12 +2,12 @@
 id = "01MA6SGD1FWWB1G88PCRT85K5Z"
 title = "tools: preland.sh comment avoids project-instruction file name"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-19T09:18:11Z"
-updated = "2026-12-19T09:18:11Z"
+updated = "2026-12-19T09:18:13Z"
 scope = ["tools/preland.sh"]
 
 [[acceptance]]
