@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "CI red at 5f2db3133 from nested decision id in Q25517 cell; this ticket removes it, quartzite-front 317/317 and full preland 15/15 pass"
+at = "2026-12-19T09:57:01Z"
+actor = "logandapp"
+rev = 1
