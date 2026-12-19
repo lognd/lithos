@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec debt rows; base ci red from unrelated pending train batch, all spec gates green locally"
+at = "2026-12-19T01:55:36Z"
+actor = "logandapp"
+rev = 1
