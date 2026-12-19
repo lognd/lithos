@@ -26,7 +26,7 @@ bound = true
 
 [[acceptance]]
 text = "numeric-types-this-qz-builds table lists pct rows with built / not built per row"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "gates.py shows no new rc=1"
