@@ -106,32 +106,52 @@ mod tests {
         );
     }
 
-    /// Key and counter prefix of the vectors of record (lithos 4.9 Stream).
-    #[test]
-    fn stream_derivation_matches_vectors_of_record() {
+    /// The vectors of record (lithos 4.9 Stream).
+    fn vectors() -> Vec<serde_json::Value> {
         let doc: serde_json::Value = serde_json::from_str(include_str!(
             "../../../../conformance/lithos/numeric/rng_vector_01.json"
         ))
         .unwrap();
-        for case in doc["cases"].as_array().unwrap() {
-            let words = |field: &str| -> Vec<u32> {
-                let a = case[field].as_array().unwrap();
-                a.iter()
-                    .map(|w| u32::from_str_radix(w.as_str().unwrap(), 16).unwrap())
-                    .collect()
-            };
-            let s = stream(
-                case["seed"].as_u64().unwrap(),
-                u32::try_from(case["run"].as_u64().unwrap()).unwrap(),
-                case["name"].as_str().unwrap(),
-            );
-            assert_eq!(s.key.to_vec(), words("key"));
-            assert_eq!(s.ctr_hi.to_vec(), words("ctr_hi"));
+        doc["cases"].as_array().unwrap().clone()
+    }
+
+    /// The 32-bit words a vector lists under `field`, from hex.
+    fn words(case: &serde_json::Value, field: &str) -> Vec<u32> {
+        let a = case[field].as_array().unwrap();
+        a.iter()
+            .map(|w| u32::from_str_radix(w.as_str().unwrap(), 16).unwrap())
+            .collect()
+    }
+
+    /// The stream a vector names.
+    fn stream_of(case: &serde_json::Value) -> Philox4x32_10 {
+        stream(
+            case["seed"].as_u64().unwrap(),
+            u32::try_from(case["run"].as_u64().unwrap()).unwrap(),
+            case["name"].as_str().unwrap(),
+        )
+    }
+
+    /// Key and counter prefix of the vectors of record (lithos 4.9 Stream).
+    #[test]
+    fn stream_derivation_matches_vectors_of_record() {
+        for case in vectors() {
+            let s = stream_of(&case);
+            assert_eq!(s.key.to_vec(), words(&case, "key"));
+            assert_eq!(s.ctr_hi.to_vec(), words(&case, "ctr_hi"));
             assert_eq!(s.next, 0);
+        }
+    }
+
+    /// The first six words of the first two blocks of the vectors of record.
+    #[test]
+    fn first_block_words_match_vectors_of_record() {
+        for case in vectors() {
+            let s = stream_of(&case);
             let first = block([0, 0, s.ctr_hi[0], s.ctr_hi[1]], s.key);
             let second = block([1, 0, s.ctr_hi[0], s.ctr_hi[1]], s.key);
             let got: Vec<u32> = first.iter().chain(&second).copied().take(6).collect();
-            assert_eq!(got, words("words"));
+            assert_eq!(got, words(&case, "words"));
         }
     }
 

@@ -1,0 +1,1 @@
+fn f(x: fixed<int<-1..=8192>, 13>) -> pct<u8> { x.to(pct<u8>, .trunc) }
