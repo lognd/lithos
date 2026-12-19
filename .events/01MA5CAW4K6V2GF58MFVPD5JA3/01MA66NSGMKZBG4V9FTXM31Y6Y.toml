@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "docs/conformance-only ticket; merged current experimental; lease widened for the reports card; spec, conformance and grammar gates re-run green"
+at = "2026-12-19T03:26:19Z"
+actor = "logandapp"
+rev = 1
