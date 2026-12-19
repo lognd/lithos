@@ -2,13 +2,13 @@
 id = "01MA62HZD3M9FCA0B75JPM773G"
 title = "galena: full case G70301_safe_off_unproved__off_check_unproved (bound_k fixture); SatFace reversal already landed"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T02:37:06Z"
-updated = "2026-12-19T02:37:06Z"
+updated = "2026-12-19T02:37:08Z"
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**", "conformance/galena/DEFECTS.md"]
 
 [[acceptance]]
