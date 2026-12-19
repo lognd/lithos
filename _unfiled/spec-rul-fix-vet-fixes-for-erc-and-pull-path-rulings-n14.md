@@ -2,7 +2,8 @@
 id = "01MA7BYMWGDY2882T481YNGD06"
 title = "SPEC-RUL-FIX: vet fixes for ERC and pull_path rulings N14-L792..L799"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
