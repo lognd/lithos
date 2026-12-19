@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec/**", "conformance/quartzite/**", "changelog.d/*"]
+at = "2026-12-19T14:05:37Z"
+actor = "logandapp"
+rev = 1
