@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "spec-only change; base CI red from unrelated prior-cycle work, local lints, gates and 427 tests green"
+at = "2026-12-19T05:19:58Z"
+actor = "logandapp"
+rev = 1
