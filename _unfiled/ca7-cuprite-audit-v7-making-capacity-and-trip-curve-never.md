@@ -2,12 +2,13 @@
 id = "01MA5CF027XWQK52VYJ416RXV1"
 title = "CA7 cuprite audit V7: making capacity and trip curve never skipped; cases"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T20:10:59Z"
-updated = "2026-12-18T20:15:41Z"
+updated = "2026-12-19T01:55:36Z"
 labels = ["creates:conformance/cuprite/C53401_interrupting_rating__*/**", "creates:conformance/cuprite/C53404_coordination_overlap__*/**"]
 scope = ["docs/spec/cuprite/7_9_facility_power.md", "changelog.d/*", "conformance/cuprite/C53401_interrupting_rating__*/**", "conformance/cuprite/C53404_coordination_overlap__*/**"]
 
