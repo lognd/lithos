@@ -1,0 +1,21 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R25905"
+slug = "waiver_unused"
+stage = 2
+emitter = "kernel(type_spine)"
+verb = "check --release"
+tier = "v0"
+section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+message_contains = []
+[[refuse]]
+message_contains = ["serial_nonconforming"]
+witness = {}
+[[refuse]]
+code = "T50212"
+slug = "serial_nonconforming"
+message_contains = ["0042", "failing"]
+witness = { serial = "0042", reason = "failing" }
+[accept]
+allow = ["T50212"]

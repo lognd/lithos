@@ -1,14 +1,7 @@
-# G70301 `safe_off_unproved` (cause `off_check_unproved`)
+# G70301 `safe_off_unproved`, outcome `off_check_unproved` (reason `bound_k`)
 
-Status: stub
+Status: current
 
-Decision N14-L611 (ruling R8). The off-proof returned an outcome that is not `proved` and not a refutation: the safe-off claim of a `std.half_bridge` is unproved. In a check build and in a release build the outcome is an error, not waivable; a waiver does not downgrade it. Reasons (the closed list of 4.11): `bmc_unavailable` (the engine is missing), `bound_k` (the depth bound ends before the claim is decided), `vacuous` (the implication's antecedent is never true within the depth), `timeout` (the checker ran out of its budget). Fix: raise the depth bound or give a smaller cone for `bound_k`; strengthen the antecedent source for `vacuous`; install or pin the engine for `bmc_unavailable`.
+Case of `G70301 safe_off_unproved` (qualified `__off_check_unproved`, lithos 11.11 directory rule 3; the unqualified case is the outcome `off_check_refuted`), decisions GA-62, GA-66, N14-L611 and N14-L644: the off-proof of the `std.half_bridge` `br` is neither `proved` nor refuted, so the safe-off claim is unproved; an error in `check` and in `--release`, not waivable. The sources are the accepting sources of `G70301_safe_off_unproved`, unchanged; the case differs only in `carries/carries.toml`, whose record `galena:bridge.br.off_check` fixes the off-proof outcome to `unproved:bound_k` (refuse) or `proved` (accept) through the fixture proving stage of 11.11. Primary span `src/main.gln:8:5`; witness `cause = "off_check_unproved"`, `reason = "bound_k"`; fix: write the depth with `within (<n>cycles at <d>)` (6.13).
 
-Cases to write when the off-proof checker exists (each a refuse/accept pair; `at` is the `half_bridge` inst):
-
-- `bmc_unavailable`: source-reachable; build with no engine pinned. Refuse: error, `witness = { cause = "off_check_unproved", reason = "bmc_unavailable" }`. Accept: the same design with the engine present and the off-proof `proved`.
-- `bound_k`: a design whose `bound_k` is below the depth the proof needs. Refuse: reason `bound_k`. Accept: the bound raised.
-- `vacuous`: an antecedent that never holds within the depth (the trip net is tied low). Refuse: reason `vacuous`. Accept: the antecedent reachable.
-- `timeout`: the fixture proving stage of 11.11 injects the outcome: a `proofs` record with `proves = "galena:<module>.<inst>.off_check"` and `outcome = "unproved:timeout"` (decision N14-L644).
-
-Stub (`status = "stub"`): no workspace, so the case is `uncased` and never a pass. Nothing was run: no galena compiler or off-proof checker exists yet.
+The other reasons (`vacuous`, `timeout`, `bmc_unavailable`, `uninitialized_read`) are not reachable from a source for this property; each would be a sibling directory once a rule names its qualifier. Nothing was run: no galena compiler or off-proof checker exists yet, so the case is `uncased` until one does.

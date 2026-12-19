@@ -55,7 +55,7 @@ facet fet_40v_2m5 {
           valid: { i_phase: 0A..=30A, v_bus: 18V..=30V, f_pwm: 10kHz..=25kHz, t_pad: -40degC..=100degC, modulation: [svm] } }
         source "loss sheet fx-40v r2, 100degC tab",                                            // 7.3b excerpt; 14.5.5
     ],
-    thermal: { t_j_max: 175degC, theta_jp: 1.0[W/K] },
+    thermal: { t_j_max: 175degC, theta_jp: 1[K/W] },
 } source datasheet(page: 1, table: "fixture")
 // ~RT0SAZS: the four-terminal phase shunt of `esc_a` (`lib.example.shunt_1m_2512`, 7.19 listing comment: force p1, p2;
 // Kelvin sense s1 of p1, s2 of p2; 1 mohm +/- 1%). FIXTURE VALUES; the power rating is a fixture value.

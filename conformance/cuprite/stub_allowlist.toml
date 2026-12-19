@@ -1,0 +1,47 @@
+# conformance/cuprite/stub_allowlist.toml
+# v0 rows whose base conformance case is a stub (decision N14-C189). Shrink only: an entry is
+# deleted when its base case goes live; an entry is never added (the review gate counts entries,
+# and the runner refuses "v0 code <code> has only stub cases" for any v0 row not listed here).
+# Computed from docs/spec/cuprite/7_18_diagnostics.md (tier v0, including its qualified forms) and
+# the `status` of each row's base case `expect.toml`.
+schema = 1
+
+[[allow]]
+code = "C50703"
+slug = "thermal_limit_over_rating"
+case = "conformance/cuprite/C50703_thermal_limit_over_rating"
+
+[[allow]]
+code = "C52602"
+slug = "gate_float"
+case = "conformance/cuprite/C52602_gate_float"
+
+[[allow]]
+code = "C53121"
+slug = "derating_ratio_invalid"
+case = "conformance/cuprite/C53121_derating_ratio_invalid"
+
+[[allow]]
+code = "C53122"
+slug = "facet_unit_missing"
+case = "conformance/cuprite/C53122_facet_unit_missing"
+
+[[allow]]
+code = "C53504"
+slug = "alternate_unbenched"
+case = "conformance/cuprite/C53504_alternate_unbenched"
+
+[[allow]]
+code = "C53818"
+slug = "panic_bound_unsafe"
+case = "conformance/cuprite/C53818_panic_bound_unsafe"
+
+[[allow]]
+code = "C53907"
+slug = "part_temp_row_missing"
+case = "conformance/cuprite/C53907_part_temp_row_missing"
+
+[[allow]]
+code = "C53908"
+slug = "part_temp_band"
+case = "conformance/cuprite/C53908_part_temp_band"

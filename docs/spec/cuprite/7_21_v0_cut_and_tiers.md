@@ -2,7 +2,7 @@
 
 Up: [cuprite](README.md) | Prev: [7.20a Manufacturing hand-off](7_20a_manufacturing_handoff.md) | Next: [7.22 Decision index](7_22_decision_index.md)
 
-A tier is a release step of the cuprite compiler: v0, v0.5, v1 ([chapter 1](../lithos/01_overview/README.md); versions and tiers, [chapter 10](../lithos/10_tools/README.md)). A toolchain release carries one tier per compiler; `[cuprite] version` in `lithos.toml` only refuses a mismatch (`M00113 toolchain_mismatch`, decision Q115). A construct outside the compiler's tier is refused, never ignored: `C10001 construct_outside_tier` (emitter cuprite, parse; fix-it: remove it, or move to a toolchain whose cuprite tier admits it; decision Q153).
+A tier is a release step of the cuprite compiler: v0, v0.5, v1 ([chapter 1](../lithos/01_overview/README.md); versions and tiers, [chapter 10](../lithos/10_tools/README.md)). A toolchain release carries one tier per compiler; `[cuprite] version` in `lithos.toml` only refuses a mismatch (`M00113 toolchain_mismatch`, decision Q115). A construct outside the compiler's tier is refused, never ignored: `C10001 construct_outside_tier` (emitter cuprite, parse; fix-it: remove it, or move to a toolchain whose cuprite tier admits it; decision Q153). A v0 row counts as v0 only while its base conformance case is live; the runner lists rows whose base case is a stub (decision N14-C189).
 
 | Tier | Contents |
 |---|---|
