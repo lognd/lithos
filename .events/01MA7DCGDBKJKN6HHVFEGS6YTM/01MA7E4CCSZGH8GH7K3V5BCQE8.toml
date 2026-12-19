@@ -1,0 +1,85 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T15:17:43Z"
+digest = "d84a2b4d1848bbe8c38c789bb9e9368ece8da2b8260dafbaa1eb96d76de396ad"
+exit_code = 0
+head = "c56072262c445c1030944a95133965ad9de5e528"
+inline = '''
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.4
+   Compiling autocfg v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+   Compiling bitflags v2.13.2
+   Compiling regex-syntax v0.8.12
+   Compiling core_detect v1.0.0
+   Compiling unarray v0.1.4
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling num-traits v0.2.19
+   Compiling rand v0.10.5
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling chacha20 v0.10.2
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling rand_xorshift v0.5.0
+   Compiling proptest v1.12.0
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-rng v0.1.0 (<worktree>\crates\regolith\regolith-rng)
+   Compiling regolith-time v0.1.0 (<worktree>\crates\regolith\regolith-time)
+   Compiling regolith-sym v0.1.0 (<worktree>\crates\regolith\regolith-sym)
+   Compiling regolith-scenario v0.1.0 (<worktree>\crates\regolith\regolith-scenario)
+   Compiling regolith-checkers v0.1.0 (<worktree>\crates\regolith\regolith-checkers)
+   Compiling regolith-network v0.1.0 (<worktree>\crates\regolith\regolith-network)
+   Compiling regolith-lti v0.1.0 (<worktree>\crates\regolith\regolith-lti)
+   Compiling regolith-obligation v0.1.0 (<worktree>\crates\regolith\regolith-obligation)
+   Compiling regolith-sched v0.1.0 (<worktree>\crates\regolith\regolith-sched)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling regolith-query v0.1.0 (<worktree>\crates\regolith\regolith-query)
+   Compiling cuprite-obligations v0.1.0 (<worktree>\crates\cuprite\cuprite-obligations)
+   Compiling regolith-records v0.1.0 (<worktree>\crates\regolith\regolith-records)
+   Compiling regolith-proto v0.1.0 (<worktree>\crates\regolith\regolith-proto)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling feldspar-stats v0.1.0 (<worktree>\crates\feldspar\feldspar-stats)
+   Compiling lithos-sim v0.1.0 (<worktree>\crates\sim\lithos-sim)
+   Compiling lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.19s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 44d12f58-67b1-481c-890d-1dcc3fdd5ed3 with nextest profile: default
+    Starting 1 test across 190 binaries (1602 tests skipped)
+        PASS [   0.038s] cuprite-front::facet_pins pin_row_carries_voh_vil_vih_ioh
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.042s] 1 test run: 1 passed, 1602 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "pin_row_carries_voh_vil_vih_ioh"
+size = 4618
+status = "measured"
+test_count = 1
+tests_digest = "e49a1d821fddcc44f5ff6a4200489405660c5cfbb3aaa7241d06998acb88770f"
+at = "2026-12-19T15:17:43Z"
+actor = "logandapp"
+rev = 1
