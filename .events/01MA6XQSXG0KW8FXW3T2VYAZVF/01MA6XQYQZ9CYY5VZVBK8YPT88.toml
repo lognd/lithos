@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "active cycle 2026-12-17..2026-12-18 is overdue and closing it is outside this ticket; spec-only change that unblocks pending conformance tickets"
+at = "2026-12-19T10:32:13Z"
+actor = "logandapp"
+rev = 1

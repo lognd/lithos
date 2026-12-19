@@ -4,10 +4,11 @@ title = "Apply SP3 audit rulings to s08 8.1 pairing tables, N14-L788, CODES and 
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T10:32:08Z"
-updated = "2026-12-19T10:32:08Z"
+updated = "2026-12-19T10:32:13Z"
 
 [[acceptance]]
 text = "s08 8.1 and 8.1.1 carry the SP3 rulings (W2b, PCTI, division words, sign origin, quotient, store and to tables); DECISIONS has row N14-L788 listing provisional items; CODES.md and s32/s03/s05 mirrors agree; python -I tools/codes_lint.py docs/spec passes"
