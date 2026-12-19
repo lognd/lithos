@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T07:28:00Z"
-updated = "2026-12-19T07:57:51Z"
+updated = "2026-12-19T08:06:19Z"
 scope = ["examples/bldc_esc/pkgs/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/_fixtures/bldc_esc/**"]
 
 [[acceptance]]

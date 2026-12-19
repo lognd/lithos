@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-19T08:06:19Z"
+digest = "3f181acdd072c754c9b58603b1ab0cd6bb486f3ea0a264a6c5c8f4c5a31ff5c3"
+exit_code = 0
+head = "30273f74ad326e8c083719db28940429365cb824"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.98s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 94547e21-8a46-42ec-8367-c1c3d48c736f with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.013s] quartzite-corpus tests::the_skeleton_e2e_case_reads
+        PASS [   0.019s] quartzite-corpus tests::hex_forms
+        PASS [   0.029s] quartzite-corpus tests::repo_root_is_this_checkout
+        PASS [   0.034s] quartzite-corpus tests::the_workspace_root_is_found_from_a_nested_dir_and_not_from_a_bare_one
+        PASS [   0.051s] quartzite-corpus tests::every_case_of_every_kind_reads
+        PASS [   0.090s] quartzite-corpus::forms case_toml_reads_waits_then_and_source_strictly
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.091s] 6 tests run: 6 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-corpus"
+size = 1038
+status = "measured"
+test_count = 6
+tests_digest = "b379cca08763f9782a173656eda16fdfb4b951cfdfb8285b36690d64e51aa2b1"
+at = "2026-12-19T08:06:19Z"
+actor = "logandapp"
+rev = 1
