@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "numeric spec chain blocks T-spec and SP2/SP4 tickets; the overdue cycle is not mine to close"
+at = "2026-12-19T09:02:41Z"
+actor = "logandapp"
+rev = 1

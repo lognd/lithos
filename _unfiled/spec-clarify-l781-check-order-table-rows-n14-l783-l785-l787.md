@@ -4,10 +4,11 @@ title = "spec: clarify L781 check-order table (rows N14-L783, L785..L787)"
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-19T09:02:37Z"
-updated = "2026-12-19T09:02:37Z"
+updated = "2026-12-19T09:02:41Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
 
 [[acceptance]]
