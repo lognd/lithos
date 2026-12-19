@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/lithos/registry/**", "conformance/cuprite/C50312_pull_path_not_waivable/**", "changelog.d/*"]
+at = "2026-12-19T14:24:28Z"
+actor = "logandapp"
+rev = 1
