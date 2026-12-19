@@ -44,6 +44,7 @@ Columns:
 | `G22302 turn_mixed_with_int` | integer `<v>` mixed into binary angle `<turn>`; operands must be angle-typed | error, not waivable | galena stage 2 (types) | 6.2 (angles) | A2 |
 | `G22303 spi_rate_exceeds_facet` | `f_sck: <f>` exceeds facet `f_sck_max.lo` `<fmax>`, gives `k = <k> <= s_sync`, or leaves a capture half period shorter than the bound of 6.11.1.6 (at stage 8: with the listed `t_in` `<t_in>`); largest legal `f_sck` is `<f_ok>` | error, not waivable | galena stage 2 (`std.spi_adc` parameters against the cuprite facets); re-read at stage 8 with the build's listed `t_in` once an `impl_result` exists (6.11.1.6) | 6.7, 6.11.1.6 | A3 |
 | `G22304 adc_sequential_sampling` | facet of `<part>` has `sampling: .sequential`: one trigger cannot place `<N>` acquisitions in one K2 window; use a simultaneous-sampling part | error, not waivable | galena stage 2 | 6.11.1.6 | A113 |
+| `G22305 debounce_time_nonpositive` | `debounce(<t>)` at `<site>`: `<t>` is zero or negative, so the filter would vanish; write a positive time | error, not waivable | galena stage 2 (store modes) | 6.3 | N14-L701 |
 | `T20202 commit_point_missing` | field `<f>` is read by periodic consumer `<c>` with no `commit at`; fix-it `commit at <event>` | error, not waivable | galena stage 2 (commit holds; cross-product rule, CANON K25) | 6.8 | A21 |
 
 ## Stage 3: domains, resets, crossings, events, commit groups
@@ -100,6 +101,8 @@ Columns:
 | `G60202 on_full_policy_missing` | bounded buffer `<q>` names no `on_full` policy under `transfer.on_full: explicit`; add `drop(count: <x>)`, `block` or `overwrite_oldest` | error, not waivable | galena stage 6 | 6.3 | A112 |
 | `G60301 read_during_write_across_domains` | memory `<m>` read and written from `<d1>` and `<d2>` with an assumed read-during-write result; only `read_during_write .refused` | error, not waivable | galena stage 6 (memories) | 6.3 | A70 |
 | `G60302 read_during_write_missing` | memory `<m>` states no `read_during_write` | error, not waivable | galena stage 6 (memories) | 6.3 | A71 |
+| `G60303 mem_init_length_mismatch` | `mem <m>` `init` has `<k>` entries, the memory has `<n>`; write exactly `<n>` entries (or fix the file `<path>`) | error, not waivable | galena stage 6 (memories) | 6.3 | N14-L702 |
+| `G60304 mem_init_value_out_of_range` | `mem <m>` `init` entry `<i>` is `<v>`, outside `<T>` (`<lo>..=<hi>`); write a literal inside the range | error, not waivable | galena stage 6 (memories) | 6.3 | N14-L702 |
 | `G60401 range_unprovable` | range of `<signal>` not provable; sufficient width `<q>` (or `unprovable at any width <= 64`) | error, not waivable | galena stage 6 (interval widths, CANON K27) | 6.2, 6.4 (plant solvers) | A8 |
 | `G60402 step_too_coarse` | carrier period / ts = `<N>` < 10 | error, counted waiver (the waiver adds a `delay` term) | galena stage 6 (solver lowering, carrier/step ratio) | 6.4 (plant solvers) | A9 |
 | `G60404 capture_overflow_unhandled` | overflow event of `capture <c>` is unconnected | error, not waivable | galena stage 6 (edge capture) | 6.11.1.9 | A10 |
