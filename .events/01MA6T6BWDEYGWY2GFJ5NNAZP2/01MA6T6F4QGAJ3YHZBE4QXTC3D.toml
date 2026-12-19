@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "cycle overdue (E-PM-CYCLE-OVERDUE) on a cycle this ticket does not own; lane and lease list verified empty"
+at = "2026-12-19T09:30:14Z"
+actor = "logandapp"
+rev = 1
