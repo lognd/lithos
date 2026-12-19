@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-19T04:07:41Z"
-updated = "2026-12-19T04:47:02Z"
+updated = "2026-12-19T04:49:39Z"
 idempotency_key = "plan-2026-12-19-M2"
 scope = ["docs/spec/lithos/03_syntax/04_2_3_literals_and_unit_position.md", "docs/spec/lithos/03_syntax/02_3_1_rules.md", "docs/spec/quartzite/00_front/using_qz.md"]
 
@@ -18,7 +18,7 @@ target = "01MA61CNKK567Q9SSTT8MGSG7C"
 
 [[acceptance]]
 text = "percent-literal exception sentence and the 3-row literal table (69%, 69.0%, 69.00%) present"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "fixed<> spellings respelled"
