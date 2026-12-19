@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["examples/hello_blink/refinement/**", "examples/hello_blink/README.md", "changelog.d/*hello_blink_docs*"]
+new = ["examples/hello_blink/refinement/**", "changelog.d/*hello_blink_docs*"]
+at = "2026-12-19T01:59:44Z"
+actor = "logandapp"
+rev = 1
