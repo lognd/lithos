@@ -21,6 +21,10 @@ pub struct Board {
     pub testpoints: Vec<String>,
     /// The `net:` of each testpoint that names one: testpoint name and net name.
     pub testpoint_nets: Vec<(String, String)>,
+    /// Each `testpoint` row with its keys as written; the netlist does not enter them.
+    pub testpoint_rows: Vec<Testpoint>,
+    /// Each `assumed(<slug>, because: "..", expires: "..")` trailer of a net, rail or port.
+    pub waivers: Vec<Waiver>,
     /// `layout: kicad_pcb("<path>", ..)`: the layout file as written; `None` for `layout: none`.
     pub layout: Option<String>,
     /// The arguments of the `kicad_pcb(..)` call after the path, as written (`origin: [x, y]`).
@@ -66,6 +70,44 @@ pub struct Board {
     pub parasitics: Vec<Parasitic>,
     /// Rows that do not enter the netlist and are not checked, by leading word.
     pub skipped: Vec<String>,
+}
+
+/// `testpoint <name>: Probe { net, class, side, pitch, bandwidth, inject }` (cuprite 7.3): each
+/// key as written, `None` when absent; the checks that read them decide what a missing key means.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Testpoint {
+    /// The testpoint name.
+    pub name: String,
+    /// `net:` word.
+    pub net: Option<String>,
+    /// `class:` as written (`.pogo`, `.pad`).
+    pub class: Option<String>,
+    /// `side:` as written (`.top`, `.bottom`).
+    pub side: Option<String>,
+    /// `pitch:` as written (`2.54mm`).
+    pub pitch: Option<String>,
+    /// `bandwidth:` as written (`100MHz`).
+    pub bandwidth: Option<String>,
+    /// The words of `inject: [..]`; empty when absent.
+    pub inject: Vec<String>,
+    /// Where the row starts.
+    pub at: Pos,
+}
+
+/// One counted waiver, `assumed(<slug>, because: "..", expires: "..")` (cuprite 7.3), read from
+/// a trailer; carried only, no check applies it yet.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Waiver {
+    /// The waiver slug (`net_unreachable`).
+    pub slug: String,
+    /// The `because:` text, without quotes.
+    pub because: String,
+    /// The `expires:` text, without quotes.
+    pub expires: String,
+    /// Where `assumed` is written.
+    pub at: Pos,
+    /// The name of the net, rail or port whose trailer holds it.
+    pub owner: String,
 }
 
 /// `parasitic <net> { c: lo..=hi ~ dist source "..", .. }`: the `c` as a band text, the
@@ -575,9 +617,61 @@ fn arbiter(c: &mut Cursor<'_>) -> Result<String, Failure> {
     Ok(text)
 }
 
+/// `assumed(<slug>, because: "..", expires: "..")` after the word `assumed`: one counted
+/// waiver (cuprite 7.3). A missing or repeated `because` or `expires`, or another key, is
+/// refused, never read as a waiver without a reason or an end date.
+fn waiver(c: &mut Cursor<'_>, at: Pos, owner: &str) -> Result<Waiver, Failure> {
+    c.expect("(")?;
+    let slug = c.word()?.to_owned();
+    let (mut because, mut expires) = (None, None);
+    while c.eat(",") {
+        if c.peek() == ")" {
+            break;
+        }
+        let key_at = c.pos();
+        let key = c.word()?;
+        c.expect(":")?;
+        let text = c.next();
+        let value = text
+            .strip_prefix('"')
+            .and_then(|t| t.strip_suffix('"'))
+            .ok_or_else(|| Failure::not_built("an `assumed` value that is not a string", &key_at))?
+            .to_owned();
+        let slot = match key {
+            "because" => &mut because,
+            "expires" => &mut expires,
+            other => {
+                let what = format!("`{other}` in `assumed(..)`");
+                return Err(Failure::not_built(what, &key_at));
+            }
+        };
+        if slot.replace(value).is_some() {
+            return Err(Failure::not_built(format!("a second `{key}`"), &key_at));
+        }
+    }
+    let end_at = c.pos();
+    c.expect(")")?;
+    let missing =
+        |what: &str| Failure::not_built(format!("`assumed({slug}, ..)` without `{what}`"), &end_at);
+    let because = because.ok_or_else(|| missing("because"))?;
+    let expires = expires.ok_or_else(|| missing("expires"))?;
+    Ok(Waiver {
+        slug,
+        because,
+        expires,
+        at,
+        owner: owner.to_owned(),
+    })
+}
+
 /// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
 /// and `assumed(..)`. Each is recorded as not checked; a bare `source` is refused.
-fn trailers(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure> {
+fn trailers(
+    c: &mut Cursor<'_>,
+    skipped: &mut Vec<String>,
+    waivers: &mut Vec<Waiver>,
+    owner: &str,
+) -> Result<(), Failure> {
     loop {
         match c.peek() {
             "leak_allowed" => {
@@ -590,8 +684,9 @@ fn trailers(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure
                 skipped.push("leak_allowed".to_owned());
             }
             "assumed" => {
+                let at = c.pos();
                 c.next();
-                c.skip_group()?;
+                waivers.push(waiver(c, at, owner)?);
                 skipped.push("assumed".to_owned());
             }
             "source" => {
@@ -604,6 +699,40 @@ fn trailers(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure
     }
 }
 
+/// `testpoint <name>: Probe { key: value, .. }`, after the word `testpoint`. The keys of cuprite
+/// 7.3 are carried as written; another key is skipped, as the row was before it was carried.
+fn testpoint(c: &mut Cursor<'_>, at: Pos) -> Result<Testpoint, Failure> {
+    let mut t = Testpoint {
+        name: c.word()?.to_owned(),
+        at,
+        ..Testpoint::default()
+    };
+    c.expect(":")?;
+    c.word()?;
+    c.expect("{")?;
+    c.list("}", |c| {
+        let key = c.word()?;
+        c.expect(":")?;
+        if key == "inject" {
+            t.inject = c.word_list()?;
+            return Ok(());
+        }
+        let from = c.mark();
+        c.skip_until(&[",", "}"]);
+        let value = c.slice(from);
+        match key {
+            "net" => t.net = Some(value),
+            "class" => t.class = Some(value),
+            "side" => t.side = Some(value),
+            "pitch" => t.pitch = Some(value),
+            "bandwidth" => t.bandwidth = Some(value),
+            _ => {}
+        }
+        Ok(())
+    })?;
+    Ok(t)
+}
+
 /// The next word, one of `allowed`.
 fn one_of<'a>(c: &mut Cursor<'a>, allowed: &[&str]) -> Result<&'a str, Failure> {
     if allowed.contains(&c.peek()) {
@@ -614,7 +743,12 @@ fn one_of<'a>(c: &mut Cursor<'a>, allowed: &[&str]) -> Result<&'a str, Failure> 
 }
 
 // frob:accept DUP002 because="net, rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
-fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Failure> {
+fn net(
+    c: &mut Cursor<'_>,
+    at: Pos,
+    skipped: &mut Vec<String>,
+    waivers: &mut Vec<Waiver>,
+) -> Result<Net, Failure> {
     let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
@@ -629,7 +763,7 @@ fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Fa
         safe = Some(one_of(c, &["low", "high"])?.to_owned());
         c.expect(")")?;
     }
-    trailers(c, skipped)?;
+    trailers(c, skipped, waivers, &name)?;
     Ok(Net {
         name,
         ty,
@@ -659,7 +793,12 @@ fn feeds(c: &mut Cursor<'_>) -> Result<Vec<Member>, Failure> {
 }
 
 // frob:accept DUP002 because="rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
-fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, Failure> {
+fn rail(
+    c: &mut Cursor<'_>,
+    at: Pos,
+    skipped: &mut Vec<String>,
+    waivers: &mut Vec<Waiver>,
+) -> Result<Rail, Failure> {
     let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect("from")?;
@@ -673,7 +812,7 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
         skipped.push("arbitrated_by".to_owned());
     }
     let members = members(c)?;
-    trailers(c, skipped)?;
+    trailers(c, skipped, waivers, &name)?;
     Ok(Rail {
         name,
         from,
@@ -1098,7 +1237,12 @@ fn port_field(c: &mut Cursor<'_>, key: String, at: Pos) -> Result<PortField, Fai
     })
 }
 
-fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, Failure> {
+fn port(
+    c: &mut Cursor<'_>,
+    at: Pos,
+    skipped: &mut Vec<String>,
+    waivers: &mut Vec<Waiver>,
+) -> Result<Port, Failure> {
     let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
@@ -1138,7 +1282,7 @@ fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, 
         }
         Ok(())
     })?;
-    trailers(c, skipped)?;
+    trailers(c, skipped, waivers, &p.name)?;
     Ok(p)
 }
 
@@ -1625,20 +1769,12 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         "testpoint" => {
             b.skipped.push("testpoint".to_owned());
-            let name = c.word()?.to_owned();
-            let from = c.mark();
-            skip_row(c)?;
-            let text = c.slice(from);
-            let mut words = text.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'));
-            while let Some(w) = words.next() {
-                if w == "net" {
-                    let net = words.find(|n| !n.is_empty());
-                    b.testpoint_nets
-                        .extend(net.map(|n| (name.clone(), n.to_owned())));
-                    break;
-                }
+            let t = testpoint(c, at)?;
+            if let Some(net) = &t.net {
+                b.testpoint_nets.push((t.name.clone(), net.clone()));
             }
-            b.testpoints.push(name);
+            b.testpoints.push(t.name.clone());
+            b.testpoint_rows.push(t);
         }
         "boundary" => {
             seen.push("boundary");
@@ -1655,11 +1791,11 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         "part" => b.parts.push(part(c, at)?),
         "net" => {
-            let n = net(c, at, &mut b.skipped)?;
+            let n = net(c, at, &mut b.skipped, &mut b.waivers)?;
             b.nets.push(n);
         }
         "rail" => {
-            let r = rail(c, at, &mut b.skipped)?;
+            let r = rail(c, at, &mut b.skipped, &mut b.waivers)?;
             b.rails.push(r);
         }
         "axis" => {
@@ -1678,7 +1814,7 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         "identity" => b.identity = identity(c, at)?,
         "connector" => b.parts.push(connector(c, at)?),
         "port" => {
-            let p = port(c, at, &mut b.skipped)?;
+            let p = port(c, at, &mut b.skipped, &mut b.waivers)?;
             b.ports.push(p);
         }
         "inst" => inst(c, at, b)?,

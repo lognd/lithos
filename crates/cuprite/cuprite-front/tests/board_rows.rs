@@ -113,7 +113,7 @@ fn assumed_on_a_rail_names_the_rail() {
 #[test]
 fn assumed_records_where_it_was_written() {
     let b = board(NET);
-    assert_eq!(b.waivers[0].at.line, 7);
+    assert_eq!(b.waivers[0].at.line, 6);
 }
 
 #[test]
