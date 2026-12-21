@@ -8,7 +8,7 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-21T14:25:37Z"
-updated = "2026-12-21T15:05:11Z"
+updated = "2026-12-21T15:20:53Z"
 labels = ["creates:crates/cuprite/cuprite-front/src/**", "creates:crates/cuprite/cuprite-front/tests/**"]
 scope = ["crates/cuprite/cuprite-front/src/**", "crates/cuprite/cuprite-front/tests/**"]
 
