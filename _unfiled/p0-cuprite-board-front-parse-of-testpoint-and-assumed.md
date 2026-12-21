@@ -2,7 +2,7 @@
 id = "01MACFWQX3DTKYS4NSJ38PDYB8"
 title = "P0 cuprite board front parse of testpoint and assumed"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
