@@ -1,0 +1,32 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-21T15:05:11Z"
+digest = "f7bfa5d862168563b7c14de611fa87e5733c95a3d2535e875db102a9c4739767"
+exit_code = 0
+head = "f3de68851e7cc5c9d1d6632321fe89d025a8ab3d"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9a96a17f-48fc-4ada-8a46-a3cfd2ab9a84 with nextest profile: default
+    Starting 8 tests across 191 binaries (1614 tests skipped)
+        PASS [   0.074s] cuprite-front::board_rows testpoint_net_still_in_testpoint_nets
+        PASS [   0.075s] cuprite-front::board_rows testpoint_names_still_listed
+        PASS [   0.075s] cuprite-front::board_rows testpoint_inject_words_are_carried
+        PASS [   0.084s] cuprite-front::board_rows testpoint_bandwidth_is_carried_as_written
+        PASS [   0.099s] cuprite-front::board_rows testpoint_class_is_carried
+        PASS [   0.099s] cuprite-front::board_rows testpoint_row_names_its_net
+        PASS [   0.105s] cuprite-front::board_rows testpoint_without_inject_has_an_empty_list
+        PASS [   0.115s] cuprite-front::board_rows testpoint_side_is_carried
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.124s] 8 tests run: 8 passed, 1614 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "testpoint_"
+size = 1149
+status = "measured"
+test_count = 8
+tests_digest = "007bf01a25c7b1924653e4305ed1a881fdba832d4329151e7956594386854f6a"
+at = "2026-12-21T15:05:11Z"
+actor = "logandapp"
+rev = 1
