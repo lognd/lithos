@@ -134,7 +134,9 @@ fn none_cause(net: &Net, board: &Board, pins: &Pins) -> String {
         net.name
     );
     for why in off_rail(net, board, pins) {
-        cause.push_str(&format!(" ({why})"));
+        cause.push_str(" (");
+        cause.push_str(&why);
+        cause.push(')');
     }
     cause
 }
