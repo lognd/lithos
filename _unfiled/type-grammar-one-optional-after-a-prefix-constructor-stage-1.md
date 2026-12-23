@@ -4,9 +4,10 @@ title = "type grammar: one optional ? after a prefix constructor; stage-1 type-s
 type = "bug"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T15:45:37Z"
-updated = "2026-12-23T15:45:37Z"
+updated = "2026-12-23T15:45:40Z"
 scope = ["docs/spec/**", "crates/regolith/regolith-syntax/**", "conformance/lithos/**", "tools/grammar/**", "changelog.d/**"]
 
 [[acceptance]]
