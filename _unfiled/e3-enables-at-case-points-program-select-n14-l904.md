@@ -2,13 +2,13 @@
 id = "01MAHHG22920HKQN4Y3CF6TSFJ"
 title = "E3 enables at case points, program_select (N14-L904)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-23T13:29:50Z"
-updated = "2026-12-23T13:30:37Z"
+updated = "2026-12-23T13:30:38Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
