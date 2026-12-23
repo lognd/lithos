@@ -519,3 +519,47 @@ fn mated_pull_over_rise_limit_still_refuses() {
     let (code, _, _) = refusal(compile(&text));
     assert_eq!(code, "C51002");
 }
+
+// E3fix (decisions N14-L795, N14-L799 items 3 and 6): a resistor is a pull only when its far
+// end is on a rail; a net a `bus` derives is read like a hand-written one.
+
+/// A resistor `r1` on `n` whose far pin `r1.p1` is on `far`: a ground `ref` member.
+fn far_at_ground() -> String {
+    board(RES, "", "c.i, r1.p2").replace(
+        "ref gnd: ground { j1.gnd }",
+        "ref gnd: ground { j1.gnd, r1.p1 }",
+    )
+}
+
+#[test]
+fn a_resistor_to_ground_is_no_pull() {
+    let (code, message, _) = refusal(compile(&far_at_ground()));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("no pull path"), "{message}");
+}
+
+#[test]
+fn a_resistor_to_a_signal_net_is_no_pull() {
+    let parts = format!("{RES}\n  part c2: fx_in;");
+    let text = board(&parts, "", "c.i, r1.p2")
+        .replace("net n:", "net m: push_pull { r1.p1, c2.i }\n  net n:");
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("net `n`"), "{message}");
+}
+
+#[test]
+fn a_resistor_to_a_rail_stays_a_pull_when_the_far_pin_is_listed_second() {
+    let text = board(RES, "r1.p2", "c.i, r1.p1");
+    compile(&text).expect("the far pin of r1.p1 is r1.p2, on the rail");
+}
+
+/// A bus board whose derived nets have no pull.
+const BARE_BUS: &str = "use lib.fx.fx_i2c_ctl;\nuse lib.fx.fx_i2c_tgt;\nboard t rev a {\n  boundary { temp_amb: -20degC..=60degC source \"case fixture\" }\n  derating: none;\n  layout: none source \"case fixture\";\n  power_mode run;\n  part m: fx_i2c_ctl;\n  part s: fx_i2c_tgt;\n  bus i2c_main: I2c {\n    controller: m.i2c1(..),\n    target: s.i2c(..)\n  };\n}\n";
+
+#[test]
+fn a_bus_derived_open_drain_net_with_no_pull_is_refused() {
+    let (code, message, _) = refusal(compile(BARE_BUS));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("i2c_main.sda"), "{message}");
+}
