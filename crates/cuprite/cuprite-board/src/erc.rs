@@ -32,10 +32,12 @@ impl Erc {
 }
 
 /// Skipped names that state no part, net, port or pin: one of this list cannot add a subject.
-/// The last five are facts an E3 or E4 pass could not read on a net it did see; they hide no
-/// member. Every other name (`module`, `unconnected_pin_roles`, `carry`, `mech`, ..) is read
-/// as one that might, so it makes the netlist incomplete (fail closed).
-const SUBJECT_FREE: [&str; 14] = [
+/// The last four are facts an E3 or E4 pass could not read on a net it did see; they hide no
+/// member (`pull_path`: a mated net adds no subject, decision N14-L799; `pull_part_unread` is not
+/// here: an unread part is a possible subject). Every other name (`module`,
+/// `unconnected_pin_roles`, `carry`, `mech`, ..) is read as one that might, so it makes the
+/// netlist incomplete (fail closed).
+const SUBJECT_FREE: [&str; 15] = [
     "require",
     "edge",
     "leak_allowed",
@@ -50,6 +52,7 @@ const SUBJECT_FREE: [&str; 14] = [
     "pull_rise_time",
     "pull_supply_budget",
     "pull_sink_limit",
+    "pull_path",
 ];
 
 /// Whether the subject sets of the rows are computed from the complete netlist of `board`.

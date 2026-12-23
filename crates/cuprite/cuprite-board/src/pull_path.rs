@@ -24,6 +24,7 @@
 
 use cuprite_front::{Board, Failure, Member, Net};
 
+use crate::erc::Erc;
 use crate::netlist::Pins;
 use crate::pull_budget::{Budget, supply_budget};
 use crate::pull_limits::{Sink, sink_limit};
@@ -36,8 +37,6 @@ enum Pull {
     Is,
     /// Not a pull.
     Not,
-    /// Its far side is not on this board, so a pull may be there.
-    Unread,
     /// The far side is another board's.
     Mated,
     /// The part is not read.
@@ -46,15 +45,14 @@ enum Pull {
 
 /// `m` as a pull: the part is a resistor, or an internal pull is stated or present.
 fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
-    if board.ports.iter().any(|p| p.name == m.part) {
-        return Pull::Unread;
+    let port = board.ports.iter().any(|p| p.name == m.part);
+    let class = pins.parts.get(&m.part).map(|r| r.facet.class.as_str());
+    if let Some(cause) = far_side(port, class) {
+        return cause;
     }
     let Some(r) = pins.parts.get(&m.part) else {
-        return Pull::Unread;
+        return Pull::PartUnread;
     };
-    if matches!(r.facet.class.as_str(), "connector" | "cable") {
-        return Pull::Unread;
-    }
     if r.facet.class == "resistor" {
         return Pull::Is;
     }
@@ -120,6 +118,7 @@ impl Unchecked {
             (self.supply_budget, "pull_supply_budget"),
             (self.sink_limit, "pull_sink_limit"),
             (self.pull_path, "pull_path"),
+            (self.part_unread, "pull_part_unread"),
         ]
         .into_iter()
         .filter_map(|(on, name)| on.then_some(name))
@@ -151,7 +150,8 @@ pub(crate) fn check_pull_paths(
             .iter()
             .map(|m| pull_of(m, board, pins))
             .collect();
-        let unread = roles.contains(&Pull::Unread);
+        let mated = roles.contains(&Pull::Mated);
+        let unread = roles.contains(&Pull::PartUnread);
         let pulls: Vec<&Member> = net
             .members
             .iter()
@@ -159,13 +159,15 @@ pub(crate) fn check_pull_paths(
             .filter_map(|(m, r)| (*r == Pull::Is).then_some(m))
             .collect();
         if pulls.is_empty() {
-            if unread {
-                left.pull_path = true;
+            if mated || unread {
+                left.pull_path |= mated;
+                left.part_unread |= unread;
                 continue;
             }
             return Err(refusal(net, &none_cause(net)));
         }
-        left.pull_path |= unread;
+        left.pull_path |= mated;
+        left.part_unread |= unread;
         let many = pulls.len() > 1;
         match sink_limit(net, &pulls, board, pins) {
             Sink::Held => {}
@@ -205,14 +207,60 @@ pub(crate) fn check_pull_paths(
     Ok(())
 }
 
-/// Which far-side cause `class` is: `None` is a part that is not read.
-fn far_side(_port: bool, _class: Option<&str>) -> Option<Pull> {
-    None
+/// Which far-side cause a member is: a port role, or a position of a `connector` or `cable`
+/// part, is another board's (`Mated`); a part that is not read (`class` is `None`) is
+/// `PartUnread`. `None` for a part that is read and is neither.
+fn far_side(port: bool, class: Option<&str>) -> Option<Pull> {
+    match class {
+        _ if port => Some(Pull::Mated),
+        None => Some(Pull::PartUnread),
+        Some("connector" | "cable") => Some(Pull::Mated),
+        Some(_) => None,
+    }
 }
 
-/// The E3 `unproved` fact of a net: its far-side pull, then each unread part.
-fn unproved_fact(_net: &str, _mated: bool, _unread: &[&str]) -> Option<String> {
-    None
+/// The E3 `unproved` fact of a net (decision N14-L799 item 2): its far-side pull, then the facet
+/// of each part not read.
+fn unproved_fact(net: &str, mated: bool, unread: &[&str]) -> Option<String> {
+    let mut facts = Vec::new();
+    if mated {
+        facts.push(format!("{net}.far_side_pull"));
+    }
+    facts.extend(unread.iter().map(|p| format!("{p}.facet")));
+    (!facts.is_empty()).then(|| format!("unproved: {}", facts.join(", ")))
+}
+
+/// The far-side causes of the members of `net`: whether one is mated, and the parts not read.
+fn causes<'a>(net: &'a Net, board: &Board, pins: &Pins) -> (bool, Vec<&'a str>) {
+    let mut mated = false;
+    let mut unread: Vec<&str> = Vec::new();
+    for m in &net.members {
+        let port = board.ports.iter().any(|p| p.name == m.part);
+        let class = pins.parts.get(&m.part).map(|r| r.facet.class.as_str());
+        match far_side(port, class) {
+            Some(Pull::Mated) => mated = true,
+            Some(Pull::PartUnread) if !unread.contains(&m.part.as_str()) => unread.push(&m.part),
+            _ => {}
+        }
+    }
+    (mated, unread)
+}
+
+/// E3 `unproved` facts (decisions N14-L595, N14-L799): one per hand-written `open_drain` net with a
+/// far side this board does not read, in source order. Run after `check_pull_paths` passed, so a
+/// refusal on this board's own pulls has come first.
+pub(crate) fn note_unproved(board: &Board, pins: &Pins, hand_written: usize, erc: &mut Erc) {
+    for net in board
+        .nets
+        .iter()
+        .take(hand_written)
+        .filter(|n| n.ty == "open_drain")
+    {
+        let (mated, unread) = causes(net, board, pins);
+        if let Some(fact) = unproved_fact(&net.name, mated, &unread) {
+            erc.unproved("E3", &fact);
+        }
+    }
 }
 
 #[cfg(test)]

@@ -1035,6 +1035,7 @@ pub fn compile_board(
         complete,
         ..crate::erc::Erc::default()
     };
+    crate::pull_path::note_unproved(&board, &pins, hand_written, &mut erc);
     crate::untyped_value::note_unproved(&board, &mut erc)?;
     crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
     if erc.complete && !e12_subject {
