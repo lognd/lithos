@@ -551,7 +551,10 @@ fn a_resistor_to_a_signal_net_is_no_pull() {
 #[test]
 fn a_resistor_to_a_rail_stays_a_pull_when_the_far_pin_is_listed_second() {
     let text = board(RES, "r1.p2", "c.i, r1.p1");
-    compile(&text).expect("the far pin of r1.p1 is r1.p2, on the rail");
+    assert!(
+        compile(&text).is_ok(),
+        "the far pin of r1.p1 is r1.p2, on the rail"
+    );
 }
 
 /// A bus board whose derived nets have no pull.
