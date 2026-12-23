@@ -657,8 +657,28 @@ fn trailers(
     }
 }
 
+/// The words of a probe `class:` (cuprite 7.3 Objects).
+const PROBE_CLASSES: [&str; 2] = [".pogo", ".pad"];
+
+/// The words of a probe `side:` (cuprite 7.3 Objects).
+const PROBE_SIDES: [&str; 2] = [".top", ".bottom"];
+
+/// The `value` of probe key `key` when it is one of `allowed`, else `R10201 syntax_unexpected`
+/// (decision N14-L906).
+fn probe_word(key: &str, value: String, allowed: &[&str], at: &Pos) -> Result<String, Failure> {
+    if allowed.contains(&value.as_str()) {
+        return Ok(value);
+    }
+    let note = format!(
+        "`{value}` is no `{key}` of a `Probe`: expected {}",
+        allowed.join(" or ")
+    );
+    Err(Failure::user_note("R10201", at, note))
+}
+
 /// `testpoint <name>: Probe { key: value, .. }`, after the word `testpoint`. The keys of cuprite
-/// 7.3 are carried as written; another key is skipped, as the row was before it was carried.
+/// 7.3 are carried as written; a key of another name, or a `side` or `class` word outside the
+/// closed lists, is `R10201 syntax_unexpected` (decision N14-L906).
 fn testpoint(c: &mut Cursor<'_>, at: Pos) -> Result<Testpoint, Failure> {
     let mut t = Testpoint {
         name: c.word()?.to_owned(),
@@ -669,22 +689,27 @@ fn testpoint(c: &mut Cursor<'_>, at: Pos) -> Result<Testpoint, Failure> {
     c.word()?;
     c.expect("{")?;
     c.list("}", |c| {
+        let key_at = c.pos();
         let key = c.word()?;
         c.expect(":")?;
         if key == "inject" {
             t.inject = c.word_list()?;
             return Ok(());
         }
+        let value_at = c.pos();
         let from = c.mark();
         c.skip_until(&[",", "}"]);
         let value = c.slice(from);
         match key {
             "net" => t.net = Some(value),
-            "class" => t.class = Some(value),
-            "side" => t.side = Some(value),
+            "class" => t.class = Some(probe_word(key, value, &PROBE_CLASSES, &value_at)?),
+            "side" => t.side = Some(probe_word(key, value, &PROBE_SIDES, &value_at)?),
             "pitch" => t.pitch = Some(value),
             "bandwidth" => t.bandwidth = Some(value),
-            _ => {}
+            _ => {
+                let note = format!("`{key}` is no key of a `Probe` (decision N14-L906)");
+                return Err(Failure::user_note("R10201", &key_at, note));
+            }
         }
         Ok(())
     })?;

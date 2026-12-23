@@ -1071,6 +1071,9 @@ pub fn compile_board(
     for fact in &e10 {
         erc.unproved("E10", fact);
     }
+    for fact in &crate::e15::check_probe_facts(&board) {
+        erc.unproved("E15", fact);
+    }
     for fact in &crate::e16::check_class_unread(&board, &pins) {
         erc.unproved("E16", fact);
     }

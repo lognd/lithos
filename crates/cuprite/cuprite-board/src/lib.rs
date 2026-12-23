@@ -11,6 +11,7 @@ mod case_space;
 mod chain;
 mod conduct;
 mod contention;
+mod e15;
 mod e16;
 mod enable;
 mod erc;

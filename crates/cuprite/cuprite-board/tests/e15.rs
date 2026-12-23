@@ -112,12 +112,19 @@ fn the_first_incomplete_probe_in_name_order_is_named() {
         "  testpoint tp_b: Probe {{ net: v3v3, class: .pogo }}\n  testpoint tp_a: Probe {{ net: v3v3, side: .top }}\n  {GND}"
     ));
     let c = compile(&text).expect("compiles");
-    assert_eq!(e15(&c), ["unproved: missing_fact tp_a.class"], "{:?}", c.erc);
+    assert_eq!(
+        e15(&c),
+        ["unproved: missing_fact tp_a.class"],
+        "{:?}",
+        c.erc
+    );
 }
 
 #[test]
 fn a_probe_with_neither_key_names_both_facts() {
-    let text = board(&format!("  testpoint tp_3v3: Probe {{ net: v3v3 }}\n  {GND}"));
+    let text = board(&format!(
+        "  testpoint tp_3v3: Probe {{ net: v3v3 }}\n  {GND}"
+    ));
     let c = compile(&text).expect("compiles");
     assert_eq!(
         e15(&c),
