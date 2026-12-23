@@ -2,7 +2,8 @@
 id = "01MAH900A012CYV4S61V2F12FN"
 title = "assumed on inst and bus; malformed waiver is R10201 (N14-L901, N14-L902)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
