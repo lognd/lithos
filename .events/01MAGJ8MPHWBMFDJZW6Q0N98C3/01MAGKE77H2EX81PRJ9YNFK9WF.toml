@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T04:44:19Z"
+digest = "8e165dd7c19a587eb6a2b50946ce7d970720328483ea8c1494e669e003dd0891"
+exit_code = 0
+head = "463589bd90ba219c45890d08518f2bb5a77b4517"
+inline = '''
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ce5d9566-a02e-4c88-bf43-9f8e6597f82a with nextest profile: default
+    Starting 1 test across 191 binaries (1639 tests skipped)
+        PASS [   0.081s] cuprite-board::pull_path connector_member_names_pull_path_far_side_pull
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.084s] 1 test run: 1 passed, 1639 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "connector_member_names_pull_path_far_side_pull"
+size = 1725
+status = "measured"
+test_count = 1
+tests_digest = "b2a1ce3d1fcc61bf2582e0637cd41c9441df26c0e751ae475a3ac7568bf63443"
+at = "2026-12-23T04:44:19Z"
+actor = "logandapp"
+rev = 1
