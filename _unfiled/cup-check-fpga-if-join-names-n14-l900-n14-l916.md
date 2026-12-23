@@ -2,7 +2,8 @@
 id = "01MAHF6G3B8EAFJ5G5341E6YRS"
 title = "cup check: fpga_if join names (N14-L900, N14-L916)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
