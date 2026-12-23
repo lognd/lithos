@@ -368,6 +368,8 @@ pub struct LogicRow {
     pub of: Vec<String>,
     /// `sel:` of a `mux`.
     pub sel: Option<String>,
+    /// `when: { oe: low }`: outside it the output is high impedance (7.3, decision N14-L904).
+    pub when: Vec<(String, String)>,
 }
 
 /// One `interfaces` group: `i2c1: { proto: I2c.controller, sda: pb9, scl: pb8 }`.
@@ -468,6 +470,7 @@ fn logic_rows(c: &mut Cursor<'_>, out: &mut BTreeMap<String, LogicRow>) -> Resul
                 "fn" => c.word()?.clone_into(&mut row.func),
                 "of" => row.of = c.word_list()?,
                 "sel" => row.sel = Some(c.word()?.to_owned()),
+                "when" => row.when = when_rows(c)?,
                 _ => c.skip_until(&[",", "}"]),
             }
             Ok(())

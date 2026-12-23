@@ -12,6 +12,7 @@ mod chain;
 mod conduct;
 mod contention;
 mod e16;
+mod enable;
 mod erc;
 mod facet_consistency;
 mod fpga_if;

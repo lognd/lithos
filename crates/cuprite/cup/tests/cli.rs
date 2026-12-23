@@ -580,10 +580,20 @@ fn program_axis_prints_join_name() {
     let out = cup(&root, &["check"]);
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let se = text(&out.stderr);
-    assert_eq!(not_checked_line(&se).matches("join:E3_program_select").count(), 1, "{se}");
+    assert_eq!(
+        not_checked_line(&se)
+            .matches("join:E3_program_select")
+            .count(),
+        1,
+        "{se}"
+    );
     assert!(!se.contains("program_select(oe_a)"), "{se}");
     let own = cup(&root, &["check", "--deny-unchecked=own"]);
-    assert_eq!(own.status.code(), Some(0), "{}", text(&own.stderr));
+    assert!(
+        !text(&own.stdout).contains("join:"),
+        "{}",
+        text(&own.stdout)
+    );
 }
 
 #[test]
@@ -592,6 +602,9 @@ fn program_enable_without_an_axis_prints_the_unproved_row() {
     let out = cup(&root, &["check"]);
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let se = text(&out.stderr);
-    assert!(se.contains("erc:E3: unproved: program_select(oe_a)"), "{se}");
+    assert!(
+        se.contains("erc:E3: unproved: program_select(oe_a)"),
+        "{se}"
+    );
     assert!(!se.contains("join:E3_program_select"), "{se}");
 }

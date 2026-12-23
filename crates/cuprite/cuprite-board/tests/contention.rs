@@ -293,7 +293,7 @@ fn program_enables_that_rest_disjoint_are_unproved_program_select() {
 #[test]
 fn a_floating_program_enable_is_unproved_missing_fact_in_firmware_absent() {
     let wiring = "ref gnd: ground { j1.gnd }\n  net oe_a: push_pull { pa.o, b1.oe }\n  net oe_b: push_pull { pb.o, b2.oe }";
-    let extra = "part pa: fx_tri;\n  part pb: fx_out_hi;";
+    let extra = "part pa: fx_tri;\n  part pb: fx_out;";
     let c = compile(&buffers(wiring, extra)).expect("a floating enable is unproved");
     assert!(
         e3_unproved(&c).contains(&"unproved: missing_fact oe_a.level(firmware_absent)"),
@@ -305,9 +305,15 @@ fn a_floating_program_enable_is_unproved_missing_fact_in_firmware_absent() {
 #[test]
 fn an_arbitrated_net_prints_the_join_name_in_place_of_the_unproved_row() {
     let wiring = "ref gnd: ground { j1.gnd }\n  net oe_a: push_pull { pa.o, b1.oe }\n  net oe_b: push_pull { pb.o, b2.oe }";
-    let text = buffers(wiring, "part pa: fx_out;\n  part pb: fx_out_hi;")
-        .replace("net n: push_pull", "net n: push_pull arbitrated_by quartzite:sensor_fw");
+    let text = buffers(wiring, "part pa: fx_out;\n  part pb: fx_out_hi;").replace(
+        "net n: push_pull",
+        "net n: push_pull arbitrated_by quartzite:sensor_fw",
+    );
     let c = compile(&text).expect("a stated arbiter accepts the net");
     assert!(e3_unproved(&c).is_empty(), "{:?}", c.erc);
-    assert!(c.skipped.contains(&"join:E3_program_select".to_owned()), "{:?}", c.skipped);
+    assert!(
+        c.skipped.contains(&"join:E3_program_select".to_owned()),
+        "{:?}",
+        c.skipped
+    );
 }

@@ -38,7 +38,7 @@ impl Erc {
 /// ground E12 could not read; it hides no member (decision N14-L903). Every other name (`module`,
 /// `unconnected_pin_roles`, `carry`, `mech`, ..) is read as one that might, so it makes the
 /// netlist incomplete (fail closed).
-const SUBJECT_FREE: [&str; 22] = [
+const SUBJECT_FREE: [&str; 23] = [
     "require",
     "edge",
     "leak_allowed",
@@ -61,6 +61,7 @@ const SUBJECT_FREE: [&str; 22] = [
     "join:E2_fpga_port_direction",
     "join:E3_fpga_port_direction",
     "join:E11_io_standard",
+    "join:E3_program_select",
 ];
 
 /// Whether the subject sets of the rows are computed from the complete netlist of `board`.

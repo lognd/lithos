@@ -23,13 +23,15 @@ pub(crate) enum Role {
     Passive,
     /// A peripheral function of a pin whose facet row states no output.
     Unread,
+    /// Drives while the pins its facet `logic` row names in `when` hold their levels (E3).
+    Gated,
 }
 
 /// The function names that make a pin an input (cuprite 7.3 `af`, built-in rows).
 pub(crate) const INPUT_ROWS: [&str; 4] = ["gpio.in", "gpio.in_pu", "gpio.in_pd", "analog"];
 
 /// The `drive` model and the reset state of the pin `m` places, empty when it states none.
-fn attrs<'a>(m: &Member, pins: &'a Pins) -> (&'a str, &'a str) {
+pub(crate) fn attrs<'a>(m: &Member, pins: &'a Pins) -> (&'a str, &'a str) {
     let Ok((part, name)) = pins.physical(m) else {
         return ("", "");
     };
@@ -54,6 +56,7 @@ pub(crate) fn role(ty: &str, m: &Member, pins: &Pins) -> Role {
         Some(f) if INPUT_ROWS.contains(&f) => Role::Passive,
         Some(_) if drive != "push_pull" => Role::Unread,
         // A push-pull pin that rests high-Z is gated by an enable (a chip select, 7.3 `reset`).
+        _ if drive == "push_pull" && crate::enable::is_gated(m, pins) => Role::Gated,
         _ if drive == "push_pull" && reset == "high_z" => Role::Unread,
         _ if drive == "push_pull" => Role::Driver,
         _ => Role::Passive,
@@ -72,7 +75,7 @@ fn survey<'a>(net: &'a Net, pins: &Pins) -> (Vec<&'a Member>, Vec<&'a Member>) {
         match role(&net.ty, m, pins) {
             Role::Driver => drivers.push(m),
             Role::Unread => unread.push(m),
-            Role::Passive => {}
+            Role::Passive | Role::Gated => {}
         }
     }
     (drivers, unread)

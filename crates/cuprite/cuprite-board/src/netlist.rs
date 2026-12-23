@@ -1024,6 +1024,7 @@ pub fn compile_board(
     let notes = crate::one_shot::check_one_shots(&board, &pins)?;
     board.skipped.extend(notes);
     let erc_notes = crate::contention::check_contention(&mut board, &pins)?;
+    let enable_facts = crate::enable::check_enables(&mut board, &pins)?;
     crate::rail_source::check_rail_sources(&mut board, &pins)?;
     crate::rail_source::check_power_in_railed(&board, &pins)?;
     crate::rail_source::check_dnc_floats(&board, &pins)?;
@@ -1059,6 +1060,9 @@ pub fn compile_board(
         ..crate::erc::Erc::default()
     };
     crate::pull_path::note_unproved(&board, &pins, &mut erc);
+    for fact in &enable_facts {
+        erc.unproved("E3", fact);
+    }
     crate::untyped_value::note_unproved(&board, &mut erc)?;
     crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
     for fact in &e12.unproved {
