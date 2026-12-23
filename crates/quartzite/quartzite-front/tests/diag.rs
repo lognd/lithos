@@ -615,6 +615,36 @@ fn item_cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a `vec` with the sizes first (R2-08)",
+            "Q25715",
+            program(&format!("{}\nfn pick(a: vec<3, f32>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a `mat` with the sizes first (R2-08)",
+            "Q25715",
+            program(&format!("{}\nfn pick(a: mat<3, 4, f32>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a `qr` with the sizes first (R2-08)",
+            "Q25715",
+            program(&format!("{}\nfn pick(a: qr<3, 4, f32>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a `banded` with the sizes first (R2-08)",
+            "Q25715",
+            program(&format!("{}\nfn pick(a: banded<8, f32, lower: 1, upper: 2>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a `chol` with the sizes first (R2-08)",
+            "Q25715",
+            program(&format!("{}\nfn pick(a: chol<3, f32>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a `spd` with the sizes first (R2-08)",
+            "Q25715",
+            program(&format!("{}\nfn pick(a: spd<3, f32>) {{ }}\n", blinky())),
+        ),
+        case(
             "a bare `Output` as a parameter type (R2-07)",
             "R20201",
             program(&blinky_with("led: Pin[Output]", "led: Output")),
