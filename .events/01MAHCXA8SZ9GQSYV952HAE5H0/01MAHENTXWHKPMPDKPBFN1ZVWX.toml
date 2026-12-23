@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T12:40:31Z"
+digest = "396d30fced485d1dfe009dafc55270c02cc8f0af4e5430e1559d25fc88d55596"
+exit_code = 0
+head = "fa385f56420a102fc880d4bd4a9ee0fdc9c8c5a0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 79dc6996-60ae-4470-927a-95c2ea4fb88c with nextest profile: default
+    Starting 4 tests across 194 binaries (1733 tests skipped)
+        PASS [   0.096s] cuprite-board::i2c_target an_addr_above_0x7f_is_c53125
+        PASS [   0.101s] cuprite-board::i2c_target a_reachable_address_above_0x7f_is_c53125
+        PASS [   0.106s] cuprite-board::i2c_target a_weight_below_one_is_c53125
+        PASS [   0.187s] cuprite-board::spi_mode a_mode_outside_zero_to_three_is_c53125
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.189s] 4 tests run: 4 passed, 1733 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "is_c53125"
+size = 813
+status = "measured"
+test_count = 4
+tests_digest = "8ccc8e951af5ed561646f68bd76092b40f3467ba7093652ae6602a00ac2822df"
+at = "2026-12-23T12:40:31Z"
+actor = "logandapp"
+rev = 1
