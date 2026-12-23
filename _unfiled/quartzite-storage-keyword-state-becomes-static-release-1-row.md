@@ -4,9 +4,10 @@ title = "quartzite storage keyword state becomes static (release 1 row B4)"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T23:39:03Z"
-updated = "2026-12-23T23:39:03Z"
+updated = "2026-12-23T23:39:07Z"
 scope = ["quartzite"]
 
 [[acceptance]]
