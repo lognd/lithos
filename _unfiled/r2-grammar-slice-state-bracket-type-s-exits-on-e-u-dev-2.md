@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T17:08:06Z"
-updated = "2026-12-23T17:25:44Z"
+updated = "2026-12-23T18:03:54Z"
 scope = ["crates/regolith/regolith-syntax/**", "docs/spec/lithos/03_syntax/**", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/**", "docs/spec/DECISIONS.md", "tools/grammar/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
