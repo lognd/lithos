@@ -2,7 +2,7 @@
 id = "01MAH67QKTXFP76QXWT0PG99RG"
 title = "E16 per-pin trigger, role none (N14-L919)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
