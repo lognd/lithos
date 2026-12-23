@@ -381,19 +381,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
         return Err(argument(format!("no board is named `{w}`")));
     }
 
-    let mut passed = String::new();
-    if let Some(mode) = deny_unchecked {
-        let mut refusals = Vec::new();
-        for c in built.values() {
-            match gate(mode, c) {
-                Ok(line) => passed.push_str(&line),
-                Err(d) => refusals.push(d),
-            }
-        }
-        if !refusals.is_empty() {
-            return Err(Stop::Refused(refusals));
-        }
-    }
+    let passed = run_gate(deny_unchecked, &built)?;
 
     out.stderr.push_str(&notes);
     out.stderr.push_str(&passed);
@@ -452,7 +440,7 @@ fn unchecked_names(c: &Compiled) -> Vec<String> {
 /// The erc rows that have no code and the rows left `unproved` are among the names (N14-L505,
 /// N14-L507), so a denied run refuses until the last v0 row runs and proves: nothing is
 /// published. Under `own` the refusal names only the entries `own` does not spare.
-fn gate(mode: Deny, c: &Compiled) -> Result<String, Diagnostic> {
+fn gate(mode: Deny, c: &Compiled) -> Result<String, Box<Diagnostic>> {
     let names = unchecked_names(c);
     let refused = match mode {
         Deny::All => names,
@@ -464,9 +452,30 @@ fn gate(mode: Deny, c: &Compiled) -> Result<String, Diagnostic> {
     if refused.is_empty() {
         return Ok(String::new());
     }
-    Err(diagnostic("M00129")
-        .arg("subject", c.carry.subject())
-        .arg("items", refused.join(", ")))
+    Err(Box::new(
+        diagnostic("M00129")
+            .arg("subject", c.carry.subject())
+            .arg("items", refused.join(", ")),
+    ))
+}
+
+/// The gate over every built board: the own-gate pass lines for stderr, or every refusal.
+fn run_gate(mode: Option<Deny>, built: &BTreeMap<String, Compiled>) -> Result<String, Stop> {
+    let Some(mode) = mode else {
+        return Ok(String::new());
+    };
+    let (mut passed, mut refusals) = (String::new(), Vec::new());
+    for c in built.values() {
+        match gate(mode, c) {
+            Ok(line) => passed.push_str(&line),
+            Err(d) => refusals.push(*d),
+        }
+    }
+    if refusals.is_empty() {
+        Ok(passed)
+    } else {
+        Err(Stop::Refused(refusals))
+    }
 }
 
 /// One `<subject>: note: <text>` line per chain note of the compiled board (stderr).

@@ -594,7 +594,11 @@ fn edge_arbitrated_by_and_source_clauses_compile_and_are_named() {
         );
     }
     // N14-L922: a `source` locator states no claim and is not named.
-    assert!(!out.skipped.iter().any(|s| s == "source"), "{:?}", out.skipped);
+    assert!(
+        !out.skipped.iter().any(|s| s == "source"),
+        "{:?}",
+        out.skipped
+    );
 }
 
 #[test]
