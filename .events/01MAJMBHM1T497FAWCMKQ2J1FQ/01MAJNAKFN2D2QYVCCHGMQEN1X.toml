@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["quartzite"]
+new = ["quartzite", "conformance/cuprite/**", "conformance/lithos/**", "conformance/quartzite/**", "crates/lithos/**", "crates/quartzite/**", "crates/regolith/**", "design/caps/**", "docs/spec/**", "examples/**", "tools/grammar/**", "README.md"]
+at = "2026-12-23T23:56:00Z"
+actor = "logandapp"
+rev = 1
