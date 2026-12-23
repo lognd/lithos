@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T10:01:32Z"
+digest = "3256dd35f8857fc3966fcea8098e16ff7c7e622ebcb679ed4e3e5e5152edb6e5"
+exit_code = 0
+head = "ac119c1b2002de007a53eea93d6f5ae64f3fcbe8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7198a638-42c2-4b2f-be8d-e8206352837c with nextest profile: default
+    Starting 1 test across 192 binaries (1703 tests skipped)
+        PASS [   0.180s] cup::cli all_gate_refuses_tier_names
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.183s] 1 test run: 1 passed, 1703 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "all_gate_refuses_tier_names"
+size = 533
+status = "measured"
+test_count = 1
+tests_digest = "ba05735e2fa7752e91dbee9b94cf2ae41a701d339a68515cf4e75c070c0e0da5"
+at = "2026-12-23T10:01:32Z"
+actor = "logandapp"
+rev = 1
