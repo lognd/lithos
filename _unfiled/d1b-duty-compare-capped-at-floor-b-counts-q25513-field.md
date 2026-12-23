@@ -4,10 +4,11 @@ title = "D1b: duty compare capped at floor(B*counts), Q25513 field-ordered messa
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-23T05:56:27Z"
-updated = "2026-12-23T05:56:27Z"
+updated = "2026-12-23T05:56:32Z"
 labels = ["quartzite"]
 scope = ["crates/quartzite/quartzite-mid/src/body/duty.rs", "crates/quartzite/quartzite-mid/tests/duty3.rs", "changelog.d/*"]
 
