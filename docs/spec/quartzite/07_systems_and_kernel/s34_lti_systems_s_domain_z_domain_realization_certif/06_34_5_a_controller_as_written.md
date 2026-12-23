@@ -3,7 +3,7 @@
 A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the takes of `imu` and of the timer channel, and the `use` line are not shown. Also not shown: `const v_supply: V<f32> = 12V` and the bridge. `motor: Pwm` is one channel driving a locked-antiphase H-bridge, so 50% duty is 0 V and the controller's signed voltage converts to a duty as a ratio of two voltages (5.1a): `((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)`. With those items supplied the task builds.
 
 ```quartzite
-pure fn pendulum(x: vec<2, f32, units: [rad, rad/s]>, u: V<f32>) -> vec<2, f32, units: [rad/s, rad/s/s]> {
+pure fn pendulum(x: vec<f32, 2, units: [rad, rad/s]>, u: V<f32>) -> vec<f32, 2, units: [rad/s, rad/s/s]> {
     [x[1], (kt * u / j_m) - (g / l) * sin(x[0]) - (b / j_m) * x[1]]     // kt, j_m, b, l are toleranced consts; l = 1/3 m gives g / l = 29.41995 1/s^2, the G of 40.2
 }
 const plant = ss(A: a_hand, B: b_hand, C: c_hand, D: 0, valid: { x[0] in -15deg..=15deg }, residual: 0.05[rad/s^2]);  // the hand form (a_hand, b_hand, c_hand: the hand-derived matrices); std.control.linearize (section 40) derives it, see below
@@ -18,7 +18,7 @@ require starts_inside: region.contains_initial(x0_set);
 
 shared left_region_n: u16 sat = 0;
 task attitude(imu: Sensor<auto>, motor: Pwm) {
-    state x: vec<2, f32, units: [rad, rad/s]> kalman(plant, Q: diag([0.0001, 0.01]), R: from_sensor) = .zero;   // runtime covariance (10.2): no compile-time solve
+    state x: vec<f32, 2, units: [rad, rad/s]> kalman(plant, Q: diag([0.0001, 0.01]), R: from_sensor) = .zero;   // runtime covariance (10.2): no compile-time solve
     var u: V<fixed<i16, 11>> sat(-12V..=12V) = 0V;                             // spans -16..16 V; stateless mode: per-release var is fine
     x.feed(imu.read() orelse return);                                          // a kalman store is fed a measurement (10.2)
     if not region.contains(x) { motor.duty(50%) commit at board.tim1.update; return error.LeftRegion; }      // a typed outcome; invariance is the theorem

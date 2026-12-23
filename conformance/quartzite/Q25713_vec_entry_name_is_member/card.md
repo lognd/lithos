@@ -5,7 +5,7 @@ Rule: vec units entry named like a member of vec (quartzite 40.1). Layer: quartz
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-type Arm = vec<2, f32, units: [len: m, angle: rad]>;
+type Arm = vec<f32, 2, units: [len: m, angle: rad]>;
 ```
 Expected: `Q25713 vec_entry_name_is_member` at `src/main.qz:1:32`.
 

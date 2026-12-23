@@ -167,7 +167,7 @@ Each is a value kind, except `clock_demands` and `io_timing`, which are intent (
 | `device_model` | `DeviceModel` (model actions, guards, reset values and invariants: the device contract) | galena | quartzite, lithos-sim (`twin(model)` peripherals) | `galena:<top>.<block>` | D |
 | `synth_netlist`, `impl_result` | per name | Yosys/nextpnr (producer) or a registered adapter (`attested`); galena is the subject owner, not the exporter | galena | `galena:<design>` (seed in the request) | D or X |
 | `slack_estimator_fit` | `SlackEstimatorFit` | `lithos identify` (`feldspar-stats` fit) | galena (replaces the target kit's stock depth-to-slack estimator) | `galena:kit.<family>@<version>` | D |
-| `gains.*`, `lyapunov` | `mat<m, n, Q>` | feldspar control pack (`feldspar-lti`, v0.5); a hand file sealed with `lithos seal` | quartzite | `<product>:<reading const>` | D (A by hand) |
+| `gains.*`, `lyapunov` | `mat<Q, m, n>` | feldspar control pack (`feldspar-lti`, v0.5); a hand file sealed with `lithos seal` | quartzite | `<product>:<reading const>` | D (A by hand) |
 | `roots` | `Roots` | `feldspar-lti` (v0.5) or `feldspar-sym` (v1) | quartzite | `<product>:<reading const>` | D |
 | `filter_coeffs` | `tf<z, ts>` | feldspar | quartzite | `<product>:<reading const>` | D |
 | `generated_source` (v1) | `Source` | `feldspar-sym` | quartzite (re-checked) | `<target product>:<path>` | P |

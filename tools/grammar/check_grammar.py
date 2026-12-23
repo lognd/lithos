@@ -304,7 +304,7 @@ def main():
              ('cuprite', 'board b rev a { series v3v3; }', 'R10201'), ('quartzite', 'let series = 1;', None),
              # an array-typed field is written tight (`[3]i16`); a one-element list before a clause stays a list (D4_quartzite Q4-R40, modified)
              ('quartzite', 'layout PidQ15 { a0: i16, state: [3]i16, kp: i16 }', None), ('hematite', 'assembly a { mate m: Fixed { paths: [stack] source "r1", } }', None)]
-    ACCEPT = ['let x = (flags & mask) == mask;', 'let t = -40degC;', 'let m = mat<3, 3, f32>.identity();', 'require r: p and not q implies stable(req);',
+    ACCEPT = ['let x = (flags & mask) == mask;', 'let t = -40degC;', 'let m = mat<f32, 3, 3>.identity();', 'require r: p and not q implies stable(req);',
               'inst pwm = std.carrier#(mode: modes.drive)();', 'inst u = m(..bus, irq: x);',
               'module g#(d: domain, n: pos where n in 1..=8, dead: s)(a: bool at async(a), y: out bool,) on d side controller { }',
               'a -> q: fifo#(depth: 64) on_full block -> b;', 'lower plant(cuprite:esc_f.drive_a#fit=2) as solver#(ts: 500ns, num: q<5,18>,);',

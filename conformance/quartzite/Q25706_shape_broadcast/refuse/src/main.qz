@@ -1,1 +1,1 @@
-fn shift(v: vec<3, f32>) -> vec<3, f32> { v + 1.0 }
+fn shift(v: vec<f32, 3>) -> vec<f32, 3> { v + 1.0 }

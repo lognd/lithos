@@ -5,7 +5,7 @@ Rule: name used twice in one vec units list (quartzite 40.1). Layer: quartzite s
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-type PendX = vec<2, f32, units: [theta: rad, theta: rad/s]>;
+type PendX = vec<f32, 2, units: [theta: rad, theta: rad/s]>;
 ```
 Expected: `Q25709 vec_entry_name_duplicate` at `src/main.qz:1:46`.
 

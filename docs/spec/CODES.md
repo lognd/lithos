@@ -15,7 +15,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (795 codes)
+- [quartzite](#quartzite) (796 codes)
 - [galena](#galena) (106 codes)
 - [cuprite](#cuprite) (146 codes)
 - [hematite](#hematite) (66 codes)
@@ -290,6 +290,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q25712 vec_row_literal_order` | row literal names out of the target type's order | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25712_vec_row_literal_order/` |
 | `Q25713 vec_entry_name_is_member` | vec units entry named like a member of vec | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25713_vec_entry_name_is_member/` |
 | `Q25714 kernel_approx_unbounded` | a profile-supplied kernel implementation that is not bit-equal to the reference states no error class (decision N14-Q214) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25714_kernel_approx_unbounded/` |
+| `Q25715 element_type_not_first` | a vector, matrix or factorization type written with its sizes before the element type: the first argument is no type (release decision R2-08) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25715_element_type_not_first/` |
 | `Q25801 pipe_head_fallible` | fallible value at the head of a \|> chain | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25801_pipe_head_fallible/` |
 | `Q25802 fallible_used_as_plain` | fallible value used as a plain value | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25802_fallible_used_as_plain/` |
 | `Q25803 chain_plain_mark_adds_member` | \|> step that adds a member (head or mid-chain) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25803_chain_plain_mark_adds_member/` |

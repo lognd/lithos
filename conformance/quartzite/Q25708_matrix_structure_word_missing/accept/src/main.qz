@@ -1,1 +1,1 @@
-fn cov(a: mat<3, 3, f32>) -> spd<3, f32>!auto { let p: spd<3, f32> = try a.to_spd(); p }
+fn cov(a: mat<f32, 3, 3>) -> spd<f32, 3>!auto { let p: spd<f32, 3> = try a.to_spd(); p }

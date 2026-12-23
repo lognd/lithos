@@ -12,6 +12,6 @@ part imu_spi {
     register ACCEL_DATA @ 0x28: Vec3 ro burst;
     register PWR_MGMT @ 0x3E: PwrMgmt rw;
     mode via(PWR_MGMT) legal [.gyro_accel_low_noise];
-    channel gyro: GYRO_DATA as vec<3, i16> noise 0.05dps rate <= 8kHz ready(pin.int) bandwidth 250Hz;
-    channel accel: ACCEL_DATA as vec<3, i16> noise 1mg rate <= 4kHz ready(pin.int) bandwidth 250Hz;
+    channel gyro: GYRO_DATA as vec<i16, 3> noise 0.05dps rate <= 8kHz ready(pin.int) bandwidth 250Hz;
+    channel accel: ACCEL_DATA as vec<i16, 3> noise 1mg rate <= 4kHz ready(pin.int) bandwidth 250Hz;
 }

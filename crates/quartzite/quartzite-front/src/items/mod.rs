@@ -43,6 +43,7 @@ mod constval;
 mod count;
 mod decl;
 mod duty;
+mod elemorder;
 pub mod fnbody;
 pub mod fneval;
 pub use decl::std_fn;
@@ -715,6 +716,11 @@ impl<'a> Reading<'a> {
             return Err(unsupported_at(&ts, rd.src, ITEMS).into());
         };
         self.declare(rd, head, &ts)?;
+        if let Some(f) = elemorder::find(n.span.text(rd.src)) {
+            let at = n.span.start + u32::try_from(f.at).unwrap_or(0);
+            let end = at + u32::try_from(f.len).unwrap_or(0);
+            return Err(rd.user_note("Q25715", Span::new(at, end), f.why));
+        }
         if let Err((refuse, why)) = pct::check_item(n.span.text(rd.src)) {
             return Err(match refuse {
                 pct::Refuse::Code(code) => rd.user_note(code, n.span, why),

@@ -1,4 +1,4 @@
-type PendX = vec<2, f32, units: [theta: rad, omega: rad/s]>;      // named entries: x.theta is x[0]
-type PendU = vec<1, f32, units: [v: V]>;
-type PendDx = d_dt(PendX);   // vec<2, f32, units: [theta: rad/s, omega: rad/s^2]>
+type PendX = vec<f32, 2, units: [theta: rad, omega: rad/s]>;      // named entries: x.theta is x[0]
+type PendU = vec<f32, 1, units: [v: V]>;
+type PendDx = d_dt(PendX);   // vec<f32, 2, units: [theta: rad/s, omega: rad/s^2]>
 let dx: PendDx = [theta: x.omega, omega: acc];                // named row literal, target-typed

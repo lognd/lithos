@@ -5,7 +5,7 @@ The sample integrates the IMU's gyro into a shared attitude. It needs the Lie-gr
 ```quartzite
 shared att_q: rot3<f32, repr: quat> = rot3.identity on .fault -> init;
 task attitude(imu: Sensor<auto>, q: shared rot3<f32, repr: quat>) {
-    let w = imu.gyro.read() orelse return;                     // (vec<3, dps<fixed<i16, 4>>> +/- e)!(BusError | Stale)
+    let w = imu.gyro.read() orelse return;                     // (vec<dps<fixed<i16, 4>>, 3> +/- e)!(BusError | Stale)
     let dw = (w * period).to(so3<f32>, .round);                // `period` is the run line's `every` (20.1)
     lock q { q = (q + dw).renormalize(); }                     // rot3 + so3: right-plus
 }

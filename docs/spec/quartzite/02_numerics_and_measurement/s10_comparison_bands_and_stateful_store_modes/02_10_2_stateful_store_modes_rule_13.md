@@ -10,8 +10,8 @@ A store mode is written once after the type of a binding and applies on every st
 | `ema(tau: d)` | scalar quantity | same | one `T` | yes |
 | `median(n)` | totally ordered scalar | same | n values | no |
 | `mean(n)` | scalar | same | n values + exact accumulator (section 8 width rule) | no |
-| `madgwick(beta:)` / `mahony(kp:, ki:)` | `rot3<T>` | `(gyro: vec<3, rad/s>, accel: vec<3, m/s^2> [, mag])` | the rotation (+ bias) | yes |
-| `kalman(F, H, Q, R)` | `vec<N, T, units: ..>` | `vec<M, T, units: ..>` or a bounded value of it | `P: spd<N>` | yes (F may depend on dt) |
+| `madgwick(beta:)` / `mahony(kp:, ki:)` | `rot3<T>` | `(gyro: vec<rad/s, 3>, accel: vec<m/s^2, 3> [, mag])` | the rotation (+ bias) | yes |
+| `kalman(F, H, Q, R)` | `vec<T, N, units: ..>` | `vec<T, M, units: ..>` or a bounded value of it | `P: spd<N>` | yes (F may depend on dt) |
 
 Rules:
 - **`var` and `state`.** In a task or handler body, `var x: T = init` is per-release scratch: it is initialized at every release and definitely assigned before each read, as a C local is. `state x: T = init` is cross-release storage in the task frame, initialized once at `run` and again at `restart`, as a C `static` is (with a reaction, below, it is also reset at each of the reaction's events, at the start of its context's first release or activation after the event, so one in flight finishes on the old value). A stateful mode needs `state` (or a top-level binding); on a per-release `var` it is `R25610 stateful_mode_on_var: debounce keeps state across releases; write state pressed`. The rule exists because a mode's memory could be read as "once" or as "per release" (B10.6). An `inside interrupt` fn follows the same rule.

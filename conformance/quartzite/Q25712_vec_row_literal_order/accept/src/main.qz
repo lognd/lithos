@@ -1,2 +1,2 @@
-type PendX = vec<2, f32, units: [theta: rad, omega: rad/s]>;
+type PendX = vec<f32, 2, units: [theta: rad, omega: rad/s]>;
 fn rest() -> PendX { [theta: 0rad, omega: 0[rad/s]] }

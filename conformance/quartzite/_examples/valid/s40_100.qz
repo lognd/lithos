@@ -2,7 +2,7 @@ pure fn pend_f(x: PendX, u: PendU) -> d_dt(PendX) {          // Kt, J, b, m, g, 
     [theta: x.omega,
      omega: (Kt * u.v - std.mech.moment(lc, m * g) * sin(x.theta) - b * x.omega) / J ]
 }
-pure fn pend_h(x: PendX, u: PendU) -> vec<1, f32, units: [theta: rad]> { [theta: x.theta] }
+pure fn pend_h(x: PendX, u: PendU) -> vec<f32, 1, units: [theta: rad]> { [theta: x.theta] }
 
 const pend  = std.control.plant_model(f: pend_f, h: pend_h,
                   box: { theta in -15deg..=15deg, omega in -4[rad/s]..=4[rad/s], v in -12V..=12V });

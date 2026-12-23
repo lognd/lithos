@@ -5,7 +5,7 @@ Rule: row literal omits an entry of the target type (quartzite 40.1). Layer: qua
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-type PendX = vec<2, f32, units: [theta: rad, omega: rad/s]>;
+type PendX = vec<f32, 2, units: [theta: rad, omega: rad/s]>;
 fn rest() -> PendX { [theta: 0rad] }
 ```
 Expected: `Q25711 vec_row_literal_row_missing` at `src/main.qz:1:33`.

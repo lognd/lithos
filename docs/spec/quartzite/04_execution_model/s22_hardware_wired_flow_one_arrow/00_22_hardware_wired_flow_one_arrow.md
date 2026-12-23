@@ -26,7 +26,7 @@ Chains read top to bottom and are the natural spelling of a pipeline:
 ```quartzite
 board.tim3.update(1kHz)
     -> board.adc1.scan([ch(0), ch(1), ch(2), ch(3)])          // route
-    -> pack_buf: ring<vec<4, Counts<adc1>>, 64> align(4)       // stream
+    -> pack_buf: ring<vec<Counts<adc1>, 4>, 64> align(4)       // stream
            { half -> pack_half; error -> adc_fault; };         // signals: completion arrows nested on the stream (a clause, 22.2)
 
 event pack_half; event adc_fault; event btn_event;

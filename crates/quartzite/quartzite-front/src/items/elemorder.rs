@@ -1,0 +1,285 @@
+//! The element type comes first in the type arguments of a vector, matrix or structure type:
+//! `vec<f32, 3>`, `mat<f32, 3, 4>` (3 rows, 4 columns), `spd<f32, 3>`, `banded<f32, 8, lower: 1,
+//! upper: 2>` (quartzite 14.1). The old order, sizes first, is `Q25715 element_type_not_first` for
+//! `vec`, `mat`, `qr`, `banded`, `chol`, `spd` and the other structure types alike: one predicate,
+//! a size written where the element type goes and a type written where a size goes.
+//!
+//! This module is the one place the order is read. A type written with no element type (`spd<N>`),
+//! and a use that reads the same either way (`vec<N, 3>` with `N` newton), is not refused. The
+//! refusal is fail closed: the old order is never accepted and never rewritten, and the message
+//! states what each reading is and asks which was meant.
+
+/// The types of one size: `T`, then `N`.
+const ONE: [&str; 14] = [
+    "vec", "rowvec", "diag", "sym", "spd", "tri_lo", "tri_up", "orth", "chol", "ldl", "lu", "unit",
+    "sphere", "banded",
+];
+
+/// The types of two sizes: `T`, then rows, then columns.
+const TWO: [&str; 2] = ["mat", "qr"];
+
+/// A type written in the old order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Found {
+    /// Byte offset of the type name in the text.
+    pub at: usize,
+    /// Byte length of the type, name through the closing `>`.
+    pub len: usize,
+    /// What to tell the user.
+    pub why: String,
+}
+
+/// `text` with every `//` comment and string literal blanked to spaces, byte for byte.
+fn mask(text: &str) -> Vec<u8> {
+    let b = text.as_bytes();
+    let mut out = b.to_vec();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'"' {
+            let mut j = i + 1;
+            while j < b.len() && b[j] != b'"' && b[j] != b'\n' {
+                j += if b[j] == b'\\' { 2 } else { 1 };
+            }
+            let end = (j + 1).min(b.len());
+            out[i..end].fill(b' ');
+            i = end;
+        } else if b[i] == b'/' && b.get(i + 1) == Some(&b'/') {
+            let mut j = i;
+            while j < b.len() && b[j] != b'\n' {
+                j += 1;
+            }
+            out[i..j].fill(b' ');
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    out
+}
+
+fn is_word(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || c == b'_'
+}
+
+/// The index of the `>` that closes the `<` at `open`, or `None` when the text ends the type first.
+fn close(b: &[u8], open: usize) -> Option<usize> {
+    let (mut angle, mut inner) = (0_i32, 0_i32);
+    for (k, &c) in b.iter().enumerate().skip(open) {
+        match c {
+            b'(' | b'[' => inner += 1,
+            b')' | b']' => {
+                inner -= 1;
+                if inner < 0 {
+                    return None;
+                }
+            }
+            b';' | b'{' | b'}' => return None,
+            b'<' if inner == 0 || is_word(b[k - 1]) => angle += 1,
+            b'>' if !matches!(b[k - 1], b'-' | b'=') => {
+                angle -= 1;
+                if angle == 0 {
+                    return Some(k);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The top-level comma-separated arguments of `s`, trimmed.
+fn split(s: &str) -> Vec<&str> {
+    let (mut out, mut depth, mut from) = (Vec::new(), 0_i32, 0);
+    let b = s.as_bytes();
+    for (k, &c) in b.iter().enumerate() {
+        match c {
+            b'(' | b'[' | b'<' => depth += 1,
+            b')' | b']' => depth -= 1,
+            b'>' if k == 0 || !matches!(b[k - 1], b'-' | b'=') => depth -= 1,
+            b',' if depth == 0 => {
+                out.push(s[from..k].trim());
+                from = k + 1;
+            }
+            _ => {}
+        }
+    }
+    if !s[from..].trim().is_empty() {
+        out.push(s[from..].trim());
+    }
+    out
+}
+
+/// A `name:` label (`units:`, `rows:`, `cols:`, `lower:`, `upper:`).
+fn labelled(a: &str) -> bool {
+    let name_end = a.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'));
+    match name_end {
+        Some(k) if k > 0 && !a.as_bytes()[0].is_ascii_digit() => {
+            let rest = a[k..].trim_start();
+            rest.starts_with(':') && !rest.starts_with("::")
+        }
+        _ => false,
+    }
+}
+
+/// A whole number.
+fn is_number(a: &str) -> bool {
+    !a.is_empty() && a.bytes().all(|c| c.is_ascii_digit())
+}
+
+/// A size: a whole number, or a size name (`N`, `M`, `R`, `C`, `K`, any case) with an optional
+/// `+ k` or `- k`.
+fn is_size(a: &str) -> bool {
+    if is_number(a) {
+        return true;
+    }
+    let a = a.trim();
+    let (name, tail) = match a.find(['+', '-']) {
+        Some(k) => (a[..k].trim_end(), Some(a[k + 1..].trim())),
+        None => (a, None),
+    };
+    let named = name.len() == 1 && "NMRCKnmrck".contains(name);
+    named && tail.is_none_or(is_number)
+}
+
+/// Whether the positional arguments `pos` of a type with `want` of them are in the old order.
+fn old_order(pos: &[&str], want: usize) -> bool {
+    if pos.len() != want || pos.contains(&"..") {
+        return false;
+    }
+    let (first, last) = (pos[0], pos[want - 1]);
+    if is_number(first) {
+        return !is_number(last);
+    }
+    pos[..want - 1].iter().all(|p| is_size(p)) && !is_size(last)
+}
+
+/// The first type of `text` written in the old order, if any. Comments and strings are skipped.
+pub(crate) fn find(text: &str) -> Option<Found> {
+    let b = mask(text);
+    for (i, &c) in b.iter().enumerate() {
+        if c != b'<' || i == 0 || !is_word(b[i - 1]) {
+            continue;
+        }
+        if matches!(b.get(i + 1), Some(b'=' | b'<' | b'-')) {
+            continue;
+        }
+        let mut s = i;
+        while s > 0 && is_word(b[s - 1]) {
+            s -= 1;
+        }
+        if s > 0 && b[s - 1] == b'.' {
+            continue;
+        }
+        let Ok(name) = std::str::from_utf8(&b[s..i]) else {
+            continue;
+        };
+        let want = if ONE.contains(&name) {
+            2
+        } else if TWO.contains(&name) {
+            3
+        } else {
+            continue;
+        };
+        let Some(e) = close(&b, i) else { continue };
+        let Ok(inner) = std::str::from_utf8(&b[i + 1..e]) else {
+            continue;
+        };
+        let args = split(inner);
+        let pos: Vec<&str> = args.iter().copied().filter(|a| !labelled(a)).collect();
+        if old_order(&pos, want) {
+            let raw = text[s..=e].split_whitespace().collect::<Vec<_>>().join(" ");
+            return Some(Found {
+                at: s,
+                len: e + 1 - s,
+                why: why(&raw, &pos),
+            });
+        }
+    }
+    None
+}
+
+/// The message: both readings, then the question; no rewrite is offered.
+fn why(raw: &str, pos: &[&str]) -> String {
+    let (first, last) = (pos[0], pos[pos.len() - 1]);
+    let sizes = pos[..pos.len() - 1].join(", ");
+    format!(
+        "`{raw}` has a size where the element type goes. The element type comes first, then the \
+         sizes (rows before columns). Read in that order, `{first}` is the element type and `{last}` \
+         a size, which is no type; read as it is written, `{last}` is the element type and the \
+         sizes are `{sizes}`. Which was meant?"
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn old(t: &str) -> bool {
+        find(t).is_some()
+    }
+
+    #[test]
+    fn the_old_order_of_every_head_is_found() {
+        for t in [
+            "vec<3, f32>",
+            "vec<3,f32>",
+            "mat<3, 4, f32>",
+            "qr<3, 4, f32>",
+            "banded<8, f32, lower: 1, upper: 2>",
+            "chol<3, f32>",
+            "spd<N, T>",
+            "spd<3, f32>",
+            "ldl<3, f32>",
+            "tri_lo<3, f32>",
+            "mat<N, M, f32>",
+            "vec<3, f32, units: [theta: rad, omega: rad/s]>",
+            "vec<3, m>",
+            "fn f(a: vec<3, f32>) -> f32 { 0.0 }",
+        ] {
+            assert!(old(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn the_new_order_and_the_unlabelled_forms_are_left_alone() {
+        for t in [
+            "vec<f32, 3>",
+            "mat<f32, 3, 4>",
+            "qr<f32, 3, 4>",
+            "banded<f32, 8, lower: 1, upper: 2>",
+            "chol<f32, 3>",
+            "spd<f32, N>",
+            "spd<T, N>",
+            "spd<N>",
+            "mat<3, 3>",
+            "vec<N-1>",
+            "vec<N, 3>",
+            "vec<f32, 2, units: [theta: rad, omega: rad/s]>",
+            "mat<N, 3, 4>",
+            "[4]f32",
+            "let lu = a < 3;",
+            "x.vec<3, f32>",
+            "// vec<3, f32>",
+            "let s = \"vec<3, f32>\";",
+        ] {
+            assert!(!old(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn the_place_is_the_type_name_and_the_message_states_both_readings() {
+        let f = find("fn pick(a: vec<3, f32>) -> f32 { 0.0 }").expect("old order");
+        assert_eq!(f.at, 11);
+        assert!(f.why.contains("`vec<3, f32>`"), "{}", f.why);
+        assert!(f.why.contains("`3` is the element type"), "{}", f.why);
+        assert!(f.why.contains("`f32` is the element type"), "{}", f.why);
+        assert!(f.why.ends_with("Which was meant?"), "{}", f.why);
+        assert!(!f.why.contains("vec<f32, 3>"), "no fix-it: {}", f.why);
+    }
+
+    #[test]
+    fn a_matrix_names_its_sizes() {
+        let f = find("let m: mat<3, 4, f32> = z;").expect("old order");
+        assert!(f.why.contains("`3, 4`"), "{}", f.why);
+    }
+}

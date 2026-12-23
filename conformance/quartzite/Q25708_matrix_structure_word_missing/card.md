@@ -5,7 +5,7 @@ Rule: store into a structured matrix type without a structure word (quartzite 14
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn cov(a: mat<3, 3, f32>) -> spd<3, f32>!auto { let p: spd<3, f32> = a; p }
+fn cov(a: mat<f32, 3, 3>) -> spd<f32, 3>!auto { let p: spd<f32, 3> = a; p }
 ```
 Expected: `Q25708 matrix_structure_word_missing` at `src/main.qz:1:70`.
 

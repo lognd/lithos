@@ -77,8 +77,8 @@ fn precedence_loosest_first() {
     assert_eq!(tree("a - -b"), "(- a (- b))");
     assert_eq!(tree("x.y(1)[2].z * 2"), "(* x.y(1)[2].z 2)");
     assert_eq!(
-        tree("mat<3, 3, f32>.identity() * v"),
-        "(* mat<3, 3, f32>.identity() v)"
+        tree("mat<f32, 3, 3>.identity() * v"),
+        "(* mat<f32, 3, 3>.identity() v)"
     );
     assert_eq!(tree("x in a..b"), "(in x (.. a b))");
 }

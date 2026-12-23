@@ -81,7 +81,7 @@ Cuprite never reads `thermal_result` or a proof; the CANON K36 graph has no edge
 | 1 | hematite | cuprite | `dynamics` (`Dynamics@1`, `hematite:arm.rotor.dynamics#fit=2`) | K4, K44 | hv |
 | 2 | cuprite | quartzite, lithos-sim (both); galena (the plant only) | `plant.arm` (`Plant@1`, `cuprite:arm_drive.arm#fit=2`, composing the rotor by name, pinned) and `dynamics.arm` (`Dynamics@1`, `cuprite:arm_drive.arm.dynamics#fit=2`, `computed_from` = the rotor `dynamics` and the plant) | K1, K4, K8 | hi; hv |
 | 3 | quartzite | -- | requests gains with a producer call bound by `derived` (below); the compiler builds the request from evaluated, unit-normalized arguments and looks for `derived/quartzite/app/attitude/k.gains.lqr.lart`; missing -> `Q00807 carry_missing`, stale -> `R26005 carry_stale` (4.8) | -- | -- |
-| 4 | feldspar control pack (v0.5) | quartzite | `gains.lqr` (`mat<1, 2, [N*m/rad]>`, subject `quartzite:app.attitude.k`) written by `lithos derive` in DAG order | base | hb |
+| 4 | feldspar control pack (v0.5) | quartzite | `gains.lqr` (`mat<[N*m/rad], 1, 2>`, subject `quartzite:app.attitude.k`) written by `lithos derive` in DAG order | base | hb |
 | 5 | quartzite | -- | re-runs the checkers (Riccati residual, closed-loop stability certificate) and type-checks `k`; verified claims are usable as proofs, unverified ones carry their posture grade | -- | -- |
 | 6 | lithos identify | cuprite | `fit` (`Fit@1`, `cuprite:arm_drive.arm.fit`) from bench traces; a new generation `#fit=3` that every read site must pin to see | K1, K5, K17 | hv |
 

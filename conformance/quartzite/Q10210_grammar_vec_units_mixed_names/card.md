@@ -5,7 +5,7 @@ Rule: named and positional entries mixed in one vec units list (quartzite 14.2, 
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-type PendX = vec<2, f32, units: [theta: rad, rad/s]>;
+type PendX = vec<f32, 2, units: [theta: rad, rad/s]>;
 ```
 Expected: `Q10210 grammar_vec_units_mixed_names` at `src/main.qz:1:33`.
 

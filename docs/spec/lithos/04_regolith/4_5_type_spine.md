@@ -27,8 +27,8 @@ Implementation notes:
 ```hematite
 frame base;
 frame tool from base by pose(t: [0mm, 0mm, 120mm], r: rot3.z(90deg));
-const f: vec<3, N> in frame.tool = [0N, 0N, -40N];
-const arm: vec<3, mm> in frame.base = [80mm, 0mm, 0mm];
+const f: vec<N, 3> in frame.tool = [0N, 0N, -40N];
+const arm: vec<mm, 3> in frame.base = [80mm, 0mm, 0mm];
 const m = std.mech.moment(arm, f.to(frame.base));   // without .to: R25308 frame_mismatch
 ```
 

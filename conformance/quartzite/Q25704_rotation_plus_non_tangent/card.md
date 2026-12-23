@@ -5,7 +5,7 @@ Rule: rotation + non-tangent (rot3 + mat) (quartzite 14.3). Layer: quartzite sta
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn step(r: rot3<f32, repr: quat>, d: mat<3, 3, f32>) -> rot3<f32, repr: quat> { r + d }
+fn step(r: rot3<f32, repr: quat>, d: mat<f32, 3, 3>) -> rot3<f32, repr: quat> { r + d }
 ```
 Expected: `Q25704 rotation_plus_non_tangent` at `src/main.qz:1:83`.
 

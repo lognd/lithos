@@ -1,1 +1,1 @@
-type Arm = vec<2, f32, units: [len: m, angle: rad]>;
+type Arm = vec<f32, 2, units: [len: m, angle: rad]>;

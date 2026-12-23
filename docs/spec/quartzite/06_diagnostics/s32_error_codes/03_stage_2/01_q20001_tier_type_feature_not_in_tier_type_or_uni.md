@@ -100,6 +100,7 @@
 | `Q25712 vec_row_literal_order` | row literal names out of the target type's order | error | 2 THIR | 40.1 | row |
 | `Q25713 vec_entry_name_is_member` | vec units entry named like a member of vec | error | 2 THIR | 40.1 | row |
 | `Q25714 kernel_approx_unbounded` | a profile-supplied kernel implementation that is not bit-equal to the reference states no error class | error | 2 THIR | 14.5 | row |
+| `Q25715 element_type_not_first` | a `vec`, `mat`, `qr`, `banded`, `chol`, `spd` (or sibling) type has a size where the element type goes; the element type comes first, then the sizes | error | 2 THIR | 14.1 | row |
 | `Q25801 pipe_head_fallible` | fallible value at the head of a \|> chain | error | 2 THIR | 15.3 | row |
 | `Q25802 fallible_used_as_plain` | fallible value used as a plain value | error | 2 THIR | 15.3, 23.1 | row |
 | `Q25803 chain_plain_mark_adds_member` | \|> step that adds a member (head or mid-chain) | error | 2 THIR | 15.3 | row |
