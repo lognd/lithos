@@ -94,7 +94,7 @@ fn resistor_counts(rest: Rest, far: Far) -> bool {
 
 /// An internal pull in the direction of `rest`: a `pull(..)` suffix, else a stated function
 /// (`gpio.in_pu`, `gpio.in_pd`), else, with no function stated, the `reset` state of the pin.
-fn internal_counts(rest: Rest, function: Option<&str>, pull: Option<&str>, reset: &str) -> bool {
+fn internal_counts(rest: Rest, function: Option<&str>, pull: Option<&str>, at_reset: &str) -> bool {
     let (suffix, row, state) = match rest {
         Rest::High => ("up", "gpio.in_pu", "pull_up"),
         Rest::Low => ("down", "gpio.in_pd", "pull_down"),
@@ -102,7 +102,7 @@ fn internal_counts(rest: Rest, function: Option<&str>, pull: Option<&str>, reset
     match (pull, function) {
         (Some(p), _) => p == suffix,
         (None, Some(f)) => f == row,
-        (None, None) => reset == state,
+        (None, None) => at_reset == state,
     }
 }
 
@@ -227,12 +227,12 @@ fn own_pull(m: &Member, r: &crate::netlist::Resolved, board: &Board, rest: Rest)
     let counts = if r.facet.class == "resistor" {
         resistor_counts(rest, far_of(m, board).0)
     } else {
-        let reset = r
+        let at_reset = r
             .facet
             .pin_attrs
             .get(&m.pin)
             .map_or("", |a| a.reset.as_str());
-        internal_counts(rest, m.function.as_deref(), m.pull.as_deref(), reset)
+        internal_counts(rest, m.function.as_deref(), m.pull.as_deref(), at_reset)
     };
     if counts { Pull::Is } else { Pull::Not }
 }
@@ -301,13 +301,12 @@ fn off_reference(net: &Net, rest: Rest, board: &Board, pins: &Pins) -> Vec<Strin
                 _ => format!("its far end `{at}` is not a {}", rest.reference()),
             };
             let mut clause = format!("resistor `{}` is no pull: {why}", m.part);
-            if far == Far::Net {
-                if let Some(connector) = far_side_member(&at, board, pins) {
-                    let _ = write!(
-                        clause,
-                        "; if `{at}` carries a supply that enters by `{connector}`, declare it: `port <NAME>: <Proto> on {connector} {{ .. }}` and `rail {at} from <NAME>.<ROLE> {{ .. }}`"
-                    );
-                }
+            let connector = far_side_member(&at, board, pins).filter(|_| far == Far::Net);
+            if let Some(connector) = connector {
+                let _ = write!(
+                    clause,
+                    "; if `{at}` carries a supply that enters by `{connector}`, declare it: `port <NAME>: <Proto> on {connector} {{ .. }}` and `rail {at} from <NAME>.<ROLE> {{ .. }}`"
+                );
             }
             Some(clause)
         })
@@ -327,14 +326,14 @@ fn wrong_internal(net: &Net, rest: Rest, pins: &Pins) -> Vec<String> {
             if r.facet.class == "resistor" {
                 return None;
             }
-            let reset = r
+            let at_reset = r
                 .facet
                 .pin_attrs
                 .get(&m.pin)
                 .map_or("", |a| a.reset.as_str());
             let f = m.function.as_deref();
             let p = m.pull.as_deref();
-            (!internal_counts(rest, f, p, reset) && internal_counts(other, f, p, reset)).then(
+            (!internal_counts(rest, f, p, at_reset) && internal_counts(other, f, p, at_reset)).then(
                 || {
                     format!(
                         "`{}.{}` has an internal pull {}, which is no pull for a net that rests {}",
@@ -671,17 +670,17 @@ mod tests {
 
     #[test]
     fn low_pulling_drivers_rest_high() {
-        assert!(rest_level(true, false) == Some(Rest::High));
+        assert_eq!(rest_level(true, false), Some(Rest::High));
     }
 
     #[test]
     fn high_pulling_drivers_rest_low() {
-        assert!(rest_level(false, true) == Some(Rest::Low));
+        assert_eq!(rest_level(false, true), Some(Rest::Low));
     }
 
     #[test]
     fn a_net_with_no_known_driver_rests_high() {
-        assert!(rest_level(false, false) == Some(Rest::High));
+        assert_eq!(rest_level(false, false), Some(Rest::High));
     }
 
     #[test]
