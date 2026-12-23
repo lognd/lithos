@@ -759,10 +759,11 @@ pub(crate) fn check_items(
     while p.pos < items.len() {
         let before = p.pos;
         let e = p.expr(0);
-        if let Some(e) = &e {
-            if p.pos > before && (in_group || eq.is_some_and(|q| before > q)) {
-                p.junk_after(e);
-            }
+        if let Some(e) = &e
+            && p.pos > before
+            && (in_group || eq.is_some_and(|q| before > q))
+        {
+            p.junk_after(e);
         }
         if e.is_none() || p.pos == before {
             p.pos = before + 1;

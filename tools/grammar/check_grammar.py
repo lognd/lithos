@@ -80,6 +80,9 @@ EXT_TAG = {'.qz': 'quartzite', '.qzp': 'qzp', '.qzf': 'qzp', '.gln': 'galena', '
 # A corpus refuse file of one of these must still parse and pass the CST checks here; the diagnostic itself is held by
 # `crates/regolith/regolith-syntax/tests/corpus.rs`. The set is closed: implementing a code removes it.
 NOT_EMITTED = frozenset({'R10105', 'R10107', 'R10202', 'R10203', 'R10207'})
+# R10201 cases whose refusal (a tight `<` with no type arguments, a token left after type arguments) is held by
+# `regolith-syntax` alone: the PEG accepts the file. Other R10201 cases stay checked here.
+NOT_EMITTED_CASES = ('R10201_syntax_unexpected__tight_lt/', 'R10201_syntax_unexpected__type_args_junk/')
 
 def corpus_blocks(croot):
     """lithos addition (ticket QCF4TWP): every source file under a conformance root as one block. A file is expected to
@@ -216,7 +219,7 @@ def main():
             elif mm: exp_fail = ('annot_not_selectable:' + mm.group(1), i)   # a `//~` product code that no step-6 row selects never passes (GRAM8-V-03)
             n_ann += 1 if re.match(r'//~\s+\S', Lc) else 0
         if n_ann > 1: exp_fail = ('annot_twice', None)   # a block carries at most one `//~` line (GRAM9-V-05)
-        skip = b.get('corpus') and b['card_refuse_code'] in NOT_EMITTED
+        skip = b.get('corpus') and (b['card_refuse_code'] in NOT_EMITTED or any(c in b['file'] for c in NOT_EMITTED_CASES))
         if skip: not_emitted.append(b['card_refuse_code'])
         if not exp_fail and not skip and b['card_refuse_code'] and (re.match(r'R10[123]\d\d', b['card_refuse_code']) or b['card_refuse_code'] in S6c):
             exp_fail = (b['card_refuse_code'], b.get('refuse_line'))   # a corpus file also has the `at` line (QCF4TWP)
