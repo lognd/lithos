@@ -591,8 +591,8 @@ fn item_cases() -> Vec<Case> {
             "a `?T` read from a Latest and used as a plain argument",
             "Q25802",
             program(&blinky_with(
-                "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
-                "task blink(led: Output, l: Latest<u8>) { let v = twice(l.get(), 1); led.set(true); }",
+                "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output], l: Latest<u8>) { let v = twice(l.get(), 1); led.set(true); }",
             )),
         ),
         case(
@@ -600,8 +600,8 @@ fn item_cases() -> Vec<Case> {
             "Q34101",
             program(
                 &blinky_with(
-                    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
-                    "shared cnt: u8 = 0; task blink(led: Output, n: shared u8) { n = 1; led.set(true); }",
+                    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+                    "shared cnt: u8 = 0; task blink(led: Pin[Output], n: shared u8) { n = 1; led.set(true); }",
                 )
                 .replacen("run blink(board.led) ", "run blink(board.led, cnt) ", 1),
             ),
@@ -610,9 +610,24 @@ fn item_cases() -> Vec<Case> {
             "a bare reading compared as a bool",
             "R25406",
             program(&blinky_with(
-                "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
-                "task blink(led: Output, s: Sensor<auto>) { let v = s.read() orelse return; if v > 3V { led.set(true); } }",
+                "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output], s: Sensor<auto>) { let v = s.read() orelse return; if v > 3V { led.set(true); } }",
             )),
+        ),
+        case(
+            "a bare `Output` as a parameter type (R2-07)",
+            "R20201",
+            program(&blinky_with("led: Pin[Output]", "led: Output")),
+        ),
+        case(
+            "an `Output<PA5>` as a parameter type (R2-07)",
+            "R20201",
+            program(&blinky_with("led: Pin[Output]", "led: Output<PA5>")),
+        ),
+        case(
+            "a bare `Input` as a parameter type (R2-07)",
+            "R20201",
+            program(&blinky_with("led: Pin[Output]", "led: Input")),
         ),
         case(
             "a bare unit as a type",

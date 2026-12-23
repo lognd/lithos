@@ -497,7 +497,7 @@ let batt = board.adc1.ch(1).sense(ref: board.vrefint, rails: 3, noise: 2count,
 shared batt_mv: mV<u16> +/- auto = 0mV;               // the reading's bound travels with it
 let cause = board.reset_cause;                        // bound at top level: meets startup.reset_cause: must_read of std.policy (quartzite 16.2)
 
-task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Output, load: Output) {
+task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Pin[Output], load: Pin[Output]) {
     state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
     state failed_reads: u16 = 0;
     let r = batt.read() within 2ms orelse { failed_reads +|= 1; return; };

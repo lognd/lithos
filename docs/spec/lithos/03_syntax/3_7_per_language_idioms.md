@@ -12,7 +12,7 @@ policy { ..std.policy, task.deadline: period, startup.identity: check, pins.unus
 runtime { ..board.runtime }                        // the board's stated defaults (tick, stack, idle, panic); override a key after the spread
 let cause = board.reset_cause;                     // std.policy: the reset cause is read at startup (quartzite 16.2)
 
-task blink(led: Output) {
+task blink(led: Pin[Output]) {
     state on: bool = false;                        // kept between runs
     on = not on;
     led.set(on);

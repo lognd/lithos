@@ -477,9 +477,9 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             blinky_with("led.set(on);", "board.led.set(on);"),
         );
         let split = blinky_with(
-            "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
+            "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
             "shared cnt: u8 = 0; \
-             task blink(led: Output, n: shared u8) { state on: bool = false; \
+             task blink(led: Pin[Output], n: shared u8) { state on: bool = false; \
              let v = n.read(); n.write(v); led.set(on); } \
              task clr(n: shared u8) { n.write(0); }",
         )
@@ -1036,8 +1036,8 @@ fn a_list_and_a_nested_call_result_are_passed_element_and_field_by_field() {
 /// Blinky whose task `blink` also takes `param`, bound by `arg` on its run line.
 fn blink_taking(param: &str, arg: &str) -> String {
     let src = blinky_with(
-        "task blink(led: Output)",
-        &format!("task blink(led: Output, {param})"),
+        "task blink(led: Pin[Output])",
+        &format!("task blink(led: Pin[Output], {param})"),
     );
     src.replacen(
         "run blink(board.led)",

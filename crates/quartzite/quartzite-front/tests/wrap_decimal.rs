@@ -16,7 +16,7 @@ const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.to
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
 const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const BLINK_TASK: &str =
-    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -68,7 +68,7 @@ fn with_task(task: &str) -> Result<Items, FrontFailure> {
 /// A task with the states `x` and `y` and the one statement `stmt`.
 fn conv(x: &str, y: &str, stmt: &str) -> Result<Items, FrontFailure> {
     with_task(&format!(
-        "task blink(led: Output) {{ state x: {x} = 0{}; state y: {y} = 0{}; \
+        "task blink(led: Pin[Output]) {{ state x: {x} = 0{}; state y: {y} = 0{}; \
          state on: bool = false; {stmt} led.set(on); }}",
         if x.starts_with("pct") { "%" } else { "" },
         if y.starts_with("pct") { "%" } else { "" },

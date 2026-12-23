@@ -15,7 +15,7 @@ const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.to
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
 const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const BLINK_TASK: &str =
-    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -48,7 +48,7 @@ fn world() -> (FactDb, Board) {
     (facts, board)
 }
 
-/// Blinky with its task replaced by `task`, a task named `blink` taking `led: Output`.
+/// Blinky with its task replaced by `task`, a task named `blink` taking `led: Pin[Output]`.
 fn with_task(task: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     assert!(src.contains(BLINK_TASK));
@@ -84,7 +84,7 @@ fn num(lo: i64, hi: i64, frac: u8) -> Ty {
 #[test]
 fn integer_and_fixed_states_carry_their_interval_and_scale() {
     let items = ok(
-        "task blink(led: Output) { state n: u8 = 7; state g: fixed<i16, 11> = -1.5; \
+        "task blink(led: Pin[Output]) { state n: u8 = 7; state g: fixed<i16, 11> = -1.5; \
                     state on: bool = true; led.set(on); }",
     );
     let st = &items.tasks[0].states;
@@ -96,7 +96,7 @@ fn integer_and_fixed_states_carry_their_interval_and_scale() {
 #[test]
 fn let_if_else_and_exact_operators_are_read_typed() {
     let items = ok(
-        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state n: u8 = 0; state on: bool = false; \
                     let m = n + 1; \
                     if m > 3 { on = true; } else if m == 0 { on = false; } else { on = not on; } \
                     led.set(on); }",
@@ -138,7 +138,7 @@ fn let_if_else_and_exact_operators_are_read_typed() {
 fn multiply_adds_scales() {
     // 4 * 3 fixed multiply: scales add, so the product is not a store into scale 11.
     let c = codes(with_task(
-        "task blink(led: Output) { state a: fixed<i16, 11> = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: fixed<i16, 11> = 0; state on: bool = false; \
          a = a * a; led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
@@ -148,7 +148,7 @@ fn multiply_adds_scales() {
 fn a_widening_store_is_a_narrowing_without_mode() {
     // the sum of two u8 is one bit wider than a u8
     let c = codes(with_task(
-        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state n: u8 = 0; state on: bool = false; \
          n = n + n; led.set(on); }",
     ));
     assert_eq!(c, ["R25001"]);
@@ -157,7 +157,7 @@ fn a_widening_store_is_a_narrowing_without_mode() {
 #[test]
 fn a_written_mode_makes_the_narrowing_a_conversion() {
     let items = ok(
-        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state n: u8 = 0; state on: bool = false; \
                     n = (n + n).to(u8, .wrap); led.set(on); }",
     );
     let Stmt::Assign { value, .. } = &items.tasks[0].body[0] else {
@@ -180,14 +180,14 @@ fn a_written_mode_makes_the_narrowing_a_conversion() {
 #[test]
 fn mixed_scales_in_one_operation_are_q25505() {
     let c = codes(with_task(
-        "task blink(led: Output) { state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; \
+        "task blink(led: Pin[Output]) { state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; \
          state s: fixed<i32, 15> = 0; state on: bool = false; s = (a + b).to(fixed<i32, 15>); \
          led.set(on); }",
     ));
     assert_eq!(c, ["Q25505"]);
     // each operand written at the common scale is accepted
     ok(
-        "task blink(led: Output) { state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; \
+        "task blink(led: Pin[Output]) { state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; \
         state s: fixed<i32, 15> = 0; state on: bool = false; \
         s = a.to(fixed<i32, 15>) + b.to(fixed<i32, 15>); led.set(on); }",
     );
@@ -196,12 +196,12 @@ fn mixed_scales_in_one_operation_are_q25505() {
 #[test]
 fn a_coarser_scale_needs_a_rounding_word() {
     let c = codes(with_task(
-        "task blink(led: Output) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
+        "task blink(led: Pin[Output]) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
          state on: bool = false; s = a.to(fixed<i16, 11>); led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
     ok(
-        "task blink(led: Output) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
+        "task blink(led: Pin[Output]) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
         state on: bool = false; s = a.to(fixed<i16, 11>, .round, .sat); led.set(on); }",
     );
 }
@@ -209,7 +209,7 @@ fn a_coarser_scale_needs_a_rounding_word() {
 #[test]
 fn a_fixed_literal_must_be_exact() {
     let c = codes(with_task(
-        "task blink(led: Output) { state s: fixed<i16, 4> = 0.1; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state s: fixed<i16, 4> = 0.1; state on: bool = false; \
          led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
@@ -218,7 +218,7 @@ fn a_fixed_literal_must_be_exact() {
 #[test]
 fn a_bool_where_a_number_is_expected_is_a_kind_mismatch() {
     let c = codes(with_task(
-        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state n: u8 = 0; state on: bool = false; \
          n = on + 1; led.set(on); }",
     ));
     assert_eq!(c, ["R25301"]);
@@ -227,7 +227,7 @@ fn a_bool_where_a_number_is_expected_is_a_kind_mismatch() {
 #[test]
 fn a_number_where_the_condition_is_expected_is_a_kind_mismatch() {
     let c = codes(with_task(
-        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state n: u8 = 0; state on: bool = false; \
          if n { on = true; } led.set(on); }",
     ));
     assert_eq!(c, ["R25301"]);
@@ -236,7 +236,7 @@ fn a_number_where_the_condition_is_expected_is_a_kind_mismatch() {
 #[test]
 fn a_let_is_visible_to_its_block_only() {
     let c = codes(with_task(
-        "task blink(led: Output) { state on: bool = false; \
+        "task blink(led: Pin[Output]) { state on: bool = false; \
          if on { let k = 1; } on = k > 0; led.set(on); }",
     ));
     assert_eq!(c, ["R20201"]);
@@ -245,7 +245,7 @@ fn a_let_is_visible_to_its_block_only() {
 #[test]
 fn a_state_of_an_aggregate_type_is_zero_initialised_and_read_by_its_type() {
     use quartzite_front::DeclTy;
-    let items = ok("task blink(led: Output) { state on: bool = false; \
+    let items = ok("task blink(led: Pin[Output]) { state on: bool = false; \
          state st: PidState<V<fixed<i16, 11>>> = .zero; led.set(on); }");
     let t = &items.tasks[0];
     assert_eq!(t.states.len(), 1, "the scalar state is unchanged");
@@ -267,7 +267,7 @@ fn a_state_of_an_aggregate_type_is_zero_initialised_and_read_by_its_type() {
 #[test]
 fn an_aggregate_type_outside_the_declared_names_is_not_built() {
     let got = with_task(
-        "task blink(led: Output) { state on: bool = false; state s: Mystery<u8> = .zero; \
+        "task blink(led: Pin[Output]) { state on: bool = false; state s: Mystery<u8> = .zero; \
          led.set(on); }",
     );
     let Err(FrontFailure::Defect(d)) = got else {
@@ -284,7 +284,7 @@ fn an_aggregate_type_outside_the_declared_names_is_not_built() {
 /// The one local `q` of a task that reads `q` from `let q = <expr>;` with `a: i16` in scope.
 fn quotient(expr: &str) -> (Ty, Expr) {
     let items = ok(&format!(
-        "task blink(led: Output) {{ state a: i16 = 0; state d: u8 = 1; state on: bool = false; \
+        "task blink(led: Pin[Output]) {{ state a: i16 = 0; state d: u8 = 1; state on: bool = false; \
          let q = {expr}; led.set(on); }}"
     ));
     let t = &items.tasks[0];
@@ -347,7 +347,7 @@ fn a_divisor_interval_without_zero_bounds_a_literal_dividend() {
 #[test]
 fn a_divisor_that_may_be_zero_is_q45301() {
     let c = codes(with_task(
-        "task blink(led: Output) { state a: i16 = 0; state d: u8 = 1; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: i16 = 0; state d: u8 = 1; state on: bool = false; \
          let q = a /_ d; led.set(on); }",
     ));
     assert_eq!(c, ["Q45301"]);
@@ -356,7 +356,7 @@ fn a_divisor_that_may_be_zero_is_q45301() {
 #[test]
 fn a_zero_literal_divisor_is_q45301() {
     let c = codes(with_task(
-        "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: i16 = 0; state on: bool = false; \
          let q = a % 0; led.set(on); }",
     ));
     assert_eq!(c, ["Q45301"]);
@@ -365,7 +365,7 @@ fn a_zero_literal_divisor_is_q45301() {
 #[test]
 fn a_bare_slash_on_numbers_is_q25304() {
     let c = codes(with_task(
-        "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: i16 = 0; state on: bool = false; \
          let q = a / 2; led.set(on); }",
     ));
     assert_eq!(c, ["Q25304"]);
@@ -374,7 +374,7 @@ fn a_bare_slash_on_numbers_is_q25304() {
 #[test]
 fn a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors() {
     // x at scale 2^-8 over 1.5 (scale 2^-1, mantissa 3): (x << 1) /_ 3 at scale 2^-8
-    let items = ok("task blink(led: Output) { state x: fixed<i16, 8> = 0.5; \
+    let items = ok("task blink(led: Pin[Output]) { state x: fixed<i16, 8> = 0.5; \
          state on: bool = false; let d = 1.5; let q = x /_ d; led.set(on); }");
     let t = &items.tasks[0];
     assert_eq!(t.locals[1].ty, num(-21846, 21844, 8));
@@ -390,7 +390,7 @@ fn a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors() {
 #[test]
 fn a_dividend_that_does_not_fit_32_bits_after_the_shift_is_not_built() {
     let got = with_task(
-        "task blink(led: Output) { state x: fixed<i32, 15> = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state x: fixed<i32, 15> = 0; state on: bool = false; \
          let d = 1.5; let q = x /_ d; led.set(on); }",
     );
     let Err(FrontFailure::Defect(d)) = got else {
@@ -442,7 +442,7 @@ fn literals_divide_at_read_time() {
 #[test]
 fn sin_and_cos_of_an_angle_are_q15_from_minus_one_to_one() {
     let items = ok(
-        "task blink(led: Output) { state t: rot2<u16> = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state t: rot2<u16> = 0; state on: bool = false; \
          let s = sin(t); let c = cos(t); led.set(on); }",
     );
     let t = &items.tasks[0];
@@ -453,7 +453,7 @@ fn sin_and_cos_of_an_angle_are_q15_from_minus_one_to_one() {
 #[test]
 fn sin_of_something_that_is_not_an_angle_is_refused() {
     let got = with_task(
-        "task blink(led: Output) { state t: i16 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state t: i16 = 0; state on: bool = false; \
          let s = sin(t); led.set(on); }",
     );
     assert!(matches!(got, Err(FrontFailure::Defect(_))), "{got:?}");
@@ -463,7 +463,7 @@ fn sin_of_something_that_is_not_an_angle_is_refused() {
 fn sqrt_reads_at_the_finest_scale_the_32_bit_body_holds() {
     // u16 at scale 0: hi << 16 fits 32 bits, so scale 8; the root of 65535 is 255 at 2^-8
     let items = ok(
-        "task blink(led: Output) { state a: u16 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: u16 = 0; state on: bool = false; \
          let r = sqrt(a); led.set(on); }",
     );
     assert_eq!(items.tasks[0].locals[0].ty, num(0, 65535, 8));
@@ -473,7 +473,7 @@ fn sqrt_reads_at_the_finest_scale_the_32_bit_body_holds() {
 fn sqrt_of_a_byte_reads_at_scale_12() {
     // u8 at scale 0 reads at scale 12: 255 << 24 fits, and the root of 255 is 65407 at 2^-12
     let items = ok(
-        "task blink(led: Output) { state a: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: u8 = 0; state on: bool = false; \
          let r = sqrt(a); led.set(on); }",
     );
     assert_eq!(items.tasks[0].locals[0].ty, num(0, 65407, 12));
@@ -482,7 +482,7 @@ fn sqrt_of_a_byte_reads_at_scale_12() {
 #[test]
 fn sqrt_of_a_possibly_negative_number_is_refused() {
     let got = with_task(
-        "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state a: i16 = 0; state on: bool = false; \
          let r = sqrt(a); led.set(on); }",
     );
     assert!(matches!(got, Err(FrontFailure::Defect(_))), "{got:?}");
@@ -491,7 +491,7 @@ fn sqrt_of_a_possibly_negative_number_is_refused() {
 #[test]
 fn sqrt_of_a_written_number_is_a_constant_at_2_pow_minus_24() {
     // floor(sqrt(3) * 2^24) = 29058990
-    let items = ok("task blink(led: Output) { state on: bool = false; \
+    let items = ok("task blink(led: Pin[Output]) { state on: bool = false; \
          let r = sqrt(3); led.set(on); }");
     assert_eq!(items.tasks[0].locals[0].ty, num(29_058_990, 29_058_990, 24));
 }
@@ -509,7 +509,7 @@ fn pct_ty() -> Ty {
 
 fn body_of(stmts: &str) -> String {
     format!(
-        "task blink(led: Output) {{ state p: pct<u16> = 10%; state on: bool = false; {stmts} led.set(on); }}"
+        "task blink(led: Pin[Output]) {{ state p: pct<u16> = 10%; state on: bool = false; {stmts} led.set(on); }}"
     )
 }
 
@@ -625,7 +625,7 @@ fn pct_pairs_follow_the_section_8_table() {
             let decl = |ta: &T, tb: &T| {
                 let (ia, ib) = (init_of(ta), init_of(tb));
                 format!(
-                    "task blink(led: Output) {{ state a: {} = {ia}; state b: {} = {ib}; \
+                    "task blink(led: Pin[Output]) {{ state a: {} = {ia}; state b: {} = {ib}; \
                      state on: bool = false; {{S}} led.set(on); }}",
                     ta.0, tb.0
                 )
@@ -795,7 +795,7 @@ fn percent_literals_into_pct_u16_are_exact_or_refused() {
 fn percent_literals_into_pct_u8_are_exact_or_refused() {
     let one = |s: &str| {
         outcome(&format!(
-            "task blink(led: Output) {{ state p: pct<u8> = 10%; state on: bool = false; {s} \
+            "task blink(led: Pin[Output]) {{ state p: pct<u8> = 10%; state on: bool = false; {s} \
              led.set(on); }}"
         ))
     };
@@ -848,7 +848,7 @@ fn percent_literals_into_pct_u8_are_exact_or_refused() {
     // widens exactly (times 100) and narrows with a rounding word
     let two = |s: &str| {
         outcome(&format!(
-            "task blink(led: Output) {{ state p: pct<u8> = 10%; state q: pct<u16> = 10%; \
+            "task blink(led: Pin[Output]) {{ state p: pct<u8> = 10%; state q: pct<u16> = 10%; \
              state on: bool = false; {s} led.set(on); }}"
         ))
     };
@@ -917,7 +917,7 @@ fn a_bound_percent_literal_converts_exactly_or_is_refused() {
 fn pct_to_pct_widening_and_the_range_words() {
     let two = |s: &str| {
         outcome(&format!(
-            "task blink(led: Output) {{ state p: pct<u8> = 10%; state q: pct<u16> = 10%; \
+            "task blink(led: Pin[Output]) {{ state p: pct<u8> = 10%; state q: pct<u16> = 10%; \
              state on: bool = false; {s} led.set(on); }}"
         ))
     };
@@ -946,7 +946,7 @@ fn pct_to_pct_widening_and_the_range_words() {
 fn pct_beside_fixed_follows_the_scale_rules() {
     let task = |s: &str| {
         outcome(&format!(
-            "task blink(led: Output) {{ state p: pct<u16> = 10%; state q: fixed<i16, 13> = 0.5; \
+            "task blink(led: Pin[Output]) {{ state p: pct<u16> = 10%; state q: fixed<i16, 13> = 0.5; \
              state on: bool = false; {s} led.set(on); }}"
         ))
     };
@@ -975,7 +975,7 @@ fn pct_beside_fixed_follows_the_scale_rules() {
 fn pct_widths_are_refused_by_name() {
     let state = |t: &str| {
         outcome(&format!(
-            "task blink(led: Output) {{ state p: {t} = 0%; state on: bool = false; led.set(on); }}"
+            "task blink(led: Pin[Output]) {{ state p: {t} = 0%; state on: bool = false; led.set(on); }}"
         ))
     };
     for n in 1..=6 {
@@ -1037,7 +1037,7 @@ fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
                 std::cmp::Ordering::Less => Out::Code("Q25505".to_owned()),
             };
             let store = format!(
-                "task blink(led: Output) {{ state a: {} = {}; state on: bool = false; \
+                "task blink(led: Pin[Output]) {{ state a: {} = {}; state on: bool = false; \
                  let r: {} = a; led.set(on); }}",
                 a.0,
                 init_of(a),
@@ -1056,7 +1056,7 @@ fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
 /// The conversion a `c = a *| b;` of states `a`, `b` (`ta`, `tb`) into `c` (`tc`) is read as.
 fn sat_product(ta: &str, tb: &str, tc: &str) -> Expr {
     let items = ok(&format!(
-        "task blink(led: Output) {{ state a: {ta} = 0; state b: {tb} = 0; state c: {tc} = 0; \
+        "task blink(led: Pin[Output]) {{ state a: {ta} = 0; state b: {tb} = 0; state c: {tc} = 0; \
          state on: bool = false; c = a *| b; led.set(on); }}"
     ));
     let Stmt::Assign { value, .. } = &items.tasks[0].body[0] else {
@@ -1107,7 +1107,7 @@ fn a_negative_saturating_product_into_an_unsigned_left_operand_converts_into_it(
 fn a_saturating_product_with_a_zero_factor_is_exact() {
     // `d *| 0`: the product interval is 0..=0, so the conversion never clamps
     let items = ok(
-        "task blink(led: Output) { state d: u8 = 200; state c: u8 = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { state d: u8 = 200; state c: u8 = 0; state on: bool = false; \
          c = d *| 0; led.set(on); }",
     );
     let Stmt::Assign { value, .. } = &items.tasks[0].body[0] else {
@@ -1129,7 +1129,7 @@ fn a_saturating_product_past_63_bits_is_q25515() {
         "state h: u32 = 0; state v: i32 = 0; v = h *| h;",
     ] {
         let c = codes(with_task(&format!(
-            "task blink(led: Output) {{ state on: bool = false; {body} led.set(on); }}"
+            "task blink(led: Pin[Output]) {{ state on: bool = false; {body} led.set(on); }}"
         )));
         assert_eq!(c, want, "{body}");
     }
@@ -1139,7 +1139,7 @@ fn a_saturating_product_past_63_bits_is_q25515() {
         "state h: u32 = 0; let p = h * h;",
     ] {
         let got = with_task(&format!(
-            "task blink(led: Output) {{ state on: bool = false; {body} led.set(on); }}"
+            "task blink(led: Pin[Output]) {{ state on: bool = false; {body} led.set(on); }}"
         ));
         assert!(
             !matches!(&got, Err(FrontFailure::User(ds)) if ds.iter().any(|d| d.code().to_string() == "Q25515")),

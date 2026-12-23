@@ -279,7 +279,7 @@ fn r6_only_the_members_own_tests_directory_is_set_aside() {
     write(
         &ws,
         "blinky/src/tests/more.qz",
-        "task blonk(x: Output) { nosuch.set(true); }\n",
+        "task blonk(x: Pin[Output]) { nosuch.set(true); }\n",
     );
     for verb in ["check", "build"] {
         let r = qz(&ws, &[verb]);

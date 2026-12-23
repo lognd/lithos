@@ -40,7 +40,7 @@ fn span(col: u32, end_col: u32) -> Span {
     }
 }
 
-/// `task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }`
+/// `task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }`
 fn blink() -> Task {
     Task {
         name: sym("blink"),
@@ -1601,7 +1601,7 @@ fn or_of_two_bools_lowers_to_their_disjunction() {
     assert_eq!(always, [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20)]);
 }
 
-/// `task cmp(led: Output) { state a: u32 = <a>; state b: u32 = <b>; led.set(a <op> b); }` with the
+/// `task cmp(led: Pin[Output]) { state a: u32 = <a>; state b: u32 = <b>; led.set(a <op> b); }` with the
 /// compare `cmp` over the two states, run once; the LED write is on (`0x20`) or off (`0x20_0000`).
 fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
     let u32_ty = Ty::Num(quartzite_front::Num {

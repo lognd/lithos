@@ -516,8 +516,8 @@ fn a_task_with_a_reset_cause_parameter_builds_and_reports_the_cause_not_latched(
     let c = case("blinky");
     let text = source_text(&c)
         .replace(
-            "task blink(led: Output)",
-            "task blink(led: Output, why: &ResetCause)",
+            "task blink(led: Pin[Output])",
+            "task blink(led: Pin[Output], why: &ResetCause)",
         )
         .replace("run blink(board.led)", "run blink(board.led, &cause)");
     match build_with(&c, Some(&text), &native_thumb()) {
@@ -1042,10 +1042,10 @@ fn led_writes(trace: &LirTrace) -> Vec<bool> {
 /// agree, and the LED writes of the two dispatch entries are `first` and `second`.
 fn numeric_task(body: &str, first: &[bool], second: &[bool]) {
     let c = case("blinky");
-    let old = "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+    let old = "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
     let src = source_text(&c);
     assert!(src.contains(old));
-    let task = format!("task blink(led: Output) {{\n{body}\n}}");
+    let task = format!("task blink(led: Pin[Output]) {{\n{body}\n}}");
     let b = build_with(&c, Some(&src.replace(old, &task)), &native_thumb())
         .unwrap_or_else(|f| panic!("the numeric task builds: {f:?}"));
     let it = interp_runs(&c, &b);

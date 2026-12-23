@@ -36,7 +36,7 @@ and the policy line are left out):
 ```text
 use cuprite:sensor_board@b.board_netlist as board;
 // ..
-task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
 run blink(board.led)                              every 500ms budget 20us;
 
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }

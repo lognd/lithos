@@ -673,8 +673,8 @@ fn check_reports_every_lowering_refusal_in_one_pass() {
     edit_source(
         &ws,
         "firmware/fc.qz",
-        "task status(led: Output) {",
-        "task spare(m: Pwm) { m.duty(mix3(0V, 0V)) commit at tim1.update; }\ntask status(led: Output) {",
+        "task status(led: Pin[Output]) {",
+        "task spare(m: Pwm) { m.duty(mix3(0V, 0V)) commit at tim1.update; }\ntask status(led: Pin[Output]) {",
     );
     edit_source(
         &ws,

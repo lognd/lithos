@@ -1,0 +1,12 @@
+# case: conformance/quartzite/R20201_name_unresolved__output_bare/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:20:17"
+message_contains = ["Output"]
+witness = {}
+[accept]
+allow = []

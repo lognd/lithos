@@ -33,9 +33,9 @@ shared rx_q: queue<u8, 64> = .empty;                       // software FIFO (21.
 let cause = board.reset_cause;                                 // consumed at startup (16.2)
 
 // ---- contexts ------------------------------------------------------------------
-task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
 
-task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Output) {
+task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Pin[Output]) {
     state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
     let r = batt.read() within 2ms orelse return;                // (mV<u16> +/- e)!(Timeout | Clipped)
     mv.write(r);                                                  // lock + store; the bound is in the type

@@ -33,7 +33,7 @@ runtime { stack: board.sram[0x0F00..0x1000], init: [zero(.bss)], idle: wfi, pani
           measure_timer: board.tim16 }            // test builds only: this core has no cycle counter (28.4)
 let cause = board.reset_cause;
 let t = board.tim14.take(at: 2Hz +/- 1%, count: .edge);
-fn on_half(led: Output<PA5>) inside interrupt { state on: bool = false; on = not on; led.set(on); }
+fn on_half(led: Pin<PA5>[Output]) inside interrupt { state on: bool = false; on = not on; led.set(on); }
 board.tim14.update -> on_half(board.led) budget 2us as beat;   // the profile path; t.update names the same source (22.3)
 supervise root: Watchdog(board.iwdg) every 2s startup 100ms { leaf beat; }
 ```
@@ -49,7 +49,7 @@ runtime { tick: periodic(board.tim14, at: 1kHz), dispatch: [board.spare(0)], bud
           stack: board.sram[0x0E00..0x1000], frames: board.sram.static, init: [zero(.bss)],
           idle: wfi, panic: reset_after(blackbox), timing: measured }   // measure_timer defaults to the budget_timer
 let cause = board.reset_cause;
-task blink(led: Output<PA5>) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin<PA5>[Output]) { state on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;   // binding cause decides the reset cause (16.2); the report prints it
 supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 ```
@@ -102,7 +102,7 @@ policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap an
 fuses { wdt: off }
 runtime { tick: polled(board.tmr0, at: 31.25kHz) }
 let cause = board.reset_cause;
-task main(led: Output<GP2>) { loop { led.set(true); sleep(500ms); led.set(false); sleep(500ms); } }
+task main(led: Pin<GP2>[Output]) { loop { led.set(true); sleep(500ms); led.set(false); sleep(500ms); } }
 run main(board.led) background;
 ```
 

@@ -1,4 +1,4 @@
-task buttons(btn: Input, n: shared u16) {
+task buttons(btn: Pin[Input], n: shared u16) {
     state pressed: bool debounce(20ms) = false;
     let was = pressed;
     pressed = btn.pressed();

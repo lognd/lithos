@@ -16,7 +16,7 @@ const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.to
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
 const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const BLINK_TASK: &str =
-    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
 /// A constant and a function that a body may use, declared after the task as in a prelude file.
 const PRELUDE: &str = "const turns: int<1..=32> = 7; const gain: bool = true; \
                        fn twice(a: u8, b: u8) -> u8 { return a; }";
@@ -52,7 +52,7 @@ fn world() -> (FactDb, Board) {
     (facts, board)
 }
 
-/// Blinky with its task replaced by a task `blink(led: Output, s: Sensor<auto>, l: Latest<T>)`
+/// Blinky with its task replaced by a task `blink(led: Pin[Output], s: Sensor<auto>, l: Latest<T>)`
 /// whose body is `body`, and the prelude after it. The run line passes the led only.
 fn with_body(body: &str) -> Result<Items, FrontFailure> {
     program(body, PRELUDE)
@@ -62,7 +62,7 @@ fn program(body: &str, prelude: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     assert!(src.contains(BLINK_TASK));
     let task = format!(
-        "task blink(led: Output, s: Sensor<auto>, l: Latest<u8>) {{ state on: bool = false; \
+        "task blink(led: Pin[Output], s: Sensor<auto>, l: Latest<u8>) {{ state on: bool = false; \
          {body} led.set(on); }} {prelude}"
     );
     let src = src.replace(BLINK_TASK, &task).replace(
@@ -197,7 +197,7 @@ fn read_on_a_latest_and_orelse_on_a_plain_value_are_refused_by_name() {
 fn pid_program(call: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
-        "task blink(led: Output, s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
+        "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
          state st: PidState<V<fixed<i16, 11>>> = .zero; \
          let i = s.read() orelse return; let e = 1; {call} led.set(true); }}"
     );
@@ -306,7 +306,7 @@ const PID_CFG: &str = "const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> =
 fn pid_with_cfg(e: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
-        "task blink(led: Output, s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
+        "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
          state st: PidState<V<fixed<i16, 11>>> = .zero; \
          let a = s.read() orelse return; let b = s.read() orelse return; \
          let v = std.control.pid({e}, cfg, &st, p.sat); led.set(true); }} {PID_CFG}"
@@ -355,13 +355,13 @@ fn a_pid_error_wider_than_the_error_word_is_r25001_naming_the_interval_and_the_w
     }
 }
 
-/// Blinky with a `shared cnt: <decl>` item, its task replaced by `blink(led: Output, n: shared u8)`
+/// Blinky with a `shared cnt: <decl>` item, its task replaced by `blink(led: Pin[Output], n: shared u8)`
 /// whose body is `body`, and the run line passing `cnt` (21.1, N14-L466).
 fn shared_program(decl: &str, body: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
         "shared cnt: {decl} = 0; \
-         task blink(led: Output, n: shared u8) {{ state on: bool = false; {body} led.set(on); }}"
+         task blink(led: Pin[Output], n: shared u8) {{ state on: bool = false; {body} led.set(on); }}"
     );
     let src = src
         .replace(BLINK_TASK, &task)
@@ -637,4 +637,55 @@ fn and_over_a_handle_value_comparison_is_not_built() {
         "",
     ));
     assert!(why.contains("form: \"and\""), "{why}");
+}
+
+/// Blinky with its task parameter spelled `ty`.
+fn with_led_type(ty: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    assert!(src.contains(BLINK_TASK));
+    let src = src.replace(BLINK_TASK, &BLINK_TASK.replace("Pin[Output]", ty));
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+#[test]
+fn a_pin_with_or_without_a_name_in_the_type_reads_as_an_output_parameter() {
+    for ty in ["Pin[Output]", "Pin<PA5>[Output]"] {
+        let items = with_led_type(ty).unwrap_or_else(|e| panic!("{ty}: {e:?}"));
+        assert_eq!(items.tasks[0].params[0].ty, ParamTy::Output, "{ty}");
+    }
+}
+
+#[test]
+fn the_old_pin_spellings_are_names_that_are_no_type() {
+    for ty in ["Output", "Output<PA5>", "Input"] {
+        assert_eq!(codes(with_led_type(ty)), ["R20201"], "{ty}");
+    }
+}
+
+/// The program of one side of a conformance case, checked.
+fn case_side(case: &str, side: &str) -> Result<Items, FrontFailure> {
+    let src = read(&format!("conformance/quartzite/{case}/{side}/src/main.qz"));
+    let (facts, board) = world();
+    let files = [File {
+        path: "src/main.qz",
+        bytes: &src,
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+#[test]
+fn the_pin_type_conformance_cases_accept_the_new_spelling_and_refuse_the_old() {
+    for case in [
+        "R20201_name_unresolved__output_bare",
+        "R20201_name_unresolved__output_with_pin_name",
+    ] {
+        let ok = case_side(case, "accept").unwrap_or_else(|e| panic!("{case} accept: {e:?}"));
+        assert_eq!(ok.tasks[0].params[0].ty, ParamTy::Output, "{case}");
+        assert_eq!(codes(case_side(case, "refuse")), ["R20201"], "{case}");
+    }
 }

@@ -3,5 +3,5 @@ policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap an
 fuses { wdt: off }
 runtime { tick: polled(board.tmr0, at: 31.25kHz) }
 let cause = board.reset_cause;
-task main(led: Output<GP2>) { loop { led.set(true); sleep(500ms); led.set(false); sleep(500ms); } }
+task main(led: Pin<GP2>[Output]) { loop { led.set(true); sleep(500ms); led.set(false); sleep(500ms); } }
 run main(board.led) background;

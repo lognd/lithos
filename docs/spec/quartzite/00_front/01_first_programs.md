@@ -21,7 +21,7 @@ Commands (lithos 10): `qz build` (check and compile; prints the build report), `
 #![profile(bringup)]                                  // a first spin: open decisions become report lines (27.3a)
 use cuprite:sensor_board@b.board_netlist as board;    // the board: pins, nets, rails (16.1)
 policy { ..std.policy }                               // the language's opinions, named once (27.5)
-task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;
 ```
 
@@ -45,7 +45,7 @@ run blink(board.led) every 500ms budget 20us;
 #![profile(bringup)]
 use cuprite:first_btn@a.board_netlist as board;
 policy { ..std.policy, input.bounce: ..=10ms }        // generic.switch states no bounce; this is the program's bound (10.2)
-task button(btn: Input, led: Output) {
+task button(btn: Pin[Input], led: Pin[Output]) {
     state pressed: bool debounce(20ms) = false;        // 4 samples at 5 ms: the count is derived from the run line
     state on: bool = false;
     let was = pressed;
@@ -60,7 +60,7 @@ run button(board.btn, board.led) every 5ms budget 10us;
 - The interrupt form, for comparison. It toggles on the first edge and drops edges closer than 10 ms:
 
 ```quartzite
-fn on_btn(led: Output) inside interrupt { state on: bool = false; on = not on; led.set(on); }
+fn on_btn(led: Pin[Output]) inside interrupt { state on: bool = false; on = not on; led.set(on); }
 board.btn.falling -> on_btn(board.led) every >= 10ms budget 2us;
 ```
 
@@ -128,7 +128,7 @@ policy { ..std.policy, task.deadline: period,
          waivers: 1 }
 runtime { ..board.runtime }
 let cause = board.reset_cause;
-task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 ```

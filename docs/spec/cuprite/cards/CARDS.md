@@ -2447,7 +2447,7 @@ refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a.board_netlist as board;
 test bringup for board {
-    task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+    task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
     step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" { run blink(board.led) every 500ms budget 20us; }
 }
 ```
@@ -2473,7 +2473,7 @@ accept/src/t.qz:
 ```quartzite
 use cuprite:t@a.board_netlist as board;
 test bringup for board {
-    task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+    task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
     step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" { run blink(board.led) every 500ms budget 20us; }
 }
 ```
@@ -6647,7 +6647,7 @@ refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
 let en = board.drv_en;
-task brake_bridge(en: Output, pwm: Saturating<Pwm3>) { en.set(false); pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
+task brake_bridge(en: Pin[Output], pwm: Saturating<Pwm3>) { en.set(false); pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
 run brake_bridge(en, pwm) every 10ms budget 20us;
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns, duty: 50%);
