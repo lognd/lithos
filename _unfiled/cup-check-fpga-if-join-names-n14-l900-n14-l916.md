@@ -4,10 +4,11 @@ title = "cup check: fpga_if join names (N14-L900, N14-L916)"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-23T12:49:40Z"
-updated = "2026-12-23T12:49:40Z"
+updated = "2026-12-23T12:49:43Z"
 scope = ["crates/cuprite/cup/**", "crates/cuprite/cuprite-board/src/**", "crates/cuprite/cuprite-board/tests/**", "conformance/cuprite/C50301_driver_contention__fpga_*/**", "conformance/cuprite/C51102_io_standard_illegal*/**", "conformance/cuprite/C50101_unconnected_pin*/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
