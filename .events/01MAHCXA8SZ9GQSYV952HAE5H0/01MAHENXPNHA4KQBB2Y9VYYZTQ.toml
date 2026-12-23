@@ -1,0 +1,39 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T12:40:34Z"
+digest = "118c126e0719663e88a217c80b2f17ab378a6c706397a12136425062c89f8daa"
+exit_code = 0
+head = "fa385f56420a102fc880d4bd4a9ee0fdc9c8c5a0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 92b0733e-29ab-4862-a234-19869b232565 with nextest profile: default
+    Starting 15 tests across 194 binaries (1722 tests skipped)
+        PASS [   0.057s] cuprite-front::inst_elements empty_list_is_r10201
+        PASS [   0.063s] cuprite-front::inst_elements empty_inner_list_after_an_element_is_r10201
+        PASS [   0.068s] cuprite-front::inst_elements doubled_comma_is_r10201
+        PASS [   0.077s] cuprite-front::inst_elements empty_inner_list_alone_is_r10201
+        PASS [   0.079s] cuprite-front::inst_elements pin_in_bare_element_is_r10201
+        PASS [   0.095s] cuprite-front::inst_elements non_part_word_in_element_is_r10201
+        PASS [   0.110s] cuprite-front::inst_elements nested_list_in_driver_is_r10201
+        PASS [   0.113s] cuprite-board::i2c_target an_addr_string_is_r10201
+        PASS [   0.057s] cuprite-front::inst_elements pin_in_inner_list_element_is_r10201
+        PASS [   0.060s] cuprite-front::inst_elements three_deep_is_r10201
+        PASS [   0.127s] cuprite-board::i2c_target a_strap_list_is_r10201
+        PASS [   0.162s] cuprite-board::e16 a_role_word_outside_the_list_is_r10201
+        PASS [   0.162s] cuprite-board::i2c_target a_fractional_weight_is_r10201
+        PASS [   0.175s] cuprite-board::spi_mode spi_mode_fraction_is_r10201
+        PASS [   0.118s] quartzite-front::claims a_malformed_claim_is_r10201
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.189s] 15 tests run: 15 passed, 1722 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "is_r10201"
+size = 1706
+status = "measured"
+test_count = 15
+tests_digest = "58b3452211cd35e0787e0b7fcaec29519736230f452d87c04d65610a5feafc0f"
+at = "2026-12-23T12:40:34Z"
+actor = "logandapp"
+rev = 1
