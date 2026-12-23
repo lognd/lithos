@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C51501_rail_unprobed__second_probe_complete/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C51501"
+slug = "rail_unprobed"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = []
