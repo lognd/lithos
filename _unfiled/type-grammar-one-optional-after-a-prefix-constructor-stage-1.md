@@ -2,12 +2,12 @@
 id = "01MAHS8NGS465YFGEKP4NHM7KR"
 title = "type grammar: one optional ? after a prefix constructor; stage-1 type-shape check (R10201)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T15:45:37Z"
-updated = "2026-12-23T15:45:40Z"
+updated = "2026-12-23T15:45:41Z"
 scope = ["docs/spec/**", "crates/regolith/regolith-syntax/**", "conformance/lithos/**", "tools/grammar/**", "changelog.d/**"]
 
 [[acceptance]]
