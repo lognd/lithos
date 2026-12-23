@@ -8,10 +8,10 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-23T13:29:50Z"
-updated = "2026-12-23T13:30:38Z"
+updated = "2026-12-23T13:56:22Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "E3 evaluates driver enables at case points: tied disjoint accepted, tied overlap and reset overlap refused C50301 driver_contention, program-driven overlap unproved program_select with join:E3_program_select name; row N14-L904 and spec text recorded"
-bound = false
+bound = true
 +++

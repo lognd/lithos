@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T13:56:22Z"
+digest = "7a2f1cc3d07a2ba783b61d02cc7c6254732ba242854c682a1acafa6841c504ee"
+exit_code = 0
+head = "f187f82aef44844e0be6b3c5b7a59220ba6d89aa"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID cc360249-beb6-4ce8-9671-6826ff7013ed with nextest profile: default
+    Starting 2 tests across 195 binaries (1754 tests skipped)
+        PASS [   0.090s] cuprite-board::contention tied_enables_of_opposite_levels_are_disjoint
+        PASS [   0.117s] cuprite-board::contention tied_enables_at_the_same_enabling_level_contend
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.119s] 2 tests run: 2 passed, 1754 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "tied_enables"
+size = 668
+status = "measured"
+test_count = 2
+tests_digest = "54e4cae46ed8c85749fa0a44d2a0a0a30ffb8a5fcfe46de5d1d21140f5a195d1"
+at = "2026-12-23T13:56:22Z"
+actor = "logandapp"
+rev = 1
