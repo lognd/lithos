@@ -161,7 +161,14 @@ fn assumed_empty_because_is_syntax_unexpected_naming_the_field() {
 
 #[test]
 fn assumed_expires_that_is_no_date_is_syntax_unexpected() {
-    for bad in ["soon", "2027-3-1", "2027-02-30", "2027-13-01", "27-03-01", ""] {
+    for bad in [
+        "soon",
+        "2027-3-1",
+        "2027-02-30",
+        "2027-13-01",
+        "27-03-01",
+        "",
+    ] {
         let w = format!("assumed(net_unreachable, because: \"x\", expires: \"{bad}\")");
         let (code, text) = refusal(&net_with(&w));
         assert_eq!(code, "R10201", "{bad}: {text}");
@@ -214,19 +221,28 @@ fn assumed_slug_of_a_reason_word_is_read() {
     assert_eq!(board(&net_with(w)).waivers[0].slug, "missing_evidence");
 }
 
-const WAIVER: &str = "assumed(net_unreachable, because: \"under the package\", expires: \"2027-03-01\")";
+const WAIVER: &str =
+    "assumed(net_unreachable, because: \"under the package\", expires: \"2027-03-01\")";
 
 #[test]
 fn assumed_on_a_module_instance_is_carried_with_its_owner() {
     let b = board(&format!("  inst m1 = chan(x: 1) {WAIVER};\n"));
     let w = &b.module_insts[0].waivers;
-    assert_eq!((w.len(), w[0].slug.as_str(), w[0].owner.as_str()), (1, "net_unreachable", "m1"));
-    assert!(b.waivers.is_empty(), "an instance waiver is not a net waiver");
+    assert_eq!(
+        (w.len(), w[0].slug.as_str(), w[0].owner.as_str()),
+        (1, "net_unreachable", "m1")
+    );
+    assert!(
+        b.waivers.is_empty(),
+        "an instance waiver is not a net waiver"
+    );
 }
 
 #[test]
 fn assumed_follows_the_source_clause_on_an_instance() {
-    let b = board(&format!("  inst m1 = chan(x: 1) source \"fixture\" {WAIVER};\n"));
+    let b = board(&format!(
+        "  inst m1 = chan(x: 1) source \"fixture\" {WAIVER};\n"
+    ));
     assert_eq!(b.module_insts[0].waivers.len(), 1);
 }
 

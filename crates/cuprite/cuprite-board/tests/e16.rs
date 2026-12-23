@@ -121,7 +121,10 @@ const WAIVER: &str =
 /// `BOARD` with a module and one instance of it carrying `waiver` (nothing when empty).
 fn with_instance(waiver: &str) -> String {
     let text = BOARD.replace("board t rev a {", "module chan() { }\nboard t rev a {");
-    text.replace("  net n1:", &format!("  inst m1 = chan() {waiver};\n  net n1:"))
+    text.replace(
+        "  net n1:",
+        &format!("  inst m1 = chan() {waiver};\n  net n1:"),
+    )
 }
 
 fn refusal_code(r: Result<Compiled, Failure>) -> String {
@@ -134,8 +137,11 @@ fn refusal_code(r: Result<Compiled, Failure>) -> String {
 
 #[test]
 fn a_waiver_on_an_instance_is_accepted() {
-    let c = compile_with(&facets(", role: none", ", role: none"), &with_instance(WAIVER))
-        .expect("compiles");
+    let c = compile_with(
+        &facets(", role: none", ", role: none"),
+        &with_instance(WAIVER),
+    )
+    .expect("compiles");
     assert!(unproved_e16(&c).is_empty(), "{:?}", c.erc);
 }
 
@@ -184,6 +190,9 @@ fn a_waiver_on_a_bus_is_accepted() {
 
 #[test]
 fn another_slug_on_a_bus_is_waiver_unused() {
-    let text = BUS.replace("WAIVER", &WAIVER.replace("net_unreachable", "driver_contention"));
+    let text = BUS.replace(
+        "WAIVER",
+        &WAIVER.replace("net_unreachable", "driver_contention"),
+    );
     assert_eq!(refusal_code(compile_with(FX, &text)), "R25905");
 }
