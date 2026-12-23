@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T04:44:35Z"
+digest = "7f922eaaf796695c8d1e6052c930b1ef0a095b31abae2e617a110f67be2fb7ff"
+exit_code = 0
+head = "463589bd90ba219c45890d08518f2bb5a77b4517"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d3778d39-a4ec-450a-b166-b1a2670b12f7 with nextest profile: default
+    Starting 1 test across 191 binaries (1639 tests skipped)
+        PASS [   0.013s] cuprite-board pull_path::tests::both_causes_name_the_far_side_pull_first
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.015s] 1 test run: 1 passed, 1639 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "both_causes_name_the_far_side_pull_first"
+size = 569
+status = "measured"
+test_count = 1
+tests_digest = "ed0fbc56ac2ded161ba2d3a75bb1b1ad5d9a2ed0430de1146a3fc5fbfa1e045e"
+at = "2026-12-23T04:44:35Z"
+actor = "logandapp"
+rev = 1
