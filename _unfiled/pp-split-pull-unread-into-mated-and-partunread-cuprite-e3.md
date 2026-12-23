@@ -7,7 +7,8 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T04:24:01Z"
-updated = "2026-12-23T04:44:38Z"
+updated = "2026-12-23T04:52:46Z"
+scope = ["crates/cuprite/cuprite-board/src/erc.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/src/pull_path.rs", "crates/cuprite/cuprite-board/tests/pull_path.rs"]
 
 [[acceptance]]
 text = "Pull has Mated (port role, connector, cable) and PartUnread (part not read); Mated names pull_path and E3 unproved <net>.far_side_pull; PartUnread names pull_part_unread, makes netlist incomplete, unproved <part>.facet; both name both, pull_path first"

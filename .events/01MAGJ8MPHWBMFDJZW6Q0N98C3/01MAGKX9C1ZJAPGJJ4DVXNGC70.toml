@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/cuprite/cuprite-board/src/erc.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/src/pull_path.rs", "crates/cuprite/cuprite-board/tests/pull_path.rs"]
+at = "2026-12-23T04:52:46Z"
+actor = "logandapp"
+rev = 1
