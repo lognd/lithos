@@ -2,6 +2,7 @@
 //! The rows stay named in `skipped`: no check reads them yet, so the netlist stays incomplete.
 
 use cuprite_front::{Board, Failure, Source, read_board};
+use regolith_diag::{Registry, render_json};
 
 /// The lines every board declares before its parts.
 const HEAD: &str = "  boundary { temp_amb: -20degC..=50degC source \"case fixture\" }\n  derating: none;\n  layout: none source \"case fixture\";\n  power_mode run;\n";
@@ -116,16 +117,155 @@ fn assumed_records_where_it_was_written() {
     assert_eq!(b.waivers[0].at.line, 6);
 }
 
-#[test]
-fn assumed_missing_expires_is_parse_failure() {
-    let r = read("  net n: push_pull { a.1 } assumed(net_unreachable, because: \"x\");\n");
-    assert!(matches!(r, Err(Failure::NotBuilt { .. })), "{r:?}");
+/// The registered code and the whole rendered text of a refusal of `body`.
+fn refusal(body: &str) -> (String, String) {
+    match read(body) {
+        Err(Failure::User(d)) => {
+            let j = render_json(&d[0], Registry::builtin()).expect("registered");
+            let code = j["code"].as_str().unwrap_or_default().to_owned();
+            (code, j.to_string())
+        }
+        other => panic!("expected a registered refusal, got {other:?}"),
+    }
+}
+
+/// A net row whose waiver is `w`.
+fn net_with(w: &str) -> String {
+    format!("  net n: push_pull {{ a.1 }} {w};\n")
 }
 
 #[test]
-fn assumed_missing_because_is_parse_failure() {
-    let r = read("  net n: push_pull { a.1 } assumed(net_unreachable, expires: \"2027-03-01\");\n");
-    assert!(matches!(r, Err(Failure::NotBuilt { .. })), "{r:?}");
+fn assumed_missing_expires_is_syntax_unexpected_naming_the_field() {
+    let (code, text) = refusal(&net_with("assumed(net_unreachable, because: \"x\")"));
+    assert_eq!(code, "R10201", "{text}");
+    assert!(text.contains("expires"), "{text}");
+}
+
+#[test]
+fn assumed_missing_because_is_syntax_unexpected_naming_the_field() {
+    let (code, text) = refusal(&net_with(
+        "assumed(net_unreachable, expires: \"2027-03-01\")",
+    ));
+    assert_eq!(code, "R10201", "{text}");
+    assert!(text.contains("because"), "{text}");
+}
+
+#[test]
+fn assumed_empty_because_is_syntax_unexpected_naming_the_field() {
+    let (code, text) = refusal(&net_with(
+        "assumed(net_unreachable, because: \"\", expires: \"2027-03-01\")",
+    ));
+    assert_eq!(code, "R10201", "{text}");
+    assert!(text.contains("because"), "{text}");
+}
+
+#[test]
+fn assumed_expires_that_is_no_date_is_syntax_unexpected() {
+    for bad in ["soon", "2027-3-1", "2027-02-30", "2027-13-01", "27-03-01", ""] {
+        let w = format!("assumed(net_unreachable, because: \"x\", expires: \"{bad}\")");
+        let (code, text) = refusal(&net_with(&w));
+        assert_eq!(code, "R10201", "{bad}: {text}");
+        assert!(text.contains("expires"), "{bad}: {text}");
+    }
+}
+
+#[test]
+fn assumed_with_a_real_leap_day_is_read() {
+    let w = "assumed(net_unreachable, because: \"x\", expires: \"2028-02-29\")";
+    assert_eq!(board(&net_with(w)).waivers[0].expires, "2028-02-29");
+}
+
+#[test]
+fn assumed_repeated_field_is_syntax_unexpected_naming_the_field() {
+    let w = "assumed(net_unreachable, because: \"x\", because: \"y\", expires: \"2027-03-01\")";
+    let (code, text) = refusal(&net_with(w));
+    assert_eq!(code, "R10201", "{text}");
+    assert!(text.contains("because"), "{text}");
+}
+
+#[test]
+fn assumed_unknown_key_is_syntax_unexpected_naming_the_key() {
+    let w = "assumed(net_unreachable, because: \"x\", expires: \"2027-03-01\", owner: \"me\")";
+    let (code, text) = refusal(&net_with(w));
+    assert_eq!(code, "R10201", "{text}");
+    assert!(text.contains("owner"), "{text}");
+}
+
+#[test]
+fn assumed_value_that_is_no_string_is_syntax_unexpected() {
+    let w = "assumed(net_unreachable, because: x, expires: \"2027-03-01\")";
+    let (code, text) = refusal(&net_with(w));
+    assert_eq!(code, "R10201", "{text}");
+    assert!(text.contains("because"), "{text}");
+}
+
+#[test]
+fn assumed_unknown_slug_is_name_unresolved_with_the_nearest_name() {
+    let w = "assumed(net_unreachabel, because: \"x\", expires: \"2027-03-01\")";
+    let (code, text) = refusal(&net_with(w));
+    assert_eq!(code, "R20201", "{text}");
+    assert!(text.contains("net_unreachabel"), "{text}");
+    assert!(text.contains("net_unreachable"), "{text}");
+}
+
+#[test]
+fn assumed_slug_of_a_reason_word_is_read() {
+    let w = "assumed(missing_evidence, because: \"x\", expires: \"2027-03-01\")";
+    assert_eq!(board(&net_with(w)).waivers[0].slug, "missing_evidence");
+}
+
+const WAIVER: &str = "assumed(net_unreachable, because: \"under the package\", expires: \"2027-03-01\")";
+
+#[test]
+fn assumed_on_a_module_instance_is_carried_with_its_owner() {
+    let b = board(&format!("  inst m1 = chan(x: 1) {WAIVER};\n"));
+    let w = &b.module_insts[0].waivers;
+    assert_eq!((w.len(), w[0].slug.as_str(), w[0].owner.as_str()), (1, "net_unreachable", "m1"));
+    assert!(b.waivers.is_empty(), "an instance waiver is not a net waiver");
+}
+
+#[test]
+fn assumed_follows_the_source_clause_on_an_instance() {
+    let b = board(&format!("  inst m1 = chan(x: 1) source \"fixture\" {WAIVER};\n"));
+    assert_eq!(b.module_insts[0].waivers.len(), 1);
+}
+
+#[test]
+fn assumed_on_a_pattern_instance_is_carried() {
+    let b = board(&format!(
+        "  inst b = std.half_bridges(high: [q1], low: [q2]) {WAIVER};\n"
+    ));
+    assert_eq!(b.insts[0].waivers[0].owner, "b");
+}
+
+#[test]
+fn assumed_on_a_bus_is_carried_after_except() {
+    let b = board(&format!(
+        "  bus i2c_main: I2c {{ controller: m.i2c1(..), target: s.i2c(..) }} except [scl] {WAIVER};\n"
+    ));
+    assert_eq!(b.buses[0].except, ["scl"]);
+    assert_eq!(b.buses[0].waivers[0].owner, "i2c_main");
+}
+
+#[test]
+fn assumed_on_a_bus_without_except_is_carried() {
+    let b = board(&format!(
+        "  bus i2c_main: I2c {{ controller: m.i2c1(..), target: s.i2c(..) }} {WAIVER};\n"
+    ));
+    assert_eq!(b.buses[0].waivers.len(), 1);
+}
+
+#[test]
+fn a_malformed_waiver_on_an_instance_or_bus_is_syntax_unexpected() {
+    let bad = "assumed(net_unreachable, because: \"x\")";
+    for body in [
+        format!("  inst m1 = chan(x: 1) {bad};\n"),
+        format!("  inst b = std.half_bridges(high: [q1], low: [q2]) {bad};\n"),
+        format!("  bus i2c_main: I2c {{ controller: m.i2c1(..) }} {bad};\n"),
+    ] {
+        let (code, text) = refusal(&body);
+        assert_eq!(code, "R10201", "{body}: {text}");
+    }
 }
 
 #[test]

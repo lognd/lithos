@@ -1,0 +1,11 @@
+# case: conformance/cuprite/R20201_name_unresolved__waiver_slug/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R20201"
+slug = "name_unresolved"
+stage = 2
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3a_grammar.md"
+message_contains = []

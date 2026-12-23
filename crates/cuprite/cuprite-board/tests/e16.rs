@@ -112,3 +112,75 @@ fn a_role_word_outside_the_list_is_r10201() {
     let j = render_json(&ds[0], Registry::builtin()).expect("registered");
     assert_eq!(j["code"], "R10201", "{j}");
 }
+
+// Waivers on `inst` and `bus` (decision N14-L901): the one legal slug is `net_unreachable`.
+
+const WAIVER: &str =
+    "assumed(net_unreachable, because: \"under the package\", expires: \"2027-03-01\")";
+
+/// `BOARD` with a module and one instance of it carrying `waiver` (nothing when empty).
+fn with_instance(waiver: &str) -> String {
+    let text = BOARD.replace("board t rev a {", "module chan() { }\nboard t rev a {");
+    text.replace("  net n1:", &format!("  inst m1 = chan() {waiver};\n  net n1:"))
+}
+
+fn refusal_code(r: Result<Compiled, Failure>) -> String {
+    let Err(Failure::User(ds)) = r else {
+        panic!("expected a refusal");
+    };
+    let j = render_json(&ds[0], Registry::builtin()).expect("registered");
+    j["code"].as_str().unwrap_or_default().to_owned()
+}
+
+#[test]
+fn a_waiver_on_an_instance_is_accepted() {
+    let c = compile_with(&facets(", role: none", ", role: none"), &with_instance(WAIVER))
+        .expect("compiles");
+    assert!(unproved_e16(&c).is_empty(), "{:?}", c.erc);
+}
+
+#[test]
+fn a_waiver_on_an_instance_covers_no_net_of_the_parent() {
+    let c = compile_with(&facets("", ""), &with_instance(WAIVER)).expect("compiles");
+    assert_eq!(
+        unproved_e16(&c),
+        ["unproved: net_class_unread:s"],
+        "{:?}",
+        c.erc
+    );
+}
+
+#[test]
+fn another_slug_on_an_instance_is_waiver_unused() {
+    let w = WAIVER.replace("net_unreachable", "driver_contention");
+    let r = compile_with(&facets("", ""), &with_instance(&w));
+    assert_eq!(refusal_code(r), "R25905");
+}
+
+const BUS: &str = r#"use lib.fx.fx_i2c_ctl;
+use lib.fx.fx_i2c_tgt;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part m: fx_i2c_ctl;
+  part s: fx_i2c_tgt;
+  bus i2c_main: I2c {
+    controller: m.i2c1(..),
+    target: s.i2c(..)
+  } WAIVER;
+}
+"#;
+
+#[test]
+fn a_waiver_on_a_bus_is_accepted() {
+    let text = BUS.replace("WAIVER", WAIVER);
+    compile_with(FX, &text).expect("compiles");
+}
+
+#[test]
+fn another_slug_on_a_bus_is_waiver_unused() {
+    let text = BUS.replace("WAIVER", &WAIVER.replace("net_unreachable", "driver_contention"));
+    assert_eq!(refusal_code(compile_with(FX, &text)), "R25905");
+}

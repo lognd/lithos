@@ -1,0 +1,11 @@
+# case: conformance/cuprite/R10201_syntax_unexpected__waiver_expires_not_a_date/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R10201"
+slug = "syntax_unexpected"
+stage = 1
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3a_grammar.md"
+message_contains = []
