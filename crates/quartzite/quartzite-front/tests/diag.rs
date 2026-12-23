@@ -494,6 +494,13 @@ fn sat_cases() -> Vec<Case> {
 fn reset_cases() -> Vec<Case> {
     vec![
         case(
+            "a boolean fact written yes",
+            "Q07011",
+            facts_run(facts_with("stm32g474.qzf", |b| {
+                replace_bytes(&b, "exec: true", b"exec: yes")
+            })),
+        ),
+        case(
             "a reset value wider than its register",
             "Q07010",
             facts_run(facts_with("nvic.qzp", |b| {
