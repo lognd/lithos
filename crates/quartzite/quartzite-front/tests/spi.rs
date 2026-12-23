@@ -1,5 +1,5 @@
 //! The SPI master take (quartzite 19.1, tickets ~HZSHR1W and ~AQ7RZCQ): `board.spiN.take()` enables
-//! the peripheral clock and yields the `Spi<Clocked>` handle; `take(sck: .., max: ..)` also gives the
+//! the peripheral clock and yields the `Spi[Clocked]` handle; `take(sck: .., max: ..)` also gives the
 //! bus its divisor. The divisor is the least entry of the block's `divide` table with
 //! `kernel / d <= sck` (never nearest, exact arithmetic); `sck:` above the part's `max:` is refused
 //! first (`Q03512`), no such divisor is `Q07009`, a missing `sck:` is `Q07208`. Every other argument
@@ -175,7 +175,7 @@ fn a_second_take_of_a_spi_is_q43001() {
 fn a_spi_handed_to_a_task_is_refused_naming_the_type() {
     // Every use of the handle (`.part(..)`, transfers) is not built: a task that takes it is refused.
     let text = refused(
-        "let bus = board.spi1.take();\ntask talk(b: Spi<Clocked>) { }\nrun talk(bus) every 1s budget 20us;\n",
+        "let bus = board.spi1.take();\ntask talk(b: Spi[Clocked]) { }\nrun talk(bus) every 1s budget 20us;\n",
     );
     assert!(
         text.contains("UnsupportedAt") && text.contains("Spi"),

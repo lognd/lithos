@@ -28,7 +28,7 @@
 | C4 suspension sources | waker and timeout source of every suspension in a hold, every one of them timed; writers of a `sleep_until` cond | 3 | `Q34107 hold_await_writer_holds_same`, `Q34111 hold_untimed_suspension`, `Q34108 hold_await_waker_below_ceiling`, `Q34114 hold_waits_completion_below_ceiling`, `Q34212 sleep_until_writer_below_sleeper`, `Q34110 hold_suspend_tick_below_ceiling` | G5, G13 |
 | C5 wake points | store-then-recheck lowering, cond sources, one waiter | 3, 6 | `Q34214 await_cond_reads_no_shared`, `Q34218 await_cond_source_not_shared`, `Q34219 await_cond_only_waiter_writes`, `Q34215 wait_object_two_waiters` | G13 |
 | C6 trip bounds | suspending loops in budgeted contexts | 3 | `Q34213 loop_suspending_unbounded_in_budget` | G7, G8 |
-| C7 exit typestate | `&mut H<S>` parameters at every exit | 4 | `Q43103 typestate_exit_state_mismatch` | G4 |
+| C7 exit typestate | `&mut H[S]` parameters at every exit | 4 | `Q43103 typestate_exit_state_mismatch` | G4 |
 | C8 panic-site accounting | `unreachable` proofs, `fault(c)` and generated sites in `panic_sites` | 4 | `Q48101 unreachable_unproved` | G1 |
 | C9 lock-class order | the graph of class nesting and `acquires` through calls and function-pointer types is a sub-order of the declared `inside` order | 3 | `Q34116 lock_order_cycle`, `Q34117 lock_class_undeclared_nesting`, `Q34118 lock_same_class_unordered`, `Q34119 fnptr_acquires_undeclared` | G15 |
 | C10 trusted residual check | the `Affine` bisection bound of the linearization residual, the equilibrium term, no derivative rule | 2 | `Q26303 model_not_equilibrium`, `Q26305 model_residual_unboundable`, `Q26306 model_discontinuity_unwaived`, `Q26308 model_hand_residual_below_bound` | G14 |

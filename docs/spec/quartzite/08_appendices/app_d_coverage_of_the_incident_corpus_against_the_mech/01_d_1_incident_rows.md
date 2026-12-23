@@ -55,7 +55,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | 43 | `volatile` misuse / miscompiled | Eide and Regehr | no `volatile`; register types (17.1) | C |
 | **Hardware configuration** | | | | |
 | 44 | wrong register/bit value | RP2040 errata | layouts from profiles, enums, reserved encodings `Q51008 reg_reserved_encoding` (6, 17) | C |
-| 45 | peripheral used before clock | typestate book | `Spi<Clocked>` `Q33101 handle_unclocked_access` (19) | C |
+| 45 | peripheral used before clock | typestate book | `Spi[Clocked]` `Q33101 handle_unclocked_access` (19) | C |
 | 46 | pin conflict / double ownership | Rust HAL pins | linear pins, `Q43001 resource_taken_twice`, pin-function table `Q03501 pin_role_unavailable` (5, 16) | C |
 | 47 | clock tree misconfig, wait states | ST RM0090 | `Q06105 clock_flash_wait_states` clock solve incl. flash latency (B11.3) | C |
 | 48 | unsafe pin state at reset | datasheet-level | `initial` mandatory, glitch-free order (B5.3) | C |

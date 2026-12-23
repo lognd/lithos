@@ -462,7 +462,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | export | the claim sense: a claim a product states for other products to rely on, proved before release (the main-table row) | all | [2_4_interface_catalogue.md](lithos/02_boundaries/2_4_interface_catalogue.md) |
 | export | a carry a product makes available: the `exports:` lists of the product sheets name carries, not claims | all | [2_3_product_sheets.md](lithos/02_boundaries/2_3_product_sheets.md) |
 | export | plain prose: a file written for another tool, such as the KiCad netlist export; not a lithos term | cuprite | [7_20_interchange.md](cuprite/7_20_interchange.md) |
-| `expose` | `expose(x as T<State>)` in an `entry: via(..) { }` block: a resource the bootloader hands over already in a known typestate (16.2) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
+| `expose` | `expose(x as T[State])` in an `entry: via(..) { }` block: a resource the bootloader hands over already in a known typestate (16.2) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `expr` | the plain-expression arm of `band_expr` (CANON K34): a band computed from an expression over other bands | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | expression, statement, operator, argument | an expression computes a value (`a + b`); a statement is one step of a body and ends with `;`; an operator is a symbol such as `+` or `and` that combines values; an argument is a value passed into a call, written between its parentheses | all | [3_2_lexical_grammar.md](lithos/03_syntax/3_2_lexical_grammar.md) |
 | `extern export lockclass lockfree percpu rcu_read nmi deferred thread module class inside by effects` | kernel profile and memory model (v1); `extern`, `export` and `effects` also head and fill the firmware foreign-C block (v0 by decision N14-Q217, quartzite 41.10a) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
@@ -1441,7 +1441,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | twin element | fluorite: an element written as a spread of a sibling (`{ ..pump_a, .. }`), the same fields with their sources (N14-F66, N14-L347) | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md) |
 | `typ` | the "typical" value in a datasheet; it never enters a proof, because a real part may be worse | all | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | type | what kind of value a name holds (a whole number, a true-or-false, a voltage) and so which operations apply to it | all | [1_5_words_met_early.md](lithos/01_overview/1_5_words_met_early.md#programming-words) |
-| typestate | a type that records the state of a resource (`Rail<Off>`, `I2c<Ready>`, `Lent`), so using it in the wrong state is a type error | quartzite | [00_19_resources_handles_typestate_and_dma.md](quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md) |
+| typestate | a type that records the state of a resource (`Rail[Off]`, `I2c[Ready]`, `Lent`), so using it in the wrong state is a type error | quartzite | [00_19_resources_handles_typestate_and_dma.md](quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md) |
 
 ## U
 

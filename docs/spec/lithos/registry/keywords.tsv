@@ -1144,7 +1144,7 @@ quartzite	board	C	clause	test	-	-	-	`for board` in `test bringup for board { .. 
 quartzite	leaves	C	clause	-	-	-	-	`leaves <fact>` in an `entry: via(..) { }` block: a state the bootloader leaves behind for the program (`leaves wdt armed(16ms)`, 16.2)	weak		quartzite 2.4	v0	-
 quartzite	destroys	C	clause	-	-	-	-	`destroys <fact>` in an `entry: via(..) { }` block: a fact the bootloader overwrites; reading it is `Q02101 entry_fact_destroyed`	weak		quartzite 2.4	v0	-
 quartzite	normalize	C	clause	-	-	-	-	`normalize(..)` in an `entry: via(..) { }` block: the state startup puts back to a known value before `init` (16.2)	weak		quartzite 2.4	v0	-
-quartzite	expose	C	clause	-	-	-	-	`expose(x as T<State>)` in an `entry: via(..) { }` block: a resource the bootloader hands over already in a known typestate (16.2)	weak		quartzite 2.4	v0	-
+quartzite	expose	C	clause	-	-	-	-	`expose(x as T[State])` in an `entry: via(..) { }` block: a resource the bootloader hands over already in a known typestate (16.2)	weak		quartzite 2.4	v0	-
 quartzite	erratum	C	clause	-	-	-	-	`erratum <id> { affects, summary, workaround, source }` in a part profile: a silicon erratum; the program states `handles(<id>)` or is refused (16.1)	weak		quartzite 2.4	v0	-
 quartzite	settle	C	clause	part member|sequence	-	-	-	`settle <d>` on a rail, a part or a sequence step: the time that must pass before the next access; startup and the generated transactions insert it (16.2)	weak		quartzite 2.4	v0	-
 quartzite	burst	C	clause	register	-	-	-	`burst` on a register of a part profile: its bytes are read in one transaction, always (12.3)	weak		quartzite 2.4	v0	-
@@ -1189,7 +1189,7 @@ quartzite	image	C	clause	-	-	-	-	`image { app_a, app_b }` and `image <name> { ..
 quartzite	fixed	C	clause	-	-	-	-	`fixed <name> @ <off>: <Layout> = from link(<generator>)` in an `image`: a record the linker computes and the program never writes (a segment table, a length, a checksum; 16.1)	weak		quartzite 2.4	v0	-
 quartzite	net	C	clause	-	-	-	-	`net <name>: <drive> { <pins> }` in a board description: one electrical net with its drive kind and the pins on it (`net spi_sck: push_pull edge 0ns..=5ns { u2.pa5 as spi1.sck, u5.clk }`, 5)	weak		quartzite 2.4	v0	-
 quartzite	pin	C	clause	sensor	-	-	-	`pin`: to fix a version or hash so it cannot drift: the `[toolchain]` pin, a dependency pin, `lithos lock`	weak		quartzite 2.4	v0	-
-quartzite	rail	C	clause	-	-	-	-	`rail <name>: <enable> settle <d>;`: a switched supply rail, a linear resource with typestate `Rail<Off | Rising | On>` (16.2)	weak		quartzite 2.4	v0	-
+quartzite	rail	C	clause	-	-	-	-	`rail <name>: <enable> settle <d>;`: a switched supply rail, a linear resource with typestate `Rail[Off | Rising | On]` (16.2)	weak		quartzite 2.4	v0	-
 quartzite	bus	C	clause	supervise member	-	-	-	names the bus of a part or of a level-source member in a fault record and in a supervision line; the `.qzp` head `bus` declares one (12.3)	weak		quartzite 2.4	v0	-
 quartzite	clock	C	clause	-	-	-	-	`clock`: clock: a signal that ticks at a fixed rate and paces logic; cycle: one tick of it; clock domain: all logic paced by one clock; a signal passing between two domains goes through a crossing primitive	weak		quartzite 2.4	v0	-
 quartzite	supply	C	clause	-	-	-	-	`supply <name> = <band>` in a board description: a supply and its voltage band (`supply vcc = 3.0..3.6V`), the band ADC claims read (12.1)	weak		quartzite 2.4	v0	-

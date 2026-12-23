@@ -28,7 +28,7 @@
 | `Q43020 one_shot_paths_not_independent` | the arm and fire nets of one `OneShot` are written by one register store, or a context other than its holder reaches one | error | 4 QMIR | 19.4 | row |
 | `Q43101 handle_op_wrong_typestate` | operation not admitted by the handle typestate | error | 4 QMIR | 19.1 | row |
 | `Q43102 part_used_before_init` | part used before its init completes | error | 4 QMIR | 12.3 | row |
-| `Q43103 typestate_exit_state_mismatch` | &mut H<S> parameter not in S at some exit (error exits included) | error | 4 QMIR | 19.1 | row |
+| `Q43103 typestate_exit_state_mismatch` | &mut H[S] parameter not in S at some exit (error exits included) | error | 4 QMIR | 19.1 | row |
 | `Q43201 dma_buffer_not_plain_bit` | DMA buffer not plain-bit | error | 4 QMIR | 19.2 | row |
 | `Q43202 dma_buffer_region_not_dma` | `buf is in sram1; bdma (serving lpuart1.rxd) reaches only sram4; place it there: #[place(sram4)]` | error | 4 QMIR | 19.2 | row |
 | `Q43203 dma_buffer_cacheable` | DMA buffer in a cacheable region without fencing | error | 4 QMIR | 19.2 | row |
