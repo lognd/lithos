@@ -18,5 +18,6 @@ pub use board::{
 };
 pub use cursor::{Failure, Pos, Source};
 pub use facet::{
-    DRIVE_WORDS, Facet, I2cBus, Interface, LogicRow, OPEN_SOURCE, PathRow, PinAttr, read_facets,
+    DRIVE_WORDS, Facet, I2cBus, Interface, LogicRow, OPEN_SOURCE, PathRow, PinAttr, SpiFacet,
+    read_facets,
 };

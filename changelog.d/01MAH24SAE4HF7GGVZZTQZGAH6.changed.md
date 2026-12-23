@@ -1,0 +1,1 @@
+cuprite E10 reads spi.mode as the mode or list of modes a target accepts (and spi.cs, its select pin): targets on one select net with no common mode are C51003 bus_mode_mismatch, targets on distinct selects set join:E10_spi_mode, a missing spi.mode or spi.cs is unproved: missing_fact, and a mode outside 0..=3 is C53125 facet_value_out_of_range (decision N14-L921).

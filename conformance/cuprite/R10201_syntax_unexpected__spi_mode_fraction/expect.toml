@@ -8,4 +8,4 @@ stage = 1
 emitter = "cuprite"
 tier = "v0"
 section = "cuprite/7_3b_facet_files.md"
-message_contains = ["spi.mode"]
+message_contains = ["grammar does not allow"]

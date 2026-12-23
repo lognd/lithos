@@ -1011,6 +1011,7 @@ pub fn compile_board(
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins)?;
+    let e10 = crate::spi_mode::check_spi_modes(&mut board, &pins)?;
     let e12 = crate::ground_reference::check_ground_references(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
     crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
@@ -1040,6 +1041,9 @@ pub fn compile_board(
     crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
     for fact in &e12.unproved {
         erc.unproved("E12", fact);
+    }
+    for fact in &e10 {
+        erc.unproved("E10", fact);
     }
     if erc.complete && !e12.subject {
         erc.empty_subject("E12");

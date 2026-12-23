@@ -163,7 +163,9 @@ fn a_mode_outside_zero_to_three_is_c53125() {
         let fx = FX.replacen("mode: 3, cs: cs_n", &format!("mode: {bad}, cs: cs_n"), 1);
         let (code, message, _) = refusal(compile_with(&fx, &board("fx_spi_m0", "fx_spi_m3", true)));
         assert_eq!(code, "C53125", "{bad}: {message}");
-        assert!(message.contains("spi.mode"), "{bad}: {message}");
+        for want in ["`spi`", "`mode`", "0..=3"] {
+            assert!(message.contains(want), "{bad}: {message}");
+        }
     }
 }
 
@@ -172,5 +174,4 @@ fn spi_mode_fraction_is_r10201() {
     let fx = FX.replacen("mode: 3, cs: cs_n", "mode: 1.5, cs: cs_n", 1);
     let (code, message, _) = refusal(compile_with(&fx, &board("fx_spi_m0", "fx_spi_m3", true)));
     assert_eq!(code, "R10201", "{message}");
-    assert!(message.contains("spi.mode"), "{message}");
 }

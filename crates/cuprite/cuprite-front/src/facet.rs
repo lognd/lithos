@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::cursor::{Cursor, Failure, Source};
+use crate::cursor::{Cursor, Failure, Pos, Source};
 
 /// The class list of cuprite 7.3b: the one word `class:` takes.
 const CLASSES: [&str; 27] = [
@@ -93,6 +93,8 @@ pub struct Facet {
     pub elements: Vec<(String, String)>,
     /// `i2c:` (7.3b): the bus records of a controller, by bus name.
     pub i2c: BTreeMap<String, I2cBus>,
+    /// `spi:` (7.3b): the modes a target accepts and its select pin (decision N14-L921).
+    pub spi: SpiFacet,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
     pub text: String,
 }
@@ -162,6 +164,86 @@ pub struct I2cBus {
     pub mode: String,
     /// `rise_time_max:` as written (`300ns`), empty when the record states none.
     pub rise_time_max: String,
+}
+
+/// The `spi: { mode: 0, cs: cs_n }` row (decision N14-L921).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SpiFacet {
+    /// `mode:` as one integer or a list: the modes (CPOL, CPHA as 0..=3) the part accepts.
+    /// Empty when the row states none (a controller states none).
+    pub modes: Vec<u8>,
+    /// `cs:` the select pin of the part, empty when the row states none.
+    pub cs: String,
+}
+
+/// The modes of `spi.mode`: the largest value, 0..=3.
+const SPI_MODE_MAX: i64 = 3;
+
+/// `C53125 facet_value_out_of_range` for the field `row.field` of the facet `facet`: the one
+/// place a facet reader raises it (decision N14-L797). `range` is written as `0..=3`.
+pub(crate) fn facet_value_out_of_range(
+    at: &Pos,
+    facet: &str,
+    (row, field): (&str, &str),
+    value: &str,
+    range: &str,
+) -> Failure {
+    Failure::user(
+        "C53125",
+        at,
+        &[
+            ("facet", facet),
+            ("row", row),
+            ("field", field),
+            ("value", value),
+            ("range", range),
+        ],
+    )
+}
+
+/// One `mode` value: an integer in 0..=3.
+fn spi_mode_value(c: &mut Cursor<'_>, facet: &str) -> Result<u8, Failure> {
+    let at = c.pos();
+    let from = c.mark();
+    c.skip_until(&[",", "]", "}"]);
+    let text = c.slice(from).replace(' ', "");
+    let Ok(n) = text.parse::<i64>() else {
+        let note = format!(
+            "`spi.mode` of facet `{facet}` is an integer 0..=3 or a list of them, not `{text}`"
+        );
+        return Err(Failure::user_note("R10201", &at, note));
+    };
+    match u8::try_from(n) {
+        Ok(m) if i64::from(m) <= SPI_MODE_MAX => Ok(m),
+        _ => Err(facet_value_out_of_range(
+            &at,
+            facet,
+            ("spi", "mode"),
+            &text,
+            "0..=3",
+        )),
+    }
+}
+
+fn spi_section(c: &mut Cursor<'_>, f: &mut Facet) -> Result<(), Failure> {
+    let mut spi = SpiFacet::default();
+    record(c, |c, key| {
+        match key {
+            "mode" if c.peek() == "[" => {
+                c.next();
+                c.list("]", |c| {
+                    spi.modes.push(spi_mode_value(c, &f.name)?);
+                    Ok(())
+                })?;
+            }
+            "mode" => spi.modes.push(spi_mode_value(c, &f.name)?),
+            "cs" => c.word()?.clone_into(&mut spi.cs),
+            _ => c.skip_until(&[",", "}"]),
+        }
+        Ok(())
+    })?;
+    f.spi = spi;
+    Ok(())
 }
 
 /// The `drive:` word of a pin that pulls its net high and cannot pull it low (decision
@@ -609,6 +691,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                     Ok(())
                 })?,
                 "i2c" if c.peek() == "{" => i2c_section(c, &mut f)?,
+                "spi" if c.peek() == "{" => spi_section(c, &mut f)?,
                 "debug" => f.debug = keys(c)?,
                 "power_states" => power_state_rows(c, &mut f)?,
                 "states" => record(c, |c, state| {

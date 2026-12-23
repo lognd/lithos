@@ -26,6 +26,7 @@ mod pull_path;
 mod pull_rise;
 mod rail_source;
 mod rows;
+mod spi_mode;
 mod transfer;
 mod unconnected;
 mod untyped_value;
