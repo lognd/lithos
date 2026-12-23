@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50301_driver_contention__enables_overlap_in_reset/
+schema = 1
+code = "C50301"
+slug = "driver_contention"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:16:28"
+message_contains = ["b1.y", "b2.y", "firmware_absent"]
+witness = { a = "b1.y", b = "b2.y", net = "n" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50301_driver_contention__tied_enables_disjoint/
+schema = 1
+code = "C50301"
+slug = "driver_contention"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:28"
+message_contains = ["b1.y", "b2.y", "n"]
+witness = { a = "b1.y", b = "b2.y", net = "n" }
+[accept]
+allow = []

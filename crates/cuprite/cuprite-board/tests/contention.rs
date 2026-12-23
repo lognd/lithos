@@ -17,6 +17,8 @@ use lib.fx.fx_opamp_out;
 use lib.fx.fx_ain;
 use lib.fx.fx_mcu_af;
 use lib.fx.fx_tri;
+use lib.fx.fx_buf;
+use lib.fx.fx_out_hi;
 board t rev a {{
   boundary {{ temp_amb: -20degC..=60degC source "case fixture" }}
   derating: none;
@@ -65,7 +67,7 @@ fn arbitrated_by_contention_refuses_two_push_pull_drivers_and_the_clause_accepts
     let (code, message, at) = refusal(compile(&board(&bare)));
     assert_eq!(code, "C50301");
     // the span is the second driver, after the six `use` lines and five header lines
-    assert_eq!(at, "16:27", "{message}");
+    assert_eq!(at, "18:27", "{message}");
     for want in ["a.o", "b.o", "n", "arbitrated_by"] {
         assert!(message.contains(want), "{message}");
     }
@@ -108,7 +110,7 @@ fn analog_contention_refuses_two_drive_models_on_one_net() {
     let bare = format!("{TWO_OPAMPS}net aline: analog {{ u1.out, u2.out, u3.i }}");
     let (code, message, at) = refusal(compile(&board(&bare)));
     assert_eq!(code, "C50301");
-    assert_eq!(at, "16:31", "{message}");
+    assert_eq!(at, "18:31", "{message}");
 }
 
 #[test]
@@ -223,4 +225,89 @@ fn contention_cause_names_a_net_and_never_a_rail_or_a_placeholder() {
             assert!(!message.contains(never), "{ty}: {message}");
         }
     }
+}
+
+// N14-L904: E3 reads the enable of a driver at the case points.
+
+/// Two buffers `b1` and `b2` (output enabled while `oe` is low) on net `n` with a reader, a bench
+/// port, `extra` lines and the enable nets of `wiring`.
+fn buffers(wiring: &str, extra: &str) -> String {
+    let rail = if wiring.contains("rail v3v3") {
+        ""
+    } else {
+        "\n  rail v3v3 from j1.vin { }"
+    };
+    board(&format!(
+        "part b1: fx_buf;\n  part b2: fx_buf;\n  part c: fx_in;\n  {extra}\n  \
+         port j1: Power.dc.in {{ v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: \"bench supply, case fixture\") }}\n  \
+         {wiring}{rail}\n  net n: push_pull {{ b1.y, b2.y, c.i }}\n  unused {{ b1.a, b2.a }}: nc;"
+    ))
+}
+
+/// The unproved facts of E3 on a compiled board.
+fn e3_unproved(c: &Compiled) -> Vec<&str> {
+    c.erc
+        .unproved
+        .iter()
+        .filter(|(row, _)| row == "E3")
+        .map(|(_, why)| why.as_str())
+        .collect()
+}
+
+#[test]
+fn tied_enables_of_opposite_levels_are_disjoint() {
+    let wiring = "ref gnd: ground { j1.gnd, b1.oe }\n  rail v3v3 from j1.vin { b2.oe }";
+    let c = compile(&buffers(wiring, "")).expect("one enabled at a time");
+    assert!(e3_unproved(&c).is_empty(), "{:?}", c.erc);
+}
+
+#[test]
+fn tied_enables_at_the_same_enabling_level_contend() {
+    let wiring = "ref gnd: ground { j1.gnd, b1.oe, b2.oe }";
+    let (code, message, _) = refusal(compile(&buffers(wiring, "")));
+    assert_eq!(code, "C50301");
+    for want in ["b1.y", "b2.y", "n"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn program_enables_that_both_rest_enabled_contend_in_firmware_absent() {
+    let wiring = "ref gnd: ground { j1.gnd }\n  net oe_a: push_pull { pa.o, b1.oe }\n  net oe_b: push_pull { pb.o, b2.oe }";
+    let (code, message, _) = refusal(compile(&buffers(
+        wiring,
+        "part pa: fx_out;\n  part pb: fx_out;",
+    )));
+    assert_eq!(code, "C50301");
+    assert!(message.contains("firmware_absent"), "{message}");
+}
+
+#[test]
+fn program_enables_that_rest_disjoint_are_unproved_program_select() {
+    let wiring = "ref gnd: ground { j1.gnd }\n  net oe_a: push_pull { pa.o, b1.oe }\n  net oe_b: push_pull { pb.o, b2.oe }";
+    let extra = "part pa: fx_out;\n  part pb: fx_out_hi;";
+    let c = compile(&buffers(wiring, extra)).expect("the program owns the rest");
+    assert_eq!(e3_unproved(&c), ["unproved: program_select(oe_a)"]);
+}
+
+#[test]
+fn a_floating_program_enable_is_unproved_missing_fact_in_firmware_absent() {
+    let wiring = "ref gnd: ground { j1.gnd }\n  net oe_a: push_pull { pa.o, b1.oe }\n  net oe_b: push_pull { pb.o, b2.oe }";
+    let extra = "part pa: fx_tri;\n  part pb: fx_out_hi;";
+    let c = compile(&buffers(wiring, extra)).expect("a floating enable is unproved");
+    assert!(
+        e3_unproved(&c).contains(&"unproved: missing_fact oe_a.level(firmware_absent)"),
+        "{:?}",
+        c.erc
+    );
+}
+
+#[test]
+fn an_arbitrated_net_prints_the_join_name_in_place_of_the_unproved_row() {
+    let wiring = "ref gnd: ground { j1.gnd }\n  net oe_a: push_pull { pa.o, b1.oe }\n  net oe_b: push_pull { pb.o, b2.oe }";
+    let text = buffers(wiring, "part pa: fx_out;\n  part pb: fx_out_hi;")
+        .replace("net n: push_pull", "net n: push_pull arbitrated_by quartzite:sensor_fw");
+    let c = compile(&text).expect("a stated arbiter accepts the net");
+    assert!(e3_unproved(&c).is_empty(), "{:?}", c.erc);
+    assert!(c.skipped.contains(&"join:E3_program_select".to_owned()), "{:?}", c.skipped);
 }

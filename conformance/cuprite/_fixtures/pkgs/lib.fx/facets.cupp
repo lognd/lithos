@@ -814,3 +814,14 @@ facet fx_reg_drc_pg {
     pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 3.3V +/- 2% }, gnd: { pads: [3], kind: ground }, pg: { pads: [4], kind: signal, drive: open_drain } },
     ratings: { in: { operating: 2.7V..=5.5V }, out: { i_max: 0mA..=300mA } },
 } source datasheet(page: 1, table: "fixture")
+facet fx_buf {
+    mpn: "FX-BUF", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-23" },
+    pins: { a: { pads: [1], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, abs_max: -0.3V..=3.6V }, oe: { pads: [2], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, abs_max: -0.3V..=3.6V }, y: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: high_z } },
+    logic: { y: { fn: buf, of: [a], when: { oe: low } } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_out_hi {
+    mpn: "FX-OUT-HI", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-23" },
+    pins: { o: { pads: [1], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: high } },
+} source datasheet(page: 1, table: "fixture")

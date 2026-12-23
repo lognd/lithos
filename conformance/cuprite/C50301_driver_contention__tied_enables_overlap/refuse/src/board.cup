@@ -1,0 +1,14 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part b1: fx_buf;
+  part b2: fx_buf;
+  part c: fx_in;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, b1.oe, b2.oe }
+  rail v3v3 from j1.vin { }
+  net n: push_pull { b1.y, b2.y, c.i }
+  unused { b1.a, b2.a }: nc;
+}

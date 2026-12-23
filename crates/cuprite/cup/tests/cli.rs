@@ -541,3 +541,57 @@ fn a_board_without_an_fpga_member_keeps_erc_e11_unrun() {
     let se = text(&out.stderr);
     assert!(!se.contains("join:E11_io_standard"), "{se}");
 }
+
+// N14-L904: E3 reads driver enables at the case points; a program axis that gangs one enable
+// names the party, so `cup` prints `join:E3_program_select` in place of an unproved row.
+
+const ENABLE_HEAD: &str = "use lib.fx.fx_buf as fx_buf;\nuse lib.fx.fx_out as fx_out;\nuse lib.fx.fx_out_hi as fx_out_hi;\nuse lib.fx.fx_in as fx_in;\n";
+
+fn enable_board(axis: &str) -> String {
+    format!(
+        "{ENABLE_HEAD}
+board sensor_board rev b {{
+  boundary {{ temp_amb: -20degC..=60degC source \"fixture\" }}
+  derating: none;
+  layout: none source \"fixture\";
+  power_mode run;
+  part b1: fx_buf;
+  part b2: fx_buf;
+  part c: fx_in;
+  part pa: fx_out;
+  part pb: fx_out_hi;
+  port j1: Power.dc.in {{ v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: \"bench supply\") }}
+  ref gnd: ground {{ j1.gnd }}
+  rail v3v3 from j1.vin {{ }}
+  net oe_a: push_pull {{ pa.o, b1.oe }}
+  net oe_b: push_pull {{ pb.o, b2.oe }}
+  net n: push_pull {{ b1.y, b2.y, c.i }}
+  unused {{ b1.a, b2.a }}: nc;
+  {axis}
+}}
+"
+    )
+}
+
+#[test]
+fn program_axis_prints_join_name() {
+    let board = enable_board("axis phase: [config, run] { oe_a.level: [low, high] }");
+    let root = workspace("enable_axis", &board);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let se = text(&out.stderr);
+    assert_eq!(not_checked_line(&se).matches("join:E3_program_select").count(), 1, "{se}");
+    assert!(!se.contains("program_select(oe_a)"), "{se}");
+    let own = cup(&root, &["check", "--deny-unchecked=own"]);
+    assert_eq!(own.status.code(), Some(0), "{}", text(&own.stderr));
+}
+
+#[test]
+fn program_enable_without_an_axis_prints_the_unproved_row() {
+    let root = workspace("enable_unproved", &enable_board(""));
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let se = text(&out.stderr);
+    assert!(se.contains("erc:E3: unproved: program_select(oe_a)"), "{se}");
+    assert!(!se.contains("join:E3_program_select"), "{se}");
+}
