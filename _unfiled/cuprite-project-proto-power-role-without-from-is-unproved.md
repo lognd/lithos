@@ -2,7 +2,7 @@
 id = "01MAHV92T9HJ2CY6E1DDC2EBKT"
 title = "cuprite: project proto power role without from is unproved, from any is a source (N14-L907)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
