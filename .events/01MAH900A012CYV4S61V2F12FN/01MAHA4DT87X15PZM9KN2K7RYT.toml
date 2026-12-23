@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T11:21:07Z"
+digest = "ff9e7c4807ba943f5f9ae9141a4638f163091f9fb5182683f8b382cabc2e9779"
+exit_code = 0
+head = "01001bb5a4e4a75cec0daccd28ed6d93e870af07"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e5544d45-49a4-459c-83d0-70a208751602 with nextest profile: default
+    Starting 3 tests across 193 binaries (1725 tests skipped)
+        PASS [   0.119s] cuprite-board::e16 a_waiver_on_an_instance_covers_no_net_of_the_parent
+        PASS [   0.120s] cuprite-board::e16 a_waiver_on_an_instance_is_accepted
+        PASS [   0.173s] cuprite-board::e16 a_waiver_on_a_bus_is_accepted
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.175s] 3 tests run: 3 passed, 1725 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_waiver_on_"
+size = 723
+status = "measured"
+test_count = 3
+tests_digest = "5663d8f73d3b57859ac5f8bd7fa703b00485527bbbbf084bf6adbf4deacde627"
+at = "2026-12-23T11:21:07Z"
+actor = "logandapp"
+rev = 1
