@@ -450,3 +450,72 @@ fn a_port_with_no_allowance_refuses_two_pulls_by_name() {
         assert!(message.contains(want), "{message}");
     }
 }
+
+// A mated member (decisions N14-L561, N14-L795, N14-L799) names `pull_path`. The unread-part cause
+// has no board that reaches it today (an unknown part is the loader error), so it is unit-tested
+// in src/pull_path.rs.
+
+const HDR: &str = "part h: fx_hdr3;\n  unused { h.2, h.3 }: nc;";
+
+/// The E3 `unproved` facts of a compiled board.
+fn e3(out: &Compiled) -> Vec<String> {
+    out.erc
+        .unproved
+        .iter()
+        .filter(|(row, _)| row == "E3")
+        .map(|(_, why)| why.clone())
+        .collect()
+}
+
+#[test]
+fn connector_member_names_pull_path_far_side_pull() {
+    let out = compile(&board(HDR, "", "c.i, h.1")).expect("a connector may be pulled when mated");
+    assert!(out.skipped.iter().any(|s| s == "pull_path"));
+    assert!(out.skipped.iter().all(|s| s != "pull_part_unread"));
+    assert_eq!(e3(&out), ["unproved: n.far_side_pull"]);
+}
+
+#[test]
+fn port_member_names_pull_path_far_side_pull() {
+    let parts = "port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: \"bench supply, case fixture\"), pins { txd: 1, rxd: 2, gnd: 3 } }\n  unused { uart.rxd, uart.gnd }: nc;";
+    let out = compile(&board(parts, "", "uart.txd")).expect("a port may be pulled when mated");
+    assert!(out.skipped.iter().any(|s| s == "pull_path"));
+    assert_eq!(e3(&out), ["unproved: n.far_side_pull"]);
+}
+
+#[test]
+fn a_mated_net_does_not_make_the_netlist_incomplete() {
+    let out = compile(&board(HDR, "", "c.i, h.1")).expect("compiles");
+    assert!(out.erc.complete, "{:?}", out.skipped);
+}
+
+#[test]
+fn zero_local_pulls_with_mated_member_is_unproved_not_refused() {
+    let out = compile(&board(HDR, "", "c.i, h.1")).expect("no C50302 with a far-side member");
+    assert_eq!(e3(&out).len(), 1);
+}
+
+#[test]
+fn zero_local_pulls_no_far_side_is_refused() {
+    let (code, message, _) = refusal(compile(&board("", "", "c.i")));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("no pull path"), "{message}");
+}
+
+#[test]
+fn a_net_with_a_pull_and_no_far_side_states_no_e3_unproved() {
+    let out = compile(&board(RES, "r1.p1", "c.i, r1.p2")).expect("compiles");
+    assert!(e3(&out).is_empty());
+}
+
+#[test]
+fn mated_pull_over_rise_limit_still_refuses() {
+    let text = bus(&[R10K], Some(C60))
+        .replace(
+            "part u2:",
+            "part h: fx_hdr3;\n  unused { h.2, h.3 }: nc;\n  part u2:",
+        )
+        .replace("u3.sda, ", "u3.sda, h.1, ");
+    let (code, _, _) = refusal(compile(&text));
+    assert_eq!(code, "C51002");
+}

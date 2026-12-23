@@ -38,6 +38,10 @@ enum Pull {
     Not,
     /// Its far side is not on this board, so a pull may be there.
     Unread,
+    /// The far side is another board's.
+    Mated,
+    /// The part is not read.
+    PartUnread,
 }
 
 /// `m` as a pull: the part is a resistor, or an internal pull is stated or present.
@@ -105,6 +109,8 @@ struct Unchecked {
     sink_limit: bool,
     /// A net whose far side is not on this board.
     pull_path: bool,
+    /// A member whose part is not read.
+    part_unread: bool,
 }
 
 impl Unchecked {
@@ -197,4 +203,89 @@ pub(crate) fn check_pull_paths(
     }
     board.skipped.extend(left.names().map(str::to_owned));
     Ok(())
+}
+
+/// Which far-side cause `class` is: `None` is a part that is not read.
+fn far_side(_port: bool, _class: Option<&str>) -> Option<Pull> {
+    None
+}
+
+/// The E3 `unproved` fact of a net: its far-side pull, then each unread part.
+fn unproved_fact(_net: &str, _mated: bool, _unread: &[&str]) -> Option<String> {
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_port_is_mated() {
+        assert!(far_side(true, Some("resistor")) == Some(Pull::Mated));
+    }
+
+    #[test]
+    fn a_connector_is_mated() {
+        assert!(far_side(false, Some("connector")) == Some(Pull::Mated));
+    }
+
+    #[test]
+    fn a_cable_is_mated() {
+        assert!(far_side(false, Some("cable")) == Some(Pull::Mated));
+    }
+
+    #[test]
+    fn a_part_that_is_not_read_is_part_unread() {
+        assert!(far_side(false, None) == Some(Pull::PartUnread));
+    }
+
+    #[test]
+    fn a_read_part_is_not_far_side() {
+        assert!(far_side(false, Some("mcu")).is_none());
+    }
+
+    #[test]
+    fn a_port_is_mated_even_when_a_part_has_its_name_unread() {
+        assert!(far_side(true, None) == Some(Pull::Mated));
+    }
+
+    #[test]
+    fn the_fact_of_a_mated_net_is_its_far_side_pull() {
+        assert_eq!(
+            unproved_fact("n", true, &[]).as_deref(),
+            Some("unproved: n.far_side_pull")
+        );
+    }
+
+    #[test]
+    fn the_fact_of_an_unread_part_is_its_facet() {
+        assert_eq!(
+            unproved_fact("n", false, &["x"]).as_deref(),
+            Some("unproved: x.facet")
+        );
+    }
+
+    #[test]
+    fn both_causes_name_the_far_side_pull_first() {
+        assert_eq!(
+            unproved_fact("n", true, &["x", "y"]).as_deref(),
+            Some("unproved: n.far_side_pull, x.facet, y.facet")
+        );
+    }
+
+    #[test]
+    fn a_net_with_neither_cause_has_no_fact() {
+        assert!(unproved_fact("n", false, &[]).is_none());
+    }
+
+    #[test]
+    fn both_unchecked_names_are_written_pull_path_first() {
+        let left = Unchecked {
+            pull_path: true,
+            part_unread: true,
+            ..Unchecked::default()
+        };
+        let names: Vec<&str> = left.names().collect();
+        assert_eq!(names, ["pull_path", "pull_part_unread"]);
+    }
 }
