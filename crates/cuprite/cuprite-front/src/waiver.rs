@@ -74,25 +74,20 @@ fn known() -> Vec<String> {
     all
 }
 
-/// Edit distance between two ASCII words (full table).
+/// Edit distance between two words: one row of the table per char of `a`.
 fn distance(a: &str, b: &str) -> usize {
-    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
-    let mut t = vec![vec![0usize; b.len() + 1]; a.len() + 1];
-    for (i, row) in t.iter_mut().enumerate() {
-        row[0] = i;
-    }
-    for (j, cell) in t[0].iter_mut().enumerate() {
-        *cell = j;
-    }
-    for i in 1..=a.len() {
-        for j in 1..=b.len() {
-            let sub = usize::from(a[i - 1] != b[j - 1]);
-            t[i][j] = (t[i - 1][j] + 1)
-                .min(t[i][j - 1] + 1)
-                .min(t[i - 1][j - 1] + sub);
+    let b: Vec<char> = b.chars().collect();
+    let first: Vec<usize> = (0..=b.len()).collect();
+    let last = a.chars().enumerate().fold(first, |prev, (i, ca)| {
+        let mut cur = vec![i + 1];
+        for (j, cb) in b.iter().enumerate() {
+            let sub = prev[j] + usize::from(ca != *cb);
+            let best = sub.min(prev[j + 1] + 1).min(cur[j] + 1);
+            cur.push(best);
         }
-    }
-    t[a.len()][b.len()]
+        cur
+    });
+    last.last().copied().unwrap_or(0)
 }
 
 /// Up to three names nearest to `word`, close ones only.
@@ -128,16 +123,20 @@ fn malformed(at: &Pos, what: &str) -> Failure {
     Failure::user_note("R10201", at, format!("in `assumed(..)`: {what}"))
 }
 
-/// The year, month and day of `YYYY-MM-DD`; `None` for any other shape.
-fn date_parts(text: &str) -> Option<(u32, u32, u32)> {
+/// Whether `text` is written `dddd-dd-dd`.
+fn date_shape(text: &str) -> bool {
     let b = text.as_bytes();
-    let shape = b.len() == 10
+    b.len() == 10
         && b[4] == b'-'
         && b[7] == b'-'
         && b.iter()
             .enumerate()
-            .all(|(i, ch)| i == 4 || i == 7 || ch.is_ascii_digit());
-    if !shape {
+            .all(|(i, ch)| i == 4 || i == 7 || ch.is_ascii_digit())
+}
+
+/// The year, month and day of `YYYY-MM-DD`; `None` for any other shape.
+fn date_parts(text: &str) -> Option<(u32, u32, u32)> {
+    if !date_shape(text) {
         return None;
     }
     let num = |r: std::ops::Range<usize>| text[r].parse::<u32>().ok();
