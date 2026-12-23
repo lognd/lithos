@@ -27,7 +27,7 @@ use cuprite_front::{Board, Failure, Member, Net};
 use crate::erc::Erc;
 use crate::netlist::Pins;
 use crate::pull_budget::{Budget, supply_budget};
-use crate::pull_limits::{Sink, sink_limit};
+use crate::pull_limits::{Sink, rail_of, sink_limit};
 use crate::pull_rise::{Rise, rise_time};
 
 /// What `m` is to the pull count of its net.
@@ -52,10 +52,16 @@ fn far_side_of(m: &Member, board: &Board, pins: &Pins) -> Option<Pull> {
     )
 }
 
-/// A read part's own pull: a resistor, or an internal pull stated or present.
-fn own_pull(m: &Member, r: &crate::netlist::Resolved) -> Pull {
+/// A read part's own pull: a resistor whose far end is on a rail (a resistor to a ground or a
+/// signal net is no pull, decisions N14-L595, N14-L799 item 6), or an internal pull stated or
+/// present.
+fn own_pull(m: &Member, r: &crate::netlist::Resolved, board: &Board) -> Pull {
     if r.facet.class == "resistor" {
-        return Pull::Is;
+        return if rail_of(m, board).is_ok() {
+            Pull::Is
+        } else {
+            Pull::Not
+        };
     }
     let internal = match m.function.as_deref() {
         _ if m.pull.is_some() => true,
@@ -73,7 +79,7 @@ fn own_pull(m: &Member, r: &crate::netlist::Resolved) -> Pull {
 fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
     match (far_side_of(m, board, pins), pins.parts.get(&m.part)) {
         (Some(cause), _) => cause,
-        (None, Some(r)) => own_pull(m, r),
+        (None, Some(r)) => own_pull(m, r, board),
         (None, None) => Pull::PartUnread,
     }
 }
@@ -83,12 +89,54 @@ fn refusal(net: &Net, cause: &str) -> Failure {
     Failure::user("C50302", &net.name_at, &[("cause", cause)])
 }
 
+/// The net (or ground reference) that holds `part.pin`, by name.
+fn net_of(board: &Board, part: &str, pin: &str) -> Option<String> {
+    let on = |m: &Member| m.part == part && m.pin == pin;
+    let net = board
+        .nets
+        .iter()
+        .find(|n| n.members.iter().any(on))
+        .map(|n| n.name.clone());
+    net.or_else(|| {
+        board
+            .refs
+            .iter()
+            .find(|r| r.members.iter().any(on))
+            .map(|r| r.name.clone())
+    })
+}
+
+/// The resistors of `net` that are no pull because their far end is on no rail, one clause each.
+fn off_rail(net: &Net, board: &Board, pins: &Pins) -> Vec<String> {
+    let is_resistor = |m: &&Member| {
+        pins.parts
+            .get(&m.part)
+            .is_some_and(|r| r.facet.class == "resistor")
+    };
+    net.members
+        .iter()
+        .filter(is_resistor)
+        .map(|m| {
+            let far = if m.pin == "p1" { "p2" } else { "p1" };
+            let at = net_of(board, &m.part, far).unwrap_or_else(|| "no net".to_owned());
+            format!(
+                "resistor `{}` is no pull: its far end `{at}` is not a rail",
+                m.part
+            )
+        })
+        .collect()
+}
+
 /// The cause of the zero case.
-fn none_cause(net: &Net) -> String {
-    format!(
+fn none_cause(net: &Net, board: &Board, pins: &Pins) -> String {
+    let mut cause = format!(
         "open-drain net `{}` has no pull path in case `any`. Add one pull-up resistor from the net to its rail.",
         net.name
-    )
+    );
+    for why in off_rail(net, board, pins) {
+        cause.push_str(&format!(" ({why})"));
+    }
+    cause
 }
 
 /// The cause of a net with several pulls whose combined limit cannot be computed.
@@ -135,26 +183,17 @@ impl Unchecked {
     }
 }
 
-/// E3 pull paths over the first `hand_written` nets of `board` (the nets a `bus` derives follow
-/// them and are not read) of type `open_drain`: at least one pull, and the sink limit of the pulls
+/// E3 pull paths over every net of `board`, the nets a `bus` derives included (decision
+/// N14-L799 item 3), of type `open_drain`: at least one pull, and the sink limit of the pulls
 /// in parallel (decisions N14-C168, N14-C176). Names in `board.skipped` what it did not read.
 ///
 /// # Errors
 /// `C50302 pull_path_count` for the first open-drain net, in source order, that has no pull path,
 /// whose pulls exceed the sink ability of a driver, or (two pulls or more) whose limit is not
 /// computable from declared facts.
-pub(crate) fn check_pull_paths(
-    board: &mut Board,
-    pins: &Pins,
-    hand_written: usize,
-) -> Result<(), Failure> {
+pub(crate) fn check_pull_paths(board: &mut Board, pins: &Pins) -> Result<(), Failure> {
     let mut left = Unchecked::default();
-    for net in board
-        .nets
-        .iter()
-        .take(hand_written)
-        .filter(|n| n.ty == "open_drain")
-    {
+    for net in board.nets.iter().filter(|n| n.ty == "open_drain") {
         let roles: Vec<Pull> = net
             .members
             .iter()
@@ -174,7 +213,7 @@ pub(crate) fn check_pull_paths(
                 left.part_unread |= unread;
                 continue;
             }
-            return Err(refusal(net, &none_cause(net)));
+            return Err(refusal(net, &none_cause(net, board, pins)));
         }
         left.pull_path |= mated;
         left.part_unread |= unread;
@@ -254,16 +293,11 @@ fn causes<'a>(net: &'a Net, board: &Board, pins: &Pins) -> (bool, Vec<&'a str>) 
     (mated, unread)
 }
 
-/// E3 `unproved` facts (decisions N14-L595, N14-L799): one per hand-written `open_drain` net with a
-/// far side this board does not read, in source order. Run after `check_pull_paths` passed, so a
-/// refusal on this board's own pulls has come first.
-pub(crate) fn note_unproved(board: &Board, pins: &Pins, hand_written: usize, erc: &mut Erc) {
-    for net in board
-        .nets
-        .iter()
-        .take(hand_written)
-        .filter(|n| n.ty == "open_drain")
-    {
+/// E3 `unproved` facts (decisions N14-L595, N14-L799): one per `open_drain` net, derived nets
+/// included, with a far side this board does not read, in source order. Run after
+/// `check_pull_paths` passed, so a refusal on this board's own pulls has come first.
+pub(crate) fn note_unproved(board: &Board, pins: &Pins, erc: &mut Erc) {
+    for net in board.nets.iter().filter(|n| n.ty == "open_drain") {
         let (mated, unread) = causes(net, board, pins);
         if let Some(fact) = unproved_fact(&net.name, mated, &unread) {
             erc.unproved("E3", &fact);

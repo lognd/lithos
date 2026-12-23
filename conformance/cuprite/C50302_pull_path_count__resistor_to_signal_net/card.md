@@ -1,4 +1,4 @@
-Status: current; red until CV2 (stub: the code is in the corpus CHECKED list, so a full case would fail the runner before the code lands; the board below is the case body)
+Status: current; full case (E3fix: the resistor reads as a pull only to a rail); the refuse and accept boards are under refuse/src and accept/src
 
 Rule: E3 (decision N14-L595): a resistor to a net that is not a rail is no pull.
 

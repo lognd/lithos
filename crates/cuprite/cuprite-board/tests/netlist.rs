@@ -539,7 +539,7 @@ fn a_bus_expands_to_one_net_per_proto_signal() {
     let src = include_str!(
         "../../../../conformance/cuprite/C53113_bus_role_unpaired/accept/src/board.cup"
     );
-    let head = "use lib.fx.fx_i2c_ctl;\nuse lib.fx.fx_i2c_tgt;\n";
+    let head = "use lib.fx.fx_i2c_ctl_pu;\nuse lib.fx.fx_i2c_tgt;\n";
     let v = values(&print(
         &compile(&format!("{head}{src}")).expect("compiles").carry,
     ));

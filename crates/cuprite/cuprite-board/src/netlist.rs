@@ -1010,7 +1010,7 @@ pub fn compile_board(
     crate::internal_node::check_internal_nodes(&board, &pins)?;
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
-    crate::pull_path::check_pull_paths(&mut board, &pins, hand_written)?;
+    crate::pull_path::check_pull_paths(&mut board, &pins)?;
     let e12_subject = crate::ground_reference::check_ground_references(&board, &pins)?;
     let values = values(&board, &mut pins)?;
     crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
@@ -1035,7 +1035,7 @@ pub fn compile_board(
         complete,
         ..crate::erc::Erc::default()
     };
-    crate::pull_path::note_unproved(&board, &pins, hand_written, &mut erc);
+    crate::pull_path::note_unproved(&board, &pins, &mut erc);
     crate::untyped_value::note_unproved(&board, &mut erc)?;
     crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
     if erc.complete && !e12_subject {

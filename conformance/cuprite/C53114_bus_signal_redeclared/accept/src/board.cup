@@ -3,7 +3,7 @@ board t rev a {
   derating: none;
   layout: none source "case fixture";
   power_mode run;
-  part m: fx_i2c_ctl;
+  part m: fx_i2c_ctl_pu;
   part s: fx_i2c_tgt;
   bus i2c_main: I2c {
     controller: m.i2c1(..),
