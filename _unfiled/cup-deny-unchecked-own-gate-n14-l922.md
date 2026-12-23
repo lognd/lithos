@@ -4,10 +4,11 @@ title = "cup --deny-unchecked=own gate (N14-L922)"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-23T09:42:48Z"
-updated = "2026-12-23T09:42:48Z"
+updated = "2026-12-23T09:42:50Z"
 scope = ["crates/cuprite/cup/**", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "docs/spec/DECISIONS.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
