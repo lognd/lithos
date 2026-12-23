@@ -1,0 +1,355 @@
+//! The spelling of a handle's state, read at stage 2 (release 2).
+//!
+//! A handle type carries its state in square brackets after the type, `Flash[Locked]`, never in
+//! angle brackets. One bracket holds one state, or several joined by `|` ("in one of these") on an
+//! owned value. This module is the one place the wrong spellings are read:
+//!
+//! - `Q20311 state_in_angle_brackets`: `Flash<Locked>`, `&mut Flash<Locked>`, `Valve<Closed | Open>`.
+//! - `Q20312 state_bracket_list`: states joined by a comma, `Valve[Closed, Open]`.
+//! - `Q20313 state_bracket_repeated`: a second bracket after the state bracket, `Valve[Closed][Open]`.
+//! - `Q20320 array_index_spelling`: the C habit `buf: u8[64]`, a primitive followed by an index.
+//! - `Q20321 mode_type_state_bracket`: a mode type with a state bracket, `Usart[Tx]`.
+//! - `Q20323 borrowed_state_set_undecided`: a borrowed handle with a set of states and no arrow,
+//!   `&mut Valve[Open | Closed]`. What such a header promises on the way out is not decided.
+//!
+//! Stage 1 accepts all of these shapes (they parse as a type with arguments or as an index) and
+//! leaves the refusal to this stage. Only a type position is read: after `:`, after `->`, after a
+//! borrow `&` or `&mut` in either place. The handle heads are the types the resource declarations
+//! of the corpus name; a head not in the table is left to name resolution. The refusals are fail
+//! closed: nothing is rewritten and the message offers no fix.
+
+use super::elemorder::{close, is_word, mask};
+
+/// The handle types and the states each declares.
+const HEADS: [&str; 14] = [
+    "Flash", "Transfer", "Spi", "I2c", "Adc", "Rail", "Part", "Fpga", "Sm", "Frame", "Valve",
+    "Dma", "Gate", "Pump",
+];
+
+/// The primitive types an array habit from C is written after.
+const PRIMS: [&str; 11] = [
+    "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64", "bool",
+];
+
+/// The roles of a mode type.
+const ROLES: [&str; 3] = ["Tx", "Rx", "Both"];
+
+/// A refused spelling.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Found {
+    /// The diagnostic code.
+    pub code: &'static str,
+    /// Byte offset of the place in the text.
+    pub at: usize,
+    /// Byte length of the place.
+    pub len: usize,
+    /// What to tell the user.
+    pub why: String,
+}
+
+/// A state name: an upper-case letter, then letters and digits.
+fn is_state(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    !bytes.is_empty()
+        && bytes[0].is_ascii_uppercase()
+        && bytes.iter().all(u8::is_ascii_alphanumeric)
+}
+
+/// One state, or several joined by `|`.
+fn is_state_set(s: &str) -> bool {
+    s.split('|').all(|piece| is_state(piece.trim()))
+}
+
+/// The index of the `]` that closes the `[` at `open`, with no bracket or brace inside.
+fn close_sq(bytes: &[u8], open: usize) -> Option<usize> {
+    let mut pos = open + 1;
+    while pos < bytes.len() {
+        match bytes[pos] {
+            b']' => return Some(pos),
+            b'[' | b'(' | b')' | b'{' | b'}' | b';' => return None,
+            _ => pos += 1,
+        }
+    }
+    None
+}
+
+/// The index just past whitespace going backward from `start` (the end of the token before `start`).
+fn back(bytes: &[u8], mut start: usize) -> usize {
+    while start > 0 && bytes[start - 1].is_ascii_whitespace() {
+        start -= 1;
+    }
+    start
+}
+
+/// Where a type is written: the start of its borrow, when it is borrowed.
+struct Place {
+    borrow: Option<usize>,
+}
+
+/// Whether a type is written at the place just before `start`: after `:` (not `::`) or `->`. The
+/// result is the start of the borrow (`&` or `&mut`) when the type is borrowed, else `None`.
+fn type_place(bytes: &[u8], start: usize) -> Option<Place> {
+    let mut pos = back(bytes, start);
+    let mut borrow = None;
+    if pos >= 3 && &bytes[pos - 3..pos] == b"mut" && (pos == 3 || !is_word(bytes[pos - 4])) {
+        let amp_end = back(bytes, pos - 3);
+        if amp_end > 0 && bytes[amp_end - 1] == b'&' {
+            borrow = Some(amp_end - 1);
+            pos = amp_end - 1;
+        }
+    } else if pos > 0 && bytes[pos - 1] == b'&' {
+        borrow = Some(pos - 1);
+        pos -= 1;
+    }
+    let pos = back(bytes, pos);
+    let arrow = pos >= 2 && &bytes[pos - 2..pos] == b"->";
+    let colon = pos >= 1 && bytes[pos - 1] == b':' && !(pos >= 2 && bytes[pos - 2] == b':');
+    (arrow || colon).then_some(Place { borrow })
+}
+
+/// The text of `text[from..=to]` on one line.
+fn raw(text: &str, from: usize, to: usize) -> String {
+    text[from..=to]
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The first refused spelling of `text`, if any. Comments and strings are skipped.
+pub(crate) fn find(text: &str) -> Option<Found> {
+    let bytes = mask(text);
+    let mut start = 0;
+    while start < bytes.len() {
+        if !is_word(bytes[start])
+            || (start > 0 && (is_word(bytes[start - 1]) || bytes[start - 1] == b'.'))
+        {
+            start += 1;
+            continue;
+        }
+        let mut after = start;
+        while after < bytes.len() && is_word(bytes[after]) {
+            after += 1;
+        }
+        let word = std::str::from_utf8(&bytes[start..after]).unwrap_or("");
+        let found = if HEADS.contains(&word) {
+            type_place(&bytes, start).and_then(|pl| handle(text, &bytes, start, after, pl.borrow))
+        } else if word == "Usart" {
+            type_place(&bytes, start).and_then(|_| mode(text, &bytes, start, after))
+        } else if PRIMS.contains(&word) {
+            type_place(&bytes, start).and_then(|_| array(text, &bytes, start, after))
+        } else {
+            None
+        };
+        if found.is_some() {
+            return found;
+        }
+        start = after;
+    }
+    None
+}
+
+/// A handle head at `start..after`: its angle bracket, comma list, repeated bracket or borrowed set.
+fn handle(
+    text: &str,
+    bytes: &[u8],
+    start: usize,
+    after: usize,
+    borrow: Option<usize>,
+) -> Option<Found> {
+    match bytes.get(after) {
+        Some(b'<') => {
+            let last = close(bytes, after)?;
+            let inner = std::str::from_utf8(&bytes[after + 1..last]).ok()?;
+            if inner.contains("->") || !is_state_set(inner) {
+                return None;
+            }
+            let shown = raw(text, start, last);
+            Some(Found {
+                code: "Q20311",
+                at: start,
+                len: last + 1 - start,
+                why: format!(
+                    "`{shown}` writes the state in angle brackets. States stand in [..] after the \
+                     type, and angle brackets do not hold a state."
+                ),
+            })
+        }
+        Some(b'[') => {
+            let last = close_sq(bytes, after)?;
+            let inner = std::str::from_utf8(&bytes[after + 1..last]).ok()?;
+            if inner.contains("->") {
+                return None;
+            }
+            let pieces: Vec<&str> = inner.split(',').collect();
+            if pieces.len() >= 2 && pieces.iter().all(|piece| is_state_set(piece)) {
+                let shown = raw(text, start, last);
+                return Some(Found {
+                    code: "Q20312",
+                    at: start,
+                    len: last + 1 - start,
+                    why: format!(
+                        "`{shown}` lists states with a comma. A state bracket holds one state, or \
+                         several joined by `|` for \"in one of these\"."
+                    ),
+                });
+            }
+            if pieces.len() != 1 || !is_state_set(inner) {
+                return None;
+            }
+            if bytes.get(last + 1) == Some(&b'[') {
+                let last2 = close_sq(bytes, last + 1)?;
+                let second = std::str::from_utf8(&bytes[last + 2..last2]).ok()?;
+                if is_state_set(second) {
+                    let shown = raw(text, start, last2);
+                    return Some(Found {
+                        code: "Q20313",
+                        at: last + 1,
+                        len: last2 - last,
+                        why: format!(
+                            "`{shown}` has a second bracket after the state bracket. A type takes \
+                             one state bracket."
+                        ),
+                    });
+                }
+                return None;
+            }
+            let at = borrow?;
+            inner.contains('|').then(|| Found {
+                code: "Q20323",
+                at,
+                len: last + 1 - at,
+                why: "what this header promises on the way out is not decided; write one state, \
+                      or wait"
+                    .to_owned(),
+            })
+        }
+        _ => None,
+    }
+}
+
+/// `Usart` at `start..after` followed by a bracket of roles.
+fn mode(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
+    if bytes.get(after) != Some(&b'[') {
+        return None;
+    }
+    let last = close_sq(bytes, after)?;
+    let inner = std::str::from_utf8(&bytes[after + 1..last]).ok()?;
+    let roles = inner.split(['|', ',']).map(str::trim);
+    if !roles.clone().all(|shown| ROLES.contains(&shown)) {
+        return None;
+    }
+    let shown = raw(text, start, last);
+    Some(Found {
+        code: "Q20321",
+        at: start,
+        len: last + 1 - start,
+        why: format!(
+            "`{shown}` writes a mode in square brackets. A mode is not a state: it stays in the \
+             angle brackets of its type."
+        ),
+    })
+}
+
+/// A primitive at `start..after` followed by an index, `u8[64]`.
+fn array(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
+    if bytes.get(after) != Some(&b'[') {
+        return None;
+    }
+    let last = close_sq(bytes, after)?;
+    if bytes[after + 1..last].iter().all(u8::is_ascii_whitespace) {
+        return None;
+    }
+    let shown = raw(text, start, last);
+    Some(Found {
+        code: "Q20320",
+        at: start,
+        len: last + 1 - start,
+        why: format!(
+            "`{shown}` reads as an index, not as a type. An array type writes its length before the \
+             element type."
+        ),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn code(t: &str) -> Option<&'static str> {
+        find(t).map(|f| f.code)
+    }
+
+    #[test]
+    fn each_wrong_spelling_has_its_code() {
+        for (t, c) in [
+            ("fn f(a: Flash<Locked>) { }", "Q20311"),
+            ("fn f(a: &mut Flash<Locked>) { }", "Q20311"),
+            ("fn f(a: Valve<Closed | Open>) { }", "Q20311"),
+            ("fn f() -> Spi<Clocked> { }", "Q20311"),
+            ("fn f(a: Adc<Calibrated>) { }", "Q20311"),
+            ("fn f(a: Valve[Closed, Open]) { }", "Q20312"),
+            ("fn f(a: Valve[Closed | Open, Fault]) { }", "Q20312"),
+            ("fn f(a: Valve[Closed][Open]) { }", "Q20313"),
+            ("fn f(a: &mut Valve[Closed][Open]) { }", "Q20313"),
+            ("fn f(buf: u8[64]) { }", "Q20320"),
+            ("fn f() -> f32[4] { }", "Q20320"),
+            ("fn f(buf: u8[N]) { }", "Q20320"),
+            ("fn f(u: Usart[Tx]) { }", "Q20321"),
+            ("fn f(u: Usart[Tx | Rx]) { }", "Q20321"),
+            ("fn f(a: &mut Valve[Open | Closed]) { }", "Q20323"),
+            ("fn f(a: &Valve[Open | Closed]) { }", "Q20323"),
+        ] {
+            assert_eq!(code(t), Some(c), "{t}");
+        }
+    }
+
+    #[test]
+    fn the_good_spellings_and_the_stage_1_cases_are_left_alone() {
+        for t in [
+            "fn f(a: Flash[Locked]) { }",
+            "fn f(a: Valve[Closed | Open]) { }",
+            "fn f(a: &mut Valve[Open]) { }",
+            "fn f(a: &mut Valve[Open -> Closed]) { }",
+            "fn f(a: Valve<Closed -> Open>) { }",
+            "fn f(a: Valve[]) { }",
+            "fn f(a: Valve [Closed, Open]) { }",
+            "fn f(u: Usart<Tx>) { }",
+            "fn f(u: Usart<Tx|Rx|Both>) { }",
+            "fn f(u: Usart[Other]) { }",
+            "fn f(buf: [64]u8) { }",
+            "fn f(buf: u8) { buf[0] }",
+            "fn f(p: Pin[Output]) { }",
+            "let x = Flash<Locked>;",
+            "let x = v < Closed;",
+            "x.Flash<Locked>",
+            "// fn f(a: Flash<Locked>) { }",
+            "let s = \"fn f(a: Flash<Locked>)\";",
+        ] {
+            assert_eq!(code(t), None, "{t}");
+        }
+    }
+
+    #[test]
+    fn the_place_is_read_per_code() {
+        let t = "fn f(a: Valve[Closed][Open]) { }";
+        let f = find(t).expect("repeated");
+        assert_eq!(&t[f.at..=f.at], "[");
+        assert_eq!(f.at, 21);
+        let t = "fn f(a: &mut Valve[Open | Closed]) { }";
+        let f = find(t).expect("set");
+        assert_eq!(f.at, 8);
+        assert_eq!(
+            f.why,
+            "what this header promises on the way out is not decided; write one state, or wait"
+        );
+    }
+
+    #[test]
+    fn the_messages_name_the_form_and_offer_no_rewrite() {
+        let f = find("fn f(a: Flash<Locked>) { }").expect("angle");
+        assert!(f.why.contains("`Flash<Locked>`") && f.why.contains("angle brackets"));
+        assert!(!f.why.contains("Flash[Locked]"), "no fix-it: {}", f.why);
+        let f = find("fn f(a: Valve[Closed, Open]) { }").expect("list");
+        assert!(f.why.contains("comma"));
+    }
+}

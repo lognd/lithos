@@ -15,11 +15,17 @@
 | `Q20308 spelling_ohm_r_alias` | R alias of ohm in .qz (220R); it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20309 spelling_round_half_up` | .round_half_up | error | 2 THIR | 2.6, 8.1 | row |
 | `Q20310 spelling_as_option_conversion` | .as_option() | error | 2 THIR | 2.6 | row |
+| `Q20311 state_in_angle_brackets` | the state of a handle written in angle brackets (`Flash<Locked>`, `Valve<Closed | Open>`); states stand in [..] after the type (release decisions R2-01, R2-02, R2-06) | error | 2 THIR | 2.6, 19 | row |
+| `Q20312 state_bracket_list` | states of a handle joined by a comma in one bracket (`Valve[Closed, Open]`); a bracket holds one state or several joined by `|` (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
+| `Q20313 state_bracket_repeated` | a second bracket after the state bracket of a handle (`Valve[Closed][Open]`) (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
 | `Q20314 spelling_flag_set_bits` | f.set_bits(..) on flags | error | 2 THIR | 2.6, 6.1 | row |
 | `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz; it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20316 spelling_tf_uppercase_type` | Tf<..> where Tf resolves to no user type; needs name resolution, stage 2 | error | 2 THIR | 2.6, 34 | row |
 | `Q20318 fact_unknown` | a word in a fact slot, a record value or a reaction action that no row of `std.facts@1` admits for that declaration kind or key; prints the near-miss list | error | 2 THIR | 2.4, 17.1 | row |
 | `Q20319 waiver_slug_unknown` | the leading slug of `assume(..)`, `assumed(..)` or `#[allow(..)]` is not in the waiver registry | error | 2 THIR | 2.4, 27.4 | row |
+| `Q20320 array_index_spelling` | the C array habit `buf: u8[64]`: a primitive followed by an index in a type position (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
+| `Q20321 mode_type_state_bracket` | a mode type with a state bracket (`Usart[Tx]`); a mode keeps its angle brackets (release decision R2-06) | error | 2 THIR | 2.6, 19 | row |
+| `Q20323 borrowed_state_set_undecided` | a borrowed handle (`&` or `&mut`) with a set of states and no arrow (`&mut Valve[Open | Closed]`); what the header promises on the way out is not decided (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
 | `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |

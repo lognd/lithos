@@ -30,7 +30,7 @@ pub(crate) struct Found {
 }
 
 /// `text` with every `//` comment and string literal blanked to spaces, byte for byte.
-fn mask(text: &str) -> Vec<u8> {
+pub(super) fn mask(text: &str) -> Vec<u8> {
     let b = text.as_bytes();
     let mut out = b.to_vec();
     let mut i = 0;
@@ -57,12 +57,12 @@ fn mask(text: &str) -> Vec<u8> {
     out
 }
 
-fn is_word(c: u8) -> bool {
+pub(super) fn is_word(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'_'
 }
 
 /// The index of the `>` that closes the `<` at `open`, or `None` when the text ends the type first.
-fn close(b: &[u8], open: usize) -> Option<usize> {
+pub(super) fn close(b: &[u8], open: usize) -> Option<usize> {
     let (mut angle, mut inner) = (0_i32, 0_i32);
     for (k, &c) in b.iter().enumerate().skip(open) {
         match c {

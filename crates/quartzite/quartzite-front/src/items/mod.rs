@@ -46,6 +46,7 @@ mod duty;
 mod elemorder;
 pub mod fnbody;
 pub mod fneval;
+mod stateform;
 pub use decl::std_fn;
 pub use duty::duties;
 pub use pwm::compare as duty_compare;
@@ -720,6 +721,11 @@ impl<'a> Reading<'a> {
             let at = n.span.start + u32::try_from(f.at).unwrap_or(0);
             let end = at + u32::try_from(f.len).unwrap_or(0);
             return Err(rd.user_note("Q25715", Span::new(at, end), f.why));
+        }
+        if let Some(f) = stateform::find(n.span.text(rd.src)) {
+            let at = n.span.start + u32::try_from(f.at).unwrap_or(0);
+            let end = at + u32::try_from(f.len).unwrap_or(0);
+            return Err(rd.user_note(f.code, Span::new(at, end), f.why));
         }
         if let Err((refuse, why)) = pct::check_item(n.span.text(rd.src)) {
             return Err(match refuse {

@@ -41,6 +41,19 @@ const KEEP: &[(&str, &str)] = &[
     ("DECISIONS.md", "<a id=\"r2-01\"></a>"),
     // CST check 16 names `Flash<Locked>` as a form stage 1 does not read
     ("grammar.ebnf.md", "16. State bracket exits"),
+    // the release rows that refuse a state in angle brackets (Q20311 state_in_angle_brackets)
+    ("CODES.md", "Q20311 state_in_angle_brackets"),
+    (
+        "01_q20001_tier_type_feature_not_in_tier_type_or_uni.md",
+        "Q20311 state_in_angle_brackets",
+    ),
+    ("card.md", "`Valve<Closed -> Open>` is already"),
+    ("card.md", "fn pick(a: Flash<Locked>) { }"),
+    ("main.qz", "fn pick(a: Flash<Locked>) { }"),
+    ("diag.rs", "fn pick(a: Flash<Locked>) {{ }}"),
+    ("diag.rs", "fn pick(a: &mut Flash<Locked>) {{ }}"),
+    ("diag.rs", "fn pick(a: Valve<Closed | Open>) {{ }}"),
+    ("diag.rs", "fn pick(a: Adc<Calibrated>) {{ }}"),
 ];
 
 fn root() -> PathBuf {
