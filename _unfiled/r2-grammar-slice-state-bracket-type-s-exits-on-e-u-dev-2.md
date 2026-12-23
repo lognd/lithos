@@ -4,9 +4,10 @@ title = "R2 grammar slice: state bracket Type[S], exits on E -> U, Dev@2[Open] l
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T17:08:06Z"
-updated = "2026-12-23T17:08:06Z"
+updated = "2026-12-23T17:08:10Z"
 scope = ["crates/regolith/regolith-syntax/**", "docs/spec/lithos/03_syntax/**", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/**", "docs/spec/DECISIONS.md", "tools/grammar/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
