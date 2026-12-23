@@ -1703,7 +1703,7 @@ board t rev a {
 
 ### C51003 bus_mode_mismatch (cuprite)
 
-Rule: E10: every device on one SPI bus uses one mode (CPOL, CPHA); fixture `fx_spi_m0` is mode 0, `fx_spi_m3` mode 3.
+Rule: E10 (N14-L921): `spi.mode` is the mode or list of modes a target accepts; targets that share a select net and have no common mode are refused; targets on distinct selects with no common mode set `join:E10_spi_mode` instead; fixture `fx_spi_m0` is mode 0, `fx_spi_m3` mode 3.
 
 ```toml
 # case: conformance/cuprite/C51003_bus_mode_mismatch/
