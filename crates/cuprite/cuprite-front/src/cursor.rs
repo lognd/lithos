@@ -41,6 +41,17 @@ pub enum Failure {
     },
 }
 
+/// The one-point span of `at`.
+pub(crate) fn span_of(at: &Pos) -> Span {
+    Span {
+        file: at.path.clone(),
+        line: at.line,
+        col: at.col,
+        end_line: at.line,
+        end_col: at.col,
+    }
+}
+
 impl Failure {
     /// A registered code at `at` with its message arguments.
     ///
@@ -50,13 +61,7 @@ impl Failure {
     // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::wrong_boards_are_refused_with_their_codes
     pub fn user(code: &str, at: &Pos, args: &[(&str, &str)]) -> Failure {
         let code: Code = code.parse().expect("a registered code literal");
-        let mut d = Diagnostic::new(code).span(Span {
-            file: at.path.clone(),
-            line: at.line,
-            col: at.col,
-            end_line: at.line,
-            end_col: at.col,
-        });
+        let mut d = Diagnostic::new(code).span(span_of(at));
         for (k, v) in args {
             d = d.arg(*k, *v);
         }
@@ -70,15 +75,7 @@ impl Failure {
     /// When `code` is not a code literal.
     pub fn user_note(code: &str, at: &Pos, note: String) -> Failure {
         let code: Code = code.parse().expect("a registered code literal");
-        let d = Diagnostic::new(code)
-            .span(Span {
-                file: at.path.clone(),
-                line: at.line,
-                col: at.col,
-                end_line: at.line,
-                end_col: at.col,
-            })
-            .note(note);
+        let d = Diagnostic::new(code).span(span_of(at)).note(note);
         Failure::User(vec![d])
     }
 

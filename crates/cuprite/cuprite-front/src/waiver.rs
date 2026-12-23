@@ -2,10 +2,10 @@
 //! decisions N14-L901, N14-L902). A malformed waiver is `R10201 syntax_unexpected` naming the
 //! field; an unknown slug is `R20201 name_unresolved` with the nearest names.
 
-use regolith_diag::{Code, Diagnostic, Registry, Span};
+use regolith_diag::{Code, Diagnostic, Registry};
 
 use crate::board::Waiver;
-use crate::cursor::{Cursor, Failure, Pos};
+use crate::cursor::{Cursor, Failure, Pos, span_of};
 
 /// The closed reason words (lithos 2.4.3, 4.11) a waiver may name besides a registry slug.
 const REASON_WORDS: &[&str] = &[
@@ -74,24 +74,25 @@ fn known() -> Vec<String> {
     all
 }
 
-/// Edit distance between two ASCII words.
+/// Edit distance between two ASCII words (full table).
 fn distance(a: &str, b: &str) -> usize {
-    let b: Vec<char> = b.chars().collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.chars().enumerate() {
-        let mut prev = row[0];
-        row[0] = i + 1;
-        for (j, cb) in b.iter().enumerate() {
-            let cur = row[j + 1];
-            row[j + 1] = if ca == *cb {
-                prev
-            } else {
-                prev.min(row[j]).min(cur) + 1
-            };
-            prev = cur;
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut t = vec![vec![0usize; b.len() + 1]; a.len() + 1];
+    for (i, row) in t.iter_mut().enumerate() {
+        row[0] = i;
+    }
+    for j in 0..=b.len() {
+        t[0][j] = j;
+    }
+    for i in 1..=a.len() {
+        for j in 1..=b.len() {
+            let sub = usize::from(a[i - 1] != b[j - 1]);
+            t[i][j] = (t[i - 1][j] + 1)
+                .min(t[i][j - 1] + 1)
+                .min(t[i - 1][j - 1] + sub);
         }
     }
-    row[b.len()]
+    t[a.len()][b.len()]
 }
 
 /// Up to three names nearest to `word`, close ones only.
@@ -111,13 +112,7 @@ fn unresolved(slug: &str, at: &Pos, names: &[String]) -> Failure {
     let code: Code = "R20201".parse().expect("a registered code literal");
     let line = format!("{}:{}", at.line, at.col);
     let mut d = Diagnostic::new(code)
-        .span(Span {
-            file: at.path.clone(),
-            line: at.line,
-            col: at.col,
-            end_line: at.line,
-            end_col: at.col,
-        })
+        .span(span_of(at))
         .arg("name", slug)
         .arg("span", line);
     let near = nearest(slug, names);
@@ -133,8 +128,8 @@ fn malformed(at: &Pos, what: &str) -> Failure {
     Failure::user_note("R10201", at, format!("in `assumed(..)`: {what}"))
 }
 
-/// `YYYY-MM-DD`, a real calendar date.
-fn is_date(text: &str) -> bool {
+/// The year, month and day of `YYYY-MM-DD`; `None` for any other shape.
+fn date_parts(text: &str) -> Option<(u32, u32, u32)> {
     let b = text.as_bytes();
     let shape = b.len() == 10
         && b[4] == b'-'
@@ -143,19 +138,27 @@ fn is_date(text: &str) -> bool {
             .enumerate()
             .all(|(i, ch)| i == 4 || i == 7 || ch.is_ascii_digit());
     if !shape {
-        return false;
+        return None;
     }
-    let num = |r: std::ops::Range<usize>| text[r].parse::<u32>().unwrap_or(0);
-    let (y, m, d) = (num(0..4), num(5..7), num(8..10));
+    let num = |r: std::ops::Range<usize>| text[r].parse::<u32>().ok();
+    Some((num(0..4)?, num(5..7)?, num(8..10)?))
+}
+
+/// Days in month `m` of year `y`; 0 for a month that does not exist.
+fn days_in(y: u32, m: u32) -> u32 {
     let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-    let days = match m {
+    match m {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
         2 if leap => 29,
         2 => 28,
-        _ => return false,
-    };
-    (1..=days).contains(&d)
+        _ => 0,
+    }
+}
+
+/// `YYYY-MM-DD`, a real calendar date.
+fn is_date(text: &str) -> bool {
+    date_parts(text).is_some_and(|(y, m, d)| (1..=days_in(y, m)).contains(&d))
 }
 
 /// After the word `assumed`: one counted waiver.
