@@ -51,9 +51,12 @@ impl Classes {
     }
 }
 
+/// Per part, its ground pins and the index of the `ref` that holds each.
+type Held = BTreeMap<String, Vec<(String, usize)>>;
+
 /// The ground pins of each part that sit in a `ground` ref, as `(pin, index into board.refs)`.
-fn ground_pins_of_parts(board: &Board, pins: &Pins) -> BTreeMap<String, Vec<(String, usize)>> {
-    let mut out: BTreeMap<String, Vec<(String, usize)>> = BTreeMap::new();
+fn ground_pins_of_parts(board: &Board, pins: &Pins) -> Held {
+    let mut out: Held = BTreeMap::new();
     for (i, r) in board
         .refs
         .iter()
@@ -108,13 +111,7 @@ enum Reach {
 
 /// The ground of `pin` of `part`: its `v_ref`, else the `v_ref` of the part, else the one ground
 /// the part has.
-fn reach(
-    part: &str,
-    pin: &str,
-    held: &BTreeMap<String, Vec<(String, usize)>>,
-    classes: &mut Classes,
-    pins: &Pins,
-) -> Reach {
+fn reach(part: &str, pin: &str, held: &Held, classes: &mut Classes, pins: &Pins) -> Reach {
     let Some(entries) = held.get(part) else {
         return Reach::Nothing;
     };
@@ -162,7 +159,7 @@ fn read_members<'a>(
     (name, at): (&str, &Pos),
     members: impl Iterator<Item = &'a Member>,
     on_rail: bool,
-    state: &mut (&Board, &BTreeMap<String, Vec<(String, usize)>>, Classes),
+    state: &mut (&Board, &Held, Classes),
     pins: &Pins,
     out: &mut Outcome,
 ) -> Result<bool, Failure> {
