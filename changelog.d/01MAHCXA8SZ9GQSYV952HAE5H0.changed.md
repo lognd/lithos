@@ -1,0 +1,1 @@
+cuprite reads i2c_target as { addr, strap } with address-strap weights, emits C53125 facet_value_out_of_range for a bad addr or weight, and checks the weighted address in E10 C51001 (decision N14-L909, N14-L910)
