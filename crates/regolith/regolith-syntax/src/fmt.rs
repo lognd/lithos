@@ -72,13 +72,12 @@ fn collapse_same_state(src: &str, toks: &[Token], drop: &mut BTreeSet<u32>) {
         let mut seen: Vec<usize> = Vec::new();
         let mut spaces: Vec<usize> = Vec::new();
         while let Some(t) = toks.get(k) {
-            match t.kind {
-                TokenKind::Whitespace => spaces.push(k),
-                _ => {
-                    seen.push(k);
-                    if text(t) == "]" || seen.len() > 4 {
-                        break;
-                    }
+            if t.kind == TokenKind::Whitespace {
+                spaces.push(k);
+            } else {
+                seen.push(k);
+                if text(t) == "]" || seen.len() > 4 {
+                    break;
                 }
             }
             k += 1;

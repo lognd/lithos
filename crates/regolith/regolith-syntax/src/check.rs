@@ -262,6 +262,7 @@ impl Ctx<'_> {
 
     /// What follows the path of a type in a strict position: a revision, type arguments and a
     /// state bracket (rule X9, CST check 16). `its[k]` is the first word of the path.
+    #[allow(clippy::many_single_char_names)]
     fn type_tail(&mut self, its: &[Item<'_>], k: usize) {
         let src = self.src;
         let text = |i: usize| its.get(i).and_then(|x| x.tok()).map(|t| t.text(src));
