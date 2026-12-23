@@ -1,5 +1,5 @@
 task lateral(cmd: Latest<MpS2>, lim: Latest<MpS2>) {
-    state acc_ref: MpS2 = 0[m/s^2];
+    static acc_ref: MpS2 = 0[m/s^2];
     let a = cmd.get() orelse return;
     let m = lim.get() orelse return;
     if m >= 0[m/s^2] { acc_ref = clamp(a, -m, m); }   // lo <= hi proved on this path

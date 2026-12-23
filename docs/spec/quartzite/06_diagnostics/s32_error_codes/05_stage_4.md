@@ -17,7 +17,7 @@
 | `Q43009 linear_value_live_across_wait` | linear value live across a wait without errdefer | error | 4 QMIR | 19.1 | row |
 | `Q43010 linear_handle_live_at_exit` | linear handle not released at exit to a bootloader | error | 4 QMIR | 16.2 | row |
 | `Q43011 restart_drops_lend` | lend a restart can cross without a reclaim (fix-it `errdefer ch.abort() within d;`) | error | 4 QMIR | 19.1 | row |
-| `Q43012 state_unassigned_in_init` | linear `state` item not assigned on every path of its `init` | error | 4 QMIR | 10.2 | row |
+| `Q43012 state_unassigned_in_init` | linear `static` item not assigned on every path of its `init` | error | 4 QMIR | 10.2 | row |
 | `Q43013 lend_unreachable` | lend of a buffer outside a DMA-reachable region, or in an `incoherent` region with no cache-maintenance operation | error | 4 QMIR | 19.1 | row |
 | `Q43014 retained_without_type` | item under `#[place(retained)]` whose type is not `Retained<T>`, or a `Retained<T>` outside that place | error | 4 QMIR | 25.2 | row |
 | `Q43015 dead_time_missing` | PWM channel take with `out_n:` and no `dead_time:` | error | 4 QMIR | 5.1, 19.1 | B |

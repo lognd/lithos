@@ -1,5 +1,5 @@
 task watch(temp: Latest<degC<i16>>) {
-    state hot: bool hyst(on: lo > 80degC, off: hi < 75degC) = false;
+    static hot: bool hyst(on: lo > 80degC, off: hi < 75degC) = false;
     let t = temp.get() orelse return;
     hot.feed(t);
 }

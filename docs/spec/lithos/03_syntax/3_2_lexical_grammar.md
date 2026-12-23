@@ -80,7 +80,7 @@ Per-language directives are registered by their language and namespaced: written
 
 | Language | Directive | Targets | Tier | Defined in |
 |---|---|---|---|---|
-| quartzite | `place(<class> \| <region>)` | storage items (`static`, `shared`, `state`) | v0 | quartzite 24.1a |
+| quartzite | `place(<class> \| <region>)` | storage items (`static`, `shared`) | v0 | quartzite 24.1a |
 | quartzite | `fast_math` | functions | v0 | quartzite 2.2 |
 | quartzite | `align(k)` | storage items, layouts | v0 | quartzite 2.2 |
 | quartzite | `section("..")` | storage items, functions | v0 | quartzite 2.2 |

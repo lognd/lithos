@@ -1,6 +1,6 @@
 shared ntasks: u8 = 0;
 task tally(n: shared u8) {
-    state last: u8 = 0;
+    static last: u8 = 0;
     last = n;
 }
 run tally(ntasks) every 10ms deadline 10ms budget 5us;

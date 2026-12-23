@@ -18,9 +18,9 @@ runtime {
 let cause = board.reset_cause;                                 // consumed at startup (16.2)
 
 task blink(led: Pin[Output]) {
-    state x: pct<u16> = 10%;
-    state y: pct<u8> = 0%;
-    state on: bool = false;
+    static x: pct<u16> = 10%;
+    static y: pct<u8> = 0%;
+    static on: bool = false;
     y = x.to(pct<u8>, .wrap);
     on = not on; led.set(on);
 }

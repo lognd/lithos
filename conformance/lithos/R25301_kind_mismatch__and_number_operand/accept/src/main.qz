@@ -1,6 +1,6 @@
 shared big: u8 = 0;
 task tally(n: shared u8) {
-    state on: bool = false;
+    static on: bool = false;
     on = true and on;
     n.write(1);
 }

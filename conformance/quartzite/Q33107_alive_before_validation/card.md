@@ -11,7 +11,7 @@ void on_offboard(const msg_t *m) {
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task offboard(cmd: Latest<SetpointMsg>) {     // SetpointMsg.thrust: ieee f32 from the bus
-    state thrust_ref: f32 = 0.0;
+    static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
     alive;
     let t = m.thrust.to(f32, .check) orelse return;
@@ -25,7 +25,7 @@ Expected: `Q33107 alive_before_validation`, layer: quartzite stage 3 (context gr
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task offboard(cmd: Latest<SetpointMsg>) {
-    state thrust_ref: f32 = 0.0;
+    static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
     let t = m.thrust.to(f32, .check) orelse return;
     thrust_ref = t;

@@ -1,9 +1,9 @@
-//! The statements and expressions of a task body (quartzite 3.1, 7, 8), slice subset: `state`s and
+//! The statements and expressions of a task body (quartzite 3.1, 7, 8), slice subset: `static`s and
 //! `let`s of type `bool`, an integer (`i8 i16 i32 u8 u16`) or `fixed<iN, f>`; `if`/`else`; `+ - *`
 //! (exact), the comparisons, `not`, unary `-` and `.to(T, ..)`.
 //!
 //! Every number carries its mantissa interval and its scale (a [`Num`]). `+ - *` never wrap: the
-//! interval of the result is computed, and a store (`let T`, `<state> = ..`, a `state` initial value)
+//! interval of the result is computed, and a store (`let T`, `<state> = ..`, a `static` initial value)
 //! needs the interval inside the target, else `R25001 narrowing_without_mode`. A scale that
 //! coarsens needs a rounding word (`R25009 fixed_precision_lost`); two scales in one operation are
 //! `Q25505 fixed_scales_mixed`. This toolchain computes in 32 bits, so an interval outside `i32` is a
@@ -24,12 +24,12 @@ use crate::types::{
 const STMT: &str = "a statement `<state> = <expr>;`, `<param>.set(<expr>);`, \
                     `let <name> [: <type>] = <expr>;` or `if <bool> { .. } [else { .. }]`";
 /// The expression forms, for a message.
-const EXPR: &str = "an expression: a `bool` or number literal, a `state` or `let`, `not`, `-`, \
+const EXPR: &str = "an expression: a `bool` or number literal, a `static` or `let`, `not`, `-`, \
                     `+ - *`, a comparison or `.to(<type>, ..)`";
 /// The state form, for a message.
-const STATE: &str = "`state <name>: <type> = <literal>;`";
+const STATE: &str = "`static <name>: <type> = <literal>;`";
 /// The types, for a message.
-const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16`, `fixed<iN, f>` with N in 8, 16, 32 or `fixed<int<a..=b>, f>` inside `i32` (`u32` and `int<a..=b>` for a `state` or `let`)";
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16`, `fixed<iN, f>` with N in 8, 16, 32 or `fixed<int<a..=b>, f>` inside `i32` (`u32` and `int<a..=b>` for a `static` or `let`)";
 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
@@ -181,7 +181,7 @@ impl<'a> Cx<'a> {
         stop
     }
 
-    /// Whether `name` is a `state` or a `let` number.
+    /// Whether `name` is a `static` or a `let` number.
     pub(super) fn names_a_number(&self, name: &str) -> bool {
         self.lookup(name).is_some()
     }
@@ -322,7 +322,7 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     };
     let at = Span::new(first.span().start, last.span().end);
     let text = at.text(rd.src);
-    // `u32` is read here only: a `state` or `let` holds it and copies it (split 1, N14-L484); every
+    // `u32` is read here only: a `static` or `let` holds it and copies it (split 1, N14-L484); every
     // computed use is refused by `u32_operand`, because the body computes in 32 signed bits
     if text.trim() == "u32" {
         return Ok(Ty::Num(U32));
@@ -341,7 +341,7 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     })
 }
 
-/// `state <name>: <type> = <literal>;`.
+/// `static <name>: <type> = <literal>;`.
 pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<()> {
     let [_, n, colon, rest @ ..] = ets else {
         return Err(unsupported_at(ets.get(2..).unwrap_or_default(), rd.src, STATE).into());
@@ -386,7 +386,7 @@ pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span
             return Err(Unsup::new(
                 v.span.text(rd.src),
                 v.span,
-                "a `state` initial value that is not a literal; write a literal",
+                "a `static` initial value that is not a literal; write a literal",
             )
             .into());
         }
@@ -426,11 +426,11 @@ pub(super) fn stmts<'n>(
             continue;
         }
         let ets = entry_trees(e, rd.src);
-        if ets.first().and_then(|t| word(t, rd.src)) == Some("state") {
+        if ets.first().and_then(|t| word(t, rd.src)) == Some("static") {
             return Err(Unsup::new(
-                "state",
+                "static",
                 e.span,
-                "a `state` after a statement; write every `state` first in the body",
+                "a `static` after a statement; write every `static` first in the body",
             )
             .into());
         }
@@ -617,7 +617,7 @@ fn shared_stmt(
     }
 }
 
-/// The infix operator of `+|= -|= +%= -%=`, the compound assignments of a `state` (N14-L489).
+/// The infix operator of `+|= -|= +%= -%=`, the compound assignments of a `static` (N14-L489).
 fn compound_infix(t: &Tt<'_>, src: &str) -> Option<&'static str> {
     ["+|", "-|", "*|", "+%", "-%"]
         .into_iter()
@@ -2174,7 +2174,7 @@ fn pair_typed(
     }
 }
 
-/// The interval of a `u32` `state` or `let`.
+/// The interval of a `u32` `static` or `let`.
 const U32: Num = Num {
     lo: 0,
     hi: 4_294_967_295,
@@ -2191,7 +2191,7 @@ fn u32_operand(rd: &Rd<'_>, n: Num, at: Span) -> R<()> {
             at,
             format!(
                 "a `u32` value ({}..={}) in a comparison, arithmetic or conversion; this toolchain \
-                 computes in 32 signed bits and only copies a `u32` between `state`, `let` and a literal",
+                 computes in 32 signed bits and only copies a `u32` between `static`, `let` and a literal",
                 n.lo, n.hi
             ),
         )

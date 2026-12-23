@@ -9,7 +9,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 95%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -21,7 +21,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }

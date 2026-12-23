@@ -16,7 +16,7 @@ const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.to
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
 const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const BLINK_TASK: &str =
-    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
+    "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }";
 /// A constant and a function that a body may use, declared after the task as in a prelude file.
 const PRELUDE: &str = "const turns: int<1..=32> = 7; const gain: bool = true; \
                        fn twice(a: u8, b: u8) -> u8 { return a; }";
@@ -62,7 +62,7 @@ fn program(body: &str, prelude: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     assert!(src.contains(BLINK_TASK));
     let task = format!(
-        "task blink(led: Pin[Output], s: Sensor<auto>, l: Latest<u8>) {{ state on: bool = false; \
+        "task blink(led: Pin[Output], s: Sensor<auto>, l: Latest<u8>) {{ static on: bool = false; \
          {body} led.set(on); }} {prelude}"
     );
     let src = src.replace(BLINK_TASK, &task).replace(
@@ -198,7 +198,7 @@ fn pid_program(call: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
         "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
-         state st: PidState<V<fixed<i16, 11>>> = .zero; \
+         static st: PidState<V<fixed<i16, 11>>> = .zero; \
          let i = s.read() orelse return; let e = 1; {call} led.set(true); }}"
     );
     let src = src.replace(BLINK_TASK, &task).replace(
@@ -307,7 +307,7 @@ fn pid_with_cfg(e: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
         "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
-         state st: PidState<V<fixed<i16, 11>>> = .zero; \
+         static st: PidState<V<fixed<i16, 11>>> = .zero; \
          let a = s.read() orelse return; let b = s.read() orelse return; \
          let v = std.control.pid({e}, cfg, &st, p.sat); led.set(true); }} {PID_CFG}"
     );
@@ -361,7 +361,7 @@ fn shared_program(decl: &str, body: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
         "shared cnt: {decl} = 0; \
-         task blink(led: Pin[Output], n: shared u8) {{ state on: bool = false; {body} led.set(on); }}"
+         task blink(led: Pin[Output], n: shared u8) {{ static on: bool = false; {body} led.set(on); }}"
     );
     let src = src
         .replace(BLINK_TASK, &task)
@@ -622,7 +622,10 @@ fn or_chains_left_to_right_and_a_number_operand_is_r25301() {
 #[test]
 fn hyst_within_orelse_and_const_writes_stay_refused_by_name() {
     for (body, word) in [
-        ("state m: bool hyst(on: 1 < 2, off: 1 > 2) = false;", "hyst"),
+        (
+            "static m: bool hyst(on: 1 < 2, off: 1 > 2) = false;",
+            "hyst",
+        ),
         ("let v = l.get() within 2ms orelse return;", "within"),
     ] {
         let why = refused(program(body, ""));

@@ -33,7 +33,7 @@ runtime { stack: board.sram[0x0F00..0x1000], init: [zero(.bss)], idle: wfi, pani
           measure_timer: board.tim16 }            // test builds only: this core has no cycle counter (28.4)
 let cause = board.reset_cause;
 let t = board.tim14.take(at: 2Hz +/- 1%, count: .edge);
-fn on_half(led: Pin<PA5>[Output]) inside interrupt { state on: bool = false; on = not on; led.set(on); }
+fn on_half(led: Pin<PA5>[Output]) inside interrupt { static on: bool = false; on = not on; led.set(on); }
 board.tim14.update -> on_half(board.led) budget 2us as beat;   // the profile path; t.update names the same source (22.3)
 supervise root: Watchdog(board.iwdg) every 2s startup 100ms { leaf beat; }
 ```
@@ -49,7 +49,7 @@ runtime { tick: periodic(board.tim14, at: 1kHz), dispatch: [board.spare(0)], bud
           stack: board.sram[0x0E00..0x1000], frames: board.sram.static, init: [zero(.bss)],
           idle: wfi, panic: reset_after(blackbox), timing: measured }   // measure_timer defaults to the budget_timer
 let cause = board.reset_cause;
-task blink(led: Pin<PA5>[Output]) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin<PA5>[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;   // binding cause decides the reset cause (16.2); the report prints it
 supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 ```
@@ -189,8 +189,8 @@ let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
 let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
 let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
-    state st_q: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_q: PidState<V<fixed<i16, 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
     let rf = r.get() orelse return;
     let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
@@ -260,7 +260,7 @@ unit nm_per_s = N*m/s;                                // 2.3 unit declaration: a
 calibration eps_cal at flash.cal version 1 compat backward checksum crc32 switch page_flip on .invalid -> safe_hold {
     assist_gain: f32 in 0..=3.0 from external("eol_tuning"), max_rate: nm_per_s<f32> in 1[N*m/s]..=50[N*m/s] from external("eol_tuning") }
 task assist(tq: Sensor<auto>) {
-    state torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m] on [mode.run.entry, mode.safe_hold.entry, .nonfinite] -> init;
+    static torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m] on [mode.run.entry, mode.safe_hold.entry, .nonfinite] -> init;
     let t = tq.read().to(f32, .check) orelse return error.TorqueSensor;   // Q25508 nonfinite_into_state gate
     let raw = eps_cal.assist_gain * t;
     torque_cmd = std.control.limiter(raw, max: -8[N*m]..=8[N*m], rate: eps_cal.max_rate);

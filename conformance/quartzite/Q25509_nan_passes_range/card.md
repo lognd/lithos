@@ -9,7 +9,7 @@ yaw_ref = hdg;                           // NaN accepted
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task heading(h: Latest<f32 | nan>) {
-    state yaw_ref: f32 = 0.0;
+    static yaw_ref: f32 = 0.0;
     let x = h.get() orelse return;
     if not (x in -3.1416..=3.1416) { return; }
     yaw_ref = x;
@@ -21,7 +21,7 @@ Expected: `Q25509 nan_passes_range`, layer: quartzite stage 2 (THIR, typed: nume
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task heading(h: Latest<f32 | nan>) {
-    state yaw_ref: f32 = 0.0;
+    static yaw_ref: f32 = 0.0;
     let x = h.get() orelse return;
     match x {
         nan => return,

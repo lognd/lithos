@@ -1042,7 +1042,7 @@ fn led_writes(trace: &LirTrace) -> Vec<bool> {
 /// agree, and the LED writes of the two dispatch entries are `first` and `second`.
 fn numeric_task(body: &str, first: &[bool], second: &[bool]) {
     let c = case("blinky");
-    let old = "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
+    let old = "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }";
     let src = source_text(&c);
     assert!(src.contains(old));
     let task = format!("task blink(led: Pin[Output]) {{\n{body}\n}}");
@@ -1120,7 +1120,7 @@ fn fixed_products_and_range_words_run_to_the_stated_values() {
 #[test]
 fn branches_and_a_persistent_state_run_to_the_stated_values() {
     numeric_task(
-        "    state n: i16 = 0;
+        "    static n: i16 = 0;
     let a: i16 = 100;
     let b: i16 = -7;
     if a > b {
@@ -1158,7 +1158,7 @@ fn a_long_body_runs_past_one_literal_pool_reach() {
 fn integer_division_and_modulo_run_to_the_stated_values() {
     let t = vec![true; 24];
     numeric_task(
-        "    state k: u8 = 4;
+        "    static k: u8 = 4;
     let n: i16 = -7;
     let p: i16 = 7;
     let m = k + 1;

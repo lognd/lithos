@@ -13,7 +13,7 @@ runtime { ..board.runtime }                        // the board's stated default
 let cause = board.reset_cause;                     // std.policy: the reset cause is read at startup (quartzite 16.2)
 
 task blink(led: Pin[Output]) {
-    state on: bool = false;                        // kept between runs
+    static on: bool = false;                        // kept between runs
     on = not on;
     led.set(on);
 }

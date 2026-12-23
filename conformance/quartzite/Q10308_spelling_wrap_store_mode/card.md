@@ -5,7 +5,7 @@ Rule: store mode u16 wrap (quartzite 2.6, 3.1). Layer: quartzite stage 1 (CST/AS
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-task count() { state c: u16 wrap = 0; c +%= 1; }
+task count() { static c: u16 wrap = 0; c +%= 1; }
 run count() every 10ms budget 5us;
 ```
 Expected: `Q10308 spelling_wrap_store_mode` at `src/main.qz:1:29`.

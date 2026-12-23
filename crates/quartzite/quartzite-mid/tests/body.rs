@@ -40,7 +40,7 @@ fn span(col: u32, end_col: u32) -> Span {
     }
 }
 
-/// `task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }`
+/// `task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }`
 fn blink() -> Task {
     Task {
         name: sym("blink"),
@@ -1601,7 +1601,7 @@ fn or_of_two_bools_lowers_to_their_disjunction() {
     assert_eq!(always, [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20)]);
 }
 
-/// `task cmp(led: Pin[Output]) { state a: u32 = <a>; state b: u32 = <b>; led.set(a <op> b); }` with the
+/// `task cmp(led: Pin[Output]) { static a: u32 = <a>; static b: u32 = <b>; led.set(a <op> b); }` with the
 /// compare `cmp` over the two states, run once; the LED write is on (`0x20`) or off (`0x20_0000`).
 fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
     let u32_ty = Ty::Num(quartzite_front::Num {
@@ -1961,7 +1961,7 @@ fn a_pct_state_is_lowered_as_its_mantissa_never_refused_and_never_a_plain_count(
         frac: 0,
         dec: 4,
     };
-    // `state a: pct<u16> = 37.5%` is the mantissa 3750; a == 3750 holds, a == 38 does not
+    // `static a: pct<u16> = 37.5%` is the mantissa 3750; a == 3750 holds, a == 38 does not
     let on = |want: i64| {
         let eq = Expr::Cmp(
             CmpOp::Eq,

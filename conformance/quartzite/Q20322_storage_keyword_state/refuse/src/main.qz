@@ -1,0 +1,1 @@
+task t() { state on: bool = false; }   // refused: the old storage keyword

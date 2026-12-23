@@ -9,7 +9,7 @@ acc = constrain(acc_cmd, -lim, lim);     // lo > hi: the result is always +|lim|
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task lateral(cmd: Latest<MpS2>, lim: Latest<MpS2>) {
-    state acc_ref: MpS2 = 0[m/s^2];
+    static acc_ref: MpS2 = 0[m/s^2];
     let a = cmd.get() orelse return;
     let m = lim.get() orelse return;
     acc_ref = clamp(a, -m, m);
@@ -21,7 +21,7 @@ Expected: `Q25409 clamp_bounds_unproved`, layer: quartzite stage 2 (THIR, typed:
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task lateral(cmd: Latest<MpS2>, lim: Latest<MpS2>) {
-    state acc_ref: MpS2 = 0[m/s^2];
+    static acc_ref: MpS2 = 0[m/s^2];
     let a = cmd.get() orelse return;
     let m = lim.get() orelse return;
     if m >= 0[m/s^2] { acc_ref = clamp(a, -m, m); }   // lo <= hi proved on this path

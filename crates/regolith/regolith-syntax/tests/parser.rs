@@ -49,7 +49,7 @@ fn print_of_parse_is_identity() {
 
 #[test]
 fn entries_end_at_separator_or_closing_brace() {
-    let src = "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }\nlet x = 1;";
+    let src = "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }\nlet x = 1;";
     let cst = clean(src, Some(Product::Quartzite));
     assert_eq!(entry_kinds(&cst).len(), 2);
     assert_eq!(first_block(&cst).entries().count(), 3);

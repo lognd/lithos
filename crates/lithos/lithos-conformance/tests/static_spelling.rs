@@ -19,13 +19,33 @@ const KEEP: &[(&str, &str)] = &[
     ("main.qz", "state count: u16 = 0;"),
     // the rows that name the refused word
     ("DECISIONS.md", "N14-M240"),
+    // galena rows and earlier decision rows keep the spelling they were decided in
+    ("DECISIONS.md", "id=\"ga-46\""),
+    ("DECISIONS.md", "id=\"n14-q189\""),
+    ("DECISIONS.md", "id=\"n14-l703\""),
+    ("CODES.md", "G50401 output_unregistered"),
+    ("card.md", "task t() { state on: bool = false; }"),
+    ("3_a_retired_spellings.md", ""),
+    ("3_7_per_language_idioms.md", "state phase"),
+    ("3_7_per_language_idioms.md", "state led_r"),
+    ("DECISIONS.md", "state it:"),
+    ("DECISIONS.md", "state record:"),
+    ("3_3_declaration_grammar.md", "state after:"),
+    ("11_6_bench_flow.md", "state first:"),
+    ("keywords.tsv", "`state x: T noreset"),
+    ("01_rules.md", "state unknown:"),
+    ("00_12_6_cards.md", "state unknown:"),
+    ("06_20_6_program_modes.md", "state included:"),
+    ("stateform.rs", "/// A state name:"),
+    ("stateform.rs", "\"state count: u16 = 0;\""),
+    ("keywords.md", "galena"),
     ("CODES.md", "Q20322 storage_keyword_state"),
     (
         "01_q20001_tier_type_feature_not_in_tier_type_or_uni.md",
         "Q20322 storage_keyword_state",
     ),
     // the parser's own refusal tests and the doc of the module that reads the form
-    ("diag.rs", "(B4)"),
+    ("diag.rs", "\"state on: bool = false;\""),
     ("stateform.rs", "state on: bool"),
 ];
 

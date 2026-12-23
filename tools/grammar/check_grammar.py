@@ -268,7 +268,7 @@ def main():
                 fo.write(f"{r['file']}\t{r['line']}\t{r['tag']}\t{int(r['passed'])}\t{r['exp_fail'][0] if r['exp_fail'] else ''}\t{r['far_line']}\t{' '.join(r['expected'])[:120]}\t{r['reason']}\n")
     # seed cases (D_shared 9.5)
     REFUSE = ['let x = a and b or c;', 'let x = a & b == c;', 'let x = a | b & c;', 'let x = a < b < c;', 'let v = 0.5L/s;', 'let a = 400mm^2;',
-              'let n = 007;', 'inst u = m#()(a: x);', 'let y = f(a: 1, 2);', 'policy { a: 1 b: 2 }', 'let s = "a\\qb";', 'state c: u16 = 0', 'let x = 5%3;']
+              'let n = 007;', 'inst u = m#()(a: x);', 'let y = f(a: 1, 2);', 'policy { a: 1 b: 2 }', 'let s = "a\\qb";', 'static c: u16 = 0', 'let x = 5%3;']
     REFUSE_CST = ['runtime { tick: board.tim6 at 1kHz; }', 'let myVar = 1;']
     CODED = [('quartzite', 'tsak regulate(fan: Pwm) { fan.duty(50%); }', 'R10212'), ('quartzite', 'task t() evry 1ms { }', 'R10212'),
              ('quartzite', 'let within = 3;', 'R10102'), ('quartzite', 'const float kp = 0.1f;', 'R10201'), ('galena', 'task t() every 1ms { }', 'R10204'),
@@ -338,7 +338,7 @@ def main():
               ('quartzite', 'watchdog wd { check_in [a, b]; }', 'Q10347'), ('quartzite', 'fn f() -> u8!(A | none) { }', 'Q10301'),
               ('quartzite', 'fn f() -> u8!none { }', 'Q10301'), ('quartzite', 'let n = a* b;', None), ('quartzite', 'let n = a -b;', None),
               ('quartzite', 'route r: a -> b;', 'Q10311'), ('quartzite', 'fn f() -> u8!A | B { }', 'Q10208'), ('quartzite', 'let x = a + try g();', 'Q10209'),
-              ('quartzite', 'state c: u8 wrap = 0;', 'Q10308'), ('quartzite', 'task t() every 1ms priority: 3 { }', 'Q10350'),
+              ('quartzite', 'static c: u8 wrap = 0;', 'Q10308'), ('quartzite', 'task t() every 1ms priority: 3 { }', 'Q10350'),
               ('quartzite', 'board.usart1.rxne -> on_rx(a) budget 2us priority: 3;', 'Q10350'), ('quartzite', '#[priority(3)] task t() every 1ms { }', None),
               ('quartzite', 'fn f() -> u8 ! none { }', 'NOT_Q'), ('quartzite', 'fn f() -> u8 !? { }', 'NOT_Q'), ('galena', 'module m(a: bool) on d { remask never(because: "x"); }', 'NOT_Q'),
               ('quartzite', '/// the loop dog\nwatchdog wd { check_in [a]; }', 'Q10347'), ('quartzite', 'fn g() { } // done\nwatchdog wd { check_in [a]; }', 'Q10347'),

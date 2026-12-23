@@ -8,7 +8,7 @@ void on_setpoint(const float q[4]) { slerp(q_ref, q_ref, q, 0.1f); }   // a NaN 
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: rot3<ieee f32, repr: quat> from the bus
-    state q_ref: rot3<f32, repr: quat> = .identity;
+    static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
     q_ref = slerp(q_ref, m.att, 0.125);
 }
@@ -19,7 +19,7 @@ Expected: `Q25508 nonfinite_into_state`, layer: quartzite stage 2 (THIR, typed: 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task setpoint(cmd: Latest<QuatMsg>) {
-    state q_ref: rot3<f32, repr: quat> = .identity;
+    static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
     let a = m.att.to(rot3<f32, repr: quat>, .check) orelse return;   // the trust-boundary gate (5 item 3)
     q_ref = slerp(q_ref, a, 0.125);
@@ -33,7 +33,7 @@ void on_setpoint(const float q[4]) {
     slerp(q_ref, q_ref, q, 0.1f);
 }
 ```
-Why better: every path from a port into a `state` is found by the compiler, so a forgotten `isfinite` cannot exist.
+Why better: every path from a port into a `static` is found by the compiler, so a forgotten `isfinite` cannot exist.
 
 Test:
 ```toml

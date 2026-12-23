@@ -1,2 +1,2 @@
-state filt: degC<f32> ema(tau: 90ms) = 20degC;     // alpha = dt / (tau + dt): 0.1 at dt = 10ms; dt from the run line
+static filt: degC<f32> ema(tau: 90ms) = 20degC;     // alpha = dt / (tau + dt): 0.1 at dt = 10ms; dt from the run line
 filt = t;

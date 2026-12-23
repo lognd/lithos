@@ -97,7 +97,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `adc`, `capture`, `pulse`, `count`, `per_rev`, `on`, `ref`, `rails`, `oversample`, `noise`, `bandwidth`, `dc`, `map`, `divider`, `calibrate`, `reset`, `via`, `echo`, `edge`, `through` | C | sensor header clauses | collision: `ref` is also the cuprite `temp_assumed` reference (`ref .pad`) and the fluorite reference node; `adc`, `ref`, `dc`, `rails`, `divider`, `bandwidth` are electronics words; glossary lines; `rails` weak (reserved end counts) |
 | `sat`, `trap` | C | store-mode slot words | `sat` weak (saturate); glossary line |
 | `reinit_on_fault`, `age` | C | declaration clauses | guessable |
-| `lifecycle`, `init`, `reset_on`, `carry_over`, `on_nonfinite`, `track`, `mirrored`, `ecc` | C | `state` lifecycle and storage qualifiers | `ecc` fail alone; glossary line |
+| `lifecycle`, `init`, `reset_on`, `carry_over`, `on_nonfinite`, `track`, `mirrored`, `ecc` | C | `static` lifecycle and storage qualifiers | `ecc` fail alone; glossary line |
 | `alive` | C | statement: the leaf reports alive (`Q33107 alive_before_validation`) | guessable |
 | `commit` | C | `commit { .. } at e;` coherent multi-field write (CANON K25) | guessable |
 | `relax` | C | a mode-scoped relaxation with a waiver | weak; glossary line |
@@ -111,7 +111,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `mode`, `entry`, `safe`, `power`, `dormant`, `ignore` | C | program modes and their transitions | `safe` weak; glossary line |
 | `speaks` | C | a driver's proto relation | weak; glossary line |
 | `.to`, `.round`, `.sat`, `.wrap`, `.check`, `.exact`, `.zoh`, `.tustin` | std | conversion and discretization method words (std names, not keywords) | guessable to engineers |
-| `state`, `param`, `source`, `derived`, `release`, `type`, `thread`, `plant` | P | item heads used in quartzite s19, s20, s22, s41 and lithos 4.9, 4.12, 14.5 (a stored state, a parameter, an event source, a derived declaration, a release block, a type alias, a stream, a thread (v1), a plant model) (position: head; registered nov14, decision N14-S3) | guessable |
+| `param`, `source`, `derived`, `release`, `type`, `thread`, `plant` | P | item heads used in quartzite s19, s20, s22, s41 and lithos 4.9, 4.12, 14.5 (a parameter, an event source, a derived declaration, a release block, a type alias, a stream, a thread (v1), a plant model) (position: head; registered nov14, decision N14-S3) | guessable |
 | `on`, `ready`, `via` | C | sensor header clauses: the part mode, the trigger, the part, the readiness condition, the path the reading takes (position: clause; registered nov14, decision N14-S3) | guessable |
 | `angle`, `bound`, `domain`, `max_rate`, `steps` | C | clause words: an angle-domain axis, a bound, a domain, the maximum event rate, a step count (position: clause; registered nov14, decision N14-S3) | guessable |
 | `extern`, `export`, `lib`, `ram`, `masks`, `reentrant` | C | foreign C in a firmware program (quartzite 41.10a, tier v0; decision N14-Q217) | `extern` guessable to C programmers; the rest domain words |
@@ -617,7 +617,7 @@ A row of the tables above that lists several words under one caption; here each 
 | kernel | `compare` | a ladder print line, one per `compares[]` entry (`compare b2b bitexact <observable> ref <rung>`, lithos 11.10); no source clause spells it |
 | kernel | `bitexact` | comparison mode: the two runs agree bit for bit (fixed-point back-to-back) |
 | quartzite | `var` | mutable binding |
-| quartzite | `static` | static storage |
+| quartzite | `static` | static storage; in a task or handle body `static x: T = init;` is cross-release storage kept from release to release |
 | quartzite | `shared` | [head] cross-context storage; [qualifier] type qualifier (grammar.ebnf.md <QUAL>) |
 | quartzite | `fn` | [head] a function declaration (`fn name(params) -> T!E { .. }`); its kind word (`pure`, `anytime`, `interrupt`, `syscall`) goes before it; [head2] a function with no effect; [head2] a function evaluated at compile time; [head2] a function whose result is a derived carry, called with `derived`; [head2] a solver that returns its best answer when its budget ends; [head2] a function that runs as an interrupt handler; [head2] a function callable across the kernel boundary; [head2] a function that runs as a kernel thread; [head2] a function the compiler must show free of trap sites: it insists on the inferred absence of the `traps` effect |
 | quartzite | `pure` | [head] `pure fn`: a function with the empty effect set, checked; `const fn` is pure with constant arguments; [head2] a function with no effect |
@@ -704,11 +704,11 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `trap` | store mode `trap` in the slot after a binding's type: a store outside the type's range traps (the chip stops on the fault) where `sat` would clamp it |
 | quartzite | `reinit_on_fault` | on a `shared` declaration: a reader sees the last whole value or the initializer after a writer's restart, never a torn one |
 | quartzite | `age` | `age(x)`: the time since `x` was last written; `require fresh: age(x) <= 2s;` bounds data age (21.5) |
-| quartzite | `lifecycle` | `lifecycle { init = ..; reset_on [..] to ..; }` on a `state`: its initial value and reset events across mode entries and faults |
-| quartzite | `init` | the initial value of a `state` in its `lifecycle` (`init = .zero;`), and the `init:` startup steps of an entry |
-| quartzite | `reset_on` | `reset_on [<events>] to <value>`: the events after which a `state` is reset |
-| quartzite | `carry_over` | `carry_over [<events>]`: keeps a `state` across the listed mode changes; a counted waiver (27.4) |
-| quartzite | `on_nonfinite` | [clause] `on_nonfinite to <value>`: what a `state` takes when a stored float becomes NaN or infinite; [lead] what a lifecycle state does on a non-finite value |
+| quartzite | `lifecycle` | `lifecycle { init = ..; reset_on [..] to ..; }` on a `static`: its initial value and reset events across mode entries and faults |
+| quartzite | `init` | the initial value of a `static` in its `lifecycle` (`init = .zero;`), and the `init:` startup steps of an entry |
+| quartzite | `reset_on` | `reset_on [<events>] to <value>`: the events after which a `static` is reset |
+| quartzite | `carry_over` | `carry_over [<events>]`: keeps a `static` across the listed mode changes; a counted waiver (27.4) |
+| quartzite | `on_nonfinite` | [clause] `on_nonfinite to <value>`: what a `static` takes when a stored float becomes NaN or infinite; [lead] what a lifecycle state does on a non-finite value |
 | quartzite | `track` | `reset_on [..] to track(e)`: sets the state so its output equals `e` at the reset (bumpless transfer) |
 | quartzite | `mirrored` | `mirrored(complement)` after a state's type: the value is stored twice and checked on read |
 | quartzite | `ecc` | `ecc`: an error-correcting code: galena's `ecc` encoding (v0.5) and quartzite's `ecc` storage placement, which reads data back through the code (`Q88004 ecc_unsupported` on a part without it; the older spelling `edac` is retired) |
@@ -771,7 +771,7 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `check` | `startup.identity: check`: the program reads MCU and board revision first in state S1 (16.2) |
 | quartzite | `zoh` | `.zoh`: zero-order-hold discretization (`tf.to(z, .zoh, ts: 1ms)`) |
 | quartzite | `tustin` | `.tustin(prewarp: f)`: bilinear (Tustin) discretization, optional prewarp |
-| quartzite | `state` | `state x: T = init;`: cross-release storage in a task frame, kept from release to release |
+| quartzite | `state` | the retired storage keyword; write `static` (`Q20322 storage_keyword_state`) |
 | quartzite | `param` | `param k: T from <task> commit at <event>;`: a parameter written by a slower context and committed at an event |
 | quartzite | `source` | `source <name>: event(..) ..`: an event source, with its `max_rate` and `on_storm` clauses (20.1, 21.3) |
 | quartzite | `derived` | `derived`: as a keyword, a value a producer computed, read from a carry; as a carry header value, `origin: derived`, a file a producer wrote |
@@ -1359,7 +1359,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `identity` | quartzite: `identity` of a part or board: the readable fact (an id register, strap pins, an OTP word) that startup compares with the `use` line under `startup.identity: check` (16.2); cuprite: board identity: `identity: strap([<pin>, ..], levels: [..]) \| otp(<part>, <field>, <value>) \| none(because: "..");` (cuprite 7.3, Board identity and net roles) |
 | `impl` | quartzite: `impl`: `impl_result`, the place-and-route result carry; galena: the implementation body; `impl <cell>` or `impl vendor "<sv module>"` selects a vendor impl |
 | `in_modes` | cuprite: `in_modes: [<modes>]` on a sense chain: the power modes it may be read in (default `drive` and `brake`); fluorite: `in_modes [<modes>]` after `controlled_by`: the modes in which one port drives the shared speed |
-| `init` | quartzite: the initial value of a `state` in its `lifecycle` (`init = .zero;`), and the `init:` startup steps of an entry; galena: `state x: T noreset init v;`: the power-up value of a register with no reset (`G90104 powerup_init_unsupported` on a kit without power-up init) |
+| `init` | quartzite: the initial value of a `static` in its `lifecycle` (`init = .zero;`), and the `init:` startup steps of an entry; galena: `state x: T noreset init v;`: the power-up value of a register with no reset (`G90104 powerup_init_unsupported` on a kit without power-up init) |
 | `inst` | galena: the only way to create hardware from a module; cuprite: board entries of 7.3a |
 | `invariant` | quartzite: `invariant <expr>;` in a v0.5 controller `model`: a predicate every step must keep; galena: `invariant <name>: <expr>;` in a model: a predicate every step of the refinement must keep |
 | `kind` | galena: `kind .block` (or another kit memory kind) on a `mem`; and the kind of an elaboration parameter (`name: kind`); hematite: bearing-life check key: the bearing kind (ball or roller); also a characteristic row's kind; fluorite: meter field: a `std.meters` word (`.magnetic`, `.orifice`, `.pressure_gauge`, `.thermocouple`) |
@@ -1384,7 +1384,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `rail` | quartzite: `rail <name>: <enable> settle <d>;`: a switched supply rail, a linear resource with typestate `Rail[Off \| Rising \| On]` (16.2); cuprite: `rail`: a supply-voltage net with exactly one source, such as 3V3 |
 | `ref` | quartzite: `ref <source>` on an `adc` sensor: the reference the counts are measured against (`ref board.vrefint`); cuprite: `ref <name>: <kind>;`: a reference node (signal ground, chassis); grounds join only by a declared `bond` |
 | `relax` | quartzite: a mode-scoped relaxation with a waiver; galena: a multicycle path claim (`relax 2cycles when g for path a -> b`) |
-| `reset_on` | quartzite: `reset_on [<events>] to <value>`: the events after which a `state` is reset; galena: a field reset by an event (`reset_on <wd>.trip`) |
+| `reset_on` | quartzite: `reset_on [<events>] to <value>`: the events after which a `static` is reset; galena: a field reset by an event (`reset_on <wd>.trip`) |
 | `rev` | cuprite: `rev <r>` in a board header: the revision; a new revision is a new `board .. rev ..` block; hematite: the revision string of an `item:` or `drawing:` field |
 | `ro` | quartzite: register field access after the field type: read-only (`CHIP_ID: u8 ro`); galena: regmap access word: the field is read-only to software and written by logic |
 | `roughness` | hematite: contact field: `roughness: Ra(..)`, the surface roughness of the faces; fluorite: pipe field: the wall roughness band read by the friction correlation |
@@ -1396,8 +1396,8 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `spare` | quartzite: `board.spare(n)`: a vector the part does not use, which `runtime { dispatch: [..] }` may take as a dispatcher level (20.4); cuprite: `spare <cable>.<conductor>;`: a declared unrouted conductor of a cable |
 | `speed` | quartzite: `domain speed` on a `source`: an event source whose arrivals follow shaft speed; its inter-arrival band is derived from `max_rate` (20.1); fluorite: pump field: the shaft speed, a literal or a driven port |
 | `stack` | quartzite: `stack: <region range>`: the system stack region the stack bound is checked against (24.3); hematite: `stack` in a mate's `paths`: tolerance stacks may cross the mate |
-| `state` | quartzite: `state x: T = init;`: cross-release storage in a task frame, kept from release to release; galena: a register in the module domain |
-| `static` | quartzite: static storage; hematite: check kind (CANON K47): static strength of a part under a load case, by the `method` modes |
+| `state` | quartzite: the retired storage keyword, write `static` (`Q20322 storage_keyword_state`); galena: a register in the module domain |
+| `static` | quartzite: static storage, and in a task or handle body cross-release storage (`static x: T = init;`); hematite: check kind (CANON K47): static strength of a part under a load case, by the `method` modes |
 | `surge` | cuprite: port transient field: `{ level, duration, z_src }` of the surge the port must survive; fluorite: `surge`: the pressure transient when a valve closes or a pump trips, a `surge` row of a `demand` over the event axis, proved inline only from a registry law marked `conservative` |
 | `temp` | hematite: `temp:` in a material's `valid: { temp: .. }` box: the temperature band its property rows hold over; fluorite: the temperature band of a medium state box (`valid: { temp: .., p: .. }`) |
 | `through` | quartzite: names the stream or chain a routed sensor reading is read through; hematite: `through [<mates>]` in a stack: the mates the stack path must cross |

@@ -105,7 +105,7 @@ Validated with `tools/conformance_lint.py` (no new finding) and `tools/grammar/c
       between the kernel CST check and these stage 2 codes is stated.
     - Already listed by ~QCF4TWP: `loop bound n` and `while c bound n benign(..)` (`Q19901`,
       `Q34203`, `Q34213`, `Q34245`), `mux .. shared` (`Q20307`), `anytime .. step budget`
-      (`Q25404`), filter `state` clauses (`Q26007`, `Q26403`), `hardened if` (`Q28502`).
+      (`Q25404`), filter `static` clauses (`Q26007`, `Q26403`), `hardened if` (`Q28502`).
 22. Still stubs that the toolchain 0.1 rule (14.6: every code an example raises is full) needs:
     `Q34116 lock_order_cycle` (example `s41_102`, `#![profile(kernel)]`; no kernel-profile prelude,
     gap2 D10). The B17.5 card's `orelse return` fix has no case: its code `Q51005 reg_rc_second_read`

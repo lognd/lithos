@@ -20,7 +20,7 @@ const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.to
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
 const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const BLINK_TASK: &str =
-    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }";
+    "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }";
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -296,7 +296,7 @@ fn the_reader_table_is_read_by_a_task_state() {
         // the initial value is the low bound, written as the exact decimal of `lo / 2^f`
         let lit = row.value_lo.expect("every row states its low bound");
         let items = ok(&format!(
-            "task blink(led: Pin[Output]) {{ state s: {} = {lit}; state on: bool = false; led.set(on); }}",
+            "task blink(led: Pin[Output]) {{ static s: {} = {lit}; static on: bool = false; led.set(on); }}",
             row.written
         ));
         let st = &items.tasks[0].states[0];
@@ -309,7 +309,7 @@ fn the_reader_table_is_read_by_a_task_state() {
 fn every_other_spelling_is_refused_by_a_task_state() {
     for text in REFUSE {
         let got = with_task(&format!(
-            "task blink(led: Pin[Output]) {{ state s: {text} = 0; state on: bool = false; led.set(on); }}"
+            "task blink(led: Pin[Output]) {{ static s: {text} = 0; static on: bool = false; led.set(on); }}"
         ));
         assert!(got.is_err(), "{text} must not be read: {got:?}");
     }
@@ -368,8 +368,8 @@ fn a_fn_to_target_without_a_range_word_is_r25001() {
 fn a_task_state_stores_the_exact_mantissa_of_its_literal() {
     for (lit, mantissa) in [("0", 0), ("0.5", 4096), ("1", 8192), ("0.0001220703125", 1)] {
         let items = ok(&format!(
-            "task blink(led: Pin[Output]) {{ state s: fixed<int<0..=8192>, 13> = {lit}; \
-             state on: bool = false; led.set(on); }}"
+            "task blink(led: Pin[Output]) {{ static s: fixed<int<0..=8192>, 13> = {lit}; \
+             static on: bool = false; led.set(on); }}"
         ));
         let st = &items.tasks[0].states[0];
         assert_eq!(st.ty, num(0, 8192, 13), "{lit}");
@@ -378,8 +378,8 @@ fn a_task_state_stores_the_exact_mantissa_of_its_literal() {
     // one count over and one count under are not the type's values: never clamped
     for lit in ["1.0001220703125", "-0.0001220703125", "2"] {
         let c = codes(with_task(&format!(
-            "task blink(led: Pin[Output]) {{ state s: fixed<int<0..=8192>, 13> = {lit}; \
-             state on: bool = false; led.set(on); }}"
+            "task blink(led: Pin[Output]) {{ static s: fixed<int<0..=8192>, 13> = {lit}; \
+             static on: bool = false; led.set(on); }}"
         )));
         assert_eq!(c, ["R25001"], "{lit}");
     }
@@ -388,8 +388,8 @@ fn a_task_state_stores_the_exact_mantissa_of_its_literal() {
 #[test]
 fn a_task_to_target_and_let_carry_the_interval() {
     let items = ok(
-        "task blink(led: Pin[Output]) { state x: fixed<i16, 13> = 0; state y: fixed<int<0..=8192>, 13> = 0; \
-         state on: bool = false; let r = x.to(fixed<int<0..=8192>, 13>, .round, .sat); y = r; \
+        "task blink(led: Pin[Output]) { static x: fixed<i16, 13> = 0; static y: fixed<int<0..=8192>, 13> = 0; \
+         static on: bool = false; let r = x.to(fixed<int<0..=8192>, 13>, .round, .sat); y = r; \
          led.set(on); }",
     );
     let t = &items.tasks[0];
@@ -412,7 +412,7 @@ fn a_task_to_target_and_let_carry_the_interval() {
 fn a_task_to_target_without_a_range_word_is_r25001() {
     // without the range word: R25001, as for any narrowing
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { state x: fixed<i16, 13> = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { static x: fixed<i16, 13> = 0; static on: bool = false; \
          let r = x.to(fixed<int<0..=8192>, 13>, .round); led.set(on); }",
     ));
     assert_eq!(c, ["R25001"]);
@@ -421,7 +421,7 @@ fn a_task_to_target_without_a_range_word_is_r25001() {
 #[test]
 fn a_task_let_annotation_carries_the_interval() {
     let items = ok(
-        "task blink(led: Pin[Output]) { state x: fixed<int<0..=100>, 13> = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { static x: fixed<int<0..=100>, 13> = 0; static on: bool = false; \
          let r: fixed<int<0..=8192>, 13> = x; led.set(on); }",
     );
     assert_eq!(items.tasks[0].locals[0].ty, num(0, 8192, 13));
@@ -460,8 +460,8 @@ fn a_sum_into_i16_needs_a_range_word() {
 #[test]
 fn a_sum_beside_another_scale_is_q25505_unchanged() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { state a: fixed<int<0..=8192>, 13> = 0; \
-         state b: fixed<i16, 12> = 0; state s: fixed<i32, 13> = 0; state on: bool = false; \
+        "task blink(led: Pin[Output]) { static a: fixed<int<0..=8192>, 13> = 0; \
+         static b: fixed<i16, 12> = 0; static s: fixed<i32, 13> = 0; static on: bool = false; \
          s = (a + b).to(fixed<i32, 13>); led.set(on); }",
     ));
     assert_eq!(c, ["Q25505"]);
@@ -471,8 +471,8 @@ fn a_sum_beside_another_scale_is_q25505_unchanged() {
 #[ignore = "waits for Q25516 (D1 ticket C3 is not landed: no crate names the code yet)"]
 fn a_pct_beside_the_ranged_fixed_is_q25516() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { state p: pct<u8> = 10%; state q: fixed<int<0..=100>, 2> = 0; \
-         state on: bool = false; let r = p + q; led.set(on); }",
+        "task blink(led: Pin[Output]) { static p: pct<u8> = 10%; static q: fixed<int<0..=100>, 2> = 0; \
+         static on: bool = false; let r = p + q; led.set(on); }",
     ));
     assert_eq!(c, ["Q25516"]);
 }

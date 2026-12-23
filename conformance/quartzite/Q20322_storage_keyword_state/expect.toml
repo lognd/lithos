@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20322_storage_keyword_state/
+schema = 1
+code = "Q20322"
+slug = "storage_keyword_state"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["to repair", "static"]
+witness = {}
+[accept]
+allow = []

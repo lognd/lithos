@@ -119,8 +119,8 @@ let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
 let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
 let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
-    state st_q: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_q: PidState<V<fixed<i16, 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
     let rf = r.get() orelse return;
     let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
@@ -498,8 +498,8 @@ shared batt_mv: mV<u16> +/- auto = 0mV;               // the reading's bound tra
 let cause = board.reset_cause;                        // bound at top level: meets startup.reset_cause: must_read of std.policy (quartzite 16.2)
 
 task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Pin[Output], load: Pin[Output]) {
-    state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
-    state failed_reads: u16 = 0;
+    static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
+    static failed_reads: u16 = 0;
     let r = batt.read() within 2ms orelse { failed_reads +|= 1; return; };
     mv.write(r);
     low.feed(r);

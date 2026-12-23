@@ -485,8 +485,8 @@ fn sat_cases() -> Vec<Case> {
         "a saturating product whose corners pass 63 bits",
         "Q25515",
         program(&blinky_with(
-            "state on: bool = false;",
-            "state on: bool = false; state a: u32 = 0; state b: u32 = 0; let q = a *| b;",
+            "static on: bool = false;",
+            "static on: bool = false; static a: u32 = 0; static b: u32 = 0; let q = a *| b;",
         )),
     )]
 }
@@ -591,7 +591,7 @@ fn item_cases() -> Vec<Case> {
             "a `?T` read from a Latest and used as a plain argument",
             "Q25802",
             program(&blinky_with(
-                "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
                 "task blink(led: Pin[Output], l: Latest<u8>) { let v = twice(l.get(), 1); led.set(true); }",
             )),
         ),
@@ -600,7 +600,7 @@ fn item_cases() -> Vec<Case> {
             "Q34101",
             program(
                 &blinky_with(
-                    "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+                    "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
                     "shared cnt: u8 = 0; task blink(led: Pin[Output], n: shared u8) { n = 1; led.set(true); }",
                 )
                 .replacen("run blink(board.led) ", "run blink(board.led, cnt) ", 1),
@@ -610,7 +610,7 @@ fn item_cases() -> Vec<Case> {
             "a bare reading compared as a bool",
             "R25406",
             program(&blinky_with(
-                "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
                 "task blink(led: Pin[Output], s: Sensor<auto>) { let v = s.read() orelse return; if v > 3V { led.set(true); } }",
             )),
         ),
@@ -731,32 +731,32 @@ fn item_cases() -> Vec<Case> {
             "a widening store without a mode",
             "R25001",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state n: i8 = 0; n = n + n;",
+                "static on: bool = false;",
+                "static on: bool = false; static n: i8 = 0; n = n + n;",
             )),
         ),
         case(
             "a coarser scale without a rounding word",
             "R25009",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; a = b;",
+                "static on: bool = false;",
+                "static on: bool = false; static a: fixed<i16, 11> = 0; static b: fixed<i16, 15> = 0; a = b;",
             )),
         ),
         case(
             "a wrap over a decimal scale",
             "Q25517",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state a: pct<u16> = 0%; state b: pct<u8> = 0%; b = a.to(pct<u8>, .wrap);",
+                "static on: bool = false;",
+                "static on: bool = false; static a: pct<u16> = 0%; static b: pct<u8> = 0%; b = a.to(pct<u8>, .wrap);",
             )),
         ),
         case(
             "two scales in one operation",
             "Q25505",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; state c: fixed<i32, 15> = 0; c = a + b;",
+                "static on: bool = false;",
+                "static on: bool = false; static a: fixed<i16, 11> = 0; static b: fixed<i16, 15> = 0; static c: fixed<i32, 15> = 0; c = a + b;",
             )),
         ),
         case(
@@ -784,24 +784,24 @@ fn item_cases() -> Vec<Case> {
             "a bare number where a pct value is expected",
             "Q25512",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state p: pct<u16> = 5;",
+                "static on: bool = false;",
+                "static on: bool = false; static p: pct<u16> = 5;",
             )),
         ),
         case(
             "a bare slash on numbers",
             "Q25304",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state a: i16 = 0; let q = a / 2;",
+                "static on: bool = false;",
+                "static on: bool = false; static a: i16 = 0; let q = a / 2;",
             )),
         ),
         case(
             "a divisor that may be zero",
             "Q45301",
             program(&blinky_with(
-                "state on: bool = false;",
-                "state on: bool = false; state a: i16 = 0; state d: u8 = 1; let q = a /_ d;",
+                "static on: bool = false;",
+                "static on: bool = false; static a: i16 = 0; static d: u8 = 1; let q = a /_ d;",
             )),
         ),
         case(

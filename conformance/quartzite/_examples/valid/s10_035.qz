@@ -1,1 +1,1 @@
-state i_term: A<f32> = 0A on [mode.align.entry, mode.drive.entry, .disarm, .nonfinite] -> init;
+static i_term: A<f32> = 0A on [mode.align.entry, mode.drive.entry, .disarm, .nonfinite] -> init;

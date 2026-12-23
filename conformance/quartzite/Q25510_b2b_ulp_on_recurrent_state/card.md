@@ -3,7 +3,7 @@ Rule: `b2b within n ulp` on a recurrent f32 observable (CANON K19) (28.1). Layer
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-task att() { state q_ref: rot3<f32, repr: quat> = .identity; }
+task att() { static q_ref: rot3<f32, repr: quat> = .identity; }
 suite numerics { b2b within 4 ulp on [att.q_ref] }
 ```
 Fix (`accept/`): `b2b within(a6) on [att.q_ref]` with an authored `a6` band (28.1).

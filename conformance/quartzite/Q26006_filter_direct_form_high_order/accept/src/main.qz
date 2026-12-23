@@ -2,7 +2,7 @@ const h1: tf<s> = 1 / (1 + s * 10ms);
 const h4 = (h1 * h1 * h1 * h1).to(z, .tustin(prewarp: none), ts: 1ms);
 shared cmd: A<f32> = 0A;
 task smooth(c: shared A<f32>) {
-    state y: A<f32> sat filter(h4) realization(.df1) output(.end_of_release) = 0A;
+    static y: A<f32> sat filter(h4) realization(.df1) output(.end_of_release) = 0A;
     y = c.read();
 }
 run smooth(cmd) every 1ms deadline 1ms budget 20us;

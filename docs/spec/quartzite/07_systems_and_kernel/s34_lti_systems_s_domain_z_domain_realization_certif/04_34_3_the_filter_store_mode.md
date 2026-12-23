@@ -1,8 +1,8 @@
 # 34.3 The `filter` store mode
 
 ```quartzite
-state t: degC<f32> sat filter(h_s.to(z, .tustin(prewarp: 1Hz))) realization(.df2t) output(.end_of_release) = 20degC;   // ts from the run line; Q25609 store_mode_period_unknown if unknown
-state u: V<q15>    sat filter(c_z) realization(.sos) sections(derived) rounding(.trunc) output(.next_release) = 0V;
+static t: degC<f32> sat filter(h_s.to(z, .tustin(prewarp: 1Hz))) realization(.df2t) output(.end_of_release) = 20degC;   // ts from the run line; Q25609 store_mode_period_unknown if unknown
+static u: V<q15>    sat filter(c_z) realization(.sos) sections(derived) rounding(.trunc) output(.next_release) = 0V;
 ```
 
 - The state is the order of `H`, in the stored type's format, in the task frame. `H`'s input and output units must match the sample and the binding (`Q25601 filter_unit_mismatch`).

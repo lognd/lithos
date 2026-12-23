@@ -2447,7 +2447,7 @@ refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a.board_netlist as board;
 test bringup for board {
-    task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
+    task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
     step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" { run blink(board.led) every 500ms budget 20us; }
 }
 ```
@@ -2473,7 +2473,7 @@ accept/src/t.qz:
 ```quartzite
 use cuprite:t@a.board_netlist as board;
 test bringup for board {
-    task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
+    task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
     step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" { run blink(board.led) every 500ms budget 20us; }
 }
 ```

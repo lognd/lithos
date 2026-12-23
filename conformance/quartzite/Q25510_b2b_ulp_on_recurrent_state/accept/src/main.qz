@@ -1,2 +1,2 @@
-task att() { state q_ref: rot3<f32, repr: quat> = .identity; }
+task att() { static q_ref: rot3<f32, repr: quat> = .identity; }
 suite numerics { b2b within(a6) on [att.q_ref] }

@@ -1117,7 +1117,7 @@ pub enum Ty {
     Num(Num),
 }
 
-/// A `state`: `bool`, an integer or a `fixed<iN, f>` number.
+/// A `static`: `bool`, an integer or a `fixed<iN, f>` number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct State {
     /// The name.
@@ -1131,7 +1131,7 @@ pub struct State {
 }
 
 /// A declared type that is no scalar: a name with type arguments, `PidState<V<fixed<i16, 11>>>`,
-/// or a scalar leaf inside one (IC bump: added with the aggregate `state`).
+/// or a scalar leaf inside one (IC bump: added with the aggregate `static`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DeclTy {
     /// `bool`, an integer or `fixed<iN, f>`.
@@ -1172,8 +1172,8 @@ pub enum DeclTy {
     },
 }
 
-/// A `state` of an aggregate type, initialised `.zero` (its lifecycle `init`), as
-/// `state st: PidState<V<fixed<i16, 11>>> = .zero;` (IC bump: added with the aggregate `state`).
+/// A `static` of an aggregate type, initialised `.zero` (its lifecycle `init`), as
+/// `static st: PidState<V<fixed<i16, 11>>> = .zero;` (IC bump: added with the aggregate `static`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggState {
     /// The name.
@@ -1561,7 +1561,7 @@ pub enum RangeMode {
 pub enum Expr {
     /// `true` or `false`.
     Bool(bool),
-    /// A `state`, by index in [`Task::states`].
+    /// A `static`, by index in [`Task::states`].
     State(u32),
     /// `not e`.
     Not(Box<Expr>),
@@ -1787,7 +1787,7 @@ pub enum Rich {
         /// The arguments, in order.
         args: Vec<Rich>,
     },
-    /// `&<state>`: a reference to an aggregate `state`.
+    /// `&<state>`: a reference to an aggregate `static`.
     Ref(Symbol),
     /// `<v>.<field>`.
     Field {
@@ -1843,9 +1843,9 @@ pub struct Task {
     pub name: Symbol,
     /// The parameters.
     pub params: Vec<Param>,
-    /// The `state` declarations.
+    /// The `static` declarations.
     pub states: Vec<State>,
-    /// The `state`s of an aggregate type, initialised `.zero`, in source order.
+    /// The `static`s of an aggregate type, initialised `.zero`, in source order.
     pub aggregates: Vec<AggState>,
     /// Every `let` of the body, in source order; a nested `let` is visible to its block only.
     pub locals: Vec<Local>,

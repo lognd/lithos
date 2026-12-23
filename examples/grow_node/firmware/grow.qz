@@ -19,7 +19,7 @@ let shade = tim8.ch(1).pwm(out: board.servo_sig);
 let step_pulse = tim1.ch(1).pwm(out: board.step_pulse);
 let heat = tim1.ch(2).pwm(out: board.heat_gate);   // time-proportioning at tim1's 1 kHz period
 task control(t: Sensor<auto>, soil: Sensor<auto>, sp: Latest<Setpoint>, heat: Saturating<Pwm>, pump: Pin[Output]) {
-    state st: PidState<V<fixed<i16, 11>>> = .zero;
+    static st: PidState<V<fixed<i16, 11>>> = .zero;
     let tc = t.read() orelse return;
     let ms = soil.read() orelse return;
     let s = sp.get() orelse return;

@@ -8,7 +8,7 @@ let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
 let enc = board.tim3.count(per_rev: 4096);
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);
     let rf = r.get() orelse return;
     let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);

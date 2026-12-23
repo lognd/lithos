@@ -22,7 +22,7 @@ task monitor(v: Sensor<auto>, ca: Sensor<auto>, cb: Sensor<auto>, cause: &ResetC
 adc1.eos -> run monitor(v_batt, cont_a, cont_b, &cause) deadline 5ms budget 100us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; leaf flight; }
 task flight(f: Latest<Fix>) {
-    state ticks: u16 = 0;                                   // flight ticks since boot; the phase logic is in gaps/flight_machine.qz.gap
+    static ticks: u16 = 0;                                   // flight ticks since boot; the phase logic is in gaps/flight_machine.qz.gap
     let x = f.get() orelse return;
     ticks = (ticks + 1).to(u16, .sat);
 }

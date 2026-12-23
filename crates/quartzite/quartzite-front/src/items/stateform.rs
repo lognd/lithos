@@ -12,6 +12,9 @@
 //! - `Q20323 borrowed_state_set_undecided`: a borrowed handle with a set of states and no arrow,
 //!   `&mut Valve[Open | Closed]`. What such a header promises on the way out is not decided.
 //!
+//! - `Q20322 storage_keyword_state`: the old storage keyword in a task body, `state on: bool = false;`.
+//!   The word is `static` (release 1 row B4, N14-M240). Read at a statement start: after `{`, `;` or `}`.
+//!
 //! Stage 1 accepts all of these shapes (they parse as a type with arguments or as an index) and
 //! leaves the refusal to this stage. Only a type position is read: after `:`, after `->`, after a
 //! borrow `&` or `&mut` in either place. The handle heads are the types the resource declarations
@@ -131,7 +134,9 @@ pub(crate) fn find(text: &str) -> Option<Found> {
             after += 1;
         }
         let word = std::str::from_utf8(&bytes[start..after]).unwrap_or("");
-        let found = if HEADS.contains(&word) {
+        let found = if word == "state" {
+            storage(text, &bytes, start, after)
+        } else if HEADS.contains(&word) {
             type_place(&bytes, start).and_then(|pl| handle(text, &bytes, start, after, pl.borrow))
         } else if word == "Usart" {
             type_place(&bytes, start).and_then(|_| mode(text, &bytes, start, after))
@@ -146,6 +151,42 @@ pub(crate) fn find(text: &str) -> Option<Found> {
         start = after;
     }
     None
+}
+
+/// `state` at `start..after` at a statement start, then a name and `:`: the old storage keyword.
+fn storage(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
+    let before = back(bytes, start);
+    if before == 0 || !matches!(bytes[before - 1], b'{' | b';' | b'}') {
+        return None;
+    }
+    let mut pos = after;
+    while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
+        pos += 1;
+    }
+    let name = pos;
+    if pos == after
+        || !bytes
+            .get(pos)
+            .is_some_and(|c| c.is_ascii_lowercase() || *c == b'_')
+    {
+        return None;
+    }
+    while pos < bytes.len() && is_word(bytes[pos]) {
+        pos += 1;
+    }
+    let ident = &text[name..pos];
+    while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
+        pos += 1;
+    }
+    (bytes.get(pos) == Some(&b':')).then(|| Found {
+        code: "Q20322",
+        at: start,
+        len: after - start,
+        why: format!(
+            "`state {ident}: ..` uses the old storage keyword; the word is `static`. \
+             to repair: replace `state` with `static`, as in `static {ident}: ..;`."
+        ),
+    })
 }
 
 /// A handle head at `start..after`: its angle bracket, comma list, repeated bracket or borrowed set.
@@ -298,6 +339,11 @@ mod tests {
             ("fn f(u: Usart[Tx | Rx]) { }", "Q20321"),
             ("fn f(a: &mut Valve[Open | Closed]) { }", "Q20323"),
             ("fn f(a: &Valve[Open | Closed]) { }", "Q20323"),
+            ("task t() { state on: bool = false; }", "Q20322"),
+            (
+                "task t() { static a: u8 = 0;\n state on: bool = false; }",
+                "Q20322",
+            ),
         ] {
             assert_eq!(code(t), Some(c), "{t}");
         }
@@ -324,6 +370,10 @@ mod tests {
             "x.Flash<Locked>",
             "// fn f(a: Flash<Locked>) { }",
             "let s = \"fn f(a: Flash<Locked>)\";",
+            "task t() { static on: bool = false; }",
+            "state count: u16 = 0;",
+            "task t() { x.state y: u8 }",
+            "task t() { // state on: bool = false;\n }",
         ] {
             assert_eq!(code(t), None, "{t}");
         }

@@ -11,4 +11,4 @@ run tick() every 10ms budget 5us;
 ```
 Expected: `Q10342 spelling_top_level_state` at `src/main.qz:1:1`.
 
-Fix (`accept/`): move the `state` into the task body.
+Fix (`accept/`): move the `static` into the task body.

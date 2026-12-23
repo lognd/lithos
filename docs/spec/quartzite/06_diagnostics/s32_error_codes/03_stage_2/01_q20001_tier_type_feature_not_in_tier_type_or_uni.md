@@ -25,6 +25,7 @@
 | `Q20319 waiver_slug_unknown` | the leading slug of `assume(..)`, `assumed(..)` or `#[allow(..)]` is not in the waiver registry | error | 2 THIR | 2.4, 27.4 | row |
 | `Q20320 array_index_spelling` | the C array habit `buf: u8[64]`: a primitive followed by an index in a type position (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
 | `Q20321 mode_type_state_bracket` | a mode type with a state bracket (`Usart[Tx]`); a mode keeps its angle brackets (release decision R2-06) | error | 2 THIR | 2.6, 19 | row |
+| `Q20322 storage_keyword_state` | the old quartzite storage keyword `state` in a task or handle body (`state on: bool = false;`); the word is `static` (release 1 row B4, N14-M240); to repair: replace `state` with `static` | error | 2 THIR | 10.2 | row |
 | `Q20323 borrowed_state_set_undecided` | a borrowed handle (`&` or `&mut`) with a set of states and no arrow (`&mut Valve[..]`); what the header promises on the way out is not decided (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
@@ -65,7 +66,7 @@
 | `Q25502 implicit_int_float_conversion` | implicit int/float conversion in a quartzite program (the quartzite spelling of the kernel predicate `R25503 float_class_crossing`, decision N14-L690) | error | 2 THIR | 9.1 | row |
 | `Q25504 int_to_float_rounding_missing` | int.to(f32) without rounding where the interval exceeds the mantissa | error | 2 THIR | 9.1 | row |
 | `Q25505 fixed_scales_mixed` | mixed fixed scales in one operation, store, compare, `min` or `max`, including intermediates and stored values of a rational scale; a store never changes a scale, so a `pct` store of the other width is this code in either direction; the message names the `.to` that aligns, and omits it (saying to narrow the finer operand with a rounding word) when the aligning type would pass 64 bits (decisions N14-L762, N14-L763, N14-L788); a `Duty3` whose binary fields share one scale outside `2^-1..2^-30` is `Q25518 duty3_scale_out_of_range`, never this code; a pct intermediate or rational-scale intermediate at an unequal scale is this code, except that a pct-origin rational one beside or into a fixed is `Q25516 pct_beside_fixed` and an INT-origin one is judged as an INT | error | 2 THIR | 8.1 | row |
-| `Q25508 nonfinite_into_state` | `ieee f32` from a port, bus or DMA reaches a `state` update without `.to(f32, .check)` | error | 2 THIR | 9 | A |
+| `Q25508 nonfinite_into_state` | `ieee f32` from a port, bus or DMA reaches a `static` update without `.to(f32, .check)` | error | 2 THIR | 9 | A |
 | `Q25509 nan_passes_range` | range check `not (x in lo..=hi)` on `f32 \| nan` (use `match` with a `nan` arm) | error | 2 THIR | 9 | A |
 | `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | error | 2 THIR | 28 | B |
 | `Q25511 pct_width_invalid` | `pct<T>` whose argument is not one of the standard integer types `u8 u16 u32 u64 i8 i16 i32 i64`: a width that cannot hold 100 percent, a zero or odd width (`pct<u7>`, `pct<i7>`), a non-integer, a float, a bool, a bare or empty argument (decision [N14-L660](../../../../DECISIONS.md#n14-l660)) | error | 2 THIR | 8.1 | row |
@@ -171,7 +172,7 @@
 | `Q26414 dft_window_missing` | dft with no window: | error | 2 THIR | 34.7 | row |
 | `Q26415 dft_norm_missing` | `dft` or `idft` without `norm:` (write `.sum`, `.unitary`, `.mean` or `.ct_density`) | error | 2 THIR | 34.7 | row |
 | `Q26416 filter_sections_mismatch` | the product of the `sections([..])` elements is not the bound transfer function `H`, or an element has order above 2 or another domain or `ts` (decision N14-Q180) | error | 2 THIR | 34.3 | row |
-| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither a reaction (`on [..] -> ..`) nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
+| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `static` in a task of a program with a `mode` block lists event `<e>` in neither a reaction (`on [..] -> ..`) nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `static` (10.2; assign the call alone to a `static` with `=`) | error | 2 THIR | 10.2 | A |
 | `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
 | `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |
 | `Q26504 aw_gain_out_of_range` | `kb * ts` is `<v>`: outside `(0, 1]`. Choose `kb` so that `0 < kb * ts <= 1`. | error | 2 THIR | 34 | A |

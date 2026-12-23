@@ -18,7 +18,7 @@ runtime {
 }
 let cause = board.reset_cause;                                 // consumed at startup (16.2)
 
-task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led)                              every 500ms budget 20us;
 
 supervise root: Watchdog(board.iwdg) every 1s startup 5s { leaf blink; }

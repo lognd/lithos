@@ -6,7 +6,7 @@ Rule: hyst storing a bounded value without trip_within (10.2). Layer: quartzite 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task guard(ia: Sensor<auto>) {
-    state hi: bool hyst(on: lo > 20A, off: hi < 15A) = false;
+    static hi: bool hyst(on: lo > 20A, off: hi < 15A) = false;
     let r = ia.read() orelse return;
     hi.feed(r);
 }

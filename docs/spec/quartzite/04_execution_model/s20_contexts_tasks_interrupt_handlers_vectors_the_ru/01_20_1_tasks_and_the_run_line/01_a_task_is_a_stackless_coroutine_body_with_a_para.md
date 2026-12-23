@@ -1,7 +1,7 @@
 # 20.1 Tasks and the `run` line (continued)
 
 - A **task** is a stackless coroutine body with a parameter list; parameters are the only hardware and shared state it reaches (rule 11). `shared T` as a parameter means the lock-protected object; a linear handle parameter is owned for the task's lifetime; `&T` borrows an immutable top-level value. Naming a top-level `shared` or `board.*` directly is `Q34018 context_resource_not_parameter`.
-- Task-private state is `state` in the body, initialized once at `run` and again at `restart`; a `var` is per-release scratch (10.2). Everything live across a suspension (an `await`, a `waits` call, 15.1) is static storage in the task frame (`frame 128B`, bounded by section 24).
+- Task-private state is `static` in the body, initialized once at `run` and again at `restart`; a `var` is per-release scratch (10.2). Everything live across a suspension (an `await`, a `waits` call, 15.1) is static storage in the task frame (`frame 128B`, bounded by section 24).
 - **Instantiation** is the `run` statement:
   ```quartzite
   run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms frame 128B on .fault -> reset_system;

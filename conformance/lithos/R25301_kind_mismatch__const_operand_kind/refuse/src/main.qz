@@ -1,7 +1,7 @@
 const lim: u8 = 1;
 shared big: u8 = 0;
 task tally(n: shared u8) {
-    state on: bool = false;
+    static on: bool = false;
     on = lim;
     n.write(1);
 }

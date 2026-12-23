@@ -1,1 +1,1 @@
-state b: bool debounce(20ms, .ceil) = false;    // 4 samples, 24 ms
+static b: bool debounce(20ms, .ceil) = false;    // 4 samples, 24 ms

@@ -1,6 +1,6 @@
 shared ntasks: u8 = 0;
 task tally(n: shared u8) {
-    state last: u8 = 0;
+    static last: u8 = 0;
     last = 3;
     n.write(last);
 }

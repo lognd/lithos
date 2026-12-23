@@ -120,7 +120,7 @@ impl Bracket<'_, '_> {
     }
 }
 
-/// Check the content of a state bracket: `state_set ["->" state_set] ("," on_exit)* [","]`.
+/// Check the content of a static bracket: `state_set ["->" state_set] ("," on_exit)* [","]`.
 pub(crate) fn check(src: &str, inner: &[Item<'_>], close: Span) -> Result<(), Refusal> {
     let b = Bracket { src, inner, close };
     let mut p = b.set(0)?;

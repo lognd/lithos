@@ -104,7 +104,8 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `led0: out bool io_standard lvcmos33 drive 8mA` | `led0: out bool { io_standard: .lvcmos33, drive: 8mA }` | r3: N14-L350 |
 | `register N @ off: T reset v ro` | `register N @ off: T ro = v` | r3: N14-L351 |
 | `n: ro T @ off = v` | `n @ off: T ro = v` | r3: N14-L351 |
-| `state x: u27 wrap = 0` | `state x: wrapping u27 = 0` | r3: N14-L352 |
+| `state x: u27 wrap = 0` | `static x: wrapping u27 = 0` | r3: N14-L352 |
+| `state x: T = v;` (quartzite storage in a task or handle body) | `static x: T = v;`; the old keyword is `Q20322 storage_keyword_state` | release 1 row B4: N14-M240 |
 | `assumed(slug, ..);` as a statement | `assume(slug, ..);` | r3: N14-L353 |
 | `delta(5K)`, `delta(360kPa)` | `5K`, `360kPa` where a type fixes the kind; else `let d: K<delta> = 5K;` | r3: N14-L371 |
 | `fixed<i16, 4>` | `sq<m, n>` / `uq<m, n>` | r3: N14-L369 (3.5 text) |
@@ -145,7 +146,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `alive_on_error .yes \| .no` | `alive: true \| false` in the `ignore` or `count` action | r3: N14-Q189 |
 | `on_storm .mask_for(d) \| .count \| .escalate` | `on .storm -> mask_for(d) \| count \| escalate` | r3: N14-Q189 |
 | `shared x: T = v reinit_on_fault;` | `shared x: T = v on .fault -> init;` | r3: N14-Q189 |
-| `state x: T lifecycle { init = v; reset_on [e, ..] to t; on_nonfinite to u; }` | `state x: T = v on [.e, ..] -> t on .nonfinite -> u;` (bare event names gain `.`) | r3: N14-Q189 |
+| `state x: T lifecycle { init = v; reset_on [e, ..] to t; on_nonfinite to u; }` | `static x: T = v on [.e, ..] -> t on .nonfinite -> u;` (bare event names gain `.`) | r3: N14-Q189 |
 | `calibration .. on_invalid m { }` | `calibration .. on .invalid -> m { }` | r3: N14-Q189 |
 | `interrupt fn f(..) { }` (and `syscall thread deferred nmi entry`) | `fn f(..) inside interrupt { }` | r3: N14-Q191 |
 | `mode m power pm.x { }` | `mode m case pm.x { }` | r3: N14-Q192 |
@@ -179,7 +180,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `layout Ctrl: bits#(32) { enable: 0, mode: 1..3, _: 4..31 reserved }` | `layout Ctrl: u32 { enable: bool, mode: u3, _: u28 }` | LSB-first typed fields |
 | `regmap Uart@0x4000 { ctrl: rw Ctrl; }`; field order `name: <type> rw` | `regmap Uart { ctrl: rw Ctrl, status: ro Status, data: wo u8, }` and `memmap soc on Apb3 { uart0: Uart base 0x400, }` | offsets in the regmap, addresses in the memmap; `name: access type` |
 | `mem ram: uint#(32)[1024] kind block read_latency 1 ports 1rw` | `mem ram: mem<u32, 1024> kind block read_latency 1cycles ports 1rw rdw .old;` | type params, unit on latency, `rdw` written |
-| `counter c: mod 16 up en`, `ring r: 0..N` | `state c: u4 wrap = 0; c +%= 1;`, `state r: int<0..=n-1> wrap = 0;` | store modes replace keywords |
+| `counter c: mod 16 up en`, `ring r: 0..N` | `static c: u4 wrap = 0; c +%= 1;`, `static r: int<0..=n-1> wrap = 0;` | store modes replace keywords |
 | `rise(x)`, `fall(x)`, `sync(x)` | `x.rose()`, `x.fell()`, `ff_sync#(stages: n, dst: d)(x, init: .., reset: ..)` | methods; crossings are written |
 | `x[i*8 +: 8]`, `x.bit(i)` | `x.chunk(8)[i]`, `x[i]`, `x[hi:lo]` | slice forms |
 | `match op { Add => .., _ => dont_care }` | `match op { .add => .., _ => dont_care }` | `.variant` members |

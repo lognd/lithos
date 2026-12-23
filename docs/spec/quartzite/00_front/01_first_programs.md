@@ -21,12 +21,12 @@ Commands (lithos 10): `qz build` (check and compile; prints the build report), `
 #![profile(bringup)]                                  // a first spin: open decisions become report lines (27.3a)
 use cuprite:sensor_board@b.board_netlist as board;    // the board: pins, nets, rails (16.1)
 policy { ..std.policy }                               // the language's opinions, named once (27.5)
-task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;
 ```
 
 - `task` is a body; `run` starts it with its schedule. `every 500ms` releases the body every 500 ms: there is no `delay` and no `loop`.
-- `state` keeps its value between releases (a C `static`); `var` would be reset at every release (10.2).
+- `static` keeps its value between releases (a C `static`); `var` would be reset at every release (10.2).
 - `led.set(true)` means "on". Whether that is a high or a low pin is the board's fact (`as gpio.out`, `active_low`; 5.1).
 - `budget 20us` is the CPU time one release may use. A release that runs longer is a fault, not a slow blink. Start generous: the build report prints the measured time after `qz test`.
 - The board's `led` net is written `safe(off: low)`, so the LED starts off and goes off on a panic (23.3). A net without it is `Q07103 fact_pin_safe_missing`.
@@ -46,8 +46,8 @@ run blink(board.led) every 500ms budget 20us;
 use cuprite:first_btn@a.board_netlist as board;
 policy { ..std.policy, input.bounce: ..=10ms }        // generic.switch states no bounce; this is the program's bound (10.2)
 task button(btn: Pin[Input], led: Pin[Output]) {
-    state pressed: bool debounce(20ms) = false;        // 4 samples at 5 ms: the count is derived from the run line
-    state on: bool = false;
+    static pressed: bool debounce(20ms) = false;        // 4 samples at 5 ms: the count is derived from the run line
+    static on: bool = false;
     let was = pressed;
     pressed = btn.pressed();
     if pressed and not was { on = not on; led.set(on); }
@@ -60,7 +60,7 @@ run button(board.btn, board.led) every 5ms budget 10us;
 - The interrupt form, for comparison. It toggles on the first edge and drops edges closer than 10 ms:
 
 ```quartzite
-fn on_btn(led: Pin[Output]) inside interrupt { state on: bool = false; on = not on; led.set(on); }
+fn on_btn(led: Pin[Output]) inside interrupt { static on: bool = false; on = not on; led.set(on); }
 board.btn.falling -> on_btn(board.led) every >= 10ms budget 2us;
 ```
 
@@ -105,7 +105,7 @@ policy { ..std.policy }
 const steps: [8]pct<u16> = [0%, 2%, 5%, 12%, 25%, 45%, 70%, 100%];
 let led = board.led.pwm(at: 1kHz +/- 1%, duty: 0%);   // a take written at the pin: the timer is found from the board (5.1a rule 9)
 task fade(l: Pwm) {
-    state i: int<0..=7> = 0;
+    static i: int<0..=7> = 0;
     l.duty(steps[i]) commit at l.update;              // a duty write names when it lands: the timer's next update (20.1)
     i = (i + 1) % 8;
 }
@@ -128,7 +128,7 @@ policy { ..std.policy, task.deadline: period,
          waivers: 1 }
 runtime { ..board.runtime }
 let cause = board.reset_cause;
-task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
+task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 ```
@@ -159,7 +159,7 @@ Never defaulted, in any profile: a `budget` on every `run` line and handler arro
 | `digitalRead(2)` | `btn.pressed()`; the raw pin is `btn.level()` | 5.1 |
 | `attachInterrupt(2, f, FALLING)` | `board.btn.falling -> f(..) every >= 10ms budget 2us;` | 20.2, 22 |
 | `volatile` and `noInterrupts()` | `shared x: T = v;` and `lock x { .. }`; the mask level is derived | 21.1 |
-| a `static` local | `state` | 10.2 |
+| a `static` local | `static` | 10.2 |
 | `analogRead(A0)` | a `sense` take, then `s.read()`: a value with a unit and an error bound, or an error | 12.1 |
 | `analogWrite(9, 128)` | `board.led.pwm(at: 1kHz +/- 1%, duty: 50%)`; later `l.duty(d) commit at l.update;` | 5.1a |
 | `Serial.begin(115200)` | `board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, ..)` | 19.1 |
@@ -185,9 +185,9 @@ Constructs a first program meets:
 | `run t(args) background;` | lowest level, no deadline | 20.1 |
 | `e -> run t(args) budget c;` | released by an event | 22.2 |
 | `fn f(p: T) inside interrupt { .. }` + `src -> f(args) budget c;` | a handler on a vector | 20.2 |
-| `state x: T = v;` / `var x: T = v;` | kept across releases / per release | 10.2 |
-| `state b: bool debounce(20ms) = false;` | a store mode: the filter is in the binding | 10.2 |
-| `state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;` + `low.feed(r);` | hysteresis on a bounded reading | 10.2 |
+| `static x: T = v;` / `var x: T = v;` | kept across releases / per release | 10.2 |
+| `static b: bool debounce(20ms) = false;` | a store mode: the filter is in the binding | 10.2 |
+| `static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;` + `low.feed(r);` | hysteresis on a bounded reading | 10.2 |
 | `3mV`, `500ms`, `25%`, `1kHz +/- 1%`, `a..=b` | quantities, tolerances, intervals | 7, 11 |
 | `mV<u16>`, `int<0..=7>`, `[8]T` | unit and storage; ranged integer; array | 7, 3, 14.0 |
 | `T!E`, `?T` | a `T` or an error; a `T` or none | 23.1 |
@@ -212,7 +212,7 @@ Codes a first program meets (each message carries its fix):
 | `Q25802 fallible_used_as_plain` | a `T!E` used as a `T`; add `orelse` or `try` |
 | `Q34018 context_resource_not_parameter` | a task names `board.x` or a `shared` directly; pass it as a parameter |
 | `Q43001 resource_taken_twice`, `Q43005 linear_value_used_twice` | one pin, timer or handle used by two owners |
-| `R25610 stateful_mode_on_var` | a store mode on a `var`; write `state` |
+| `R25610 stateful_mode_on_var` | a store mode on a `var`; write `static` |
 | `Q25613 store_mode_feed_spelling` | `=` into a `hyst` (or `.feed` into a `debounce`) |
 | `Q07203 decision_input_bounce_missing`, `Q25608 debounce_below_bounce` | no bounce bound for a switch; a debounce shorter than it |
 | `Q27211 decision_hyst_trip_tolerance_missing` | a `hyst` on a bounded reading with no `trip_within:` |

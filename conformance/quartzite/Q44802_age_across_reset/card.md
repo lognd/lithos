@@ -9,7 +9,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task terrain() {
     #[place(retained)]
-    state last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
+    static last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
     let s = last_alt.read() orelse return;
     if now() - s.t.rebase(now().epoch) < 5s { use_alt(s.value); }
 }
@@ -21,7 +21,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task terrain() {
     #[place(retained)]
-    state last_alt: Retained<Stamped<m>> = .empty;
+    static last_alt: Retained<Stamped<m>> = .empty;
     let s = last_alt.read() orelse return;
     if s.t.epoch == now().epoch and now() - s.t < 5s { use_alt(s.value); }
 }

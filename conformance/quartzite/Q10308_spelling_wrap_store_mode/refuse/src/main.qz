@@ -1,2 +1,2 @@
-task count() { state c: u16 wrap = 0; c +%= 1; }
+task count() { static c: u16 wrap = 0; c +%= 1; }
 run count() every 10ms budget 5us;

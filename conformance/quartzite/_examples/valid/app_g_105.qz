@@ -5,6 +5,6 @@ runtime { stack: board.sram[0x0F00..0x1000], init: [zero(.bss)], idle: wfi, pani
           measure_timer: board.tim16 }            // test builds only: this core has no cycle counter (28.4)
 let cause = board.reset_cause;
 let t = board.tim14.take(at: 2Hz +/- 1%, count: .edge);
-fn on_half(led: Pin<PA5>[Output]) inside interrupt { state on: bool = false; on = not on; led.set(on); }
+fn on_half(led: Pin<PA5>[Output]) inside interrupt { static on: bool = false; on = not on; led.set(on); }
 board.tim14.update -> on_half(board.led) budget 2us as beat;   // the profile path; t.update names the same source (22.3)
 supervise root: Watchdog(board.iwdg) every 2s startup 100ms { leaf beat; }

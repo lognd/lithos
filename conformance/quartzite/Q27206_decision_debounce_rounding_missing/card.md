@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 shared btn: bool = false;
 task scan(b_in: shared bool) {
-    state b: bool debounce(20ms) = false;
+    static b: bool debounce(20ms) = false;
     b = b_in.read();
 }
 run scan(btn) every 6ms deadline 6ms budget 5us;

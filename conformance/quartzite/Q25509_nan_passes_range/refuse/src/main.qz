@@ -1,5 +1,5 @@
 task heading(h: Latest<f32 | nan>) {
-    state yaw_ref: f32 = 0.0;
+    static yaw_ref: f32 = 0.0;
     let x = h.get() orelse return;
     if not (x in -3.1416..=3.1416) { return; }
     yaw_ref = x;

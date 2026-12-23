@@ -477,9 +477,9 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             blinky_with("led.set(on);", "board.led.set(on);"),
         );
         let split = blinky_with(
-            "task blink(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }",
+            "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
             "shared cnt: u8 = 0; \
-             task blink(led: Pin[Output], n: shared u8) { state on: bool = false; \
+             task blink(led: Pin[Output], n: shared u8) { static on: bool = false; \
              let v = n.read(); n.write(v); led.set(on); } \
              task clr(n: shared u8) { n.write(0); }",
         )
@@ -521,7 +521,7 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             .replacen(
                 run,
                 &format!(
-                    "{run}\ntask tock() {{ state n: bool = false; n = not n; }}\nrun tock() every 250ms budget 20us;"
+                    "{run}\ntask tock() {{ static n: bool = false; n = not n; }}\nrun tock() every 250ms budget 20us;"
                 ),
                 1,
             )
@@ -862,8 +862,8 @@ const TWICE: &str = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { retur
 /// Stages 0 to 6 over blinky whose task `blink` also runs `stmt` first, with `item` after it.
 fn lowered_calling(stmt: &str, item: &str) -> Result<quartzite_mid::Lowered, MidFailure> {
     let src = blinky_with(
-        "state on: bool = false;",
-        &format!("state on: bool = false; {stmt}"),
+        "static on: bool = false;",
+        &format!("static on: bool = false; {stmt}"),
     );
     let (checked, board, facts) = front(Some(&format!("{src}\n{item}\n")));
     let checked = checked.expect("checks");

@@ -1,5 +1,5 @@
 task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: rot3<ieee f32, repr: quat> from the bus
-    state q_ref: rot3<f32, repr: quat> = .identity;
+    static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
     q_ref = slerp(q_ref, m.att, 0.125);
 }

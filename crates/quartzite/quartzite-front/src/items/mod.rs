@@ -1210,7 +1210,7 @@ fn missing_semicolon(item: &Node, at: Span, src: &str) -> Option<Token> {
     let w = tok.text(src);
     let next = toks.get(i + 1).map(|t| t.text(src));
     let head = KeywordTable::builtin().has(Product::Quartzite, w, Position::Head)
-        || matches!(w, "let" | "const" | "state" | "var");
+        || matches!(w, "let" | "const" | "static" | "var");
     let stmt = matches!(next, Some("=" | "."))
         && toks
             .get(i + 1)

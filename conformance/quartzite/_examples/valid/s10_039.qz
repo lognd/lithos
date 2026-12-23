@@ -1,1 +1,1 @@
-state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;

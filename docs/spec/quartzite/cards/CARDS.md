@@ -27,7 +27,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state integ: V<sq<5, 11>> = 0V;
+    static integ: V<sq<5, 11>> = 0V;
     let e = id_ref - (ia.read() orelse return);
     integ = integ + ki_ts * e;                  // integrates while pwm saturates
     pwm.duty(svm(kp * e + integ)) commit at tim1.update;
@@ -40,7 +40,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<sq<5, 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
+    static st_d: PidState<V<sq<5, 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
     let e = id_ref - (ia.read() orelse return);
     let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2Hz)
     pwm.duty(svm(v)) commit at tim1.update;
@@ -86,7 +86,7 @@ mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<sq<5, 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
+    static st_d: PidState<V<sq<5, 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -101,7 +101,7 @@ mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<sq<5, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
+    static st_d: PidState<V<sq<5, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -139,7 +139,7 @@ void on_setpoint(const float q[4]) { slerp(q_ref, q_ref, q, 0.1f); }   // a NaN 
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: rot3<ieee f32, repr: quat> from the bus
-    state q_ref: rot3<f32, repr: quat> = .identity;
+    static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
     q_ref = slerp(q_ref, m.att, 0.125);
 }
@@ -150,7 +150,7 @@ Expected: `Q25508 nonfinite_into_state`, layer: quartzite stage 2 (THIR, typed: 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task setpoint(cmd: Latest<QuatMsg>) {
-    state q_ref: rot3<f32, repr: quat> = .identity;
+    static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
     let a = m.att.to(rot3<f32, repr: quat>, .check) orelse return;   // the trust-boundary gate (5 item 3)
     q_ref = slerp(q_ref, a, 0.125);
@@ -164,7 +164,7 @@ void on_setpoint(const float q[4]) {
     slerp(q_ref, q_ref, q, 0.1f);
 }
 ```
-Why better: every path from a port into a `state` is found by the compiler, so a forgotten `isfinite` cannot exist.
+Why better: every path from a port into a `static` is found by the compiler, so a forgotten `isfinite` cannot exist.
 
 Test:
 ```toml
@@ -192,7 +192,7 @@ yaw_ref = hdg;                           // NaN accepted
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task heading(h: Latest<f32 | nan>) {
-    state yaw_ref: f32 = 0.0;
+    static yaw_ref: f32 = 0.0;
     let x = h.get() orelse return;
     if not (x in -3.1416..=3.1416) { return; }
     yaw_ref = x;
@@ -204,7 +204,7 @@ Expected: `Q25509 nan_passes_range`, layer: quartzite stage 2 (THIR, typed: nume
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task heading(h: Latest<f32 | nan>) {
-    state yaw_ref: f32 = 0.0;
+    static yaw_ref: f32 = 0.0;
     let x = h.get() orelse return;
     match x {
         nan => return,
@@ -246,7 +246,7 @@ acc = constrain(acc_cmd, -lim, lim);     // lo > hi: the result is always +|lim|
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task lateral(cmd: Latest<MpS2>, lim: Latest<MpS2>) {
-    state acc_ref: MpS2 = 0[m/s^2];
+    static acc_ref: MpS2 = 0[m/s^2];
     let a = cmd.get() orelse return;
     let m = lim.get() orelse return;
     acc_ref = clamp(a, -m, m);
@@ -258,7 +258,7 @@ Expected: `Q25409 clamp_bounds_unproved`, layer: quartzite stage 2 (THIR, typed:
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task lateral(cmd: Latest<MpS2>, lim: Latest<MpS2>) {
-    state acc_ref: MpS2 = 0[m/s^2];
+    static acc_ref: MpS2 = 0[m/s^2];
     let a = cmd.get() orelse return;
     let m = lim.get() orelse return;
     if m >= 0[m/s^2] { acc_ref = clamp(a, -m, m); }   // lo <= hi proved on this path
@@ -347,7 +347,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let s = svm(std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat));
     ph_a.duty(s[0]) commit at tim1.update;
     ph_b.duty(s[1]) commit at tim1.update;
@@ -361,7 +361,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let s = svm(std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat));
     pwm.duty(s) commit at tim1.update;
 }
@@ -455,7 +455,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 95%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -467,7 +467,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -510,7 +510,7 @@ let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_d
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
-    state vbus_f: V<f32> = 0V;
+    static vbus_f: V<f32> = 0V;
     let v = vbus.read() orelse return;
     vbus_f = vbus_f + 0.02 * (v - vbus_f);
 if vbus_f > 31.2V { brake.duty(100%) commit at tim1.update; }
@@ -611,7 +611,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task terrain() {
     #[place(retained)]
-    state last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
+    static last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
     let s = last_alt.read() orelse return;
     if now() - s.t.rebase(now().epoch) < 5s { use_alt(s.value); }
 }
@@ -623,7 +623,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task terrain() {
     #[place(retained)]
-    state last_alt: Retained<Stamped<m>> = .empty;
+    static last_alt: Retained<Stamped<m>> = .empty;
     let s = last_alt.read() orelse return;
     if s.t.epoch == now().epoch and now() - s.t < 5s { use_alt(s.value); }
 }
@@ -716,7 +716,7 @@ void on_offboard(const msg_t *m) {
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 task offboard(cmd: Latest<SetpointMsg>) {     // SetpointMsg.thrust: ieee f32 from the bus
-    state thrust_ref: f32 = 0.0;
+    static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
     alive;
     let t = m.thrust.to(f32, .check) orelse return;
@@ -730,7 +730,7 @@ Expected: `Q33107 alive_before_validation`, layer: quartzite stage 3 (context gr
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task offboard(cmd: Latest<SetpointMsg>) {
-    state thrust_ref: f32 = 0.0;
+    static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
     let t = m.thrust.to(f32, .check) orelse return;
     thrust_ref = t;
@@ -931,7 +931,7 @@ Rule: an `ecc` store qualifier on a profile that declares no ECC RAM (25.2). Lay
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-task log() { state hist: [64]A ecc = .zero; }
+task log() { static hist: [64]A ecc = .zero; }
 ```
 Fix (`accept/`): drop `ecc`, or use `mirrored(complement)`.
 
@@ -1077,7 +1077,7 @@ Rule: `b2b within n ulp` on a recurrent f32 observable (CANON K19) (28.1). Layer
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-task att() { state q_ref: rot3<f32, repr: quat> = .identity; }
+task att() { static q_ref: rot3<f32, repr: quat> = .identity; }
 suite numerics { b2b within 4 ulp on [att.q_ref] }
 ```
 Fix (`accept/`): `b2b within(a6) on [att.q_ref]` with an authored `a6` band (28.1).

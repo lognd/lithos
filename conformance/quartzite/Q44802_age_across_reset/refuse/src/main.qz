@@ -1,6 +1,6 @@
 task terrain() {
     #[place(retained)]
-    state last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
+    static last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
     let s = last_alt.read() orelse return;
     if now() - s.t.rebase(now().epoch) < 5s { use_alt(s.value); }
 }

@@ -374,7 +374,7 @@ fn path(cx: &Cx<'_>, rd: &mut Rd<'_>, segs: &[String], v: &Val) -> R<(Rich, Rich
     }
 }
 
-/// `&<state>` of an aggregate `state`.
+/// `&<state>` of an aggregate `static`.
 fn reference(cx: &Cx<'_>, rd: &mut Rd<'_>, inner: &Val, v: &Val) -> R<(Rich, RichTy)> {
     match &inner.v {
         V::Word(w) if cx.aggregates.iter().any(|a| a.name.as_str() == w) => {
@@ -382,7 +382,7 @@ fn reference(cx: &Cx<'_>, rd: &mut Rd<'_>, inner: &Val, v: &Val) -> R<(Rich, Ric
         }
         V::Word(w) => Err(rd.unresolved(w, inner.span)),
         _ => Err(rd
-            .unsupported_val_as(v, "`&<state>` of an aggregate `state`")
+            .unsupported_val_as(v, "`&<state>` of an aggregate `static`")
             .into()),
     }
 }

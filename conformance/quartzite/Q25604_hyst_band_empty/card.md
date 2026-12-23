@@ -6,7 +6,7 @@ Rule: hyst band empty (quartzite 10.2). Layer: quartzite stage 2 (THIR, typed).
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task watch(temp: Latest<degC<i16>>) {
-    state hot: bool hyst(on: lo > 75degC, off: hi < 80degC) = false;
+    static hot: bool hyst(on: lo > 75degC, off: hi < 80degC) = false;
     let t = temp.get() orelse return;
     hot.feed(t);
 }

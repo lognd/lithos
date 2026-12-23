@@ -3,7 +3,7 @@ Rule: an `ecc` store qualifier on a profile that declares no ECC RAM (25.2). Lay
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-task log() { state hist: [64]A ecc = .zero; }
+task log() { static hist: [64]A ecc = .zero; }
 ```
 Fix (`accept/`): drop `ecc`, or use `mirrored(complement)`.
 

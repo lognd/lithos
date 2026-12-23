@@ -237,8 +237,8 @@ fn first_errors() -> Vec<Edit> {
         e(
             "E6",
             SRC,
-            "state on: bool",
-            Some("state on:\r bool"),
+            "static on: bool",
+            Some("static on:\r bool"),
             "R10101",
             Some((SRC, Some("task blink("))),
         ),

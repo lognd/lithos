@@ -12,7 +12,7 @@ let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_d
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
-    state vbus_f: V<f32> = 0V;
+    static vbus_f: V<f32> = 0V;
     let v = vbus.read() orelse return;
     vbus_f = vbus_f + 0.02 * (v - vbus_f);
 if vbus_f > 31.2V { brake.duty(100%) commit at tim1.update; }

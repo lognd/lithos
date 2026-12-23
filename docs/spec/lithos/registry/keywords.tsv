@@ -119,7 +119,7 @@ kernel	duration	K	clause	-	-	-	-	the run length of a test; a temporal expectatio
 kernel	compare	K	clause	-	-	-	-	a ladder print line, one per `compares[]` entry (`compare b2b bitexact <observable> ref <rung>`, lithos 11.10); no source clause spells it	guessable		lithos 3	v0	-
 kernel	bitexact	K	clause	test	-	-	-	comparison mode: the two runs agree bit for bit (fixed-point back-to-back)	guessable		lithos 3	v0	-
 quartzite	var	P	head	-	-	-	-	mutable binding	guessable		quartzite 2.4	v0	named
-quartzite	static	P	head	-	-	-	-	static storage	guessable		quartzite 2.4	v0	named
+quartzite	static	P	head	-	-	-	-	static storage; in a task or handle body `static x: T = init;` is cross-release storage kept from release to release (release 1 row B4)	guessable		quartzite 2.4	v0	named
 quartzite	shared	P	head	-	-	-	-	cross-context storage	guessable		quartzite 2.4	v0	named
 quartzite	fn	P	head	-	-	code	declare	a function declaration (`fn name(params) -> T!E { .. }`); its kind word (`pure`, `anytime`, `interrupt`, `syscall`) goes before it	weak		quartzite 2.4	v0	named
 quartzite	pure	P	head	-	-	-	-	`pure fn`: a function with the empty effect set, checked; `const fn` is pure with constant arguments	weak		quartzite 2.4	v0	named
@@ -287,7 +287,7 @@ quartzite	check	std	value	-	-	-	-	`startup.identity: check`: the program reads M
 quartzite	exact	std	value	-	-	-	-	`.exact`: a conversion, rate or rounding that must hold with no loss; refused at compile time otherwise	guessable		quartzite 2.4	v0	-
 quartzite	zoh	std	value	-	-	-	-	`.zoh`: zero-order-hold discretization (`tf.to(z, .zoh, ts: 1ms)`)	guessable		quartzite 2.4	v0	-
 quartzite	tustin	std	value	-	-	-	-	`.tustin(prewarp: f)`: bilinear (Tustin) discretization, optional prewarp	guessable		quartzite 2.4	v0	-
-quartzite	state	P	head	-	-	-	-	`state x: T = init;`: cross-release storage in a task frame, kept from release to release	guessable		quartzite 2.4	v1	named
+quartzite	state	std	value	-	-	-	-	the retired quartzite storage keyword; write `static` (`Q20322 storage_keyword_state`)	guessable		quartzite 2.4	v0	-
 quartzite	param	P	head	-	-	-	-	`param k: T from <task> commit at <event>;`: a parameter written by a slower context and committed at an event	guessable		quartzite 2.4	v1	named
 quartzite	source	P	head	-	-	-	-	`source <name>: event(..) ..`: an event source, with its `max_rate` and `on_storm` clauses (20.1, 21.3)	guessable		quartzite 2.4	v0	named
 quartzite	derived	P	head	-	-	-	-	`derived`: as a keyword, a value a producer computed, read from a carry; as a carry header value, `origin: derived`, a file a producer wrote	guessable		quartzite 2.4	v1	named

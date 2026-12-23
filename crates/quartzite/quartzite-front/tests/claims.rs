@@ -169,8 +169,8 @@ fn a_top_level_set_is_read_and_carried_term_by_term() {
 #[test]
 fn a_set_in_a_task_body_is_owned_by_its_task() {
     let src = with(
-        "state on: bool = false; on = not on;",
-        "state on: bool = false;\n    unmodelled blink_eps { d: delay on v = band(1us..=2us) source(\"s\") retire: sim }\n    on = not on;",
+        "static on: bool = false; on = not on;",
+        "static on: bool = false;\n    unmodelled blink_eps { d: delay on v = band(1us..=2us) source(\"s\") retire: sim }\n    on = not on;",
     );
     let items = check(&src).expect("reads");
     let [s] = items.unmodelled.as_slice() else {

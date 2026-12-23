@@ -13,7 +13,7 @@ use crate::types::{
 };
 
 /// The task form of this toolchain, for a message.
-const TASK: &str = "`task <name>(<param>: <type>, ..) { state ..; <statement>; .. }`";
+const TASK: &str = "`task <name>(<param>: <type>, ..) { static ..; <statement>; .. }`";
 /// The parameter form, for a message.
 const PARAM: &str = "a parameter `<name>: <type>`, a type being `Pin[Output]`, `Pwm`, `&ResetCause`, \
      `Sensor<Q>`, `Latest<T>`, `shared <T>` or `Saturating<Pwm3>`";
@@ -53,7 +53,7 @@ pub(super) struct RawRoot {
     span: Span,
 }
 
-/// `task <name>(<p>: Pin[Output], ..) { state ..; <stmt>; .. }`.
+/// `task <name>(<p>: Pin[Output], ..) { static ..; <stmt>; .. }`.
 pub(super) fn read_task(
     rd: &mut Rd<'_>,
     ts: &[Tt<'_>],
@@ -87,10 +87,10 @@ pub(super) fn read_task(
     let mut user = false;
     let mut body = Vec::new();
     let mut entries = block.entries().peekable();
-    // every `state` first
+    // every `static` first
     while let Some(e) = entries.peek().copied() {
         let ets = entry_trees(e, rd.src);
-        if ets.first().and_then(|t| word(t, rd.src)) != Some("state") {
+        if ets.first().and_then(|t| word(t, rd.src)) != Some("static") {
             break;
         }
         entries.next();

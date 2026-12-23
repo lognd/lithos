@@ -1,5 +1,5 @@
 task setpoint(cmd: Latest<QuatMsg>) {
-    state q_ref: rot3<f32, repr: quat> = .identity;
+    static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
     let a = m.att.to(rot3<f32, repr: quat>, .check) orelse return;   // the trust-boundary gate (5 item 3)
     q_ref = slerp(q_ref, a, 0.125);

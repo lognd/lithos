@@ -25,8 +25,8 @@ The vocabulary has **three tiers**, and only the first is reserved everywhere. (
 | --- | --- |
 | Run line, arrow, `supervise` root (28) | `every deadline frame background above below alongside on remask off as paced_by align startup leaf window early_warning state bound step converges residual per assumed because handles heartbeat core` (the reaction `on .<event> -> <action>` replaces ten reaction words; its actions are std names, below) |
 | Declaration clauses (4) | `age at speaks calibrate` |
-| `state` reactions and store qualifiers (10.2, 25) (5) | `init carry_over track mirrored ecc` |
-| Item and statement starts (contextual only as the first word of a top-level item or of a statement, as `state` is) (14) | `plant unmodelled require requires progress calibration source suite commit relax alive model impl driver` |
+| `static` reactions and store qualifiers (10.2, 25) (5) | `init carry_over track mirrored ecc` |
+| Item and statement starts (contextual only as the first word of a top-level item or of a statement, as `static` is) (14) | `plant unmodelled require requires progress calibration source suite commit relax alive model impl driver` |
 | Write and event-source clauses (20.1, 21.3) (4) | `commit domain angle rate` |
 | Claims, terms and the release relation (35, 39; CANON K18, K34) (20) | `observe when residuals_closed_except envelope max_hil_debt min_serials retire band expr exact delay add_out gain param dyn covers fidelity fit ladder tests` |
 | Calibration, mutation and replay (25, 27.4, 28) (10) | `checksum switch page_flip expires mode_exit mutate kill_min capture replay against` |
@@ -55,7 +55,7 @@ The vocabulary has **three tiers**, and only the first is reserved everywhere. (
 | Model option words (section 40) | `.bisect .mean_value .taylor2 .equilibrium` |
 | Ordering words (41.5) | `.once .acquire .release .full .read .write .before_rmw .after_rmw .after_lock .addr` |
 
-A word may sit in two tiers when position separates them (`deadline d` on a run line, `deadline(d)` as an intrinsic; `tick` as a `runtime` key and as the awaited tick; `fpu` as a `runtime` key and as an effect; `reset_system` as a run-line action and as a call; `noreturn` as the std empty type and as the profile fact `noreturn assumed(because: ..)`), and the parser reads the position, not the word. A clause word is a keyword after any introducer whose grammar names it; the table shows its first introducer (`assumed` and `because` also follow `await c`, a take argument such as `bandwidth: .dc` or `at: .now`, `leaf c within d`, `carry_over [..]`, `relax`, a record value and profile facts; `on` starts every reaction, on a run line, an arrow, a take, a `source`, a `shared`, a `state`, a `calibration` and in a `mode` block, 23.3).
+A word may sit in two tiers when position separates them (`deadline d` on a run line, `deadline(d)` as an intrinsic; `tick` as a `runtime` key and as the awaited tick; `fpu` as a `runtime` key and as an effect; `reset_system` as a run-line action and as a call; `noreturn` as the std empty type and as the profile fact `noreturn assumed(because: ..)`), and the parser reads the position, not the word. A clause word is a keyword after any introducer whose grammar names it; the table shows its first introducer (`assumed` and `because` also follow `await c`, a take argument such as `bandwidth: .dc` or `at: .now`, `leaf c within d`, `carry_over [..]`, `relax`, a record value and profile facts; `on` starts every reaction, on a run line, an arrow, a take, a `source`, a `shared`, a `static`, a `calibration` and in a `mode` block, 23.3).
 
 | Other | |
 | --- | --- |

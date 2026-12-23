@@ -1,7 +1,7 @@
 shared big: u8 = 0;
 task tally(n: shared u8) {
-    state h: u16 = 7;
-    state v: u16 = 60000;
+    static h: u16 = 7;
+    static v: u16 = 60000;
     v *|= 2;
     n.write(1);
 }

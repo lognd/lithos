@@ -67,9 +67,9 @@ pub struct Linearization {
     pub c: Mat<Band<()>>,
     /// `dg/du` at the point.
     pub d: Mat<Band<()>>,
-    /// Per state row: an enclosure of `f(z) - f(z0) - J (z - z0)` over the box.
+    /// Per static row: an enclosure of `f(z) - f(z0) - J (z - z0)` over the box.
     pub residual: Vec<Interval<Exact>>,
-    /// Per state row: an enclosure of `f(z0, p)` over the parameter box.
+    /// Per static row: an enclosure of `f(z0, p)` over the parameter box.
     pub equilibrium: Vec<Interval<Exact>>,
     /// Always `true`: the residual is an enclosure (lithos 4.9).
     pub conservative: bool,

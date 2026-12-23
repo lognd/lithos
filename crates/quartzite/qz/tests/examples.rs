@@ -721,8 +721,8 @@ fn an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused() {
         edit_source(
             ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            "    state ticks: u16 = 0;\n    state live: bool = false;",
+            "    static ticks: u16 = 0;",
+            "    static ticks: u16 = 0;\n    static live: bool = false;",
         );
         edit_source(
             ws,
@@ -754,8 +754,8 @@ fn an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state live: bool = false;",
-        "    state live: bool = false;\n    state m: bool hyst(on: 1 < 2, off: 1 > 2) = false;",
+        "    static live: bool = false;",
+        "    static live: bool = false;\n    static m: bool hyst(on: 1 < 2, off: 1 > 2) = false;",
     );
     let (code, out) = qz_check(&ws);
     assert_eq!(code, Some(3), "{out}");
@@ -778,8 +778,8 @@ fn an_apogee_fc_variant_with_scalar_consts_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state live: bool = false;\n    state mark: u16 = 0;\n    state w: fixed<i16, 8> = 0.0;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static live: bool = false;\n    static mark: u16 = 0;\n    static w: fixed<i16, 8> = 0.0;",
     );
     edit_source(
         &ws,
@@ -825,8 +825,8 @@ fn an_apogee_fc_variant_with_u32_state_copies_and_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static big: u32 = 4_000_000_000;\n    static seen: u32 = 0;",
     );
     edit_source(
         &ws,
@@ -862,8 +862,8 @@ fn a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name() {
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state live: bool = false;",
+            "    static ticks: u16 = 0;",
+            "    static ticks: u16 = 0;\n    static big: u32 = 4_000_000_000;\n    static seen: u32 = 0;\n    static live: bool = false;",
         );
         edit_source(
             &ws,
@@ -889,8 +889,8 @@ fn an_apogee_fc_variant_with_u32_compares_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state live: bool = false;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static big: u32 = 4_000_000_000;\n    static seen: u32 = 0;\n    static live: bool = false;",
     );
     edit_source(
         &ws,
@@ -909,15 +909,15 @@ fn an_apogee_fc_variant_with_u32_compares_builds() {
 #[test]
 fn u32_outside_a_task_state_and_let_stays_refused() {
     for (tag, decl) in [
-        ("fixed", "    state big: fixed<u32, 4> = 0.0;"),
-        ("pct", "    state big: pct<u32> = 0;"),
+        ("fixed", "    static big: fixed<u32, 4> = 0.0;"),
+        ("pct", "    static big: pct<u32> = 0;"),
     ] {
         let ws = stress_copy_as("apogee_fc", &format!("apogee_u32o_{tag}"));
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            &format!("    state ticks: u16 = 0;\n{decl}"),
+            "    static ticks: u16 = 0;",
+            &format!("    static ticks: u16 = 0;\n{decl}"),
         );
         let (code, out) = qz_check(&ws);
         assert_ne!(code, Some(0), "{tag}: {out}");
@@ -933,8 +933,8 @@ fn an_apogee_fc_variant_with_an_exact_u32_product_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state area: u32 = 0;\n    state hot: bool = false;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static area: u32 = 0;\n    static hot: bool = false;",
     );
     edit_source(
         &ws,
@@ -962,8 +962,8 @@ fn a_u32_result_beyond_32_bits_is_refused_by_name() {
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;",
+            "    static ticks: u16 = 0;",
+            "    static ticks: u16 = 0;\n    static big: u32 = 4_000_000_000;\n    static seen: u32 = 0;",
         );
         edit_source(
             &ws,
@@ -985,8 +985,8 @@ fn an_apogee_fc_variant_with_u32_i32_conversions_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state sgn: i32 = -7;\n    state back: i32 = 0;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static big: u32 = 4_000_000_000;\n    static seen: u32 = 0;\n    static sgn: i32 = -7;\n    static back: i32 = 0;",
     );
     edit_source(
         &ws,
@@ -1014,8 +1014,8 @@ fn a_u32_conversion_beyond_the_two_words_is_refused() {
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state back: i32 = 0;",
+            "    static ticks: u16 = 0;",
+            "    static ticks: u16 = 0;\n    static big: u32 = 4_000_000_000;\n    static back: i32 = 0;",
         );
         edit_source(
             &ws,
@@ -1036,8 +1036,8 @@ fn an_apogee_fc_variant_with_an_int_range_state_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state lvl: int<0..=9> = 3;\n    state off: int<-5..=5> = -2;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static lvl: int<0..=9> = 3;\n    static off: int<-5..=5> = -2;",
     );
     edit_source(
         &ws,
@@ -1067,8 +1067,8 @@ fn a_bad_int_range_is_refused() {
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            &format!("    state ticks: u16 = 0;\n    state lvl: {decl};"),
+            "    static ticks: u16 = 0;",
+            &format!("    static ticks: u16 = 0;\n    static lvl: {decl};"),
         );
         edit_source(
             &ws,
@@ -1094,8 +1094,8 @@ fn an_apogee_fc_variant_with_saturating_and_wrapping_operators_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state pos: u8 = 250;\n    state lap: u16 = 65535;\n    state low: i8 = -100;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static pos: u8 = 250;\n    static lap: u16 = 65535;\n    static low: i8 = -100;",
     );
     edit_source(
         &ws,
@@ -1124,8 +1124,8 @@ fn a_bad_saturating_or_wrapping_operator_is_refused() {
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            "    state ticks: u16 = 0;\n    state pos: u8 = 250;\n    state lap: u16 = 0;\n    state lvl: int<0..=9> = 0;\n    state big: u32 = 0;",
+            "    static ticks: u16 = 0;",
+            "    static ticks: u16 = 0;\n    static pos: u8 = 250;\n    static lap: u16 = 0;\n    static lvl: int<0..=9> = 0;\n    static big: u32 = 0;",
         );
         edit_source(
             &ws,
@@ -1154,8 +1154,8 @@ fn an_apogee_fc_variant_with_a_saturating_multiply_builds() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state gain: u8 = 200;\n    state low: i8 = -100;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static gain: u8 = 200;\n    static low: i8 = -100;",
     );
     edit_source(
         &ws,
@@ -1183,8 +1183,8 @@ fn a_bad_saturating_multiply_is_refused() {
         edit_source(
             &ws,
             "firmware/apogee.qz",
-            "    state ticks: u16 = 0;",
-            "    state ticks: u16 = 0;\n    state lap: u16 = 0;\n    state big: u32 = 0;",
+            "    static ticks: u16 = 0;",
+            "    static ticks: u16 = 0;\n    static lap: u16 = 0;\n    static big: u32 = 0;",
         );
         edit_source(
             &ws,
@@ -1209,8 +1209,8 @@ fn a_saturating_product_past_63_bits_is_q25515() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state big: u32 = 0;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static big: u32 = 0;",
     );
     edit_source(
         &ws,
@@ -1235,8 +1235,8 @@ fn a_pct_u16_state_builds_as_its_decimal_mantissa() {
     edit_source(
         &ws,
         "firmware/apogee.qz",
-        "    state ticks: u16 = 0;",
-        "    state ticks: u16 = 0;\n    state duty: pct<u16> = 37.5%;",
+        "    static ticks: u16 = 0;",
+        "    static ticks: u16 = 0;\n    static duty: pct<u16> = 37.5%;",
     );
     let (code, out) = qz_build(&ws);
     assert_eq!(code, Some(0), "{out}");

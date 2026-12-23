@@ -39,7 +39,7 @@ board.usart1.rxne -> on_rx(rx, rx_q) budget 2us;
 // qz: not built: `enum` is not built by this toolchain: the item `enum`
 enum Mode { disarmed, armed, failsafe }
 // qz: not built: `bool` ... this toolchain reads `bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>`   (a `bool hyst(..)` store)
-state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
 // qz: not built: `within` is not built by this toolchain
 let v = vb.read() within 2ms orelse return;
 // run line clauses read are `every`, `deadline`, `budget` only: `priority`, `frame`, `background`, `on .fault -> restart(..)` are not built

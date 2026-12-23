@@ -15,10 +15,10 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | exact / saturating float op | `a +! b`, `a +\| b`; directed: `a.add(b, .toward_pos)` | |
 | narrow with policy | `x.to(u8, .sat)`, `try x.to(u8, .check)` | `(uint8_t)x`, `as u8` |
 | binding that always saturates | `var d: int<0..=1000> sat` | |
-| hysteresis | `state hot: bool hyst(on: lo > 80degC, off: hi < 75degC, trip_within: 4K) = false; hot.feed(temp);` | state machine by hand |
-| debounce | `state pressed: bool debounce(20ms) = false; pressed = btn.pressed();` | shift register and mask |
-| low-pass / any LTI filter / median / Kalman | `state t: degC<f32> ema(tau: 2s) = ..;` / `sat filter(h_lp.to(z, .tustin(prewarp: none))) realization(.df2t) output(.end_of_release)` / `median(5)` / `kalman(F, H, Q, R)` | alpha by hand, filter objects |
-| cross-release variable in a task | `state n: u16 = 0;` | `static` inside the function |
+| hysteresis | `static hot: bool hyst(on: lo > 80degC, off: hi < 75degC, trip_within: 4K) = false; hot.feed(temp);` | state machine by hand |
+| debounce | `static pressed: bool debounce(20ms) = false; pressed = btn.pressed();` | shift register and mask |
+| low-pass / any LTI filter / median / Kalman | `static t: degC<f32> ema(tau: 2s) = ..;` / `sat filter(h_lp.to(z, .tustin(prewarp: none))) realization(.df2t) output(.end_of_release)` / `median(5)` / `kalman(F, H, Q, R)` | alpha by hand, filter objects |
+| cross-release variable in a task | `static n: u16 = 0;` | `static` inside the function |
 | a reading with its uncertainty | `shared v: mV<u16> +/- auto`; `if v.hi < 3000mV` | a tolerance in a comment |
 | bit field, bit, concat | `x[7:4]`, `x[3]`, `hi ++ lo` | shifts and masks |
 | modulo | `a % n` (floor, `0..=n-1`) | `((a % n) + n) % n` |
@@ -81,17 +81,17 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | a parameter from a slower context | `param kp: f32 from slow_task commit at control.release_start;` | a shared float read in the middle of a computation |
 | an edge source that can storm | `source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);` | an EXTI ISR with no rate bound (`Q34712 storm_unhandled`) |
 | an angle-domain trigger | `source crank: event(board.tim2.capture) domain angle(marks: 60, gap: 2) rate ..=7000rpm on .storm -> escalate;` + `run injection(crank) at angle 10deg before crank budget 40us;` | a capture ISR that schedules by hand |
-| controller state across modes | `task current(..) { state st_d: PidState<V<fixed<i16, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init; .. }` (10.2; named outside the body as `current.st_d`) | an integrator that keeps the last mode's value (`Q26501 state_lifecycle_incomplete`) |
+| controller state across modes | `task current(..) { static st_d: PidState<V<fixed<i16, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init; .. }` (10.2; named outside the body as `current.st_d`) | an integrator that keeps the last mode's value (`Q26501 state_lifecycle_incomplete`) |
 | a PID with anti-windup | `std.control.pid(id_ref - i.d, cfg_d, &st_d, pwm.sat)` with `aw: back_calc(kb)` in the `PidCfg` (34.0) | `i += ki * e * dt` under a clamped output (`Q26502 saturation_unobserved`) |
-| a rate or torque limiter | `std.control.rate_limit(raw, up:, down:)`, `std.control.limiter(raw, max:, rate:, override:)`, each the whole right-hand side of a plain `=` to a whole `state` (10.2) | a hand-rolled slew limiter per loop |
-| an IEEE float entering controller state | `let t = m.thrust.to(f32, .check) orelse return;` before the `state` update (9) | a bus float copied into a filter state (`Q25508 nonfinite_into_state`) |
+| a rate or torque limiter | `std.control.rate_limit(raw, up:, down:)`, `std.control.limiter(raw, max:, rate:, override:)`, each the whole right-hand side of a plain `=` to a whole `static` (10.2) | a hand-rolled slew limiter per loop |
+| an IEEE float entering controller state | `let t = m.thrust.to(f32, .check) orelse return;` before the `static` update (9) | a bus float copied into a filter state (`Q25508 nonfinite_into_state`) |
 | a range check that NaN cannot pass | `match` with an explicit `nan` arm (9) | `not (x in lo..=hi)` on `f32 \| nan` (`Q25509 nan_passes_range`) |
 | a clamp | `clamp(x, lo, hi)` with `lo <= hi` proved (9) | `constrain(x, -max, max)` with `max` unchecked (`Q25409 clamp_bounds_unproved`) |
 | a heartbeat to a fabric watchdog | `supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { .. }` (21.4) | a pin toggled from a timer ISR; a heartbeat outside the root (`Q33106 heartbeat_unrooted`) |
 | re-arming a bridge tripped by the fabric | `regs.enable := .enabled` once the root is live (17) | a firmware constant for the reset value |
 | calibration values | `calibration motor_cal at flash.cal_page version 1 compat backward checksum crc32 switch page_flip on .invalid -> safe_hold { kp: f32 in 0.1..=5.0 from external("tuning") }` (25) | a const table patched in the hex file |
 | a limit relaxed during calibration | `relax i_bound: \|i_dq\| <= 45A assumed(cal_relaxation, because: "..", expires: on mode_exit);` inside the calibration `mode` (25) | `if (calibrating) skip_limit();`, an expiry other than `on mode_exit` (`Q17204 cal_relaxation_unexpired`) |
-| a critical variable with a check copy | `state torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m];`, `ecc` after the type for ECC RAM (25) | a hand-kept inverted copy |
+| a critical variable with a check copy | `static torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m];`, `ecc` after the type for ECC RAM (25) | a hand-kept inverted copy |
 | the age of a retained timestamp | `if s.t.epoch == now().epoch and now() - s.t < 5s` (13, 25) | `millis() - stored_ms` after a reset; `.rebase(..)` across a reset epoch (`Q44802 age_across_reset`) |
 | a plant model from the board | `plant drive = cuprite:esc_a.drive_a#fit=2;` (the fit pin is mandatory, 35) | plant parameters copied into firmware constants (`R26332 fit_unpinned`) |
 | the release image against the host build | `unmodelled rel_eps { .. }` + `variant release within(rel_eps);` (35, 39) | "zero waivers" asserted in a README |

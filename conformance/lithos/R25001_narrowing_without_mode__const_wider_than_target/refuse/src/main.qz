@@ -1,7 +1,7 @@
 const wide: u16 = 300;
 shared big: u8 = 0;
 task tally(n: shared u8) {
-    state v: u8 = 0;
+    static v: u8 = 0;
     v = wide;
     n.write(1);
 }

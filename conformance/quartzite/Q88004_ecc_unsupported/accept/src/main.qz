@@ -1,1 +1,1 @@
-task log() { state hist: [64]A = .zero; }
+task log() { static hist: [64]A = .zero; }

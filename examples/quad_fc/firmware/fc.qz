@@ -18,8 +18,8 @@ let pwm = std.pwm3(m1, m2, m3, max: 95%);   // std.pwm3 is the only group, so th
 let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
 let vb = adc1.ch(1).sense(from: board.v_batt, bandwidth: 10Hz, alias_margin: 20dB);   // battery voltage through the board divider chain
 task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>, m4: Pwm) {
-    state st_r: PidState<V<fixed<i16, 11>>> = .zero;
-    state st_p: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_r: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_p: PidState<V<fixed<i16, 11>>> = .zero;
     let a = att.get() orelse return;
     let s = sp.get() orelse return;
     let ur = std.control.pid(s.roll - a.roll, rate_cfg, &st_r, pwm.sat);
@@ -31,7 +31,7 @@ task guard(vb: Sensor<auto>, md: shared i32) {
     let v = vb.read() orelse return;
     if v.hi < 3300mV { lock md { md.write(2); } }   // low battery: mode 2 (failsafe); the threshold is on the divided pin voltage
 }
-task status(led: Pin[Output]) { state on: bool = false; on = not on; led.set(on); }
+task status(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
 run rate_loop(att, sp, pwm, m4) every 1ms deadline 1ms budget 200us;
 run guard(vb, mode) every 10ms deadline 10ms budget 50us;
 run status(board.led0) every 500ms deadline 500ms budget 20us;
