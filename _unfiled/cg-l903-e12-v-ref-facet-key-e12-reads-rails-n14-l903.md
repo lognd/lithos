@@ -2,7 +2,8 @@
 id = "01MAGYE8ZGXFXVXADZ1BM4ZFXY"
 title = "CG-L903 E12 v_ref facet key, E12 reads rails (N14-L903)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
