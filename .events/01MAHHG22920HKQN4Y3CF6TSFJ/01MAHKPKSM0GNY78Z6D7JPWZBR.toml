@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "e48b9daba2fc5d649489552c314cffcad7a76c64"
+branch = "ticket/CF6TSFJ"
+pushed = false
+at = "2026-12-23T14:02:40Z"
+actor = "logandapp"
+rev = 1
