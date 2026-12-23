@@ -175,8 +175,11 @@ board t rev a {
 
 #[test]
 fn a_waiver_on_a_bus_is_accepted() {
-    let text = BUS.replace("WAIVER", WAIVER);
-    compile_with(FX, &text).expect("compiles");
+    // The bare bus has no pull, so both boards stop at C50302; the waiver changes nothing.
+    let waived = refusal_code(compile_with(FX, &BUS.replace("WAIVER", WAIVER)));
+    let bare = refusal_code(compile_with(FX, &BUS.replace(" WAIVER", "")));
+    assert_eq!(waived, "C50302");
+    assert_eq!(waived, bare);
 }
 
 #[test]

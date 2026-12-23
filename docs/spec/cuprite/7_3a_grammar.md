@@ -24,7 +24,7 @@ cupp_file     := facet_decl*                                                    
 //    or a RECORD body (port, part values, testpoint, mech, stackup, boundary, boot, cal, surge, esd, power_mode map:
 //    entries are `key: value`, separated by ",", trailing "," allowed).
 // 4. Trailing clauses follow the "}" of the declaration they belong to, before any ";" (required after a `leak_allowed` or `safe` trailer, rule 2): `leak_allowed: <band> source <locator>`,
-//    `safe(off: low | high)`, `assumed(..)`, `source <locator>` (record-level source, decision Q791).
+//    `safe(off: low | high)`, `assumed(..)`, `source <locator>` (record-level source, decision Q791). A malformed `assumed(..)` is `R10201 syntax_unexpected`; an unknown slug is `R20201 name_unresolved` (lithos 4.6; decision N14-L902).
 trailer       := leak_clause | safe_clause | assumed_sfx | source_cl
 leak_clause   := "leak_allowed" ":" band source_cl
 safe_clause   := "safe" "(" "off" ":" ("low" | "high") ")"
@@ -56,7 +56,7 @@ rev_word      := ident | digits                                  // a, b, r1, p0
 module_decl   := "module" ident "(" [param_decl ("," param_decl)*] ")" [proves_clause] "{" board_entry* "}"
 param_decl    := ident ":" type                                    // a quantity type; a parameter that names a part or a part list is `Part` or `[Part]` (std patterns in v0; a user module with such a parameter is v0.5)
 proves_clause := "proves" "[" ident ("," ident)* "]" "over" record
-inst_decl     := "inst" ident "=" (ident | package_path) "(" [named_args] ")" [source_cl] ";"   // a module instance, or a std pattern (std.half_bridges, std.chopper, std.low_side_switch, std.one_shot; 7.3 Structures); every parameter supplied (C53108 module_param_missing)
+inst_decl     := "inst" ident "=" (ident | package_path) "(" [named_args] ")" [source_cl] [assumed_sfx] ";"   // a module instance, or a std pattern (std.half_bridges, std.chopper, std.low_side_switch, std.one_shot; 7.3 Structures); every parameter supplied (C53108 module_param_missing)
 
 board_entry   := boundary_decl | derating_decl | layout_decl | part_decl | connector_decl | port_decl
                | net_decl | rail_decl | ref_decl | bond_decl | unused_decl | axis_decl
@@ -98,7 +98,7 @@ rail_decl     := "rail" ident "from" (qualified | "[" qualified ("," qualified)*
 ref_decl      := "ref" ident ":" ("ground" "{" member_ref ("," member_ref)* [","] "}" | ("chassis" | "pe" | "shield") ";")   // the four reference roles of 7.7 under one head (decision N14-C119)
 series_decl   := "series" qualified ("->" series_part "->" qualified)+ ";"          // v0.5 (7.21); each qualified is a declared net
 series_part   := indexed ["(" ident "," ident ")"]                                  // pins named in order; required for a polar part
-bus_decl      := "bus" ident ":" proto_path record ["except" "[" ident ("," ident)* "]"] ";"   // v0.5 (7.21)
+bus_decl      := "bus" ident ":" proto_path record ["except" "[" ident ("," ident)* "]"] [assumed_sfx] ";"   // v0.5 (7.21); on an instance or a bus only `assumed(net_unreachable, ..)` is legal (decision N14-L901)
 member_ref    := qualified ["as" qualified ["pull" "(" ("up" | "down") ")"]] ["active_low"]   // u2.pb9 as i2c1.sda; u2.pa10 as usart1.rx pull(up) (7.3 `af`, decision N14-C81); j3.1 (connector position)
 unused_decl   := "unused" ident ["{" ident ("," ident)* [","] "}"] ":" ("analog" | "pull_down" | "drive_low") ";"   // the unnetted `signal` pins of one part; with a pin list, exactly those pins (decision N14-C70)
                | "unused" "{" qualified ("," qualified)* [","] "}" ":" "nc" ";"                                     // left unconnected on purpose: a part pin, or a role of a board port (`usb.vbus`; 7.6, decision N14-C82); replaces `no_connect { }` (decision N14-C118)

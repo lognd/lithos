@@ -946,6 +946,7 @@ pub fn compile_board(
     packages: &[(&str, Source<'_>)],
 ) -> Result<Compiled, Failure> {
     let mut board = read_board(source)?;
+    crate::e16::check_waivers(&board)?;
     let mut facets: BTreeMap<&str, Vec<Facet>> = BTreeMap::new();
     for (name, file) in packages {
         facets.entry(name).or_default().extend(read_facets(*file)?);

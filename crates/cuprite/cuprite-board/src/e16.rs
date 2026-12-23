@@ -11,7 +11,7 @@
 
 use std::collections::BTreeSet;
 
-use cuprite_front::{Board, Facet};
+use cuprite_front::{Board, Facet, Failure};
 
 use crate::netlist::Pins;
 
@@ -94,4 +94,29 @@ pub(crate) fn check_class_unread(board: &Board, pins: &Pins) -> Vec<String> {
         .into_iter()
         .map(|p| format!("unproved: net_class_unread:{p}"))
         .collect()
+}
+
+/// The one slug an `assumed(..)` on an instance or a bus admits (decision N14-L901).
+const INSTANCE_WAIVER_SLUG: &str = "net_unreachable";
+
+/// `R25905 waiver_unused` for an `assumed(..)` on an instance or a bus that names any slug but
+/// `net_unreachable`: the waiver admits no finding there (decision N14-L901).
+///
+/// The covered-net list and `R25906 waiver_binding_changed` need the body nets of a module
+/// instance, which this reader does not expand yet (fail closed: no net is covered).
+pub(crate) fn check_waivers(board: &Board) -> Result<(), Failure> {
+    let held = board
+        .module_insts
+        .iter()
+        .flat_map(|m| m.waivers.iter())
+        .chain(board.insts.iter().flat_map(|i| i.waivers.iter()))
+        .chain(board.buses.iter().flat_map(|b| b.waivers.iter()));
+    for w in held {
+        if w.slug != INSTANCE_WAIVER_SLUG {
+            let site = format!("{}:{}", w.at.line, w.at.col);
+            let args = [("site", site.as_str()), ("slug", w.slug.as_str())];
+            return Err(Failure::user("R25905", &w.at, &args));
+        }
+    }
+    Ok(())
 }

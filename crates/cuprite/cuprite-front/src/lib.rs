@@ -10,6 +10,7 @@
 mod board;
 mod cursor;
 mod facet;
+mod waiver;
 
 pub use board::{
     Axis, Board, Bond, Boot, Bus, BusMember, Chain, Gang, GenericField, Inst, Member, Mode,

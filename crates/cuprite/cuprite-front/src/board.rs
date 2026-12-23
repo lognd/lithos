@@ -148,6 +148,8 @@ pub struct Bus {
     pub members: Vec<BusMember>,
     /// `except [..]`: the signals declared by hand.
     pub except: Vec<String>,
+    /// `assumed(..)` after the bus (decision N14-L901): at most one, owner the bus name.
+    pub waivers: Vec<Waiver>,
     /// Where.
     pub at: Pos,
 }
@@ -461,6 +463,8 @@ pub struct Inst {
     /// list `[q[1]]`; a non-list argument is one one-word element; `high: [[q[0], q[6]], q[2]]`
     /// is two elements (two paralleled FETs, one FET).
     pub elements: Vec<(String, Vec<Vec<String>>)>,
+    /// `assumed(..)` after the instance (decision N14-L901): at most one, owner the instance name.
+    pub waivers: Vec<Waiver>,
     /// Where.
     pub at: Pos,
 }
@@ -507,6 +511,8 @@ pub struct ModuleInst {
     pub module: String,
     /// The parameters given.
     pub args: Vec<String>,
+    /// `assumed(..)` after the instance (decision N14-L901): at most one, owner the instance name.
+    pub waivers: Vec<Waiver>,
     /// Where.
     pub at: Pos,
 }
@@ -617,53 +623,6 @@ fn arbiter(c: &mut Cursor<'_>) -> Result<String, Failure> {
     Ok(text)
 }
 
-/// `assumed(<slug>, because: "..", expires: "..")` after the word `assumed`: one counted
-/// waiver (cuprite 7.3). A missing or repeated `because` or `expires`, or another key, is
-/// refused, never read as a waiver without a reason or an end date.
-fn waiver(c: &mut Cursor<'_>, at: Pos, owner: &str) -> Result<Waiver, Failure> {
-    c.expect("(")?;
-    let slug = c.word()?.to_owned();
-    let (mut because, mut expires) = (None, None);
-    while c.eat(",") {
-        if c.peek() == ")" {
-            break;
-        }
-        let key_at = c.pos();
-        let key = c.word()?;
-        c.expect(":")?;
-        let text = c.next();
-        let value = text
-            .strip_prefix('"')
-            .and_then(|t| t.strip_suffix('"'))
-            .ok_or_else(|| Failure::not_built("an `assumed` value that is not a string", &key_at))?
-            .to_owned();
-        let slot = match key {
-            "because" => &mut because,
-            "expires" => &mut expires,
-            other => {
-                let what = format!("`{other}` in `assumed(..)`");
-                return Err(Failure::not_built(what, &key_at));
-            }
-        };
-        if slot.replace(value).is_some() {
-            return Err(Failure::not_built(format!("a second `{key}`"), &key_at));
-        }
-    }
-    let end_at = c.pos();
-    c.expect(")")?;
-    let missing =
-        |what: &str| Failure::not_built(format!("`assumed({slug}, ..)` without `{what}`"), &end_at);
-    let because = because.ok_or_else(|| missing("because"))?;
-    let expires = expires.ok_or_else(|| missing("expires"))?;
-    Ok(Waiver {
-        slug,
-        because,
-        expires,
-        at,
-        owner: owner.to_owned(),
-    })
-}
-
 /// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
 /// and `assumed(..)`. Each is recorded as not checked except `source`, which states no claim (N14-L922); a bare `source` is refused.
 fn trailers(
@@ -686,7 +645,7 @@ fn trailers(
             "assumed" => {
                 let at = c.pos();
                 c.next();
-                waivers.push(waiver(c, at, owner)?);
+                waivers.push(crate::waiver::read(c, at, owner)?);
                 skipped.push("assumed".to_owned());
             }
             "source" => {
@@ -1300,15 +1259,33 @@ fn module_inst(
         c.skip_until(&[",", ")"]);
         Ok(())
     })?;
-    if c.eat("source") {
-        c.next();
-    }
+    let waivers = inst_suffix(c, &name)?;
     Ok(ModuleInst {
         name,
         module,
         args,
+        waivers,
         at,
     })
+}
+
+/// `[assumed(..)]` (`assumed_sfx`, 7.3a): the waiver of an instance or a bus, at most one.
+fn assumed_sfx(c: &mut Cursor<'_>, owner: &str) -> Result<Vec<Waiver>, Failure> {
+    let mut out = Vec::new();
+    if c.peek() == "assumed" {
+        let at = c.pos();
+        c.next();
+        out.push(crate::waiver::read(c, at, owner)?);
+    }
+    Ok(out)
+}
+
+/// After the `(..)` of an instance: `[source ".."] [assumed(..)]`.
+fn inst_suffix(c: &mut Cursor<'_>, owner: &str) -> Result<Vec<Waiver>, Failure> {
+    if c.eat("source") {
+        c.next();
+    }
+    assumed_sfx(c, owner)
 }
 
 /// A word that starts a part name (a letter or `_`).
@@ -1458,14 +1435,13 @@ fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
         .iter()
         .map(|(k, rows)| (k.clone(), rows.concat()))
         .collect();
-    if c.eat("source") {
-        c.next();
-    }
+    let waivers = inst_suffix(c, &name)?;
     b.insts.push(Inst {
         name,
         pattern,
         args,
         elements,
+        waivers,
         at,
     });
     Ok(())
@@ -1691,11 +1667,13 @@ fn bus(c: &mut Cursor<'_>, at: Pos) -> Result<Bus, Failure> {
     } else {
         Vec::new()
     };
+    let waivers = assumed_sfx(c, &name)?;
     Ok(Bus {
         name,
         proto,
         members,
         except,
+        waivers,
         at,
     })
 }
