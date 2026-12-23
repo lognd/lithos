@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "43d69477b581e64ba01d08e63fddfd814da44f4d"
+branch = "ticket/MRKMABY"
+pushed = false
+at = "2026-12-23T05:48:19Z"
+actor = "logandapp"
+rev = 1
