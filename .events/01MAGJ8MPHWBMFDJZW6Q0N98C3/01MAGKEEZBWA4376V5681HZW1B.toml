@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-23T04:44:38Z"
+digest = "5578f3b89fac340d3e760a614e4c18f017e729d2a35f3ab59fd9b6f60ea99149"
+exit_code = 0
+head = "463589bd90ba219c45890d08518f2bb5a77b4517"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 853cc903-64c4-4262-9829-f2b1f6b25aec with nextest profile: default
+    Starting 1 test across 191 binaries (1639 tests skipped)
+        PASS [   0.083s] cuprite-board::pull_path zero_local_pulls_with_mated_member_is_unproved_not_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.085s] 1 test run: 1 passed, 1639 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "zero_local_pulls_with_mated_member_is_unproved_not_refused"
+size = 580
+status = "measured"
+test_count = 1
+tests_digest = "f31bee837f59c3a93478d56f0afbf214bae471484944d58003e064d1f8aa939e"
+at = "2026-12-23T04:44:38Z"
+actor = "logandapp"
+rev = 1
