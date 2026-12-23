@@ -2,7 +2,8 @@
 id = "01MAH4GAG9683CHA97AGJH0DGS"
 title = "cup --deny-unchecked=own gate (N14-L922)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
