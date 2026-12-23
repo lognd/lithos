@@ -2,7 +2,8 @@
 id = "01MAGT1SKFSJMEYZMRKMEWKPNM"
 title = "E3dir: pull direction rule, open_source drive word, five-line pull table (N14-L911, N14-L923)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
