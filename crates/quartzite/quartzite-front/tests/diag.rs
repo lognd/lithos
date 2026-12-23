@@ -665,6 +665,14 @@ fn item_cases() -> Vec<Case> {
             program(&format!("{}\nfn pick(a: Adc<Calibrated>) {{ }}\n", blinky())),
         ),
         case(
+            "the old storage keyword `state` in a task body (B4)",
+            "Q20322",
+            program(&blinky_with(
+                "static on: bool = false;",
+                "state on: bool = false;",
+            )),
+        ),
+        case(
             "states joined by a comma (R2-02)",
             "Q20312",
             program(&format!("{}\nfn pick(a: Valve[Closed, Open]) {{ }}\n", blinky())),
