@@ -2,13 +2,13 @@
 id = "01MAHKZYGR48E1CZ7XV9XTVCVB"
 title = "E15 probe side and class: unproved missing_fact, unknown key R10201 (N14-L906)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-23T14:13:28Z"
-updated = "2026-12-23T14:13:28Z"
+updated = "2026-12-23T14:13:30Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
