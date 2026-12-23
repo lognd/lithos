@@ -81,8 +81,8 @@ fn distance(a: &str, b: &str) -> usize {
     for (i, row) in t.iter_mut().enumerate() {
         row[0] = i;
     }
-    for j in 0..=b.len() {
-        t[0][j] = j;
+    for (j, cell) in t[0].iter_mut().enumerate() {
+        *cell = j;
     }
     for i in 1..=a.len() {
         for j in 1..=b.len() {
@@ -146,7 +146,7 @@ fn date_parts(text: &str) -> Option<(u32, u32, u32)> {
 
 /// Days in month `m` of year `y`; 0 for a month that does not exist.
 fn days_in(y: u32, m: u32) -> u32 {
-    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let leap = (y.is_multiple_of(4) && !y.is_multiple_of(100)) || y.is_multiple_of(400);
     match m {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
