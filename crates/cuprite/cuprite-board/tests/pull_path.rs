@@ -566,3 +566,131 @@ fn a_bus_derived_open_drain_net_with_no_pull_is_refused() {
     assert_eq!(code, "C50302");
     assert!(message.contains("i2c_main.sda"), "{message}");
 }
+
+// E3dir (decisions N14-L911, N14-L923): the rest level of an open-drain net is the level its
+// drivers cannot make. Low-pulling drivers rest high, `open_source` drivers rest low.
+
+/// `text` with the driver `d` swapped for the `open_source` fixture.
+fn os(text: &str) -> String {
+    text.replace("part d: fx_od;", "part d: fx_os;").replace(
+        "use lib.fx.fx_od;\n",
+        "use lib.fx.fx_od;\nuse lib.fx.fx_os;\nuse lib.fx.fx_pd_in;\n",
+    )
+}
+
+const UNIT_PD: &str = "part u: fx_mcu_pu;\n  part c2: fx_in;\n  unused { u.gnd, c2.i }: nc;";
+
+#[test]
+fn an_open_source_driver_rests_low_and_a_resistor_to_ground_is_its_pull() {
+    let out = compile(&os(&far_at_ground())).expect("a pull to ground is the pull of an open_source net");
+    assert!(out.skipped.iter().all(|s| s != "pull_path"));
+    assert!(e3(&out).is_empty(), "{:?}", e3(&out));
+}
+
+#[test]
+fn an_open_source_driver_refuses_a_resistor_to_a_rail() {
+    let text = os(&board(RES, "r1.p1", "c.i, r1.p2"));
+    let (code, message, at) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert_eq!(at, "17:7");
+    for want in ["r1", "v3v3", "rests low", "Add one resistor from the net to a ground"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn an_open_drain_driver_names_the_rest_level_and_the_rail_to_add() {
+    let (code, message, _) = refusal(compile(&far_at_ground()));
+    assert_eq!(code, "C50302");
+    for want in ["r1", "gnd", "rests high", "Add one resistor from the net to a rail"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn a_pull_down_suffix_is_no_pull_for_an_open_drain_driver() {
+    let text = board(UNIT_PD, "u.vdd", "u.pa0 as gpio.in pull(down)");
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("u.pa0"), "{message}");
+}
+
+#[test]
+fn a_pull_down_suffix_is_a_pull_for_an_open_source_driver_in_the_case_axis() {
+    let text = os(&board(UNIT_PD, "u.vdd", "u.pa0 as gpio.in pull(down)"));
+    let out = compile(&text).expect("an internal pull down is the pull of an open_source net");
+    assert_eq!(e3(&out), ["unproved: pull_case_axis"]);
+}
+
+#[test]
+fn a_reset_pull_down_alone_is_no_pull_for_an_open_drain_driver() {
+    let text = board("part p: fx_pd_in;", "", "p.i");
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("p.i"), "{message}");
+}
+
+#[test]
+fn a_reset_pull_down_is_the_pull_of_an_open_source_net_in_the_case_axis() {
+    let text = os(&board("part p: fx_pd_in;", "", "p.i"));
+    let out = compile(&text).expect("a reset pull down pulls an open_source net");
+    assert_eq!(e3(&out), ["unproved: pull_case_axis"]);
+}
+
+#[test]
+fn an_internal_pull_up_alone_is_proved_only_in_the_case_axis() {
+    let in_pu = "part u: fx_mcu_pu;\n  part c2: fx_in;\n  unused { u.gnd, c2.i }: nc;";
+    let out = compile(&board(in_pu, "u.vdd", "u.pa0 as gpio.in_pu")).expect("compiles");
+    assert_eq!(e3(&out), ["unproved: pull_case_axis"]);
+}
+
+#[test]
+fn a_resistor_pull_to_a_rail_states_no_case_axis_fact() {
+    let out = compile(&board(RES, "r1.p1", "c.i, r1.p2")).expect("compiles");
+    assert!(e3(&out).is_empty());
+}
+
+#[test]
+fn opposite_open_drivers_on_one_net_are_contention() {
+    let text = board("part e: fx_os;", "", "e.o, c.i").replace(
+        "use lib.fx.fx_od;\n",
+        "use lib.fx.fx_od;\nuse lib.fx.fx_os;\n",
+    );
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50301");
+    assert!(message.contains("e.o") && message.contains("d.o"), "{message}");
+}
+
+#[test]
+fn an_output_with_no_stated_drive_is_a_missing_fact_not_a_guess() {
+    let parts = format!("{RES}\n  part u: fx_mcu_pu;\n  unused {{ u.gnd }}: nc;");
+    let text = board(&parts, "r1.p1, u.vdd", "c.i, r1.p2, u.pa0 as gpio.out");
+    let out = compile(&text).expect("a missing fact is unproved, not refused");
+    assert_eq!(e3(&out), ["unproved: missing_fact u.pa0.drive"]);
+}
+
+#[test]
+fn a_resistor_to_a_far_side_net_prints_the_port_and_rail_lines() {
+    let parts = format!(
+        "{RES}\n  port uart: Uart.dte on fx_hdr3.receptacle(3) {{ transient: none(because: \"bench supply, case fixture\"), pins {{ txd: 1, rxd: 2, gnd: 3 }} }}\n  unused {{ uart.txd, uart.gnd }}: nc;\n  net m: push_pull {{ r1.p1, uart.rxd }}"
+    );
+    let (code, message, _) = refusal(compile(&board(&parts, "", "c.i, r1.p2")));
+    assert_eq!(code, "C50302");
+    for want in [
+        "port <name>: <Proto> on ",
+        "{ .. }`",
+        "rail m from <name>.<role> { .. }",
+        "carries a supply",
+    ] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn the_open_source_word_is_one_constant_in_the_drive_list() {
+    assert_eq!(cuprite_front::OPEN_SOURCE, "open_source");
+    assert_eq!(
+        cuprite_front::DRIVE_WORDS,
+        ["push_pull", "open_drain", "open_source", "tri_state", "source"]
+    );
+}

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50301_driver_contention__opposite_open_drivers/
+schema = 1
+code = "C50301"
+slug = "driver_contention"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:13:28"
+message_contains = ["d.o", "e.o"]
+witness = { a = "d.o", b = "e.o" }
+[accept]
+allow = []

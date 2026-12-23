@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50302_pull_path_count__reset_pull_down_only/
+schema = 1
+code = "C50302"
+slug = "pull_path_count"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:7"
+message_contains = ["p.i", "`n`"]
+witness = { net = "n" }
+[accept]
+allow = []

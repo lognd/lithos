@@ -161,6 +161,13 @@ pub struct I2cBus {
     pub rise_time_max: String,
 }
 
+/// The `drive:` word of a pin that pulls its net high and cannot pull it low (decision
+/// N14-L911). The one place the word is spelled.
+pub const OPEN_SOURCE: &str = "open_source";
+
+/// The closed list of `drive:` words (decision N14-L911, cuprite 7.3b).
+pub const DRIVE_WORDS: [&str; 5] = ["push_pull", "open_drain", OPEN_SOURCE, "tri_state", "source"];
+
 /// The pin row keys the conduction tracer reads.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PinAttr {

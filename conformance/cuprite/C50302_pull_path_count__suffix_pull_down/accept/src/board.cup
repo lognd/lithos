@@ -1,0 +1,15 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part d: fx_od_sink;
+  part u: fx_mcu_pu;
+  part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, u.gnd }
+  rail v3v3 from j1.vin { u.vdd, r_p1.p1 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  net n: open_drain { d.o, u.pa0 as gpio.in pull(down), r_p1.p2 }
+}

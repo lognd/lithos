@@ -1,6 +1,6 @@
-Status: current; full case (E3fix: the resistor reads as a pull only to a rail); the refuse and accept boards are under refuse/src and accept/src
+Status: current; full case (E3fix, refreshed for decision N14-L911: the resistor reads as a pull only to the reference the rest level names); the refuse and accept boards are under refuse/src and accept/src
 
-Rule: E3 (decision N14-L595): a resistor counts as a pull only when its other pin is on a `rail`; a resistor to a ground is no pull.
+Rule: E3 (decisions N14-L595, N14-L911): an open_drain net with low-pulling drivers rests high; a resistor counts as its pull only when its other pin is on a `rail`, a resistor to a ground is no pull.
 
 Board (src/board.cup):
 

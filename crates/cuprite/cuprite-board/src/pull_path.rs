@@ -380,4 +380,69 @@ mod tests {
         let names: Vec<&str> = left.names().collect();
         assert_eq!(names, ["pull_path", "pull_part_unread"]);
     }
+
+    // E3dir (decisions N14-L911, N14-L923): the rest level and what counts as a pull in it.
+
+    #[test]
+    fn low_pulling_drivers_rest_high() {
+        assert!(rest_level(true, false) == Some(Rest::High));
+    }
+
+    #[test]
+    fn high_pulling_drivers_rest_low() {
+        assert!(rest_level(false, true) == Some(Rest::Low));
+    }
+
+    #[test]
+    fn a_net_with_no_known_driver_rests_high() {
+        assert!(rest_level(false, false) == Some(Rest::High));
+    }
+
+    #[test]
+    fn drivers_of_both_directions_have_no_rest_level() {
+        assert!(rest_level(true, true).is_none());
+    }
+
+    #[test]
+    fn a_resistor_to_the_reference_of_the_rest_level_counts() {
+        assert!(resistor_counts(Rest::High, Far::Rail));
+        assert!(resistor_counts(Rest::Low, Far::Ground));
+    }
+
+    #[test]
+    fn a_resistor_to_the_wrong_reference_or_a_net_does_not_count() {
+        assert!(!resistor_counts(Rest::High, Far::Ground));
+        assert!(!resistor_counts(Rest::Low, Far::Rail));
+        assert!(!resistor_counts(Rest::High, Far::Net));
+        assert!(!resistor_counts(Rest::Low, Far::Net));
+    }
+
+    #[test]
+    fn an_internal_pull_down_is_no_pull_at_rest_high() {
+        assert!(!internal_counts(Rest::High, None, Some("down"), ""));
+        assert!(!internal_counts(Rest::High, None, None, "pull_down"));
+        assert!(!internal_counts(Rest::High, Some("gpio.in_pd"), None, ""));
+    }
+
+    #[test]
+    fn an_internal_pull_up_is_a_pull_at_rest_high_only() {
+        assert!(internal_counts(Rest::High, None, Some("up"), ""));
+        assert!(internal_counts(Rest::High, Some("gpio.in_pu"), None, ""));
+        assert!(internal_counts(Rest::High, None, None, "pull_up"));
+        assert!(!internal_counts(Rest::Low, None, Some("up"), ""));
+    }
+
+    #[test]
+    fn a_stated_function_replaces_the_reset_state() {
+        assert!(!internal_counts(Rest::High, Some("gpio.in"), None, "pull_up"));
+        assert!(internal_counts(Rest::Low, Some("gpio.in_pd"), None, ""));
+    }
+
+    #[test]
+    fn the_far_side_fact_is_printed_before_the_facet_fact() {
+        assert_eq!(
+            unproved_fact("n", true, &["x"]).as_deref(),
+            Some("unproved: n.far_side_pull, x.facet")
+        );
+    }
 }
