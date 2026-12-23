@@ -11,7 +11,7 @@
 
 use cuprite_front::{Board, Member};
 
-use crate::contention::{Role, INPUT_ROWS, role};
+use crate::contention::{INPUT_ROWS, Role, role};
 use crate::netlist::Pins;
 
 const PORT_SET: &str = "join:E1_fpga_port_set";
@@ -30,7 +30,10 @@ fn reads(m: &Member, pins: &Pins) -> bool {
     if is_ball(m, pins) || pins.is_interface(m) {
         return false;
     }
-    if m.function.as_deref().is_some_and(|f| INPUT_ROWS.contains(&f)) {
+    if m.function
+        .as_deref()
+        .is_some_and(|f| INPUT_ROWS.contains(&f))
+    {
         return true;
     }
     let Ok((part, name)) = pins.physical(m) else {
@@ -52,8 +55,8 @@ fn is_ball(m: &Member, pins: &Pins) -> bool {
 /// Add the join names of the `fpga_if` members of `board` to `board.skipped`, once each.
 pub(crate) fn note_fpga_if(board: &mut Board, pins: &Pins) {
     let any = |list: &[Member]| list.iter().any(|m| pins.is_interface(m));
-    let on_supply = board.rails.iter().any(|r| any(&r.members))
-        || board.refs.iter().any(|r| any(&r.members));
+    let on_supply =
+        board.rails.iter().any(|r| any(&r.members)) || board.refs.iter().any(|r| any(&r.members));
     let mut found = on_supply || board.nets.iter().any(|n| any(&n.members));
     let mut input = false;
     let mut driver = on_supply;

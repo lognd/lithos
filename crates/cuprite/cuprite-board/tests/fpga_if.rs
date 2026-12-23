@@ -57,8 +57,12 @@ fn a_port_alone_with_an_input_names_e1_e2_e11_and_not_e3() {
 
 #[test]
 fn a_port_on_a_ground_names_e3() {
-    let c = compile("net led: push_pull { fpga.b0_1, a.i }", "", ", fpga_if.led0")
-        .expect("compiles");
+    let c = compile(
+        "net led: push_pull { fpga.b0_1, a.i }",
+        "",
+        ", fpga_if.led0",
+    )
+    .expect("compiles");
     assert!(has(&c, "join:E3_fpga_port_direction"), "{:?}", c.skipped);
     assert!(!has(&c, "join:E2_fpga_port_direction"));
 }

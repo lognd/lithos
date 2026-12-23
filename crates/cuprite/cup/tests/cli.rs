@@ -514,7 +514,11 @@ fn fpga_port_on_a_ground_sets_the_e3_join_name_and_not_e2() {
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let se = text(&out.stderr);
     let line = not_checked_line(&se);
-    assert_eq!(line.matches("join:E3_fpga_port_direction").count(), 1, "{se}");
+    assert_eq!(
+        line.matches("join:E3_fpga_port_direction").count(),
+        1,
+        "{se}"
+    );
     assert!(!line.contains("join:E2_fpga_port_direction"), "{se}");
 }
 
