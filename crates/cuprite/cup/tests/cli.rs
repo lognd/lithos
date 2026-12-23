@@ -343,6 +343,65 @@ fn deny_unchecked_names_each_unchecked_require_row() {
 }
 
 #[test]
+fn own_gate_refuses_an_erc_entry() {
+    let root = workspace("deny_own", BOARD);
+    let out = cup(&root, &["check", "--deny-unchecked=own"]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    let so = text(&out.stdout);
+    assert!(so.contains("M00129 unchecked_denied"), "{so}");
+    assert!(so.contains("erc:E2"), "{so}");
+    assert!(!so.contains("join:"), "{so}");
+    assert!(!root.join(OUT).exists());
+}
+
+#[test]
+fn all_gate_refuses_tier_names() {
+    let root = workspace("deny_all", BOARD);
+    let out = cup(&root, &["check", "--deny-unchecked=all"]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    assert!(text(&out.stdout).contains("M00129 unchecked_denied"));
+    assert!(!root.join(OUT).exists());
+}
+
+#[test]
+fn an_unknown_gate_word_is_an_argument_error() {
+    let root = workspace("deny_word", BOARD);
+    let out = cup(&root, &["check", "--deny-unchecked=some"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(text(&out.stdout).contains("M00104 argument_unresolved"));
+}
+
+#[test]
+fn two_gate_flags_of_different_words_are_an_argument_error() {
+    let root = workspace("deny_two", BOARD);
+    let out = cup(
+        &root,
+        &["check", "--deny-unchecked=own", "--deny-unchecked=all"],
+    );
+    assert_eq!(out.status.code(), Some(1));
+    assert!(text(&out.stdout).contains("M00104 argument_unresolved"));
+}
+
+#[test]
+fn source_locator_is_not_named() {
+    let with = BOARD.replacen(
+        "net led_a: analog { r_led.p2, d1.a }",
+        "net led_a: analog { r_led.p2, d1.a } source \"fixture\"",
+        1,
+    );
+    assert_ne!(with, BOARD, "the edit applies");
+    let root = workspace("source_named", &with);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let line = text(&out.stderr)
+        .lines()
+        .find(|l| l.contains("not checked:"))
+        .map(str::to_owned)
+        .expect("a not checked line");
+    assert!(!line.contains("source"), "{line}");
+}
+
+#[test]
 fn the_flag_is_taken_before_or_after_the_board_and_never_twice() {
     let root = workspace("deny_args", BOARD);
     for args in [

@@ -586,13 +586,15 @@ fn edge_arbitrated_by_and_source_clauses_compile_and_are_named() {
             "rail v3v3 from u9.o arbitrated_by u9 { u2.vdd, u2.vdda, u2.vref_p, u2.vbat } source \"fixture\";",
         );
     let out = compile(&text).expect("the forms of 7.3a compile");
-    for what in ["arbitrated_by", "edge", "source"] {
+    for what in ["arbitrated_by", "edge"] {
         assert!(
             out.skipped.iter().any(|s| s == what),
             "{what}: {:?}",
             out.skipped
         );
     }
+    // N14-L922: a `source` locator states no claim and is not named.
+    assert!(!out.skipped.iter().any(|s| s == "source"), "{:?}", out.skipped);
 }
 
 #[test]

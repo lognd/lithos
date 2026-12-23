@@ -129,4 +129,33 @@ mod tests {
         assert!(r.no_subject.is_empty());
         assert!(r.unchecked.contains(&"erc:E12".to_owned()));
     }
+
+    fn names(list: &[&str]) -> Vec<String> {
+        list.iter().map(|n| (*n).to_owned()).collect()
+    }
+
+    #[test]
+    fn own_gate_passes_with_tier_names_and_prints_them() {
+        let n = names(&["join:E13_firmware_pin_set", "v0.5:E17", "v0.5:E7_rise"]);
+        let line = own_gate("sensor_board", &n).expect("only join and v0.5 entries remain");
+        assert_eq!(
+            line,
+            "sensor_board: own gate passed; open join entries: join:E13_firmware_pin_set; not run in this version: v0.5:E17, v0.5:E7_rise"
+        );
+    }
+
+    #[test]
+    fn own_gate_refuses_an_erc_entry_and_names_only_the_refused() {
+        let n = names(&["erc:E2", "join:E19_test_source", "v0.5:E17"]);
+        assert_eq!(own_gate("b", &n), Err(names(&["erc:E2"])));
+    }
+
+    #[test]
+    fn own_gate_prints_none_for_an_empty_list() {
+        let line = own_gate("b", &[]).expect("nothing is open");
+        assert_eq!(
+            line,
+            "b: own gate passed; open join entries: none; not run in this version: none"
+        );
+    }
 }
