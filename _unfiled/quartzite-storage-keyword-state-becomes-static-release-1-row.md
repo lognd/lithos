@@ -2,7 +2,7 @@
 id = "01MAJMBHM1T497FAWCMKQ2J1FQ"
 title = "quartzite storage keyword state becomes static (release 1 row B4)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
