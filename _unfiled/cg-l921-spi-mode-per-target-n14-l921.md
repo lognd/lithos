@@ -2,7 +2,8 @@
 id = "01MAH24SAE4HF7GGVZZTQZGAH6"
 title = "CG-L921 SPI mode per target (N14-L921)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
