@@ -373,7 +373,8 @@ fn a_sixteen_bit_compare_register_gets_a_narrowed_store() {
 #[test]
 fn a_pwm_parameter_without_a_face_stores_no_face() {
     let b = bind(4250, 32, ratio(22, 25), 3);
-    let u = lower(&task(false, false), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}"));
+    let u = lower(&task(false, false), &b, &flat_ranged([(0, 7208); 3]))
+        .unwrap_or_else(|e| panic!("{e:?}"));
     assert!(u.data.iter().all(|d| !d.sym.as_str().contains(".sat.")));
     assert_eq!(run(u, [1, 2, 3]).face, None);
 }
@@ -750,4 +751,149 @@ fn a_saturating_pwm_clamps_a_pct_u8_duty_and_sets_the_face() {
         assert_eq!(got.compares, [pct8_oracle(m, 88, 4250)], "compare at {m}");
         assert_eq!(got.face, Some((clamped, clamped)), "face at {m}");
     }
+}
+
+/// D1b (N14-L756): the stored compare is `min(nearest(m counts / den), floor(B counts))`. At
+/// `max: 33.37%` over 1000 counts the bound mantissa is `2733` (`0.3337 * 8192 = 2733.5`), nearest
+/// gives `334` and the cap gives `floor(333.7) = 333`.
+#[test]
+fn compare_count_is_min_of_nearest_and_floor_bound() {
+    let b = bind(1000, 32, ratio(3337, 10_000), 3);
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [2733, 8192, 0],
+    );
+    assert_eq!(got.compares, [333, 333, 0]);
+}
+
+/// D1b: a bound whose product with the counts is an integer is not lowered by the cap.
+#[test]
+fn an_aligned_bound_keeps_its_nearest_compare() {
+    let b = bind(1000, 32, ratio(1, 2), 3);
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [4096, 2048, 1],
+    );
+    assert_eq!(got.compares, [500, 250, 0]);
+}
+
+/// D1b (N14-L756): `max: 0%` is legal and forces every compare to 0.
+#[test]
+fn a_zero_max_forces_every_compare_to_zero() {
+    let b = bind(1000, 32, ratio(0, 1), 3);
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [0, 5, 8192],
+    );
+    assert_eq!(got.compares, [0, 0, 0]);
+}
+
+/// D1b: a zero bound clamps a nonzero duty, so the face is set.
+#[test]
+fn a_zero_max_sets_the_face_for_a_nonzero_duty() {
+    let b = bind(1000, 32, ratio(0, 1), 3);
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [0, 5, 0],
+    );
+    assert_eq!(got.face, Some((1, 1)));
+}
+
+/// D1b (N14-L756): `max: 150%` bounds at `100%`, so a full duty stores the reload plus one.
+#[test]
+fn a_max_over_a_hundred_percent_bounds_at_a_hundred_percent() {
+    let b = bind(1000, 32, ratio(3, 2), 3);
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [8192, 4096, 9000],
+    );
+    assert_eq!(got.compares, [1001, 500, 1001]);
+}
+
+/// `fn flat() -> Duty3` whose fields hold the intervals given, in channel order.
+fn flat_ranged(lo_hi: [(i128, i128); 3]) -> FnBind {
+    let mut f = flat();
+    for (fb, (lo, hi)) in f.fields.iter_mut().zip(lo_hi) {
+        fb.lo = lo;
+        fb.hi = hi;
+    }
+    f
+}
+
+/// A refusal that is one user diagnostic: its code and the text of its note.
+fn one_finding(r: Result<LirUnit, MidFailure>) -> (String, String) {
+    user_refusal(r)
+}
+
+/// D1b: a plain `Pwm3` takes a `Duty3` whose three intervals are proved inside `0%..=max`.
+#[test]
+fn a_plain_pwm3_takes_a_proven_duty3() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let f = flat_ranged([(0, 7208), (0, 100), (100, 7208)]);
+    assert!(lower(&task(false, false), &b, &f).is_ok());
+}
+
+/// D1b (rule 11, `Q25513 duty_out_of_range`): one diagnostic lists every violating field.
+#[test]
+fn a_plain_pwm3_refuses_every_unproven_field_in_one_diagnostic() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let f = flat_ranged([(0, 7208), (-1, 100), (0, 8192)]);
+    let (code, note) = one_finding(lower(&task(false, false), &b, &f));
+    assert_eq!(code, "Q25513");
+    assert!(
+        note.contains("Duty3.b") && note.contains("Duty3.c"),
+        "{note}"
+    );
+    assert!(!note.contains("Duty3.a"), "{note}");
+}
+
+/// D1b: the fields are listed in channel order, not in the order of the result block.
+#[test]
+fn the_violating_fields_are_listed_in_channel_order() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let f = flat_ranged([(0, 8192), (0, 8192), (0, 8192)]);
+    let (_, note) = one_finding(lower(&task(false, false), &b, &f));
+    let (a, bb, c) = (
+        note.find("Duty3.a"),
+        note.find("Duty3.b"),
+        note.find("Duty3.c"),
+    );
+    assert!(a < bb && bb < c && a.is_some(), "{note}");
+}
+
+/// D1b: the note names the bound `min(max,100%)` and the fix.
+#[test]
+fn the_duty3_note_names_the_bound_and_the_fix() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let f = flat_ranged([(0, 8192), (0, 100), (0, 100)]);
+    let (_, note) = one_finding(lower(&task(false, false), &b, &f));
+    assert!(note.contains("min(max,100%)"), "{note}");
+    assert!(note.contains(".to(Duty, .round, .sat)"), "{note}");
+    assert!(note.contains("88%"), "{note}");
+}
+
+/// D1b: a `max` over `100%` prints its bound as `100%`.
+#[test]
+fn a_max_over_a_hundred_percent_prints_the_bound_as_a_hundred_percent() {
+    let b = bind(4250, 32, ratio(3, 2), 1);
+    let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_ranged(10_001)));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("bound 100%"), "{note}");
+}
+
+/// D1b: a zero `max` refuses a nonzero interval and prints the bound `0%`.
+#[test]
+fn a_zero_max_refuses_a_nonzero_interval_with_bound_zero() {
+    let b = bind(4250, 32, ratio(0, 1), 1);
+    let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_ranged(1)));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("bound 0%"), "{note}");
+}
+
+/// D1b: a `Saturating` Duty3 group states the clamp on its face and refuses nothing.
+#[test]
+fn a_saturating_pwm3_takes_unproven_duty3_fields() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let f = flat_ranged([(-32768, 32767), (0, 8192), (0, 8192)]);
+    assert!(lower(&task(false, true), &b, &f).is_ok());
 }
