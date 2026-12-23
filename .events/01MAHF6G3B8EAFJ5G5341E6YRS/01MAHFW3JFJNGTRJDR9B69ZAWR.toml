@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T13:01:22Z"
+digest = "bd159ca3e0e4866f472d529d54e9f1ed08fe1b816682369bafefe0f5eb136b41"
+exit_code = 0
+head = "b4cc2a5b3adae75b218deba15c93314598e83f6b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3cd0f1e2-cb50-4091-8712-fd3ca3e8a84f with nextest profile: default
+    Starting 1 test across 195 binaries (1747 tests skipped)
+        PASS [   0.311s] cup::cli own_gate_passes_over_the_fpga_join_names
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.316s] 1 test run: 1 passed, 1747 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "own_gate_passes_over_the_fpga_join_names"
+size = 546
+status = "measured"
+test_count = 1
+tests_digest = "1d61006a2cfc5fd1c38a0a4a54af026ec757839158b627ff13c95678eebd530c"
+at = "2026-12-23T13:01:22Z"
+actor = "logandapp"
+rev = 1
