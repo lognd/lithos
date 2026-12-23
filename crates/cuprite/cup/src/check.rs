@@ -1,4 +1,4 @@
-//! `cup check [<board>] [--workspace <dir>] [--deny-unchecked]`: the only module of `cup` that touches files.
+//! `cup check [<board>] [--workspace <dir>] [--deny-unchecked[=all|=own]]`: the only module of `cup` that touches files.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -106,8 +106,18 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
 struct Asked<'a> {
     board: Option<&'a str>,
     workspace: Option<&'a str>,
-    /// `--deny-unchecked` (N14-L502): an item reported unchecked is a refusal.
-    deny_unchecked: bool,
+    /// `--deny-unchecked[=all|=own]` (N14-L502, N14-L922): an item reported unchecked is a
+    /// refusal; `own` spares `join:` and `v0.5:` entries.
+    deny_unchecked: Option<Deny>,
+}
+
+/// Which unchecked entries `--deny-unchecked` refuses (N14-L922).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Deny {
+    /// Every entry; the bare flag is this.
+    All,
+    /// Every entry except `join:` and `v0.5:` entries.
+    Own,
 }
 
 /// The board name asked for, the workspace directory and `--deny-unchecked`, from the command line.
@@ -123,13 +133,21 @@ fn arguments(argv: &[String]) -> Result<Asked<'_>, Stop> {
         Some(other) => return Err(argument(format!("`{other}` is not a verb of `cup`"))),
         None => return Err(argument("`cup` needs a verb: `check`".to_owned())),
     }
-    let (mut board, mut workspace, mut deny_unchecked) = (None, None, false);
+    let (mut board, mut workspace, mut deny_unchecked) = (None, None, None);
     while let Some(a) = words.next() {
-        if a == "--deny-unchecked" {
-            if deny_unchecked {
+        if a == "--deny-unchecked" || a.starts_with("--deny-unchecked=") {
+            if deny_unchecked.is_some() {
                 return Err(argument("`--deny-unchecked` written twice".into()));
             }
-            deny_unchecked = true;
+            deny_unchecked = Some(match a.strip_prefix("--deny-unchecked=") {
+                None | Some("all") => Deny::All,
+                Some("own") => Deny::Own,
+                Some(w) => {
+                    return Err(argument(format!(
+                        "`--deny-unchecked={w}`: the words are `all` and `own`"
+                    )));
+                }
+            });
         } else if a == "--workspace" {
             let dir = words.next();
             workspace = Some(dir.ok_or_else(|| argument("`--workspace` needs a value".into()))?);
@@ -363,14 +381,22 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
         return Err(argument(format!("no board is named `{w}`")));
     }
 
-    if deny_unchecked {
-        let denied: Vec<Diagnostic> = built.values().map(denied).collect();
-        if !denied.is_empty() {
-            return Err(Stop::Refused(denied));
+    let mut passed = String::new();
+    if let Some(mode) = deny_unchecked {
+        let mut refusals = Vec::new();
+        for c in built.values() {
+            match gate(mode, c) {
+                Ok(line) => passed.push_str(&line),
+                Err(d) => refusals.push(d),
+            }
+        }
+        if !refusals.is_empty() {
+            return Err(Stop::Refused(refusals));
         }
     }
 
     out.stderr.push_str(&notes);
+    out.stderr.push_str(&passed);
     let writer = lithos_io::Writer::new(&root);
     for (rel, c) in &built {
         writer
@@ -421,14 +447,26 @@ fn unchecked_names(c: &Compiled) -> Vec<String> {
     names
 }
 
-/// `M00129 unchecked_denied` for one compiled board under `--deny-unchecked` (N14-L502). The
-/// erc rows that have no code and the rows left `unproved` are among the names (N14-L505,
+/// The gate of one compiled board under `--deny-unchecked` (N14-L502, N14-L922): `Ok` is the
+/// own-gate pass line (empty under `all`, which cannot pass), `Err` is `M00129 unchecked_denied`.
+/// The erc rows that have no code and the rows left `unproved` are among the names (N14-L505,
 /// N14-L507), so a denied run refuses until the last v0 row runs and proves: nothing is
-/// published.
-fn denied(c: &Compiled) -> Diagnostic {
-    diagnostic("M00129")
+/// published. Under `own` the refusal names only the entries `own` does not spare.
+fn gate(mode: Deny, c: &Compiled) -> Result<String, Diagnostic> {
+    let names = unchecked_names(c);
+    let refused = match mode {
+        Deny::All => names,
+        Deny::Own => match erc_report::own_gate(c.carry.subject(), &names) {
+            Ok(line) => return Ok(format!("{line}\n")),
+            Err(refused) => refused,
+        },
+    };
+    if refused.is_empty() {
+        return Ok(String::new());
+    }
+    Err(diagnostic("M00129")
         .arg("subject", c.carry.subject())
-        .arg("items", unchecked_names(c).join(", "))
+        .arg("items", refused.join(", ")))
 }
 
 /// One `<subject>: note: <text>` line per chain note of the compiled board (stderr).

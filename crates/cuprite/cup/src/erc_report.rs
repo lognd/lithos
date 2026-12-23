@@ -54,6 +54,37 @@ pub(crate) fn report(not_run: &[&str], erc: &Erc) -> Report {
     }
 }
 
+/// The `--deny-unchecked=own` gate (N14-L592, N14-L922): `Err` holds every name that is neither a
+/// `join:` entry nor a `v0.5:` entry, in order; `Ok` is the pass line for stderr, which names the
+/// open `join:` entries and the entries not run in this version (`none` for an empty list).
+pub(crate) fn own_gate(subject: &str, names: &[String]) -> Result<String, Vec<String>> {
+    let (mut joins, mut tiers, mut refused) = (Vec::new(), Vec::new(), Vec::new());
+    for n in names {
+        if n.starts_with("join:") {
+            joins.push(n.as_str());
+        } else if n.starts_with("v0.5:") {
+            tiers.push(n.as_str());
+        } else {
+            refused.push(n.clone());
+        }
+    }
+    if !refused.is_empty() {
+        return Err(refused);
+    }
+    let list = |l: &[&str]| {
+        if l.is_empty() {
+            "none".to_owned()
+        } else {
+            l.join(", ")
+        }
+    };
+    Ok(format!(
+        "{subject}: own gate passed; open join entries: {}; not run in this version: {}",
+        list(&joins),
+        list(&tiers)
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

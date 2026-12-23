@@ -1,0 +1,1 @@
+cup check accepts `--deny-unchecked=own` (refuses every unchecked entry except `join:` and `v0.5:` entries and prints the own-gate line) and `--deny-unchecked=all` (the bare flag); a `source` locator is no longer on the `not checked` line (decision N14-L922).

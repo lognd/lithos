@@ -665,7 +665,7 @@ fn waiver(c: &mut Cursor<'_>, at: Pos, owner: &str) -> Result<Waiver, Failure> {
 }
 
 /// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
-/// and `assumed(..)`. Each is recorded as not checked; a bare `source` is refused.
+/// and `assumed(..)`. Each is recorded as not checked except `source`, which states no claim (N14-L922); a bare `source` is refused.
 fn trailers(
     c: &mut Cursor<'_>,
     skipped: &mut Vec<String>,
@@ -692,7 +692,6 @@ fn trailers(
             "source" => {
                 c.next();
                 source_locator(c)?;
-                skipped.push("source".to_owned());
             }
             _ => return Ok(()),
         }

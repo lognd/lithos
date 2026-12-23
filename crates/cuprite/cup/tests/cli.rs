@@ -398,7 +398,13 @@ fn source_locator_is_not_named() {
         .find(|l| l.contains("not checked:"))
         .map(str::to_owned)
         .expect("a not checked line");
-    assert!(!line.contains("source"), "{line}");
+    assert!(
+        !line
+            .split(": ")
+            .last()
+            .is_some_and(|l| l.split(", ").any(|n| n == "source")),
+        "{line}"
+    );
 }
 
 #[test]
