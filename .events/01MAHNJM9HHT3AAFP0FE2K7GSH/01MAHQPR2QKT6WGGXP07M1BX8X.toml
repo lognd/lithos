@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T15:18:17Z"
+digest = "d20fc1a8fa107153b31eff5b948d895954a58b8f7c28ae52660e99e55dea6a54"
+exit_code = 0
+head = "040ab3cce191acfc2274bfb23cfe3449e7619555"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e81abcbd-a328-40d7-84f5-db1736dfa3e4 with nextest profile: default
+    Starting 1 test across 196 binaries (1773 tests skipped)
+        PASS [   0.023s] regolith-syntax::expr R10207_operator_whitespace_asymmetric__uneven_lt_unchanged
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.027s] 1 test run: 1 passed, 1773 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "R10207_operator_whitespace_asymmetric__uneven_lt_unchanged"
+size = 577
+status = "measured"
+test_count = 1
+tests_digest = "2ed6cdf563812618c711b17c965efa99482829bd7053cb9832f3927cab3d3a60"
+at = "2026-12-23T15:18:17Z"
+actor = "logandapp"
+rev = 1
