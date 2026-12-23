@@ -1,0 +1,11 @@
+kind = "create"
+title = "cup --deny-unchecked=own gate (N14-L922)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/cuprite/cup/**", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "docs/spec/DECISIONS.md", "docs/spec/cuprite/**"]
+acceptance = ["cup check --deny-unchecked=own passes when only join: and v0.5: entries remain and prints the own-gate line; =all refuses tier names; a source locator is not on the not checked line"]
+at = "2026-12-23T09:42:48Z"
+actor = "logandapp"
+rev = 1
