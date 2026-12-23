@@ -1,0 +1,62 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T11:20:51Z"
+digest = "f18111b86890198ee6632e65232346ffd3704ecf1504c278e231a3cac5bff60e"
+exit_code = 0
+head = "01001bb5a4e4a75cec0daccd28ed6d93e870af07"
+inline = '''
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID a018a75a-93ef-4ebc-82fb-36682b1b755d with nextest profile: default
+    Starting 22 tests across 193 binaries (1706 tests skipped)
+        PASS [   0.062s] cuprite-front::board_rows assumed_on_a_bus_without_except_is_carried
+        PASS [   0.062s] cuprite-front::board_rows assumed_because_is_carried_without_quotes
+        PASS [   0.064s] cuprite-front::board_rows assumed_on_a_pattern_instance_is_carried
+        PASS [   0.070s] cuprite-front::board_rows assumed_missing_expires_is_syntax_unexpected_naming_the_field
+        PASS [   0.070s] cuprite-front::board_rows assumed_expires_that_is_no_date_is_syntax_unexpected
+        PASS [   0.074s] cuprite-front::board_rows assumed_follows_the_source_clause_on_an_instance
+        PASS [   0.077s] cuprite-front::board_rows assumed_on_a_rail_names_the_rail
+        PASS [   0.087s] cuprite-front::board_rows assumed_empty_because_is_syntax_unexpected_naming_the_field
+        PASS [   0.089s] cuprite-front::board_rows assumed_missing_because_is_syntax_unexpected_naming_the_field
+        PASS [   0.096s] cuprite-front::board_rows assumed_expires_is_carried_without_quotes
+        PASS [   0.106s] cuprite-front::board_rows assumed_on_a_module_instance_is_carried_with_its_owner
+        PASS [   0.109s] cuprite-front::board_rows assumed_on_a_bus_is_carried_after_except
+        PASS [   0.056s] cuprite-front::board_rows assumed_owner_is_the_net_it_trails
+        PASS [   0.058s] cuprite-front::board_rows assumed_records_where_it_was_written
+        PASS [   0.028s] quartzite-front::testplan skip_with_assumed_is_a_waiver_and_bare_skip_is_not
+        PASS [   0.063s] cuprite-front::board_rows assumed_repeated_field_is_syntax_unexpected_naming_the_field
+        PASS [   0.060s] cuprite-front::board_rows assumed_slug_is_carried
+        PASS [   0.070s] cuprite-front::board_rows assumed_slug_of_a_reason_word_is_read
+        PASS [   0.065s] cuprite-front::board_rows assumed_unknown_key_is_syntax_unexpected_naming_the_key
+        PASS [   0.066s] cuprite-front::board_rows assumed_value_that_is_no_string_is_syntax_unexpected
+        PASS [   0.064s] cuprite-front::board_rows assumed_with_a_real_leap_day_is_read
+        PASS [   0.088s] cuprite-front::board_rows assumed_unknown_slug_is_name_unresolved_with_the_nearest_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.167s] 22 tests run: 22 passed, 1706 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "assumed_"
+size = 3868
+status = "measured"
+test_count = 22
+tests_digest = "4725c058bc1de8159a27630b40d49148f2284a8fb0f84de529f9f133105571c0"
+at = "2026-12-23T11:20:51Z"
+actor = "logandapp"
+rev = 1
