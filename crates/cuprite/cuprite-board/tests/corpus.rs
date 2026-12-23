@@ -24,16 +24,19 @@ const CHECKED: [&str; 26] = [
     "C53114", "C53117", "C53118", "C53119", "C53120", "C53816", "C53817", "R20201",
 ];
 
-/// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground needs the
-/// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165). E4 counts the
+/// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground, and the
+/// carried port set of E1, need the carry of an `fpga_if` interface, which `lithos check` reads and
+/// `cup check` does not (decision N14-L900). E4 counts the
 /// port source roles, `power_out` pins and diode cathodes whose anodes are on rails (decisions
 /// N14-C166, N14-C171, N14-C172, N14-C177).
 ///
 /// E1 (decision N14-L505): the module instance role case needs the ports of a module body, which
 /// is not read (`module` stays in `skipped`); the internal node case is the board of C50103
 /// `internal_node_split`, which refuses it under that code.
-const NOT_RUN: [&str; 3] = [
+const NOT_RUN: [&str; 5] = [
     "C50301_driver_contention__fpga_ball_on_rail",
+    "C50301_driver_contention__fpga_input_on_ground",
+    "C50101_unconnected_pin__fpga_port_unbound",
     "C50101_unconnected_pin__module_signal_role",
     "C50101_unconnected_pin__internal_node",
 ];

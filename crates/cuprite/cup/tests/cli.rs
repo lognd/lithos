@@ -448,3 +448,92 @@ fn without_the_flag_the_exit_and_the_published_netlist_are_unchanged() {
     assert!(root.join(OUT).exists());
     assert!(!text(&out.stdout).contains("M00129"));
 }
+
+// N14-L900, N14-L916: a board with an `fpga_if` member sets the join names (the port set and the
+// io standard are read by `lithos check`); `erc:E11` is not printed for it.
+
+const FPGA_HEAD: &str = "use galena:top.interface as fpga_if;\nuse lib.fx.fx_fpga as fx_fpga;\nuse lib.fx.fx_in18 as fx_in18;\n";
+
+fn fpga_board(led_net: &str, gnd_extra: &str) -> String {
+    format!(
+        "{FPGA_HEAD}
+board sensor_board rev b {{
+  boundary {{ temp_amb: -20degC..=60degC source \"fixture\" }}
+  derating: none;
+  layout: none source \"fixture\";
+  power_mode run;
+  part fpga: fx_fpga;
+  part a: fx_in18;
+  port j1: Power.dc.in {{ v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=500mA, transient: none(because: \"bench supply\") }}
+  ref gnd: ground {{ j1.gnd, fpga.gnd{gnd_extra} }}
+  rail v1v8 from j1.vin {{ fpga.vccio0_a, fpga.vccio0_b }}
+  testpoint tp_1v8: Probe {{ net: v1v8, class: .pogo, side: .bottom }}
+  testpoint tp_gnd: Probe {{ net: gnd, class: .pogo, side: .bottom }}
+  {led_net}
+}}
+"
+    )
+}
+
+fn not_checked_line(se: &str) -> &str {
+    se.lines()
+        .find(|l| l.contains("not checked"))
+        .unwrap_or_default()
+}
+
+#[test]
+fn fpga_port_alone_with_an_input_sets_the_e1_e2_e11_join_names() {
+    let board = fpga_board(
+        "net led: push_pull { fpga_if.led, fpga.b0_1, a.i }\n  unused { fpga.b0_2 }: nc;",
+        "",
+    );
+    let root = workspace("fpga_e2", &board);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let se = text(&out.stderr);
+    let line = not_checked_line(&se);
+    for name in [
+        "join:E1_fpga_port_set",
+        "join:E11_io_standard",
+        "join:E2_fpga_port_direction",
+    ] {
+        assert_eq!(line.matches(name).count(), 1, "{name} once: {se}");
+    }
+    assert!(!line.contains("join:E3_fpga_port_direction"), "{se}");
+    assert!(!se.contains("erc:E11"), "{se}");
+}
+
+#[test]
+fn fpga_port_on_a_ground_sets_the_e3_join_name_and_not_e2() {
+    let board = fpga_board(
+        "net led: push_pull { fpga.b0_1, a.i }\n  unused { fpga.b0_2 }: nc;",
+        ", fpga_if.led0",
+    );
+    let root = workspace("fpga_e3", &board);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let se = text(&out.stderr);
+    let line = not_checked_line(&se);
+    assert_eq!(line.matches("join:E3_fpga_port_direction").count(), 1, "{se}");
+    assert!(!line.contains("join:E2_fpga_port_direction"), "{se}");
+}
+
+#[test]
+fn own_gate_passes_over_the_fpga_join_names() {
+    let board = fpga_board(
+        "net led: push_pull { fpga_if.led, fpga.b0_1, a.i }\n  unused { fpga.b0_2 }: nc;",
+        "",
+    );
+    let root = workspace("fpga_own", &board);
+    let out = cup(&root, &["check", "--deny-unchecked=own"]);
+    let so = text(&out.stdout);
+    assert!(!so.contains("join:"), "{so}");
+}
+
+#[test]
+fn a_board_without_an_fpga_member_keeps_erc_e11_unrun() {
+    let root = workspace("fpga_none", BOARD);
+    let out = cup(&root, &["check"]);
+    let se = text(&out.stderr);
+    assert!(!se.contains("join:E11_io_standard"), "{se}");
+}

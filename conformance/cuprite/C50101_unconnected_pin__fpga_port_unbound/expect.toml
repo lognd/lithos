@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50101_unconnected_pin__fpga_port_unbound/
+schema = 1
+code = "C50101"
+slug = "unconnected_pin"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "carries/carries.toml:1:1"
+message_contains = ["spare"]
+witness = { port = "spare" }
+[accept]
+allow = []

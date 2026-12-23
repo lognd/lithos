@@ -1,0 +1,1 @@
+interface = { writer = "galena:top", ports = { sense0 = { dir = "in", io_standard = "LVCMOS18" } } }

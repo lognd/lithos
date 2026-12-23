@@ -1,0 +1,1 @@
+interface = { writer = "galena:top", ports = { led0 = { dir = "out", io_standard = "LVCMOS18" }, spare = { dir = "out", io_standard = "LVCMOS18" } } }

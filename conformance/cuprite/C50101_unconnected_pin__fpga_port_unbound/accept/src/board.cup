@@ -1,0 +1,17 @@
+use galena:top.interface as fpga_if;
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part fpga: fx_fpga;
+  part a: fx_in18;
+  port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
+  testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  unused { fpga.b0_2 }: nc;
+  ref gnd: ground { j1.gnd, fpga.gnd }
+  net led: push_pull { fpga_if.led0, fpga.b0_1, a.i }
+}

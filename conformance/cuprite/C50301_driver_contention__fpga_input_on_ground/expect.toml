@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50301_driver_contention__fpga_input_on_ground/
+schema = 1
+code = "C50301"
+slug = "driver_contention"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:15:50"
+message_contains = ["fpga_if.sense0", "gnd"]
+witness = { a = "fpga_if.sense0", rail = "gnd" }
+[accept]
+allow = []
