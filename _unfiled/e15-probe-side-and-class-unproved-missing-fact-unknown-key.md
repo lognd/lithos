@@ -2,7 +2,8 @@
 id = "01MAHKZYGR48E1CZ7XV9XTVCVB"
 title = "E15 probe side and class: unproved missing_fact, unknown key R10201 (N14-L906)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
