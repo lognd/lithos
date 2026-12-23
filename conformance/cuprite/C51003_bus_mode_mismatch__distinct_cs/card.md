@@ -1,5 +1,7 @@
-Status: current; stub (provisional ruling, decision N14-L797; the diagnostic is not implemented yet)
+Status: current
 
-Rule: E10 (decision N14-L797): devices of one spi bus with differing spi.mode are refuted C51003 bus_mode_mismatch even on distinct .cs nets (deliberately conservative); a device with no spi.mode is unproved missing_fact.
+Rule: E10 (7.5, decision N14-L921): targets with no common mode on distinct select nets (`cs4`, `cs5`) are accepted. The bus is not proved: the board is not refused and `join:E10_spi_mode` is on the not-checked list, cleared by the program that owns the bus (quartzite 12.4 reconfigures the controller per part). The refuse side puts both targets on one select net.
 
-Expected: see the rule; the board body is added when the code lands.
+Refused, `C51003 bus_mode_mismatch`: one shared select net (src/board.cup).
+
+Fix: a select net per target (the accept side).

@@ -9,11 +9,10 @@ board t rev a {
   net sck: push_pull { u2.sck as spi1.sck, u4.sck, u5.sck }
   net mosi: push_pull { u2.mosi as spi1.mosi, u4.sdi, u5.sdi }
   net miso: push_pull arbitrated_by u2 { u2.miso as spi1.miso, u4.sdo, u5.sdo }
-  net cs4: push_pull { u2.cs0, u4.cs_n }
-  net cs5: push_pull { u2.cs1, u5.cs_n }
+  net cs: push_pull { u2.cs0, u4.cs_n, u5.cs_n }
+  unused { u2.cs1 }: nc;
   testpoint tp_sck: Probe { net: sck, class: .pad, side: .top }
   testpoint tp_mosi: Probe { net: mosi, class: .pad, side: .top }
   testpoint tp_miso: Probe { net: miso, class: .pad, side: .top }
-  testpoint tp_cs4: Probe { net: cs4, class: .pad, side: .top }
-  testpoint tp_cs5: Probe { net: cs5, class: .pad, side: .top }
+  testpoint tp_cs: Probe { net: cs, class: .pad, side: .top }
 }

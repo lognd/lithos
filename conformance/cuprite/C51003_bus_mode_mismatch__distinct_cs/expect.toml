@@ -1,11 +1,12 @@
 # case: conformance/cuprite/C51003_bus_mode_mismatch__distinct_cs/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "C51003"
 slug = "bus_mode_mismatch"
-stage = 5
 emitter = "cuprite"
-tier = "v0"
-section = "cuprite/7_5_erc_obligations.md"
-message_contains = ["CPOL"]
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:8"
+message_contains = ["u4", "u5", "common"]
+witness = { bus = "spi1", a = "u4", b = "u5" }
+[accept]
+allow = []

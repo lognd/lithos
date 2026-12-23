@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 [[refuse]]
 at = "src/board.cup:8:8"
-message_contains = ["u4", "u5", "CPOL"]
+message_contains = ["u4", "u5", "common"]
 witness = { bus = "spi1", a = "u4", b = "u5" }
 [accept]
 allow = []

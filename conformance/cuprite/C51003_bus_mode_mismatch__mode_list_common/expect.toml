@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51003_bus_mode_mismatch__mode_list_common/
+schema = 1
+code = "C51003"
+slug = "bus_mode_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:8"
+message_contains = ["u4", "u5", "common"]
+witness = { bus = "spi1", a = "u4", b = "u5" }
+[accept]
+allow = []

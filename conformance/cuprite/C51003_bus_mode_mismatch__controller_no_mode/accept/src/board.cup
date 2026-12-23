@@ -1,0 +1,18 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u2: fx_spi_c;
+  part u4: fx_spi_m0;
+  part u5: fx_spi_m0;
+  net sck: push_pull { u2.sck as spi1.sck, u4.sck, u5.sck }
+  net mosi: push_pull { u2.mosi as spi1.mosi, u4.sdi, u5.sdi }
+  net miso: push_pull arbitrated_by u2 { u2.miso as spi1.miso, u4.sdo, u5.sdo }
+  net cs: push_pull { u2.cs0, u4.cs_n, u5.cs_n }
+  unused { u2.cs1 }: nc;
+  testpoint tp_sck: Probe { net: sck, class: .pad, side: .top }
+  testpoint tp_mosi: Probe { net: mosi, class: .pad, side: .top }
+  testpoint tp_miso: Probe { net: miso, class: .pad, side: .top }
+  testpoint tp_cs: Probe { net: cs, class: .pad, side: .top }
+}
