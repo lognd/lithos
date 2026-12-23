@@ -3,7 +3,7 @@ board t rev a {
   derating: none;
   layout: none source "case fixture";
   power_mode run;
-  part u5: fx_iso_p;
+  part u5: fx_iso_v;
   part b: fx_in_g;
   part c: fx_in_g;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
@@ -16,6 +16,6 @@ board t rev a {
   testpoint tp_5v_iso: Probe { net: v5_iso, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   testpoint tp_gnd_iso: Probe { net: gnd_iso, class: .pogo, side: .bottom }
-  net n1: push_pull { u5.a, b.i }
-  unused { u5.b }: nc;
+  net n2: push_pull { u5.b, c.i }
+  unused { u5.a, b.i }: nc;
 }

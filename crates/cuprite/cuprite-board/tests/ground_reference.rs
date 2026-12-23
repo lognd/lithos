@@ -209,12 +209,9 @@ fn a_pin_read_against_the_wrong_side_is_refused() {
 #[test]
 fn a_part_level_v_ref_is_the_default_of_every_pin() {
     // fx_iso_p: v_ref gnd1 for every pin, so `b` on gnd_iso's net `c` is read against gnd
-    let body = "net n2: push_pull { u5.b, c.i }\n  unused { u5.a }: nc;";
-    let (code, _) = refusal(compile(&iso("fx_iso_p", body)));
+    let (code, message) = refusal(compile(&iso("fx_iso_p", SIDES)));
     assert_eq!(code, "C51201");
-    let ok = "net n1: push_pull { u5.a, b.i }\n  unused { u5.b }: nc;";
-    let c = compile(&iso("fx_iso_p", ok)).expect("compiles");
-    assert!(unproved_e12(&c).is_empty(), "{:?}", c.erc);
+    assert!(message.contains("`n2`"), "{message}");
 }
 
 #[test]
@@ -248,8 +245,7 @@ fn a_bond_between_the_two_grounds_makes_the_isolator_one_ground_and_proves_it() 
 
 #[test]
 fn a_v_ref_that_is_not_a_ground_pin_leaves_the_pin_unproved() {
-    let body = "net n1: push_pull { u5.a, b.i }\n  unused { u5.b }: nc;";
-    let c = compile(&iso("fx_iso_bad", body)).expect("compiles");
+    let c = compile(&iso("fx_iso_bad", SIDES)).expect("compiles");
     assert!(
         unproved_e12(&c).contains(&"unproved: missing_fact u5.a.v_ref"),
         "{:?}",

@@ -1011,7 +1011,7 @@ pub fn compile_board(
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins)?;
-    let e12_subject = crate::ground_reference::check_ground_references(&board, &pins)?;
+    let e12 = crate::ground_reference::check_ground_references(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
     crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
     let mut slots = BTreeMap::new();
@@ -1038,7 +1038,10 @@ pub fn compile_board(
     crate::pull_path::note_unproved(&board, &pins, &mut erc);
     crate::untyped_value::note_unproved(&board, &mut erc)?;
     crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
-    if erc.complete && !e12_subject {
+    for fact in &e12.unproved {
+        erc.unproved("E12", fact);
+    }
+    if erc.complete && !e12.subject {
         erc.empty_subject("E12");
     }
     Ok(Compiled {

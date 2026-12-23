@@ -1,0 +1,1 @@
+cuprite E12 reads the ground each member pin sits in through its facet v_ref (pin row or part), on nets and on rails; a part with two unbonded grounds and no v_ref is unproved: missing_fact <part>.<pin>.v_ref, not refused, and rail_ground_reference is named once per board.

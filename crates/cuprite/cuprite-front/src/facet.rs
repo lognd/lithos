@@ -52,6 +52,9 @@ pub struct Facet {
     pub pads: BTreeMap<String, Vec<String>>,
     /// `mech_pads:`: pads that are not compared with a layout (cuprite 7.20).
     pub mech_pads: Vec<String>,
+    /// `v_ref:` of the facet: the `ground` pin its pins are read against unless a pin row states
+    /// its own (E12, decision N14-L903), empty when not stated.
+    pub v_ref: String,
     /// `genders:` of a connector family.
     pub genders: Vec<String>,
     /// `af:`, the functions of a pin.
@@ -197,6 +200,9 @@ pub struct PinAttr {
     pub ioh: String,
     /// `role:` of the pin (`enable`), empty when not stated.
     pub role: String,
+    /// `v_ref:` of the pin row: the `ground` pin the pin is read against (E12, decision
+    /// N14-L903), empty when the row states none (the part's `v_ref` then applies).
+    pub v_ref: String,
     /// `gate_out_state:` by power state (`unpowered`, `uvlo`, `reset`): `.low`, `.high` or `.hiz`
     /// as written. Empty when the row states none.
     pub gate_out_state: BTreeMap<String, String>,
@@ -387,6 +393,7 @@ fn pin_rows(
                         joins.insert(pin.to_owned(), c.peek().to_owned());
                     }
                     "role" => c.peek().clone_into(&mut attr.role),
+                    "v_ref" => c.peek().clone_into(&mut attr.v_ref),
                     "gate_out_state" if c.peek() == "{" => gate_out_state(c, &mut attr)?,
                     "vol_max" | "iol" | "c_pin" | "voh_min" | "vil_max" | "vih_min" | "ioh" => {
                         let from = c.mark();
@@ -573,6 +580,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 }
                 "logic" => logic_rows(c, &mut f.logic)?,
                 "mech_pads" => f.mech_pads = c.word_list()?,
+                "v_ref" => c.peek().clone_into(&mut f.v_ref),
                 "genders" => f.genders = c.word_list()?,
                 "pin_roles" => record(c, |c, role| {
                     if c.peek() == "[" {

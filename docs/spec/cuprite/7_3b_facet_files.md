@@ -187,6 +187,10 @@ facet lvc1g125    { logic: { y: { fn: buf, of: [a], when: { oe: low } } } }     
 
 An unknown key, a `when` key that is neither a pin nor a state of the facet, or a `fn` outside the list is `R10201 syntax_unexpected`. The planned tables `throws` and `hiz_when` are not added; `internal_nodes` is read as `join` rows and rewritten by `lithos fmt`.
 
+## The ground a pin is read against
+
+A pin row may state `v_ref: <ground pin>`, the ground pin of the part that the pin's levels are read against (`a: { pads: [5], kind: signal, v_ref: gnd1 }`); absent, the pin takes the part's `v_ref` (a facet key), else the part's one `ground` pin or one `join` set of them. An isolator states one word per pin. E12 reads the key to find the ground `ref` a member pin sits in ([7.5 E12](7_5_erc_obligations.md), decision N14-L903); a part with two grounds and no `v_ref` leaves its pins `unproved: missing_fact <part>.<pin>.v_ref`.
+
 ## Pin ranges and rating groups
 
 Two forms keep a large facet (an MCU, an FPGA) to the size of its datasheet tables; both expand before the facet is hashed, so carries, messages and `H_phys` see only plain pins (decision N14-C123).
