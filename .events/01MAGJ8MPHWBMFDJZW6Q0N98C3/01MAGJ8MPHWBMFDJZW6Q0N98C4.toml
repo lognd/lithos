@@ -1,0 +1,9 @@
+kind = "create"
+title = "PP: split Pull::Unread into Mated and PartUnread (cuprite E3)"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["Pull has Mated (port role, connector, cable) and PartUnread (part not read); Mated names pull_path and E3 unproved <net>.far_side_pull; PartUnread names pull_part_unread, makes netlist incomplete, unproved <part>.facet; both name both, pull_path first", "Seven pull_path.rs red tests green; C50302 and C51002 behavior unchanged"]
+at = "2026-12-23T04:24:01Z"
+actor = "logandapp"
+rev = 1
