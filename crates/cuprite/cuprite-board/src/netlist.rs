@@ -226,9 +226,17 @@ pub(crate) struct Pins {
     list: String,
     /// Port name: the connector it binds and the position of each role.
     ports: BTreeMap<String, (String, BTreeMap<String, String>)>,
+    /// The aliases of a `use galena:..` interface (cuprite 7.6): a member `<alias>.<port>` is a
+    /// port of the interface, not a pin of a part.
+    interface: BTreeSet<String>,
 }
 
 impl Pins {
+    /// Whether `m` names a port of a galena interface (`fpga_if.<port>`).
+    pub(crate) fn is_interface(&self, m: &Member) -> bool {
+        self.interface.contains(&m.part)
+    }
+
     pub(crate) fn facet(&self, name: &str, at: &Pos) -> Result<Rc<Facet>, Failure> {
         let part = self.parts.get(name).ok_or_else(|| unresolved(name, at))?;
         Ok(Rc::clone(&part.facet))
@@ -267,6 +275,11 @@ impl Pins {
     /// `m` names a pin of a part, its function is one the pin has, and no other member list
     /// holds the pin.
     fn place(&mut self, m: &Member) -> Result<String, Failure> {
+        if self.is_interface(m) {
+            let pin = format!("{}.{}", m.part, m.pin);
+            self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
+            return Ok(pin);
+        }
         let (part, name) = self.physical(m)?;
         if part.is_empty() {
             // A role of a connector-less port.
@@ -956,6 +969,12 @@ pub fn compile_board(
         placed: BTreeMap::new(),
         list: String::new(),
         ports: BTreeMap::new(),
+        interface: board
+            .uses
+            .iter()
+            .filter(|(_, path)| path.first().is_some_and(|p| p.starts_with("galena:")))
+            .map(|(alias, _)| alias.clone())
+            .collect(),
     };
     let mut declared = BTreeSet::new();
     for part in &board.parts {
@@ -1017,6 +1036,7 @@ pub fn compile_board(
     let e12 = crate::ground_reference::check_ground_references(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
     crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
+    crate::fpga_if::note_fpga_if(&mut board, &pins);
     let mut slots = BTreeMap::new();
     for part in board.parts.iter().filter(|p| !p.alternates.is_empty()) {
         slots.insert(part.name.clone(), members(part, &board, &facets)?);

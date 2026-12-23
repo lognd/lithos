@@ -16,7 +16,7 @@ use crate::netlist::Pins;
 
 /// What one member of a net does to it.
 #[derive(PartialEq, Eq)]
-enum Role {
+pub(crate) enum Role {
     /// Enables an output on the net.
     Driver,
     /// Reads the net or states no output.
@@ -26,7 +26,7 @@ enum Role {
 }
 
 /// The function names that make a pin an input (cuprite 7.3 `af`, built-in rows).
-const INPUT_ROWS: [&str; 4] = ["gpio.in", "gpio.in_pu", "gpio.in_pd", "analog"];
+pub(crate) const INPUT_ROWS: [&str; 4] = ["gpio.in", "gpio.in_pu", "gpio.in_pd", "analog"];
 
 /// The `drive` model and the reset state of the pin `m` places, empty when it states none.
 fn attrs<'a>(m: &Member, pins: &'a Pins) -> (&'a str, &'a str) {
@@ -40,7 +40,7 @@ fn attrs<'a>(m: &Member, pins: &'a Pins) -> (&'a str, &'a str) {
 }
 
 /// The role of `m` on a net of type `ty`.
-fn role(ty: &str, m: &Member, pins: &Pins) -> Role {
+pub(crate) fn role(ty: &str, m: &Member, pins: &Pins) -> Role {
     let (drive, reset) = attrs(m, pins);
     if ty == "analog" {
         return if drive.is_empty() {

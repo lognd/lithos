@@ -1869,6 +1869,20 @@ fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
     Ok(Module { name, params, at })
 }
 
+/// The path of a `use`: `a.b.c`, or a registry path `galena:top.interface` whose first segment
+/// is the whole `galena:top` (cuprite 7.6).
+fn use_path(c: &mut Cursor<'_>) -> Result<Vec<String>, Failure> {
+    let mut path = vec![c.word()?.to_owned()];
+    if c.eat(":") {
+        let package = c.word()?;
+        path[0] = format!("{}:{package}", path[0]);
+    }
+    while c.eat(".") {
+        path.push(c.word()?.to_owned());
+    }
+    Ok(path)
+}
+
 /// Read the one board of a `.cup` file.
 ///
 /// # Errors
@@ -1884,7 +1898,7 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
         let at = c.pos();
         match c.word()? {
             "use" => {
-                let path: Vec<String> = c.path()?.iter().map(|s| (*s).to_owned()).collect();
+                let path = use_path(&mut c)?;
                 let alias = if c.eat("as") {
                     c.word()?.to_owned()
                 } else {

@@ -424,11 +424,23 @@ const ERC_NOT_RUN: [&str; 14] = [
     "erc:E16", "erc:E19", "erc:E20", "erc:E25", "erc:E26",
 ];
 
+/// The erc rows of `c` that run no code: `ERC_NOT_RUN`, without E11 on a board with an `fpga_if`
+/// member, which names the join `join:E11_io_standard` for `lithos check` instead (decision
+/// N14-L916).
+fn not_run(c: &Compiled) -> Vec<&'static str> {
+    let joined = c.skipped.iter().any(|s| s == "join:E11_io_standard");
+    ERC_NOT_RUN
+        .iter()
+        .copied()
+        .filter(|row| !(joined && *row == "erc:E11"))
+        .collect()
+}
+
 /// The names a compiled board reports unchecked: each erc row no build runs or that the board
 /// leaves `unproved`, and every skipped row, each once, sorted (the `not checked` line of
 /// stderr). Computed per board (decision N14-L507).
 fn unchecked_names(c: &Compiled) -> Vec<String> {
-    let mut names = erc_report::report(&ERC_NOT_RUN, &c.erc).unchecked;
+    let mut names = erc_report::report(&not_run(c), &c.erc).unchecked;
     names.extend(c.skipped.iter().cloned());
     names.sort_unstable();
     names.dedup();
@@ -501,7 +513,7 @@ fn push_not_checked(out: &mut Run, c: &Compiled) {
 /// The erc lines of one compiled board (stderr): the rows checked with no subject and the
 /// missing fact of each `unproved` row (decision N14-L507).
 fn push_erc_report(out: &mut Run, c: &Compiled) {
-    let report = erc_report::report(&ERC_NOT_RUN, &c.erc);
+    let report = erc_report::report(&not_run(c), &c.erc);
     let subject = c.carry.subject();
     if !report.no_subject.is_empty() {
         let line = format!(
@@ -520,7 +532,7 @@ fn push_erc_report(out: &mut Run, c: &Compiled) {
 /// take for a pass.
 fn push_unchecked_claims(out: &mut Run, c: &Compiled) {
     let requires = c.skipped.iter().filter(|w| *w == "require").count();
-    let erc_rows = erc_report::report(&ERC_NOT_RUN, &c.erc).unchecked.len();
+    let erc_rows = erc_report::report(&not_run(c), &c.erc).unchecked.len();
     let line = format!(
         "{}: unchecked claims: {requires} require rows, {} other rows, and {} erc rows; none of them changes the exit code\n",
         c.carry.subject(),

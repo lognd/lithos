@@ -14,6 +14,7 @@ mod contention;
 mod e16;
 mod erc;
 mod facet_consistency;
+mod fpga_if;
 mod generic;
 mod ground_reference;
 mod i2c_addr;
