@@ -6,3 +6,7 @@ archive/
 examples/*/derived/quartzite/
 .lithos/
 __pycache__/
+
+# preland lock dir when CARGO_TARGET_DIR is unset
+target.preland.lock/
+*.preland.lock/
