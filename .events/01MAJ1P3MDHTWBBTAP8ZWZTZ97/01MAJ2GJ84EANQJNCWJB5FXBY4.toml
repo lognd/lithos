@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T18:27:10Z"
+digest = "b92e381752592c5ca3800d4b59c540e1a2d4949a78e8ac6a928338c01f8dc035"
+exit_code = 0
+head = "a76c94c4556f58344e95b53f1fd068cd50c1070a"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b7599a19-dd9a-4349-9aa1-3e5576f1d495 with nextest profile: default
+    Starting 1 test across 197 binaries (1791 tests skipped)
+        PASS [   0.047s] quartzite-front::facts yes_and_no_on_a_boolean_fact_are_refused_with_the_spelling_code
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.050s] 1 test run: 1 passed, 1791 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "yes_and_no_on_a_boolean_fact_are_refused"
+size = 583
+status = "measured"
+test_count = 1
+tests_digest = "5c5bddf3309f4e28ffda07bebfce07f76dee0f2eed480399361af13bdd61d3a1"
+at = "2026-12-23T18:27:10Z"
+actor = "logandapp"
+rev = 1
