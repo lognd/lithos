@@ -2,13 +2,13 @@
 id = "01MAGT1SKFSJMEYZMRKMEWKPNM"
 title = "E3dir: pull direction rule, open_source drive word, five-line pull table (N14-L911, N14-L923)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-23T06:40:06Z"
-updated = "2026-12-23T06:40:06Z"
+updated = "2026-12-23T06:40:08Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
