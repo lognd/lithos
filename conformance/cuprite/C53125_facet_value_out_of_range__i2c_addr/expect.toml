@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53125_facet_value_out_of_range__i2c_addr/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53125"
+slug = "facet_value_out_of_range"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3b_facet_files.md"
+message_contains = ["i2c_target"]
