@@ -34,6 +34,8 @@ pub struct Board {
     pub mech: Option<String>,
     /// `module <name>(<params>) { .. }` declarations; the bodies are not read.
     pub modules: Vec<Module>,
+    /// `proto <Name> { electrical { .. } }` declarations of the file (cuprite 7.6).
+    pub protos: Vec<ProtoDecl>,
     /// `inst <name> = <module>(..)` lines.
     pub module_insts: Vec<ModuleInst>,
     /// `identity: strap(..)`; `None` is `identity: none(..)` or no line.
@@ -500,6 +502,31 @@ pub struct Module {
     pub params: Vec<String>,
     /// Where.
     pub at: Pos,
+}
+
+/// `proto <Name> { electrical { faces: [..], roles: { <role>: { kind, from, .. }, .. } } }`
+/// (cuprite 7.6): the faces and the `power` roles; a role's other keys are read and not kept.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ProtoDecl {
+    /// Name.
+    pub name: String,
+    /// The faces, in source order.
+    pub faces: Vec<String>,
+    /// The roles, in source order.
+    pub roles: Vec<ProtoRole>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// One role of a [`ProtoDecl`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ProtoRole {
+    /// Name.
+    pub name: String,
+    /// `kind:` word (`power`, `ground`, `signal`, ..).
+    pub kind: String,
+    /// `from:` word (a face or `any`), when written.
+    pub from: Option<String>,
 }
 
 /// `inst <name> = <module>(<param>: <value>, ..);`.
@@ -1937,6 +1964,10 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
                 board(&mut c, &mut b, &at)?;
             }
             "policy" => policy(&mut c, &mut b.cases_max)?,
+            "proto" => {
+                let p = proto_decl(&mut c, at)?;
+                b.protos.push(p);
+            }
             "module" => {
                 let m = module(&mut c, at)?;
                 b.skipped.push("module".to_owned());
@@ -1954,6 +1985,64 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
     } else {
         Err(Failure::not_built("a file with no board", &c.pos()))
     }
+}
+
+/// `proto <Name> { electrical { faces: [..], roles: { .. }, [optional: [..],] } }`, after the
+/// word `proto`; a key this reader does not build is named, never dropped.
+fn proto_decl(c: &mut Cursor<'_>, at: Pos) -> Result<ProtoDecl, Failure> {
+    let mut p = ProtoDecl {
+        name: c.word()?.to_owned(),
+        at,
+        ..ProtoDecl::default()
+    };
+    c.expect("{")?;
+    c.expect("electrical")?;
+    c.expect("{")?;
+    c.list("}", |c| {
+        let at = c.pos();
+        match c.word()? {
+            "faces" => {
+                c.expect(":")?;
+                p.faces = c.word_list()?;
+            }
+            "optional" => {
+                c.expect(":")?;
+                c.word_list()?;
+            }
+            "roles" => {
+                c.expect(":")?;
+                c.expect("{")?;
+                c.list("}", |c| {
+                    let name = c.word()?.to_owned();
+                    c.expect(":")?;
+                    let mut role = ProtoRole {
+                        name,
+                        ..ProtoRole::default()
+                    };
+                    c.expect("{")?;
+                    c.list("}", |c| {
+                        let key = c.word()?;
+                        c.expect(":")?;
+                        let value = c.word()?.to_owned();
+                        match key {
+                            "kind" => role.kind = value,
+                            "from" => role.from = Some(value),
+                            _ => {}
+                        }
+                        Ok(())
+                    })?;
+                    p.roles.push(role);
+                    Ok(())
+                })?;
+            }
+            other => {
+                return Err(Failure::not_built(format!("proto key `{other}`"), &at));
+            }
+        }
+        Ok(())
+    })?;
+    c.expect("}")?;
+    Ok(p)
 }
 
 /// The rest of a `layout:` line after its word: `kicad_pcb("<path>", ..);` or `none ..;`.

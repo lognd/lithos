@@ -11,7 +11,7 @@
 
 use std::collections::BTreeSet;
 
-use cuprite_front::{Board, Failure, Member, Rail};
+use cuprite_front::{Board, Failure, Member, Port, ProtoRole, Rail};
 
 use crate::netlist::Pins;
 
@@ -22,10 +22,75 @@ const SOURCE_ROLES: [(&str, &str); 3] = [
     ("Usb.C.sink", "vbus"),
 ];
 
+/// The roles of the project proto a port of `proto` (`Name` or `Name.face`) names, when the
+/// board declares one.
+pub(crate) fn project_roles<'a>(board: &'a Board, proto: &str) -> Option<Vec<&'a str>> {
+    let (decl, _) = project_proto(board, proto)?;
+    Some(decl.roles.iter().map(|r| r.name.as_str()).collect())
+}
+
+/// The declaration of the project proto `proto` (`Name` or `Name.face`) names and its face.
+fn project_proto<'a>(
+    board: &'a Board,
+    proto: &str,
+) -> Option<(&'a cuprite_front::ProtoDecl, &'a str)> {
+    let (name, face) = proto.split_once('.').unwrap_or((proto, ""));
+    let decl = board.protos.iter().find(|d| d.name == name)?;
+    let face = decl
+        .faces
+        .iter()
+        .find(|f| f.as_str() == face)
+        .map_or("", String::as_str);
+    Some((decl, face))
+}
+
+/// The `power` role `m` is on a port of a project proto, with the port.
+fn project_power<'a>(m: &Member, board: &'a Board) -> Option<(&'a Port, &'a ProtoRole, &'a str)> {
+    let port = board.ports.iter().find(|p| p.name == m.part)?;
+    let (decl, face) = project_proto(board, &port.proto)?;
+    let role = decl
+        .roles
+        .iter()
+        .find(|r| r.name == m.pin && r.kind == "power")?;
+    Some((port, role, face))
+}
+
+/// Whether the project proto `power` role `m` is a source of a rail (7.6, decision N14-L907):
+/// `from: any`, or a `from` that names the other face; a role with no `from` is neither (it is
+/// `unproved`, see [`missing_from`]).
+fn project_source(m: &Member, board: &Board) -> Option<bool> {
+    let (_, role, face) = project_power(m, board)?;
+    Some(match role.from.as_deref() {
+        None => false,
+        Some("any") => true,
+        Some(from) => from != face,
+    })
+}
+
+/// The E4 facts of the project proto `power` roles with no `from` that a rail holds, once per
+/// role in source order (7.5 E4, 7.6, decision N14-L907).
+pub(crate) fn missing_from(board: &Board) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for m in board.rails.iter().flat_map(Rail::pins) {
+        if let Some((_, role, _)) = project_power(m, board)
+            && role.from.is_none()
+        {
+            let fact = format!("unproved: missing_fact {}.{}.from", m.part, m.pin);
+            if !out.contains(&fact) {
+                out.push(fact);
+            }
+        }
+    }
+    out
+}
+
 /// The source `m` is, when it is one of the two kinds counted here: the port role itself, or the
 /// part that holds a `power_out` pin.
 fn source_of(m: &Member, r: &Rail, board: &Board, pins: &Pins) -> Option<String> {
     if let Some(port) = board.ports.iter().find(|p| p.name == m.part) {
+        if let Some(source) = project_source(m, board) {
+            return source.then(|| label(m));
+        }
         let is_source = SOURCE_ROLES.contains(&(port.proto.as_str(), m.pin.as_str()));
         return is_source.then(|| label(m));
     }

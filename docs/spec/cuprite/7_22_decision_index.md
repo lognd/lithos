@@ -132,7 +132,7 @@ Rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`), registered in [DEC
 | N14-C80 level-shifting FET | a series-path FET with its gate on a rail or ground passes the low level only (`open_drain`); E8 reads the far pull | v0 | E8 read the near driver's high level | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
 | N14-C81 peripheral pull | `as <row> pull(up \| down)` on any input row; `gpio.in_pu` is `gpio.in pull(up)` | v0 | a UART RX with a program pull had no form | [7.3](7_3_board_model.md#typed-part-facts), [7.3a](7_3a_grammar.md) |
 | N14-C82 unconnected roles | a required port role may be `no_connect`; else E1 | v0 | a device that never senses VBUS | [7.6](7_6_interface_protos.md), [7.5](7_5_erc_obligations.md) |
-| N14-C83 project power roles | `from` on a `power` role: load on that face, source on the other; none prints `unbudgeted` | v0 | a Type-C source port loaded nothing | [7.6](7_6_interface_protos.md), [7.11](7_11_power_budget_by_mode.md) |
+| N14-C83 project power roles | `from` on a `power` role: load on that face, source on the other; none is `unproved` (N14-L907) | v0 | a Type-C source port loaded nothing | [7.6](7_6_interface_protos.md), [7.11](7_11_power_budget_by_mode.md) |
 | N14-C84 crossed roles | `from: peer` and `cross: { a: b }` in one-face kinds; a crossed role meeting itself is `C53207 mate_role_mismatch` | v0 | full-duplex links could not mate | [7.6](7_6_interface_protos.md), [7.2](7_2_system_scope.md) |
 | N14-C85 Signal role | `Signal<T>` has the role `sig` (driven by `.out`) and optional `gnd` | v0 | a module's signal edge had no role name | [7.6](7_6_interface_protos.md) |
 

@@ -81,7 +81,12 @@ fn a_power_role_with_no_from_leaves_e4_unproved_naming_the_role() {
 
 #[test]
 fn a_power_role_with_no_from_may_not_follow_a_rails_from() {
-    let c = compile(&board("", "up", "rail v5 from s.v5 { ld.vdd }")).expect("compiles");
+    let c = compile(&board(
+        "",
+        "up",
+        "unused { j1.vin }: nc; rail v5 from s.v5 { ld.vdd }",
+    ))
+    .expect("compiles");
     assert_eq!(e4(&c), ["unproved: missing_fact s.v5.from"]);
 }
 
@@ -101,7 +106,11 @@ fn from_any_is_a_source_the_rails_from_does_not_name() {
 
 #[test]
 fn from_any_named_by_the_rails_from_is_that_source() {
-    let text = board(", from: any", "up", "rail v5 from s.v5 { ld.vdd }");
+    let text = board(
+        ", from: any",
+        "up",
+        "unused { j1.vin }: nc; rail v5 from s.v5 { ld.vdd }",
+    );
     let c = compile(&text).expect("compiles");
     assert!(e4(&c).is_empty());
 }

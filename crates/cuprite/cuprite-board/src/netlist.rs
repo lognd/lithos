@@ -506,11 +506,12 @@ fn bind_ports(
         }
         if p.on.is_empty() {
             // A connector-less edge port: its roles are the proto's own (7.2); no part holds them.
-            let names: &[&str] = match p.proto.as_str() {
-                "Power.dc.in" => &["vin", "gnd"],
-                "OneShot.out" => &["fire", "rtn"],
-                "Usb.device" | "Usb.host" => &["vbus", "gnd", "dp", "dn"],
-                _ => &[],
+            let own = crate::rail_source::project_roles(board, &p.proto);
+            let names: Vec<&str> = match p.proto.as_str() {
+                "Power.dc.in" => vec!["vin", "gnd"],
+                "OneShot.out" => vec!["fire", "rtn"],
+                "Usb.device" | "Usb.host" => vec!["vbus", "gnd", "dp", "dn"],
+                _ => own.unwrap_or_default(),
             };
             if names.is_empty() || !p.pins.is_empty() {
                 let what = format!("a `{}` port without `on`", p.proto);
@@ -1065,6 +1066,9 @@ pub fn compile_board(
     }
     crate::untyped_value::note_unproved(&board, &mut erc)?;
     crate::bridge_netlist::note_bridges(&mut board, &pins, &mut erc)?;
+    for fact in &crate::rail_source::missing_from(&board) {
+        erc.unproved("E4", fact);
+    }
     for fact in &e12.unproved {
         erc.unproved("E12", fact);
     }
