@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-23T10:13:03Z"
-updated = "2026-12-23T10:51:37Z"
+updated = "2026-12-23T10:51:40Z"
 scope = ["conformance/cuprite/C51601_net_unreachable__class_unread/card.md", "conformance/cuprite/C51601_net_unreachable__one_role_stated_other_unread/card.md", "conformance/cuprite/C51601_net_unreachable__one_role_stated_other_unread/expect.toml", "conformance/cuprite/C51601_net_unreachable__role_none_accept/card.md", "conformance/cuprite/C51601_net_unreachable__role_none_accept/expect.toml", "conformance/cuprite/C51601_net_unreachable__sensor_reset_unread/card.md", "conformance/cuprite/C51601_net_unreachable__sensor_reset_unread/expect.toml", "conformance/cuprite/R10201_syntax_unexpected__role_word/card.md", "conformance/cuprite/R10201_syntax_unexpected__role_word/expect.toml", "crates/cuprite/cuprite-board/src/e16.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/e16.rs", "crates/cuprite/cuprite-front/src/facet.rs", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_3b_facet_files.md", "docs/spec/cuprite/7_5_erc_obligations.md"]
 
 [[acceptance]]
