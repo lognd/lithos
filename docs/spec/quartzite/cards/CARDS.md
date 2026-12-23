@@ -878,7 +878,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let held = board.btn.output(initial: false);     // re-takes a pin the board binds as gpio.in_pu
 ```
-Fix (`accept/`): keep the pin as the `Input` it arrives as:
+Fix (`accept/`): keep the pin as the `Pin[Input]` it arrives as:
 ```quartzite
 let held = board.btn;                             // arrives as Input with its pull-up (5.1)
 ```

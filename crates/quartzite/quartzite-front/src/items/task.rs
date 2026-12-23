@@ -15,7 +15,7 @@ use crate::types::{
 /// The task form of this toolchain, for a message.
 const TASK: &str = "`task <name>(<param>: <type>, ..) { state ..; <statement>; .. }`";
 /// The parameter form, for a message.
-const PARAM: &str = "a parameter `<name>: <type>`, a type being `Output`, `Pwm`, `&ResetCause`, \
+const PARAM: &str = "a parameter `<name>: <type>`, a type being `Pin[Output]`, `Pwm`, `&ResetCause`, \
      `Sensor<Q>`, `Latest<T>`, `shared <T>` or `Saturating<Pwm3>`";
 /// The run form, for a message.
 const RUN: &str =
@@ -53,7 +53,7 @@ pub(super) struct RawRoot {
     span: Span,
 }
 
-/// `task <name>(<p>: Output, ..) { state ..; <stmt>; .. }`.
+/// `task <name>(<p>: Pin[Output], ..) { state ..; <stmt>; .. }`.
 pub(super) fn read_task(
     rd: &mut Rd<'_>,
     ts: &[Tt<'_>],
@@ -132,12 +132,18 @@ pub(super) fn read_task(
     Ok((task, sets))
 }
 
-/// A parameter type: `Output`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>`, `shared T` or
+/// A parameter type: `Pin<PA5>[Output]`, `Pin[Output]`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>`, `shared T` or
 /// `Saturating<Pwm3 | Pwm>` (12.1, 12.5, 21.1, 5.1a, 16.2).
-fn param_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
+fn param_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
     let at = ts[0].span();
     match ts {
-        [t] if word(t, rd.src) == Some("Output") => Ok(ParamTy::Output),
+        [pin, rest @ ..] if word(pin, rd.src) == Some("Pin") && !rest.is_empty() => {
+            pin_ty(rd, ts, rest)
+        }
+        [t, ..] if matches!(word(t, rd.src), Some("Output" | "Input")) => {
+            let w = word(t, rd.src).unwrap_or_default().to_owned();
+            Err(rd.unresolved(&w, t.span()))
+        }
         [t] if word(t, rd.src) == Some("Pwm") => Ok(ParamTy::Pwm),
         [amp, t] if is_punct(amp, rd.src, "&") && word(t, rd.src) == Some("ResetCause") => {
             Ok(ParamTy::ResetCause)
@@ -182,6 +188,38 @@ fn param_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
         _ => Err(Unsup::new(
             word(&ts[0], rd.src).unwrap_or("type").to_owned(),
             at,
+            format!("the parameter type `{}`; {PARAM} is read", at_text(rd, ts)),
+        )
+        .into()),
+    }
+}
+
+/// The pin type after `Pin`: `Pin<PA5>[Output]` or `Pin[Output]`; the direction is the state in the
+/// bracket (quartzite 5.1). Only `Output` is read; the pin name is not checked here.
+fn pin_ty(rd: &Rd<'_>, ts: &[Tt<'_>], rest: &[Tt<'_>]) -> R<ParamTy> {
+    let state = match rest {
+        [Tt::Group(Delim::Bracket, inner, _)] => inner.as_slice(),
+        [lt, n, gt, Tt::Group(Delim::Bracket, inner, _)]
+            if is_punct(lt, rd.src, "<")
+                && is_punct(gt, rd.src, ">")
+                && word(n, rd.src).is_some() =>
+        {
+            inner.as_slice()
+        }
+        _ => {
+            return Err(Unsup::new(
+                "Pin",
+                ts[0].span(),
+                format!("the parameter type `{}`; {PARAM} is read", at_text(rd, ts)),
+            )
+            .into());
+        }
+    };
+    match state {
+        [d] if word(d, rd.src) == Some("Output") => Ok(ParamTy::Output),
+        _ => Err(Unsup::new(
+            "Pin",
+            ts[0].span(),
             format!("the parameter type `{}`; {PARAM} is read", at_text(rd, ts)),
         )
         .into()),

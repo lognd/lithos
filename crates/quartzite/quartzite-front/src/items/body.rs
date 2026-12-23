@@ -554,7 +554,7 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
                 return Err(Unsup::new(
                     method,
                     m.span(),
-                    format!("the method `.{method}(..)`; on an `Output` this toolchain reads `.set(<expr>)`"),
+                    format!("the method `.{method}(..)`; on a `Pin[Output]` this toolchain reads `.set(<expr>)`"),
                 )
                 .into());
             }

@@ -1045,7 +1045,7 @@ pub struct Let {
 /// A parameter type, slice subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParamTy {
-    /// `Output`.
+    /// `Pin[Output]` or `Pin<PA5>[Output]`: an output pin.
     Output,
     /// `Sensor<Q>`: a linear sensor handle (12.1); the payload is `Q` as written, `auto` for the
     /// inferred spelling (15.5).
@@ -1069,7 +1069,7 @@ impl ParamTy {
     #[must_use]
     pub fn spelling(&self) -> String {
         match self {
-            ParamTy::Output => "Output".to_owned(),
+            ParamTy::Output => "Pin[Output]".to_owned(),
             ParamTy::Sensor(q) => format!("Sensor<{q}>"),
             ParamTy::Latest(t) => format!("Latest<{t}>"),
             ParamTy::Saturating(p) => format!("Saturating<{p}>"),
@@ -1636,7 +1636,7 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
-    /// `<param>.set(<expr>);` on an `Output`.
+    /// `<param>.set(<expr>);` on a `Pin[Output]`.
     PinSet {
         /// The index in [`Task::params`].
         param: u32,

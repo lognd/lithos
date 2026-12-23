@@ -153,7 +153,7 @@ Never defaulted, in any profile: a `budget` on every `run` line and handler arro
 | `loop()` | none. `run t(..) every d;` for periodic work; a `background` task with `loop { await ..; }` for reactive work | 20.1 |
 | `delay(500)` | none: there is no busy wait. The period is on the `run` line; `led.pulse(100ms)` holds an output for a time | 20.1, 5.1 |
 | `millis()` | `now()`, an `Instant`; differences are durations with units | 13.1 |
-| `pinMode(13, OUTPUT)` | nothing in the program: the board binds `u2.pa5 as gpio.out` and the task receives an `Output` | 5.1, 16.3 |
+| `pinMode(13, OUTPUT)` | nothing in the program: the board binds `u2.pa5 as gpio.out` and the task receives a `Pin[Output]` | 5.1, 16.3 |
 | `pinMode(2, INPUT_PULLUP)` | the board member `as gpio.in pull(up)` | 5.1 |
 | `digitalWrite(13, HIGH)` | `led.set(true)`: `true` is "on", the board holds the polarity | 5.1 |
 | `digitalRead(2)` | `btn.pressed()`; the raw pin is `btn.level()` | 5.1 |

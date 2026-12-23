@@ -374,8 +374,10 @@ fn a_bare_slash_on_numbers_is_q25304() {
 #[test]
 fn a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors() {
     // x at scale 2^-8 over 1.5 (scale 2^-1, mantissa 3): (x << 1) /_ 3 at scale 2^-8
-    let items = ok("task blink(led: Pin[Output]) { state x: fixed<i16, 8> = 0.5; \
-         state on: bool = false; let d = 1.5; let q = x /_ d; led.set(on); }");
+    let items = ok(
+        "task blink(led: Pin[Output]) { state x: fixed<i16, 8> = 0.5; \
+         state on: bool = false; let d = 1.5; let q = x /_ d; led.set(on); }",
+    );
     let t = &items.tasks[0];
     assert_eq!(t.locals[1].ty, num(-21846, 21844, 8));
     let Stmt::Let { value, .. } = &t.body[1] else {
