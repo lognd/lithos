@@ -1,0 +1,9 @@
+let a: []?T = y;
+let b: [4]?T = y;
+let c: &?T = y;
+let d: &mut ?T = y;
+let e: []?T!E = y;
+let f: ?[]?T = y;
+let g: [][]?T = y;
+let h: []?&T = y;
+fn k(a: []?T, b: &?T!E) -> [4]?T!E {}

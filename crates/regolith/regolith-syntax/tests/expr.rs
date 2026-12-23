@@ -339,3 +339,47 @@ fn R10207_operator_whitespace_asymmetric__uneven_lt_unchanged() {
     assert_eq!(codes("let x = i< n;", QZ), ["R10207"]);
     assert_eq!(codes("let x = i <n;", QZ), ["R10207"]);
 }
+
+#[test]
+fn R10201_syntax_unexpected__type_marker_refuse() {
+    // one `?` may start a type and one may follow each prefix constructor; a second is refused
+    refuse("let x: ??T = y;", QZ, "R10201", 1, 9);
+    refuse("let x: []??T = y;", QZ, "R10201", 1, 11);
+    refuse("let x: &??T = y;", QZ, "R10201", 1, 10);
+    refuse("let x: &mut ??T = y;", GLN, "R10201", 1, 14);
+    refuse("fn f(a: []??T) -> void {}", QZ, "R10201", 1, 12);
+    refuse("fn f() -> []??T {}", QZ, "R10201", 1, 14);
+    // a `?` with no type after it
+    refuse("let x: []? = y;", QZ, "R10201", 1, 10);
+    refuse("let x: &? = y;", QZ, "R10201", 1, 9);
+    assert_eq!(codes("let x: []??T = y;", QZ), ["R10201"]);
+}
+
+#[test]
+fn R10201_syntax_unexpected__type_junk_refuse() {
+    refuse("let x: []%% = y;", QZ, "R10201", 1, 10);
+    refuse("let x: []%% = y;", GLN, "R10201", 1, 10);
+    refuse("const x: &%% = y;", QZ, "R10201", 1, 11);
+    refuse("fn f(a: []%%) -> void {}", QZ, "R10201", 1, 11);
+    refuse("fn f(a: []%% T) -> void {}", QZ, "R10201", 1, 11);
+    refuse("fn f() -> []%% {}", QZ, "R10201", 1, 13);
+    refuse("let x: [] = y;", QZ, "R10201", 1, 8);
+    assert_eq!(codes("let x: []%% = y;", QZ), ["R10201"]);
+}
+
+#[test]
+fn R10201_syntax_unexpected__type_marker_accept() {
+    for ty in [
+        "[]?T", "[4]?T", "&?T", "&mut ?T", "[]?T!E", "&?T!E", "[4]?T!E", "?[]?T", "[][]?T",
+        "[]?&T", "?T", "[]u8", "&mut u8", "[V]<f32>", "T!E", "T!(E | F)",
+    ] {
+        accept(&format!("let x: {ty} = y;"), QZ);
+        accept(&format!("let x: {ty} = y;"), GLN);
+        accept(&format!("fn f(a: {ty}) -> {ty} {{}}"), QZ);
+    }
+    // `T!?` and a qualifier before `?` are not read by this check
+    assert!(!codes("let x: T!? = y;", QZ).contains(&"R10201"));
+    assert!(!codes("let x: secret ?T = y;", QZ).contains(&"R10201"));
+    // a bracket group in a value position is a literal, not a type constructor
+    accept("x = f(items: [1, 2], other: []);", QZ);
+}

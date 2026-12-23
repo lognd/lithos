@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10201_syntax_unexpected__type_marker/
+schema = 1
+code = "R10201"
+slug = "syntax_unexpected"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["second `?`"]
+witness = {}
+[accept]
+allow = []
