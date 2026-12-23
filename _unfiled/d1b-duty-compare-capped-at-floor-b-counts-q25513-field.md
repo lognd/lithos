@@ -2,7 +2,8 @@
 id = "01MAGQHW356P1P87HD7KCW4P3S"
 title = "D1b: duty compare capped at floor(B*counts), Q25513 field-ordered message (duty_writes report line deferred)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
