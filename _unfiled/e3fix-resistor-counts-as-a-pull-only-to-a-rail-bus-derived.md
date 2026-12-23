@@ -2,12 +2,12 @@
 id = "01MAGN2KJ070E4W762WMRKMABY"
 title = "E3fix: resistor counts as a pull only to a rail; bus-derived nets get the E3 pull check"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T05:13:09Z"
-updated = "2026-12-23T05:13:09Z"
+updated = "2026-12-23T05:13:13Z"
 labels = ["creates:crates/cuprite/cuprite-board/**", "creates:conformance/cuprite/**", "creates:changelog.d/**"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/**", "changelog.d/**"]
 
