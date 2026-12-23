@@ -646,6 +646,30 @@ fn i2c_section(c: &mut Cursor<'_>, f: &mut Facet) -> Result<(), Failure> {
     })
 }
 
+/// `pins:` or `positions:` of a facet; only `pins:` rows have their `role` word read.
+fn pin_section(c: &mut Cursor<'_>, f: &mut Facet, check_role: bool) -> Result<(), Failure> {
+    f.pins = pin_rows(
+        c,
+        &mut f.pads,
+        &mut f.pin_attrs,
+        &mut f.pad_joins,
+        check_role,
+    )?;
+    Ok(())
+}
+
+/// `i2c_target: { addr: .., strap: [..] }`: the strap pins, which E16 reads (decision N14-L919).
+fn i2c_target(c: &mut Cursor<'_>, f: &mut Facet) -> Result<(), Failure> {
+    record(c, |c, k| {
+        if k == "strap" && c.peek() == "[" {
+            f.i2c_strap = c.word_list()?;
+        } else {
+            c.skip_until(&[",", "}"]);
+        }
+        Ok(())
+    })
+}
+
 /// Every facet of a `.cupp` file.
 ///
 /// # Errors
@@ -679,23 +703,8 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 }
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
-                "pins" | "positions" => {
-                    f.pins = pin_rows(
-                        c,
-                        &mut f.pads,
-                        &mut f.pin_attrs,
-                        &mut f.pad_joins,
-                        key == "pins",
-                    )?;
-                }
-                "i2c_target" if c.peek() == "{" => record(c, |c, k| {
-                    if k == "strap" && c.peek() == "[" {
-                        f.i2c_strap = c.word_list()?;
-                    } else {
-                        c.skip_until(&[",", "}"]);
-                    }
-                    Ok(())
-                })?,
+                "pins" | "positions" => pin_section(c, &mut f, key == "pins")?,
+                "i2c_target" if c.peek() == "{" => i2c_target(c, &mut f)?,
                 "paths" => f.paths = path_rows(c)?,
                 "elements" if c.peek() == "[" => f.elements = element_list(c)?,
                 "logic" => logic_rows(c, &mut f.logic)?,

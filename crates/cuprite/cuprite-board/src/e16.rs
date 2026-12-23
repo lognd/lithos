@@ -43,10 +43,10 @@ fn on_bus(board: &Board, name: &str, functions: &[Option<&str>]) -> bool {
     functions.iter().flatten().any(|f| {
         f.split_once('.')
             .is_some_and(|(proto, _)| BUS_PROTOS.iter().any(|b| proto.starts_with(b)))
-    }) || board
-        .buses
-        .iter()
-        .any(|b| name.strip_prefix(&b.name).is_some_and(|r| r.starts_with('.')))
+    }) || board.buses.iter().any(|b| {
+        name.strip_prefix(&b.name)
+            .is_some_and(|r| r.starts_with('.'))
+    })
 }
 
 /// The parts that leave E16 `net_class_unread`, in part order, one entry per part.
