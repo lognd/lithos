@@ -4,9 +4,10 @@ title = "stage 1: refuse tight < with no valid type args and junk after type arg
 type = "bug"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T14:41:09Z"
-updated = "2026-12-23T14:41:09Z"
+updated = "2026-12-23T14:41:12Z"
 scope = ["regolith-syntax expr.rs parser.rs, grammar.ebnf.md check 12, DECISIONS.md N14-M238, conformance R10201 cases"]
 
 [[acceptance]]
