@@ -335,6 +335,10 @@ mod tests {
         let f = find(t).expect("repeated");
         assert_eq!(&t[f.at..=f.at], "[");
         assert_eq!(f.at, 21);
+    }
+
+    #[test]
+    fn the_borrowed_set_is_placed_at_the_borrow() {
         let t = "fn f(a: &mut Valve[Open | Closed]) { }";
         let f = find(t).expect("set");
         assert_eq!(f.at, 8);
