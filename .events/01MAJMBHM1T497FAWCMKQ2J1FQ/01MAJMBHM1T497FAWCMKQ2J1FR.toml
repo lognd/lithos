@@ -1,0 +1,11 @@
+kind = "create"
+title = "quartzite storage keyword state becomes static (release 1 row B4)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["quartzite"]
+acceptance = ["quartzite storage keyword is `static`; old `state` storage form refused with a coded diagnostic; galena `state` unchanged; corpus and spec respelled"]
+body = "Release 1 row B4: static replaces the quartzite storage keyword state. Old form refused as Q20322 storage_keyword_state."
+at = "2026-12-23T23:39:03Z"
+actor = "logandapp"
+rev = 1
