@@ -519,7 +519,7 @@ pub struct ProtoDecl {
 }
 
 /// One role of a [`ProtoDecl`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProtoRole {
     /// Name.
     pub name: String,
@@ -1990,10 +1990,12 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
 /// `proto <Name> { electrical { faces: [..], roles: { .. }, [optional: [..],] } }`, after the
 /// word `proto`; a key this reader does not build is named, never dropped.
 fn proto_decl(c: &mut Cursor<'_>, at: Pos) -> Result<ProtoDecl, Failure> {
+    let name = c.word()?.to_owned();
     let mut p = ProtoDecl {
-        name: c.word()?.to_owned(),
+        name,
+        faces: Vec::new(),
+        roles: Vec::new(),
         at,
-        ..ProtoDecl::default()
     };
     c.expect("{")?;
     c.expect("electrical")?;
@@ -2017,7 +2019,8 @@ fn proto_decl(c: &mut Cursor<'_>, at: Pos) -> Result<ProtoDecl, Failure> {
                     c.expect(":")?;
                     let mut role = ProtoRole {
                         name,
-                        ..ProtoRole::default()
+                        kind: String::new(),
+                        from: None,
                     };
                     c.expect("{")?;
                     c.list("}", |c| {
