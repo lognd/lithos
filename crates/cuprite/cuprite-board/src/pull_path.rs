@@ -1,5 +1,12 @@
-//! E3 `C50302 pull_path_count`, the zero case (cuprite 7.5 E3, decision N14-C168): an
-//! `open_drain` net on which no member is a pull.
+//! E3 `C50302 pull_path_count`, the zero case (cuprite 7.5 E3, decisions N14-C168, N14-L911,
+//! N14-L923): an `open_drain` net on which no member is a pull.
+//!
+//! The rest level of the net is the level its drivers cannot make: a `drive: open_drain` driver
+//! (or a closed switch contact to a ground) pulls low, so the net rests high and the pull goes to
+//! a `rail`; a `drive: open_source` driver (or a closed contact to a rail) pulls high, so the net
+//! rests low and the pull goes to a `ground`. Drivers of both directions are `C50301
+//! driver_contention`; a driver whose direction is not stated is `unproved: missing_fact
+//! <part>.<pin>.drive`. An internal pull counts only in the direction of the rest level.
 //!
 //! A pull path is read from four sources: a member that is a resistor part (the external
 //! pull; its far end is not followed), a member stated `as gpio.in_pu`, a member with a
@@ -22,13 +29,174 @@
 //! on the mated board): such a net is named `pull_path` in `board.skipped`, never refused, and
 //! the pulls on the mated board are not added to the limits above.
 
-use cuprite_front::{Board, Failure, Member, Net};
+use std::fmt::Write as _;
+
+use cuprite_front::{Board, Failure, Member, Net, OPEN_SOURCE};
 
 use crate::erc::Erc;
 use crate::netlist::Pins;
 use crate::pull_budget::{Budget, supply_budget};
 use crate::pull_limits::{Sink, rail_of, sink_limit};
 use crate::pull_rise::{Rise, rise_time};
+
+/// The level an `open_drain` net rests at: the level its drivers cannot make (decision N14-L911).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Rest {
+    /// Low-pulling drivers: the pull goes to a `rail`.
+    High,
+    /// High-pulling drivers: the pull goes to a `ground`.
+    Low,
+}
+
+impl Rest {
+    fn word(self) -> &'static str {
+        match self {
+            Rest::High => "high",
+            Rest::Low => "low",
+        }
+    }
+
+    /// What the pull goes to.
+    fn reference(self) -> &'static str {
+        match self {
+            Rest::High => "rail",
+            Rest::Low => "ground",
+        }
+    }
+}
+
+/// The rest level of a net with `low` pulling and `high` pulling drivers; `None` when both
+/// directions are present (contention). No known driver rests high, as before the direction rule.
+fn rest_level(low: bool, high: bool) -> Option<Rest> {
+    match (low, high) {
+        (true, true) => None,
+        (false, true) => Some(Rest::Low),
+        _ => Some(Rest::High),
+    }
+}
+
+/// What the far pin of a resistor is on.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Far {
+    Rail,
+    Ground,
+    /// Any other net, or none.
+    Net,
+}
+
+/// A resistor is a pull only when its far pin is on the reference of the rest level.
+fn resistor_counts(rest: Rest, far: Far) -> bool {
+    matches!(
+        (rest, far),
+        (Rest::High, Far::Rail) | (Rest::Low, Far::Ground)
+    )
+}
+
+/// An internal pull in the direction of `rest`: a `pull(..)` suffix, else a stated function
+/// (`gpio.in_pu`, `gpio.in_pd`), else, with no function stated, the `reset` state of the pin.
+fn internal_counts(rest: Rest, function: Option<&str>, pull: Option<&str>, reset: &str) -> bool {
+    let (suffix, row, state) = match rest {
+        Rest::High => ("up", "gpio.in_pu", "pull_up"),
+        Rest::Low => ("down", "gpio.in_pd", "pull_down"),
+    };
+    match (pull, function) {
+        (Some(p), _) => p == suffix,
+        (None, Some(f)) => f == row,
+        (None, None) => reset == state,
+    }
+}
+
+/// The far kind of resistor `m`, and the name of what its far pin is on.
+fn far_of(m: &Member, board: &Board) -> (Far, String) {
+    if let Ok(rail) = rail_of(m, board) {
+        return (Far::Rail, rail.name.clone());
+    }
+    let far = if m.pin == "p1" { "p2" } else { "p1" };
+    let on = |p: &Member| p.part == m.part && p.pin == far;
+    if let Some(g) = board
+        .refs
+        .iter()
+        .find(|r| r.kind == "ground" && r.members.iter().any(on))
+    {
+        return (Far::Ground, g.name.clone());
+    }
+    let at = net_of(board, &m.part, far).unwrap_or_else(|| "no net".to_owned());
+    (Far::Net, at)
+}
+
+/// The drivers of a net by direction.
+#[derive(Default)]
+struct Drivers<'a> {
+    low: Vec<&'a Member>,
+    high: Vec<&'a Member>,
+    /// `part.pin` of a driver whose direction is not stated.
+    unknown: Vec<String>,
+}
+
+/// The direction of each driver member of `net`: `drive: open_drain` and a closed contact to a
+/// ground pull low, `drive: open_source` and a closed contact to a rail pull high; an output
+/// (`gpio.out`, `gpio.od`) with no `drive`, or a contact on neither, is unknown.
+fn drivers<'a>(net: &'a Net, board: &Board, pins: &Pins) -> Drivers<'a> {
+    let mut d = Drivers::default();
+    for m in &net.members {
+        let Ok((part, pin)) = pins.physical(m) else {
+            continue;
+        };
+        let Some(r) = pins.parts.get(&part) else {
+            continue;
+        };
+        if r.facet.class == "switch" {
+            let far = if pin == "p1" { "p2" } else { "p1" };
+            let on = |p: &Member| p.part == part && p.pin == far;
+            if board
+                .refs
+                .iter()
+                .any(|g| g.kind == "ground" && g.members.iter().any(on))
+            {
+                d.low.push(m);
+            } else if board.rails.iter().any(|x| x.pins().any(on)) {
+                d.high.push(m);
+            } else {
+                d.unknown.push(format!("{part}.{pin}"));
+            }
+            continue;
+        }
+        let drive = r.facet.pin_attrs.get(&pin).map_or("", |a| a.drive.as_str());
+        match drive {
+            "open_drain" => d.low.push(m),
+            OPEN_SOURCE => d.high.push(m),
+            "" if matches!(m.function.as_deref(), Some("gpio.out" | "gpio.od")) => {
+                d.unknown.push(format!("{part}.{pin}"));
+            }
+            _ => {}
+        }
+    }
+    d
+}
+
+/// `C50301` for a net whose drivers pull in both directions, at the first driver of the
+/// direction opposite to the first driver in source order.
+fn contention(net: &Net, d: &Drivers) -> Option<Failure> {
+    let (Some(lo), Some(hi)) = (d.low.first(), d.high.first()) else {
+        return None;
+    };
+    let low_first = net
+        .members
+        .iter()
+        .position(|m| std::ptr::eq(m, *lo))
+        .le(&net.members.iter().position(|m| std::ptr::eq(m, *hi)));
+    let (first, second, what) = if low_first {
+        (lo, hi, "pulls low and")
+    } else {
+        (hi, lo, "pulls high and")
+    };
+    let other = if low_first { "pulls high" } else { "pulls low" };
+    let cause = format!(
+        "open-drain net `{}` has drivers of both directions: `{}.{}` {what} `{}.{}` {other}; an open_drain driver and an open_source driver cannot share one net",
+        net.name, first.part, first.pin, second.part, second.pin
+    );
+    Some(Failure::user("C50301", &second.at, &[("cause", &cause)]))
+}
 
 /// What `m` is to the pull count of its net.
 #[derive(PartialEq, Eq)]
@@ -52,34 +220,28 @@ fn far_side_of(m: &Member, board: &Board, pins: &Pins) -> Option<Pull> {
     )
 }
 
-/// A read part's own pull: a resistor whose far end is on a rail (a resistor to a ground or a
-/// signal net is no pull, decisions N14-L595, N14-L799 item 6), or an internal pull stated or
-/// present.
-fn own_pull(m: &Member, r: &crate::netlist::Resolved, board: &Board) -> Pull {
-    if r.facet.class == "resistor" {
-        return if rail_of(m, board).is_ok() {
-            Pull::Is
-        } else {
-            Pull::Not
-        };
-    }
-    let internal = match m.function.as_deref() {
-        _ if m.pull.is_some() => true,
-        Some(f) => f == "gpio.in_pu",
-        None => r
+/// A read part's own pull at `rest`: a resistor whose far end is on the reference of the rest
+/// level (a resistor to the other reference or a signal net is no pull, decisions N14-L595,
+/// N14-L799 item 6, N14-L911), or an internal pull in that direction, stated or present.
+fn own_pull(m: &Member, r: &crate::netlist::Resolved, board: &Board, rest: Rest) -> Pull {
+    let counts = if r.facet.class == "resistor" {
+        resistor_counts(rest, far_of(m, board).0)
+    } else {
+        let reset = r
             .facet
             .pin_attrs
             .get(&m.pin)
-            .is_some_and(|a| matches!(a.reset.as_str(), "pull_up" | "pull_down")),
+            .map_or("", |a| a.reset.as_str());
+        internal_counts(rest, m.function.as_deref(), m.pull.as_deref(), reset)
     };
-    if internal { Pull::Is } else { Pull::Not }
+    if counts { Pull::Is } else { Pull::Not }
 }
 
 /// `m` as a pull: its far side, else its own pull.
-fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
+fn pull_of(m: &Member, board: &Board, pins: &Pins, rest: Rest) -> Pull {
     match (far_side_of(m, board, pins), pins.parts.get(&m.part)) {
         (Some(cause), _) => cause,
-        (None, Some(r)) => own_pull(m, r, board),
+        (None, Some(r)) => own_pull(m, r, board, rest),
         (None, None) => Pull::PartUnread,
     }
 }
@@ -106,8 +268,20 @@ fn net_of(board: &Board, part: &str, pin: &str) -> Option<String> {
     })
 }
 
-/// The resistors of `net` that are no pull because their far end is on no rail, one clause each.
-fn off_rail(net: &Net, board: &Board, pins: &Pins) -> Vec<String> {
+/// The far-side member of `net_name` (a port role, connector or cable position, or a part not
+/// read), as the connector to name in the declaration to add.
+fn far_side_member(net_name: &str, board: &Board, pins: &Pins) -> Option<String> {
+    let net = board.nets.iter().find(|n| n.name == net_name)?;
+    net.members
+        .iter()
+        .find(|m| far_side_of(m, board, pins).is_some())
+        .map(|m| pins.physical(m).map_or_else(|_| m.part.clone(), |(p, _)| p))
+}
+
+/// The resistors of `net` that are no pull, one clause each: the far end is on the wrong
+/// reference or on no reference. A far end on a net with a far-side member adds the lines that
+/// declare the supply (decision N14-L923 item 6).
+fn off_reference(net: &Net, rest: Rest, board: &Board, pins: &Pins) -> Vec<String> {
     let is_resistor = |m: &&Member| {
         pins.parts
             .get(&m.part)
@@ -116,24 +290,77 @@ fn off_rail(net: &Net, board: &Board, pins: &Pins) -> Vec<String> {
     net.members
         .iter()
         .filter(is_resistor)
-        .map(|m| {
-            let far = if m.pin == "p1" { "p2" } else { "p1" };
-            let at = net_of(board, &m.part, far).unwrap_or_else(|| "no net".to_owned());
-            format!(
-                "resistor `{}` is no pull: its far end `{at}` is not a rail",
-                m.part
+        .filter_map(|m| {
+            let (far, at) = far_of(m, board);
+            if resistor_counts(rest, far) {
+                return None;
+            }
+            let why = match (rest, far) {
+                (Rest::High, Far::Ground) => format!("its far end `{at}` is a ground, not a rail"),
+                (Rest::Low, Far::Rail) => format!("its far end `{at}` is a rail, not a ground"),
+                _ => format!("its far end `{at}` is not a {}", rest.reference()),
+            };
+            let mut clause = format!("resistor `{}` is no pull: {why}", m.part);
+            if far == Far::Net {
+                if let Some(connector) = far_side_member(&at, board, pins) {
+                    let _ = write!(
+                        clause,
+                        "; if `{at}` carries a supply that enters by `{connector}`, declare it: `port <NAME>: <Proto> on {connector} {{ .. }}` and `rail {at} from <NAME>.<ROLE> {{ .. }}`"
+                    );
+                }
+            }
+            Some(clause)
+        })
+        .collect()
+}
+
+/// The members of `net` with an internal pull in the opposite direction to the rest level.
+fn wrong_internal(net: &Net, rest: Rest, pins: &Pins) -> Vec<String> {
+    let other = match rest {
+        Rest::High => Rest::Low,
+        Rest::Low => Rest::High,
+    };
+    net.members
+        .iter()
+        .filter_map(|m| {
+            let r = pins.parts.get(&m.part)?;
+            if r.facet.class == "resistor" {
+                return None;
+            }
+            let reset = r
+                .facet
+                .pin_attrs
+                .get(&m.pin)
+                .map_or("", |a| a.reset.as_str());
+            let f = m.function.as_deref();
+            let p = m.pull.as_deref();
+            (!internal_counts(rest, f, p, reset) && internal_counts(other, f, p, reset)).then(
+                || {
+                    format!(
+                        "`{}.{}` has an internal pull {}, which is no pull for a net that rests {}",
+                        m.part,
+                        m.pin,
+                        if rest == Rest::High { "down" } else { "up" },
+                        rest.word()
+                    )
+                },
             )
         })
         .collect()
 }
 
 /// The cause of the zero case.
-fn none_cause(net: &Net, board: &Board, pins: &Pins) -> String {
+fn none_cause(net: &Net, rest: Rest, board: &Board, pins: &Pins) -> String {
     let mut cause = format!(
-        "open-drain net `{}` has no pull path in case `any`. Add one pull-up resistor from the net to its rail.",
-        net.name
+        "open-drain net `{}` has no pull path in case `any` (the net rests {}). Add one resistor from the net to a {}.",
+        net.name,
+        rest.word(),
+        rest.reference()
     );
-    for why in off_rail(net, board, pins) {
+    for why in off_reference(net, rest, board, pins)
+        .into_iter()
+        .chain(wrong_internal(net, rest, pins))
+    {
         cause.push_str(" (");
         cause.push_str(&why);
         cause.push(')');
@@ -169,6 +396,8 @@ struct Unchecked {
     pull_path: bool,
     /// A member whose part is not read.
     part_unread: bool,
+    /// The source limit of an `open_source` driver, rest low: no limit of the pulls is read.
+    source_limit: bool,
 }
 
 impl Unchecked {
@@ -179,6 +408,7 @@ impl Unchecked {
             (self.sink_limit, "pull_sink_limit"),
             (self.pull_path, "pull_path"),
             (self.part_unread, "pull_part_unread"),
+            (self.source_limit, "pull_source_limit"),
         ]
         .into_iter()
         .filter_map(|(on, name)| on.then_some(name))
@@ -196,10 +426,15 @@ impl Unchecked {
 pub(crate) fn check_pull_paths(board: &mut Board, pins: &Pins) -> Result<(), Failure> {
     let mut left = Unchecked::default();
     for net in board.nets.iter().filter(|n| n.ty == "open_drain") {
+        let d = drivers(net, board, pins);
+        if let Some(failure) = contention(net, &d) {
+            return Err(failure);
+        }
+        let rest = rest_level(!d.low.is_empty(), !d.high.is_empty()).unwrap_or(Rest::High);
         let roles: Vec<Pull> = net
             .members
             .iter()
-            .map(|m| pull_of(m, board, pins))
+            .map(|m| pull_of(m, board, pins, rest))
             .collect();
         let mated = roles.contains(&Pull::Mated);
         let unread = roles.contains(&Pull::PartUnread);
@@ -210,16 +445,32 @@ pub(crate) fn check_pull_paths(board: &mut Board, pins: &Pins) -> Result<(), Fai
             .filter_map(|(m, r)| (*r == Pull::Is).then_some(m))
             .collect();
         if pulls.is_empty() {
-            if mated || unread {
+            if mated || unread || !d.unknown.is_empty() {
                 left.pull_path |= mated;
                 left.part_unread |= unread;
                 continue;
             }
-            return Err(refusal(net, &none_cause(net, board, pins)));
+            return Err(refusal(net, &none_cause(net, rest, board, pins)));
         }
         left.pull_path |= mated;
         left.part_unread |= unread;
         let many = pulls.len() > 1;
+        if rest == Rest::Low {
+            // The limits below read a rail; a pull to a ground has none of them computed.
+            if many {
+                return Err(refusal(
+                    net,
+                    &unknown_cause(
+                        net,
+                        &pulls,
+                        "pull_source_limit",
+                        "the source limit of an open_source driver is not read",
+                    ),
+                ));
+            }
+            left.source_limit = true;
+            continue;
+        }
         match sink_limit(net, &pulls, board, pins) {
             Sink::Held => {}
             Sink::Over(cause) => return Err(refusal(net, &cause)),
@@ -295,14 +546,49 @@ fn causes<'a>(net: &'a Net, board: &Board, pins: &Pins) -> (bool, Vec<&'a str>) 
     (mated, unread)
 }
 
-/// E3 `unproved` facts (decisions N14-L595, N14-L799): one per `open_drain` net, derived nets
-/// included, with a far side this board does not read, in source order. Run after
-/// `check_pull_paths` passed, so a refusal on this board's own pulls has come first.
+/// Whether every pull of the net is read in one case only: an internal pull, or a resistor to a
+/// rail that every feed switches (a `fet`, `bjt` or `switch` pin). Such a net is
+/// `unproved: pull_case_axis` (decision N14-L923, table line 4).
+fn case_axis_only(pulls: &[&Member], board: &Board, pins: &Pins) -> bool {
+    let class = |m: &Member| pins.parts.get(&m.part).map(|r| r.facet.class.as_str());
+    pulls.iter().all(|m| {
+        if class(m) != Some("resistor") {
+            return true;
+        }
+        rail_of(m, board).is_ok_and(|rail| {
+            rail.feeds()
+                .all(|f| matches!(class(f), Some("fet" | "bjt" | "switch")))
+        })
+    })
+}
+
+/// E3 `unproved` facts (decisions N14-L595, N14-L799, N14-L923): one per `open_drain` net, derived
+/// nets included, in source order: the far-side pull and the facets not read, a driver with no
+/// stated direction, then a pull read in one case only. Run after `check_pull_paths` passed, so a
+/// refusal on this board's own pulls has come first.
 pub(crate) fn note_unproved(board: &Board, pins: &Pins, erc: &mut Erc) {
     for net in board.nets.iter().filter(|n| n.ty == "open_drain") {
         let (mated, unread) = causes(net, board, pins);
         if let Some(fact) = unproved_fact(&net.name, mated, &unread) {
             erc.unproved("E3", &fact);
+        }
+        let d = drivers(net, board, pins);
+        for pin in &d.unknown {
+            erc.unproved("E3", &format!("unproved: missing_fact {pin}.drive"));
+        }
+        let rest = rest_level(!d.low.is_empty(), !d.high.is_empty()).unwrap_or(Rest::High);
+        let pulls: Vec<&Member> = net
+            .members
+            .iter()
+            .filter(|m| pull_of(m, board, pins, rest) == Pull::Is)
+            .collect();
+        let fact = "unproved: pull_case_axis";
+        let seen = erc
+            .unproved
+            .iter()
+            .any(|(row, why)| row == "E3" && why == fact);
+        if !pulls.is_empty() && case_axis_only(&pulls, board, pins) && !seen {
+            erc.unproved("E3", fact);
         }
     }
 }
@@ -434,7 +720,12 @@ mod tests {
 
     #[test]
     fn a_stated_function_replaces_the_reset_state() {
-        assert!(!internal_counts(Rest::High, Some("gpio.in"), None, "pull_up"));
+        assert!(!internal_counts(
+            Rest::High,
+            Some("gpio.in"),
+            None,
+            "pull_up"
+        ));
         assert!(internal_counts(Rest::Low, Some("gpio.in_pd"), None, ""));
     }
 

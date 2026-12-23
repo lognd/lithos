@@ -7,7 +7,9 @@ board t rev a {
   part c: fx_in;
   part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  rail v3v3 from j1.vin {  }
   ref gnd: ground { j1.gnd, r_p1.p1 }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   net n: open_drain { d.o, c.i, r_p1.p2 }
 }

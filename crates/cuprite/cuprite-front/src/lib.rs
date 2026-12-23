@@ -17,4 +17,6 @@ pub use board::{
     Stage, Strap, Testpoint, Unused, Waiver, read_board,
 };
 pub use cursor::{Failure, Pos, Source};
-pub use facet::{DRIVE_WORDS, Facet, I2cBus, Interface, LogicRow, OPEN_SOURCE, PathRow, PinAttr, read_facets};
+pub use facet::{
+    DRIVE_WORDS, Facet, I2cBus, Interface, LogicRow, OPEN_SOURCE, PathRow, PinAttr, read_facets,
+};

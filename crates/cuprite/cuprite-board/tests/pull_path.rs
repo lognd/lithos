@@ -79,7 +79,7 @@ fn pull_path_zero_refused_names_the_net_at_the_net() {
     let text = board("", "", "c.i");
     let (code, message, at) = refusal(compile(&text));
     assert_eq!(code, "C50302");
-    assert_eq!(at, "17:7");
+    assert_eq!(at, "19:7");
     assert!(
         message.contains("net `n`") && message.contains("no pull path"),
         "{message}"
@@ -582,7 +582,8 @@ const UNIT_PD: &str = "part u: fx_mcu_pu;\n  part c2: fx_in;\n  unused { u.gnd, 
 
 #[test]
 fn an_open_source_driver_rests_low_and_a_resistor_to_ground_is_its_pull() {
-    let out = compile(&os(&far_at_ground())).expect("a pull to ground is the pull of an open_source net");
+    let out =
+        compile(&os(&far_at_ground())).expect("a pull to ground is the pull of an open_source net");
     assert!(out.skipped.iter().all(|s| s != "pull_path"));
     assert!(e3(&out).is_empty(), "{:?}", e3(&out));
 }
@@ -593,7 +594,12 @@ fn an_open_source_driver_refuses_a_resistor_to_a_rail() {
     let (code, message, at) = refusal(compile(&text));
     assert_eq!(code, "C50302");
     assert_eq!(at, "17:7");
-    for want in ["r1", "v3v3", "rests low", "Add one resistor from the net to a ground"] {
+    for want in [
+        "r1",
+        "v3v3",
+        "rests low",
+        "Add one resistor from the net to a ground",
+    ] {
         assert!(message.contains(want), "{message}");
     }
 }
@@ -602,7 +608,12 @@ fn an_open_source_driver_refuses_a_resistor_to_a_rail() {
 fn an_open_drain_driver_names_the_rest_level_and_the_rail_to_add() {
     let (code, message, _) = refusal(compile(&far_at_ground()));
     assert_eq!(code, "C50302");
-    for want in ["r1", "gnd", "rests high", "Add one resistor from the net to a rail"] {
+    for want in [
+        "r1",
+        "gnd",
+        "rests high",
+        "Add one resistor from the net to a rail",
+    ] {
         assert!(message.contains(want), "{message}");
     }
 }
@@ -658,7 +669,10 @@ fn opposite_open_drivers_on_one_net_are_contention() {
     );
     let (code, message, _) = refusal(compile(&text));
     assert_eq!(code, "C50301");
-    assert!(message.contains("e.o") && message.contains("d.o"), "{message}");
+    assert!(
+        message.contains("e.o") && message.contains("d.o"),
+        "{message}"
+    );
 }
 
 #[test]
@@ -677,9 +691,9 @@ fn a_resistor_to_a_far_side_net_prints_the_port_and_rail_lines() {
     let (code, message, _) = refusal(compile(&board(&parts, "", "c.i, r1.p2")));
     assert_eq!(code, "C50302");
     for want in [
-        "port <name>: <Proto> on ",
+        "port <NAME>: <Proto> on ",
         "{ .. }`",
-        "rail m from <name>.<role> { .. }",
+        "rail m from <NAME>.<ROLE> { .. }",
         "carries a supply",
     ] {
         assert!(message.contains(want), "{message}");
@@ -691,6 +705,12 @@ fn the_open_source_word_is_one_constant_in_the_drive_list() {
     assert_eq!(cuprite_front::OPEN_SOURCE, "open_source");
     assert_eq!(
         cuprite_front::DRIVE_WORDS,
-        ["push_pull", "open_drain", "open_source", "tri_state", "source"]
+        [
+            "push_pull",
+            "open_drain",
+            "open_source",
+            "tri_state",
+            "source"
+        ]
     );
 }

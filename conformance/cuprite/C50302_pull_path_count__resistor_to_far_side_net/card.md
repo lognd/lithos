@@ -24,4 +24,4 @@ board t rev a {
 }
 ```
 
-Expected: exactly one `C50302 pull_path_count` at `n`, the message containing `carries a supply`, `port <name>: <Proto> on h`, `rail m from <name>.<role>`, ``n``.
+Expected: exactly one `C50302 pull_path_count` at `n`, the message containing `carries a supply`, `port <NAME>: <Proto> on h`, `rail m from <NAME>.<ROLE>`, ``n``.

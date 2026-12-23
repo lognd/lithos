@@ -37,7 +37,7 @@ impl Erc {
 /// here: an unread part is a possible subject). Every other name (`module`,
 /// `unconnected_pin_roles`, `carry`, `mech`, ..) is read as one that might, so it makes the
 /// netlist incomplete (fail closed).
-const SUBJECT_FREE: [&str; 15] = [
+const SUBJECT_FREE: [&str; 16] = [
     "require",
     "edge",
     "leak_allowed",
@@ -53,6 +53,7 @@ const SUBJECT_FREE: [&str; 15] = [
     "pull_supply_budget",
     "pull_sink_limit",
     "pull_path",
+    "pull_source_limit",
 ];
 
 /// Whether the subject sets of the rows are computed from the complete netlist of `board`.
