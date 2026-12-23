@@ -20,11 +20,11 @@ enum Pin {
 /// One I2C bus: controller `u2`, the weighted target `u3` (`fx_i2c_t4`, pins `a0` and `a1`) and
 /// the fixed target `u4` (`fx_i2c_t42`, address 0x42).
 fn board(a0: Pin, a1: Pin) -> String {
-    let mut ground = String::from("j1.gnd");
-    let mut rail = String::from("r_sda.p1, r_scl.p1");
-    let mut nets = String::new();
-    let mut probes = String::new();
-    let mut parts = String::new();
+    let mut ground = vec!["j1.gnd".to_string()];
+    let mut rail = vec!["r_sda.p1".to_string(), "r_scl.p1".to_string()];
+    let mut nets = Vec::new();
+    let mut probes = Vec::new();
+    let mut parts = Vec::new();
     // a pin held both ways (`Pin::Open`) has two resistors on its net, one to each side
     for (name, level) in [("a0", a0), ("a1", a1)] {
         let sides: &[(&str, bool)] = match level {
@@ -32,20 +32,25 @@ fn board(a0: Pin, a1: Pin) -> String {
             Pin::Low => &[("", false)],
             Pin::Open => &[("", false), ("x", true)],
         };
-        let mut members = format!("u3.{name}");
+        let mut members = vec![format!("u3.{name}")];
         for (suffix, high) in sides {
             let list = if *high { &mut rail } else { &mut ground };
-            list.push_str(&format!(", r_{name}{suffix}.p2"));
-            members.push_str(&format!(", r_{name}{suffix}.p1"));
-            parts.push_str(&format!(
+            list.push(format!("r_{name}{suffix}.p2"));
+            members.push(format!("r_{name}{suffix}.p1"));
+            parts.push(format!(
                 "  part r_{name}{suffix}: generic.resistor {{ r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }}\n"
             ));
         }
-        nets.push_str(&format!("  net u3_{name}: strap {{ {members} }}\n"));
-        probes.push_str(&format!(
+        nets.push(format!(
+            "  net u3_{name}: strap {{ {} }}\n",
+            members.join(", ")
+        ));
+        probes.push(format!(
             "  testpoint tp_{name}: Probe {{ net: u3_{name}, class: .pad, side: .top }}\n"
         ));
     }
+    let (ground, rail) = (ground.join(", "), rail.join(", "));
+    let (nets, probes, parts) = (nets.concat(), probes.concat(), parts.concat());
     format!(
         r#"use lib.fx.fx_i2c_c;
 use lib.fx.fx_i2c_t4;
