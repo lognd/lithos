@@ -4,10 +4,11 @@ title = "CG-L903 E12 v_ref facet key, E12 reads rails (N14-L903)"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-23T07:56:49Z"
-updated = "2026-12-23T07:56:49Z"
+updated = "2026-12-23T07:56:52Z"
 scope = ["crates/cuprite/cuprite-board/src/ground_reference.rs", "crates/cuprite/cuprite-board/src/erc.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-board/tests/ground_reference.rs", "conformance/cuprite/C51201_ground_reference*/**", "conformance/cuprite/_fixtures/pkgs/lib.fx/**", "docs/spec/DECISIONS.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
