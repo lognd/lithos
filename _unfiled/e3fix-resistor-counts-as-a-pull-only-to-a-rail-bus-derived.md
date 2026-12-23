@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-23T05:13:09Z"
-updated = "2026-12-23T05:37:42Z"
+updated = "2026-12-23T05:38:57Z"
 labels = ["creates:crates/cuprite/cuprite-board/**", "creates:conformance/cuprite/**", "creates:changelog.d/**"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/**", "changelog.d/**"]
 

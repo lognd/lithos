@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T05:38:57Z"
+digest = "b5a3afb659fefa3754153ef17cb731cb7761a36febdfd793cc264db80a09e1a9"
+exit_code = 0
+head = "15d9e28868e2a9314e32bee174bb3ba40929d03b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID fabb7b7a-78fa-4265-94c3-b0b98018bb7e with nextest profile: default
+    Starting 1 test across 191 binaries (1643 tests skipped)
+        PASS [   0.234s] cuprite-board::pull_path a_bus_derived_open_drain_net_with_no_pull_is_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.238s] 1 test run: 1 passed, 1643 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_bus_derived_open_drain_net_with_no_pull_is_refused"
+size = 574
+status = "measured"
+test_count = 1
+tests_digest = "18f068c312ece06b3e88d6db36894f138aca4f69c2f04bbd13e97f1adba01c82"
+at = "2026-12-23T05:38:57Z"
+actor = "logandapp"
+rev = 1
