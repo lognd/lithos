@@ -1,0 +1,1 @@
+cup check reads the enable of a gated driver at each case point: overlapping enables are C50301 driver_contention, a floating firmware_absent enable is unproved, and a program-driven select is unproved program_select or the name join:E3_program_select (N14-L904).
