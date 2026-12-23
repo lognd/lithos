@@ -117,10 +117,24 @@ fn number(v: &V, ctx: &str) -> R<Exact> {
     }
 }
 
-fn boolean(v: &V, ctx: &str) -> R<bool> {
+/// A boolean fact: `true` or `false`. `yes` and `no` are refused with `Q07011`, located at the
+/// byte `at` of `p` (the one strict reader of every boolean fact).
+fn boolean(p: &Parsed, at: u32, v: &V, ctx: &str) -> R<bool> {
     match v {
-        V::Word(w) if w == "true" || w == "yes" => Ok(true),
-        V::Word(w) if w == "false" || w == "no" => Ok(false),
+        V::Word(w) if w == "true" => Ok(true),
+        V::Word(w) if w == "false" => Ok(false),
+        V::Word(w) if w == "yes" || w == "no" => {
+            let d = Diagnostic::new(code("Q07011"))
+                .arg(
+                    "what",
+                    format!(
+                        "{ctx}: `{w}` is not a boolean fact; write `{}`",
+                        if w == "yes" { "true" } else { "false" }
+                    ),
+                )
+                .span(p.span(at));
+            Err(FrontFailure::User(vec![d]))
+        }
         _ => unsupported(format!("{ctx}: boolean `{}`", render(v))),
     }
 }
@@ -670,7 +684,7 @@ impl B {
                 // `search` lines feed the period search, which no stage of the slice runs.
                 Form::Search { .. } => {}
                 Form::Entry { key, val } if key == "divide" => self.divide(p, block, val)?,
-                Form::Entry { key, val } if key == "timingr" => self.timingr(block, val)?,
+                Form::Entry { key, val } if key == "timingr" => self.timingr(p, block, val)?,
                 Form::Entry { key, val } if key == "dead_time" => self.dead_time(block, val)?,
                 Form::Entry { key, val } if key == "generators" => self.generators(block, val)?,
                 Form::Entry { key, val } if key == "sample" => self.sample(block, val)?,
@@ -873,7 +887,7 @@ impl B {
     /// stating the word and the rise, fall and filter settings it was computed for. Every key is
     /// required (an unstated assumption is `Unsupported`, never a default); a repeated pair or name
     /// is `Unsupported`.
-    fn timingr(&mut self, block: &Symbol, val: &V) -> R<()> {
+    fn timingr(&mut self, p: &Parsed, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("timingr of `{block}`");
         for it in items(val, &ctx)? {
             let (name, body) = keyed(it, &ctx)?;
@@ -888,7 +902,7 @@ impl B {
                     "word" => wd.replace(small::<u32>(v, &rctx)?).is_some(),
                     "rise" => rise.replace(qty(v, "s", &rctx)?).is_some(),
                     "fall" => fall.replace(qty(v, "s", &rctx)?).is_some(),
-                    "anfoff" => anfoff.replace(boolean(v, &rctx)?).is_some(),
+                    "anfoff" => anfoff.replace(boolean(p, f.at, v, &rctx)?).is_some(),
                     "dnf" => dnf.replace(small::<u8>(v, &rctx)?).is_some(),
                     _ => return unsupported(format!("{rctx}: `{k}`")),
                 };
@@ -1004,7 +1018,10 @@ impl B {
                         match k.as_str() {
                             "pointer" => bits = width(&word(v, &ctx)?, &ctx)?,
                             "access" => rw = word(v, &ctx)? == "rw",
-                            "word" | "exec" | "latency" => {}
+                            "exec" => {
+                                boolean(p, it.at, v, &ctx)?;
+                            }
+                            "word" | "latency" => {}
                             _ => return unsupported(format!("addrspace entry `{k}`")),
                         }
                     }
@@ -1112,7 +1129,10 @@ impl B {
                                     let (fk, fv) = keyed(f, &ctx)?;
                                     match fk.as_str() {
                                         "on" => on = Some(seq_ref(fv, &ctx)?),
-                                        "line" | "speculative_fill" | "can_disable" => {}
+                                        "speculative_fill" | "can_disable" => {
+                                            boolean(p, f.at, fv, &ctx)?;
+                                        }
+                                        "line" => {}
                                         _ => {
                                             return unsupported(format!("caches entry key `{fk}`"));
                                         }
@@ -1824,7 +1844,7 @@ fn runtime(p: &Parsed, at: u32, val: &V, arch: &ArchFacts) -> R<Runtime> {
                         && args[0].0.is_none() =>
                 {
                     rt.fpu = Some(Fpu {
-                        save_in_isr: boolean(&args[0].1, ctx)?,
+                        save_in_isr: boolean(p, at, &args[0].1, ctx)?,
                     });
                 }
                 _ => return bad(),

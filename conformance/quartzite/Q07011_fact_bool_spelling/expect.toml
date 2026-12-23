@@ -1,4 +1,3 @@
-# case: conformance/quartzite/Q07011_fact_bool_spelling/
 schema = 1
 kind = "diagnostic"
 status = "stub"

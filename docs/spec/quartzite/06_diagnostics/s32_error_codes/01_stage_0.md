@@ -60,6 +60,7 @@
 | `Q07008 fuses_remove_debug_unacked` | the board binds its reset pin as a GPIO, leaving only high-voltage programming, without acknowledgement | error | 0 fact DB | 16.1 | row |
 | `Q07009 hardware_absent` | `<name>: <layer> <owner> has no <thing> (source <file or carry>); present on <where, if known>; <spelling that works here>` | error | 0 fact DB | 16.1a | row |
 | `Q07010 reset_value_invalid` | a register reset value in a fact file that is wider than the register, signed, or a second `=` on one row (one per row; decision N14-L570) | error | 0 fact DB | 16.1, 17.1 | row |
+| `Q07011 fact_bool_spelling` | a boolean fact of a chip or part file written `yes` or `no`; write `true` or `false` | error | 0 fact DB | 16.1 | row |
 | `Q07101 fact_pin_polarity_missing` | pin <pin> has no polarity; bind it `as gpio.<dir>` on its net member in the board netlist (cuprite), adding `active_low` where it is asserted low | error | 0 fact DB | 5.1 | row |
 | `Q07102 fact_pin_initial_missing` | `Output` <pin> has no `initial`; take it with `.output(initial: ..)`, or write `safe(off: low \| high)` on its net in the board netlist with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 5.1 | row |
 | `Q07103 fact_pin_safe_missing` | actuator pin <pin> (an `Output` or PWM channel handle's, 23.3) has no safe state: its net has no `safe` clause, written or derived; add `safe(off: low \| high)` after its net's `}` in the board netlist, with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 23.3 | row |

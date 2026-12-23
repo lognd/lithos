@@ -449,7 +449,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `stack_guard` | C | clause | `stack_guard: none assumed(..)`: declines the stack guard floor item with one counted waiver (24.3) | fail | quartzite 2.4 |
 | quartzite | `step` | C | head | one step of the bring-up plan: what it reports or observes, what it needs, its body | guessable | quartzite 28.4 |
 | quartzite | `sticky` | C | clause | `sticky` on a status field: it may still hold the state of the previous transaction until it is cleared (`sticky clear_on(start)`) | weak | quartzite 2.4 |
-| quartzite | `stoppable` | C | clause | `stoppable: yes \| no` on a watchdog: whether software can stop it once started (`no` for an STM32 IWDG), which the supervision check of 21.4 reads | weak | quartzite 2.4 |
+| quartzite | `stoppable` | C | clause | `stoppable: true \| false` on a watchdog: whether software can stop it once started (`false` for an STM32 IWDG), which the supervision check of 21.4 reads | weak | quartzite 2.4 |
 | quartzite | `store` | C | clause | the storage scheme of a persistent layout (`store two_slot`) | guessable | quartzite 25 |
 | quartzite | `suite` | P | head | declares a test suite with its mutation or bit-exact settings | guessable | quartzite 28.1 |
 | quartzite | `supply` | C | clause | `supply <name> = <band>` in a board description: a supply and its voltage band (`supply vcc = 3.0..3.6V`), the band ADC claims read (12.1) | weak | quartzite 2.4 |

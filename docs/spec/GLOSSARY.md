@@ -1333,7 +1333,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `steps` | `steps { .. }` in a profile: the register writes of a protected or timed sequence (18) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `sticky` | `sticky` on a status field: it may still hold the state of the previous transaction until it is cleared (`sticky clear_on(start)`) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `stiffness` | dynamics parameter: the stiffness band | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
-| `stoppable` | `stoppable: yes \| no` on a watchdog: whether software can stop it once started (`no` for an STM32 IWDG), which the supervision check of 21.4 reads | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
+| `stoppable` | `stoppable: true \| false` on a watchdog: whether software can stop it once started (`false` for an STM32 IWDG), which the supervision check of 21.4 reads | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `store_head` | the release-record and build-report field naming the ledger store head the release read, so a later checkout of the release revision can tell which head that was | all | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) |
 | store mode | a rule on a `state` binding that filters each write, such as `hyst(..)`, `debounce(..)` or `filter(..)`; the compiler generates its state machine | quartzite | [00_intro.md](quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/00_intro.md) |
 | strap pin | a pin whose level the chip samples at reset to choose a boot mode or an address | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |

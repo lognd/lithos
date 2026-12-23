@@ -894,7 +894,10 @@ fn g4_with(file: &str, edit: impl Fn(&str) -> String) -> Result<FactDb, FrontFai
             if n == file {
                 text = edit(&text);
             }
-            (format!("conformance/quartzite/_fixtures/g4/{n}"), text.into_bytes())
+            (
+                format!("conformance/quartzite/_fixtures/g4/{n}"),
+                text.into_bytes(),
+            )
         })
         .collect();
     files.sort();
@@ -916,7 +919,11 @@ fn yes_and_no_on_a_boolean_fact_are_refused_with_the_spelling_code() {
     let rows = [
         ("stm32g474.qzf", "exec: true", "exec: yes"),
         ("stm32g474.qzf", "exec: false", "exec: no"),
-        ("stm32g474.qzf", "speculative_fill: false", "speculative_fill: no"),
+        (
+            "stm32g474.qzf",
+            "speculative_fill: false",
+            "speculative_fill: no",
+        ),
         ("stm32g474.qzf", "can_disable: true", "can_disable: yes"),
         ("stm32g474.qzf", "save_in_isr(false)", "save_in_isr(no)"),
         ("i2c_v2.qzp", "anfoff: false", "anfoff: no"),
@@ -931,8 +938,12 @@ fn yes_and_no_on_a_boolean_fact_are_refused_with_the_spelling_code() {
                 let d = ds.first().expect("a diagnostic");
                 assert_eq!(d.code().to_string(), "Q07011", "{old}: {ds:?}");
                 let text = format!("{d:?}");
-                assert!(text.contains(file), "{old}: not located in its file: {text}");
-                assert!(text.contains(old.split(' ').next_back().unwrap_or("")), "{text}");
+                assert!(
+                    text.contains(file),
+                    "{old}: not located in its file: {text}"
+                );
+                let word = if old.contains("yes") { "`yes`" } else { "`no`" };
+                assert!(text.contains(word), "{text}");
                 assert!(!text.contains("N14-") && !text.contains("R2-"), "{text}");
             }
             Err(e) => panic!("{old}: unexpected refusal {e:?}"),
