@@ -233,7 +233,10 @@ fn a_rail_member_without_a_v_ref_names_rail_ground_reference_once_and_adds_no_su
         .filter(|s| s.as_str() == "rail_ground_reference")
         .count();
     assert_eq!(named, 1, "{:?}", c.skipped);
-    assert!(c.erc.complete, "the name must not make the netlist incomplete");
+    assert!(
+        c.erc.complete,
+        "the name must not make the netlist incomplete"
+    );
 }
 
 #[test]

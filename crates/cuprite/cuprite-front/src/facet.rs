@@ -284,6 +284,14 @@ pub struct Interface {
 /// gate driver's `csa`.
 const CHAIN_ROWS: [&str; 4] = ["r", "adc", "csa", "switching"];
 
+/// The `[a <-> b, ..]` value of an `elements` key; a value that is not a list of pairs is empty.
+fn element_list(c: &mut Cursor<'_>) -> Result<Vec<(String, String)>, Failure> {
+    let from = c.mark();
+    c.skip_group()?;
+    let joined: String = c.words_from(from).iter().map(|w| w.0).collect();
+    Ok(element_pairs(&joined).unwrap_or_default())
+}
+
 /// A record `{ k: v, .. }`, `value` reading each value.
 fn record<'a>(
     c: &mut Cursor<'a>,
@@ -572,12 +580,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                     f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs, &mut f.pad_joins)?;
                 }
                 "paths" => f.paths = path_rows(c)?,
-                "elements" if c.peek() == "[" => {
-                    let from = c.mark();
-                    c.skip_group()?;
-                    let joined: String = c.words_from(from).iter().map(|w| w.0).collect();
-                    f.elements = element_pairs(&joined).unwrap_or_default();
-                }
+                "elements" if c.peek() == "[" => f.elements = element_list(c)?,
                 "logic" => logic_rows(c, &mut f.logic)?,
                 "mech_pads" => f.mech_pads = c.word_list()?,
                 "v_ref" => c.peek().clone_into(&mut f.v_ref),
