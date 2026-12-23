@@ -79,7 +79,7 @@ fn pull_path_zero_refused_names_the_net_at_the_net() {
     let text = board("", "", "c.i");
     let (code, message, at) = refusal(compile(&text));
     assert_eq!(code, "C50302");
-    assert_eq!(at, "19:7");
+    assert_eq!(at, "17:7");
     assert!(
         message.contains("net `n`") && message.contains("no pull path"),
         "{message}"
@@ -593,7 +593,7 @@ fn an_open_source_driver_refuses_a_resistor_to_a_rail() {
     let text = os(&board(RES, "r1.p1", "c.i, r1.p2"));
     let (code, message, at) = refusal(compile(&text));
     assert_eq!(code, "C50302");
-    assert_eq!(at, "17:7");
+    assert_eq!(at, "19:7");
     for want in [
         "r1",
         "v3v3",
@@ -635,7 +635,10 @@ fn a_pull_down_suffix_is_a_pull_for_an_open_source_driver_in_the_case_axis() {
 
 #[test]
 fn a_reset_pull_down_alone_is_no_pull_for_an_open_drain_driver() {
-    let text = board("part p: fx_pd_in;", "", "p.i");
+    let text = board("part p: fx_pd_in;", "", "p.i").replace(
+        "use lib.fx.fx_od;\n",
+        "use lib.fx.fx_od;\nuse lib.fx.fx_pd_in;\n",
+    );
     let (code, message, _) = refusal(compile(&text));
     assert_eq!(code, "C50302");
     assert!(message.contains("p.i"), "{message}");

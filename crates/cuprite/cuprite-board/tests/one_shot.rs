@@ -102,9 +102,14 @@ fn floating_gates_at_rest_close_both_channels_with_no_pull() {
 
 #[test]
 fn a_pull_down_holds_the_channels_open_at_rest() {
-    let parts = "part d_fire: fx_od;\n  part d_arm: fx_od;";
+    // an open_source driver rests low, so a pull(down) is its pull (decision N14-L911)
+    let parts = "part d_fire: fx_os;\n  part d_arm: fx_os;";
     let nets = "net g_f: open_drain { d_fire.o pull(down), q_fire.g }\n  net g_a: open_drain { d_arm.o pull(down), q_arm.g }";
-    let out = compile(&board(parts, nets)).expect("accepted");
+    let text = board(parts, nets).replace(
+        "use lib.fx.fx_od;\n",
+        "use lib.fx.fx_od;\nuse lib.fx.fx_os;\n",
+    );
+    let out = compile(&text).expect("accepted");
     assert!(out.skipped.iter().all(|s| !s.starts_with("one_shot_solve")));
 }
 
