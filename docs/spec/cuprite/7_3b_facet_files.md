@@ -13,13 +13,14 @@ facet_decl    := "facet" ident "{" (facet_field ",")* [facet_field] "}" [source_
 facet_field   := map_key ":" facet_value [source_cl]
 map_key       := ident [pin_range] | digits | size_code | proto_path
 pin_range     := "[" digits "..=" digits "]"                        // pa[0..=15] is pa0 .. pa15, in a key or in a pin list; expanded before hashing (decision N14-C123)
-facet_value   := quantity | band | string | digits | enum_value | ident [pin_range] | package_path | value_src
+facet_value   := quantity | band | string | digits | hex_literal | enum_value | ident [pin_range] | package_path | value_src
                | "[" [list_item ("," list_item)* [","]] "]"
                | "{" (facet_field ",")* [facet_field] "}"
                | "pwl" "(" ident "->" ident "," "[" pwl_point ("," pwl_point)* "]" ")"
                | (digits | ident) "<->" (digits | ident)               // a pin pair: a mate_table pair (position number or name), an `elements` pair (pin names, in role-pin order)
                | ("+" | "-") ("x" | "y" | "z")                         // an axis direction (mate_frame facing)
 pwl_point     := "{" "i" ":" quantity "," "v" ":" band "}"
+hex_literal   := "0x" hexdigit+                                    // an address: `i2c_target.addr` (decision N14-L909)
 list_item     := facet_value [source_cl]                                   // a `dissipation` row carries its own source
 // source_cl is the shared `"source" locator` (lithos 3); a facet row is `sourced` only with the locator `datasheet(page: <n>[, table: "<t>"])` (below)
 ```
@@ -149,7 +150,7 @@ Seven spellings the sensor board's facets use, each printed once (decision N14-C
 | Key | Form | On |
 |---|---|---|
 | `i2c` | `i2c: { i2c1: { mode: fast, rise_time_max: 300ns } }`: one record per bus controller of the part | an MCU or sensor that drives or joins an I2C bus |
-| `i2c_target` | `i2c_target: { addr: "0x28 + com3", strap: [com3] }`: the target address and the pins that select it (a `strap` pin is read by E16, decision N14-L919) | an I2C target |
+| `i2c_target` | `i2c_target: { addr: 0x28, strap: { com3: 1 } }`: the address and what each pin adds when held high. The 7-bit address is `addr`, an `0x` literal, plus the weight of each `strap` pin held high; a weight is a whole number of at least 1, and a target with no address pin writes no `strap`. An `addr`, or a largest reachable address, above `0x7F` and a weight below 1 are refused at load `C53125 facet_value_out_of_range`; the string form of `addr` and the list form of `strap` are `R10201 syntax_unexpected` (decisions N14-L909, N14-L910). A `strap` pin is read by E16 (decision N14-L919). An SPI target's address pins take the same form in v0.5 | an I2C target |
 | `spi` | `spi: { mode: 0, cs: cs_n }` or `spi: { mode: [0, 3], cs: cs_n }`: the SPI mode, 2*CPOL + CPHA, or the list of modes a target accepts, and `cs`, the pin that selects it; a controller states no mode; a mode outside 0..=3 is refused at load `C53125 facet_value_out_of_range` (decisions N14-L797, N14-L921) and a mode that is not an integer is `R10201 syntax_unexpected` | an SPI target |
 | `feature` | `feature: mounting_hole`: the mechanical feature the part is | a `mounting_hole` class facet |
 | `d` | `d: 3.2mm`: the hole diameter | the same |

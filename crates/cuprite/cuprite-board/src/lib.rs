@@ -16,6 +16,7 @@ mod erc;
 mod facet_consistency;
 mod generic;
 mod ground_reference;
+mod i2c_addr;
 mod internal_node;
 mod layout;
 mod netlist;

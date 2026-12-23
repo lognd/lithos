@@ -39,7 +39,7 @@ facet bno055 {
         cap:       { abs_max: -0.3V..=2.0V },
         xin32:     { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },   xout32: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
     },
-    i2c_target: { addr: "0x28 + com3", strap: [com3] },     // the form of lib.fx `fx_i2c_t2`
+    i2c_target: { addr: 0x28, strap: { com3: 1 } },     // the form of lib.fx `fx_i2c_t2`
     i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
     power_states: {
         normal:  { vdd: 8mA..=13.2mA, vddio: 0mA..=0.26mA },

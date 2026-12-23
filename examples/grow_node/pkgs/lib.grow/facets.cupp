@@ -23,7 +23,7 @@ facet temp_rh_i2c {
     pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground },
             sda: { pads: [3], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
             scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF } },
-    i2c_target: { addr: "0x44" },
+    i2c_target: { addr: 0x44 },
     ratings: { vdd: { operating: 2.3V..=5.5V, abs_max: -0.3V..=6.0V } },
     power_states: { measure: { vdd: 0.2mA..=0.6mA }, idle: { vdd: 0uA..=2uA } },
 } source "authored for the grow_node example"
@@ -32,7 +32,7 @@ facet co2_i2c {
     pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground },
             sda: { pads: [3], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
             scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF } },
-    i2c_target: { addr: "0x62" },
+    i2c_target: { addr: 0x62 },
     ratings: { vdd: { operating: 2.4V..=5.5V, abs_max: -0.3V..=6.0V } },
     power_states: { measure: { vdd: 5mA..=20mA }, idle: { vdd: 0uA..=2uA } },
 } source "authored for the grow_node example"
@@ -42,7 +42,7 @@ facet light_i2c {
             sda: { pads: [3], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
             scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF },
             addr: { pads: [5], kind: signal, input: true } },
-    i2c_target: { addr: "0x10 + addr", strap: [addr] },
+    i2c_target: { addr: 0x10, strap: { addr: 1 } },
     ratings: { vdd: { operating: 2.5V..=3.6V, abs_max: -0.3V..=4.0V } },
     power_states: { measure: { vdd: 0.1mA..=0.3mA }, idle: { vdd: 0uA..=3uA } },
 } source "authored for the grow_node example"
@@ -53,7 +53,7 @@ facet eeprom_24c64 {
             scl: { pads: [6], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF },
             wp: { pads: [7], kind: signal, input: true },
             a0: { pads: [1], kind: signal, input: true } },
-    i2c_target: { addr: "0x50 + a0", strap: [a0] },
+    i2c_target: { addr: 0x50, strap: { a0: 1 } },
     ratings: { vcc: { operating: 1.7V..=5.5V, abs_max: -0.3V..=6.5V } },
     power_states: { active: { vcc: 0.1mA..=2mA }, idle: { vcc: 0uA..=2uA } },
 } source "authored for the grow_node example"

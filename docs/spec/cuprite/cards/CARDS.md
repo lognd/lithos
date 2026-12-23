@@ -287,13 +287,13 @@ facet fx_i2c_t {
     mpn: "FX-I2C_T", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { sda: { pads: [1], kind: signal, drive: open_drain, c_pin: 0pF..=10pF, t_f: 12ns..=250ns }, scl: { pads: [2], kind: signal, input: true, c_pin: 0pF..=10pF } },
-    i2c_target: { addr: "0x28" },
+    i2c_target: { addr: 0x28 },
 } source datasheet(page: 1, table: "fixture")
 facet fx_i2c_t2 {
     mpn: "FX-I2C_T2", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { sda: { pads: [1], kind: signal, drive: open_drain, c_pin: 0pF..=10pF }, scl: { pads: [2], kind: signal, input: true, c_pin: 0pF..=10pF }, a0: { pads: [3], kind: signal, input: true } },
-    i2c_target: { addr: "0x28 + a0", strap: [a0] },
+    i2c_target: { addr: 0x28, strap: { a0: 1 } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_spi_c {
     mpn: "FX-SPI_C", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
@@ -1551,7 +1551,7 @@ board t rev a {
 
 ### C51001 bus_conflict (cuprite)
 
-Rule: E10: no two targets of one I2C bus share an address derived from their `strap` nets; fixture `fx_i2c_t2` derives `0x28 + a0`, so two `a0` pulled to `gnd` collide at 0x28.
+Rule: E10: no two targets of one I2C bus share an address derived from their `strap` nets; fixture `fx_i2c_t2` is `{ addr: 0x28, strap: { a0: 1 } }`, so two `a0` pulled to `gnd` collide at 0x28.
 
 ```toml
 # case: conformance/cuprite/C51001_bus_conflict/

@@ -9,7 +9,7 @@ use regolith_diag::{Registry, render_json};
 
 const FX: &str = include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp");
 
-/// The held level of one address pin: a strap resistor to the rail, to ground, or none.
+/// The held level of one address pin: a strap resistor to the rail, to ground, or both.
 #[derive(Clone, Copy)]
 enum Pin {
     High,
@@ -25,23 +25,26 @@ fn board(a0: Pin, a1: Pin) -> String {
     let mut nets = String::new();
     let mut probes = String::new();
     let mut parts = String::new();
+    // a pin held both ways (`Pin::Open`) has two resistors on its net, one to each side
     for (name, level) in [("a0", a0), ("a1", a1)] {
-        let Pin::Open = level else {
-            let (list, far) = match level {
-                Pin::High => (&mut rail, "p2"),
-                _ => (&mut ground, "p2"),
-            };
-            list.push_str(&format!(", r_{name}.{far}"));
-            nets.push_str(&format!("  net u3_{name}: strap {{ u3.{name}, r_{name}.p1 }}\n"));
-            probes.push_str(&format!(
-                "  testpoint tp_{name}: Probe {{ net: u3_{name}, class: .pad, side: .top }}\n"
-            ));
-            parts.push_str(&format!(
-                "  part r_{name}: generic.resistor {{ r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }}\n"
-            ));
-            continue;
+        let sides: &[(&str, bool)] = match level {
+            Pin::High => &[("", true)],
+            Pin::Low => &[("", false)],
+            Pin::Open => &[("", false), ("x", true)],
         };
-        nets.push_str(&format!("  net u3_{name}: strap {{ u3.{name} }}\n"));
+        let mut members = format!("u3.{name}");
+        for (suffix, high) in sides {
+            let list = if *high { &mut rail } else { &mut ground };
+            list.push_str(&format!(", r_{name}{suffix}.p2"));
+            members.push_str(&format!(", r_{name}{suffix}.p1"));
+            parts.push_str(&format!(
+                "  part r_{name}{suffix}: generic.resistor {{ r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }}\n"
+            ));
+        }
+        nets.push_str(&format!("  net u3_{name}: strap {{ {members} }}\n"));
+        probes.push_str(&format!(
+            "  testpoint tp_{name}: Probe {{ net: u3_{name}, class: .pad, side: .top }}\n"
+        ));
     }
     format!(
         r#"use lib.fx.fx_i2c_c;
@@ -126,7 +129,11 @@ fn a_weighted_target_on_the_address_of_a_fixed_target_is_refused() {
 fn a_weighted_target_off_the_fixed_address_is_accepted() {
     // a0 and a1 high: 0x40 + 1 + 2 = 0x43
     let c = compile_with(FX, &board(Pin::High, Pin::High)).expect("compiles");
-    assert!(c.erc.unproved.iter().all(|(row, _)| row != "E10"), "{:?}", c.erc);
+    assert!(
+        c.erc.unproved.iter().all(|(row, _)| row != "E10"),
+        "{:?}",
+        c.erc
+    );
 }
 
 #[test]

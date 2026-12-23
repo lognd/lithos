@@ -15,7 +15,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use cuprite_front::{Board, Failure, Pos};
+use cuprite_front::{Board, Facet, Failure, Part, Pos};
 
 use crate::netlist::Pins;
 
@@ -47,16 +47,19 @@ fn select_net(board: &Board, part: &str, cs: &str) -> Option<String> {
         .map(|n| n.name.clone())
 }
 
-/// The controllers of a board by bus: `spiN` to the nets that carry a member `as spiN.<role>` and
-/// the parts that state it.
-fn buses(board: &Board) -> BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> {
+/// The controllers of a board by bus: `<prefix>N` (`spi1`, `i2c2`) to the nets that carry a
+/// member `as <prefix>N.<role>` and the parts that state it.
+pub(crate) fn buses(
+    board: &Board,
+    prefix: &str,
+) -> BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> {
     let mut out: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
     for net in &board.nets {
         for m in &net.members {
             let Some(bus) = m.function.as_deref().and_then(|f| f.split_once('.')) else {
                 continue;
             };
-            if bus.0.starts_with("spi") && bus.0.len() > 3 {
+            if bus.0.starts_with(prefix) && bus.0.len() > prefix.len() {
                 let e = out.entry(bus.0.to_owned()).or_default();
                 e.0.insert(net.name.clone());
                 e.1.insert(m.part.clone());
@@ -66,13 +69,14 @@ fn buses(board: &Board) -> BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)
     out
 }
 
-/// The targets of one bus, in board order of their parts.
-fn targets(
-    board: &Board,
-    pins: &Pins,
+/// The chip parts on the nets of one bus other than its controllers, in board order, with their
+/// facets.
+pub(crate) fn bus_parts<'a>(
+    board: &'a Board,
+    pins: &'a Pins,
     nets: &BTreeSet<String>,
     ctl: &BTreeSet<String>,
-) -> Vec<Target> {
+) -> Vec<(&'a Part, &'a Facet)> {
     let mut on_bus: BTreeSet<&str> = BTreeSet::new();
     for net in board.nets.iter().filter(|n| nets.contains(&n.name)) {
         for m in &net.members {
@@ -88,17 +92,29 @@ fn targets(
         let Some(r) = pins.parts.get(name) else {
             continue;
         };
-        if !TARGETS.contains(&r.facet.class.as_str()) {
-            continue;
+        if TARGETS.contains(&r.facet.class.as_str()) {
+            out.push((part, &*r.facet));
         }
-        out.push(Target {
-            part: part.name.clone(),
-            at: part.name_at.clone(),
-            modes: r.facet.spi.modes.clone(),
-            select: select_net(board, name, &r.facet.spi.cs),
-        });
     }
     out
+}
+
+/// The targets of one bus, in board order of their parts.
+fn targets(
+    board: &Board,
+    pins: &Pins,
+    nets: &BTreeSet<String>,
+    ctl: &BTreeSet<String>,
+) -> Vec<Target> {
+    bus_parts(board, pins, nets, ctl)
+        .into_iter()
+        .map(|(part, facet)| Target {
+            part: part.name.clone(),
+            at: part.name_at.clone(),
+            modes: facet.spi.modes.clone(),
+            select: select_net(board, &part.name, &facet.spi.cs),
+        })
+        .collect()
 }
 
 fn common(a: &[u8], b: &[u8]) -> bool {
@@ -123,7 +139,7 @@ pub(crate) fn check_spi_modes(board: &mut Board, pins: &Pins) -> Result<Vec<Stri
             into.push(fact);
         }
     };
-    for (bus, (nets, ctl)) in buses(board) {
+    for (bus, (nets, ctl)) in buses(board, "spi") {
         let all = targets(board, pins, &nets, &ctl);
         for t in all.iter().filter(|t| t.modes.is_empty()) {
             note(

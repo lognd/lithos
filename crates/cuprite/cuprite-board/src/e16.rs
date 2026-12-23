@@ -29,7 +29,10 @@ fn read_by_facet(facet: &Facet, pin: &str) -> bool {
             .interfaces
             .values()
             .any(|i| i.signals.iter().any(|(_, p)| p == pin))
-        || facet.i2c_strap.iter().any(|p| p == pin)
+        || facet
+            .i2c_target
+            .as_ref()
+            .is_some_and(|t| t.strap.contains_key(pin))
         || facet.spi.cs == pin
         || facet.pin_roles.values().any(|p| p == pin)
         || facet

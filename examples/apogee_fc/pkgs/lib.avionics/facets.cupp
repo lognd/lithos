@@ -26,7 +26,7 @@ facet baro_i2c {
         csb: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
         int: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
     },
-    i2c_target: { addr: "0x76 + sdo", strap: [sdo] },
+    i2c_target: { addr: 0x76, strap: { sdo: 1 } },
     i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
     power_states: { normal: { vdd: 0.7mA..=1.0mA, vddio: 0mA..=0.1mA }, sleep: { vdd: 0uA..=2uA, vddio: 0uA..=1uA } },
     thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },

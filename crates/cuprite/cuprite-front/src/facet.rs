@@ -93,8 +93,8 @@ pub struct Facet {
     pub elements: Vec<(String, String)>,
     /// `i2c:` (7.3b): the bus records of a controller, by bus name.
     pub i2c: BTreeMap<String, I2cBus>,
-    /// `i2c_target: { strap: [..] }` (7.3b): the pins that select the target address.
-    pub i2c_strap: Vec<String>,
+    /// `i2c_target: { addr, strap }` (7.3b): the base address and the weight of each strap pin.
+    pub i2c_target: Option<I2cTarget>,
     /// `spi:` (7.3b): the modes a target accepts and its select pin (decision N14-L921).
     pub spi: SpiFacet,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
@@ -176,6 +176,19 @@ pub struct SpiFacet {
     pub modes: Vec<u8>,
     /// `cs:` the select pin of the part, empty when the row states none.
     pub cs: String,
+}
+
+/// The largest 7-bit I2C address.
+const I2C_ADDR_MAX: u64 = 0x7F;
+
+/// `i2c_target: { addr: 0x28, strap: { a0: 1 } }` (7.3b, decisions N14-L909, N14-L910): the
+/// 7-bit address is `addr` plus the weight of each `strap` pin held high.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct I2cTarget {
+    /// The address with every strap pin low.
+    pub addr: u32,
+    /// The weight each strap pin adds when held high, by pin name.
+    pub strap: BTreeMap<String, u32>,
 }
 
 /// The modes of `spi.mode`: the largest value, 0..=3.
@@ -658,16 +671,96 @@ fn pin_section(c: &mut Cursor<'_>, f: &mut Facet, check_role: bool) -> Result<()
     Ok(())
 }
 
-/// `i2c_target: { addr: .., strap: [..] }`: the strap pins, which E16 reads (decision N14-L919).
+/// The text of one value of `i2c_target`, up to the next `,` or `}`.
+fn i2c_text(c: &mut Cursor<'_>) -> (Pos, String) {
+    let at = c.pos();
+    let from = c.mark();
+    c.skip_until(&[",", "}"]);
+    (at, c.slice(from).replace(' ', ""))
+}
+
+fn i2c_syntax(at: &Pos, facet: &str, what: &str, text: &str) -> Failure {
+    let note = format!("`i2c_target.{what}` of facet `{facet}` is not allowed as `{text}`");
+    Failure::user_note("R10201", at, note)
+}
+
+/// `addr`: a `0x` literal, at most 0x7F.
+fn i2c_addr(c: &mut Cursor<'_>, facet: &str) -> Result<u32, Failure> {
+    let (at, text) = i2c_text(c);
+    let digits = text
+        .strip_prefix("0x")
+        .or_else(|| text.strip_prefix("0X"))
+        .ok_or_else(|| i2c_syntax(&at, facet, "addr", &text))?;
+    let n = u64::from_str_radix(digits, 16).map_err(|_| i2c_syntax(&at, facet, "addr", &text))?;
+    match u32::try_from(n) {
+        Ok(a) if u64::from(a) <= I2C_ADDR_MAX => Ok(a),
+        _ => Err(facet_value_out_of_range(
+            &at,
+            facet,
+            ("i2c_target", "addr"),
+            &text,
+            "0x00..=0x7F",
+        )),
+    }
+}
+
+/// One `strap` weight: a whole number of at least 1.
+fn i2c_weight(c: &mut Cursor<'_>, facet: &str, pin: &str) -> Result<u32, Failure> {
+    let (at, text) = i2c_text(c);
+    let field = format!("strap.{pin}");
+    let n = text
+        .parse::<i64>()
+        .map_err(|_| i2c_syntax(&at, facet, &field, &text))?;
+    match u32::try_from(n) {
+        Ok(w) if w >= 1 => Ok(w),
+        _ => Err(facet_value_out_of_range(
+            &at,
+            facet,
+            ("i2c_target", &field),
+            &text,
+            "1..=127",
+        )),
+    }
+}
+
+/// `i2c_target: { addr: 0x28, strap: { a0: 1 } }`: the address and what each strap pin adds when
+/// held high; E16 reads the strap pins, E10 the address (decisions N14-L919, N14-L909).
 fn i2c_target(c: &mut Cursor<'_>, f: &mut Facet) -> Result<(), Failure> {
+    let mut t = I2cTarget::default();
+    let mut addr_at = None;
     record(c, |c, k| {
-        if k == "strap" && c.peek() == "[" {
-            f.i2c_strap = c.word_list()?;
-        } else {
-            c.skip_until(&[",", "}"]);
+        match k {
+            "addr" => {
+                addr_at = Some(c.pos());
+                t.addr = i2c_addr(c, &f.name)?;
+            }
+            "strap" if c.peek() == "{" => record(c, |c, pin| {
+                let w = i2c_weight(c, &f.name, pin)?;
+                t.strap.insert(pin.to_owned(), w);
+                Ok(())
+            })?,
+            "strap" => {
+                let (at, text) = i2c_text(c);
+                return Err(i2c_syntax(&at, &f.name, "strap", &text));
+            }
+            _ => c.skip_until(&[",", "}"]),
         }
         Ok(())
-    })
+    })?;
+    let top = t.strap.values().fold(u64::from(t.addr), |sum, w| {
+        sum.saturating_add(u64::from(*w))
+    });
+    if let (true, Some(at)) = (top > I2C_ADDR_MAX, addr_at) {
+        return Err(facet_value_out_of_range(
+            &at,
+            &f.name,
+            ("i2c_target", "addr"),
+            &format!("{top:#04x}"),
+            "0x00..=0x7F",
+        ));
+    }
+    f.i2c_target = Some(t);
+    Ok(())
 }
 
 /// Every facet of a `.cupp` file.
