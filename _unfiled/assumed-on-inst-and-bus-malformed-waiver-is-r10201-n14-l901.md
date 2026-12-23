@@ -2,13 +2,13 @@
 id = "01MAH900A012CYV4S61V2F12FN"
 title = "assumed on inst and bus; malformed waiver is R10201 (N14-L901, N14-L902)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-23T11:01:16Z"
-updated = "2026-12-23T11:01:16Z"
+updated = "2026-12-23T11:01:18Z"
 scope = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/cursor.rs", "crates/cuprite/cuprite-front/tests/**", "crates/cuprite/cuprite-board/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
