@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T13:56:25Z"
+digest = "f89377181dcdd01adb628486662f1cec89c0826e761859fc6df728c2232ba160"
+exit_code = 0
+head = "f187f82aef44844e0be6b3c5b7a59220ba6d89aa"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 73adf4ff-9a9f-43fe-8f65-d02df581e8ef with nextest profile: default
+    Starting 2 tests across 195 binaries (1754 tests skipped)
+        PASS [   0.090s] cuprite-board::contention program_enables_that_rest_disjoint_are_unproved_program_select
+        PASS [   0.115s] cuprite-board::contention program_enables_that_both_rest_enabled_contend_in_firmware_absent
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.118s] 2 tests run: 2 passed, 1754 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "program_enables"
+size = 704
+status = "measured"
+test_count = 2
+tests_digest = "c7167bfe180b75bb17ce7c7f9718cd4a72f82d211530233341b259ee209969e2"
+at = "2026-12-23T13:56:25Z"
+actor = "logandapp"
+rev = 1
