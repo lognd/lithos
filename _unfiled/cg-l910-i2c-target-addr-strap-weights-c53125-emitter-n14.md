@@ -2,7 +2,8 @@
 id = "01MAHCXA8SZ9GQSYV952HAE5H0"
 title = "CG-L910 i2c_target addr+strap weights, C53125 emitter (N14-L909, N14-L910)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
