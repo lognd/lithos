@@ -93,6 +93,8 @@ pub struct Facet {
     pub elements: Vec<(String, String)>,
     /// `i2c:` (7.3b): the bus records of a controller, by bus name.
     pub i2c: BTreeMap<String, I2cBus>,
+    /// `i2c_target: { strap: [..] }` (7.3b): the pins that select the target address.
+    pub i2c_strap: Vec<String>,
     /// `spi:` (7.3b): the modes a target accepts and its select pin (decision N14-L921).
     pub spi: SpiFacet,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
@@ -282,6 +284,8 @@ pub struct PinAttr {
     pub ioh: String,
     /// `role:` of the pin (`enable`), empty when not stated.
     pub role: String,
+    /// `input: true`: the row states an input fact (E16, decision N14-L919).
+    pub input: bool,
     /// `v_ref:` of the pin row: the `ground` pin the pin is read against (E12, decision
     /// N14-L903), empty when the row states none (the part's `v_ref` then applies).
     pub v_ref: String,
@@ -460,12 +464,17 @@ fn logic_rows(c: &mut Cursor<'_>, out: &mut BTreeMap<String, LogicRow>) -> Resul
     })
 }
 
+/// The words `role:` of a `pins:` row takes (cuprite 7.3, decision N14-L919); `none` states an
+/// ordinary data input.
+pub const ROLE_WORDS: [&str; 5] = ["reset", "enable", "boot", "strap", "none"];
+
 /// The keys of a `pins:` or `positions:` record; the `pads: [..]` of a row goes into `pads`.
 fn pin_rows(
     c: &mut Cursor<'_>,
     pads: &mut BTreeMap<String, Vec<String>>,
     attrs: &mut BTreeMap<String, PinAttr>,
     joins: &mut BTreeMap<String, String>,
+    check_role: bool,
 ) -> Result<Vec<String>, Failure> {
     let mut out = Vec::new();
     record(c, |c, pin| {
@@ -482,7 +491,19 @@ fn pin_rows(
                     "joins" => {
                         joins.insert(pin.to_owned(), c.peek().to_owned());
                     }
-                    "role" => c.peek().clone_into(&mut attr.role),
+                    "role" => {
+                        if check_role && !ROLE_WORDS.contains(&c.peek()) {
+                            let at = c.pos();
+                            let note = format!(
+                                "`role` takes one of {}; `{}` is none of them",
+                                ROLE_WORDS.join(", "),
+                                c.peek()
+                            );
+                            return Err(Failure::user_note("R10201", &at, note));
+                        }
+                        c.peek().clone_into(&mut attr.role);
+                    }
+                    "input" => attr.input = c.peek() == "true",
                     "v_ref" => c.peek().clone_into(&mut attr.v_ref),
                     "gate_out_state" if c.peek() == "{" => gate_out_state(c, &mut attr)?,
                     "vol_max" | "iol" | "c_pin" | "voh_min" | "vil_max" | "vih_min" | "ioh" => {
@@ -659,8 +680,22 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => {
-                    f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs, &mut f.pad_joins)?;
+                    f.pins = pin_rows(
+                        c,
+                        &mut f.pads,
+                        &mut f.pin_attrs,
+                        &mut f.pad_joins,
+                        key == "pins",
+                    )?;
                 }
+                "i2c_target" if c.peek() == "{" => record(c, |c, k| {
+                    if k == "strap" && c.peek() == "[" {
+                        f.i2c_strap = c.word_list()?;
+                    } else {
+                        c.skip_until(&[",", "}"]);
+                    }
+                    Ok(())
+                })?,
                 "paths" => f.paths = path_rows(c)?,
                 "elements" if c.peek() == "[" => f.elements = element_list(c)?,
                 "logic" => logic_rows(c, &mut f.logic)?,

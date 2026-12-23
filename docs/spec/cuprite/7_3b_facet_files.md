@@ -149,7 +149,7 @@ Seven spellings the sensor board's facets use, each printed once (decision N14-C
 | Key | Form | On |
 |---|---|---|
 | `i2c` | `i2c: { i2c1: { mode: fast, rise_time_max: 300ns } }`: one record per bus controller of the part | an MCU or sensor that drives or joins an I2C bus |
-| `i2c_target` | `i2c_target: { addr: "0x28 + com3", strap: [com3] }`: the target address and the pins that select it | an I2C target |
+| `i2c_target` | `i2c_target: { addr: "0x28 + com3", strap: [com3] }`: the target address and the pins that select it (a `strap` pin is read by E16, decision N14-L919) | an I2C target |
 | `spi` | `spi: { mode: 0, cs: cs_n }` or `spi: { mode: [0, 3], cs: cs_n }`: the SPI mode, 2*CPOL + CPHA, or the list of modes a target accepts, and `cs`, the pin that selects it; a controller states no mode; a mode outside 0..=3 is refused at load `C53125 facet_value_out_of_range` (decisions N14-L797, N14-L921) and a mode that is not an integer is `R10201 syntax_unexpected` | an SPI target |
 | `feature` | `feature: mounting_hole`: the mechanical feature the part is | a `mounting_hole` class facet |
 | `d` | `d: 3.2mm`: the hole diameter | the same |

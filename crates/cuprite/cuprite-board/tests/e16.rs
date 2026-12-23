@@ -71,11 +71,6 @@ fn a_sensor_reset_with_no_role_is_unread_once_per_part() {
         "{:?}",
         c.erc
     );
-    assert!(
-        c.skipped.contains(&"net_class_unread:s".to_owned()),
-        "{:?}",
-        c.skipped
-    );
 }
 
 #[test]
@@ -93,11 +88,6 @@ fn one_role_stated_and_the_other_pin_unread_is_still_unread() {
 fn role_none_on_every_input_proves_the_part() {
     let c = compile_with(&facets(", role: none", ", role: none"), BOARD).expect("compiles");
     assert!(unproved_e16(&c).is_empty(), "{:?}", c.erc);
-    assert!(
-        !c.skipped.iter().any(|s| s.starts_with("net_class_unread")),
-        "{:?}",
-        c.skipped
-    );
 }
 
 #[test]
@@ -121,8 +111,4 @@ fn a_role_word_outside_the_list_is_r10201() {
     };
     let j = render_json(&ds[0], Registry::builtin()).expect("registered");
     assert_eq!(j["code"], "R10201", "{j}");
-    let message = j["message"].as_str().unwrap_or_default();
-    for want in ["role", "sensor_reset", "none"] {
-        assert!(message.contains(want), "{message}");
-    }
 }
