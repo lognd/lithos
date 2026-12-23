@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T10:01:28Z"
+digest = "0e86c8bceb2cb02252cd24c25b0f30dc257aef41457baf9b63b779d5ee4cdab3"
+exit_code = 0
+head = "ac119c1b2002de007a53eea93d6f5ae64f3fcbe8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID afe2e164-cc0a-4b2c-8739-9930b60dd0e4 with nextest profile: default
+    Starting 5 tests across 192 binaries (1699 tests skipped)
+        PASS [   0.016s] cup::bin/cup erc_report::tests::own_gate_prints_none_for_an_empty_list
+        PASS [   0.028s] cup::bin/cup erc_report::tests::own_gate_refuses_an_erc_entry_and_names_only_the_refused
+        PASS [   0.035s] cup::bin/cup erc_report::tests::own_gate_passes_with_tier_names_and_prints_them
+        PASS [   0.108s] cup::cli an_unknown_gate_word_is_an_argument_error
+        PASS [   0.243s] cup::cli own_gate_refuses_an_erc_entry
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.247s] 5 tests run: 5 passed, 1699 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "own_gate"
+size = 928
+status = "measured"
+test_count = 5
+tests_digest = "0f6e3eebb5a087ac2867fac980a9183fc9baa4b2a93bc995170489cd8f33f26f"
+at = "2026-12-23T10:01:28Z"
+actor = "logandapp"
+rev = 1
