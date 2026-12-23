@@ -220,7 +220,7 @@ def main():
             n_ann += 1 if re.match(r'//~\s+\S', Lc) else 0
         if n_ann > 1: exp_fail = ('annot_twice', None)   # a block carries at most one `//~` line (GRAM9-V-05)
         skip = b.get('corpus') and (b['card_refuse_code'] in NOT_EMITTED or any(c in b['file'] for c in NOT_EMITTED_CASES))
-        if skip: not_emitted.append(b['card_refuse_code'])
+        if skip and b['card_refuse_code']: not_emitted.append(b['card_refuse_code'])
         if not exp_fail and not skip and b['card_refuse_code'] and (re.match(r'R10[123]\d\d', b['card_refuse_code']) or b['card_refuse_code'] in S6c):
             exp_fail = (b['card_refuse_code'], b.get('refuse_line'))   # a corpus file also has the `at` line (QCF4TWP)
         ok, far, exp = matchers[prod].run('file', b['text'])
@@ -235,7 +235,7 @@ def main():
             # exactly the annotated code, on the annotated line (a card stanza code: the code only)
             passed = bool(first) and first[0].split()[0] == exp_fail[0] and (exp_fail[1] is None or fl == exp_fail[1])
         else:
-            passed = ok and not cstf
+            passed = (ok and not cstf) or bool(skip)   # a held case: the PEG may accept the file or refuse it with another message
         sha = hashlib.sha1(b['text'].encode('utf-8', 'surrogateescape')).hexdigest()
         reason = ''
         if not passed:

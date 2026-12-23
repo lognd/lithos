@@ -108,10 +108,156 @@ impl Ctx<'_> {
                     );
                 }
                 self.siblings(node, &exprs);
+                self.type_shapes(node, &exprs);
                 for c in node.nodes() {
                     self.walk(c);
                 }
             }
+        }
+    }
+
+    /// Type position shapes (grammar `type`, `type_prim`, `opt_prim`). Stage 1 has no type
+    /// parser, so this reads the token run after a marker: a `:` after a word anywhere (the `?`
+    /// rules only), and, strictly, the first `:` of a `let` or `const` entry, each `:` in the
+    /// parameter list of a `fn` entry and the `->` after it.
+    fn type_shapes(&mut self, node: &Node, its: &[Item<'_>]) {
+        let is_entry = matches!(node.kind, NodeKind::Entry(_));
+        let head = |k: usize| -> Option<&str> {
+            its.get(k)
+                .and_then(|i| i.tok())
+                .filter(|t| t.kind == TokenKind::Word)
+                .map(|t| t.text(self.src))
+        };
+        let lead = [head(0), head(1)];
+        let is_decl = is_entry && lead.iter().flatten().any(|w| matches!(*w, "let" | "const"));
+        let is_fn = is_entry && lead.iter().flatten().any(|w| *w == "fn");
+        let mut first_colon = true;
+        for (k, it) in its.iter().enumerate() {
+            let Some(t) = it.tok() else { continue };
+            if t.kind != TokenKind::Punct {
+                continue;
+            }
+            let text = t.text(self.src);
+            let after_word = k > 0 && its[k - 1].tok().is_some_and(|p| p.kind == TokenKind::Word);
+            if text == ":" && after_word {
+                self.type_chain(its, k + 1, is_decl && first_colon);
+                first_colon = false;
+            } else if text == "->"
+                && is_fn
+                && matches!(its.get(k.wrapping_sub(1)), Some(Item::Node(g)) if g.kind == NodeKind::Group(Delim::Paren))
+            {
+                self.type_chain(its, k + 1, true);
+            }
+        }
+        if is_fn
+            && let Some(Item::Node(g)) = its
+                .iter()
+                .find(|i| matches!(i, Item::Node(g) if g.kind == NodeKind::Group(Delim::Paren)))
+        {
+            let mut inner = items(g);
+            inner.remove(0);
+            if inner
+                .last()
+                .and_then(|i| i.tok())
+                .is_some_and(|t| t.text(self.src) == ")")
+            {
+                inner.pop();
+            }
+            // the name colon of each parameter: the first `:` at angle depth 0 after a `,`
+            let (mut depth, mut want) = (0i32, true);
+            for (k, it) in inner.iter().enumerate() {
+                match it.tok().map(|t| t.text(self.src)) {
+                    Some("<") if k > 0 && inner[k - 1].span().end == it.span().start => depth += 1,
+                    Some(">") if depth > 0 => depth -= 1,
+                    Some(">>") if depth > 0 => depth = (depth - 2).max(0),
+                    Some(",") if depth == 0 => want = true,
+                    Some(":") if depth == 0 && want => {
+                        want = false;
+                        let after_word = k > 0
+                            && inner[k - 1]
+                                .tok()
+                                .is_some_and(|p| p.kind == TokenKind::Word);
+                        if after_word {
+                            self.type_chain(&inner, k + 1, true);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    /// The prefix constructors of one type, from `its[start]`: `?`, `&`, `&mut`, `[..]`. The
+    /// operand (a word or a group) ends the run unread.
+    fn type_chain(&mut self, its: &[Item<'_>], start: usize, strict: bool) {
+        let mut q_ok = true;
+        let mut pending: Option<Span> = None;
+        let mut k = start;
+        while let Some(it) = its.get(k) {
+            match it {
+                Item::Node(n) if n.kind == NodeKind::Group(Delim::Bracket) => {
+                    q_ok = true;
+                    pending = Some(n.span);
+                    let glued = its
+                        .get(k + 1)
+                        .and_then(|i| i.tok())
+                        .is_some_and(|t| t.text(self.src) == "<" && t.span.start == n.span.end);
+                    if glued {
+                        return;
+                    }
+                }
+                Item::Node(n) if n.kind == NodeKind::Block => break,
+                Item::Node(_) => return,
+                Item::Tok(t) => {
+                    let text = t.text(self.src);
+                    match (t.kind, text) {
+                        (TokenKind::Punct, "?") => {
+                            if !q_ok {
+                                self.once(
+                                    "R10201",
+                                    t.span,
+                                    "a second `?` in a type; one `?` may follow `[]`, `[N]`, `&` or `&mut`",
+                                );
+                                return;
+                            }
+                            q_ok = false;
+                            pending = Some(t.span);
+                        }
+                        (TokenKind::Punct, "&") => {
+                            q_ok = true;
+                            pending = Some(t.span);
+                            let is_mut = its.get(k + 1).and_then(|i| i.tok()).is_some_and(|m| {
+                                m.kind == TokenKind::Word && m.text(self.src) == "mut"
+                            });
+                            if is_mut {
+                                k += 1;
+                            }
+                        }
+                        (TokenKind::Punct, "=" | "," | ";" | ")" | "]" | "}") => break,
+                        (TokenKind::Word, _) => return,
+                        _ if strict => {
+                            self.once("R10201", t.span, format!("`{text}` cannot start a type"));
+                            return;
+                        }
+                        _ => return,
+                    }
+                }
+            }
+            k += 1;
+        }
+        if let Some(span) = pending {
+            let text = span.text(self.src);
+            let bracket = text.starts_with('[');
+            if !bracket || strict {
+                self.once("R10201", span, format!("no type after `{text}`"));
+            }
+        }
+    }
+
+    /// `diag`, unless the same finding is already recorded.
+    fn once(&mut self, code: &'static str, span: Span, msg: impl Into<String>) {
+        if !self.out.iter().any(|d| d.code == code && d.span == span) {
+            self.diag(code, span, msg);
         }
     }
 

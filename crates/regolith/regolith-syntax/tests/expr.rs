@@ -370,8 +370,22 @@ fn R10201_syntax_unexpected__type_junk_refuse() {
 #[test]
 fn R10201_syntax_unexpected__type_marker_accept() {
     for ty in [
-        "[]?T", "[4]?T", "&?T", "&mut ?T", "[]?T!E", "&?T!E", "[4]?T!E", "?[]?T", "[][]?T",
-        "[]?&T", "?T", "[]u8", "&mut u8", "[V]<f32>", "T!E", "T!(E | F)",
+        "[]?T",
+        "[4]?T",
+        "&?T",
+        "&mut ?T",
+        "[]?T!E",
+        "&?T!E",
+        "[4]?T!E",
+        "?[]?T",
+        "[][]?T",
+        "[]?&T",
+        "?T",
+        "[]u8",
+        "&mut u8",
+        "[V]<f32>",
+        "T!E",
+        "T!(E | F)",
     ] {
         accept(&format!("let x: {ty} = y;"), QZ);
         accept(&format!("let x: {ty} = y;"), GLN);

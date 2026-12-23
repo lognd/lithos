@@ -147,8 +147,9 @@ type_expr   := NAME type_args                           // a "<" tight after a w
 // ---- 5. Types ----
 type        := ["?"] type_post ["!" (type_post | "(" type_post ("|" type_post)+ ")" | "auto")]
 type_post   := type_prim ("at" ("async" "(" NAME ")" | NAME) | "in" "frame" "." NAME | "+/-" ("auto" | unary) | "@" range)*   // `async(..)` is tried before `NAME` (ordered choice): with `NAME` first, `at async` took `async` as a domain name
-type_prim   := refuse_unit_parens | "[" UNIT_EXPR "]" type_args | "[" [expr] "]" type_prim | "&" ["mut"] type_prim | qualifier type_prim
+type_prim   := refuse_unit_parens | "[" UNIT_EXPR "]" type_args | "[" [expr] "]" opt_prim | "&" ["mut"] opt_prim | qualifier type_prim
              | "(" type ")" | "void" | path [type_args]
+opt_prim    := ["?"] type_prim
 qualifier   := <QUAL> &/\s*[A-Za-z\[&(?]/
 path        := NAME ("." LABEL)* ["@" DIGITS !^/[A-Za-z0-9_]/]
 type_args   := ^"<" type_arg ("," type_arg)* [","] ">"
