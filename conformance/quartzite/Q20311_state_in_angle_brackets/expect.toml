@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20311_state_in_angle_brackets/
+schema = 1
+code = "Q20311"
+slug = "state_in_angle_brackets"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["angle brackets"]
+witness = {}
+[accept]
+allow = []

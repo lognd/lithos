@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20323_borrowed_state_set_undecided/
+schema = 1
+code = "Q20323"
+slug = "borrowed_state_set_undecided"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["is not decided"]
+witness = {}
+[accept]
+allow = []

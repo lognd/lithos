@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20320_array_index_spelling/
+schema = 1
+code = "Q20320"
+slug = "array_index_spelling"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:14"
+message_contains = ["index"]
+witness = {}
+[accept]
+allow = []

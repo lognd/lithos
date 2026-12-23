@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20321_mode_type_state_bracket/
+schema = 1
+code = "Q20321"
+slug = "mode_type_state_bracket"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["mode"]
+witness = {}
+[accept]
+allow = []

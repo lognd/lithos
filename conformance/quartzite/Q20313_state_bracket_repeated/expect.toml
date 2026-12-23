@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20313_state_bracket_repeated/
+schema = 1
+code = "Q20313"
+slug = "state_bracket_repeated"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:25"
+message_contains = ["second bracket"]
+witness = {}
+[accept]
+allow = []

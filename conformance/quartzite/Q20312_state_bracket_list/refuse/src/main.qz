@@ -1,0 +1,1 @@
+fn pick(a: Valve[Closed, Open]) { }

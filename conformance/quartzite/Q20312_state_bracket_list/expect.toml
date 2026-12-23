@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20312_state_bracket_list/
+schema = 1
+code = "Q20312"
+slug = "state_bracket_list"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["comma"]
+witness = {}
+[accept]
+allow = []

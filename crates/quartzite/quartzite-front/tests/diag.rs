@@ -645,6 +645,61 @@ fn item_cases() -> Vec<Case> {
             program(&format!("{}\nfn pick(a: spd<3, f32>) {{ }}\n", blinky())),
         ),
         case(
+            "a state in angle brackets (R2-02)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Flash<Locked>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a borrowed state in angle brackets (R2-01)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: &mut Flash<Locked>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a state set in angle brackets (R2-02)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Valve<Closed | Open>) {{ }}\n", blinky())),
+        ),
+        case(
+            "an adc state in angle brackets (R2-06)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Adc<Calibrated>) {{ }}\n", blinky())),
+        ),
+        case(
+            "states joined by a comma (R2-02)",
+            "Q20312",
+            program(&format!("{}\nfn pick(a: Valve[Closed, Open]) {{ }}\n", blinky())),
+        ),
+        case(
+            "a state bracket repeated (R2-02)",
+            "Q20313",
+            program(&format!("{}\nfn pick(a: Valve[Closed][Open]) {{ }}\n", blinky())),
+        ),
+        case(
+            "the C array habit (R2-02)",
+            "Q20320",
+            program(&format!("{}\nfn pick(buf: u8[64]) {{ }}\n", blinky())),
+        ),
+        case(
+            "the C array habit as a return type (R2-02)",
+            "Q20320",
+            program(&format!("{}\nfn pick() -> f32[4] {{ }}\n", blinky())),
+        ),
+        case(
+            "a mode as a state bracket (R2-06)",
+            "Q20321",
+            program(&format!("{}\nfn pick(u: Usart[Tx]) {{ }}\n", blinky())),
+        ),
+        case(
+            "a borrowed handle with a state set and no arrow (R2-02)",
+            "Q20323",
+            program(&format!("{}\nfn pick(a: &mut Valve[Open | Closed]) {{ }}\n", blinky())),
+        ),
+        case(
+            "a shared borrowed handle with a state set and no arrow (R2-02)",
+            "Q20323",
+            program(&format!("{}\nfn pick(a: &Valve[Open | Closed]) {{ }}\n", blinky())),
+        ),
+        case(
             "a bare `Output` as a parameter type (R2-07)",
             "R20201",
             program(&blinky_with("led: Pin[Output]", "led: Output")),
