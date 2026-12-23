@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T13:01:41Z"
+digest = "a05f0b9eacda135c1a74ec92cf5d32252a73d316d46b9c5bcb82b7f06e895233"
+exit_code = 0
+head = "b4cc2a5b3adae75b218deba15c93314598e83f6b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d1698d50-4439-4dd6-aa7a-2e0f696393a9 with nextest profile: default
+    Starting 1 test across 195 binaries (1747 tests skipped)
+        PASS [   0.162s] cuprite-board::fpga_if a_port_on_a_ground_names_e3
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.166s] 1 test run: 1 passed, 1747 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_port_on_a_ground_names_e3"
+size = 547
+status = "measured"
+test_count = 1
+tests_digest = "1e6bf2e4e72ec3301da93fd0bd7b3953245878c65d6256ba437ec693b0f11568"
+at = "2026-12-23T13:01:41Z"
+actor = "logandapp"
+rev = 1
