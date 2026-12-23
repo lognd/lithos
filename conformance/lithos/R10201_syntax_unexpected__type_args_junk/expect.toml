@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10201_syntax_unexpected__type_args_junk/
+schema = 1
+code = "R10201"
+slug = "syntax_unexpected"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:15"
+message_contains = ["follows"]
+witness = {}
+[accept]
+allow = []

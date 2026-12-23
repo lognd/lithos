@@ -274,3 +274,71 @@ fn diagnostics_convert_to_regolith_diag() {
     let d = r.diagnostics[0].to_diag("src/main.qz", &LineIndex::new(src));
     assert_eq!(d.code(), Code::from_str("R10205").unwrap());
 }
+
+/// Every diagnostic code of `src`, in order.
+fn codes(src: &str, p: Option<Product>) -> Vec<&'static str> {
+    parse(src, p).diagnostics.iter().map(|d| d.code).collect()
+}
+
+#[test]
+fn R10201_syntax_unexpected__tight_lt_refuse() {
+    // a `<` tight after a word that opens no valid type arguments (rule X3, CST check 12)
+    refuse("let x = i<n;", QZ, "R10201", 1, 10);
+    refuse("let x = i<n;", GLN, "R10201", 1, 10);
+    refuse("let x = f(i<n);", QZ, "R10201", 1, 12);
+    refuse("let x = a<b;", QZ, "R10201", 1, 10);
+    refuse("let x = f<a < b>;", QZ, "R10201", 1, 10);
+    assert_eq!(codes("let x = i<n;", QZ), ["R10201"]);
+}
+
+#[test]
+fn R10201_syntax_unexpected__type_args_junk_refuse() {
+    // a token left after valid type arguments is refused, never dropped
+    refuse("let x = a<b>c;", QZ, "R10201", 1, 13);
+    refuse("let x = a<b> c;", QZ, "R10201", 1, 14);
+    refuse("let x = f(a<b, c>d);", QZ, "R10201", 1, 18);
+    refuse("let x = f(a<b, c> d);", GLN, "R10201", 1, 19);
+    assert_eq!(codes("let x = a<b>c;", QZ), ["R10201"]);
+}
+
+#[test]
+fn R10201_syntax_unexpected__juxtaposed_atoms_refuse() {
+    refuse("let x = a b;", QZ, "R10201", 1, 11);
+    refuse("x = a b;", QZ, "R10201", 1, 7);
+    refuse("let x = f(a b);", QZ, "R10201", 1, 13);
+    refuse("let x = f(a b);", GLN, "R10201", 1, 13);
+}
+
+#[test]
+fn R10201_syntax_unexpected__expression_left_over_refuse() {
+    for src in ["a<b>c", "i<n", "a b", "f(a b)"] {
+        let (_, d) = parse_expression(src, QZ);
+        assert!(
+            d.iter().any(|d| d.code == "R10201"),
+            "{src}: {d:?}"
+        );
+    }
+}
+
+#[test]
+fn R10201_syntax_unexpected__tight_lt_accept() {
+    accept("let x = i < n;", QZ);
+    accept("let x = a<b>;", QZ);
+    accept("let x = a<b> + 1;", QZ);
+    accept("let x: Vec<u8> = y;", QZ);
+    accept("let x = f(a < b, c > d);", QZ);
+    accept("let x = f(a<b, c>);", QZ);
+    accept("let x = g<Vec<u8>>(y);", QZ);
+    for src in ["i < n", "a<b>", "a<b> + 1", "f(a < b, c > d)"] {
+        let (e, d) = parse_expression(src, QZ);
+        assert!(d.is_empty() && e.is_some(), "{src}: {d:?}");
+    }
+}
+
+#[test]
+fn R10207_operator_whitespace_asymmetric__uneven_lt_unchanged() {
+    refuse("let x = i <n;", QZ, "R10207", 1, 11);
+    refuse("let x = i< n;", QZ, "R10207", 1, 10);
+    assert_eq!(codes("let x = i< n;", QZ), ["R10207"]);
+    assert_eq!(codes("let x = i <n;", QZ), ["R10207"]);
+}
