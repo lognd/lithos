@@ -135,10 +135,126 @@ fn a_net_with_members_in_one_ground_or_none_is_not_refused() {
 }
 
 #[test]
-fn a_rail_is_not_read_for_two_grounds() {
+fn a_rail_whose_members_sit_in_two_unbonded_grounds_is_refused() {
     // a and b sit on rail v3v3 and in two unbonded refs, and no net joins them
     let body = "ref gnd: ground { j1.gnd, a.gnd }\n  ref agnd: ground { b.gnd }\n  unused { a.o, b.i }: nc;";
-    assert!(compile(&board(body)).is_ok());
+    let (code, message) = refusal(compile(&board(body)));
+    assert_eq!(code, "C51201");
+    for want in ["v3v3", "gnd", "agnd"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn a_rail_whose_members_sit_in_bonded_grounds_is_not_refused() {
+    let body = "ref gnd: ground { j1.gnd, a.gnd }\n  ref agnd: ground { b.gnd }\n  bond gnd -> agnd at a;\n  unused { a.o, b.i }: nc;";
+    let r = compile(&board(body));
+    assert!(r.is_ok(), "{:?}", r.err());
+}
+
+/// The isolator board: `u5` on `gnd` (side 1) and `gnd_iso` (side 2), `b` on `gnd`, `c` on
+/// `gnd_iso`; `body` holds the nets.
+fn iso(facet: &str, body: &str) -> String {
+    format!(
+        r#"use lib.fx.{facet};
+use lib.fx.fx_in_g;
+board t rev a {{
+  boundary {{ temp_amb: -20degC..=60degC source "case fixture" }}
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u5: {facet};
+  part b: fx_in_g;
+  part c: fx_in_g;
+  port j1: Power.dc.in {PORT}
+  port j2: Power.dc.in {PORT}
+  ref gnd: ground {{ j1.gnd, u5.gnd1, b.gnd }}
+  ref gnd_iso: ground {{ j2.gnd, u5.gnd2, c.gnd }}
+  rail v3v3 from j1.vin {{ u5.vdd1, b.vdd }}
+  rail v5_iso from j2.vin {{ u5.vdd2, c.vdd }}
+  {body}
+}}
+"#
+    )
+}
+
+const SIDES: &str = "net n1: push_pull { u5.a, b.i }\n  net n2: push_pull { u5.b, c.i }";
+
+fn unproved_e12(c: &Compiled) -> Vec<&str> {
+    c.erc
+        .unproved
+        .iter()
+        .filter(|(row, _)| row == "E12")
+        .map(|(_, why)| why.as_str())
+        .collect()
+}
+
+#[test]
+fn an_isolator_with_a_v_ref_per_pin_is_read_per_pin_and_proved() {
+    let c = compile(&iso("fx_iso_v", SIDES)).expect("compiles");
+    assert!(unproved_e12(&c).is_empty(), "{:?}", c.erc);
+    assert!(!c.skipped.contains(&"rail_ground_reference".to_owned()));
+}
+
+#[test]
+fn a_pin_read_against_the_wrong_side_is_refused() {
+    let body = "net n2: push_pull { u5.b, b.i }\n  unused { u5.a }: nc;";
+    let (code, message) = refusal(compile(&iso("fx_iso_v", body)));
+    assert_eq!(code, "C51201");
+    for want in ["`n2`", "gnd_iso"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn a_part_level_v_ref_is_the_default_of_every_pin() {
+    // fx_iso_p: v_ref gnd1 for every pin, so `b` on gnd_iso's net `c` is read against gnd
+    let body = "net n2: push_pull { u5.b, c.i }\n  unused { u5.a }: nc;";
+    let (code, _) = refusal(compile(&iso("fx_iso_p", body)));
+    assert_eq!(code, "C51201");
+    let ok = "net n1: push_pull { u5.a, b.i }\n  unused { u5.b }: nc;";
+    let c = compile(&iso("fx_iso_p", ok)).expect("compiles");
+    assert!(unproved_e12(&c).is_empty(), "{:?}", c.erc);
+}
+
+#[test]
+fn two_unbonded_grounds_and_no_v_ref_leave_the_pin_unproved_not_refused() {
+    let c = compile(&iso("fx_iso", SIDES)).expect("a part with two grounds is not refused");
+    let got = unproved_e12(&c);
+    for pin in ["u5.a", "u5.b", "u5.vdd1", "u5.vdd2"] {
+        let want = format!("unproved: missing_fact {pin}.v_ref");
+        assert!(got.contains(&want.as_str()), "{want} not in {got:?}");
+    }
+}
+
+#[test]
+fn a_rail_member_without_a_v_ref_names_rail_ground_reference_once_and_adds_no_subject() {
+    let c = compile(&iso("fx_iso", SIDES)).expect("compiles");
+    let named = c
+        .skipped
+        .iter()
+        .filter(|s| s.as_str() == "rail_ground_reference")
+        .count();
+    assert_eq!(named, 1, "{:?}", c.skipped);
+    assert!(c.erc.complete, "the name must not make the netlist incomplete");
+}
+
+#[test]
+fn a_bond_between_the_two_grounds_makes_the_isolator_one_ground_and_proves_it() {
+    let body = format!("{SIDES}\n  bond gnd -> gnd_iso at u5;");
+    let c = compile(&iso("fx_iso", &body)).expect("compiles");
+    assert!(unproved_e12(&c).is_empty(), "{:?}", c.erc);
+}
+
+#[test]
+fn a_v_ref_that_is_not_a_ground_pin_leaves_the_pin_unproved() {
+    let body = "net n1: push_pull { u5.a, b.i }\n  unused { u5.b }: nc;";
+    let c = compile(&iso("fx_iso_bad", body)).expect("compiles");
+    assert!(
+        unproved_e12(&c).contains(&"unproved: missing_fact u5.a.v_ref"),
+        "{:?}",
+        c.erc
+    );
 }
 
 #[test]

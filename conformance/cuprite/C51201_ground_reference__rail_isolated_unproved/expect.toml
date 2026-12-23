@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C51201_ground_reference__rail_isolated_unproved/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C51201"
+slug = "ground_reference"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = []

@@ -277,6 +277,25 @@ facet fx_iso {
     pins: { vdd1: { pads: [1], kind: power_in }, gnd1: { pads: [2], kind: ground }, vdd2: { pads: [3], kind: power_in }, gnd2: { pads: [4], kind: ground }, a: { pads: [5], kind: signal }, b: { pads: [6], kind: signal } },
     barrier: { sides: [gnd1, gnd2] },
 } source datasheet(page: 1, table: "fixture")
+facet fx_iso_v {
+    mpn: "FX-ISO-V", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd1: { pads: [1], kind: power_in, v_ref: gnd1 }, gnd1: { pads: [2], kind: ground }, vdd2: { pads: [3], kind: power_in, v_ref: gnd2 }, gnd2: { pads: [4], kind: ground }, a: { pads: [5], kind: signal, v_ref: gnd1 }, b: { pads: [6], kind: signal, v_ref: gnd2 } },
+    barrier: { sides: [gnd1, gnd2] },
+} source datasheet(page: 1, table: "fixture")
+facet fx_iso_p {
+    mpn: "FX-ISO-P", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd1: { pads: [1], kind: power_in }, gnd1: { pads: [2], kind: ground }, vdd2: { pads: [3], kind: power_in }, gnd2: { pads: [4], kind: ground }, a: { pads: [5], kind: signal }, b: { pads: [6], kind: signal } },
+    v_ref: gnd1,
+    barrier: { sides: [gnd1, gnd2] },
+} source datasheet(page: 1, table: "fixture")
+facet fx_iso_bad {
+    mpn: "FX-ISO-BAD", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd1: { pads: [1], kind: power_in }, gnd1: { pads: [2], kind: ground }, vdd2: { pads: [3], kind: power_in }, gnd2: { pads: [4], kind: ground }, a: { pads: [5], kind: signal, v_ref: vdd1 }, b: { pads: [6], kind: signal } },
+    barrier: { sides: [gnd1, gnd2] },
+} source datasheet(page: 1, table: "fixture")
 // connectors, cables, mechanical features
 facet fx_tc2030 {
     mpn: none, maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",

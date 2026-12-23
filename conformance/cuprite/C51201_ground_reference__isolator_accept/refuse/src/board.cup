@@ -3,16 +3,19 @@ board t rev a {
   derating: none;
   layout: none source "case fixture";
   power_mode run;
-  part u5: fx_iso;
+  part u5: fx_iso_p;
+  part b: fx_in_g;
+  part c: fx_in_g;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ref gnd: ground { j1.gnd, u5.gnd1 }
-  ref gnd_iso: ground { j2.gnd, u5.gnd2 }
-  rail v3v3 from j1.vin { u5.vdd1 }
-  rail v5_iso from j2.vin { u5.vdd2 }
+  ref gnd: ground { j1.gnd, u5.gnd1, b.gnd }
+  ref gnd_iso: ground { j2.gnd, u5.gnd2, c.gnd }
+  rail v3v3 from j1.vin { u5.vdd1, b.vdd }
+  rail v5_iso from j2.vin { u5.vdd2, c.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_5v_iso: Probe { net: v5_iso, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   testpoint tp_gnd_iso: Probe { net: gnd_iso, class: .pogo, side: .bottom }
-  net n: analog { u5.a, u5.b }
+  net n2: push_pull { u5.b, c.i }
+  unused { u5.a }: nc;
 }
