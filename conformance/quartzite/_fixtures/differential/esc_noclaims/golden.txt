@@ -7,5 +7,6 @@
 #   cup check writes equals conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart)
 # Re-blessed for ticket C6 (NMI and HardFault words bound to the panic entry; image grew).
 # Re-blessed for N14-L601 (pid step 7: both-set hold reads the sign of the stored i; code grew).
+# Re-blessed for D1b (compare count capped at floor(B*counts) when max < 100%; esc max: 88%).
 # Re-bless only when the example firmware or the code generator changes the image on purpose.
-firmware sha256:9844a08fba97f2df9ab38577b54acf449d0f0ba23d655324b382392413763c5e
+firmware sha256:97cf8dec9b43d92891577cd750eb47318a2b14890ba243ee36f732c09da17e2c

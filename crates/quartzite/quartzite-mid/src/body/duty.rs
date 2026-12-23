@@ -42,6 +42,11 @@ struct Plan {
     hi: i64,
     /// The counts of the take: the reload, plus one in an edge count.
     counts: i64,
+    /// `floor(B counts)` for `B = min(max, 100%)` when `B` is below `100%`: the stored compare never
+    /// exceeds it (N14-L756). `None` at a bound of `100%`, whose full duty stores the reload plus one.
+    cap: Option<i64>,
+    /// `B = min(max, 100%)` as a reduced ratio `(num, den)` with `0 <= num <= den`.
+    bound: (i128, i128),
     /// `den / 2`, the tie.
     half: i64,
     /// The compare of `den` when the bound is `100%`: the reload plus one.
@@ -85,8 +90,17 @@ impl FnBuilder<'_> {
             .ok()
             .and_then(|i| task.params.get(i))
             .is_some_and(|p| matches!(p.ty, ParamTy::Saturating(_)));
-        if !saturating && n == 1 {
-            check_interval(fbs[0], &plan, task, span)?;
+        if !saturating {
+            let named: Vec<(String, &FieldBind)> = if n == 1 {
+                vec![("duty".to_owned(), fbs[0])]
+            } else {
+                CHANNELS
+                    .iter()
+                    .zip(&fbs)
+                    .map(|(c, f)| (format!("Duty3.{c}"), *f))
+                    .collect()
+            };
+            check_interval(&named, &plan, task, span)?;
         }
         let width = bind.writes[0].bits;
         let vty = int_ty(width).ok_or_else(|| refuse(format!("a {width}-bit compare register")))?;
@@ -221,7 +235,15 @@ impl FnBuilder<'_> {
             self.trunc_div(sum, den, at).0
         };
         let Some(full) = plan.full else {
-            return cmp;
+            // the output duty never exceeds `B` (N14-L756)
+            return match plan.cap {
+                Some(cap) => {
+                    let cap = self.word(cap, at);
+                    let over = self.icmp(IcmpPred::Slt, cap, cmp, at);
+                    self.select(over, cap, cmp, at)
+                }
+                None => cmp,
+            };
         };
         let scale = self.word(plan.den, at);
         let at_full = self.icmp(IcmpPred::Eq, m, scale, at);
@@ -231,8 +253,9 @@ impl FnBuilder<'_> {
 }
 
 /// The compare value of the mantissa `m` at the plan, as the front converts a ratio.
-const fn compare(plan: &Plan, m: i64) -> i64 {
-    (m * plan.counts + plan.half).div_euclid(plan.den)
+fn compare(plan: &Plan, m: i64) -> i64 {
+    let nearest = (m * plan.counts + plan.half).div_euclid(plan.den);
+    plan.cap.map_or(nearest, |c| nearest.min(c))
 }
 
 /// The one field of a scalar duty written to a single channel, or why the value is none: a plain
@@ -290,28 +313,59 @@ fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
     Ok([a, b, c])
 }
 
-/// A run-time decimal duty (`pct<u16>`) on a plain `Pwm` channel must be proved inside `0%..=max`
-/// by the interval of its type or of the computation that made it (Q11, `Q25513`); `.to(Duty,
-/// .round, .sat)` proves it by construction. A `Saturating<..>` handle states the clamp and reports
-/// it on its face instead. The port clamp stays as the second defense (no row drops it yet).
-fn check_interval(f: &FieldBind, plan: &Plan, task: &Task, span: &Span) -> Result<(), MidFailure> {
-    if f.dec == 0 || (f.lo >= 0 && f.hi <= i128::from(plan.hi)) {
+/// A run-time duty on a plain `Pwm` or `Pwm3` group must be proved inside `0%..=B`, `B = min(max,
+/// 100%)`, by the interval of its type or of the computation that made it (`Q25513`, N14-L756);
+/// `.to(Duty, .round, .sat)` proves it by construction. A `Saturating<..>` handle states the clamp
+/// and reports it on its face instead. One diagnostic lists every violating field, in channel order.
+/// A binary scalar duty on a single channel is clamped by the port (defined, not refused); the
+/// refusal covers a decimal scalar and every `Duty3` field.
+fn scalar_binary_clamp(n: usize, f: &FieldBind) -> bool {
+    n == 1 && f.dec == 0
+}
+
+fn check_interval(
+    fields: &[(String, &FieldBind)],
+    plan: &Plan,
+    task: &Task,
+    span: &Span,
+) -> Result<(), MidFailure> {
+    let bad: Vec<String> = fields
+        .iter()
+        .filter(|(_, f)| {
+            !scalar_binary_clamp(fields.len(), f) && (f.lo < 0 || f.hi > i128::from(plan.hi))
+        })
+        .map(|(name, f)| {
+            format!(
+                "`{name}` is {}..={}",
+                percent_text(f.lo, plan.den),
+                percent_text(f.hi, plan.den)
+            )
+        })
+        .collect();
+    if bad.is_empty() {
         return Ok(());
     }
-    let at = |m: i128| percent_text(m, plan.den);
     let note = format!(
-        "task `{}`: the duty is {}..={} and a plain `Pwm` channel takes 0%..={}; write \
+        "task `{}`: {}, against bound {} = min(max,100%); a plain `Pwm` channel takes 0%..={}; write \
          `.to(Duty, .round, .sat)`, narrow the interval, or pass a `Saturating<Pwm>` handle",
         task.name,
-        at(f.lo),
-        at(f.hi),
-        at(i128::from(plan.hi)),
+        bad.join(", "),
+        percent_ratio(plan.bound),
+        percent_ratio(plan.bound),
     );
     Err(MidFailure::User(vec![
         Diagnostic::new(super::code("Q25513"))
             .note(note)
             .span(span.clone()),
     ]))
+}
+
+/// The ratio `n / d` as an exact percent.
+fn percent_ratio((n, d): (i128, i128)) -> String {
+    match i64::try_from(d) {
+        Ok(d) => percent_text(n, d),
+        Err(_) => format!("{n}/{d}"),
+    }
 }
 
 /// `m / den` as a percent, exactly: `8800` over `10000` is `88%`, `65535` is `655.35%`.
@@ -358,6 +412,17 @@ fn plan(bind: &PwmBind, max: &Exact, (frac, dec): (u8, u8)) -> Result<Plan, Stri
         .map_err(|_| "the bound `max` is past one word".to_owned())?
         .clamp(0, scale);
     let counts = i64::from(bind.take.arr) + i64::from(!bind.take.center);
+    // `B = min(max, 100%)`, reduced, never below zero (N14-L756)
+    let (bn, bd) = if num >= den {
+        (1, 1)
+    } else if num <= 0 {
+        (0, 1)
+    } else {
+        let g = gcd(num, den);
+        (num / g, den / g)
+    };
+    let cap = i64::try_from(bn * i128::from(counts) / bd)
+        .map_err(|_| "the bound `max` is past one word".to_owned())?;
     let plan = Plan {
         frac,
         dec,
@@ -366,6 +431,8 @@ fn plan(bind: &PwmBind, max: &Exact, (frac, dec): (u8, u8)) -> Result<Plan, Stri
         counts,
         half: scale / 2,
         full: (hi == scale).then_some(i64::from(bind.take.arr) + 1),
+        cap: (hi != scale).then_some(cap),
+        bound: (bn, bd),
     };
     let widest = i128::from(hi) * i128::from(counts) + i128::from(plan.half);
     if widest >= 1_i128 << 31 {
@@ -375,4 +442,12 @@ fn plan(bind: &PwmBind, max: &Exact, (frac, dec): (u8, u8)) -> Result<Plan, Stri
         ));
     }
     Ok(plan)
+}
+
+/// The greatest common divisor of two positive integers.
+const fn gcd(mut a: i128, mut b: i128) -> i128 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
 }
