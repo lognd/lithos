@@ -46,6 +46,7 @@ HEX         := /0x[0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*(?![0-9_])/
 BIN         := /0b[01]+(?:_[01]+)*(?![0-9_])/
 CODE        := /0[0-9]{3,4}(?![A-Za-z0-9_.])/         // EIA package code; value of a `size` key only (checked on the CST)
 DATE        := /[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?(?![A-Za-z0-9_])/   // only directly after "@"
+STATE       := /[A-Z][A-Za-z0-9]*(?![A-Za-z0-9_])/      // a state of a handle: the case of a type name (X1), so it is never an index
 UNIT        := <UNIT> | "%"
 UNIT_SUFFIX := UNIT !/[\/^][A-Za-z(]|\^/                   // one symbol; a bare compound (400mm^2, 0.5L/s) is R10104 unit_compound_suffix
 UNIT_EXPR   := UNIT_TERM (/[*\/]/ UNIT_TERM)*
@@ -148,12 +149,16 @@ type_expr   := NAME type_args                           // a "<" tight after a w
 type        := ["?"] type_post ["!" (type_post | "(" type_post ("|" type_post)+ ")" | "auto")]
 type_post   := type_prim ("at" ("async" "(" NAME ")" | NAME) | "in" "frame" "." NAME | "+/-" ("auto" | unary) | "@" range)*   // `async(..)` is tried before `NAME` (ordered choice): with `NAME` first, `at async` took `async` as a domain name
 type_prim   := refuse_unit_parens | "[" UNIT_EXPR "]" type_args | "[" [expr] "]" opt_prim | "&" ["mut"] opt_prim | qualifier type_prim
-             | "(" type ")" | "void" | path [type_args]
+             | "(" type ")" | "void" | path [type_args] [states]
 opt_prim    := ["?"] type_prim
 qualifier   := <QUAL> &/\s*[A-Za-z\[&(?]/
 path        := NAME ("." LABEL)* ["@" DIGITS !^/[A-Za-z0-9_]/]
 type_args   := ^"<" type_arg ("," type_arg)* [","] ">"
 type_arg    := LABEL ":" (list | band) | type ("|" type)* &("," | ">") | band
+states      := ^"[" state_set ["->" state_set] ("," on_exit)* [","] "]"     // `Valve[Closed]`, `Valve[Opening -> Open, on Stuck -> Fault]` (quartzite 19.1)
+state_set   := STATE ("|" STATE)*
+on_exit     := "on" outcome ("|" outcome)* "->" state_set                   // an exit in a bracket with no arrow parses and is refused by CST check 16 (R2-03)
+outcome     := "true" | "false" | "none" | "error" | !"cancelled" NAME | "." MEMBER
 
 // ---- 6. Relations, claims and terms (CANON K34) ----
 k34_term    := NAME ":" term_kind "on" postfix "=" band_expr "source" "(" source_ref ")" "retire" ":" retire_level ["corrects" "#fit=" DIGITS "because" STRING]   // lithos 4.4 Correction
@@ -233,13 +238,14 @@ The parse stops at the first diagnostic of a file only in the specification chec
 | X6 | `DATE` only directly after `@` | `R10101 lexical_invalid` |
 | X7 | precedence, loosest first: `orelse`, `try`, `within`, `\|>` `!>`, the temporal prefixes `always never eventually next` (each applies to the whole implication to its right), `implies` and `until` (one group; they do not mix or chain), `and` / `or`, comparison, band (`+/-`, `~`, `@` support), range, `++`, additive, multiplicative, unary, postfix. `and` and `or` never mix; comparisons do not chain; `implies` does not chain; a bitwise chain holds one operator kind and never stands beside arithmetic or a comparison without parentheses | `R10205 precedence_undefined_between_groups`, `R10206 comparison_chained` |
 | X8 | binary operators take the same trivia on both sides (`5%` percent, `5 % 3` modulo, `5%3` refused; CST check 12); `#(` is one token and trivia may precede it; `!` is never a prefix operator; `&&` does not exist; `++` is concatenation only | `R10207 operator_whitespace_asymmetric` |
+| X9 | a `[` tight after a type path (after its `<..>` if it has one) whose first token is a capitalized name opens a state bracket; it holds state names and `|`, then at most one `->` with its states, then `, on <outcome> -> <states>` exits, and nothing else; exits stand only in a bracket that has the arrow of the normal return (CST check 16). Every other `[` keeps its meaning: before an element type it is an array, a slice or a unit type; after a number it is a unit; after a value it is an index or a slice | `R10201 syntax_unexpected` |
 | L1..L7 | the list rules of 3.3 (empty and absent lists, positional before named, trailing comma, spread first) | `R10209 elab_list_empty`, `R10210 argument_positional_after_named` (refusal productions; spread order is CST check 6) |
 | W1 | every head, clause and statement-start word is a word of the product's tables, and a control, jump or expression form is one the product has (Forms by product, CST check 13); a near miss of a table word is named | `R10204 keyword_foreign`, `R10212 keyword_near_miss`, `R10102 reserved_word_as_name`, `R10201 syntax_unexpected` |
 | T1..T3 | the terminator rule of 3.1 principle 6 | `R10211 terminator_mismatch` |
 
 ## Checks on the CST (not expressible in the PEG; run by the same pass)
 
-`tools/grammar/cst_checks.py` runs checks 1, 3, 5, 6, 9, 10 and 13, and the galena `params` clause of check 7, on every tagged block that parses and reports the finding with the smallest offset first, each located at its first character that is not trivia; checks 2, 4, 7, 11 and 12 are stage 1 checks of `regolith-syntax` with the codes given here; each is a further `[[refuse]]` entry of its code's conformance case (lithos 11.11), written by the task that implements the check (until then the code's case covers its other triggers only).
+`tools/grammar/cst_checks.py` runs checks 1, 3, 5, 6, 9, 10, 13 and 16, and the galena `params` clause of check 7, on every tagged block that parses and reports the finding with the smallest offset first, each located at its first character that is not trivia; checks 2, 4, 7, 11, 12 and 16 are stage 1 checks of `regolith-syntax` with the codes given here; each is a further `[[refuse]]` entry of its code's conformance case (lithos 11.11), written by the task that implements the check (until then the code's case covers its other triggers only).
 
 1. Name case (X1): a declared value name matches `[a-z][a-z0-9_]*`; a declared type name matches `[A-Z][A-Za-z0-9]*` or is a registered lowercase builtin; a leading `_` is refused (`R10106 name_case_invalid`, fix-it the rename).
 2. `CODE` position (X5): only the value of a cuprite `size` key or an operand of a comparison whose other side is `size` (`R10101 lexical_invalid`).
@@ -256,6 +262,7 @@ The parse stops at the first diagnostic of a file only in the specification chec
 13. Forms by product: a form that the table "Forms by product" (Restrictions by product, below) grants to other products only is `R10201 syntax_unexpected` at the form, naming the products that have it (`while` in a fluorite `system`, `#( )` on a hematite part).
 14. Fact slot (decision N14-L354): a `<FACT>` word is legal only in the fact slot of a declaration kind its `std.facts` row admits (column `admits`), after the type and the optional `= reset`; anywhere else it is a name. Its row fixes its arguments (`args`: `0`, `1` or `call`, grouped as check 4 groups a clause), whether it may repeat (`repeat`), and its exclusive group (`group`: one word of a group per row, so `ro rw` is refused). A fact the row's declaration kind does not admit, a repeated `once` fact and a second word of one group are `R10201 syntax_unexpected` naming the row of `std.facts`; a word in a fact slot that is in no table is `R10212 keyword_near_miss` or `R10201 syntax_unexpected` by the near-miss test over `<FACT>`. A group marked `required` for the declaration kind (the `access` group on a `register` and a regmap entry) must appear, first in the slot. `lithos fmt` orders the remaining facts as `registry/facts.tsv` lists them.
 15. Row kinds (decision N14-L346): in `require <w> <subject>: ..` (`row_item`) the word `<w>` is a row kind of `std.rows@n`, else `R10201 syntax_unexpected` at `<w>` (near-miss test over the row kinds). A `require` whose name is a row kind is that row in every product: the name is reserved, the subject is present exactly when the kind's `subject` column asks for one, and the claim has the kind's shape (a predicate, or a bound `<= x` / `a..=b` on the kind's quantity). A nameless `require` whose left operand is a bare row-kind word (`require duty_max <= x;`) and a row kind written as its own head (`drive_limit p: ..;`, `temp_assumed u1: ..;`, `dead_time margin ..;`, `part_temp lug: ..;`) are retired spellings (3.A), fix-it the `require <kind> [<subject>]: ..` form.
+16. State bracket exits (rule X9): an exit, `, on <outcome> -> <states>`, in a state bracket with no arrow of the normal return (`Valve[Opening, on Stuck -> Fault]`) is `R10201 syntax_unexpected` at the `on`; the grammar parses it so that this check, not a bare parse failure, names the cause. An `on` that is no outcome, a state that is not capitalized, a second arrow and `<..>` after the bracket are `R10201 syntax_unexpected` at the offending token. What a state set or an exit means (a bracket with no arrow on a borrowed handle, `Valve[Closed, Open]`, `Valve[Closed][Open]`, `Flash<Locked>`) is not read at stage 1.
 
 ## CANON K34 forms (verbatim reference; the grammar above must derive each)
 
@@ -323,5 +330,6 @@ Forms by product (`tools/grammar/cst_checks.py` holds the same table; a product 
 | the register store `:=` and the compound assignments (`+=`, `+%=`, ..) | quartzite, galena |
 | the saturating float division `/\|` (quartzite 9) and the element-wise `.*` and `./` (quartzite 14) | quartzite |
 | an assignment statement `place = value;` | quartzite, galena, cuprite |
+| the state bracket `T[S]`, `T[S -> S, on E -> S]` (rule X9) | quartzite |
 
 Up: [3. One syntax](README.md) | Prev: [3.A Retired spellings](3_a_retired_spellings.md) | Next: [Keyword registry](keywords.md)

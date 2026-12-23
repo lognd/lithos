@@ -298,6 +298,7 @@ impl Lexer<'_> {
         }
         // unit: `[unit_expr]`, `%`, or a glued word
         match self.b.get(e) {
+            Some(b'[') if self.revision_digits(i) => {}
             Some(b'[') => {
                 if let Some(close) = self.unit_bracket(e) {
                     e = close;
@@ -308,6 +309,20 @@ impl Lexer<'_> {
             _ => {}
         }
         self.push(TokenKind::Number, e);
+    }
+
+    /// True when the digits at `i` follow an `@` that is glued to a name on its left and to the
+    /// digits on its right (`Dev@2[Open]`): a revision number, so a `[` after it is not a unit.
+    fn revision_digits(&self, i: usize) -> bool {
+        let Some(at) = self.last_sig else {
+            return false;
+        };
+        let t = self.out[at];
+        t.span.end as usize == i
+            && t.text(self.src) == "@"
+            && at > 0
+            && self.out[at - 1].kind == TokenKind::Word
+            && self.out[at - 1].span.end == t.span.start
     }
 
     /// The end (past `]`) of a `[unit_expr]` starting at `open`, if it looks like one.

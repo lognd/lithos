@@ -66,7 +66,7 @@ GRANTS = {   # grammar.ebnf.md, Restrictions by product, "Forms by product": for
     'return': ('quartzite',), 'break': ('quartzite',), 'continue': ('quartzite',),
     'a lambda': ('quartzite', 'galena'), '$': ('quartzite',), 'try': ('quartzite',), 'await': ('quartzite',),
     'with': ('quartzite',), 'a set pattern': ('quartzite',), 'commit': ('quartzite',), 'orelse': ('quartzite', 'galena'),
-    '#( )': ('galena',), ':=': ('quartzite', 'galena'), 'a compound assignment': ('quartzite', 'galena'), 'an assignment': ('quartzite', 'galena', 'cuprite')}
+    '#( )': ('galena',), ':=': ('quartzite', 'galena'), 'a compound assignment': ('quartzite', 'galena'), 'an assignment': ('quartzite', 'galena', 'cuprite'), 'a state bracket': ('quartzite',)}
 def restricted_forms(root, src, product):
     out = []
     def first_word(n):
@@ -80,6 +80,7 @@ def restricted_forms(root, src, product):
         elif n.name == 'lambda': f = 'a lambda'
         elif n.name == 'query': f = 'a `select` query'
         elif n.name == 'elab': f = '#( )'
+        elif n.name == 'states': f = 'a state bracket'
         elif n.name == 'set_pat': f = 'a set pattern'
         elif n.name == 'commit_group': f = 'commit'
         elif n.name == 'assign_op':
@@ -254,6 +255,11 @@ def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code
         plain = re.sub(r'//[^\n]*|"(?:[^"\\\n]|\\.)*"', lambda m_: ' ' * len(m_.group(0)), src)
         for mn in NORETURN_SET.finditer(plain):
             found.append(('Q10339 spelling_bang_noreturn', mn.start() + mn.group(0).index('!'), 'the error set is `noreturn` alone. Write `-> noreturn`.'))
+    # 16. state bracket exits (rule X9): an exit in a state bracket with no arrow of the normal return
+    for st in root.find('states'):
+        ex = [k for k in st.kids if k.name == 'on_exit']
+        if ex and '->' not in src[st.start:ex[0].start]:
+            found.append(('R10201 syntax_unexpected', ex[0].start, 'an exit needs the arrow of the normal return in its bracket.'))
     # 6. spread (L6): at most one `..x` per list, written first
     for lst in [n for n in root.walk() if n.name in ('call_args', 'brace', 'list', 'params')]:
         items = [k for k in lst.kids if k.name in ('parg', 'narg', 'entry', 'elem', 'param', 'arg')]

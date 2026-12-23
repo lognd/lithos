@@ -194,7 +194,10 @@ fn state_bracket_with_the_same_state_collapses_to_one() {
         q("fn f(v: &mut Valve[Closed -> Closed]) -> void {}\n"),
         "fn f(v: &mut Valve[Closed]) -> void {}\n"
     );
-    assert_eq!(q("let v: Valve[ Open  ->  Open ] = x;\n"), "let v: Valve[Open] = x;\n");
+    assert_eq!(
+        q("let v: Valve[ Open  ->  Open ] = x;\n"),
+        "let v: Valve[Open] = x;\n"
+    );
     // idempotent
     let once = q("let v: Valve[Closed -> Closed] = x;\n");
     assert_eq!(q(&once), once);

@@ -30,6 +30,7 @@ pub fn fmt(src: &str, product: Option<Product>) -> String {
     collect_drops(src, cst, &mut drop);
     let blank_gaps = top_level_gaps(cst);
     let toks = cst.tokens();
+    collapse_same_state(src, &toks, &mut drop);
     Writer::new(src, &toks, &drop, &blank_gaps).run()
 }
 
@@ -51,6 +52,50 @@ fn collect_drops(src: &str, node: &Node, out: &mut BTreeSet<u32>) {
     }
     for n in node.nodes() {
         collect_drops(src, n, out);
+    }
+}
+
+/// `T[S -> S]` is `T[S]` (R2-13): the arrow, the second state and the space around them go when
+/// both names are the same one state, nothing but spaces stands inside and no exit follows. A
+/// set (`[A | B -> A | B]`) is left as written.
+fn collapse_same_state(src: &str, toks: &[Token], drop: &mut BTreeSet<u32>) {
+    let text = |t: &Token| t.text(src);
+    for (i, open) in toks.iter().enumerate() {
+        let tight = i > 0
+            && toks[i - 1].span.end == open.span.start
+            && (toks[i - 1].kind == TokenKind::Word || text(&toks[i - 1]) == ">");
+        if !(tight && open.kind == TokenKind::Punct && text(open) == "[") {
+            continue;
+        }
+        // the tokens inside up to `]`, spaces allowed, anything else but the pattern refuses
+        let mut k = i + 1;
+        let mut seen: Vec<usize> = Vec::new();
+        let mut spaces: Vec<usize> = Vec::new();
+        while let Some(t) = toks.get(k) {
+            match t.kind {
+                TokenKind::Whitespace => spaces.push(k),
+                _ => {
+                    seen.push(k);
+                    if text(t) == "]" || seen.len() > 4 {
+                        break;
+                    }
+                }
+            }
+            k += 1;
+        }
+        if let [a, arrow, b, close] = seen[..]
+            && toks[a].kind == TokenKind::Word
+            && toks[b].kind == TokenKind::Word
+            && text(&toks[arrow]) == "->"
+            && text(&toks[close]) == "]"
+            && text(&toks[a]) == text(&toks[b])
+            && text(&toks[a]).starts_with(|c: char| c.is_ascii_uppercase())
+        {
+            for &d in spaces.iter().chain(&[arrow, b]) {
+                drop.insert(toks[d].span.start);
+            }
+            // keep the space-free `[S]`: the whitespace before `S` goes too
+        }
     }
 }
 
@@ -205,6 +250,7 @@ impl<'a> Writer<'a> {
         for i in 0..self.toks.len() {
             let t = self.toks[i];
             match t.kind {
+                TokenKind::Whitespace if self.drop.contains(&t.span.start) => {}
                 TokenKind::Whitespace => {
                     if !self.at_line_start {
                         self.pending_space = true;

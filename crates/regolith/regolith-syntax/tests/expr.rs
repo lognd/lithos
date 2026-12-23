@@ -410,28 +410,70 @@ fn R10201_syntax_unexpected__state_bracket_refuse() {
     // a state is never inside `<..>`
     refuse("let v: Valve<Closed -> Open> = x;", QZ, "R10201", 1, 21);
     // a second arrow
-    refuse("let v: Valve[Closed -> Open -> Shut] = x;", QZ, "R10201", 1, 29);
+    refuse(
+        "let v: Valve[Closed -> Open -> Shut] = x;",
+        QZ,
+        "R10201",
+        1,
+        29,
+    );
     // a state has the case of a type name
     refuse("let v: Valve[closed -> open] = x;", QZ, "R10201", 1, 14);
     refuse("let v: Valve[on Stuck -> Fault] = x;", QZ, "R10201", 1, 14);
     refuse("let v: Valve[-> Open] = x;", QZ, "R10201", 1, 14);
     refuse("let v: Valve[Closed ->] = x;", QZ, "R10201", 1, 23);
     // an exit names `on`, an outcome, an arrow and states
-    refuse("let v: Valve[Closed -> Open, on Stuck] = x;", QZ, "R10201", 1, 38);
-    refuse("let v: Valve[Closed -> Open, Stuck -> Fault] = x;", QZ, "R10201", 1, 30);
-    refuse("let v: Valve[Closed -> Open, on cancelled -> Fault] = x;", QZ, "R10201", 1, 33);
+    refuse(
+        "let v: Valve[Closed -> Open, on Stuck] = x;",
+        QZ,
+        "R10201",
+        1,
+        38,
+    );
+    refuse(
+        "let v: Valve[Closed -> Open, Stuck -> Fault] = x;",
+        QZ,
+        "R10201",
+        1,
+        30,
+    );
+    refuse(
+        "let v: Valve[Closed -> Open, on cancelled -> Fault] = x;",
+        QZ,
+        "R10201",
+        1,
+        33,
+    );
     // a `;` ends the bracket's entry: the group is unclosed
     assert!(codes("fn f(v: Valve[Closed -> Open; on Stuck -> Fault]) {}", QZ).contains(&"R10201"));
     // in a parameter and a result
-    refuse("fn f(v: &mut Valve[closed -> open]) {}", QZ, "R10201", 1, 20);
-    refuse("fn f() -> Valve[on Stuck -> Fault] {}", QZ, "R10201", 1, 18);
+    refuse(
+        "fn f(v: &mut Valve[closed -> open]) {}",
+        QZ,
+        "R10201",
+        1,
+        20,
+    );
+    refuse("fn f() -> Valve[on Stuck -> Fault] {}", QZ, "R10201", 1, 17);
 }
 
 #[test]
 fn R10201_syntax_unexpected__state_exit_without_arrow_refuse() {
     // CST check 16: an exit stands only in a bracket that has the arrow of the normal return
-    refuse("let v: Valve[Opening, on Stuck -> Fault] = x;", QZ, "R10201", 1, 23);
-    refuse("fn f(v: &mut Valve[Open, on error -> Fault]) {}", QZ, "R10201", 1, 26);
+    refuse(
+        "let v: Valve[Opening, on Stuck -> Fault] = x;",
+        QZ,
+        "R10201",
+        1,
+        23,
+    );
+    refuse(
+        "fn f(v: &mut Valve[Open, on error -> Fault]) {}",
+        QZ,
+        "R10201",
+        1,
+        26,
+    );
     assert_eq!(
         codes("let v: Valve[Opening, on Stuck -> Fault] = x;", QZ),
         ["R10201"]

@@ -17,6 +17,7 @@ use crate::expr::{Item, check_items, items};
 use crate::keywords::{KeywordTable, Position, Product};
 use crate::lexer::{KW, Token, TokenKind};
 use crate::pos::Span;
+use crate::states;
 
 /// Control and expression terminals of the PEG (decision N14-L226).
 const CONTROL: &[&str] = &[
@@ -234,7 +235,12 @@ impl Ctx<'_> {
                             }
                         }
                         (TokenKind::Punct, "=" | "," | ";" | ")" | "]" | "}") => break,
-                        (TokenKind::Word, _) => return,
+                        (TokenKind::Word, _) => {
+                            if strict {
+                                self.type_tail(its, k);
+                            }
+                            return;
+                        }
                         _ if strict => {
                             self.once("R10201", t.span, format!("`{text}` cannot start a type"));
                             return;
@@ -251,6 +257,108 @@ impl Ctx<'_> {
             if !bracket || strict {
                 self.once("R10201", span, format!("no type after `{text}`"));
             }
+        }
+    }
+
+    /// What follows the path of a type in a strict position: a revision, type arguments and a
+    /// state bracket (rule X9, CST check 16). `its[k]` is the first word of the path.
+    fn type_tail(&mut self, its: &[Item<'_>], k: usize) {
+        let src = self.src;
+        let text = |i: usize| its.get(i).and_then(|x| x.tok()).map(|t| t.text(src));
+        let glued = |i: usize| i > 0 && its[i - 1].span().end == its[i].span().start;
+        let is_word = |i: usize| {
+            its.get(i)
+                .and_then(|x| x.tok())
+                .is_some_and(|t| t.kind == TokenKind::Word)
+        };
+        let mut j = k + 1;
+        while text(j) == Some(".") && glued(j) && is_word(j + 1) && glued(j + 1) {
+            j += 2;
+        }
+        if text(j) == Some("@") {
+            let num = its
+                .get(j + 1)
+                .and_then(|x| x.tok())
+                .filter(|t| t.kind == TokenKind::Number && glued(j + 1));
+            let Some(num) = num else { return };
+            if glued(j) {
+                j += 2;
+            } else {
+                if states::is_revision_state(num.text(src)) && text(j + 2) != Some("..") {
+                    self.once(
+                        "R10201",
+                        its[j].span(),
+                        "a revision is written tight, `Dev@2[Open]`; with a space the bracket is a unit",
+                    );
+                }
+                return;
+            }
+        }
+        if text(j) == Some("<") && glued(j) {
+            let mut depth = 0i32;
+            let mut end = None;
+            for (m, it) in its.iter().enumerate().skip(j) {
+                match it.tok().map(|t| t.text(src)) {
+                    Some("<") => depth += 1,
+                    Some(">") => depth -= 1,
+                    Some(">>") => depth -= 2,
+                    Some("->") => {
+                        self.once(
+                            "R10201",
+                            it.span(),
+                            "a state is written in `[..]` after the type, never inside `<..>`",
+                        );
+                        return;
+                    }
+                    Some(";" | "{" | "}" | "=") => return,
+                    _ => {}
+                }
+                if depth <= 0 {
+                    end = Some(m);
+                    break;
+                }
+            }
+            let Some(end) = end else { return };
+            j = end + 1;
+        }
+        let Some(Item::Node(g)) = its.get(j) else {
+            return;
+        };
+        if g.kind != NodeKind::Group(Delim::Bracket) {
+            return;
+        }
+        let open = Span::new(g.span.start, g.span.start + 1);
+        let mut inner = items(g);
+        inner.remove(0);
+        let close = match inner.last() {
+            Some(Item::Tok(t)) if t.text(src) == "]" => {
+                let c = t.span;
+                inner.pop();
+                c
+            }
+            _ => return,
+        };
+        if !glued(j) {
+            // `secret [16]u8`: a qualifier before an array type is no state bracket
+            if states::is_candidate(src, &inner) {
+                self.once(
+                    "R10201",
+                    open,
+                    "a state bracket is written tight after its type",
+                );
+            }
+        } else if inner.is_empty() {
+            self.once("R10201", open, "a state bracket holds at least one state");
+        } else if states::is_candidate(src, &inner)
+            && let Err((span, msg)) = states::check(src, &inner, close)
+        {
+            self.once("R10201", span, msg);
+        } else if text(j + 1) == Some("<") && glued(j + 1) {
+            self.once(
+                "R10201",
+                its[j + 1].span(),
+                "type arguments come before the state bracket",
+            );
         }
     }
 
