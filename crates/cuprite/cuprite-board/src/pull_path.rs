@@ -29,8 +29,6 @@
 //! on the mated board): such a net is named `pull_path` in `board.skipped`, never refused, and
 //! the pulls on the mated board are not added to the limits above.
 
-use std::fmt::Write as _;
-
 use cuprite_front::{Board, Failure, Member, Net, OPEN_SOURCE};
 
 use crate::erc::Erc;
@@ -303,9 +301,8 @@ fn off_reference(net: &Net, rest: Rest, board: &Board, pins: &Pins) -> Vec<Strin
             let mut clause = format!("resistor `{}` is no pull: {why}", m.part);
             let connector = far_side_member(&at, board, pins).filter(|_| far == Far::Net);
             if let Some(connector) = connector {
-                let _ = write!(
-                    clause,
-                    "; if `{at}` carries a supply that enters by `{connector}`, declare it: `port <NAME>: <Proto> on {connector} {{ .. }}` and `rail {at} from <NAME>.<ROLE> {{ .. }}`"
+                clause = format!(
+                    "{clause}; if `{at}` carries a supply that enters by `{connector}`, declare it: `port <NAME>: <Proto> on {connector} {{ .. }}` and `rail {at} from <NAME>.<ROLE> {{ .. }}`"
                 );
             }
             Some(clause)
