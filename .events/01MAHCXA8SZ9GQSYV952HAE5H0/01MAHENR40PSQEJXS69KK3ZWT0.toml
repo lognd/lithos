@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T12:40:28Z"
+digest = "2dfc7bc15767e0ae89826d6a1f3a120da8c2695426bfac89330e087a3082b5f2"
+exit_code = 0
+head = "fa385f56420a102fc880d4bd4a9ee0fdc9c8c5a0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c0457025-0d98-406e-bb0b-52dfc908cd2b with nextest profile: default
+    Starting 2 tests across 194 binaries (1735 tests skipped)
+        PASS [   0.180s] cuprite-board::i2c_target a_weighted_target_off_the_fixed_address_is_accepted
+        PASS [   0.200s] cuprite-board::i2c_target a_weighted_target_on_the_address_of_a_fixed_target_is_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.203s] 2 tests run: 2 passed, 1735 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "weighted_target"
+size = 689
+status = "measured"
+test_count = 2
+tests_digest = "257e18414af74a2ea6423f4fbb393dc26f4b21e6906a75e18c3bea4ae5cdcaea"
+at = "2026-12-23T12:40:28Z"
+actor = "logandapp"
+rev = 1
