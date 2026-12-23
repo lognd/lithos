@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T16:36:50Z"
+digest = "8570811c4556718c6737e555bc320fc17aef2de941404a2b4249889bc2e16581"
+exit_code = 0
+head = "eb0256839d0691825af604fe8bb2471451717d22"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8cd4c664-60c9-4105-a209-b7ee7f9cc29b with nextest profile: default
+    Starting 2 tests across 197 binaries (1781 tests skipped)
+        PASS [   0.078s] cuprite-board::proto_power a_power_role_with_no_from_leaves_e4_unproved_naming_the_role
+        PASS [   0.081s] cuprite-board::proto_power a_power_role_with_no_from_may_not_follow_a_rails_from
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.083s] 2 tests run: 2 passed, 1781 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_power_role_with_no_from"
+size = 692
+status = "measured"
+test_count = 2
+tests_digest = "d0a28db277896913666792f8e3de13322d73a326199e70892d2241a125b67044"
+at = "2026-12-23T16:36:50Z"
+actor = "logandapp"
+rev = 1
