@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T13:02:06Z"
+digest = "697171ab8d1253ace4ce075f59d7deac8dbd92096ee35e5627744ba513c2288f"
+exit_code = 0
+head = "b4cc2a5b3adae75b218deba15c93314598e83f6b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3e61932c-7105-48cf-9365-3209c23eeb1c with nextest profile: default
+    Starting 1 test across 195 binaries (1747 tests skipped)
+        PASS [   0.119s] cuprite-board::fpga_if a_push_pull_driver_on_the_net_names_e3_and_not_e2
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.122s] 1 test run: 1 passed, 1747 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_push_pull_driver_on_the_net"
+size = 569
+status = "measured"
+test_count = 1
+tests_digest = "dba55206cad36b9b747cb9069ae035104cedd266cde5b7fa38b42cf018ae08eb"
+at = "2026-12-23T13:02:06Z"
+actor = "logandapp"
+rev = 1
