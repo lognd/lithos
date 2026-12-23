@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T15:18:06Z"
+digest = "f94fa5b664e106aeb8adf0f43bf2264208a42bbc58fb1f1cf45bccb1afc7be82"
+exit_code = 0
+head = "040ab3cce191acfc2274bfb23cfe3449e7619555"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3359f727-55b7-4ad4-9d02-1212ed0741f4 with nextest profile: default
+    Starting 1 test across 196 binaries (1773 tests skipped)
+        PASS [   0.025s] regolith-syntax::expr R10201_syntax_unexpected__juxtaposed_atoms_refuse
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.029s] 1 test run: 1 passed, 1773 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "R10201_syntax_unexpected__juxtaposed_atoms"
+size = 568
+status = "measured"
+test_count = 1
+tests_digest = "fa93e7ab14ffba7a9fe0b838c40fc87a31d59221b21f4df88377403a98bcfa71"
+at = "2026-12-23T15:18:06Z"
+actor = "logandapp"
+rev = 1
