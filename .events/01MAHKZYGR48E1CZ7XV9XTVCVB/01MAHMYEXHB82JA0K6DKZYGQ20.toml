@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T14:30:04Z"
+digest = "fa90ac963e6ac16e7ff3fee3dbe8a2e51e7df0ac1337ebd3d82d3e84c3f0d29d"
+exit_code = 0
+head = "50f86f7590fd0efe174e6f3a2c533584abde6127"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 22c5e92d-84cc-4e9d-a34e-65866a5f608b with nextest profile: default
+    Starting 1 test across 196 binaries (1767 tests skipped)
+        PASS [   0.078s] cuprite-board::e15 an_unknown_probe_key_is_r10201
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.081s] 1 test run: 1 passed, 1767 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "unknown_probe_key"
+size = 546
+status = "measured"
+test_count = 1
+tests_digest = "1c34cc49ff57cf1a5c9db3bb204ce5a610ae37f026d41d52c42b156c068ed1ad"
+at = "2026-12-23T14:30:04Z"
+actor = "logandapp"
+rev = 1
