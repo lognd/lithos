@@ -43,16 +43,17 @@ enum Pull {
     PartUnread,
 }
 
-/// `m` as a pull: the part is a resistor, or an internal pull is stated or present.
-fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
+/// The far-side cause of `m`, when it has one.
+fn far_side_of(m: &Member, board: &Board, pins: &Pins) -> Option<Pull> {
     let port = board.ports.iter().any(|p| p.name == m.part);
-    let class = pins.parts.get(&m.part).map(|r| r.facet.class.as_str());
-    if let Some(cause) = far_side(port, class) {
-        return cause;
-    }
-    let Some(r) = pins.parts.get(&m.part) else {
-        return Pull::PartUnread;
-    };
+    far_side(
+        port,
+        pins.parts.get(&m.part).map(|r| r.facet.class.as_str()),
+    )
+}
+
+/// A read part's own pull: a resistor, or an internal pull stated or present.
+fn own_pull(m: &Member, r: &crate::netlist::Resolved) -> Pull {
     if r.facet.class == "resistor" {
         return Pull::Is;
     }
@@ -66,6 +67,15 @@ fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
             .is_some_and(|a| matches!(a.reset.as_str(), "pull_up" | "pull_down")),
     };
     if internal { Pull::Is } else { Pull::Not }
+}
+
+/// `m` as a pull: its far side, else its own pull.
+fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
+    match (far_side_of(m, board, pins), pins.parts.get(&m.part)) {
+        (Some(cause), _) => cause,
+        (None, Some(r)) => own_pull(m, r),
+        (None, None) => Pull::PartUnread,
+    }
 }
 
 /// `C50302` at the name of `net` with `cause` as its message.
@@ -235,9 +245,7 @@ fn causes<'a>(net: &'a Net, board: &Board, pins: &Pins) -> (bool, Vec<&'a str>) 
     let mut mated = false;
     let mut unread: Vec<&str> = Vec::new();
     for m in &net.members {
-        let port = board.ports.iter().any(|p| p.name == m.part);
-        let class = pins.parts.get(&m.part).map(|r| r.facet.class.as_str());
-        match far_side(port, class) {
+        match far_side_of(m, board, pins) {
             Some(Pull::Mated) => mated = true,
             Some(Pull::PartUnread) if !unread.contains(&m.part.as_str()) => unread.push(&m.part),
             _ => {}
