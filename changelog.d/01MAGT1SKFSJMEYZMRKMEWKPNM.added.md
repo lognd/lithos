@@ -1,0 +1,1 @@
+cuprite E3 reads the rest level of an open_drain net: a low-pulling driver needs a pull to a rail, a new drive open_source driver needs one to a ground, opposite drivers are C50301 driver_contention, and the C50302 pull_path_count message names the rest level.
