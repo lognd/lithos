@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T11:21:12Z"
+digest = "61c40f14e3f8f52abe22b4fcf4136db1041503ecdcc3c20f3be13f806081352c"
+exit_code = 0
+head = "01001bb5a4e4a75cec0daccd28ed6d93e870af07"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 244e5198-ee4d-48b0-a3c6-de4d65c0ea29 with nextest profile: default
+    Starting 1 test across 193 binaries (1727 tests skipped)
+        PASS [   0.054s] cuprite-front::board_rows a_malformed_waiver_on_an_instance_or_bus_is_syntax_unexpected
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.056s] 1 test run: 1 passed, 1727 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_malformed_waiver"
+size = 584
+status = "measured"
+test_count = 1
+tests_digest = "ad6e24f8caa4a4a7fab91d514a207a9366ffe561ea30bc67278fa37b4126b981"
+at = "2026-12-23T11:21:12Z"
+actor = "logandapp"
+rev = 1

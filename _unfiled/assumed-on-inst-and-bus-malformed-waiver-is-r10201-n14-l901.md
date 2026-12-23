@@ -8,7 +8,7 @@ class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-23T11:01:16Z"
-updated = "2026-12-23T11:21:09Z"
+updated = "2026-12-23T11:21:12Z"
 scope = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/cursor.rs", "crates/cuprite/cuprite-front/tests/**", "crates/cuprite/cuprite-board/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
