@@ -8,10 +8,10 @@ class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-23T06:40:06Z"
-updated = "2026-12-23T06:40:08Z"
+updated = "2026-12-23T07:20:48Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "An open_drain net is judged by the rest level its drivers cannot make: a resistor to ground, pull(down) or reset pull_down is no pull for a low-pulling driver (C50302 pull_path_count), a resistor to ground is the pull of an open_source driver, opposite drivers are C50301 driver_contention, and the far-side, unread-part and case-axis causes print as separate unproved facts"
-bound = false
+bound = true
 +++

@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T07:20:48Z"
+digest = "9d946eb0b0f2775226fd3b743874c5f0188a7a61a20d7c35ebc8d4906528192c"
+exit_code = 0
+head = "7e4cb61beb84947423cb11bc530fda9196a7604c"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 85ac63a5-7927-428d-b427-b98da30016b4 with nextest profile: default
+    Starting 1 test across 191 binaries (1678 tests skipped)
+        PASS [   0.113s] cuprite-board::pull_path an_open_source_driver_refuses_a_resistor_to_a_rail
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.116s] 1 test run: 1 passed, 1678 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "an_open_source_driver_refuses_a_resistor_to_a_rail"
+size = 572
+status = "measured"
+test_count = 1
+tests_digest = "994b6745aabead8009a39fcadee7753f70eed31beed17ca93db9cba9248a5cdb"
+at = "2026-12-23T07:20:48Z"
+actor = "logandapp"
+rev = 1
