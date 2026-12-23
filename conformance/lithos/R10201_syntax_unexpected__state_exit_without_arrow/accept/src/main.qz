@@ -1,0 +1,2 @@
+let a: Valve[Opening -> Open, on Stuck -> Fault] = x;
+let b: Valve[Open] = y;

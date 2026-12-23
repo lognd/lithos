@@ -157,3 +157,30 @@ fn line_col_counts_lines_and_chars() {
     assert_eq!(ix.line_col(8).to_string(), "3:1");
     assert_eq!(Span::new(3, 5).text(src), "\tc");
 }
+
+#[test]
+fn at_glued_both_sides_makes_a_revision_not_a_unit() {
+    // `Dev@2[Open]`: the digits are a revision, the bracket is not the unit of a number
+    assert_lossless("fn f(d: Dev@2[Open]) { }");
+    assert_eq!(
+        significant("Dev@2[Open]"),
+        [
+            (TokenKind::Word, "Dev".into()),
+            (TokenKind::Punct, "@".into()),
+            (TokenKind::Number, "2".into()),
+            (TokenKind::Punct, "[".into()),
+            (TokenKind::Word, "Open".into()),
+            (TokenKind::Punct, "]".into()),
+        ]
+    );
+    // with a space on either side the bracket stays the unit of the number
+    for src in ["x @ 2[V]", "Dev @2[Open]", "x@ 2[V]"] {
+        assert_lossless(src);
+        let n = significant(src);
+        assert!(
+            n.iter()
+                .any(|(k, t)| *k == TokenKind::Number && t.ends_with(']')),
+            "{src}: {n:?}"
+        );
+    }
+}

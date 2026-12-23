@@ -187,3 +187,28 @@ fn corpus_idempotent_and_token_preserving() {
         problems.join("\n")
     );
 }
+
+#[test]
+fn state_bracket_with_the_same_state_collapses_to_one() {
+    assert_eq!(
+        q("fn f(v: &mut Valve[Closed -> Closed]) -> void {}\n"),
+        "fn f(v: &mut Valve[Closed]) -> void {}\n"
+    );
+    assert_eq!(q("let v: Valve[ Open  ->  Open ] = x;\n"), "let v: Valve[Open] = x;\n");
+    // idempotent
+    let once = q("let v: Valve[Closed -> Closed] = x;\n");
+    assert_eq!(q(&once), once);
+}
+
+#[test]
+fn state_bracket_keeps_what_is_not_the_same_single_state() {
+    for src in [
+        "let v: Valve[Closed -> Open] = x;\n",
+        "let v: Valve[Closed -> Closed, on Stuck -> Fault] = x;\n",
+        "let v: Valve[A | B -> A | B] = x;\n",
+        "let v: Valve[Closed] = x;\n",
+        "let v: Dev@2[Open] = x;\n",
+    ] {
+        assert_eq!(q(src), src, "{src}");
+    }
+}

@@ -1,0 +1,6 @@
+fn open(v: &mut Valve[Closed -> Open]) -> void {}
+fn run(v: &mut Valve[Opening -> Open, on Stuck -> Fault, on error -> Shut]) -> void {}
+let a: Valve[Open | Closed] = x;
+let b: Transfer<T>[Running] = y;
+let c: ?Valve[Open] = z;
+let d: Dev@2[Open] = w;
