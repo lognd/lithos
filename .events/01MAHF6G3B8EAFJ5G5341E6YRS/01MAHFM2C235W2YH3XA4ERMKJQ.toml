@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cup/**", "crates/cuprite/cuprite-board/src/**", "crates/cuprite/cuprite-board/tests/**", "conformance/cuprite/C50301_driver_contention__fpga_*/**", "conformance/cuprite/C51102_io_standard_illegal*/**", "conformance/cuprite/C50101_unconnected_pin*/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "changelog.d/**"]
+new = ["crates/cuprite/cup/**", "crates/cuprite/cuprite-board/src/**", "crates/cuprite/cuprite-board/tests/**", "conformance/cuprite/C50301_driver_contention__fpga_*/**", "conformance/cuprite/C51102_io_standard_illegal*/**", "conformance/cuprite/C50101_unconnected_pin*/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "changelog.d/**", "crates/cuprite/cuprite-front/src/board.rs"]
+at = "2026-12-23T12:57:04Z"
+actor = "logandapp"
+rev = 1
