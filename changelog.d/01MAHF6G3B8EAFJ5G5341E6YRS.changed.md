@@ -1,0 +1,1 @@
+cup check sets join:E1_fpga_port_set, join:E2_fpga_port_direction, join:E3_fpga_port_direction and join:E11_io_standard on a board with an fpga_if member, in place of erc:E11 unproved (N14-L900, N14-L916).
