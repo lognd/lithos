@@ -313,10 +313,7 @@ fn R10201_syntax_unexpected__juxtaposed_atoms_refuse() {
 fn R10201_syntax_unexpected__expression_left_over_refuse() {
     for src in ["a<b>c", "i<n", "a b", "f(a b)"] {
         let (_, d) = parse_expression(src, QZ);
-        assert!(
-            d.iter().any(|d| d.code == "R10201"),
-            "{src}: {d:?}"
-        );
+        assert!(d.iter().any(|d| d.code == "R10201"), "{src}: {d:?}");
     }
 }
 

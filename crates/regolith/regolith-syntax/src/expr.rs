@@ -159,6 +159,11 @@ const NOT_OPERAND: &[&str] = &[
     "within",
 ];
 const TEMPORAL: &[&str] = &["always", "never", "eventually", "next"];
+/// Control, jump and binding words: a word after one of them is its operand, not a juxtaposed atom.
+const CONTROL_WORDS: &[&str] = &[
+    "if", "match", "for", "forall", "while", "loop", "return", "break", "continue", "select",
+    "derived", "mut", "as", "yield", "do",
+];
 
 pub(crate) struct ExprParser<'a, 'b> {
     pub(crate) src: &'a str,
@@ -585,6 +590,16 @@ impl<'a> ExprParser<'a, '_> {
                     }
                     "<" if self.glued_before(i) => {
                         let Some(close) = self.type_args_end(i) else {
+                            // CST check 12: a `<` tight after a word that opens no valid type
+                            // arguments; trivia on one side only is `R10207` (check_trivia)
+                            if self.kind(i - 1) == Some(TokenKind::Word) && self.glued_after(i) {
+                                let s = self.span(i);
+                                self.diag(
+                                    "R10201",
+                                    s,
+                                    "`<` tight after a word opens type arguments that do not close; write a comparison with spaces (`i < n`)",
+                                );
+                            }
                             break;
                         };
                         self.pos = close + 1;
@@ -619,23 +634,105 @@ impl<'a> ExprParser<'a, '_> {
 
     /// The index of the `>` that closes type arguments opened at `open`, if balanced.
     fn type_args_end(&self, open: usize) -> Option<usize> {
-        let mut depth: i32 = 0;
-        for k in open..self.items.len() {
-            match self.text(k) {
-                Some("<") => depth += 1,
-                Some(">") => depth -= 1,
-                Some(">>") => depth -= 2,
-                Some(";" | "{" | "=") => return None,
-                _ => {}
-            }
-            if depth == 0 {
-                return Some(k);
-            }
-            if depth < 0 {
-                return None;
-            }
+        type_args_end(self.items.len(), |k| self.text(k), open)
+    }
+}
+
+/// The index of the `>` that closes the type arguments opened by the `<` at `open` over `len`
+/// significant tokens (`text` gives the text of token `k`, `None` for a nested node), when the
+/// angles balance before a `;`, `=`, `{` or `}`, bracket groups nest, and no relational operator
+/// stands at the top level of the arguments (rule X3). One function for the entry splitter and
+/// the expression parser.
+pub(crate) fn type_args_end<'s>(
+    len: usize,
+    text: impl Fn(usize) -> Option<&'s str>,
+    open: usize,
+) -> Option<usize> {
+    let mut depth: i32 = 0;
+    let mut nest: i32 = 0;
+    for k in open..len {
+        match text(k) {
+            Some("(" | "[") => nest += 1,
+            Some(")" | "]") => nest -= 1,
+            Some("<") if nest == 0 => depth += 1,
+            Some(">") if nest == 0 => depth -= 1,
+            Some(">>") if nest == 0 => depth -= 2,
+            Some("==" | "!=" | "<=" | ">=") if nest == 0 => return None,
+            Some(";" | "{" | "=" | "}") => return None,
+            _ => {}
         }
-        None
+        if nest < 0 || depth < 0 {
+            return None;
+        }
+        if depth == 0 {
+            return Some(k);
+        }
+    }
+    None
+}
+
+impl ExprParser<'_, '_> {
+    /// True when `w` is a word the product reads as syntax: a keyword, a control word or a word
+    /// of one of its tables.
+    fn table_word(&self, w: &str) -> bool {
+        crate::lexer::KW.contains(&w)
+            || NOT_OPERAND.contains(&w)
+            || TEMPORAL.contains(&w)
+            || CONTROL_WORDS.contains(&w)
+            || self.product.is_none_or(|p| {
+                [
+                    Position::Head,
+                    Position::Head2,
+                    Position::Lead,
+                    Position::Clause,
+                    Position::Qualifier,
+                ]
+                .iter()
+                .any(|pos| self.table.has(p, w, *pos))
+            })
+    }
+
+    /// CST check 12 and rule X3: the item at `self.pos` follows the complete operand `lhs` with no
+    /// operator between them (`a b`, `a<b>c`), both being plain words or literals. A table word
+    /// on either side (`select regulators`, `out u8`, `count 5`) is an entry form the entry
+    /// grammar reads, and an operand that ends in a bracket (`[n]u8`) is a type form.
+    fn junk_after(&mut self, lhs: &Expr) {
+        let Some(Item::Tok(t)) = self.items.get(self.pos) else {
+            return;
+        };
+        let w = t.text(self.src);
+        let plain = match t.kind {
+            TokenKind::Word => !self.table_word(w),
+            TokenKind::Number
+            | TokenKind::Hex
+            | TokenKind::Bin
+            | TokenKind::Code
+            | TokenKind::Date
+            | TokenKind::String => true,
+            _ => false,
+        };
+        let text = lhs.span().text(self.src);
+        let ends_plain = text
+            .bytes()
+            .next_back()
+            .is_some_and(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'>');
+        let last = text
+            .rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .next()
+            .unwrap_or("");
+        let lone_table = self.table_word(last);
+        if !plain || !ends_plain || lone_table {
+            return;
+        }
+        let msg = if text.ends_with('>') {
+            format!(
+                "`{w}` follows type arguments; nothing but an operator, a call or a closer may follow them"
+            )
+        } else {
+            format!("`{w}` follows an operand with no operator between them")
+        };
+        let s = t.span;
+        self.diag("R10201", s, msg);
     }
 }
 
@@ -643,6 +740,7 @@ impl<'a> ExprParser<'a, '_> {
 pub(crate) fn check_items(
     src: &str,
     items: &[Item<'_>],
+    in_group: bool,
     product: Option<Product>,
     table: &KeywordTable,
     out: &mut Vec<Diagnostic>,
@@ -655,12 +753,23 @@ pub(crate) fn check_items(
         product,
         table,
     };
+    // an operand left standing is refused in a group and after the `=` of an entry; before the
+    // `=` the run is a head, whose words the entry grammar reads
+    let eq = (0..items.len()).find(|&k| p.is_punct(k, "="));
     while p.pos < items.len() {
         let before = p.pos;
-        if p.expr(0).is_none() || p.pos == before {
+        let e = p.expr(0);
+        if let Some(e) = &e {
+            if p.pos > before && (in_group || eq.is_some_and(|q| before > q)) {
+                p.junk_after(e);
+            }
+        }
+        if e.is_none() || p.pos == before {
             p.pos = before + 1;
         }
     }
+    p.diags
+        .dedup_by(|a, b| a.code == b.code && a.span == b.span);
     out.append(&mut p.diags);
 }
 
@@ -685,6 +794,34 @@ pub fn parse_expression(src: &str, product: Option<Product>) -> (Option<Expr>, V
         table: KeywordTable::builtin(),
     };
     let e = p.expr(0);
+    if let Some(left) = its.get(p.pos).filter(|_| e.is_some()) {
+        let t = left.tok().map(|t| t.text(src));
+        if !(p.pos + 1 == its.len() && matches!(t, Some(";" | ","))) {
+            let s = left.span();
+            p.diag(
+                "R10201",
+                s,
+                format!("`{}` does not continue the expression", s.text(src)),
+            );
+        }
+    }
+    // juxtaposed atoms inside groups (`f(a b)`) are found by the CST walk
+    let mut walked = Vec::new();
+    crate::check::run(
+        src,
+        &parsed.cst,
+        product,
+        KeywordTable::builtin(),
+        &mut walked,
+    );
+    p.diags.extend(
+        walked
+            .into_iter()
+            .filter(|d| d.code == "R10201" && d.message.contains("follows")),
+    );
+    p.diags.sort_by_key(|d| d.span.start);
+    p.diags
+        .dedup_by(|a, b| a.code == b.code && a.span == b.span);
     diags.append(&mut p.diags);
     diags.sort_by_key(|d| d.span.start);
     (e, diags)

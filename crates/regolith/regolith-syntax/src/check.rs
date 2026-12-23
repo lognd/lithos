@@ -98,7 +98,14 @@ impl Ctx<'_> {
                     .filter(|i| !matches!(i, Item::Node(n) if matches!(n.kind, NodeKind::Attr | NodeKind::InnerAttr)))
                     .collect();
                 if !(node.kind == NodeKind::Group(Delim::Bracket) && self.unit_bracket(node)) {
-                    check_items(self.src, &exprs, self.product, self.table, &mut self.out);
+                    check_items(
+                        self.src,
+                        &exprs,
+                        !matches!(node.kind, NodeKind::Entry(_)),
+                        self.product,
+                        self.table,
+                        &mut self.out,
+                    );
                 }
                 self.siblings(node, &exprs);
                 for c in node.nodes() {

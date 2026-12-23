@@ -262,27 +262,7 @@ impl Parser<'_> {
         if prev.kind != TokenKind::Word {
             return None;
         }
-        let mut depth: i32 = 0;
-        let mut nest: i32 = 0;
-        for k in open..self.toks.len() {
-            let t = self.toks[k];
-            match t.text(self.src) {
-                "(" | "[" => nest += 1,
-                ")" | "]" => nest -= 1,
-                "<" if nest == 0 => depth += 1,
-                ">" if nest == 0 => depth -= 1,
-                ">>" if nest == 0 => depth -= 2,
-                ";" | "=" | "{" | "}" => return None,
-                _ => {}
-            }
-            if nest < 0 || depth < 0 {
-                return None;
-            }
-            if depth == 0 {
-                return Some(k);
-            }
-        }
-        None
+        crate::expr::type_args_end(self.toks.len(), |k| Some(self.toks[k].text(self.src)), open)
     }
 
     /// True when token `n` continues an entry after a `}` that ends at byte `end`.
