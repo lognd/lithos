@@ -2,7 +2,8 @@
 id = "01MAJ1P3MDHTWBBTAP8ZWZTZ97"
 title = "R2-11 chip facts true/false"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
