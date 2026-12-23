@@ -2,7 +2,8 @@
 id = "01MAHHG22920HKQN4Y3CF6TSFJ"
 title = "E3 enables at case points, program_select (N14-L904)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
