@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-23T10:01:44Z"
+digest = "332e6e2c3e7cd01d89f8a4a0f96490a2312063b27f0a843fb4d7fb359a429064"
+exit_code = 0
+head = "ac119c1b2002de007a53eea93d6f5ae64f3fcbe8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 37639962-6b81-4408-99c2-1c499dafb74c with nextest profile: default
+    Starting 1 test across 192 binaries (1703 tests skipped)
+        PASS [   0.069s] cup::cli two_gate_flags_of_different_words_are_an_argument_error
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.072s] 1 test run: 1 passed, 1703 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "two_gate_flags"
+size = 561
+status = "measured"
+test_count = 1
+tests_digest = "51b45694a4cd8a6b4993a2057c14f5ffaa5c8b22b83aa2b67d9e88439aa90627"
+at = "2026-12-23T10:01:44Z"
+actor = "logandapp"
+rev = 1
