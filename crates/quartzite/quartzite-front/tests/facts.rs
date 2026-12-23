@@ -880,3 +880,63 @@ fn an_ill_formed_or_out_of_range_reset_value_is_refused_not_dropped() {
         }
     }
 }
+
+/// The g4 set, the I2C `timingr` rows laid over its `i2c_v2.qzp`, with `edit` applied to the text
+/// of the file `file` (R2-11).
+fn g4_with(file: &str, edit: impl Fn(&str) -> String) -> Result<FactDb, FrontFailure> {
+    let dir = root().join("conformance/quartzite/_fixtures");
+    let mut files: Vec<(String, Vec<u8>)> = std::fs::read_dir(dir.join("g4"))
+        .expect("the g4 fixtures")
+        .map(|e| {
+            let n = e.expect("entry").file_name().to_string_lossy().into_owned();
+            let from = if n == "i2c_v2.qzp" { "i2c" } else { "g4" };
+            let mut text = std::fs::read_to_string(dir.join(from).join(&n)).expect("a fixture");
+            if n == file {
+                text = edit(&text);
+            }
+            (format!("conformance/quartzite/_fixtures/g4/{n}"), text.into_bytes())
+        })
+        .collect();
+    files.sort();
+    compile(&files)
+}
+
+#[test]
+fn a_boolean_fact_is_true_or_false_and_both_compile() {
+    for file in ["stm32g474.qzf", "i2c_v2.qzp"] {
+        if let Err(e) = g4_with(file, str::to_owned) {
+            panic!("{file}: the true/false fixtures do not compile: {e:?}");
+        }
+    }
+}
+
+#[test]
+fn yes_and_no_on_a_boolean_fact_are_refused_with_the_spelling_code() {
+    // Each row: file, text as the fixture spells it, the old spelling in its place.
+    let rows = [
+        ("stm32g474.qzf", "exec: true", "exec: yes"),
+        ("stm32g474.qzf", "exec: false", "exec: no"),
+        ("stm32g474.qzf", "speculative_fill: false", "speculative_fill: no"),
+        ("stm32g474.qzf", "can_disable: true", "can_disable: yes"),
+        ("stm32g474.qzf", "save_in_isr(false)", "save_in_isr(no)"),
+        ("i2c_v2.qzp", "anfoff: false", "anfoff: no"),
+    ];
+    for (file, new, old) in rows {
+        let r = g4_with(file, |t| {
+            assert!(t.contains(new), "{file}: fixture lacks `{new}`");
+            t.replacen(new, old, 1)
+        });
+        match r {
+            Err(FrontFailure::User(ds)) => {
+                let d = ds.first().expect("a diagnostic");
+                assert_eq!(d.code().to_string(), "Q07011", "{old}: {ds:?}");
+                let text = format!("{d:?}");
+                assert!(text.contains(file), "{old}: not located in its file: {text}");
+                assert!(text.contains(old.split(' ').next_back().unwrap_or("")), "{text}");
+                assert!(!text.contains("N14-") && !text.contains("R2-"), "{text}");
+            }
+            Err(e) => panic!("{old}: unexpected refusal {e:?}"),
+            Ok(_) => panic!("{old}: accepted, `yes` and `no` are not boolean facts"),
+        }
+    }
+}

@@ -14,15 +14,15 @@
 // 2021), both fetched from st.com, and Arm DDI 0403E.e: each row states `verified <section>`, `not verified`, or a
 // non-vendor source. RM0440 sections 3 (flash), 2.4 (SRAM) are those of category 3 devices, which the G474 is (1.5 Table 1).
 part: lib.st.stm32g474ret6;   // N14-Q256: the part identities this facet is for, as a board carry's `parts.<name>.identity` names them
-addrspace flash { word: 8bit, pointer: u32, access: ro, exec: yes, latency: 2cycles }   // source: cuprite fixture; not verified (no vendor figure: flash wait states are FLASH_ACR.LATENCY, RM0440 3.3.3 Table 9)
-addrspace data { word: 8bit, pointer: u32, access: rw, exec: no, latency: 2 }           // source: cuprite fixture; not verified (RM0440 2.4: SRAM is accessed without wait state)
+addrspace flash { word: 8bit, pointer: u32, access: ro, exec: true, latency: 2cycles }   // source: cuprite fixture; not verified (no vendor figure: flash wait states are FLASH_ACR.LATENCY, RM0440 3.3.3 Table 9)
+addrspace data { word: 8bit, pointer: u32, access: rw, exec: false, latency: 2 }           // source: cuprite fixture; not verified (RM0440 2.4: SRAM is accessed without wait state)
 region flash: flash[0x0800_0000..0x0808_0000] { rx }                    // verified DS12288 7 ordering code E = 512 Kbytes; RM0440 2.2.2 (0x0800_0000), 3.3.1
 region sram1: data[0x2000_0000..0x2001_4000] { rw, cacheable, dma(dma1, dma2) }   // verified RM0440 2.4: 80 Kbytes SRAM1 at 0x2000_0000, reachable by CPU and DMA; `cacheable` is a cuprite fixture word
 priority_bits: 4;                   // verified RM0440 14.1 ("4 bits of interrupt priority"), DS12288 3.17.1 (16 priority levels)
 mpu_regions: 8;                     // verified DS12288 3.3 (up to 8 protected areas)
 gpio_reset_mode: analog;            // verified RM0440 9.4.1: MODER reset 0xABFF_FFFF (A), 0xFFFF_FEBF (B), 0xFFFF_FFFF (C to G); 11 is analog; the non-analog pins are PA13 to PA15, PB3, PB4
 image { app: flash[0x0800_0000..0x0808_0000] }                          // source: quartzite 16.1b example; region `flash`, absolute addresses (N14-Q255); bounds verified as region `flash`
-caches { art_i: { line: 16, speculative_fill: no, can_disable: yes, on: flash_if.art_i_on }, art_d: { line: 16, on: flash_if.art_d_on } }   // source: quartzite 16.1b example; RM0440 3.3.5: ICEN, DCEN enable each (verified), both on after reset; `line: 16` not verified: 3.3.5 states 32 I-cache lines and 8 D-cache rows of 2 x 128 bits (single bank) or 4 x 64 bits (dual bank), and 16 bytes is the 128-bit flash read of 3.3.4, not a stated line
+caches { art_i: { line: 16, speculative_fill: false, can_disable: true, on: flash_if.art_i_on }, art_d: { line: 16, on: flash_if.art_d_on } }   // source: quartzite 16.1b example; RM0440 3.3.5: ICEN, DCEN enable each (verified), both on after reset; `line: 16` not verified: 3.3.5 states 32 I-cache lines and 8 D-cache rows of 2 x 128 bits (single bank) or 4 x 64 bits (dual bank), and 16 bytes is the 128-bit flash read of 3.3.4, not a stated line
 pins {
     pa0: { port: gpioa, bit: 0 },
     pa1: { port: gpioa, bit: 1, af: { usart2.de: 7 } },

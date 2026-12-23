@@ -8,8 +8,8 @@
 // Not written, because no section prints the facet form (conformance/cuprite/DEFECTS.md D22): the `runtime` record
 // `board.runtime` spreads, `board.vrefint`, `board.reset_cause`, the sleep table, `revision_id`, the interrupt table
 // and the IP-block register files (`TIM_GP32`, `IWDG_V1`, `USART_V2`, `I2C_V2`, `ADC_V2` are names only).
-addrspace flash { word: 8bit, pointer: u32, access: ro, exec: yes, latency: 2cycles }
-addrspace data { word: 8bit, pointer: u32, access: rw, exec: no, latency: 2 }
+addrspace flash { word: 8bit, pointer: u32, access: ro, exec: true, latency: 2cycles }
+addrspace data { word: 8bit, pointer: u32, access: rw, exec: false, latency: 2 }
 region sram1: data[0x2000_0000..0x2001_4000] { rw, cacheable, dma(dma1, dma2) }
 peripheral tim2: TIM_GP32 @ 0x4000_0000 { time_source: [counter(width: 32), period_irq, compare(4)]; }
 peripheral tim6: TIM_BASIC @ 0x4000_1000 { time_source: [counter(width: 16), period_irq]; }

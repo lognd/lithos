@@ -1,6 +1,6 @@
-addrspace flash { word: 16bit, pointer: u17 (RAMPZ), access: ro, exec: yes, latency: 3cycles }
-addrspace data { word: 8bit, pointer: u16, access: rw, exec: no, latency: 2 }
+addrspace flash { word: 16bit, pointer: u17 (RAMPZ), access: ro, exec: true, latency: 3cycles }
+addrspace data { word: 8bit, pointer: u16, access: rw, exec: false, latency: 2 }
 addrspace eeprom { word: 8bit, pointer: u10, access: rw(sequence: eecr_write), latency: 3.4ms on .write, wear: 100000 }
-addrspace flash { program_stall { erase: 25ms, write: 85us } unless(other_space | other_bank), xip: yes, wear: 10000, program: requires(icache.off | .invalidate_after) }   // example values (21.3, 25)
-addrspace flash { program_stall { erase: 45ms, write: 1ms, read: fault, stalls: [psram] } unless(other_space), xip: yes }   // a cache-XIP part with PSRAM behind the flash cache (ESP32-S3 class), example values
+addrspace flash { program_stall { erase: 25ms, write: 85us } unless(other_space | other_bank), xip: true, wear: 10000, program: requires(icache.off | .invalidate_after) }   // example values (21.3, 25)
+addrspace flash { program_stall { erase: 45ms, write: 1ms, read: fault, stalls: [psram] } unless(other_space), xip: true }   // a cache-XIP part with PSRAM behind the flash cache (ESP32-S3 class), example values
 addrspace bitband { alias of data[0x2000_0000..0x2010_0000] at 0x2200_0000; bit_addressable; }

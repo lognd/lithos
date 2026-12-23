@@ -1,0 +1,11 @@
+# case: conformance/quartzite/Q07011_fact_bool_spelling/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q07011"
+slug = "fact_bool_spelling"
+stage = 0
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/01_stage_0.md"
+message_contains = []
