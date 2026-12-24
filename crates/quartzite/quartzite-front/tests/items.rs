@@ -722,3 +722,59 @@ fn a_shared_item_with_a_value_the_reader_does_not_evaluate_stays_deferred() {
     assert!(r.what.contains("not built"), "{r}");
     assert!(items.shared.iter().all(|s| s.value.is_none()));
 }
+
+// ~P3XGQRF: outcome types in a fn signature (quartzite 15.5, 23.1): `?T`, `T!E`, `?T!E`, `T!auto`
+// and `error` items are read; the signature keeps the written type; the spelling refusals are
+// findings at the type.
+#[test]
+fn a_fn_signature_with_outcome_types_is_read() {
+    use quartzite_front::outcome::TypeKind;
+    let items = blinky_with(
+        "error LookupError = Missing | Stale;\n\
+         fn find(k: u8) -> ?u8;\n\
+         fn load(k: u8) -> u8!LookupError;\n\
+         fn both(k: u8) -> ?u8!LookupError;\n\
+         fn guess(k: u8) -> u8!auto;\n\
+         fn show(r: (?u8)!LookupError);\n",
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    let f = |n: &str| {
+        items
+            .fns
+            .iter()
+            .find(|f| f.name.as_str() == n)
+            .unwrap_or_else(|| panic!("no fn {n}"))
+    };
+    for n in ["find", "load", "both", "guess"] {
+        let ret = f(n).ret_syntax.as_ref().unwrap_or_else(|| panic!("{n}"));
+        assert!(
+            matches!(
+                ret.kind,
+                TypeKind::Optional(_) | TypeKind::Outcome { .. }
+            ),
+            "{n}: {ret:?}"
+        );
+    }
+    let p = &f("show").params[0];
+    let t = p.syntax.as_ref().expect("param syntax");
+    assert!(matches!(t.kind, TypeKind::Outcome { .. }), "{t:?}");
+    // the span of the nested `(?u8)` is the span a later check reports
+    let TypeKind::Outcome { ok, .. } = &t.kind else {
+        unreachable!()
+    };
+    assert_eq!(ok.span.text("fn show(r: (?u8)!LookupError);"), "(?u8)");
+    assert!(items.errors.iter().any(|e| e.name == "LookupError"));
+}
+
+#[test]
+fn an_outcome_spelling_refusal_in_a_signature_is_a_finding() {
+    for (item, code) in [
+        ("fn f(k: u8) -> u8!A | B;", "Q10208"),
+        ("fn f(k: u8) -> u8!;", "Q10318"),
+        ("fn f(k: u8) -> u8!?;", "Q10324"),
+        ("fn f(k: u8, s: Sensor<..>);", "Q10329"),
+    ] {
+        let got = blinky_with(&format!("{item}\n"));
+        assert_eq!(codes_of(got, item), [code], "{item}");
+    }
+}
