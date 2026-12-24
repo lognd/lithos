@@ -2,7 +2,8 @@
 id = "01MA55VPR9CYRJRKGG3N1QXEP1"
 title = "const integer out of range for its declared type is refused (Q25102 const_not_fit_destination)"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 2
 reporter = "logandapp"
