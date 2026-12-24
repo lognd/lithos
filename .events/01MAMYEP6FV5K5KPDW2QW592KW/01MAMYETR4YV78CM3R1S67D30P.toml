@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/lithos/lithos-cli/**"]
+at = "2026-12-24T21:14:05Z"
+actor = "logandapp"
+rev = 1
