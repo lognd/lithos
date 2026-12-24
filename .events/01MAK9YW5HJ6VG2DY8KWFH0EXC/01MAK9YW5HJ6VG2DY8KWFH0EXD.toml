@@ -1,0 +1,11 @@
+kind = "create"
+title = "qz fmt: Release 2 constructs round-trip and format idempotently"
+type = "task"
+category = "todo"
+priority = "medium"
+class = "expedite"
+scope = ["crates/regolith/regolith-syntax"]
+acceptance = ["every Release 2 construct round-trips and formats idempotently under qz fmt"]
+at = "2026-12-24T05:56:36Z"
+actor = "logandapp"
+rev = 1
