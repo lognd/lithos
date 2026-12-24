@@ -4,9 +4,10 @@ title = "Spi state and mode spellings: pin Spi[Clocked] ok, Spi<Clocked> and Spi
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T07:16:23Z"
-updated = "2026-12-24T07:16:23Z"
+updated = "2026-12-24T07:16:26Z"
 
 [[acceptance]]
 text = "Spi state and mode spellings agree across tests, corpus and spec"
