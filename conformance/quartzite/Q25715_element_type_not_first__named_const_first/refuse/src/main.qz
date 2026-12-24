@@ -1,0 +1,2 @@
+const ROWS: u8 = 3;
+fn pick(a: vec<ROWS, f32>) { }

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25715_element_type_not_first__named_const_first/
+schema = 1
+code = "Q25715"
+slug = "element_type_not_first"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:12"
+message_contains = ["vec<ROWS, f32>"]
+witness = {}
+[accept]
+allow = []
