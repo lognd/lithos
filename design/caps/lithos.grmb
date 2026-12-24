@@ -46,7 +46,7 @@ extend node lithos.magnetite {
 extend node quartzite.quartzite {
   may fs.read at "crates/quartzite/quartzite-corpus/src/lib.rs" because="the corpus reader, test support only, walks the quartzite cases under conformance/";
   may fs.read at "crates/quartzite/quartzite-corpus/tests/pending_q43103.rs" because="the test reads the pending Q43103 case under conformance/quartzite/_pending (expect.toml and the accept and refuse sources)";
-  may fs.read at "crates/quartzite/quartzite-corpus/tests/pending_q07011.rs" because="the test reads the pending Q07011 case under conformance/quartzite/_pending (expect.toml and the accept and refuse fact files)";
+  may fs.read at "crates/quartzite/qz/tests/fact_case.rs" because="the test runs the Q07011 workspace case under conformance/quartzite (expect.toml and both workspace sides)";
   may fs.read at "crates/quartzite/quartzite-front/tests/**" because="the front end tests read fixture fact files, carries and sources under conformance/";
   may fs.read at "crates/quartzite/quartzite-lir/tests/**" because="the verifier tests read the LIR corpus and fixtures";
   may fs.read at "crates/quartzite/quartzite-mid/src/lower.rs" because="the unit tests of lower.rs (cfg(test)) read the g4 fixture fact files";
