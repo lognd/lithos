@@ -9,7 +9,7 @@ Decision N14-M234. Four complete programs, the board each runs on, what a first 
 
 - No toolchain has been released ([lithos 1.4](../../lithos/01_overview/1_4_tiers.md)). Built from this repository, `qz check` and `qz build` run on the workspace `examples/blinky` for a subset of the language; `qz flash` and `qz test` do not run yet.
 - The current toolchain builds no profile: it refuses the inner attribute `#![profile(bringup)]` that opens the programs below. `examples/blinky/blinky/blinky.qz` is a form it builds, with the decisions written out.
-- A program needs a cuprite board: line 1 of every program imports one (16.1). A board stub, a `todo;` cuprite board that holds only the MCU, its `boot` record and the nets the program takes, is admitted in v0 (decision N14-Q218): its form and what a release asks of it are cuprite's (cuprite 7.2 "Stub boards", decision N14-C148), quartzite reads its carry as any other, and a fact the stub lacks is the ordinary missing-fact outcome of the row that reads it.
+- A program needs a cuprite board: the first item after the profile attribute of every program imports one (16.1). A board stub, a `todo;` cuprite board that holds only the MCU, its `boot` record and the nets the program takes, is admitted in v0 (decision N14-Q218): its form and what a release asks of it are cuprite's (cuprite 7.2 "Stub boards", decision N14-C148), quartzite reads its carry as any other, and a fact the stub lacks is the ordinary missing-fact outcome of the row that reads it.
 - A program needs firmware profiles for its MCU (16.1). v0 ships those that section 1 and Appendix G use: the STM32G474 package `lib.st.stm32g474ceu6` and one Cortex-M0+ fixture. Another part means writing its profile by hand in v0 (decision Q76).
 - So the programs below run on the one board whose full source is printed: `sensor_board` rev b of [cuprite 7.19](../../cuprite/7_19_complete_example.md#sensor-board) (an STM32G474CEU6, an LED on `pa5`, a UART on `pa9`/`pa10`, a battery divider on ADC1 input 1). Workspace layout and `lithos.toml` are [lithos 1.7](../../lithos/01_overview/1_7_starting_a_new_design.md). That board's source is printed; the firmware facet `stm32g474.qzf` (16.1) and some library facets the board `use`s are neither printed here nor all in the fixture tree, so a reader cannot yet resolve `board.runtime` and its like by hand: the listings below teach the language and their printed results are the spec's statement, not a run.
 
@@ -17,7 +17,7 @@ Decision N14-M234. Four complete programs, the board each runs on, what a first 
 
 A bare section number in this file (`21.4`, `10.2`) is a quartzite section; `lithos 1.7` and `cuprite 7.2` name the other two languages. To find one: `grep -rnE "^#+ 21\.4" docs/spec`.
 
-Commands ([lithos 10](../../lithos/10_tools/)): `qz build` (check and compile; prints the build report), `qz flash` (write the image through the board's `debug:` access), `qz test --level sim` (run the tests on the host, on the `LIR@1` interpreter; no host C compiler is needed, 29.5.6, provisional).
+Commands ([lithos 10](../../lithos/10_tools/)): `qz build` (check and compile; prints the build report); `qz flash` (write the image through the board's `debug:` access; not implemented yet) and `qz test --level sim` (run the tests on the host, on the `LIR@1` interpreter; no host C compiler is needed, 29.5.6, provisional; not implemented yet).
 
 ## 1. Blink
 
@@ -29,7 +29,7 @@ task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on)
 run blink(board.led) every 500ms budget 20us;
 ```
 
-- `task` is a body; `run` starts it with its schedule. `every 500ms` releases the body every 500 ms: there is no `delay` and no `loop`.
+- `task` is a body; `run` starts it with its schedule. `every 500ms` releases the body every 500 ms: there is no `delay` and no `loop` in a periodic task.
 - `static` keeps its value between releases (a C `static`); `var` would be reset at every release (10.2).
 - `led.set(true)` means "on". Whether that is a high or a low pin is the board's fact (`as gpio.out`, `active_low`; 5.1).
 - `budget 20us` is the CPU time one release may use. A release that runs longer is a fault, not a slow blink. Start generous: the build report prints the measured time after `qz test`.
@@ -38,7 +38,7 @@ run blink(board.led) every 500ms budget 20us;
 
 ## 2. Button
 
-`sensor_board` has no button. Copy the board as `first_btn rev a` and add:
+`sensor_board` has no button. Copy the board directory (`examples/blinky/board/`), name the copy `first_btn rev a` and edit it as below. No copied board ships as a fixture, so the lines are fragments of that edit, not a program that builds as printed:
 
 ```cuprite
     part sw1: generic.switch { r_on: <= 100mohm, i: >= 10mA, v: >= 5V }
@@ -97,7 +97,7 @@ run report(batt, tx) every 1s budget 3ms;
 
 ## 4. Fade
 
-The LED pin must be a timer output. Copy the board as `first_fade rev a` and change one member:
+The LED pin must be a timer output. Copy the board directory the same way, name it `first_fade rev a` and change one member (a fragment, as in program 2):
 
 ```cuprite
     net led: push_pull { u2.pa5 as tim2.ch1, r_led.p1, r_ledpd.p1 } safe(off: low);
@@ -149,6 +149,8 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 | `let cause = board.reset_cause;` | the reset cause is read, not ignored (16.2) | `Q37203 decision_reset_cause_unread` |
 | `supervise root: ..` | the watchdog, and which tasks must report alive; the kick is generated (21.4) | `Q37202 decision_watchdog_missing` |
 | `pins.unused: pull_down` (policy) | what unconnected MCU pins are set to (16.2); not needed here, the board says `unused u2: analog;` | `Q07104 fact_unused_pin_policy_missing` |
+
+`every 250ms` on the `supervise` line is the watchdog kick period and `startup 100ms` is the time the watchdog allows from reset to the first kick (21.4).
 
 Never defaulted, in any profile: a `budget` on every `run` line and handler arrow, units, the rounding of a `map:`, `commit at` on a duty write, and every type, effect, lock and placement rule.
 

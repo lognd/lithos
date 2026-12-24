@@ -30,6 +30,21 @@ code`; the erc count falls as rules are built, so yours may differ from any tran
 exit 0. `build` writes the ELF, its lowered form and an annotation
 file under `derived/quartzite/blinky/` (not committed).
 
+## Reading the runtime block
+
+The `runtime { .. }` block of `blinky/blinky.qz` says what the generated runtime may use
+(quartzite 20.4). Three entries look odd at first:
+
+- `board.spare(0)` .. `board.spare(3)`: spare interrupt vectors of the board, a pool for the dispatcher;
+  the first n are used for the n derived task levels.
+- `board.sram1.static`: the part of the `sram1` region reserved for task frames and stored state.
+- `board.sram1[0x7000..0x8000]`: the stack, as an address range. `a..b` is half-open: the bytes
+  `0x7000` to `0x7fff`, the upper end excluded (the same spelling as intervals, lithos 3.4;
+  the placement rule is quartzite s24).
+
+`startup 1.5s` on the `supervise` line is the time the watchdog allows from reset to the first
+kick (quartzite 21.4).
+
 ## What is checked today
 
 `qz check` refuses, for example:
