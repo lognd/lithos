@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: pct initial of shared objects merged as 515bad8fe; criterion 1 bound to passing nextest evidence; fragment added in 837a65988"
+at = "2026-12-24T20:48:03Z"
+actor = "logandapp"
+rev = 1

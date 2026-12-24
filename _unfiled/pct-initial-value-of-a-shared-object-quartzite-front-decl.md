@@ -2,12 +2,13 @@
 id = "01MA4RT3A591R7GJ164E984DH8"
 title = "pct initial value of a shared object (quartzite-front decl + quartzite-mid shared)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T14:27:32Z"
-updated = "2026-12-24T20:41:01Z"
+updated = "2026-12-24T20:48:03Z"
 labels = ["creates:crates/quartzite/quartzite-mid/tests/shared*.rs", "creates:crates/quartzite/qz/tests/shared_pct.rs", "creates:conformance/quartzite/R25009_fixed_precision_lost__shared_pct*/**", "creates:conformance/quartzite/R25001_narrowing_without_mode__shared_pct*/**"]
 scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-mid/src/shared.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/tests/shared*.rs", "crates/quartzite/qz/tests/shared_pct.rs", "conformance/quartzite/Q25512_pct_literal_unitless__shared_pct*/**", "conformance/quartzite/R25009_fixed_precision_lost__shared_pct*/**", "conformance/quartzite/R25001_narrowing_without_mode__shared_pct*/**", "conformance/quartzite/Q25512_pct_literal_unitless__shared_initial_bare/accept/src/main.qz", "conformance/quartzite/Q25512_pct_literal_unitless__shared_initial_bare/card.md", "conformance/quartzite/Q25512_pct_literal_unitless__shared_initial_bare/expect.toml", "conformance/quartzite/Q25512_pct_literal_unitless__shared_initial_bare/refuse/src/main.qz", "crates/quartzite/quartzite-front/src/items/mod.rs"]
 
