@@ -2,7 +2,7 @@
 id = "01MAKJB2F1MSEX75C9X5V3PVD6"
 title = "Parser: state words _, same, cancelled in the state bracket (N14-M242)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
