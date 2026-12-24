@@ -2,7 +2,8 @@
 id = "01MA53NE3P2NKQ4WSF64C74Z08"
 title = "qz harness for the 17 full quartzite fn cases no test runs"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
