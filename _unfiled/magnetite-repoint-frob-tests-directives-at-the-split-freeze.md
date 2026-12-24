@@ -8,8 +8,9 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T22:49:58Z"
-updated = "2026-12-24T22:50:12Z"
-labels = ["standalone"]
+updated = "2026-12-24T22:50:16Z"
+labels = ["standalone", "creates:crates/lithos/magnetite/src/lib.rs"]
+scope = ["crates/lithos/magnetite/src/lib.rs"]
 
 [[acceptance]]
 text = "frob check reports no TEST001 for magnetite"

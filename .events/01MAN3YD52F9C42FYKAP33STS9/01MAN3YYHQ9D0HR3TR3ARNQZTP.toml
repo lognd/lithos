@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/lithos/magnetite/src/lib.rs"]
+at = "2026-12-24T22:50:16Z"
+actor = "logandapp"
+rev = 1
