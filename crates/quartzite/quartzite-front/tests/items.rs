@@ -748,10 +748,7 @@ fn a_fn_signature_with_outcome_types_is_read() {
     for n in ["find", "load", "both", "guess"] {
         let ret = f(n).ret_syntax.as_ref().unwrap_or_else(|| panic!("{n}"));
         assert!(
-            matches!(
-                ret.kind,
-                TypeKind::Optional(_) | TypeKind::Outcome { .. }
-            ),
+            matches!(ret.kind, TypeKind::Optional(_) | TypeKind::Outcome { .. }),
             "{n}: {ret:?}"
         );
     }
@@ -762,7 +759,9 @@ fn a_fn_signature_with_outcome_types_is_read() {
     let TypeKind::Outcome { ok, .. } = &t.kind else {
         unreachable!()
     };
-    assert_eq!(ok.span.text("fn show(r: (?u8)!LookupError);"), "(?u8)");
+    let mut full = String::from_utf8(read(BLINKY)).expect("utf-8");
+    full.push_str("error LookupError = Missing | Stale;\nfn find(k: u8) -> ?u8;\nfn load(k: u8) -> u8!LookupError;\nfn both(k: u8) -> ?u8!LookupError;\nfn guess(k: u8) -> u8!auto;\nfn show(r: (?u8)!LookupError);\n");
+    assert_eq!(ok.span.text(&full), "(?u8)");
     assert!(items.errors.iter().any(|e| e.name == "LookupError"));
 }
 

@@ -25,8 +25,10 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 8] = [
+const LITERAL_IN_TEMPLATE: [&str; 9] = [
     "<yyyy-mm-dd>",
+    // the `Q10329` row writes the spelling it asks for
+    "<auto>",
     "<rig scope>",
     "<dur>",
     // the `Q25511`, `Q25517` and `R25009` rows name the widths it refuses
@@ -884,6 +886,31 @@ fn item_cases() -> Vec<Case> {
                 "task.budget: explicit,",
                 "timing.overrun: fault,",
             )),
+        ),
+        case(
+            "an outcome error set with a bare `|`",
+            "Q10208",
+            program(&format!("{}fn f(k: u8) -> u8!A | B;\n", blinky())),
+        ),
+        case(
+            "a `none` member in an error set",
+            "Q10301",
+            program(&format!("{}fn f(k: u8) -> u8!(A | none);\n", blinky())),
+        ),
+        case(
+            "a lone `!` for an inferred set",
+            "Q10318",
+            program(&format!("{}fn f(k: u8) -> u8!;\n", blinky())),
+        ),
+        case(
+            "`!?` for an outcome",
+            "Q10324",
+            program(&format!("{}fn f(k: u8) -> u8!?;\n", blinky())),
+        ),
+        case(
+            "`<..>` for an inferred argument",
+            "Q10329",
+            program(&format!("{}fn f(s: Sensor<..>);\n", blinky())),
         ),
         case(
             "lint level `warn`",

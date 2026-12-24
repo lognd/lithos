@@ -8,6 +8,7 @@ use regolith_syntax::Span;
 
 use super::body::ty_of_text;
 use super::{R, Rd, Tt, Unsup, V, Val, scale_of, unit_of, unsupported_at, word};
+use crate::outcome::{self, Finding, TypeError, TypeKind, TypeSyntax};
 use crate::types::{DeclTy, FnItem, FnParam, LayoutField, LayoutItem, Ty};
 
 /// The std types and their arity (lithos 4.12, 14.5.4).
@@ -42,11 +43,12 @@ pub fn std_fn(path: &str) -> Option<FnItem> {
         "std.control.svm" | "svm" => ("svm", STD_FNS[4]),
         _ => return None,
     };
-    let f = parse_sig(sig)?;
+    let f = parse_sig(sig, 0, &mut None)?;
     Some(FnItem {
         name: Symbol::new(key),
         params: f.params,
         ret: f.ret,
+        ret_syntax: None,
         ret_tol_auto: f.ret_tol_auto,
         span: regolith_diag::Span {
             file: "std".to_owned(),
@@ -331,11 +333,12 @@ pub(super) fn layout_field(rd: &mut Rd<'_>, f: &[Tt<'_>]) -> R<LayoutField> {
 struct Sig {
     params: Vec<FnParam>,
     ret: Option<DeclTy>,
+    ret_syntax: Option<TypeSyntax>,
     ret_tol_auto: bool,
 }
 
 /// A signature `name(p: T [+/- auto], ..) [-> R [+/- auto]]` from its text.
-fn parse_sig(text: &str) -> Option<Sig> {
+fn parse_sig(text: &str, base: u32, refused: &mut Option<Finding>) -> Option<Sig> {
     let open = text.find('(')?;
     let mut depth = 0_i32;
     let mut close = None;
@@ -355,26 +358,68 @@ fn parse_sig(text: &str) -> Option<Sig> {
     for p in split_top(&text[open + 1..close])? {
         let (n, ty) = p.split_once(':')?;
         let (ty, tol_auto) = split_tol(ty);
+        let (decl, syntax) = read_ty_text(text, ty, base, refused)?;
         params.push(FnParam {
             name: Symbol::new(n.trim()),
-            ty: parse_ty(ty)?,
+            ty: decl,
+            syntax,
             tol_auto,
         });
     }
     let tail = text[close + 1..].trim();
-    let (ret, ret_tol_auto) = match tail.strip_prefix("->") {
+    let (ret, ret_syntax, ret_tol_auto) = match tail.strip_prefix("->") {
         Some(r) => {
             let (r, tol) = split_tol(r);
-            (Some(parse_ty(r)?), tol)
+            let (decl, syntax) = read_ty_text(text, r, base, refused)?;
+            (Some(decl), syntax, tol)
         }
-        None if tail.is_empty() => (None, false),
+        None if tail.is_empty() => (None, None, false),
         None => return None,
     };
     Some(Sig {
         params,
         ret,
+        ret_syntax,
         ret_tol_auto,
     })
+}
+
+/// The declared type of `ty`, a piece of `text` (which starts at offset `base` of the source), and
+/// its syntax when it uses an outcome form or an inferred argument. A spelling the spec refuses is
+/// left in `refused`.
+fn read_ty_text(
+    text: &str,
+    ty: &str,
+    base: u32,
+    refused: &mut Option<Finding>,
+) -> Option<(DeclTy, Option<TypeSyntax>)> {
+    if !ty.contains(['?', '!']) && !ty.contains("..") {
+        return Some((parse_ty(ty)?, None));
+    }
+    let at = ty.as_ptr() as usize - text.as_ptr() as usize;
+    let at = base + u32::try_from(at).ok()?;
+    match outcome::parse_type(ty, at) {
+        Ok(t) => {
+            let plain = plain_of(&t)?;
+            Some((parse_ty(plain)?, Some(t)))
+        }
+        Err(TypeError::Refused(f)) => {
+            *refused = Some(f);
+            None
+        }
+        Err(TypeError::Unread(_)) => None,
+    }
+}
+
+/// The name at the bottom of an outcome type: the type the image would hold for its ok value.
+fn plain_of(t: &TypeSyntax) -> Option<&str> {
+    match &t.kind {
+        TypeKind::Named(n) => Some(n),
+        TypeKind::Paren(i) | TypeKind::Optional(i) => plain_of(i),
+        TypeKind::Outcome { ok, .. } => plain_of(ok),
+        TypeKind::Ctor { prefix, inner } if prefix.starts_with('&') => plain_of(inner),
+        TypeKind::Ctor { .. } => None,
+    }
 }
 
 /// A type text without its `+/- auto` suffix, and whether it had one.
@@ -399,13 +444,27 @@ pub(super) fn read_fn(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<FnItem> {
     let body = ts.iter().position(|t| matches!(t, Tt::Block(_)));
     let end = body.map_or(span.end, |b| ts[b].span().start);
     let sig = Span::new(ts[1].span().start, end).text(rd.src);
-    let Some(f) = parse_sig(sig) else {
+    let sig = sig.trim_end().trim_end_matches(';');
+    let mut refused = None;
+    let Some(f) = parse_sig(sig, ts[1].span().start, &mut refused) else {
+        if let Some(f) = refused {
+            let why = format!("{}: write `{}`", f.slug, f.fixit.as_deref().unwrap_or(""));
+            let stop = rd.user_note(f.code, f.span, why);
+            if let (Some(fix), Some(d)) = (f.fixit, rd.diags.pop()) {
+                rd.diags.push(d.fixit(regolith_diag::FixIt {
+                    text: format!("write `{fix}`"),
+                    replace: None,
+                }));
+            }
+            return Err(stop);
+        }
         return Err(unsupported_at(&ts[1..], rd.src, SHAPE).into());
     };
     Ok(FnItem {
         name: Symbol::new(name),
         params: f.params,
         ret: f.ret,
+        ret_syntax: f.ret_syntax,
         ret_tol_auto: f.ret_tol_auto,
         span: rd.span(span),
         body: body.map(|b| rd.span(ts[b].span())),

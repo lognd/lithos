@@ -468,6 +468,7 @@ pub(crate) struct Reading<'a> {
     layouts: Vec<crate::types::LayoutItem>,
     shared: Vec<crate::types::SharedItem>,
     fns: Vec<crate::types::FnItem>,
+    errors: Vec<crate::outcome::ErrorItem>,
     /// The `unmodelled` sets, file-level and task-owned, and the claims (read, carried).
     unmodelled: Vec<crate::types::UnmodelledSet>,
     requires: Vec<crate::types::Require>,
@@ -501,6 +502,7 @@ impl<'a> Reading<'a> {
             layouts: Vec::new(),
             shared: Vec::new(),
             fns: Vec::new(),
+            errors: Vec::new(),
             unmodelled: Vec::new(),
             requires: Vec::new(),
             progress: Vec::new(),
@@ -573,7 +575,7 @@ impl<'a> Reading<'a> {
 
     /// One name of the program's scope; a second declaration is refused.
     fn declare(&mut self, rd: &Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
-        const DECLARING: [&str; 8] = [
+        const DECLARING: [&str; 9] = [
             "let",
             "task",
             "const",
@@ -582,6 +584,7 @@ impl<'a> Reading<'a> {
             "plant",
             "fn",
             "unmodelled",
+            "error",
         ];
         if !DECLARING.contains(&head) {
             return Ok(());
@@ -750,6 +753,15 @@ impl<'a> Reading<'a> {
             "const" | "layout" | "shared" | "plant" | "fn" => {
                 self.read_unbuilt(rd, head, &ts, n.span)
             }
+            "error" => match crate::outcome::parse_error_item(n.span.text(rd.src), n.span.start) {
+                Ok(e) => {
+                    self.errors.push(e);
+                    Ok(())
+                }
+                Err(_) => {
+                    Err(unsupported_at(&ts, rd.src, "`error <Name> = <member> | ..;`").into())
+                }
+            },
             "use" => Ok(()), // read from the AST `use` header by `check`
             "policy" => {
                 let p = policy::read(rd, &ts, n.span).inspect_err(|e| {
@@ -996,6 +1008,7 @@ impl<'a> Reading<'a> {
             layouts: self.layouts,
             shared: self.shared,
             fns: self.fns,
+            errors: self.errors,
             unmodelled: self.unmodelled,
             requires: self.requires,
             progress: self.progress,

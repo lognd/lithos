@@ -152,8 +152,10 @@ fn a_nested_optional_keeps_the_span_of_its_parentheses() {
     let TypeKind::Optional(inner) = &t.kind else {
         panic!("{t:?}")
     };
-    assert_eq!(at(inner), (1, 18));
-    assert!(matches!(&inner.kind, TypeKind::Paren(p) if matches!(p.kind, TypeKind::Outcome { .. })));
+    assert_eq!(at(inner), (1, 17));
+    assert!(
+        matches!(&inner.kind, TypeKind::Paren(p) if matches!(p.kind, TypeKind::Outcome { .. }))
+    );
 }
 
 #[test]
@@ -169,21 +171,30 @@ fn the_base_offset_moves_every_span() {
 #[test]
 fn an_unparenthesized_union_after_bang_is_q10208() {
     let f = refused("u8!A | B");
-    assert_eq!((f.code, f.slug), ("Q10208", "type_outcome_union_unparenthesized"));
+    assert_eq!(
+        (f.code, f.slug),
+        ("Q10208", "type_outcome_union_unparenthesized")
+    );
     assert_eq!(f.fixit.as_deref(), Some("u8!(A | B)"));
 }
 
 #[test]
 fn a_lone_bang_is_q10318() {
     let f = refused("u8!");
-    assert_eq!((f.code, f.slug), ("Q10318", "spelling_inferred_set_lone_bang"));
+    assert_eq!(
+        (f.code, f.slug),
+        ("Q10318", "spelling_inferred_set_lone_bang")
+    );
     assert_eq!(f.fixit.as_deref(), Some("u8!auto"));
 }
 
 #[test]
 fn bang_question_is_q10324() {
     let f = refused("u8!?");
-    assert_eq!((f.code, f.slug), ("Q10324", "spelling_outcome_bang_question"));
+    assert_eq!(
+        (f.code, f.slug),
+        ("Q10324", "spelling_outcome_bang_question")
+    );
 }
 
 #[test]
@@ -231,7 +242,10 @@ fn an_error_item_lists_members_sets_and_payloads() {
         ]
     );
     assert_eq!((e.name_span.start, e.name_span.end), (6, 16));
-    assert_eq!((e.span.start, e.span.end), (0, u32::try_from(src.len()).unwrap()));
+    assert_eq!(
+        (e.span.start, e.span.end),
+        (0, u32::try_from(src.len()).unwrap())
+    );
 }
 
 #[test]

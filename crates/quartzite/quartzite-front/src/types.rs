@@ -1290,6 +1290,9 @@ pub struct FnParam {
     pub name: Symbol,
     /// The type.
     pub ty: DeclTy,
+    /// The type as written, when it uses an outcome form (`?T`, `T!E`) or an inferred argument; `ty`
+    /// is then the type at the bottom of it (IC bump: additive).
+    pub syntax: Option<crate::outcome::TypeSyntax>,
     /// `+/- auto` after the type: the tolerance is the caller's.
     pub tol_auto: bool,
 }
@@ -1304,6 +1307,8 @@ pub struct FnItem {
     pub params: Vec<FnParam>,
     /// The return type; `None` for none.
     pub ret: Option<DeclTy>,
+    /// The return type as written, when it uses an outcome form (IC bump: additive).
+    pub ret_syntax: Option<crate::outcome::TypeSyntax>,
     /// `+/- auto` after the return type.
     pub ret_tol_auto: bool,
     /// The item.
@@ -2109,6 +2114,8 @@ pub struct Items {
     pub shared: Vec<SharedItem>,
     /// `fn` items.
     pub fns: Vec<FnItem>,
+    /// `error` items (IC bump: additive).
+    pub errors: Vec<crate::outcome::ErrorItem>,
     /// `unmodelled` sets, file-level and task-owned, in source order (read, not lowered).
     pub unmodelled: Vec<UnmodelledSet>,
     /// `require` claims (read, not lowered).
