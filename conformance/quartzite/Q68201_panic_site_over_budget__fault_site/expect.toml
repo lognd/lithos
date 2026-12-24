@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q68201_panic_site_over_budget__fault_site/
+schema = 1
+code = "Q68201"
+slug = "panic_site_over_budget"
+emitter = "quartzite"
+stage = 6
+[[refuse]]
+at = "src/main.qz:2:12"
+message_contains = ["panic_sites"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,3 @@
+budget { panic_sites: 0 }
+task t() { fault(.dma_transfer); }
+run t() every 10ms deadline 10ms budget 5us on .fault -> reset_system;
