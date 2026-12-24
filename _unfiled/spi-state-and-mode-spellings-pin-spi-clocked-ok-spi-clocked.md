@@ -7,10 +7,10 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T07:16:23Z"
-updated = "2026-12-24T07:16:57Z"
+updated = "2026-12-24T07:21:26Z"
 scope = ["crates/quartzite/quartzite-front/src/items/stateform.rs"]
 
 [[acceptance]]
 text = "Spi state and mode spellings agree across tests, corpus and spec"
-bound = false
+bound = true
 +++
