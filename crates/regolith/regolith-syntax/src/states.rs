@@ -65,11 +65,31 @@ impl Bracket<'_, '_> {
         p > 0 && self.at(p - 1).end == self.at(p).start
     }
 
-    /// `state ("|" state)*`; the position after it.
-    fn set(&self, mut p: usize) -> Result<usize, Refusal> {
+    /// `state ("|" state)*`; the position after it. `lone` is the word that may stand in the
+    /// place of the whole set: `_` before the arrow, `_` or `same` after it (N14-M242).
+    fn set(&self, mut p: usize, after_arrow: bool) -> Result<usize, Refusal> {
+        let lone = match self.text(p) {
+            Some("_") => true,
+            Some("same") => after_arrow,
+            _ => false,
+        };
+        if lone {
+            return match self.text(p + 1) {
+                Some("|") => Err((
+                    self.at(p + 1),
+                    "`_` and `same` stand alone, never in a `|` list",
+                )),
+                _ => Ok(p + 1),
+            };
+        }
         loop {
             if !self.text(p).is_some_and(is_state) {
-                return Err((self.at(p), "a state is a capitalized name"));
+                let msg = match self.text(p) {
+                    Some("same") if !after_arrow => "`same` stands after an arrow, alone",
+                    Some("_" | "same") => "`_` and `same` stand alone, never in a `|` list",
+                    _ => "a state is a capitalized name",
+                };
+                return Err((self.at(p), msg));
             }
             p += 1;
             if self.text(p) != Some("|") {
@@ -82,7 +102,6 @@ impl Bracket<'_, '_> {
     /// One outcome of an exit; the position after it.
     fn outcome(&self, p: usize) -> Result<usize, Refusal> {
         match self.text(p) {
-            Some("cancelled") => Err((self.at(p), "`cancelled` is not an outcome of an exit")),
             Some(".") if self.is_word(p + 1) && self.glued(p + 1) => Ok(p + 2),
             Some(_) if self.is_word(p) => Ok(p + 1),
             _ => Err((self.at(p), "an outcome is a name or `.case`")),
@@ -115,7 +134,7 @@ impl Bracket<'_, '_> {
             if self.text(p) != Some("->") {
                 return Err((self.at(p), "an exit names the states it ends in with `->`"));
             }
-            p = self.set(p + 1)?;
+            p = self.set(p + 1, true)?;
         }
     }
 }
@@ -123,10 +142,10 @@ impl Bracket<'_, '_> {
 /// Check the content of a static bracket: `state_set ["->" state_set] ("," on_exit)* [","]`.
 pub(crate) fn check(src: &str, inner: &[Item<'_>], close: Span) -> Result<(), Refusal> {
     let b = Bracket { src, inner, close };
-    let mut p = b.set(0)?;
+    let mut p = b.set(0, false)?;
     let arrow = b.text(p) == Some("->");
     if arrow {
-        p = b.set(p + 1)?;
+        p = b.set(p + 1, true)?;
     }
     b.exits(p, arrow)
 }

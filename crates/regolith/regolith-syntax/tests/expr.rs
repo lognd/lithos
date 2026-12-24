@@ -547,12 +547,12 @@ fn R10201_syntax_unexpected__state_words_refuse() {
         QZ,
         "R10201",
         1,
-        50,
+        49,
     );
     // `_` is never in a `|` list
     refuse("let v: Valve[_ | Open -> Open] = x;", QZ, "R10201", 1, 16);
     refuse("let v: Valve[Open | _ -> Open] = x;", QZ, "R10201", 1, 21);
-    refuse("let v: Valve[Open -> Open | _] = x;", QZ, "R10201", 1, 28);
+    refuse("let v: Valve[Open -> Open | _] = x;", QZ, "R10201", 1, 29);
     // `any` is no word of the bracket
     refuse("let v: Valve[any -> Closed] = x;", QZ, "R10201", 1, 14);
     // `cancelled` is an outcome, not a state
