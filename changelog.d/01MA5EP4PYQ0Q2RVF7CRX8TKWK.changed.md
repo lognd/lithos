@@ -1,0 +1,1 @@
+lithos 13 compiler: a malformed carry is R00814 carry_schema_invalid and every R008xx range ends there; the 13.9 thermal print names its reason word and level; only the release record lock_hash is set aside; the 13.11 stage-1/2 table is complete (audit B LB-L3, N14-L716, N14-L729, N14-L730).

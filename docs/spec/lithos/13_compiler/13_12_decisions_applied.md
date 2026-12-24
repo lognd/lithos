@@ -11,7 +11,7 @@ The compiler architecture has no undecided item. The decisions this chapter appl
 | Q26 | no product publishes a domain IR excerpt as a carry kind; view records cover display (13.6) | a domain IR carry would be a second, unchecked interface between products |
 | Q51 | `module` is not a G word in quartzite (a source file is an implicit module); in galena and cuprite it is an R item head (13.11) | quartzite has no `module` item |
 | Q153 | a construct outside the compiler's tier is refused at stage 1 with the product's tier code, never ignored (13.4) | one visible refusal per construct |
-| Q160 | a clean run prints the summary record with zero counts (13.8) | a silent run is indistinguishable from a crash |
+| Q160 | a clean run prints the summary record with zero counts (13.11, The format) | a silent run is indistinguishable from a crash |
 | Q286 | a value in the wrong dimension is the type spine's ordinary refusal: `R25301 kind_mismatch` (13.5) | every kind fixes its dimension, so a dimension mismatch is a missing kind-table row; one error mode, one code (CANON K30 rule 8) |
 | Q420 | `R00810 signature_invalid` covers every signed section (13.3) | one signature rule |
 | U-D3 | no product crate depends on another; `lithos-io` is the one writer crate, linked by `lithos` and by every product binary (13.1, 13.8) | makes "compilers write nothing" implementable without a daemon and keeps products independently buildable |
@@ -24,7 +24,7 @@ The compiler architecture has no undecided item. The decisions this chapter appl
 | U-D22 | exit classes 0 to 5, ordered `5 > 4 > 3 > 2 > 1 > 0` (13.8) | a design refusal never hides a tamper signal |
 | U-D23 | a producer reads only its request JSON, in a cleared environment, and returns records (13.8) | producer output is a function of its request |
 | U-D47 | a `Proof@1` request records `unit_source_hash`, `facet_set_hash` and `lock_hash` as named fields (13.6, 13.10) | a stale proof names the input that moved |
-| U-D51 | the gated hosts are x86_64-linux and aarch64-macos; the determinism test runs on both (13.10); aarch64-macos is supported, not a gate, decision N14-M237 | bit identity is claimed only where it is tested |
+| U-D51 | the gated host is x86_64-linux and the determinism test runs there (13.10); aarch64-macos is supported, not a gate (decision N14-M237, which amends U-D51's two gated hosts) | bit identity is claimed only where it is tested |
 | U-D62 | conformance cards are installed with the toolchain and printed by `lithos explain` (13.11) | the explanation of a code travels with the code |
 | U-D67 | `lithos fmt` drops a trailing `;` after a `}` body (13.4) | one canonical layout |
 | CH13-D1 | a release build refuses a missing, stale, refused or older release record as `R26341 ledger_not_released` (13.5, 13.8) | `R26310 proof_stale` is the staleness code under CANON K32; the release-record refusal needs its own number, and `R26341 ledger_not_released` is the next free `R263nn` (CANON K30 rule 4) |
