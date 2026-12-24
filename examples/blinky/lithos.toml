@@ -1,5 +1,5 @@
 # Blinky workspace (lithos 10.2). No toolchain release exists, so the build hash is a
-# placeholder that `qz` does not compare (on any host: the key is a label, not checked) (N14-L425). A product table is optional (lithos 10.2, Product tables): `[quartzite] version = "0"` below is written out to show the form and only pins the tier the toolchain carries; `[cuprite]` is left out because it would add no key. The `build` key names a host as a label, not a checked value, so the one entry serves every host, Windows included.
+# placeholder that `qz` does not compare (on any host: the key is a label, not checked) (N14-L425). A product table is optional (lithos 10.2, Product tables): the quartzite table below is written out to show the form and only pins the tier the toolchain carries; `[cuprite]` is left out because it would add no key. The `build` key names a host as a label, not a checked value, so the one entry serves every host, Windows included.
 edition = "0.1"
 
 [workspace]
