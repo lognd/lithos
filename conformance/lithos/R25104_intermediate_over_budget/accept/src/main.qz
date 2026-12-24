@@ -1,0 +1,2 @@
+budget { width: 32bit }
+fn mask(ncols: int<1..=32>) -> u32 { let m = u32.low_bits(ncols); return m; }

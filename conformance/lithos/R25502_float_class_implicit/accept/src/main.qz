@@ -1,0 +1,1 @@
+fn mag(x: f32 in 0..=1e6) -> f32 { sqrt(x) }

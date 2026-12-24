@@ -1,10 +1,12 @@
+# case: conformance/lithos/R25506_float_equality/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "R25506"
 slug = "float_equality"
-stage = 2
 emitter = "kernel(type_spine)"
-tier = "v0"
-section = "lithos/04_regolith/4_11_diagnostic_registry.md"
-message_contains = []
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:35"
+message_contains = ["=="]
+witness = {}
+[accept]
+allow = []

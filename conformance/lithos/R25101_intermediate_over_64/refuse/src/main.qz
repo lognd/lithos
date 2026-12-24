@@ -1,0 +1,1 @@
+fn f(a: fixed<i32, 0>) -> fixed<i32, 0> { return ((a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a)).to(fixed<i32, 0>, .round); }
