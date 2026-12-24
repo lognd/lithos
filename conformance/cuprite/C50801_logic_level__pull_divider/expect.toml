@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C50801_logic_level__pull_divider/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C50801"
+slug = "logic_level"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = []
