@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/regolith/regolith-syntax/src/states.rs", "crates/regolith/regolith-syntax/tests/expr.rs", "crates/regolith/regolith-syntax/tests/fmt_r2.rs"]
+at = "2026-12-24T08:24:14Z"
+actor = "logandapp"
+rev = 1
