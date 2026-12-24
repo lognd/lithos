@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T07:16:23Z"
-updated = "2026-12-24T07:21:26Z"
+updated = "2026-12-24T07:33:38Z"
 scope = ["crates/quartzite/quartzite-front/src/items/stateform.rs"]
 
 [[acceptance]]
