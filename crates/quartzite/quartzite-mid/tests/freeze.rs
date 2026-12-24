@@ -1,15 +1,53 @@
 //! Freeze test of IC-QZ, `quartzite-mid` (lithos 14.4.2 item 1; decision N14-L412): every public
 //! signature, as a function pointer, and the unchecked list of quartzite 29.5.5 (decision N14-Q252).
-//! It calls no stub, since every body is `todo!()`.
+//! The stage 3 to 6 entry points are each called once on `e2e/blinky`.
 
 // A frozen signature is written out whole; factoring it into aliases would hide the contract.
 #![allow(clippy::type_complexity)]
 
-use quartzite_front::{Board, Checked, FactDb};
+use quartzite_front::{Board, Checked, FactDb, File, bind_board, check_program, compile_facts};
 use quartzite_mid::{
     Context, ContextKind, Graph, Lowered, MidFailure, Taken, UNCHECKED_SLICE_2, context_graph,
     lower, lower_all,
 };
+use regolith_carry::{KindRegistry, PROFILE_V1, parse};
+use regolith_diag::Symbol;
+
+const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
+
+fn read(rel: &str) -> Vec<u8> {
+    let p = quartzite_corpus::root().join("../../..").join(rel);
+    std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// Stages 0 to 2 for `e2e/blinky`, with the program text replaced by `source` when given.
+fn front(source: Option<&str>) -> (Checked, Board, FactDb) {
+    let case = quartzite_corpus::root().join("e2e/blinky");
+    let st = quartzite_corpus::read_source(&case).expect("e2e/blinky/source.toml");
+    let fact_bytes: Vec<Vec<u8>> = st.facts.iter().map(|f| read(f)).collect();
+    let fact_files: Vec<File<'_>> = st
+        .facts
+        .iter()
+        .zip(&fact_bytes)
+        .map(|(p, b)| File { path: p, bytes: b })
+        .collect();
+    let facts = compile_facts(&fact_files).expect("the G474 fact files compile");
+    let carry = parse(
+        &read(&st.carries[0]),
+        KindRegistry::builtin(),
+        &[PROFILE_V1],
+    )
+    .expect("the sensor_board rev b carry is accepted");
+    let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("the board binds");
+    let text = source.map_or_else(|| read(BLINKY), |s| s.as_bytes().to_vec());
+    let files = [File {
+        path: BLINKY,
+        bytes: &text,
+    }];
+    let checked = check_program(&Symbol::new(st.program.as_str()), &files, &board, &facts)
+        .expect("the program checks");
+    (checked, board, facts)
+}
 
 #[test]
 fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
@@ -61,6 +99,35 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _ = |l: quartzite_mid::Lowered| l.regions;
     // IC-QZ bump ~A1J3Q5W (N14-L459): `BodyInput.period_s`, the run period of the task; additive.
     let _ = |b: &quartzite_mid::body::BodyInput<'_>| b.period_s.is_some();
+
+    // Behaviour: the blinky program gets a context graph that starts at `boot` and names every
+    // unchecked item, lowers to units, and `lower_all` agrees with `lower`.
+    let (checked, board, facts) = front(None);
+    let g = context_graph(&checked, &board, &facts).expect("blinky's context graph");
+    assert_eq!(g.contexts()[0].name.as_str(), "boot");
+    assert_eq!(g.contexts()[0].kind, ContextKind::Boot);
+    assert_eq!(g.unchecked(), UNCHECKED_SLICE_2);
+    assert!(
+        g.ledger_line().starts_with("runtime:"),
+        "{}",
+        g.ledger_line()
+    );
+    let one = lower(&checked, &g, &board, &facts).expect("blinky lowers");
+    assert!(!one.units.is_empty(), "lowering yields units");
+    let all = lower_all(&checked, &g, &board, &facts).expect("blinky lowers, every refusal");
+    assert_eq!(all.units.len(), one.units.len());
+    // Fail closed: without its `tick:` entry the program has no graph, `Q34401` and no units.
+    let text = String::from_utf8(read(BLINKY)).expect("UTF-8");
+    let tick = "    tick: periodic(board.tim6, at: 1kHz),\n";
+    assert!(text.contains(tick), "blinky.qz holds its tick entry");
+    let (checked, board, facts) = front(Some(&text.replacen(tick, "", 1)));
+    match context_graph(&checked, &board, &facts) {
+        Err(MidFailure::User(ds)) => {
+            let codes: Vec<String> = ds.iter().map(|d| d.code().to_string()).collect();
+            assert_eq!(codes, ["Q34401"]);
+        }
+        other => panic!("a missing tick must be Q34401, got {other:?}"),
+    }
 }
 
 #[test]

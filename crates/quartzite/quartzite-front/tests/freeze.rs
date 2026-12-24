@@ -18,6 +18,53 @@ use regolith_diag::{Diagnostic, Span, Symbol};
 use regolith_num::Exact;
 use regolith_tir::FactBase;
 
+const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.toml";
+const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
+const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
+
+fn read(rel: &str) -> Vec<u8> {
+    let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../..")
+        .join(rel);
+    std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// The fact files the blinky case names, compiled.
+fn facts() -> FactDb {
+    let toml = String::from_utf8(read(SOURCE_TOML)).expect("utf-8");
+    let files: Vec<(String, Vec<u8>)> = toml
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix('"')?.split('"').next())
+        .filter(|p| {
+            std::path::Path::new(p)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("qzp") || e.eq_ignore_ascii_case("qzf"))
+        })
+        .map(|p| (p.to_owned(), read(p)))
+        .collect();
+    let refs: Vec<File<'_>> = files
+        .iter()
+        .map(|(p, b)| File { path: p, bytes: b })
+        .collect();
+    compile_facts(&refs).expect("the blinky facts compile")
+}
+
+fn carry() -> Carry {
+    regolith_carry::parse(
+        &read(CARRY),
+        regolith_carry::KindRegistry::builtin(),
+        &[regolith_carry::PROFILE_V1],
+    )
+    .expect("the sensor_board carry is accepted")
+}
+
+fn codes(f: FrontFailure) -> Vec<String> {
+    match f {
+        FrontFailure::User(ds) => ds.iter().map(|d| d.code().to_string()).collect(),
+        FrontFailure::Defect(d) => panic!("a defect, not a user diagnostic: {d:?}"),
+    }
+}
+
 #[test]
 fn the_fact_compiler_signatures_are_the_frozen_ones() {
     let _: fn(&[File<'_>]) -> Result<FactDb, FrontFailure> = compile_facts;
@@ -55,6 +102,24 @@ fn the_fact_compiler_signatures_are_the_frozen_ones() {
         &'a quartzite_front::SenseChain,
         Option<u32>,
     ) -> Result<&'a quartzite_front::ChainMap, String> = quartzite_front::SenseChain::map_for;
+
+    // Behaviour: the blinky facts compile, and a lookup of a name no fact states is `None`.
+    let db = facts();
+    assert!(!db.part().as_str().is_empty(), "the part is named");
+    assert!(db.vector_words() > 0, "the part has a vector table");
+    assert!(db.region(&Symbol::new("no_such_region")).is_none());
+    assert!(db.peripheral(&Symbol::new("no_such_peripheral")).is_none());
+    // Fail closed: a fact file that is not valid is refused with a diagnostic, never skipped.
+    let bad = [File {
+        path: "bad.qzp",
+        bytes: b"not a fact file {{{",
+    }];
+    match compile_facts(&bad) {
+        Err(FrontFailure::Defect(d)) => {
+            assert!(format!("{d:?}").contains("the fact form `not`"), "{d:?}");
+        }
+        other => panic!("garbage must be refused as an unread fact form, got {other:?}"),
+    }
 }
 
 #[test]
@@ -68,12 +133,60 @@ fn the_board_binding_signatures_are_the_frozen_ones() {
     let _: fn(&Board) -> bool = Board::has_identity;
     let _: fn(&Board) -> Result<Option<Exact>, FrontFailure> = Board::sysclk_hz;
     let _: fn(&Board) -> &FactBase = Board::fact_base;
+
+    // Behaviour: the sensor_board carry binds to the blinky facts; a carry whose kind is not
+    // registered is refused `R00803` before any stage 1 work.
+    let db = facts();
+    let b = bind_board(&Symbol::new("board"), &carry(), &db).expect("the board binds");
+    assert_eq!(b.alias().as_str(), "board");
+    assert_eq!(b.mcu().as_str(), "u2");
+    assert_eq!(b.pin(&Symbol::new("led")).map(|p| p.bit), Some(5));
+    assert!(b.pin(&Symbol::new("no_such_net")).is_none());
+    assert_eq!(
+        b.sysclk_hz().expect("one run clock"),
+        Some(Exact::from_int(170_000_000))
+    );
+    let mut c = carry();
+    c.header_mut().set("kind", "NoSuchKind@1");
+    assert_eq!(
+        codes(bind_board(&Symbol::new("board"), &c, &db).expect_err("refused")),
+        ["R00803"]
+    );
 }
 
 #[test]
 fn the_check_program_signature_is_the_frozen_one() {
     let _: fn(&Symbol, &[File<'_>], &Board, &FactDb) -> Result<Checked, FrontFailure> =
         check_program;
+
+    // Behaviour: the blinky program checks to one program name with tasks; with its source cut
+    // to nothing, `check_program` returns a refusal and not a program.
+    let db = facts();
+    let board = bind_board(&Symbol::new("board"), &carry(), &db).expect("the board binds");
+    let src = read(BLINKY);
+    let ok = check_program(
+        &Symbol::new("blinky"),
+        &[File {
+            path: "blinky.qz",
+            bytes: &src,
+        }],
+        &board,
+        &db,
+    )
+    .expect("blinky checks");
+    assert_eq!(ok.program.as_str(), "blinky");
+    assert!(!ok.items.tasks.is_empty(), "blinky has a task");
+    assert!(ok.items.runtime.is_some(), "blinky has a runtime block");
+    let cut = check_program(
+        &Symbol::new("blinky"),
+        &[File {
+            path: "blinky.qz",
+            bytes: b"task {{{",
+        }],
+        &board,
+        &db,
+    );
+    assert!(!codes(cut.expect_err("a broken source is refused")).is_empty());
 }
 
 #[test]
@@ -134,6 +247,61 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
         l: Box::new(l),
         r: Box::new(r),
     };
+
+    // Behaviour: a record built by the frozen constructor is equal to itself and to nothing that
+    // differs in its one field, and the facts carry the bumped records for the 170 MHz plan.
+    let at = |line| Span {
+        file: "blinky.qz".to_owned(),
+        line,
+        col: 1,
+        end_line: line,
+        end_col: 2,
+    };
+    let a = Stmt::BoardPath {
+        path: Symbol::new("board.led"),
+        span: at(3),
+    };
+    assert_eq!(
+        a,
+        Stmt::BoardPath {
+            path: Symbol::new("board.led"),
+            span: at(3)
+        }
+    );
+    assert_ne!(
+        a,
+        Stmt::BoardPath {
+            path: Symbol::new("board.other"),
+            span: at(3)
+        }
+    );
+    assert_eq!(
+        Rich::Ratio(Exact::from_int(3)),
+        Rich::Ratio(Exact::from_int(3))
+    );
+    assert_ne!(
+        Rich::Ratio(Exact::from_int(3)),
+        Rich::Ratio(Exact::from_int(4))
+    );
+    assert_eq!(
+        ParamTy::Shared(Symbol::new("T")),
+        ParamTy::Shared(Symbol::new("T"))
+    );
+    assert_ne!(
+        ParamTy::Shared(Symbol::new("T")),
+        ParamTy::Shared(Symbol::new("U"))
+    );
+    let db = facts();
+    let plan = db
+        .clock_plan(&Exact::from_int(170_000_000))
+        .expect("a 170 MHz clock plan");
+    assert_eq!(plan.sysclk_hz, Exact::from_int(170_000_000));
+    assert!(
+        !plan.apply.is_empty(),
+        "the plan applies at least one sequence"
+    );
+    // Fail closed: a clock no entry states is refused with a diagnostic, never guessed.
+    assert!(db.clock_plan(&Exact::from_int(7)).is_err());
 }
 
 #[test]
