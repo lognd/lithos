@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T22:49:58Z"
-updated = "2026-12-24T23:05:58Z"
+updated = "2026-12-24T23:06:26Z"
 labels = ["standalone", "creates:crates/lithos/magnetite/src/lib.rs"]
 scope = ["crates/lithos/magnetite/src/lib.rs"]
 
 [[acceptance]]
 text = "frob check reports no TEST001 for magnetite"
-bound = false
+bound = true
 +++
 
 Standalone: follow-up of RVVXSAJ: the renamed freeze test left two TEST001 findings

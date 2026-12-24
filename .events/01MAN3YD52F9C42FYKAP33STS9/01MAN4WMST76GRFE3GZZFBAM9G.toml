@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T23:06:26Z"
+digest = "5de4305231d54b5aef3e3949c096682f493b134434441a4fd864fe0d50374c11"
+exit_code = 0
+head = "be955b1fbf6727a578e9b20626a2b6e35a2194a0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b256d4a4-7967-46eb-9220-8315562626d2 with nextest profile: default
+    Starting 2 tests across 219 binaries (2022 tests skipped)
+        PASS [   0.010s] magnetite::freeze the_slice_3_manifest_reader_refuses_a_bare_manifest
+        PASS [   0.013s] magnetite::freeze the_slice_3_manifest_reader_reads_the_blinky_example
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.016s] 2 tests run: 2 passed, 2022 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_slice_3_manifest_reader"
+size = 664
+status = "measured"
+test_count = 2
+tests_digest = "8d3fd832c737d8613eab77fa0946fc803003591ad7ce94f762ea471c75993c84"
+at = "2026-12-24T23:06:26Z"
+actor = "logandapp"
+rev = 1
