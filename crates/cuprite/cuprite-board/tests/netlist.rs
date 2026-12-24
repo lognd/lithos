@@ -377,6 +377,13 @@ fn a_name_is_used_once_in_a_module_scope() {
                   module m_b() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n";
     let two = BOARD.replace("board sensor_board", &format!("{module}board sensor_board"));
     assert!(compile(&two).is_ok());
+}
+
+/// A name used twice inside one module is refused.
+#[test]
+fn a_name_is_used_once_inside_a_module() {
+    let module = "module m_a() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n\
+                  module m_b() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n";
     let dup = module.replace(
         "module m_b() {\n  part r1",
         "module m_b() {\n  part r2: generic.resistor { r: 1kohm, size: 0402 }\n  part r2",

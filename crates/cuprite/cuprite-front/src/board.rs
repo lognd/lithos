@@ -1946,15 +1946,15 @@ fn module_params(c: &mut Cursor<'_>) -> Result<(Vec<String>, Vec<Pos>), Failure>
     Ok((params, param_at))
 }
 
-/// Read a module body once as board entries, then step past it either way.
+/// Read a module body as board entries; one that is not built is stepped past as a group.
 fn module_skipping_body(c: &mut Cursor<'_>) -> Result<Option<Box<Board>>, Failure> {
     c.skip_until(&["{"]);
     let open = c.mark();
-    c.skip_group()?;
-    let end = c.mark();
-    c.rewind(open);
     let body = module_body(c);
-    c.rewind(end);
+    if body.is_none() {
+        c.rewind(open);
+        c.skip_group()?;
+    }
     Ok(body)
 }
 
