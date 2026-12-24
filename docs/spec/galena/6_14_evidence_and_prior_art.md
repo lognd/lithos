@@ -6,7 +6,7 @@ This section lists what galena's rules rest on and what each piece of evidence d
 
 ## Mined control-IP bugs (the update-coherence and I/O rules)
 
-Six of fifteen mined control-IP bugs are update coherence, across four public PWM cores (a small sample, not a rate); they are why `commit at`, commit groups and the holding rule (6.8) are v0 and cross-product (CANON K25).
+Six of the thirteen tabled control-IP bugs are update coherence, across four public PWM cores (a small sample, not a rate); they are why `commit at`, commit groups and the holding rule (6.8) are v0 and cross-product (CANON K25).
 
 | Evidence | What happened | Rule it backs |
 |---|---|---|

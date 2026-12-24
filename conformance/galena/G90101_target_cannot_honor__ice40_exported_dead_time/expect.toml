@@ -1,0 +1,17 @@
+schema = 1
+code = "G90101"
+slug = "target_cannot_honor"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:15:5"
+message_contains = ["t_dead_ctl", "t_co_skew_max"]
+witness = {}
+[[refuse]]
+code = "G90101"
+slug = "target_cannot_honor"
+at = "src/main.gln:14:15"
+message_contains = ["std.half_bridge", "t_co_skew_max"]
+witness = {}
+[accept]
+allow = []
