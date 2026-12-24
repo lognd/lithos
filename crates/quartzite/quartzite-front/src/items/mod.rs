@@ -52,6 +52,7 @@ pub use duty::duties;
 pub use pwm::compare as duty_compare;
 mod i2c;
 mod pct;
+mod pct_initial;
 mod policy;
 mod pwm;
 mod rat;
@@ -1114,6 +1115,11 @@ fn read_binding(
                 return Ok((None, constval::eval(rd, &v)?));
             }
             let ty = decl::read_ty(rd, &ts[3..at])?;
+            if let crate::types::DeclTy::Scalar(crate::types::Ty::Num(n)) = &ty
+                && n.dec >= 2
+            {
+                pct_initial::check(rd, n, &v)?;
+            }
             decl::check_value(rd, &ty, &v, layouts)?;
             Ok((Some(ty), constval::eval(rd, &v)?))
         }
