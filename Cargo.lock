@@ -65,7 +65,6 @@ version = "0.1.0"
 dependencies = [
  "cuprite-front",
  "regolith-carry",
- "regolith-diag",
  "regolith-hash",
  "regolith-num",
  "regolith-units",
