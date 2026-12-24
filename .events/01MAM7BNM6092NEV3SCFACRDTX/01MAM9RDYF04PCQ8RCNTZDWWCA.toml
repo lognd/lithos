@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "d744b190057f35a1fcf5bf32aa77d8acb655e70a"
+branch = "ticket/FACRDTX"
+pushed = false
+at = "2026-12-24T15:04:58Z"
+actor = "logandapp"
+rev = 1
