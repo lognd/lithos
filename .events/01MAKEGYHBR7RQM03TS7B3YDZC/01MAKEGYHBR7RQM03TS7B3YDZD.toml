@@ -1,0 +1,9 @@
+kind = "create"
+title = "Spi state and mode spellings: pin Spi[Clocked] ok, Spi<Clocked> and Spi<Tx> refused"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["Spi state and mode spellings agree across tests, corpus and spec"]
+at = "2026-12-24T07:16:23Z"
+actor = "logandapp"
+rev = 1

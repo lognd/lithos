@@ -1,0 +1,14 @@
++++
+id = "01MAKEGYHBR7RQM03TS7B3YDZC"
+title = "Spi state and mode spellings: pin Spi[Clocked] ok, Spi<Clocked> and Spi<Tx> refused"
+type = "task"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-24T07:16:23Z"
+updated = "2026-12-24T07:16:23Z"
+
+[[acceptance]]
+text = "Spi state and mode spellings agree across tests, corpus and spec"
+bound = false
++++
