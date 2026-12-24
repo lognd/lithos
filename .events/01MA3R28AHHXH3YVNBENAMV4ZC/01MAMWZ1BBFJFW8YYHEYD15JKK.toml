@@ -1,0 +1,30 @@
+kind = "evidence"
+captured_at = "2026-12-24T20:47:57Z"
+digest = "a8cfecff7fd0445fa91a2d8834587e0bc3049ed3418a207c81def44dbba01f8d"
+exit_code = 0
+head = "837a65988e84f5a70844dfdd10747e8e07f89791"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8ae8f538-0d54-40e3-8fc4-125933700b7d with nextest profile: default
+    Starting 7 tests across 1 binary (1 binary skipped)
+        PASS [   0.058s] quartzite-emit::stage9 an_image_stage9_cannot_read_is_refused_never_passed
+        PASS [   0.098s] quartzite-emit::stage9 a_pool_load_outside_its_pool_is_an3
+        PASS [   0.171s] quartzite-emit::stage9 trusted_rows_are_named_for_the_grade_line_an5
+        PASS [   0.207s] quartzite-emit::stage9 frame_from_every_sp_change_over_the_cfg_equals_frame_bytes
+        PASS [   0.454s] quartzite-emit::stage9 a_loop_without_a_bound_row_or_an_irreducible_graph_is_a_compiler_defect_an6
+        PASS [   0.713s] quartzite-emit::stage9 every_executable_byte_is_in_a_block_or_a_foreign_extent
+        PASS [   1.067s] quartzite-emit::stage9 each_an3_refusal_names_its_cause
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.067s] 7 tests run: 7 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-emit -E binary(stage9)"
+size = 1158
+status = "measured"
+test_count = 7
+tests_digest = "179b5ca1bd227cf82cda4ca2ce106621da0378a6fd2e57f5610ef587ad31776d"
+at = "2026-12-24T20:47:57Z"
+actor = "logandapp"
+rev = 1
