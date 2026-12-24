@@ -436,6 +436,7 @@ impl P<'_> {
     }
 }
 
+// frob:accept DUP002 because="ErrorMember is a plain record; the match spans its fields and the next declaration; drop when frob ~ZQQAAW6 ships"
 /// One member of an `error` item.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorMember {

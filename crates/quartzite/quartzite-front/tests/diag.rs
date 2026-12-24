@@ -521,6 +521,37 @@ fn reset_cases() -> Vec<Case> {
 
 const POLICY_IDENTITY: &str = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
 
+/// The rows of the outcome-spelling refusals in a fn signature.
+fn outcome_spelling_cases() -> Vec<Case> {
+    vec![
+        case(
+            "an outcome error set with a bare `|`",
+            "Q10208",
+            program(&format!("{}fn f(k: u8) -> u8!A | B;\n", blinky())),
+        ),
+        case(
+            "a `none` member in an error set",
+            "Q10301",
+            program(&format!("{}fn f(k: u8) -> u8!(A | none);\n", blinky())),
+        ),
+        case(
+            "a lone `!` for an inferred set",
+            "Q10318",
+            program(&format!("{}fn f(k: u8) -> u8!;\n", blinky())),
+        ),
+        case(
+            "`!?` for an outcome",
+            "Q10324",
+            program(&format!("{}fn f(k: u8) -> u8!?;\n", blinky())),
+        ),
+        case(
+            "`<..>` for an inferred argument",
+            "Q10329",
+            program(&format!("{}fn f(s: Sensor<..>);\n", blinky())),
+        ),
+    ]
+}
+
 /// The rows of the items block: one input per item-level code.
 #[allow(clippy::too_many_lines)] // one case per item-level code
 fn item_cases() -> Vec<Case> {
@@ -888,31 +919,6 @@ fn item_cases() -> Vec<Case> {
             )),
         ),
         case(
-            "an outcome error set with a bare `|`",
-            "Q10208",
-            program(&format!("{}fn f(k: u8) -> u8!A | B;\n", blinky())),
-        ),
-        case(
-            "a `none` member in an error set",
-            "Q10301",
-            program(&format!("{}fn f(k: u8) -> u8!(A | none);\n", blinky())),
-        ),
-        case(
-            "a lone `!` for an inferred set",
-            "Q10318",
-            program(&format!("{}fn f(k: u8) -> u8!;\n", blinky())),
-        ),
-        case(
-            "`!?` for an outcome",
-            "Q10324",
-            program(&format!("{}fn f(k: u8) -> u8!?;\n", blinky())),
-        ),
-        case(
-            "`<..>` for an inferred argument",
-            "Q10329",
-            program(&format!("{}fn f(s: Sensor<..>);\n", blinky())),
-        ),
-        case(
             "lint level `warn`",
             "Q10323",
             program(&blinky_with("task.budget: explicit,", "lint.naming: warn,")),
@@ -1057,6 +1063,7 @@ fn cases() -> Vec<Case> {
         ),
     ];
     v.extend(item_cases());
+    v.extend(outcome_spelling_cases());
     v.extend(frame_cases());
     v.extend(elem_order_cases());
     v.extend(stage0_cases());
