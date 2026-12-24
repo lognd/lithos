@@ -1,0 +1,10 @@
+kind = "create"
+title = "quartzite case Q07011 fact_bool_spelling: minimal workspace case, qz driver"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["The case Q07011 fact_bool_spelling leaves _pending with a minimal workspace (src/ beside pkgs/) on each side, and a qz test refuses the refuse side at the printed position and accepts the accept side without Q07011"]
+body = "Move the pending case up now that qz check emits Q07011 on a minimal fact set; position is the one the reader prints."
+at = "2026-12-24T13:37:30Z"
+actor = "logandapp"
+rev = 1
