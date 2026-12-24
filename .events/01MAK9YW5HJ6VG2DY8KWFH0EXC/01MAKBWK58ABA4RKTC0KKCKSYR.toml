@@ -1,0 +1,41 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T06:30:04Z"
+digest = "026df330407e31621bf510607e565014068e9e74c6427f085de598798f3cefe0"
+exit_code = 0
+head = "00f76a903bf498ee21ff5082f13ebcca4c5519fc"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.69s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID aed7c9d7-ebac-45d7-8b87-abf1b50bd67b with nextest profile: default
+    Starting 1 test across 201 binaries (1839 tests skipped)
+        PASS [   0.016s] regolith-syntax::fmt_r2 same_state_arrow_collapses_everywhere_it_is_a_state_bracket
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.018s] 1 test run: 1 passed, 1839 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "same_state_arrow_collapses_everywhere"
+size = 1821
+status = "measured"
+test_count = 1
+tests_digest = "e5821398a1fdf750d3389441e36eb099effbeafd0b18fa846da7c5f3746ae6aa"
+at = "2026-12-24T06:30:04Z"
+actor = "logandapp"
+rev = 1
