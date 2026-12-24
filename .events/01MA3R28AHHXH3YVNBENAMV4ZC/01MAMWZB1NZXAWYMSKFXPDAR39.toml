@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["qz image self-check (image_selfcheck tests) and quartzite-emit stage-9 image checks (stage9 tests) pass"]
+moved = []
+at = "2026-12-24T20:48:09Z"
+actor = "logandapp"
+rev = 1

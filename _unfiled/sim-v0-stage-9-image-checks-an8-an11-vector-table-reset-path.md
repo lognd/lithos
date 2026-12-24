@@ -7,7 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-18T04:55:16Z"
-updated = "2026-12-24T20:47:57Z"
+updated = "2026-12-24T20:48:09Z"
 labels = ["creates:crates/quartzite/quartzite-emit/tests/stage9_layout.rs", "creates:crates/quartzite/qz/tests/image_selfcheck.rs"]
 scope = ["crates/quartzite/quartzite-emit/src/**", "crates/quartzite/qz/src/**", "crates/quartzite/quartzite-emit/tests/stage9_layout.rs", "crates/quartzite/qz/tests/image_selfcheck.rs", "crates/quartzite/qz/tests/report.rs"]
+
+[[acceptance]]
+text = "qz image self-check (image_selfcheck tests) and quartzite-emit stage-9 image checks (stage9 tests) pass"
+bound = false
 +++
