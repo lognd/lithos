@@ -22,7 +22,7 @@ let tim2 = board.tim2.take(at: 1kHz +/- 1%, count: .edge);
 let led = tim2.ch(1).pwm(out: board.led);
 
 task fade(l: Pwm) {
-    state i: int<0..=7> = 0;
+    static i: int<0..=7> = 0;
     if i == 0 { l.duty(0%) commit at tim2.update; }
     else if i == 1 { l.duty(2%) commit at tim2.update; }
     else if i == 2 { l.duty(5%) commit at tim2.update; }

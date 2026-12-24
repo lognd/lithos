@@ -29,7 +29,7 @@ runtime {
 }
 let cause = board.reset_cause;
 task button(btn: Input, led: Output) {
-    state pressed: bool debounce(20ms) = false;
+    static pressed: bool debounce(20ms) = false;
     state on: bool = false;
     let was = pressed;
     pressed = btn.pressed();

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/R25001_narrowing_without_mode__shared_pct_initial_overflow/
+schema = 1
+code = "R25001"
+slug = "narrowing_without_mode"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:24:22"
+message_contains = ["outside"]
+witness = {}
+[accept]
+allow = []

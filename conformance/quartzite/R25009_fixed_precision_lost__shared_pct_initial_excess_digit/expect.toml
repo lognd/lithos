@@ -1,0 +1,12 @@
+# case: conformance/quartzite/R25009_fixed_precision_lost__shared_pct_initial_excess_digit/
+schema = 1
+code = "R25009"
+slug = "fixed_precision_lost"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:24:22"
+message_contains = ["not exact"]
+witness = {}
+[accept]
+allow = []
