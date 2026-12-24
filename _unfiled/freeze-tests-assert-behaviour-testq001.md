@@ -2,7 +2,8 @@
 id = "01MAN2B6A4S6WJ3R1CBRVVXSAJ"
 title = "freeze tests assert behaviour (TESTQ001)"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
