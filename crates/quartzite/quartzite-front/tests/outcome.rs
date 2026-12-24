@@ -253,11 +253,10 @@ fn an_error_item_lists_members_sets_and_payloads() {
             ("CfgError", None),
         ]
     );
-    let carrying: Vec<bool> = e
-        .members
-        .iter()
-        .map(quartzite_front::outcome::ErrorMember::has_payload)
-        .collect();
+    let mut carrying = Vec::new();
+    for m in &e.members {
+        carrying.push(m.has_payload());
+    }
     assert_eq!(carrying, [false, true, true, false]);
     assert_eq!((e.name_span.start, e.name_span.end), (6, 16));
     assert_eq!(
