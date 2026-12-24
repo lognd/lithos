@@ -100,6 +100,10 @@ fn a_prefix_constructor_binds_to_the_ok_type_only() {
         panic!("{ok:?}")
     };
     assert_eq!((prefix.as_str(), named(inner)), ("[]", "u8"));
+}
+
+#[test]
+fn a_prefix_constructor_over_an_optional_holds_the_optional() {
     // `&?T` is `&(?T)`
     let t = ty("&?u8");
     let TypeKind::Ctor { prefix, inner } = &t.kind else {
@@ -107,6 +111,10 @@ fn a_prefix_constructor_binds_to_the_ok_type_only() {
     };
     assert_eq!(prefix, "&");
     assert!(matches!(inner.kind, TypeKind::Optional(_)), "{inner:?}");
+}
+
+#[test]
+fn a_counted_array_of_an_optional_binds_inside_the_outcome() {
     // `[N]?T!E` is `([N](?T))!E`
     let t = ty("[4]?u8!E");
     let TypeKind::Outcome { optional, ok, .. } = &t.kind else {
@@ -148,6 +156,10 @@ fn a_nested_optional_keeps_the_span_of_its_parentheses() {
     };
     assert_eq!(at(ok), (0, 5));
     assert!(matches!(p.kind, TypeKind::Optional(_)));
+}
+
+#[test]
+fn a_nested_outcome_under_an_optional_keeps_the_span_of_its_parentheses() {
     let t = ty("?(u8!LookupError)");
     let TypeKind::Optional(inner) = &t.kind else {
         panic!("{t:?}")
