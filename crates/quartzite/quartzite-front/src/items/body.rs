@@ -550,21 +550,8 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
             let Some(i) = cx.params.iter().position(|q| q.name.as_str() == pname) else {
                 return Err(rd.unresolved(pname, p.span()));
             };
-            if cx.params[i].ty == ParamTy::Input {
-                return Err(Unsup::new(
-                    method,
-                    m.span(),
-                    format!("the method `.{method}(..)` on a `Pin[Input]`; an input pin is read, and `.set(<expr>)` is for a `Pin[Output]`"),
-                )
-                .into());
-            }
-            if method != "set" {
-                return Err(Unsup::new(
-                    method,
-                    m.span(),
-                    format!("the method `.{method}(..)`; on a `Pin[Output]` this toolchain reads `.set(<expr>)`"),
-                )
-                .into());
+            if let Some(refusal) = not_a_pin_set(&cx.params[i].ty, method, m.span()) {
+                return Err(refusal);
             }
             let v = value(args, rd.src)?;
             let opd = cx.operand(rd, &v)?;
@@ -576,6 +563,32 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
         }
         _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
     }
+}
+
+/// The refusal of the method `method` on a pin parameter of type `ty`, or `None` for `.set(..)` on a
+/// `Pin[Output]`; an input pin is read and never set.
+fn not_a_pin_set(ty: &ParamTy, method: &str, at: Span) -> Option<Stop> {
+    let (on, hint) = if *ty == ParamTy::Input {
+        (
+            "a `Pin[Input]`",
+            "an input pin is read, and `.set(<expr>)` is for a `Pin[Output]`",
+        )
+    } else if method == "set" {
+        return None;
+    } else {
+        (
+            "a `Pin[Output]`",
+            "this toolchain reads `.set(<expr>)` there",
+        )
+    };
+    Some(
+        Unsup::new(
+            method,
+            at,
+            format!("the method `.{method}(..)` on {on}; {hint}"),
+        )
+        .into(),
+    )
 }
 
 /// A statement that begins with a `shared T` parameter: `<p>.write(<expr>);` is lowered anywhere
