@@ -777,3 +777,46 @@ fn an_outcome_spelling_refusal_in_a_signature_is_a_finding() {
         assert_eq!(codes_of(got, item), [code], "{item}");
     }
 }
+
+// ~FACRDTX: the set-name checks run over the `error` items and the signatures of a program
+// (quartzite 23.1), at the positions of the cases of Q25812, Q25813 and Q25814.
+#[test]
+fn the_set_name_checks_are_findings_of_a_program() {
+    for (item, code, at) in [
+        (
+            "error CfgError = BadHeader | Crc;\nerror CfgError = Timeout;\n",
+            "Q25812",
+            "col: 7",
+        ),
+        (
+            "fn read(raw: u8) -> u8!CfgErr { return raw; }\n",
+            "Q25813",
+            "col: 24",
+        ),
+        (
+            "error ParseError = Corrupt | Version(u8);\nerror LoadError = ParseError | Version(u16);\n",
+            "Q25814",
+            "col: 32",
+        ),
+    ] {
+        match blinky_with(item) {
+            Err(FrontFailure::User(ds)) => {
+                assert_eq!(ds.len(), 1, "{item}");
+                assert_eq!(ds[0].code().to_string(), code, "{item}");
+                assert!(format!("{:?}", ds[0]).contains(at), "{item}: {:?}", ds[0]);
+            }
+            other => panic!("{item}: want a finding, got {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn the_accept_forms_of_the_set_name_cases_are_read() {
+    for item in [
+        "error CfgError = BadHeader | Crc;\nerror LinkError = Timeout;\n",
+        "error CfgErr = Timeout;\nfn read(raw: u8) -> u8!CfgErr { return raw; }\n",
+        "error ParseError = Corrupt | Version(u8);\nerror LoadError = ParseError | Version;\n",
+    ] {
+        blinky_with(item).unwrap_or_else(|e| panic!("{item}: {e:?}"));
+    }
+}
