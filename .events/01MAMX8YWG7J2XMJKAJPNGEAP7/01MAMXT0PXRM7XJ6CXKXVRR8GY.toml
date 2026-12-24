@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: landed by hand ff of experimental to 59ccabe4f; frob land blocked by E-LAND-BASE-SIBLING on the broken base baseline"
+at = "2026-12-24T21:02:43Z"
+actor = "logandapp"
+rev = 1
