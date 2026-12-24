@@ -1,7 +1,6 @@
 //! `cup check [<board>] [--workspace <dir>] [--format text|json] [--deny-unchecked[=all|=own]]` and `cup --version`: the only module of `cup` that touches files.
 
 use std::collections::BTreeMap;
-use std::fmt::Write as _;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
@@ -65,7 +64,6 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
         stderr: String::new(),
         exit: ExitClass::Success,
     };
-    let mut errors = 0_usize;
     let format = format_of(argv);
     let result = match arguments(argv) {
         // `cup --version` (lithos 10.1): the line alone, no summary, no workspace read.
@@ -76,52 +74,76 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
         Ok(Parsed::Check(asked)) => check(asked, cwd, &mut out),
         Err(stop) => Err(stop),
     };
+    let errors = report(result, format, &mut out);
+    summarize(format, errors, &mut out);
+    out
+}
+
+/// Print each refusal or stop of `result`; how many refusals were printed.
+fn report(result: Result<(), Stop>, format: Format, out: &mut Run) -> usize {
+    let mut errors = 0_usize;
     match result {
         Ok(()) => {}
         Err(Stop::Refused(list)) => {
             for d in &list {
                 errors += 1;
-                out.exit = out.exit.max(exit_class(d.code()));
-                let printed = match format {
-                    Format::Text => render_text(d, Registry::builtin()),
-                    Format::Json => render_json_line(d, Registry::builtin()).map(|l| l + "\n"),
-                };
-                if let Ok(t) = printed {
-                    out.stdout.push_str(&t);
-                } else {
-                    out.exit = ExitClass::ToolDefect;
-                    out.stderr
-                        .push_str("cup: tool defect: an unregistered code\n");
-                }
+                print_refusal(d, format, out);
             }
         }
-        Err(Stop::NotBuilt(line)) => {
-            out.exit = ExitClass::ToolDefect;
-            emit_line(&mut out.stderr, format_args!("{line}"));
-            out.stderr.push_str(
-                "  = note: a limit of this toolchain build; the workspace may be valid as \
-                 written\n",
-            );
-        }
-        Err(Stop::Io(line)) => {
-            out.exit = ExitClass::Infrastructure;
-            emit_line(&mut out.stderr, format_args!("{line}"));
-        }
+        Err(Stop::NotBuilt(line)) => report_not_built(&line, out),
+        Err(Stop::Io(line)) => report_io(&line, out),
     }
-    let _ = match format {
-        Format::Text => writeln!(
-            out.stdout,
-            "check: {errors} error, 0 report; exit {}",
-            out.exit.code()
-        ),
-        Format::Json => writeln!(
-            out.stdout,
-            "{{\"v\":1,\"summary\":true,\"verb\":\"check\",\"selector\":null,\"counts\":{{\"error\":{errors},\
-             \"report\":0,\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}},\"exit\":{}}}",
-            out.exit.code()
-        ),
+    errors
+}
+
+/// One refusal on stdout in `format`, and its exit class folded into the run's.
+fn print_refusal(d: &Diagnostic, format: Format, out: &mut Run) {
+    out.exit = out.exit.max(exit_class(d.code()));
+    let printed = match format {
+        Format::Text => render_text(d, Registry::builtin()),
+        Format::Json => render_json_line(d, Registry::builtin()).map(|l| l + "\n"),
     };
-    out
+    if let Ok(t) = printed {
+        out.stdout.push_str(&t);
+    } else {
+        out.exit = ExitClass::ToolDefect;
+        out.stderr
+            .push_str("cup: tool defect: an unregistered code\n");
+    }
+}
+
+/// A form this toolchain does not build: a tool limit, not a fault in the workspace.
+fn report_not_built(line: &str, out: &mut Run) {
+    out.exit = ExitClass::ToolDefect;
+    out.stderr.push_str(line);
+    out.stderr.push_str(
+        "\n  = note: a limit of this toolchain build; the workspace may be valid as written\n",
+    );
+}
+
+/// A read or write the run could not complete.
+fn report_io(line: &str, out: &mut Run) {
+    out.exit = ExitClass::Infrastructure;
+    out.stderr.push_str(line);
+    out.stderr.push('\n');
+}
+
+/// The closing `check:` summary line.
+fn summarize(format: Format, errors: usize, out: &mut Run) {
+    match format {
+        Format::Text => emit_line(
+            &mut out.stdout,
+            format_args!("check: {errors} error, 0 report; exit {}", out.exit.code()),
+        ),
+        Format::Json => emit_line(
+            &mut out.stdout,
+            format_args!(
+                "{{\"v\":1,\"summary\":true,\"verb\":\"check\",\"selector\":null,\"counts\":{{\"error\":{errors},\
+                 \"report\":0,\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}},\"exit\":{}}}",
+                out.exit.code()
+            ),
+        ),
+    }
 }
 
 /// `--format` of lithos 10.1: `text` (default) or `json`, one object per line.
@@ -134,14 +156,10 @@ enum Format {
 /// The format a refusal prints in: `json` when `--format json` is written anywhere, so an
 /// argument refusal after it is still a JSON stream (the `qz` rule).
 fn format_of(argv: &[String]) -> Format {
-    if argv
+    let json = argv
         .windows(2)
-        .any(|w| w[0] == "--format" && w[1] == "json")
-    {
-        Format::Json
-    } else {
-        Format::Text
-    }
+        .any(|w| w[0] == "--format" && w[1] == "json");
+    if json { Format::Json } else { Format::Text }
 }
 
 /// What the command line asked for: the version line or a check.
