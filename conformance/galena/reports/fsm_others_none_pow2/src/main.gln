@@ -1,0 +1,6 @@
+enum Ph { .idle, .a, .b, .c }
+module ph(go: bool, q: out bool) on sys {
+    state s: Ph = .idle;
+    match s { .idle => { if go { s = .a; } }, .a => { s = .b; }, .b => { s = .c; }, .c => { s = .idle; } }
+    q = s != .idle;
+}
