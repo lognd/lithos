@@ -2,7 +2,8 @@
 id = "01MAMYEP6FV5K5KPDW2QW592KW"
 title = "ci: cargo-shear misplaced serde_json and typos fixture name"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
