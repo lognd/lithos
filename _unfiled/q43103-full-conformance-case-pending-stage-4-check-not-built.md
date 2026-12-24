@@ -2,12 +2,12 @@
 id = "01MAK707BHD7HW1HT227QT9RSD"
 title = "Q43103 full conformance case (pending: stage 4 check not built)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T05:04:55Z"
-updated = "2026-12-24T05:05:36Z"
+updated = "2026-12-24T05:05:37Z"
 scope = ["conformance"]
 
 [[acceptance]]
