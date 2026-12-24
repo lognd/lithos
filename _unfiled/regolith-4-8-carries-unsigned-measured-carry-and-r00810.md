@@ -2,7 +2,8 @@
 id = "01MA5DKR2XGQ95NW1X22GJGTHZ"
 title = "regolith 4.8 carries: unsigned measured carry and R00810 cause list (audit B RB1, N14-L695, N14-L696)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
