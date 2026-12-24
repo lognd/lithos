@@ -47,7 +47,7 @@ Each entry states the rule the specification adopts and the alternative that was
 - **A start token's effect is read by value.** Alternative: a value-blind reading that exempts the start token by name, which refuses reconfiguration functions.
 - **One code per stopping mechanism, loop kind and error-path kind** for the waker-stop family (`Q34224 wait_start_error_path_reaches_wait`, `Q34225 wait_waker_loop_polls_software`, `Q34226 wait_waker_stopped_by_escalation` and their siblings). Alternative: one code each.
 - **Bounded buffers stay refused with a fix-it.** Alternative: an `N`-token queue ring (a new ring rule and a model).
-- **Background tasks are FIFO, run to suspension, with no progress claim** (20.1). Alternative: a `background yield_every n` round-robin opt-in, not taken (decision [33.76](../../05_build_policy_and_semantics/s33_decision_index.md)). Likewise the entry state is required at every exit (19.1); alternative: per-outcome exit states in signatures.
+- **Background tasks are FIFO, run to suspension, with no progress claim** (20.1). Alternative: a `background yield_every n` round-robin opt-in, not taken (decision [33.76](../../05_build_policy_and_semantics/s33_decision_index.md)).
 - **The deferred release's `arm_at` is lowered** (the grid is kept, `k` samples are skipped, 12.3). Alternatives: re-phase the grid to `t_d` (no skip, phase lost), or lower every `arm_at` in startup and restart modes.
 - **A deferred release with `D < R + L` is refused.** Alternative: time its response from the deferral instant.
 - **The deferral term is the larger of the two.** Alternative: their sum (looser, safe).
