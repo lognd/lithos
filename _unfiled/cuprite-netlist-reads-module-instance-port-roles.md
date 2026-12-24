@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T15:27:20Z"
-updated = "2026-12-24T15:55:19Z"
+updated = "2026-12-24T16:13:06Z"
 scope = ["crates/cuprite", "conformance/cuprite/C53135_reach_into_block/accept/src/board.cup", "conformance/cuprite/C53135_reach_into_block/card.md", "conformance/cuprite/_pending/C53135_reach_into_block__port_role/accept/src/board.cup", "conformance/cuprite/_pending/C53135_reach_into_block__port_role/card.md", "conformance/cuprite/reports/erc_incomplete_netlist/src/board.cup"]
 
 [[acceptance]]
