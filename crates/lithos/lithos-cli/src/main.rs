@@ -1,9 +1,15 @@
-//! `lithos` (crate `lithos-cli`, layer L7): the `lithos` binary: core verbs, `test --level sim`, `identify`, the workspace join, release record.
+//! `lithos` (crate `lithos-cli`, layer L7): the `lithos` binary.
 //!
-//! Specified by lithos 14.1 (task T19). Toolchain 0.1. No verb is implemented yet, so every
-//! invocation exits 3 (tool defect class, lithos 10.1) without output instead of pretending to
-//! work.
+//! Specified by lithos 14.1 (task T19) and 10.1. All of the work is [`lithos_cli::run_os`]; this
+//! file hands it the process and exits with the class [`lithos_cli::emit`] returns.
 
 fn main() -> std::process::ExitCode {
-    std::process::ExitCode::from(3)
+    let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    let r = lithos_cli::run_os(std::env::args_os().skip(1), &cwd);
+    let exit = lithos_cli::emit(
+        &r,
+        &mut std::io::stdout().lock(),
+        &mut std::io::stderr().lock(),
+    );
+    std::process::ExitCode::from(u8::try_from(exit).unwrap_or(3))
 }
