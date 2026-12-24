@@ -1,0 +1,67 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T20:40:56Z"
+digest = "e10a32bf2e32b4905d49a8362707185016480b51ddf226f2dcd15f2fc75ca637"
+exit_code = 0
+head = "477447c2d6e64b51c1398bae6652e15a108d2ec4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c3af4c49-af58-452e-85d6-bc01268fe49c with nextest profile: default
+    Starting 43 tests across 2 binaries
+        PASS [   0.072s] cup::cli an_unknown_gate_word_is_an_argument_error
+        PASS [   0.147s] cup::cli an_unknown_argument_and_an_unknown_board_are_refused
+        PASS [   0.148s] cup::cli a_board_without_an_fpga_member_keeps_erc_e11_unrun
+        PASS [   0.150s] cup::cli an_unbuilt_construct_and_an_unbuilt_verb_exit_3
+        PASS [   0.199s] cup::cli all_gate_refuses_tier_names
+        PASS [   0.201s] cup::cli a_board_that_states_no_unproved_row_prints_none_and_counts_the_base_rows
+        PASS [   0.242s] cup::cli a_wrong_board_is_refused_and_leaves_no_netlist
+        PASS [   0.243s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+        PASS [   0.139s] cup::cli format_json_prints_a_diagnostic_object_then_the_summary
+        PASS [   0.293s] cup::cli a_bad_format_is_refused_as_m00104_and_records_is_not_built
+        PASS [   0.179s] cup::cli deny_unchecked_names_each_unchecked_require_row
+        PASS [   0.133s] cup::cli format_json_prints_one_summary_object_for_a_clean_run
+        PASS [   0.143s] cup::cli fpga_port_on_a_ground_sets_the_e3_join_name_and_not_e2
+        PASS [   0.145s] cup::cli fpga_port_alone_with_an_input_sets_the_e1_e2_e11_join_names
+        PASS [   0.394s] cup::cli check_compares_the_layout_file_the_board_names
+        PASS [   0.399s] cup::cli check_notes_the_sketch_parts_a_chain_map_is_read_over
+        PASS [   0.270s] cup::cli deny_unchecked_refuses_the_erc_rows_it_never_runs_and_publishes_nothing
+        PASS [   0.375s] cup::cli check_says_why_a_chain_has_no_map
+        PASS [   0.164s] cup::cli own_gate_passes_over_the_fpga_join_names
+        PASS [   0.470s] cup::cli check_refuses_a_divider_resistor_with_no_tolerance
+        PASS [   0.034s] cup::cli version_prints_the_form_10_1_decides
+        PASS [   0.188s] cup::cli own_gate_refuses_an_erc_entry
+        PASS [   0.148s] cup::cli program_enable_without_an_axis_prints_the_unproved_row
+        PASS [   0.102s] cup::cli two_gate_flags_of_different_words_are_an_argument_error
+        PASS [   0.019s] cup::bin/cup erc_report::tests::a_row_with_no_code_is_never_no_subject
+        PASS [   0.023s] cup::bin/cup erc_report::tests::an_empty_subject_on_a_complete_netlist_is_checked_no_subject
+        PASS [   0.019s] cup::bin/cup erc_report::tests::an_unproved_row_replaces_its_plain_entry
+        PASS [   0.027s] cup::bin/cup erc_report::tests::an_empty_subject_on_an_incomplete_netlist_is_unchecked
+        PASS [   0.031s] cup::bin/cup erc_report::tests::an_unproved_row_is_unchecked_and_named_unproved
+        PASS [   0.150s] cup::cli source_locator_is_not_named
+        PASS [   0.013s] cup::bin/cup erc_report::tests::nothing_reported_is_the_base_set
+        PASS [   0.012s] cup::bin/cup erc_report::tests::own_gate_passes_with_tier_names_and_prints_them
+        PASS [   0.124s] cup::cli unchecked_requires_are_counted_and_do_not_change_the_exit_code
+        PASS [   0.012s] cup::bin/cup erc_report::tests::own_gate_prints_none_for_an_empty_list
+        PASS [   0.010s] cup::bin/cup erc_report::tests::own_gate_refuses_an_erc_entry_and_names_only_the_refused
+        PASS [   0.014s] cup::bin/cup erc_report::tests::unproved_beats_an_empty_subject
+        PASS [   0.350s] cup::cli format_text_is_the_default
+        PASS [   0.267s] cup::cli program_axis_prints_join_name
+        PASS [   0.115s] cup::cli workspace_takes_the_next_word_even_when_it_is_a_flag
+        PASS [   0.127s] cup::cli without_the_flag_the_exit_and_the_published_netlist_are_unchanged
+        PASS [   0.181s] cup::cli version_with_a_verb_or_a_flag_is_refused_as_m00104
+        PASS [   0.331s] cup::cli the_flag_is_taken_before_or_after_the_board_and_never_twice
+        PASS [   0.351s] cup::cli the_bldc_esc_example_board_forms_its_netlist
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.739s] 43 tests run: 43 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup"
+size = 4229
+status = "measured"
+test_count = 43
+tests_digest = "b5ed5565e649d885c3bdccd47d8725a4c1e92c940acc3cfffffdf6cc12cfb2d4"
+at = "2026-12-24T20:40:56Z"
+actor = "logandapp"
+rev = 1
