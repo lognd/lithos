@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T01:50:33Z"
+digest = "67f68a1ba2a4586e1a74260f58c0bbd98aadcafeefa9135b7d2621bac8144f70"
+exit_code = 0
+head = "b63656ae475a33146e7b0cccb0c074e8c03c707b"
+inline = '''
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.37s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 11f015fe-df4d-4796-b280-22f43652f172 with nextest profile: default
+    Starting 1 test across 199 binaries (1812 tests skipped)
+        PASS [   0.014s] quartzite-front items::stateform::tests::a_type_outside_the_head_table_gets_no_handle_finding
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.017s] 1 test run: 1 passed, 1812 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_type_outside_the_head_table_gets_no_handle_finding"
+size = 891
+status = "measured"
+test_count = 1
+tests_digest = "f99dd096366297db56b4c0dc545cff7c36859a2e24e7ebaef615817f3632682f"
+at = "2026-12-24T01:50:33Z"
+actor = "logandapp"
+rev = 1
