@@ -5,8 +5,8 @@ Rule: the type arguments are checked by resolution (quartzite 14.1, release 2 ro
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-const ROWS: u8 = 3;
-fn pick(a: vec<ROWS, f32>) { }
+const rows: u8 = 3;
+fn pick(a: vec<rows, f32>) { }
 ```
 Expected: `Q25715 element_type_not_first` at `src/main.qz:2:12`.
 

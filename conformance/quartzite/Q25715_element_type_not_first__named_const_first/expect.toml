@@ -6,7 +6,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:2:12"
-message_contains = ["vec<ROWS, f32>"]
+message_contains = ["vec<rows, f32>"]
 witness = {}
 [accept]
 allow = []

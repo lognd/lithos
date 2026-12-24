@@ -1,2 +1,2 @@
-const ROWS: u8 = 3;
-fn pick(a: vec<f32, ROWS>) { }
+const rows: u8 = 3;
+fn pick(a: vec<f32, rows>) { }

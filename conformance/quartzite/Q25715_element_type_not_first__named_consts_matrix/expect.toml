@@ -6,7 +6,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:3:12"
-message_contains = ["mat<ROWS, COLS, f32>"]
+message_contains = ["mat<rows, cols, f32>"]
 witness = {}
 [accept]
 allow = []

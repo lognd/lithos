@@ -273,9 +273,9 @@ mod tests {
         find(t, &|_| None).is_some()
     }
 
-    /// Whether `t` is in the old order when `ROWS` and `COLS` are declared integer constants.
+    /// Whether `t` is in the old order when `rows` and `cols` are declared integer constants.
     fn old_with_consts(t: &str) -> bool {
-        let declared = |n: &str| matches!(n, "ROWS" | "COLS").then_some(Class::Const);
+        let declared = |n: &str| matches!(n, "rows" | "cols").then_some(Class::Const);
         find(t, &declared).is_some()
     }
 
@@ -347,10 +347,10 @@ mod tests {
     #[test]
     fn a_declared_constant_first_and_a_type_later_is_the_old_order() {
         for t in [
-            "vec<ROWS, f32>",
-            "mat<ROWS, COLS, f32>",
-            "spd<ROWS, m>",
-            "banded<ROWS, f32, lower: 1, upper: 2>",
+            "vec<rows, f32>",
+            "mat<rows, cols, f32>",
+            "spd<rows, m>",
+            "banded<rows, f32, lower: 1, upper: 2>",
         ] {
             assert!(old_with_consts(t), "{t}");
         }
@@ -359,14 +359,14 @@ mod tests {
     #[test]
     fn a_type_first_and_integer_constants_later_is_accepted() {
         for t in [
-            "vec<f32, ROWS>",
-            "mat<f32, ROWS, COLS>",
+            "vec<f32, rows>",
+            "mat<f32, rows, cols>",
             "vec<N, 3>",
             "vec<N, M>",
-            "vec<N, ROWS>",
-            "vec<m, ROWS>",
-            "mat<N, ROWS, COLS>",
-            "vec<ROWS, COLS>",
+            "vec<N, rows>",
+            "vec<m, rows>",
+            "mat<N, rows, cols>",
+            "vec<rows, cols>",
         ] {
             assert!(!old_with_consts(t), "{t}");
         }

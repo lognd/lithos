@@ -647,13 +647,13 @@ fn item_cases() -> Vec<Case> {
         case(
             "a declared integer const first and the type later (R2-08, by resolution)",
             "Q25715",
-            program(&format!("{}\nconst ROWS: u8 = 3;\nfn pick(a: vec<ROWS, f32>) {{ }}\n", blinky())),
+            program(&format!("{}\nconst rows: u8 = 3;\nfn pick(a: vec<rows, f32>) {{ }}\n", blinky())),
         ),
         case(
             "declared integer consts for the sizes of a `mat` written first (R2-08, by resolution)",
             "Q25715",
             program(&format!(
-                "{}\nconst ROWS: u8 = 3;\nconst COLS: u8 = 4;\nfn pick(a: mat<ROWS, COLS, f32>) {{ }}\n",
+                "{}\nconst rows: u8 = 3;\nconst cols: u8 = 4;\nfn pick(a: mat<rows, cols, f32>) {{ }}\n",
                 blinky()
             )),
         ),
