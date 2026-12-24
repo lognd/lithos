@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T08:23:04Z"
-updated = "2026-12-24T08:30:56Z"
+updated = "2026-12-24T08:41:42Z"
 scope = ["crates/regolith/regolith-syntax/src/states.rs", "crates/regolith/regolith-syntax/tests/expr.rs", "crates/regolith/regolith-syntax/tests/fmt_r2.rs"]
 
 [[acceptance]]
