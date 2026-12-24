@@ -178,24 +178,33 @@ fn is_size(a: &str) -> bool {
     named && tail.is_none_or(is_number)
 }
 
+/// The verdict of resolution when it has one: `Some(true)` for a constant first and a type later,
+/// `Some(false)` for a type first and only constants later, else `None` (read by spelling).
+fn resolved_order(pos: &[&str], declared: &dyn Fn(&str) -> Option<Class>) -> Option<bool> {
+    let cls: Vec<Option<Class>> = pos.iter().map(|a| classify(a, declared)).collect();
+    if cls[0] == Some(Class::Const) && cls[1..].contains(&Some(Class::Type)) {
+        return Some(true);
+    }
+    (cls[0] == Some(Class::Type) && cls[1..].iter().all(|c| *c == Some(Class::Const)))
+        .then_some(false)
+}
+
+/// The old order read by the spelling of a size, for arguments that do not resolve.
+fn spelled_order(pos: &[&str]) -> bool {
+    let (first, last) = (pos[0], pos[pos.len() - 1]);
+    if is_number(first) {
+        return !is_number(last);
+    }
+    pos[..pos.len() - 1].iter().all(|p| is_size(p)) && !is_size(last)
+}
+
 /// Whether the positional arguments `pos` of a type with `want` of them are in the old order:
 /// by resolution when the arguments resolve, else by the spelling of a size.
 fn old_order(pos: &[&str], want: usize, declared: &dyn Fn(&str) -> Option<Class>) -> bool {
     if pos.len() != want || pos.contains(&"..") {
         return false;
     }
-    let cls: Vec<Option<Class>> = pos.iter().map(|a| classify(a, declared)).collect();
-    if cls[0] == Some(Class::Const) && cls[1..].contains(&Some(Class::Type)) {
-        return true;
-    }
-    if cls[0] == Some(Class::Type) && cls[1..].iter().all(|c| *c == Some(Class::Const)) {
-        return false;
-    }
-    let (first, last) = (pos[0], pos[want - 1]);
-    if is_number(first) {
-        return !is_number(last);
-    }
-    pos[..want - 1].iter().all(|p| is_size(p)) && !is_size(last)
+    resolved_order(pos, declared).unwrap_or_else(|| spelled_order(pos))
 }
 
 /// The first type of `text` written in the old order, if any. Comments and strings are skipped.
