@@ -51,6 +51,19 @@ fn q(unit: &str) -> DeclTy {
     }
 }
 
+/// `pct<u16>`: one count is 1/100 of a percent.
+fn pct(unit: &str) -> DeclTy {
+    DeclTy::Quantity {
+        unit: sym(unit),
+        repr: Ty::Num(Num {
+            lo: 0,
+            hi: 65535,
+            frac: 0,
+            dec: 2,
+        }),
+    }
+}
+
 fn ratio(n: i64, d: i64) -> Exact {
     Exact::ratio(n, d).expect("a ratio")
 }
@@ -81,6 +94,9 @@ struct Cfg {
     filter: &'static str,
     aw: Aw,
     evaluated: bool,
+    /// `true` writes the `Q` (resp. `U`) of the configuration as `pct<u16>` instead of binary fixed.
+    q_pct: bool,
+    u_pct: bool,
 }
 
 impl Cfg {
@@ -91,6 +107,8 @@ impl Cfg {
             filter: "identity",
             aw: Aw::BackCalc,
             evaluated: true,
+            q_pct: false,
+            u_pct: false,
         }
     }
 
@@ -124,7 +142,10 @@ impl Cfg {
             name: sym("cfg_d"),
             ty: Some(DeclTy::Named {
                 name: sym("PidCfg"),
-                args: vec![q("A"), q("V")],
+                args: vec![
+                    if self.q_pct { pct("A") } else { q("A") },
+                    if self.u_pct { pct("V") } else { q("V") },
+                ],
             }),
             value: self.evaluated.then_some(value),
             span: span(),
@@ -1442,4 +1463,60 @@ fn the_both_bools_hold_sweeps_every_sign_pair_against_the_oracle() {
             }
         }
     }
+}
+
+// ---- pid over a decimal scale: Q25517 pct_form_not_built ----
+
+/// The one `Q25517` diagnostic a `MidFailure::User` carries, rendered.
+fn q25517(r: Result<LirUnit, MidFailure>) -> String {
+    match r {
+        Err(MidFailure::User(ds)) => {
+            assert_eq!(ds.len(), 1, "exactly one diagnostic");
+            let text = format!("{:?}", ds[0]);
+            assert_eq!(ds[0].code().to_string(), "Q25517", "{text}");
+            text
+        }
+        other => panic!("expected Q25517, got {:?}", other.map(|_| ())),
+    }
+}
+
+fn lower_cfg(cfg: &Cfg) -> Result<LirUnit, MidFailure> {
+    lower(
+        &task(&errors(&[1]), false, true),
+        cfg,
+        Some(&esc_period()),
+        &[],
+    )
+}
+
+#[test]
+fn pid_pct_q_refused_q25517() {
+    let t = q25517(lower_cfg(&Cfg {
+        q_pct: true,
+        ..Cfg::esc()
+    }));
+    assert!(t.contains("pct") && t.contains("binary"), "{t}");
+}
+
+#[test]
+fn pid_pct_u_refused_q25517() {
+    let t = q25517(lower_cfg(&Cfg {
+        u_pct: true,
+        ..Cfg::esc()
+    }));
+    assert!(t.contains("pct") && t.contains("binary"), "{t}");
+}
+
+#[test]
+fn pid_pct_both_refused_q25517() {
+    q25517(lower_cfg(&Cfg {
+        q_pct: true,
+        u_pct: true,
+        ..Cfg::esc()
+    }));
+}
+
+#[test]
+fn pid_binary_unchanged() {
+    assert!(lower_cfg(&Cfg::esc()).is_ok());
 }
