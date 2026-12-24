@@ -1293,7 +1293,7 @@ hematite	as	C	clause	mate	-	-	-	types an alias mate read from a cuprite system (
 quartzite	run	C	clause	-	-	-	-	after an arrow, the task the source releases (`e -> run t(..) budget c;`)	guessable		quartzite 22.2	v0	-
 quartzite	part	C	clause	sensor	-	-	-	in a sensor header, the part profile the sensor reads (`sensor imu: part bno055 on ..`)	guessable		quartzite 12.3	v0	-
 quartzite	needs	C	clause	step	-	-	-	the bring-up steps a step depends on (`step blink .. needs [panic_path] { }`)	guessable		quartzite 28.4	v0	-
-quartzite	on_invalid	C	clause	calibration	-	-	-	what a calibration block does when its stored copy fails its checksum	guessable		quartzite 25.1	v0	-
+quartzite	on_invalid	C	clause	calibration	-	-	-	retired spelling (3.A, decision N14-Q189); write `on .invalid -> <mode>`: what a calibration block does when its stored copy fails its checksum	guessable		quartzite 25.1	v0	-
 quartzite	no_other_store	C	clause	sequence	-	-	-	a timed sequence permits no other store inside its window	guessable		quartzite 18	v0	-
 quartzite	lockclass	P	head	-	-	-	-	declares a lock class and the classes it may be taken inside (`lockclass a inside b;`)	guessable		quartzite 41.15	v0	named
 kernel	cosim	K	head	-	-	-	-	declares a cosimulation loop for a test (`cosim name for test { }`)	guessable		lithos 11.5	v0	named

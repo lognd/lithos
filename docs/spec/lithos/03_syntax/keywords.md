@@ -403,7 +403,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `objective` | C | clause | the ordered objective list of a profile search; the last entry is the total tie-break | guessable | quartzite 16.5 |
 | quartzite | `of` | C | clause | the region an address-space alias maps (`alias of data[..]`) | guessable | quartzite 24.1 |
 | quartzite | `off` | C | clause | `remask off assumed(..)`: the written choice that a masked `condition` member is never re-enabled (22.3) | weak | quartzite 2.4 |
-| quartzite | `on_invalid` | C | clause | what a calibration block does when its stored copy fails its checksum | guessable | quartzite 25.1 |
+| quartzite | `on_invalid` | C | clause | retired spelling (3.A, decision N14-Q189); write `on .invalid -> <mode>`: what a calibration block does when its stored copy fails its checksum | guessable | quartzite 25.1 |
 | quartzite | `on_storm` | C | clause | `on_storm .mask_for(d) \| .count \| .escalate` on a `source`: what happens to an arrival ahead of the schedule its declared `max_rate` allows; the vector's entry refuses it and masks the line (the arrival check, 21.3); no default: an external-edge source without it is `Q34712 storm_unhandled` | weak | quartzite 2.4 |
 | quartzite | `or_of` | C | clause | `or_of(F1, F2, ..)`: the set of status flags that one line or one enable bit combines (`enables or_of(..)`; a `level` output held asserted until every flag is read) | weak | quartzite 2.4 |
 | quartzite | `order` | C | clause | `order [..]` on a flags register: the order in which `for x in <flags>` visits the members, never bit order (6.1) | weak | quartzite 2.4 |

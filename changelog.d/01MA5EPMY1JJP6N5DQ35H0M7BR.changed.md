@@ -1,0 +1,1 @@
+lithos 3 syntax: a decimal with no digit before its point (.5) is R10101 lexical_invalid (N14-L728); on_invalid is listed as a retired spelling in keywords.md and keywords.tsv (audit B LB-L6 part, N14-L711).
