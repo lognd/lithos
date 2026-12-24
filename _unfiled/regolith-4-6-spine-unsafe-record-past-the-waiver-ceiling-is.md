@@ -2,7 +2,8 @@
 id = "01MA5DM15SNERSR73K3K4PWDQR"
 title = "regolith 4.6 spine: unsafe record past the waiver ceiling is R26344 (audit B RB2, N14-L699)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
