@@ -2,7 +2,7 @@
 id = "01MAM7BNM6092NEV3SCFACRDTX"
 title = "quartzite-front: outcome match/error-expr reader; Q25812 Q25813 Q25814 checks"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
