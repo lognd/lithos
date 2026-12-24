@@ -1,0 +1,39 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T22:47:24Z"
+digest = "717179fe5d55ac99de02db1eeb3f64cf97df526e0497745a287382a7ba6e945b"
+exit_code = 0
+head = "e6f87a627ff862342ce51c48fbc2f61d261421cc"
+inline = '''
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9bba37e9-bb4c-4b27-b5eb-48bbc6bc7d56 with nextest profile: default
+    Starting 14 tests across 219 binaries (2010 tests skipped)
+        PASS [   0.013s] quartzite-front::freeze the_bumped_fact_records_are_the_frozen_ones
+        PASS [   0.019s] quartzite-mid::freeze the_decimal_scale_and_lock_binds_are_the_frozen_ones
+        PASS [   0.021s] quartzite-front::freeze the_identity_facts_signatures_are_the_frozen_ones
+        PASS [   0.025s] quartzite-front::freeze the_serial_port_takes_are_the_frozen_ones
+        PASS [   0.025s] quartzite-front::freeze the_board_binding_signatures_are_the_frozen_ones
+        PASS [   0.032s] quartzite-front::freeze the_test_name_check_signatures_are_the_frozen_ones
+        PASS [   0.035s] quartzite-front::freeze the_fact_compiler_signatures_are_the_frozen_ones
+        PASS [   0.037s] quartzite-front::freeze the_claim_items_are_the_frozen_ones
+        PASS [   0.041s] quartzite-front::freeze the_const_items_are_the_frozen_ones
+        PASS [   0.048s] quartzite-front::freeze the_fn_body_numbers_are_the_frozen_ones
+        PASS [   0.043s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   0.042s] regolith-tir::freeze the_ic_tir_stub_signatures_are_the_frozen_ones
+        PASS [   0.065s] quartzite-mid::freeze the_stage_3_to_6_signatures_are_the_frozen_ones
+        PASS [   0.107s] qz::freeze the_seam_from_source_signatures_are_the_frozen_ones
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.109s] 14 tests run: 14 passed, 2010 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "frozen_ones"
+size = 1857
+status = "measured"
+test_count = 14
+tests_digest = "ce322064358fcea83fae3679fcb1f960a5ac760a7025e8c2f10f116b69e3f107"
+at = "2026-12-24T22:47:24Z"
+actor = "logandapp"
+rev = 1
