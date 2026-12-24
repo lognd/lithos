@@ -262,3 +262,79 @@ fn the_q25808_to_q25810_cases_follow_the_one_spelling() {
     let accept = read("Q25810_try_none_into_optional_ok/accept/src/main.qz");
     assert!(accept.contains("first<u8>(xs)"));
 }
+
+/// The cases of "what only hands on is `try`" (decision N14-M241, Release 4 row R4-01): the
+/// `Q25829` cases wait under `_pending/` for the optional, outcome and `try`/`orelse` grammar.
+/// Each pairs a refused hand-on with the `try` (or a legal form) that says it.
+const Q25829_PENDING: [&str; 6] = [
+    "Q25829_orelse_is_try",
+    "Q25829_orelse_is_try__block",
+    "Q25829_orelse_is_try__task",
+    "Q25829_orelse_is_try__lambda",
+    "Q25829_orelse_is_try__match_hands_on",
+    "Q25829_orelse_is_try__match_errors",
+];
+
+#[test]
+fn the_q25829_cases_pair_a_hand_on_with_try() {
+    let dir = root().join("quartzite/_pending");
+    for name in Q25829_PENDING {
+        let read = |side: &str| {
+            std::fs::read_to_string(dir.join(name).join(side).join("src/main.qz"))
+                .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"))
+        };
+        let (refuse, accept) = (read("refuse"), read("accept"));
+        let match_case = name.contains("match_");
+        assert!(
+            if match_case {
+                refuse.contains("match") && refuse.contains("=> return")
+            } else {
+                refuse.contains("orelse") && refuse.contains("return none")
+            },
+            "{name}: the refuse source hands nothing on"
+        );
+        assert!(
+            !accept.contains("orelse return none") && !accept.contains("orelse { return none; }"),
+            "{name}: the accept source still hands the none on"
+        );
+        assert!(
+            match_case || accept.contains("try "),
+            "{name}: the accept source does not say `try`"
+        );
+        let card = std::fs::read_to_string(dir.join(name).join("card.md")).expect("card.md");
+        assert!(
+            card.contains("grammar gap"),
+            "{name}: the card names no gap"
+        );
+    }
+}
+
+/// `Q25818 absent_and_failed_joined` (decision N14-M250, row R4-10): `orelse` on a `?T!E` gives
+/// one answer to two facts. Pending like the rest; the accept is a three-arm `match` or a `try`.
+#[test]
+fn the_q25818_cases_pair_orelse_on_a_joined_value_with_a_match() {
+    let dir = root().join("quartzite/_pending");
+    for name in [
+        "Q25818_absent_and_failed_joined",
+        "Q25818_absent_and_failed_joined__call",
+    ] {
+        let read = |side: &str| {
+            std::fs::read_to_string(dir.join(name).join(side).join("src/main.qz"))
+                .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"))
+        };
+        let (refuse, accept) = (read("refuse"), read("accept"));
+        assert!(
+            refuse.contains("-> ?u8!LookupError") && refuse.contains("orelse 0"),
+            "{name}: the refuse source does not `orelse` a `?T!E`"
+        );
+        assert!(
+            !accept.contains("orelse 0") && (accept.contains("match") || accept.contains("try ")),
+            "{name}: the accept source does not take the three cases flat"
+        );
+        let card = std::fs::read_to_string(dir.join(name).join("card.md")).expect("card.md");
+        assert!(
+            card.contains("grammar gap"),
+            "{name}: the card names no gap"
+        );
+    }
+}
