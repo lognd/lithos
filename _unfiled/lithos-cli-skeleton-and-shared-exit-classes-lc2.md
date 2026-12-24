@@ -2,7 +2,8 @@
 id = "01MA5NRM0VBHKY49S4046WSTGJ"
 title = "lithos-cli skeleton and shared exit classes (LC2)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
