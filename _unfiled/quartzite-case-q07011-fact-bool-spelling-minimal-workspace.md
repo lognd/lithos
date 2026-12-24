@@ -2,7 +2,7 @@
 id = "01MAM4AT1T8BB4JVTPJHY8JR1F"
 title = "quartzite case Q07011 fact_bool_spelling: minimal workspace case, qz driver"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
