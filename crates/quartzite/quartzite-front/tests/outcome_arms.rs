@@ -119,6 +119,10 @@ fn error_name_and_error_name_with_a_payload_are_expressions() {
     assert_eq!((e.name_span.start, e.name_span.end), (16, 23));
     let p = e.payload.expect("payload");
     assert_eq!((p.start, p.end), (24, 29));
+}
+
+#[test]
+fn error_name_alone_is_an_expression_without_a_payload() {
     let e = parse_error_expr("error.Timeout", 0).expect("expr");
     assert_eq!(e.name, "Timeout");
     assert!(e.payload.is_none());
