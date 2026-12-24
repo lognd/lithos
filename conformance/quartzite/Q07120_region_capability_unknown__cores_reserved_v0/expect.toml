@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07120_region_capability_unknown__cores_reserved_v0/
+schema = 1
+code = "Q07120"
+slug = "region_capability_unknown"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "profile/stm32g474.qzf:15:80"
+message_contains = ["cores"]
+witness = {}
+[accept]
+allow = []

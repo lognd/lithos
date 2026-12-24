@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25414_operand_outside_domain__bitwise_negative_operand/
+schema = 1
+code = "R25414"
+slug = "operand_outside_domain"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:12"
+message_contains = ["&", "-128..=127"]
+witness = {}
+[accept]
+allow = []

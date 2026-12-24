@@ -40,7 +40,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | 29 | null/zero-address deref | CVE-2009-1897 | no null; `?&T` (24.1) | C |
 | 30 | padding leak / aliasing | DCL39-C | layouts, no padding without `#[align]` (4, 24) | C |
 | 31 | DMA cache incoherency | Linux DMA API | `#[place(dma)]`, fences at ownership transfer (B19.5) | C |
-| 32 | unaligned access | EXP36-C | aligned typed loads; `parse` byte loads (24.1) | C |
+| 32 | unaligned access | EXP36-C | typed loads lowered to accepted access sequences; `parse` byte loads (24.1) | C |
 | **Concurrency** | | | | |
 | 33 | data race on shared variable | Toyota; Therac-25 | `shared` + `lock`, rule 11 (20, 21, B20.1) | C |
 | 34 | torn multi-byte read | avr-libc ATOMIC_BLOCK | `via(TEMP)` sequences, atomic-width lowering (17, B17.3) | C |

@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25414_operand_outside_domain__shift_negative_count/
+schema = 1
+code = "R25414"
+slug = "operand_outside_domain"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:17"
+message_contains = ["<<", "-1..=3"]
+witness = {}
+[accept]
+allow = []
