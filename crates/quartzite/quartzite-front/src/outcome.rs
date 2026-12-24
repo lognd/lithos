@@ -448,6 +448,14 @@ pub struct ErrorMember {
     pub payload: Option<String>,
 }
 
+impl ErrorMember {
+    /// Whether the member carries a payload.
+    #[must_use]
+    pub fn has_payload(&self) -> bool {
+        self.payload.is_some()
+    }
+}
+
 /// `error <Name> = <member> | ..;`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorItem {
