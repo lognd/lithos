@@ -4,9 +4,10 @@ title = "quartzite: Q25829 orelse_is_try and Q25818 absent_and_failed_joined cas
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T10:32:11Z"
-updated = "2026-12-24T10:32:13Z"
+updated = "2026-12-24T10:32:15Z"
 labels = ["creates:conformance/quartzite/_pending/Q25829_orelse_is_try*/**", "creates:conformance/quartzite/_pending/Q25818_absent_and_failed_joined*/**"]
 scope = ["conformance/quartzite/_pending/Q25829_orelse_is_try*/**", "conformance/quartzite/_pending/Q25818_absent_and_failed_joined*/**", "crates/lithos/lithos-conformance/tests/corpus.rs"]
 
