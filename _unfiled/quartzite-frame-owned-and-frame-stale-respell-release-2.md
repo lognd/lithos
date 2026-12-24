@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T04:07:25Z"
-updated = "2026-12-24T04:14:04Z"
+updated = "2026-12-24T04:28:28Z"
 scope = ["conformance/quartzite/Q20311_state_in_angle_brackets/accept/src/main.qz", "conformance/quartzite/Q20311_state_in_angle_brackets/card.md", "conformance/quartzite/Q20311_state_in_angle_brackets/expect.toml", "conformance/quartzite/Q20311_state_in_angle_brackets/refuse/src/main.qz", "crates/lithos/lithos-conformance/tests/state_spelling.rs", "crates/quartzite/quartzite-front/src/items/stateform.rs", "crates/quartzite/quartzite-front/tests/diag.rs"]
 
 [[acceptance]]
