@@ -8,7 +8,7 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T22:49:58Z"
-updated = "2026-12-24T22:50:16Z"
+updated = "2026-12-24T22:50:36Z"
 labels = ["standalone", "creates:crates/lithos/magnetite/src/lib.rs"]
 scope = ["crates/lithos/magnetite/src/lib.rs"]
 
