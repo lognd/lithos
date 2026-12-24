@@ -33,6 +33,10 @@ fn each_side_of_the_fact_case_is_a_minimal_workspace() {
 
 #[test]
 fn the_fact_case_runs_and_passes_under_qz_check() {
-    let got = run_case(&case(), Path::new(env!("CARGO_BIN_EXE_qz")), &ProcessInvoker);
+    let got = run_case(
+        &case(),
+        Path::new(env!("CARGO_BIN_EXE_qz")),
+        &ProcessInvoker,
+    );
     assert_eq!(got, Outcome::Pass, "{CASE}");
 }
