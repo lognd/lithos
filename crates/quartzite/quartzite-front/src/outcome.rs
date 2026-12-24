@@ -3,6 +3,14 @@
 
 use regolith_syntax::Span;
 
+mod arms;
+mod sets;
+
+pub use arms::{
+    Arm, ArmPattern, Binding, ErrorExpr, MatchSyntax, Pattern, parse_error_expr, parse_match,
+};
+pub use sets::{SetFinding, check_error_sets};
+
 /// A type as written, with spans.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypeSyntax {

@@ -491,6 +491,8 @@ pub(crate) struct Reading<'a> {
     shared: Vec<crate::types::SharedItem>,
     fns: Vec<crate::types::FnItem>,
     errors: Vec<crate::outcome::ErrorItem>,
+    /// Per file read: the file, and how many `error` items and `fn` items came before it.
+    marks: Vec<((&'a str, &'a str), usize, usize)>,
     /// The `unmodelled` sets, file-level and task-owned, and the claims (read, carried).
     unmodelled: Vec<crate::types::UnmodelledSet>,
     requires: Vec<crate::types::Require>,
@@ -531,6 +533,7 @@ impl<'a> Reading<'a> {
             variants: Vec::new(),
             failed_tasks: Vec::new(),
             runs: Vec::new(),
+            marks: Vec::new(),
             root: None,
             names: Vec::new(),
             unbuilt: Vec::new(),
@@ -547,6 +550,8 @@ impl<'a> Reading<'a> {
         if self.first_span.is_none() {
             self.first_span = Some(rd.span(Span::new(0, 0)));
         }
+        self.marks
+            .push(((rd.path, rd.src), self.errors.len(), self.fns.len()));
         for n in cst.nodes() {
             let u = match n.kind {
                 NodeKind::Entry(_) => None,
@@ -614,6 +619,9 @@ impl<'a> Reading<'a> {
         let Some((name, at)) = ts.get(1).and_then(|t| Some((word(t, rd.src)?, t.span()))) else {
             return Ok(()); // the item's reader refuses its shape
         };
+        if head == "error" && self.errors.iter().any(|e| e.name == name) {
+            return Ok(()); // a set named twice is `Q25812 error_set_name_clash`, found at `finish`
+        }
         if self.names.iter().any(|n| n == name) {
             return Err(Unsup::new(
                 name,
@@ -926,6 +934,39 @@ impl<'a> Reading<'a> {
         }
     }
 
+    /// `Q25812`, `Q25813` and `Q25814` over the `error` items and the written sets of the
+    /// signatures (quartzite 23.1), each at its file.
+    fn check_error_sets(&self, rd: &mut Rd<'a>) {
+        let mut types = Vec::new();
+        let mut owner_fn = Vec::new();
+        for (i, f) in self.fns.iter().enumerate() {
+            for t in f
+                .params
+                .iter()
+                .filter_map(|p| p.syntax.as_ref())
+                .chain(&f.ret_syntax)
+            {
+                types.push(t);
+                owner_fn.push(i);
+            }
+        }
+        let file_of = |n: usize, pick: fn(&((&'a str, &'a str), usize, usize)) -> usize| {
+            self.marks.iter().rev().find(|m| pick(m) <= n).map(|m| m.0)
+        };
+        for f in crate::outcome::check_error_sets(&self.errors, &types) {
+            let at = if f.code == "Q25813" {
+                file_of(owner_fn[f.index], |m| m.2)
+            } else {
+                file_of(f.index, |m| m.1)
+            };
+            if let Some((path, src)) = at {
+                rd.enter(path, src);
+            }
+            let span = rd.span(f.span);
+            rd.diag_at(f.code, span, f.note);
+        }
+    }
+
     /// `R20201 name_unresolved` for a type name of an item that is no std type and no `layout`.
     fn resolve_type_names(&self, rd: &mut Rd<'_>) {
         let layouts: Vec<Symbol> = self.layouts.iter().map(|l| l.name.clone()).collect();
@@ -970,6 +1011,7 @@ impl<'a> Reading<'a> {
     /// The user findings of every file, or a defect.
     pub(crate) fn finish(mut self, rd: &mut Rd<'a>) -> Result<Items, FrontFailure> {
         self.resolve_type_names(rd);
+        self.check_error_sets(rd);
         rich::resolve(rd, &self.consts, &self.shared, &self.fns);
         let policy = self.policy.unwrap_or_else(|| Policy {
             entries: Vec::new(),
