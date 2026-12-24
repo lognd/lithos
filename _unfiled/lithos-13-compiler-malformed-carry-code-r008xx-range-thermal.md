@@ -2,7 +2,8 @@
 id = "01MA5EP4PYQ0Q2RVF7CRX8TKWK"
 title = "lithos 13 compiler: malformed carry code, R008xx range, thermal print, lock_hash split, stage-1 table (audit B LB-L3, N14-L716 L729 L730)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
