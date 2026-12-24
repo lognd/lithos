@@ -1,2 +1,2 @@
 error LookupError = Missing;
-fn lookup(k: u8) -> (?u8)!LookupError;
+fn lookup(k: u8) -> ?u8!LookupError;

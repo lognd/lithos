@@ -1,0 +1,13 @@
+# case: conformance/quartzite/_pending/Q25830_optional_and_error_nested__other_order/
+# pending: quartzite-front has no grammar for optional or outcome types (N14-M249); see card.md.
+schema = 1
+code = "Q25830"
+slug = "optional_and_error_nested"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:21"
+message_contains = ["?U!E"]
+witness = {}
+[accept]
+allow = []

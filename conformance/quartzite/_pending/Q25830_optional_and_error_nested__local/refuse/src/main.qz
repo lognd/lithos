@@ -1,0 +1,5 @@
+error LookupError = Missing;
+fn lookup(k: u8) -> ?u8!LookupError;
+fn run(k: u8) {
+    let r: (?u8)!LookupError = lookup(k);
+}

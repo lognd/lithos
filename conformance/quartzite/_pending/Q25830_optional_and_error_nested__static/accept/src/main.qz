@@ -1,0 +1,2 @@
+error LookupError = Missing;
+static last: ?u8!LookupError = none;

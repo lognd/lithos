@@ -1,11 +1,10 @@
 schema = 1
+kind = "diagnostic"
+status = "stub"
 code = "Q25809"
 slug = "chain_step_none_into_optional_ok"
-emitter = "quartzite"
 stage = 2
-[[refuse]]
-at = "src/main.qz:5:13"
-message_contains = ["lookup"]
-witness = {}
-[accept]
-allow = []
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md"
+message_contains = []

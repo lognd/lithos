@@ -1,0 +1,3 @@
+fn lookup(k: u8) -> (?u8)!auto {
+    return none;
+}

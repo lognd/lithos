@@ -1,0 +1,6 @@
+fn first<V>(xs: [4]V) -> ?V!auto {
+    return xs[0];
+}
+fn run(xs: [4]u8) -> ?u8!auto {
+    return first<u8>(xs);
+}

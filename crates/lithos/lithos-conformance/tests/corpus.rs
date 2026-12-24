@@ -204,3 +204,61 @@ fn the_g70301_split_cases_carry_their_code() {
         );
     }
 }
+
+/// The cases of the one spelling `?U!E` (decision N14-M249, Release 4 row R4-09): the `Q25830`
+/// cases wait under `_pending/` for the type grammar; no source of the register writes a nested
+/// type as an accepted one.
+const Q25830_PENDING: [&str; 6] = [
+    "Q25830_optional_and_error_nested",
+    "Q25830_optional_and_error_nested__other_order",
+    "Q25830_optional_and_error_nested__inferred_set",
+    "Q25830_optional_and_error_nested__parameter",
+    "Q25830_optional_and_error_nested__local",
+    "Q25830_optional_and_error_nested__static",
+];
+
+#[test]
+fn the_q25830_cases_pair_a_nested_type_with_the_flat_one() {
+    let dir = root().join("quartzite/_pending");
+    for name in Q25830_PENDING {
+        let read = |side: &str| {
+            std::fs::read_to_string(dir.join(name).join(side).join("src/main.qz"))
+                .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"))
+        };
+        let (refuse, accept) = (read("refuse"), read("accept"));
+        assert!(
+            refuse.contains("(?u8)!") || refuse.contains("?(u8!"),
+            "{name}: the refuse source writes no nested type"
+        );
+        assert!(
+            accept.contains("?u8!") && !accept.contains("(?u8)!") && !accept.contains("?(u8!"),
+            "{name}: the accept source is not the flat `?u8!E`"
+        );
+        let card = std::fs::read_to_string(dir.join(name).join("card.md")).expect("card.md");
+        assert!(
+            card.contains("grammar gap"),
+            "{name}: the card does not name the gap"
+        );
+    }
+}
+
+#[test]
+fn the_q25808_to_q25810_cases_follow_the_one_spelling() {
+    let q = root().join("quartzite");
+    let read = |p: &str| std::fs::read_to_string(q.join(p)).unwrap_or_else(|e| panic!("{p}: {e}"));
+    // Q25808 keeps the two written none cases as its refuse source; its accept is flat
+    assert!(read("Q25808_outcome_optional_ok_with_none/refuse/src/main.qz").contains("?(?u8)!"));
+    assert!(!read("Q25808_outcome_optional_ok_with_none/accept/src/main.qz").contains("(?u8)!"));
+    // Q25809 is a stub: no source reaches it
+    let stub = read("Q25809_chain_step_none_into_optional_ok/expect.toml");
+    assert!(stub.contains("status = \"stub\""));
+    assert!(
+        !q.join("Q25809_chain_step_none_into_optional_ok/refuse")
+            .exists()
+    );
+    // Q25810 carries the two sources of the example of 15.5
+    let refuse = read("Q25810_try_none_into_optional_ok/refuse/src/main.qz");
+    assert!(refuse.contains("first<?u8>(xs)") && refuse.contains("-> ?V!auto"));
+    let accept = read("Q25810_try_none_into_optional_ok/accept/src/main.qz");
+    assert!(accept.contains("first<u8>(xs)"));
+}

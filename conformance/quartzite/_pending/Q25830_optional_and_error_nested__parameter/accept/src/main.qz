@@ -1,0 +1,2 @@
+error LookupError = Missing;
+fn show(r: ?u8!LookupError);
