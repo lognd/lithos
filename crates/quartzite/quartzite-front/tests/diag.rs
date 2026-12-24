@@ -797,6 +797,11 @@ fn item_cases() -> Vec<Case> {
             )),
         ),
         case(
+            "an integer const outside its type",
+            "Q25102",
+            program(&format!("{}\nconst n: u8 = 300;\n", blinky())),
+        ),
+        case(
             "a coarser scale without a rounding word",
             "R25009",
             program(&blinky_with(

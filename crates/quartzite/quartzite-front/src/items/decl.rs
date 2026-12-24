@@ -301,20 +301,51 @@ pub(super) fn check_value(rd: &mut Rd<'_>, ty: &DeclTy, v: &Val, layouts: &[Layo
             }
             Ok(())
         }
-        (DeclTy::Range { lo, hi }, V::Int(n)) => {
-            let inside = i64::try_from(*n).is_ok_and(|n| n >= *lo && n <= *hi);
-            if inside {
-                Ok(())
-            } else {
-                Err(rd.user_note(
-                    "R25001",
-                    v.span,
-                    format!("{n} is outside {lo}..={hi}"),
-                ))
-            }
+        // an integer literal of an integer or `fixed<iN, f>` type: the mantissa `n * 2^f` must lie
+        // in the type's interval; nothing is wrapped or truncated
+        (DeclTy::Scalar(Ty::Num(num)), V::Int(_) | V::Neg(_)) if num.dec == 0 => {
+            check_int_fits(rd, num, v)
         }
+        (DeclTy::Range { lo, hi }, V::Int(n)) => check_in_range(rd, (*lo, *hi), *n, v.span),
         _ => Ok(()),
     }
+}
+
+/// `R25001` when `n` is outside `lo..=hi`.
+fn check_in_range(rd: &mut Rd<'_>, (lo, hi): (i64, i64), n: u64, at: Span) -> R<()> {
+    if i64::try_from(n).is_ok_and(|n| n >= lo && n <= hi) {
+        return Ok(());
+    }
+    Err(rd.user_note("R25001", at, format!("{n} is outside {lo}..={hi}")))
+}
+
+/// `Q25102 const_not_fit_destination` when the integer literal `v` is outside `num`.
+fn check_int_fits(rd: &mut Rd<'_>, num: &crate::types::Num, v: &Val) -> R<()> {
+    let n = match &v.v {
+        V::Int(n) => Some(i128::from(*n)),
+        V::Neg(inner) => match &inner.v {
+            V::Int(n) => Some(-i128::from(*n)),
+            _ => return Ok(()),
+        },
+        _ => None,
+    };
+    let fits = n
+        .and_then(|n| n.checked_mul(1_i128 << num.frac))
+        .is_some_and(|m| m >= i128::from(num.lo) && m <= i128::from(num.hi));
+    if fits {
+        return Ok(());
+    }
+    Err(rd.user_note(
+        "Q25102",
+        v.span,
+        format!(
+            "`{}` does not fit its type: the mantissa interval is {}..={} at scale 2^-{}",
+            v.span.text(rd.src),
+            num.lo,
+            num.hi,
+            num.frac
+        ),
+    ))
 }
 
 /// `<field>: <type>` entries of a `layout` block.
