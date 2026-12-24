@@ -1,0 +1,11 @@
+kind = "create"
+title = "ci: cargo-shear misplaced serde_json and typos fixture name"
+type = "task"
+category = "todo"
+priority = "medium"
+labels = ["standalone"]
+acceptance = ["cargo shear and typos pass; lithos-cli tests green with serde_json in dev-dependencies and fixture renamed from anc"]
+body = "Standalone: ci fix, no epic"
+at = "2026-12-24T21:14:00Z"
+actor = "logandapp"
+rev = 1
