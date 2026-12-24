@@ -2,7 +2,7 @@
 id = "01MAKG1DJGK1Z233QD7TV3SEEJ"
 title = "Release 4 T0: decision rows N14-M241..M251, codes, spec hunks (spec only)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
