@@ -15,10 +15,21 @@ fn write(root: &Path, rel: &str, text: &str) {
     fs::write(path, text).expect("write");
 }
 
+/// Remove a tree; an absent one is fine, any other failure would taint the test.
+fn remove_tree(path: &Path) {
+    let removed = fs::remove_dir_all(path);
+    let absent = matches!(&removed, Err(e) if e.kind() == std::io::ErrorKind::NotFound);
+    assert!(
+        removed.is_ok() || absent,
+        "remove {}: {removed:?}",
+        path.display()
+    );
+}
+
 /// A fresh workspace with one cuprite member and the three fixture packages.
 fn workspace(name: &str, board: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("cup-{}-{name}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+    remove_tree(&root);
     let mut manifest = format!(
         r#"edition = "0.1"
 
@@ -48,10 +59,11 @@ build = {{ "x86_64-linux" = "sha256:{}" }}
         ),
     ];
     for (pkg, facets) in pkgs {
-        let _ = writeln!(
+        writeln!(
             manifest,
             "\"{pkg}\" = {{ version = \"0.1.0\", path = \"pkgs/{pkg}\" }}"
-        );
+        )
+        .expect("appending to a String cannot fail");
         write(&root, &format!("pkgs/{pkg}/facets.cupp"), facets);
     }
     write(&root, "lithos.toml", &manifest);
@@ -153,9 +165,9 @@ fn copy_tree(from: &Path, to: &Path) {
 fn the_bldc_esc_example_board_forms_its_netlist() {
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../examples/bldc_esc");
     let root = std::env::temp_dir().join(format!("cup-{}-esc", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+    remove_tree(&root);
     copy_tree(&example, &root);
-    let _ = fs::remove_dir_all(root.join(".lithos"));
+    remove_tree(&root.join(".lithos"));
     let out = cup(&root, &["check"]);
     assert_eq!(
         out.status.code(),

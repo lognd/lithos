@@ -97,7 +97,7 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
         }
         Err(Stop::NotBuilt(line)) => {
             out.exit = ExitClass::ToolDefect;
-            let _ = writeln!(out.stderr, "{line}");
+            emit_line(&mut out.stderr, format_args!("{line}"));
             out.stderr.push_str(
                 "  = note: a limit of this toolchain build; the workspace may be valid as \
                  written\n",
@@ -105,7 +105,7 @@ pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
         }
         Err(Stop::Io(line)) => {
             out.exit = ExitClass::Infrastructure;
-            let _ = writeln!(out.stderr, "{line}");
+            emit_line(&mut out.stderr, format_args!("{line}"));
         }
     }
     let _ = match format {
@@ -305,6 +305,13 @@ fn utf8(rel: &str, bytes: Vec<u8>) -> Result<String, Stop> {
     String::from_utf8(bytes).map_err(|e| io(rel, e))
 }
 
+/// Append one line to a text buffer. Appending to a `String` cannot fail, so there is no
+/// result to drop (unlike `writeln!`, whose `fmt::Result` is vacuous here).
+fn emit_line(buf: &mut String, args: std::fmt::Arguments<'_>) {
+    buf.push_str(&args.to_string());
+    buf.push('\n');
+}
+
 fn manifest_missing() -> Stop {
     Stop::Refused(vec![
         diagnostic("M00125")
@@ -327,8 +334,12 @@ fn find_root(start: &Path) -> Result<PathBuf, Stop> {
                     return Ok(dir.to_path_buf());
                 }
             }
-            Err(e) if e.kind() == ErrorKind::NotFound => {}
-            Err(e) => return Err(io(MANIFEST, e)),
+            Err(e) => {
+                // NotFound only means no manifest in this directory: keep walking to the root.
+                if e.kind() != ErrorKind::NotFound {
+                    return Err(io(MANIFEST, e));
+                }
+            }
         }
     }
     Err(manifest_missing())
@@ -410,7 +421,10 @@ fn compare_layout(
         None => return Ok(()),
         Some(Ok(l)) => l,
         Some(Err(Failure::NotBuilt { what, .. })) => {
-            let _ = writeln!(notes, "{subject}: layout not compared: {what}");
+            emit_line(
+                notes,
+                format_args!("{subject}: layout not compared: {what}"),
+            );
             return Ok(());
         }
         Some(Err(f)) => return Err(f.clone().into()),
@@ -423,9 +437,11 @@ fn compare_layout(
     let bytes = match std::fs::read(root.join(&rel)) {
         Ok(b) => b,
         Err(e) if e.kind() == ErrorKind::NotFound => {
-            let _ = writeln!(
+            emit_line(
                 notes,
-                "{subject}: layout not compared: `{rel}` (named in {source}) does not exist"
+                format_args!(
+                    "{subject}: layout not compared: `{rel}` (named in {source}) does not exist"
+                ),
             );
             return Ok(());
         }
@@ -434,12 +450,14 @@ fn compare_layout(
     let text = utf8(&rel, bytes)?;
     let outcome = cuprite_interchange::compare(layout, &text)?;
     for l in &outcome.listed {
-        let _ = writeln!(notes, "{subject}: layout lists: {l}");
+        emit_line(notes, format_args!("{subject}: layout lists: {l}"));
     }
-    let _ = writeln!(
+    emit_line(
         notes,
-        "{subject}: layout compared with `{rel}`; not compared: {}",
-        outcome.not_compared.join(", ")
+        format_args!(
+            "{subject}: layout compared with `{rel}`; not compared: {}",
+            outcome.not_compared.join(", ")
+        ),
     );
     Ok(())
 }
@@ -538,9 +556,11 @@ fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
             .split_once("cuprite/")
             .map(|(_, f)| format!("derived/cuprite/{f}"));
         if let Some(path) = committed.filter(|p| root.join(p).exists()) {
-            let _ = writeln!(
-                out.stderr,
-                "note: the committed `{path}` is what a build reads, not the file just published"
+            emit_line(
+                &mut out.stderr,
+                format_args!(
+                    "note: the committed `{path}` is what a build reads, not the file just published"
+                ),
             );
         }
     }
@@ -683,5 +703,5 @@ fn push_published(out: &mut Run, c: &Compiled, rel: &str, format: Format) {
         Format::Text => &mut out.stdout,
         Format::Json => &mut out.stderr,
     };
-    let _ = writeln!(log, "{} -> {rel}", c.carry.subject());
+    emit_line(log, format_args!("{} -> {rel}", c.carry.subject()));
 }
