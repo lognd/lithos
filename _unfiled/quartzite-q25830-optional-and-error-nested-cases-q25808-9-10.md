@@ -2,7 +2,7 @@
 id = "01MAKM35WNBTZXSYCEKSQVRNS8"
 title = "quartzite: Q25830 optional_and_error_nested cases; Q25808/9/10 case rewrites (N14-M249)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
