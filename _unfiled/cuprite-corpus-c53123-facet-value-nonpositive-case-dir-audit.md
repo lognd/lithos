@@ -2,7 +2,8 @@
 id = "01MA5EPNESNGF35RE0D5JC8SC7"
 title = "cuprite corpus: C53123 facet_value_nonpositive case dir (audit B LB-C3 part, A3, N14-L645)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
