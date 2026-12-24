@@ -2,7 +2,8 @@
 id = "01MA54CQDDZJM0YCV34VEJHYG0"
 title = "qz harness for the quartzite spelling refusals Q103xx Q203xx"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"

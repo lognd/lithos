@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "landed on the base (named by a commit, trailer or fragment) at 5e74e1f1b1350dcef5bcd0600049ec4403131542"
+at = "2026-12-24T19:25:42Z"
+actor = "logandapp"
+rev = 1
