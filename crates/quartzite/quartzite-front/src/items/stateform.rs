@@ -446,6 +446,15 @@ mod tests {
     }
 
     #[test]
+    fn spi_state_is_bracketed_and_spi_has_no_role_word() {
+        assert_eq!(code("fn f(b: Spi[Clocked]) { }"), None);
+        assert_eq!(code("fn f(b: &mut Spi[Clocked]) { }"), None);
+        assert_eq!(code("fn f(b: Spi<Clocked>) { }"), Some("Q20311"));
+        assert_eq!(code("fn f(b: Spi<Tx>) { }"), Some("Q20311"));
+        assert_eq!(code("fn f(b: Spi[Tx]) { }"), None);
+    }
+
+    #[test]
     fn a_type_outside_the_head_table_gets_no_handle_finding() {
         for t in [
             "fn f(a: Widget<Locked>) { }",
