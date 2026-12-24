@@ -253,6 +253,8 @@ fn an_error_item_lists_members_sets_and_payloads() {
             ("CfgError", None),
         ]
     );
+    let carrying: Vec<bool> = e.members.iter().map(|m| m.has_payload()).collect();
+    assert_eq!(carrying, [false, true, true, false]);
     assert_eq!((e.name_span.start, e.name_span.end), (6, 16));
     assert_eq!(
         (e.span.start, e.span.end),
