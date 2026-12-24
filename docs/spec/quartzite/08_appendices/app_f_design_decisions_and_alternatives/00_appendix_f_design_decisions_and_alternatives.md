@@ -53,7 +53,7 @@ Each entry states the rule the specification adopts and the alternative that was
 - **The deferral term is the larger of the two.** Alternative: their sum (looser, safe).
 - **`L` is `n` times the longest settle under `restart(max: n ..)`.** Alternative: an exact union bound from the restart's backoff.
 - **A counting handler needs a waiver** (21.1). Alternative: the mask counts edges in a generated counter. A window stated as a waiver; alternative: refuse any listed `on e` task without a derived maximum.
-- **The terminal trap after a hardware-assumed `noreturn` halts** whatever the panic policy says, and is counted in `panic_sites`. Alternatives: route it to the panic policy unless that is the failed reset; exempt it and count it in the `noreturn` ledger only. `noreturn assumed` is an A1 fact off the waiver list (39.1); alternative: a counted waiver.
+- **The terminal trap after a hardware-assumed `noreturn` halts** whatever the panic policy says, and is counted in `premise_sites` (decision N14-Q175). Alternatives: route it to the panic policy unless that is the failed reset; exempt it and count it in the `noreturn` ledger only. `noreturn assumed` is an A1 fact off the waiver list (39.1); alternative: a counted waiver.
 - **The uncertified `converges` contract is counted as a waiver automatically.** Alternative: a written `assumed(because:)` on it.
 
 ## F.3 Diagnostic codes
