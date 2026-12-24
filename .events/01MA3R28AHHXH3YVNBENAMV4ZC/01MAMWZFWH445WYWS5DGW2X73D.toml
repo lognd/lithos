@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: sim stage-9 image checks merged as 02dcad45f; acceptance criterion added at closeout (ticket had none); image_selfcheck (27) and stage9 (7) pass; listed stage9_layout.rs does not exist, the stage-9 tests are in stage9.rs; fragment added in 837a65988"
+at = "2026-12-24T20:48:14Z"
+actor = "logandapp"
+rev = 1
