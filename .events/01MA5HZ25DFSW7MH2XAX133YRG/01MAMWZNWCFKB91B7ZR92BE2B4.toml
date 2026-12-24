@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "wont-fix"
+reason = "content merged by hand as 07b5e8d7f; remaining python 3 note re-filed as ~J59VT45"
+at = "2026-12-24T20:48:20Z"
+actor = "logandapp"
+rev = 1
