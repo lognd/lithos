@@ -132,7 +132,67 @@ fn type_place(bytes: &[u8], start: usize) -> Option<Place> {
     let pos = back(bytes, pos);
     let arrow = pos >= 2 && &bytes[pos - 2..pos] == b"->";
     let colon = pos >= 1 && bytes[pos - 1] == b':' && !(pos >= 2 && bytes[pos - 2] == b':');
-    (arrow || colon).then_some(Place { borrow })
+    (arrow || (colon && !in_struct_literal_field(bytes, pos - 1))).then_some(Place { borrow })
+}
+
+/// Whether the `:` at `colon` follows a field name in a struct literal (`Cfg { f: Foo[3] }`):
+/// the value there is an expression, so `Foo[3]` is an index and no type is spelled. A struct
+/// declaration (`struct Cfg { f: Foo[3] }`) is a type position and stays read.
+fn in_struct_literal_field(bytes: &[u8], colon: usize) -> bool {
+    let end = back(bytes, colon);
+    let mut b = end;
+    while b > 0 && is_word(bytes[b - 1]) {
+        b -= 1;
+    }
+    if b == end || !(bytes[b].is_ascii_lowercase() || bytes[b] == b'_') {
+        return false;
+    }
+    let before = back(bytes, b);
+    if before == 0 || !matches!(bytes[before - 1], b'{' | b',') {
+        return false;
+    }
+    // the unmatched `{` that opens the literal; an unmatched `(` or `[` first means no literal
+    let mut depth = 0usize;
+    let mut k = before;
+    let open = loop {
+        if k == 0 {
+            return false;
+        }
+        k -= 1;
+        match bytes[k] {
+            b'}' | b')' | b']' => depth += 1,
+            b'{' if depth == 0 => break k,
+            b'(' | b'[' if depth == 0 => return false,
+            b'{' | b'(' | b'[' => depth -= 1,
+            _ => {}
+        }
+    };
+    let name_end = back(bytes, open);
+    let mut n = name_end;
+    while n > 0 && is_word(bytes[n - 1]) {
+        n -= 1;
+    }
+    if n == name_end || !bytes[n].is_ascii_uppercase() {
+        return false;
+    }
+    // a path (`m::Cfg`) is read from its last segment; a declaration head is no literal
+    let mut head = back(bytes, n);
+    while head >= 2 && &bytes[head - 2..head] == b"::" {
+        head = back(bytes, head - 2);
+        while head > 0 && is_word(bytes[head - 1]) {
+            head -= 1;
+        }
+        head = back(bytes, head);
+    }
+    let mut w = head;
+    while w > 0 && is_word(bytes[w - 1]) {
+        w -= 1;
+    }
+    let prior = std::str::from_utf8(&bytes[w..head]).unwrap_or("");
+    !(matches!(
+        prior,
+        "struct" | "enum" | "union" | "impl" | "for" | "trait"
+    ) || (head >= 2 && &bytes[head - 2..head] == b"->"))
 }
 
 /// The text of `text[from..=to]` on one line.
@@ -442,6 +502,33 @@ mod tests {
             "task t() { // state on: bool = false;\n }",
         ] {
             assert_eq!(code(t), None, "{t}");
+        }
+    }
+
+    #[test]
+    fn a_struct_literal_field_value_gets_no_finding() {
+        for t in [
+            "let a = Cfg { f: Foo[3] };",
+            "let a = Cfg { x: 1, f: Foo[3] };",
+            "let a = Cfg {\n    f: Foo[0x10],\n};",
+            "let a = Cfg { f: &Foo[3] };",
+            "let a = m::Cfg { f: u8[3] };",
+            "let a = Cfg { f: Dma[Coherent] };",
+            "let a = Cfg { inner: Inner { f: Foo[3] } };",
+        ] {
+            assert_eq!(code(t), None, "{t}");
+        }
+    }
+
+    #[test]
+    fn a_struct_declaration_and_a_body_are_still_read() {
+        for (t, c) in [
+            ("struct Cfg { f: Foo[3] }", "Q20320"),
+            ("struct Cfg<T> { f: u8[64] }", "Q20320"),
+            ("fn g() -> Cfg { let a: Foo[3] = x; }", "Q20320"),
+            ("fn g(a: Cfg, b: Foo[3]) { }", "Q20320"),
+        ] {
+            assert_eq!(code(t), Some(c), "{t}");
         }
     }
 

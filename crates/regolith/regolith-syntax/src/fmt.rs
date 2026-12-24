@@ -31,7 +31,9 @@ pub fn fmt(src: &str, product: Option<Product>) -> String {
     let blank_gaps = top_level_gaps(cst);
     let toks = cst.tokens();
     collapse_same_state(src, &toks, &mut drop);
-    Writer::new(src, &toks, &drop, &blank_gaps).run()
+    let mut force = BTreeSet::new();
+    canon_state_brackets(src, &toks, &mut drop, &mut force);
+    Writer::new(src, &toks, &drop, &force, &blank_gaps).run()
 }
 
 /// The `;` (by start offset) after a `}` that ends an item entry, at any depth.
@@ -96,6 +98,57 @@ fn collapse_same_state(src: &str, toks: &[Token], drop: &mut BTreeSet<u32>) {
                 drop.insert(toks[d].span.start);
             }
             // keep the space-free `[S]`: the whitespace before `S` goes too
+        }
+    }
+}
+
+/// The canonical spacing of a state bracket (R2-02): nothing inside the brackets or before a
+/// comma, one space on each side of `->` and `|`, one after a comma and after `on`. A bracket
+/// that holds a comment, a line break or anything but states, `->`, `|`, `,` and `on` is left
+/// as written. The tokens that must have a space before them go into `force`.
+fn canon_state_brackets(
+    src: &str,
+    toks: &[Token],
+    drop: &mut BTreeSet<u32>,
+    force: &mut BTreeSet<u32>,
+) {
+    let text = |t: &Token| t.text(src);
+    for (i, open) in toks.iter().enumerate() {
+        let tight = i > 0
+            && toks[i - 1].span.end == open.span.start
+            && (toks[i - 1].kind == TokenKind::Word
+                || text(&toks[i - 1]) == ">"
+                || is_revision(src, toks, i - 1));
+        if !(tight && open.kind == TokenKind::Punct && text(open) == "[") {
+            continue;
+        }
+        let mut spaces: Vec<usize> = Vec::new();
+        let mut sig: Vec<usize> = Vec::new();
+        let mut closed = false;
+        for (k, t) in toks.iter().enumerate().skip(i + 1) {
+            match t.kind {
+                TokenKind::Whitespace => spaces.push(k),
+                TokenKind::Word => sig.push(k),
+                TokenKind::Punct if matches!(text(t), "->" | "|" | ",") => sig.push(k),
+                TokenKind::Punct if text(t) == "]" => {
+                    closed = true;
+                    break;
+                }
+                _ => break,
+            }
+        }
+        let Some(&first) = sig.first() else { continue };
+        let head = text(&toks[first]);
+        if !closed || !(head == "_" || head.starts_with(|c: char| c.is_ascii_uppercase())) {
+            continue;
+        }
+        for &d in &spaces {
+            drop.insert(toks[d].span.start);
+        }
+        for &k in sig.iter().skip(1) {
+            if text(&toks[k]) != "," && !drop.contains(&toks[k].span.start) {
+                force.insert(toks[k].span.start);
+            }
         }
     }
 }
@@ -168,6 +221,7 @@ struct Writer<'a> {
     src: &'a str,
     toks: &'a [Token],
     drop: &'a BTreeSet<u32>,
+    force: &'a BTreeSet<u32>,
     gaps: &'a [(u32, u32)],
     gap: usize,
     out: String,
@@ -183,12 +237,14 @@ impl<'a> Writer<'a> {
         src: &'a str,
         toks: &'a [Token],
         drop: &'a BTreeSet<u32>,
+        force: &'a BTreeSet<u32>,
         gaps: &'a [(u32, u32)],
     ) -> Self {
         Self {
             src,
             toks,
             drop,
+            force,
             gaps,
             gap: 0,
             out: String::new(),
@@ -287,7 +343,7 @@ impl<'a> Writer<'a> {
                         for _ in 0..depth {
                             self.out.push_str("    ");
                         }
-                    } else if self.pending_space {
+                    } else if self.pending_space || self.force.contains(&t.span.start) {
                         self.out.push(' ');
                     }
                     self.out.push_str(&canon_token(t, self.src));

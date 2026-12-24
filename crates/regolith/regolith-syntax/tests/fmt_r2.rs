@@ -214,12 +214,54 @@ fn comments_beside_arrows_round_trip() {
 }
 
 #[test]
-fn spacing_in_a_state_bracket_is_one_space_where_trivia_stood() {
-    assert_eq!(
-        q("fn f(v: &mut Valve[A   ->   B  ,  on  E  ->  C]) -> void {}\n"),
-        "fn f(v: &mut Valve[A -> B , on E -> C]) -> void {}\n"
-    );
-    assert_eq!(q("let v: Valve[A->B] = x;\n"), "let v: Valve[A->B] = x;\n");
+fn spacing_in_a_state_bracket_is_canonical() {
+    for (src, want) in [
+        (
+            "fn f(v: &mut Valve[A   ->   B  ,  on  E  ->  C]) -> void {}\n",
+            "fn f(v: &mut Valve[A -> B, on E -> C]) -> void {}\n",
+        ),
+        ("let v: Valve[A->B] = x;\n", "let v: Valve[A -> B] = x;\n"),
+        (
+            "let v: Valve[ A -> B ] = x;\n",
+            "let v: Valve[A -> B] = x;\n",
+        ),
+        (
+            "let v: Valve[A|B->C] = x;\n",
+            "let v: Valve[A | B -> C] = x;\n",
+        ),
+        (
+            "let v: Valve[S->T,on E->U] = x;\n",
+            "let v: Valve[S -> T, on E -> U] = x;\n",
+        ),
+        (
+            "let v: Valve[ Closed ] = x;\n",
+            "let v: Valve[Closed] = x;\n",
+        ),
+        ("let v: Dev@2[A->B] = x;\n", "let v: Dev@2[A -> B] = x;\n"),
+        ("let v: Foo<u8>[A|B] = x;\n", "let v: Foo<u8>[A | B] = x;\n"),
+        // not collapsed
+        (
+            "let v: V[A|B->A|B] = x;\n",
+            "let v: V[A | B -> A | B] = x;\n",
+        ),
+    ] {
+        assert_eq!(q(src), want, "{src}");
+        assert_eq!(q(want), want, "{want}");
+        assert_eq!(shape(want), shape(&q(src)), "{src}");
+    }
+}
+
+#[test]
+fn canonical_state_brackets_are_kept_and_other_brackets_are_untouched() {
+    check_kept(&[
+        "let v: Valve[S -> T, on E -> U] = x;\n",
+        "let v: Valve[A | B -> C] = x;\n",
+        "let v: V[A | B -> A | B] = x;\n",
+        "let v: Valve[Closed] = x;\n",
+        "let a = foo[ i ];\n",
+        "let a = x[Hi:Lo];\n",
+        "let a = 5[mA];\n",
+    ]);
 }
 
 #[test]

@@ -206,6 +206,9 @@ fn pin_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>], rest: &[Tt<'_>]) -> R<ParamTy> {
                 && word(n, rd.src).is_some() =>
         {
             let name = word(n, rd.src).unwrap_or_default().to_owned();
+            if name != name.to_ascii_uppercase() {
+                return Err(rd.unresolved_pin_case(&name, n.span()));
+            }
             if !rd.board.has_mcu_pin(&name) {
                 return Err(rd.unresolved(&name, n.span()));
             }

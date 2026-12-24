@@ -259,6 +259,28 @@ impl<'a> Rd<'a> {
         self.user("R20201", s, &[("name", name.to_owned()), ("span", at)])
     }
 
+    /// `R20201 name_unresolved` for a pin written `name` that the board knows only in another
+    /// case: a pin is spelled in upper case, and the note names that spelling.
+    pub(crate) fn unresolved_pin_case(&mut self, name: &str, s: Span) -> Stop {
+        let at = self.index.line_col(s.start).to_string();
+        let note = format!(
+            "write the pin as `{}`; a pin name is in upper case",
+            name.to_ascii_uppercase()
+        );
+        match "R20201".parse::<Code>() {
+            Ok(c) => {
+                let d = Diagnostic::new(c)
+                    .span(self.span(s))
+                    .arg("name", name.to_owned())
+                    .arg("span", at)
+                    .note(note);
+                self.diags.push(d);
+                Stop::User
+            }
+            Err(_) => unreachable!("code literal R20201"),
+        }
+    }
+
     /// The segments after the board alias of a `board.<..>` path; `R20201` when the first
     /// segment is not the alias of the `use` line.
     pub(crate) fn board_path<'p>(&mut self, segs: &'p [String], s: Span) -> R<&'p [String]> {

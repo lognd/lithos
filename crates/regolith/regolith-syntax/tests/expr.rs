@@ -399,6 +399,19 @@ fn R10201_syntax_unexpected__type_marker_accept() {
 }
 
 #[test]
+fn R10201_syntax_unexpected__state_bracket_with_a_space_refuse() {
+    // `Valve [Closed]`: no element type follows, so the bracket cannot be an array type (R2-02)
+    refuse("let v: Valve [Closed] = x;", QZ, "R10201", 1, 14);
+    refuse(
+        "fn f(v: &mut Valve [Closed | Open]) -> void {}",
+        QZ,
+        "R10201",
+        1,
+        20,
+    );
+}
+
+#[test]
 fn R10201_syntax_unexpected__state_bracket_refuse() {
     // a state bracket (rule X9) is a state set, one arrow, then `, on <outcome> -> <states>` exits
     // a `[` after the type with a space is not a state bracket

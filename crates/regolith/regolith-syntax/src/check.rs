@@ -347,6 +347,19 @@ impl Ctx<'_> {
                     open,
                     "a state bracket is written tight after its type",
                 );
+            } else if states::is_state_set(src, &inner)
+                && its.get(j + 1).is_none_or(|n| {
+                    n.tok().is_some_and(|t| {
+                        matches!(t.text(src), "=" | "," | ";" | ")" | "]" | "}" | "{")
+                    })
+                })
+            {
+                // no element type follows, so the bracket cannot be an array type's length
+                self.once(
+                    "R10201",
+                    open,
+                    "a state bracket is written tight after its type",
+                );
             }
         } else if inner.is_empty() {
             self.once("R10201", open, "a state bracket holds at least one state");

@@ -35,6 +35,23 @@ pub(crate) fn is_candidate(src: &str, inner: &[Item<'_>]) -> bool {
     })
 }
 
+/// Whether the bracket content `inner` is one state or states joined by `|` (`Closed`,
+/// `Open | Closed`): the shape of a state bracket with no arrow.
+pub(crate) fn is_state_set(src: &str, inner: &[Item<'_>]) -> bool {
+    !inner.is_empty()
+        && inner.iter().enumerate().all(|(k, it)| {
+            it.tok().is_some_and(|t| {
+                let text = t.text(src);
+                if k % 2 == 0 {
+                    t.kind == TokenKind::Word && is_state(text)
+                } else {
+                    text == "|"
+                }
+            })
+        })
+        && inner.len() % 2 == 1
+}
+
 /// A state bracket's items and the span of its `]`, where a missing item is reported.
 struct Bracket<'a, 'b> {
     src: &'a str,

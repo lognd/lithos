@@ -722,6 +722,21 @@ fn a_pin_name_in_the_bracket_form_that_the_board_does_not_wire_is_refused() {
 }
 
 #[test]
+fn a_pin_name_in_lower_or_mixed_case_is_unresolved_and_the_message_names_the_upper_case_pin() {
+    for ty in ["Pin<pa5>[Input]", "Pin<Pa5>[Input]", "Pin<pa5>[Output]"] {
+        let Err(FrontFailure::User(ds)) = with_input_type(ty) else {
+            panic!("{ty}: want findings");
+        };
+        assert_eq!(ds.len(), 1, "{ty}");
+        assert_eq!(ds[0].code().to_string(), "R20201", "{ty}");
+        let text = regolith_diag::render_text(&ds[0], regolith_diag::Registry::builtin())
+            .expect("renders");
+        assert!(text.contains("`PA5`"), "{ty}: {text}");
+    }
+    assert!(with_input_type("Pin<PA5>[Input]").is_ok());
+}
+
+#[test]
 fn an_input_pin_has_no_set() {
     let why = refused(with_led_type("Pin[Input]"));
     assert!(why.contains("set"), "{why}");

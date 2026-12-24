@@ -28,7 +28,7 @@ const STATES: &[(&str, &[&str])] = &[
     ("Part", &["Unpowered", "Settling", "Ready"]),
     ("Fpga", &["Unconfigured", "Configured"]),
     ("Sm", &["Empty", "Loaded"]),
-    ("Frame", &["Owned", "Mapped", "Stale"]),
+    ("Frame", &["Owned", "Stale"]),
     ("Valve", &["Closed", "Opening", "Open", "Fault"]),
     ("Dma", &["CpuOwned", "DeviceOwned"]),
     ("Gate", &["Closed", "Open"]),

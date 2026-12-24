@@ -1361,5 +1361,5 @@ hematite	total_runout	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, tr
 hematite	body_unread	std	value	-	-	-	-	waiver slug of `assumed(body_unread, ..)` on a STEP body that no v0 reader reads (N14-H73)	weak		hematite 13.1	v0	-
 fluorite	natural	C	clause	-	-	-	-	`h: natural(<row>, l: <length>)`: a natural-convection film coefficient from a `std.films` row (N14-F77)	weak		fluorite 5.1	v0	-
 fluorite	l	F	key	-	-	-	-	`l:` argument of `natural(..)`: the characteristic length of the surface (N14-F77)	weak		fluorite 5.1	v0	-
-quartzite	same	C	clause	-	-	-	-	`-> same` in a state bracket, the state the handle came in with	weak		quartzite 19.1	v0	-
-quartzite	cancelled	C	clause	on	-	-	-	`on cancelled -> S` in a state bracket, the state left when a wait inside is stopped from outside	weak		quartzite 19.1	v0	-
+quartzite	same	C	clause	-	-	-	-	`-> same` in a state bracket, the state the handle came in with	guessable		quartzite 19.1	v0	-
+quartzite	cancelled	C	clause	on	-	-	-	`on cancelled -> S` in a state bracket, the state left when a wait inside is stopped from outside	guessable		quartzite 19.1	v0	-

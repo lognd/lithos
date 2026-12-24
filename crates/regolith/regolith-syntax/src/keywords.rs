@@ -320,3 +320,24 @@ fn osa_distance(a: &str, b: &str) -> usize {
     }
     d[a.len()][b.len()]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::BUILTIN_TSV;
+
+    /// The `guess` column (tenth) of the row for `product` and `word`.
+    fn guess_of(product: &str, word: &str) -> String {
+        BUILTIN_TSV
+            .lines()
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .find(|c| c.len() > 9 && c[0] == product && c[1] == word)
+            .map(|c| c[9].to_owned())
+            .unwrap_or_else(|| panic!("no row for {product} {word}"))
+    }
+
+    #[test]
+    fn the_state_bracket_words_same_and_cancelled_are_guessable() {
+        assert_eq!(guess_of("quartzite", "same"), "guessable");
+        assert_eq!(guess_of("quartzite", "cancelled"), "guessable");
+    }
+}
