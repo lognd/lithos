@@ -7,10 +7,10 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T12:17:03Z"
-updated = "2026-12-24T12:17:34Z"
+updated = "2026-12-24T12:28:34Z"
 scope = ["crates/quartzite/quartzite-front/tests/outcome.rs"]
 
 [[acceptance]]
 text = "cargo clippy --all-targets is clean for quartzite-front tests/outcome.rs"
-bound = false
+bound = true
 +++
