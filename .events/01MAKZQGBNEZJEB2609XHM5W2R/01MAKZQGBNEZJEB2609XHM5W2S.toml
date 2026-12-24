@@ -1,0 +1,9 @@
+kind = "create"
+title = "quartzite-front: clippy redundant closure in outcome test"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["cargo clippy --all-targets is clean for quartzite-front tests/outcome.rs"]
+at = "2026-12-24T12:17:03Z"
+actor = "logandapp"
+rev = 1
