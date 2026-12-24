@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: merged by hand into experimental as 6a22e9be9; branch deleted; doc evidence bound (file records, link_check)"
+at = "2026-12-24T20:40:47Z"
+actor = "logandapp"
+rev = 1

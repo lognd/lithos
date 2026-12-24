@@ -2,12 +2,13 @@
 id = "01MA57JFMZCZCV3TNYY5EZ4BFC"
 title = "Onboarding doc fixes T1-T4 (NB-12..NB-20): first_programs status table, README and using_* guides, reading guide, glossary"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T18:45:31Z"
-updated = "2026-12-18T18:52:49Z"
+updated = "2026-12-24T20:40:47Z"
 scope = ["docs/spec/quartzite/00_front/01_first_programs.md", "README.md", "docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md", "docs/spec/quartzite/00_front/how_to_read_this_document.md", "docs/spec/GLOSSARY.md"]
 
 [[acceptance]]
