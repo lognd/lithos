@@ -2,7 +2,7 @@
 id = "01MAN3YD52F9C42FYKAP33STS9"
 title = "magnetite: repoint frob:tests directives at the split freeze tests"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
