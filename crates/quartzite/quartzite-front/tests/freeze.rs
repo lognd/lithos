@@ -291,6 +291,11 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
         ParamTy::Shared(Symbol::new("T")),
         ParamTy::Shared(Symbol::new("U"))
     );
+}
+
+/// The facts carry the bumped records for the 170 MHz plan; a clock no entry states is refused.
+#[test]
+fn the_clock_plan_of_the_g474_facts_is_derived_or_refused() {
     let db = facts();
     let plan = db
         .clock_plan(&Exact::from_int(170_000_000))

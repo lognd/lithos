@@ -116,7 +116,11 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     assert!(!one.units.is_empty(), "lowering yields units");
     let all = lower_all(&checked, &g, &board, &facts).expect("blinky lowers, every refusal");
     assert_eq!(all.units.len(), one.units.len());
-    // Fail closed: without its `tick:` entry the program has no graph, `Q34401` and no units.
+}
+
+/// Fail closed: without its `tick:` entry the program has no graph, `Q34401` and no units.
+#[test]
+fn a_blinky_without_its_tick_entry_has_no_context_graph() {
     let text = String::from_utf8(read(BLINKY)).expect("UTF-8");
     let tick = "    tick: periodic(board.tim6, at: 1kHz),\n";
     assert!(text.contains(tick), "blinky.qz holds its tick entry");

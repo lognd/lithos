@@ -124,8 +124,7 @@ fn the_slice_3_command_line_signatures_are_the_frozen_ones() {
     let _: fn(&[String], &Path) -> Rendered = run;
     let _: for<'b> fn(&'b Selected<'static>) -> ProgramInput<'b> = Selected::input;
 
-    // Behaviour, fail closed: a verb outside the grammar is `M00104`, a directory that is not
-    // there is no workspace, and `run` over both exits above class 0.
+    // Behaviour, fail closed: a verb outside the grammar is `M00104`.
     match parse_args(&["frobnicate".to_owned()]) {
         Err(ArgFailure::User(ds)) => {
             assert_eq!(ds.len(), 1, "one diagnostic: {ds:?}");
@@ -137,6 +136,14 @@ fn the_slice_3_command_line_signatures_are_the_frozen_ones() {
         .expect("`qz check --format json` parses");
     assert_eq!(args.format, qz::Format::Json);
     assert!(!args.deny_unchecked);
+}
+
+/// Fail closed: a directory that is not there is no workspace, and `run` over it exits above
+/// class 0 with the refusal printed.
+#[test]
+fn a_missing_workspace_is_refused_by_the_command_line() {
+    use qz::{LoadFailure, find_root, load_workspace, run};
+
     let gone = std::env::temp_dir().join("qz_freeze_no_such_workspace_dir");
     assert!(!gone.exists(), "the probe directory must not exist");
     assert!(matches!(find_root(&gone), Err(LoadFailure::User(_))));
