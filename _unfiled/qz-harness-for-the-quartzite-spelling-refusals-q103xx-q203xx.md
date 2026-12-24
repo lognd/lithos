@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T17:49:56Z"
-updated = "2026-12-18T17:58:48Z"
+updated = "2026-12-24T19:25:42Z"
 labels = ["creates:crates/quartzite/qz/tests/spelling_cases.rs"]
 scope = ["crates/quartzite/qz/tests/spelling_cases.rs"]
 
