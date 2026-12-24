@@ -1,1 +1,4 @@
 fn pick(a: Flash[Locked]) { }
+fn pick2(a: Frame[Owned]) { }
+fn pick3(a: Frame[Stale]) { }
+fn pick4(a: &mut Frame[Owned]) { }

@@ -8,5 +8,17 @@ stage = 2
 at = "src/main.qz:1:12"
 message_contains = ["angle brackets"]
 witness = {}
+[[refuse]]
+code = "Q20311"
+slug = "state_in_angle_brackets"
+at = "src/main.qz:2:13"
+message_contains = ["angle brackets"]
+witness = {}
+[[refuse]]
+code = "Q20311"
+slug = "state_in_angle_brackets"
+at = "src/main.qz:3:13"
+message_contains = ["angle brackets"]
+witness = {}
 [accept]
 allow = []

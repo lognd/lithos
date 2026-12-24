@@ -486,4 +486,45 @@ mod tests {
         let f = find("fn f(a: Valve[Closed, Open]) { }").expect("list");
         assert!(f.why.contains("comma"));
     }
+
+    #[test]
+    fn the_old_frame_spelling_is_q20311() {
+        for t in [
+            "fn f(a: Frame<Owned>) { }",
+            "fn f(a: Frame<Stale>) { }",
+            "fn f(a: &mut Frame<Owned>) { }",
+            "fn f() -> Frame<Stale> { }",
+        ] {
+            assert_eq!(find(t).map(|f| f.code), Some("Q20311"), "{t}");
+        }
+    }
+
+    #[test]
+    fn the_frame_bracket_spelling_is_left_alone() {
+        for t in [
+            "fn f(a: Frame[Owned]) { }",
+            "fn f(a: Frame[Stale]) { }",
+            "fn f(a: &mut Frame[Owned]) { }",
+            "fn f() -> Frame[Stale] { }",
+            "fn f(a: Frame[Owned | Stale]) { }",
+        ] {
+            assert!(find(t).is_none(), "{t}");
+        }
+    }
+
+    #[test]
+    fn the_frame_refusals_follow_the_other_handles() {
+        assert_eq!(
+            find("fn f(a: Frame[Owned, Stale]) { }").map(|f| f.code),
+            Some("Q20312")
+        );
+        assert_eq!(
+            find("fn f(a: Frame[Owned][Stale]) { }").map(|f| f.code),
+            Some("Q20313")
+        );
+        assert_eq!(
+            find("fn f(a: &mut Frame[Owned | Stale]) { }").map(|f| f.code),
+            Some("Q20323")
+        );
+    }
 }

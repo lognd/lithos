@@ -54,6 +54,11 @@ const KEEP: &[(&str, &str)] = &[
     ("diag.rs", "fn pick(a: &mut Flash<Locked>) {{ }}"),
     ("diag.rs", "fn pick(a: Valve<Closed | Open>) {{ }}"),
     ("diag.rs", "fn pick(a: Adc<Calibrated>) {{ }}"),
+    ("diag.rs", "fn pick(a: Frame<Owned>) {{ }}"),
+    ("diag.rs", "fn pick(a: Frame<Stale>) {{ }}"),
+    ("card.md", "(`Frame<Owned>`)"),
+    ("main.qz", "fn pick2(a: Frame<Owned>) { }"),
+    ("main.qz", "fn pick3(a: Frame<Stale>) { }"),
 ];
 
 fn root() -> PathBuf {

@@ -665,6 +665,16 @@ fn item_cases() -> Vec<Case> {
             program(&format!("{}\nfn pick(a: Adc<Calibrated>) {{ }}\n", blinky())),
         ),
         case(
+            "a frame state in angle brackets (R2-02)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Frame<Owned>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a stale frame state in angle brackets (R2-02)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Frame<Stale>) {{ }}\n", blinky())),
+        ),
+        case(
             "the old storage keyword `state` in a task body (B4)",
             "Q20322",
             program(&format!(
