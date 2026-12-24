@@ -1,0 +1,7 @@
+kind = "field"
+field = "class"
+new = "expedite"
+reason = "ci red on experimental"
+at = "2026-12-24T21:14:07Z"
+actor = "logandapp"
+rev = 1

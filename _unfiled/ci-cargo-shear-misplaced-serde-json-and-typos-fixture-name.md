@@ -4,10 +4,11 @@ title = "ci: cargo-shear misplaced serde_json and typos fixture name"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T21:14:00Z"
-updated = "2026-12-24T21:14:05Z"
+updated = "2026-12-24T21:14:07Z"
 labels = ["standalone"]
 scope = ["crates/lithos/lithos-cli/**"]
 
