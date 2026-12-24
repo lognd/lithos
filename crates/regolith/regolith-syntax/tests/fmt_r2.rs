@@ -77,6 +77,15 @@ const EXITS: &[&str] = &[
     "fn f(v: &mut Valve[Opening -> Open, on cancelled -> Fault]) -> void {}\n",
 ];
 
+const STATE_WORDS: &[&str] = &[
+    "fn shut(v: &mut Valve[_ -> Closed]) -> void {}\n",
+    "fn f(v: &mut Valve[Closed -> Open, on error -> _]) -> void {}\n",
+    "fn f(v: &mut Valve[Closed | Open -> Open, on error | cancelled -> same]) -> void {}\n",
+    "fn f(v: &mut Valve[_ -> same]) -> void {}\n",
+    "fn f(v: &mut Valve[_]) -> void {}\n",
+    "fn f(v: &mut Valve[_ -> _]) -> void {}\n",
+];
+
 /// Refused at stage 1 (check 16 and X9); the formatter still keeps tree and findings.
 const REFUSED: &[&str] = &[
     "fn f(v: &mut Valve[Locked, on ProgramFailed -> Unlocked]) -> void {}\n",
@@ -151,6 +160,15 @@ const COMMENTS: &[&str] = &[
 #[test]
 fn arrows_round_trip() {
     check_all(ARROWS);
+}
+
+#[test]
+fn state_words_round_trip_and_stay_clean() {
+    check_all(STATE_WORDS);
+    check_kept(STATE_WORDS);
+    for c in STATE_WORDS {
+        assert!(!shape(c).contains("R10201"), "{c}");
+    }
 }
 
 #[test]

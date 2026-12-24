@@ -437,13 +437,6 @@ fn R10201_syntax_unexpected__state_bracket_refuse() {
         1,
         30,
     );
-    refuse(
-        "let v: Valve[Closed -> Open, on cancelled -> Fault] = x;",
-        QZ,
-        "R10201",
-        1,
-        33,
-    );
     // a `;` ends the bracket's entry: the group is unclosed
     assert!(codes("fn f(v: Valve[Closed -> Open; on Stuck -> Fault]) {}", QZ).contains(&"R10201"));
     // in a parameter and a result
@@ -522,4 +515,46 @@ fn R10201_syntax_unexpected__state_bracket_accept() {
     accept("fn f(d: Dev@2[Open]) { }", QZ);
     accept("let y = x@2[V];", QZ);
     accept("let y = x @ 2[V];", QZ);
+}
+
+#[test]
+fn state_words_underscore_same_cancelled_parse() {
+    // N14-M242: `_` any state, `same` the state the handle came in with, `cancelled` an outcome
+    for src in [
+        "fn shut(v: &mut Valve[_ -> Closed]) { }",
+        "fn open_up(v: &mut Valve[Closed -> Open, on error -> _]) -> void!Stuck { }",
+        "fn open_up(v: &mut Valve[Closed | Open -> Open, on error | cancelled -> same]) -> void!Stuck { }",
+        "fn await_open(v: &mut Valve[Opening -> Open, on Stuck -> Fault, on cancelled -> Opening]) -> void!Stuck { }",
+        "fn poke(v: &mut Valve[_ -> same]);",
+        "fn poke(v: &mut Valve[_ -> _]);",
+        "fn poke(v: &mut Valve[_]);",
+        "let v: Valve[Closed -> Open, on cancelled -> Fault] = x;",
+        "let v: Valve[Closed -> same] = x;",
+    ] {
+        accept(src, QZ);
+    }
+}
+
+#[test]
+fn R10201_syntax_unexpected__state_words_refuse() {
+    // N14-M242: where each word may stand is a parser fact only here
+    // `same` is after an arrow only
+    refuse("let v: Valve[same -> Open] = x;", QZ, "R10201", 1, 14);
+    // and alone
+    refuse("let v: Valve[_ -> same | Open] = x;", QZ, "R10201", 1, 24);
+    refuse(
+        "let v: Valve[Closed -> Open, on Stuck -> Open | same] = x;",
+        QZ,
+        "R10201",
+        1,
+        50,
+    );
+    // `_` is never in a `|` list
+    refuse("let v: Valve[_ | Open -> Open] = x;", QZ, "R10201", 1, 16);
+    refuse("let v: Valve[Open | _ -> Open] = x;", QZ, "R10201", 1, 21);
+    refuse("let v: Valve[Open -> Open | _] = x;", QZ, "R10201", 1, 28);
+    // `any` is no word of the bracket
+    refuse("let v: Valve[any -> Closed] = x;", QZ, "R10201", 1, 14);
+    // `cancelled` is an outcome, not a state
+    refuse("let v: Valve[Open -> cancelled] = x;", QZ, "R10201", 1, 22);
 }
