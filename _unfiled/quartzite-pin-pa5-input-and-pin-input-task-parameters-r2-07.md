@@ -2,7 +2,7 @@
 id = "01MAJWREH6NSFDZFXFKXMSSNNY"
 title = "quartzite: Pin<PA5>[Input] and Pin[Input] task parameters (R2-07 follow-up)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
