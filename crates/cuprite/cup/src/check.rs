@@ -189,6 +189,7 @@ fn flag_value<'a>(
 /// The version request or the check asked for: the verb, the board name, the workspace
 /// directory, `--format` and `--deny-unchecked`, from the command line (lithos 10.1). Flags
 /// may stand anywhere; each is written once; `--version` stands alone.
+#[allow(clippy::too_many_lines)]
 fn arguments(argv: &[String]) -> Result<Parsed<'_>, Stop> {
     let mut words = argv.iter();
     let (mut verb, mut board, mut workspace): (Option<&str>, Option<&str>, Option<&str>) =

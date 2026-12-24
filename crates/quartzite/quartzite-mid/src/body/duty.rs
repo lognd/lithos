@@ -55,6 +55,7 @@ struct Plan {
 
 impl FnBuilder<'_> {
     /// `<param>.duty(<Duty3>) commit ..` to a three-channel group (see the module).
+    #[allow(clippy::too_many_lines)]
     pub(super) fn duty_group(
         &mut self,
         bind: &PwmBind,
