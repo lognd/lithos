@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53123_facet_value_nonpositive/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53123"
+slug = "facet_value_nonpositive"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_3b_facet_files.md"
+message_contains = ["theta_jp"]
