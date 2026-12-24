@@ -2,7 +2,7 @@
 id = "01MAN55X7HKC2R66BV0AV74MPP"
 title = "cup: handle discarded fallible results (ERR001/ERR002)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
