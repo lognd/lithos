@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T02:05:54Z"
-updated = "2026-12-24T02:40:28Z"
+updated = "2026-12-24T02:40:37Z"
 scope = ["conformance/quartzite/R20201_name_unresolved__input_pin_unknown/accept/src/main.qz", "conformance/quartzite/R20201_name_unresolved__input_pin_unknown/card.md", "conformance/quartzite/R20201_name_unresolved__input_pin_unknown/expect.toml", "conformance/quartzite/R20201_name_unresolved__input_pin_unknown/refuse/src/main.qz", "crates/quartzite/quartzite-front/src/board/mod.rs", "crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/handles.rs", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md"]
 
 [[acceptance]]

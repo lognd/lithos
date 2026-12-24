@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "370e53f5b6af67683e84e6769f0bff9c8295cf92"
+branch = "ticket/XMSSNNY"
+pushed = false
+at = "2026-12-24T02:40:37Z"
+actor = "logandapp"
+rev = 1
