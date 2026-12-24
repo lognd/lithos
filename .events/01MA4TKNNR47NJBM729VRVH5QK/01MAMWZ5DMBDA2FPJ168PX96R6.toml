@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: R26342-R26344 refusal cases merged; criterion 1 bound to passing lithos-conformance nextest; fragment added in 837a65988"
+at = "2026-12-24T20:48:03Z"
+actor = "logandapp"
+rev = 1
