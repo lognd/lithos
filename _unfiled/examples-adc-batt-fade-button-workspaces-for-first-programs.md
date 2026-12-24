@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T18:56:01Z"
-updated = "2026-12-18T19:13:08Z"
+updated = "2026-12-24T19:25:42Z"
 labels = ["creates:examples/adc_batt/**", "creates:examples/fade/**", "creates:examples/button/**"]
 scope = ["examples/adc_batt/**", "examples/fade/**", "examples/button/**", "crates/quartzite/qz/tests/examples.rs"]
 
