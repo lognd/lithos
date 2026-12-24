@@ -1,0 +1,10 @@
+kind = "create"
+title = "Q43103 full conformance case (pending: stage 4 check not built)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["conformance"]
+acceptance = ["Q43103 has a full conformance case with accept and refuse sources, or a precisely reported gap"]
+at = "2026-12-24T05:04:55Z"
+actor = "logandapp"
+rev = 1

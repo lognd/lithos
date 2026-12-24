@@ -1,0 +1,15 @@
++++
+id = "01MAK707BHD7HW1HT227QT9RSD"
+title = "Q43103 full conformance case (pending: stage 4 check not built)"
+type = "task"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-24T05:04:55Z"
+updated = "2026-12-24T05:04:55Z"
+scope = ["conformance"]
+
+[[acceptance]]
+text = "Q43103 has a full conformance case with accept and refuse sources, or a precisely reported gap"
+bound = false
++++
