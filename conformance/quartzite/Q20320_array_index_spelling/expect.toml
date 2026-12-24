@@ -9,6 +9,8 @@ at = "src/main.qz:1:14"
 message_contains = ["index"]
 witness = {}
 [[refuse]]
+code = "Q20320"
+slug = "array_index_spelling"
 at = "src/main.qz:2:15"
 message_contains = ["index"]
 witness = {}

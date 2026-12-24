@@ -162,7 +162,7 @@ pub(crate) fn find(text: &str) -> Option<Found> {
         let found = if word == "state" {
             storage(text, &bytes, start, after)
         } else {
-            type_place(&bytes, start).and_then(|pl| in_type(text, &bytes, (start, after), pl))
+            type_place(&bytes, start).and_then(|pl| in_type(text, &bytes, (start, after), &pl))
         };
         if found.is_some() {
             return found;
@@ -174,7 +174,7 @@ pub(crate) fn find(text: &str) -> Option<Found> {
 
 /// The finding for the type name at `at.0..at.1` written at a type place: the mode bracket first,
 /// then the handle spellings (heads only), then the index habit.
-fn in_type(text: &str, bytes: &[u8], at: (usize, usize), place: Place) -> Option<Found> {
+fn in_type(text: &str, bytes: &[u8], at: (usize, usize), place: &Place) -> Option<Found> {
     let (start, after) = at;
     let word = std::str::from_utf8(&bytes[start..after]).unwrap_or("");
     let mode_found = roles_of(word).and_then(|roles| mode(text, bytes, at, roles));

@@ -9,6 +9,8 @@ at = "src/main.qz:1:12"
 message_contains = ["mode"]
 witness = {}
 [[refuse]]
+code = "Q20321"
+slug = "mode_type_state_bracket"
 at = "src/main.qz:2:13"
 message_contains = ["mode"]
 witness = {}
