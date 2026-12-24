@@ -5,8 +5,6 @@
 //! bracket is kept as the writer left it, one space where trivia stood (lithos 3.2), so the
 //! tests pin that too.
 
-use std::fmt::Write;
-
 use regolith_syntax::{Element, Node, Product, fmt, parse};
 
 fn q(src: &str) -> String {
@@ -16,24 +14,24 @@ fn q(src: &str) -> String {
 /// The tree without trivia and spans: node kinds and significant token texts, in order.
 fn shape(src: &str) -> String {
     let p = parse(src, Some(Product::Quartzite));
-    let mut out = String::new();
-    walk(src, &p.cst, &mut out);
+    let mut parts: Vec<String> = Vec::new();
+    walk(src, &p.cst, &mut parts);
     for d in &p.diagnostics {
-        let _ = write!(out, "\n{} {}", d.code, d.slug);
+        parts.push(format!("\n{} {}", d.code, d.slug));
     }
-    out
+    parts.concat()
 }
 
-fn walk(src: &str, n: &Node, out: &mut String) {
-    let _ = write!(out, "({:?}", n.kind);
+fn walk(src: &str, n: &Node, parts: &mut Vec<String>) {
+    parts.push(format!("({:?}", n.kind));
     for c in &n.children {
         match c {
-            Element::Node(k) => walk(src, k, out),
+            Element::Node(k) => walk(src, k, parts),
             Element::Token(t) if t.kind.is_trivia() => {}
-            Element::Token(t) => drop(write!(out, " {:?}", t.text(src))),
+            Element::Token(t) => parts.push(format!(" {:?}", t.text(src))),
         }
     }
-    out.push(')');
+    parts.push(")".to_owned());
 }
 
 /// Format once and twice, then compare the trees.
