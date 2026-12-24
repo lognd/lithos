@@ -368,6 +368,11 @@ fn a_name_is_used_once_in_a_scope() {
     ] {
         assert_eq!(codes(&BOARD.replace(from, to)), ["C53126"], "{to}");
     }
+}
+
+/// Two modules may use the same name; one module may not use a name twice.
+#[test]
+fn a_name_is_used_once_in_a_module_scope() {
     let module = "module m_a() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n\
                   module m_b() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n";
     let two = BOARD.replace("board sensor_board", &format!("{module}board sensor_board"));

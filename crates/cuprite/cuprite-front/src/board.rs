@@ -1920,6 +1920,19 @@ fn board(c: &mut Cursor<'_>, b: &mut Board, at: &Pos) -> Result<(), Failure> {
 /// `module <name>(<params>) [proves ..] { .. }`, after the word `module`; the body is skipped.
 fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
     let name = c.word()?.to_owned();
+    let (params, param_at) = module_params(c)?;
+    let body = module_skipping_body(c)?;
+    Ok(Module {
+        name,
+        params,
+        param_at,
+        body,
+        at,
+    })
+}
+
+/// The parameter names of a module and where each is written.
+fn module_params(c: &mut Cursor<'_>) -> Result<(Vec<String>, Vec<Pos>), Failure> {
     let mut params = Vec::new();
     let mut param_at = Vec::new();
     c.expect("(")?;
@@ -1930,6 +1943,11 @@ fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
         c.skip_until(&[",", ")"]);
         Ok(())
     })?;
+    Ok((params, param_at))
+}
+
+/// Read a module body once as board entries, then step past it either way.
+fn module_skipping_body(c: &mut Cursor<'_>) -> Result<Option<Box<Board>>, Failure> {
     c.skip_until(&["{"]);
     let open = c.mark();
     c.skip_group()?;
@@ -1937,13 +1955,7 @@ fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
     c.rewind(open);
     let body = module_body(c);
     c.rewind(end);
-    Ok(Module {
-        name,
-        params,
-        param_at,
-        body,
-        at,
-    })
+    Ok(body)
 }
 
 /// The entries of a module body, read as the entries of a board; `None` when one is not built.

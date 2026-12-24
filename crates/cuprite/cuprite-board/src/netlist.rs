@@ -1025,18 +1025,6 @@ pub fn compile_board(
     }
     bind_ports(&board, &facets, &mut declared, &mut pins)?;
     crate::names::check_pins(&board, &pins)?;
-    for mi in &board.module_insts {
-        if !declared.insert(mi.name.clone()) {
-            let what = format!("`{}` declared twice", mi.name);
-            return Err(Failure::not_built(what, &mi.at));
-        }
-    }
-    for inst in &board.insts {
-        if !declared.insert(inst.name.clone()) {
-            let what = format!("`{}` declared twice", inst.name);
-            return Err(Failure::not_built(what, &inst.at));
-        }
-    }
     check_refdes(&board, &pins)?;
     crate::facet_consistency::check_facet_consistency(&board, &pins, &facets)?;
     crate::axis::check_axes(&board, &pins)?;

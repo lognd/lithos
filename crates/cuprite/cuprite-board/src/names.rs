@@ -20,13 +20,12 @@ fn line(at: &Pos) -> String {
 /// its own name. `scope` is the board or module name; `params` are a module's parameters.
 fn check_scope_names(board: &Board, scope: &str, params: &[(&str, &Pos)]) -> Result<(), Failure> {
     let mut named: Vec<(&str, &Pos)> = params.to_vec();
-    named.extend(board.parts.iter().map(|x| (x.name.as_str(), &x.at)));
-    named.extend(board.ports.iter().map(|x| (x.name.as_str(), &x.at)));
-    named.extend(board.nets.iter().map(|x| (x.name.as_str(), &x.at)));
-    named.extend(board.rails.iter().map(|x| (x.name.as_str(), &x.at)));
-    named.extend(board.refs.iter().map(|x| (x.name.as_str(), &x.at)));
-    named.extend(board.insts.iter().map(|x| (x.name.as_str(), &x.at)));
-    named.extend(board.module_insts.iter().map(|x| (x.name.as_str(), &x.at)));
+    macro_rules! add {
+        ($($kind:ident),*) => {
+            $(named.extend(board.$kind.iter().map(|x| (x.name.as_str(), &x.at)));)*
+        };
+    }
+    add!(parts, ports, nets, rails, refs, insts, module_insts);
     named.sort_by_key(|(_, at)| (at.line, at.col));
     let mut first: BTreeMap<&str, &Pos> = BTreeMap::new();
     for (name, at) in named {
