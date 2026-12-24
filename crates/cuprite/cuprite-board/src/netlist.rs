@@ -284,12 +284,9 @@ impl Pins {
     /// `m` names a pin of a part, its function is one the pin has, and no other member list
     /// holds the pin.
     fn place(&mut self, m: &Member) -> Result<String, Failure> {
-        if self.is_interface(m) {
-            let pin = format!("{}.{}", m.part, m.pin);
-            self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
-            return Ok(pin);
-        }
-        if let Some(ports) = self.insts.get(&m.part) {
+        let own = if self.is_interface(m) {
+            true
+        } else if let Some(ports) = self.insts.get(&m.part) {
             let named = m.pin.split_once('.').is_some_and(|(port, role)| {
                 ports
                     .iter()
@@ -299,13 +296,17 @@ impl Pins {
                 let what = format!("the member `{}.{}` of a module instance", m.part, m.pin);
                 return Err(Failure::not_built(what, &m.at));
             }
-            let pin = format!("{}.{}", m.part, m.pin);
-            self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
-            return Ok(pin);
-        }
-        let (part, name) = self.physical(m)?;
-        if part.is_empty() {
-            // A role of a connector-less port.
+            true
+        } else {
+            false
+        };
+        let (part, name) = if own {
+            (String::new(), String::new())
+        } else {
+            self.physical(m)?
+        };
+        if own || part.is_empty() {
+            // A port of an interface or a module instance, or a role of a connector-less port.
             let pin = format!("{}.{}", m.part, m.pin);
             self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
             return Ok(pin);
