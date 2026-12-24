@@ -478,6 +478,9 @@ impl<'a> Rd<'a> {
     }
 }
 
+/// A file's (path, source) with the error and fn counts when its read began.
+type FileMark<'a> = ((&'a str, &'a str), usize, usize);
+
 /// The items of one program, read from its sources in order.
 pub(crate) struct Reading<'a> {
     policy: Option<Policy>,
@@ -492,7 +495,7 @@ pub(crate) struct Reading<'a> {
     fns: Vec<crate::types::FnItem>,
     errors: Vec<crate::outcome::ErrorItem>,
     /// Per file read: the file, and how many `error` items and `fn` items came before it.
-    marks: Vec<((&'a str, &'a str), usize, usize)>,
+    marks: Vec<FileMark<'a>>,
     /// The `unmodelled` sets, file-level and task-owned, and the claims (read, carried).
     unmodelled: Vec<crate::types::UnmodelledSet>,
     requires: Vec<crate::types::Require>,
@@ -950,7 +953,7 @@ impl<'a> Reading<'a> {
                 owner_fn.push(i);
             }
         }
-        let file_of = |n: usize, pick: fn(&((&'a str, &'a str), usize, usize)) -> usize| {
+        let file_of = |n: usize, pick: fn(&FileMark<'a>) -> usize| {
             self.marks.iter().rev().find(|m| pick(m) <= n).map(|m| m.0)
         };
         for f in crate::outcome::check_error_sets(&self.errors, &types) {
