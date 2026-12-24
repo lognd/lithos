@@ -200,7 +200,7 @@ fn a_manifest_without_a_workspace_table_is_not_a_workspace() {
 
 #[test]
 fn the_workspace_is_found_in_an_ancestor_and_by_the_flag() {
-    let ws = workspace("anc");
+    let ws = workspace("anchor_ws");
     let sub = ws.join("a").join("b");
     std::fs::create_dir_all(&sub).unwrap();
     assert_eq!(run_in("check", &sub).exit, 3);
