@@ -543,26 +543,36 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
                 && word(p, rd.src).is_some()
                 && word(m, rd.src).is_some() =>
         {
-            let (pname, method) = (
-                word(p, rd.src).unwrap_or_default(),
-                word(m, rd.src).unwrap_or_default(),
-            );
-            let Some(i) = cx.params.iter().position(|q| q.name.as_str() == pname) else {
-                return Err(rd.unresolved(pname, p.span()));
-            };
-            if let Some(refusal) = not_a_pin_set(&cx.params[i].ty, method, m.span()) {
-                return Err(refusal);
-            }
-            let v = value(args, rd.src)?;
-            let opd = cx.operand(rd, &v)?;
-            Ok(Stmt::PinSet {
-                param: index(i)?,
-                value: store(rd, opd, Ty::Bool, v.span)?,
-                span: rd.span(span),
-            })
+            pin_call_stmt(cx, rd, (p, m, args), span)
         }
         _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
     }
+}
+
+/// `p.method(args)`: a call on a pin parameter; only `.set(<expr>)` on a `Pin[Output]` lowers.
+fn pin_call_stmt(
+    cx: &mut Cx<'_>,
+    rd: &mut Rd<'_>,
+    (p, m, args): (&Tt<'_>, &Tt<'_>, &[Tt<'_>]),
+    span: Span,
+) -> R<Stmt> {
+    let (pname, method) = (
+        word(p, rd.src).unwrap_or_default(),
+        word(m, rd.src).unwrap_or_default(),
+    );
+    let Some(i) = cx.params.iter().position(|q| q.name.as_str() == pname) else {
+        return Err(rd.unresolved(pname, p.span()));
+    };
+    if let Some(refusal) = not_a_pin_set(&cx.params[i].ty, method, m.span()) {
+        return Err(refusal);
+    }
+    let v = value(args, rd.src)?;
+    let opd = cx.operand(rd, &v)?;
+    Ok(Stmt::PinSet {
+        param: index(i)?,
+        value: store(rd, opd, Ty::Bool, v.span)?,
+        span: rd.span(span),
+    })
 }
 
 /// The refusal of the method `method` on a pin parameter of type `ty`, or `None` for `.set(..)` on a
