@@ -1,0 +1,13 @@
+kind = "create"
+title = "cup: handle discarded fallible results (ERR001/ERR002)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["standalone"]
+scope = ["crates/cuprite/cup/**"]
+acceptance = ["frob check reports no ERR001/ERR002 in crates/cuprite/cup and the cup cli tests pass"]
+body = "Standalone: dispatcher serial lane finding cleanup"
+at = "2026-12-24T23:11:33Z"
+actor = "logandapp"
+rev = 1

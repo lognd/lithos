@@ -1,0 +1,19 @@
++++
+id = "01MAN55X7HKC2R66BV0AV74MPP"
+title = "cup: handle discarded fallible results (ERR001/ERR002)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+reporter = "logandapp"
+created = "2026-12-24T23:11:33Z"
+updated = "2026-12-24T23:11:33Z"
+labels = ["standalone"]
+scope = ["crates/cuprite/cup/**"]
+
+[[acceptance]]
+text = "frob check reports no ERR001/ERR002 in crates/cuprite/cup and the cup cli tests pass"
+bound = false
++++
+
+Standalone: dispatcher serial lane finding cleanup
