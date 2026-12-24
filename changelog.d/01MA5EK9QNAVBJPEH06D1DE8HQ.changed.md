@@ -1,0 +1,1 @@
+Quartzite 25: the layout-history checks and the image-version check are v0; a compat backward layout must migrate from n-1; mirrored reads and stores share one critical section; Q20302 spelling_kelvin_as_delta is marked retired.

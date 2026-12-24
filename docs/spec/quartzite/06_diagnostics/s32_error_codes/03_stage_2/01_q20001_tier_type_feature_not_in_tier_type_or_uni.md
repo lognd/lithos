@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
-| `Q20302 spelling_kelvin_as_delta` | no trigger remains: plain `K` in a difference slot is the spelling (2.3, N14-L365). Folded into `R10214 spelling_retired` with the other `spelling_*` codes when the N14-L358 folds are applied (RENUMBER, r4 allocations); the row stays until then | error | 2 THIR | 2.6, 7 | row |
+| `Q20302 spelling_kelvin_as_delta` | retired (decision N14-L707): no trigger remains, plain `K` in a difference slot is the spelling (2.3, N14-L365) and a glued `ddegC` is `R10214 spelling_retired`; the row leaves this page in the commit that moves the CODES row to the retired table | error | 2 THIR | 2.6, 7 | row |
 | `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
 | `Q20304 spelling_set_bits_update` | layout field update x.set_bits(k: v) | error | 2 THIR | 2.6, 15.4 | row |
 | `Q20305 spelling_flag_has` | f.has(.a) on flags | error | 2 THIR | 2.6, 6.1 | row |
