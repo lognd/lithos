@@ -2,7 +2,8 @@
 id = "01MA5EPMD76CN87YR1SZNCPWC2"
 title = "lithos 11 testing: no-rig fix-it cite, gate 10 v0 scope, regen candidate file (audit B LB-L5 part, N14-L719 L731)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
