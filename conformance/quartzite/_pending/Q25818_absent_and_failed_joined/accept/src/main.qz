@@ -1,0 +1,12 @@
+error LookupError = Missing;
+fn slot(k: u8) -> ?u8;
+fn lookup(s: u8) -> ?u8!LookupError;
+fn first(k: u8) -> u8 {
+    let r = match (slot(k) !> lookup) { ok(v) => v, none => 0, error(e) => 255 };
+    return r;
+}
+
+fn passed_on(k: u8) -> ?u8!LookupError {
+    let v = try lookup(k);
+    return v;
+}

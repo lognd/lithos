@@ -1,0 +1,5 @@
+fn slot(k: u8) -> ?u8;
+task show(out: Usart<Tx>) {
+    let v = try slot(3);
+    out.print("{v}");
+}

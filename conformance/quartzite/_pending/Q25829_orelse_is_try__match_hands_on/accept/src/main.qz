@@ -1,0 +1,11 @@
+error LookupError = Missing;
+fn load(k: u8) -> u8!LookupError;
+fn twice(k: u8) -> u8!LookupError {
+    let v = try load(k);
+    return v +| v;
+}
+
+fn doubled(k: u8) -> u8!LookupError {
+    let v = match load(k) { ok(q) => q +| 1, error(e) => return e };
+    return v;
+}

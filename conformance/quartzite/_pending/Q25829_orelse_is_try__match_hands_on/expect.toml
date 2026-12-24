@@ -1,0 +1,13 @@
+# case: conformance/quartzite/_pending/Q25829_orelse_is_try__match_hands_on/
+# pending: quartzite-front has no grammar for optional or outcome types, try, orelse or match (N14-M241); see card.md.
+schema = 1
+code = "Q25829"
+slug = "orelse_is_try"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:13"
+message_contains = ["try"]
+witness = {}
+[accept]
+allow = []
