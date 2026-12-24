@@ -1,0 +1,11 @@
+kind = "create"
+title = "baseline: drop grimble.DOC003/DOC007 tables (SIB001)"
+type = "docs"
+category = "todo"
+priority = "medium"
+labels = ["standalone"]
+acceptance = ["frob check no longer reports SIB001"]
+body = "Standalone: standalone baseline repair"
+at = "2026-12-24T20:53:24Z"
+actor = "logandapp"
+rev = 1
