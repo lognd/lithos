@@ -138,6 +138,20 @@ fn lists(board: &Board) -> Vec<(&str, Vec<&Member>)> {
     out
 }
 
+/// The ports of a module body whose proto lists its roles (7.6), with those roles, in source
+/// order; a port of any other proto is left out (fail closed: its roles are not read).
+pub(crate) fn port_roles(body: &Board) -> Vec<(&str, &'static [&'static str])> {
+    body.ports
+        .iter()
+        .filter_map(|p| {
+            Some((
+                p.name.as_str(),
+                crate::unconnected::required_roles(&p.proto)?,
+            ))
+        })
+        .collect()
+}
+
 /// `C53135`: a member that names an instance and then a word that is no port of it.
 fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
     for (list, members) in lists(board) {
@@ -176,11 +190,18 @@ fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
                 ];
                 return Err(Failure::user("C53135", &m.at, &args));
             }
-            let what = format!(
-                "the port role `{}.{}` of a module instance as a member",
-                m.part, m.pin
-            );
-            return Err(Failure::not_built(what, &m.at));
+            let named = m.pin.split_once('.').is_some_and(|(port, role)| {
+                port_roles(body)
+                    .iter()
+                    .any(|(p, roles)| *p == port && roles.contains(&role))
+            });
+            if !named {
+                let what = format!(
+                    "the member `{}.{}` of a module instance: not one role of a port of a listed proto",
+                    m.part, m.pin
+                );
+                return Err(Failure::not_built(what, &m.at));
+            }
         }
     }
     Ok(())
@@ -189,8 +210,8 @@ fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
 /// The names, instances and modules of the file, before the netlist is built.
 ///
 /// # Errors
-/// `C53126`, `C53108`, `C53131` and `C53135`; [`Failure::NotBuilt`] for a member that names the
-/// role of a port of an instance.
+/// `C53126`, `C53108`, `C53131` and `C53135`; [`Failure::NotBuilt`] for a member of an instance
+/// that is not one role of a port of a listed proto.
 pub(crate) fn check_names(board: &Board) -> Result<(), Failure> {
     check_scope_names(board, &board.name, &[])?;
     for m in &board.modules {

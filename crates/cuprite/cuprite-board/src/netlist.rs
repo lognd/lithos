@@ -229,6 +229,10 @@ pub(crate) struct Pins {
     /// The aliases of a `use galena:..` interface (cuprite 7.6): a member `<alias>.<port>` is a
     /// port of the interface, not a pin of a part.
     interface: BTreeSet<String>,
+    /// Module instance name: its ports whose proto lists roles, with those roles (cuprite 7.3,
+    /// decision N14-M247); a member `<inst>.<port>.<role>` of one of them is a role of the
+    /// instance port, never a pin of a part.
+    pub(crate) insts: BTreeMap<String, Vec<(String, &'static [&'static str])>>,
 }
 
 impl Pins {
@@ -242,7 +246,12 @@ impl Pins {
         Ok(Rc::clone(&part.facet))
     }
 
-    /// Whether the pin `(part, pin)` is in a net, rail, ref or `nc` list (after `values`).
+    /// The ports of module instance `inst` and their required roles.
+    pub(crate) fn inst_ports(&self, inst: &str) -> &[(String, &'static [&'static str])] {
+        self.insts.get(inst).map_or(&[], Vec::as_slice)
+    }
+
+    /// Whether pin `pin` of `part` is in a list (after `values`).
     pub(crate) fn is_placed(&self, part: &str, pin: &str) -> bool {
         self.placed.contains_key(&(part.to_owned(), pin.to_owned()))
     }
@@ -276,6 +285,20 @@ impl Pins {
     /// holds the pin.
     fn place(&mut self, m: &Member) -> Result<String, Failure> {
         if self.is_interface(m) {
+            let pin = format!("{}.{}", m.part, m.pin);
+            self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
+            return Ok(pin);
+        }
+        if let Some(ports) = self.insts.get(&m.part) {
+            let named = m.pin.split_once('.').is_some_and(|(port, role)| {
+                ports
+                    .iter()
+                    .any(|(p, roles)| p == port && roles.contains(&role))
+            });
+            if !named {
+                let what = format!("the member `{}.{}` of a module instance", m.part, m.pin);
+                return Err(Failure::not_built(what, &m.at));
+            }
             let pin = format!("{}.{}", m.part, m.pin);
             self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
             return Ok(pin);
@@ -1000,6 +1023,23 @@ pub fn compile_board(
         placed: BTreeMap::new(),
         list: String::new(),
         ports: BTreeMap::new(),
+        insts: board
+            .module_insts
+            .iter()
+            .filter_map(|i| {
+                let body = board
+                    .modules
+                    .iter()
+                    .find(|m| m.name == i.module)?
+                    .body
+                    .as_ref()?;
+                let ports = crate::names::port_roles(body);
+                Some((
+                    i.name.clone(),
+                    ports.into_iter().map(|(p, r)| (p.to_owned(), r)).collect(),
+                ))
+            })
+            .collect(),
         interface: board
             .uses
             .iter()

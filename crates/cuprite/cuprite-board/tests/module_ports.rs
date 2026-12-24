@@ -6,8 +6,7 @@
 use cuprite_board::{Compiled, compile_board};
 use cuprite_front::{Failure, Source};
 
-const FX: &str =
-    include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp");
+const FX: &str = include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp");
 
 fn compile(text: &str) -> Result<Compiled, Failure> {
     let pk = [("lib.fx", FX)];
@@ -42,7 +41,10 @@ fn board(proto: &str, members: &str) -> String {
 #[test]
 fn a_signal_role_of_an_instance_port_is_a_net_member() {
     let c = compile(&board("Signal.in", "u1.o, ch.din.sig")).expect("accepted");
-    assert!(!c.erc.complete, "a module instance is not a complete netlist");
+    assert!(
+        !c.erc.complete,
+        "a module instance is not a complete netlist"
+    );
 }
 
 #[test]
@@ -56,7 +58,10 @@ fn a_signal_role_of_an_instance_port_left_in_no_list_is_c50101() {
     assert_eq!(d.code().to_string(), "C50101", "{d:?}");
     let what = format!("{d:?}");
     assert!(what.contains("ch.din.sig"), "{what}");
-    assert!(what.contains(":15:8") || what.contains("line: 15"), "{what}");
+    assert!(
+        what.contains(":15:8") || what.contains("line: 15"),
+        "{what}"
+    );
 }
 
 #[test]

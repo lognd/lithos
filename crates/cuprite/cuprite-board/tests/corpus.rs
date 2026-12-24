@@ -31,14 +31,12 @@ const CHECKED: [&str; 30] = [
 /// port source roles, `power_out` pins and diode cathodes whose anodes are on rails (decisions
 /// N14-C166, N14-C171, N14-C172, N14-C177).
 ///
-/// E1 (decision N14-L505): the module instance role case needs the ports of a module body, which
-/// is not read (`module` stays in `skipped`); the internal node case is the board of C50103
+/// E1 (decision N14-L505): the internal node case is the board of C50103
 /// `internal_node_split`, which refuses it under that code.
-const NOT_RUN: [&str; 5] = [
+const NOT_RUN: [&str; 4] = [
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50301_driver_contention__fpga_input_on_ground",
     "C50101_unconnected_pin__fpga_port_unbound",
-    "C50101_unconnected_pin__module_signal_role",
     "C50101_unconnected_pin__internal_node",
 ];
 

@@ -546,6 +546,8 @@ pub struct ModuleInst {
     pub args: Vec<String>,
     /// `assumed(..)` after the instance (decision N14-L901): at most one, owner the instance name.
     pub waivers: Vec<Waiver>,
+    /// Where the name is written.
+    pub name_at: Pos,
     /// Where.
     pub at: Pos,
 }
@@ -1312,6 +1314,7 @@ fn port(
 fn module_inst(
     c: &mut Cursor<'_>,
     name: String,
+    name_at: Pos,
     module: String,
     at: Pos,
 ) -> Result<ModuleInst, Failure> {
@@ -1329,6 +1332,7 @@ fn module_inst(
         module,
         args,
         waivers,
+        name_at,
         at,
     })
 }
@@ -1446,12 +1450,13 @@ fn element_list(c: &mut Cursor<'_>, open: &Pos) -> Result<Vec<Vec<String>>, Fail
 }
 
 fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
+    let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect("=")?;
     let target_at = c.pos();
     let target = c.path()?;
     if let [module] = target.as_slice() {
-        let mi = module_inst(c, name, (*module).to_owned(), at)?;
+        let mi = module_inst(c, name, name_at, (*module).to_owned(), at)?;
         b.skipped.push("module".to_owned());
         b.module_insts.push(mi);
         return Ok(());

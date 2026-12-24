@@ -26,7 +26,7 @@ board sensor_board rev b {
     net led: push_pull { u2.pa5 as gpio.out, r_led.p1, r_ledpd.p1 } safe(off: low);
     net led_a: analog { r_led.p2, d1.a }
 
-    unused u2: analog; unused { r_led.p3, r_led.p4, r_led.p5, r_led.p6, r_led.p7, r_led.p8, r_ledpd.p3, r_ledpd.p4, r_ledpd.p5, r_ledpd.p6, r_ledpd.p7, r_ledpd.p8 }: nc;
+    unused u2: analog; unused { ch.din.sig, r_led.p3, r_led.p4, r_led.p5, r_led.p6, r_led.p7, r_led.p8, r_ledpd.p3, r_ledpd.p4, r_ledpd.p5, r_ledpd.p6, r_ledpd.p7, r_ledpd.p8 }: nc;
     boot u2 { mode: fixed -> .flash, debug: swd, reset: u2.nrst }
     power_mode run { u2: run(sysclk: 170MHz) }
 }

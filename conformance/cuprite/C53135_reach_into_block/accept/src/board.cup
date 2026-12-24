@@ -9,7 +9,7 @@ board t rev a {
   derating: none;
   layout: none source "case fixture";
   power_mode run;
-  part u1: fx_out; part u2: fx_in;
+  part u1: fx_out;
   inst ch = chan();
-  net d: push_pull { u1.o, u2.i }
+  net d: push_pull { u1.o, ch.din.sig }
 }

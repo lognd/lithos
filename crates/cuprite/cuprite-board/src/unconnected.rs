@@ -1,18 +1,20 @@
 //! E1 `C50101 unconnected_pin` (cuprite 7.5 E1, 7.3, 7.6, decisions N14-C82, N14-L505).
 //!
-//! Three obligations, read in this order; obligation 1 names every pin, 2 and 3 the first:
+//! Four obligations, read in this order; obligation 1 names every pin, 2, 3 and 4 the first:
 //! 1. every pin of a declared part is in a `net`, `rail`, `ref` or `nc` list, or is a `dnc` pin
 //!    (which floats), or is a `signal` pin covered by a `unused <part>: <disposition>;` line
 //!    (legal on a part with an `af` table or of class `fpga`; never `power_in`, `ground`, `dnc`
 //!    or strap pins, decision N14-C70);
 //! 2. every required role of a board port is in a list or `nc` (a role the port leaves out of
 //!    its `pins` is in none);
-//! 3. a hand-written `net` of one member is refused unless a `testpoint` names it.
+//! 3. every required role of every port of a module instance (`ch.din.sig`, the body is read) is
+//!    in a list or `nc`;
+//! 4. a hand-written `net` of one member is refused unless a `testpoint` names it.
 //!
 //! Fail closed: a pin whose `kind` the facet does not state is not covered by a disposition; a
 //! port of a proto this table does not list is named in `skipped` as `unconnected_pin_roles`
-//! and its roles are not read. Not read: the roles of a module instance port (the module body
-//! is not read, `module` stays in `skipped`), and the pin-list form of `unused`.
+//! and its roles are not read. Not read: a port of such a proto in a module (the instance
+//! role stays `NotBuilt`), and the pin-list form of `unused`.
 
 use std::collections::BTreeSet;
 
@@ -21,7 +23,7 @@ use cuprite_front::{Board, Failure, Pos};
 use crate::netlist::Pins;
 
 /// The required roles of a shipped proto (cuprite 7.6; the bracketed roles are optional).
-fn required_roles(proto: &str) -> Option<&'static [&'static str]> {
+pub(crate) fn required_roles(proto: &str) -> Option<&'static [&'static str]> {
     let family = |p: &str| proto == p || proto.starts_with(&format!("{p}."));
     Some(if family("Power.dc") {
         &["vin", "gnd"]
@@ -130,7 +132,25 @@ fn check_ports(board: &mut Board, pins: &Pins) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Obligation 3: the hand-written nets of one member with no testpoint on them.
+/// Obligation 3: the required roles of the ports of every module instance (decision N14-C82).
+/// A port of a proto this table does not list has no roles read here (fail closed: a member of
+/// one is `NotBuilt` in the netlist).
+fn check_instances(board: &Board, pins: &Pins) -> Result<(), Failure> {
+    for inst in &board.module_insts {
+        for (port, roles) in pins.inst_ports(&inst.name) {
+            for role in *roles {
+                if !pins.is_placed(&inst.name, &format!("{port}.{role}")) {
+                    let label = format!("{}.{port}.{role}", inst.name);
+                    let owner = format!("{}.{port}", inst.name);
+                    return Err(unconnected(&label, &owner, "", &inst.name_at));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Obligation 4: the hand-written nets of one member with no testpoint on them.
 fn check_single_pin_nets(board: &Board, hand_written: usize) -> Result<(), Failure> {
     let probed: BTreeSet<&str> = board
         .testpoint_nets
@@ -159,5 +179,6 @@ pub(crate) fn check_unconnected(
 ) -> Result<(), Failure> {
     check_parts(board, pins)?;
     check_ports(board, pins)?;
+    check_instances(board, pins)?;
     check_single_pin_nets(board, hand_written)
 }
