@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T04:36:10Z"
-updated = "2026-12-24T04:48:27Z"
+updated = "2026-12-24T04:56:01Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md", "docs/spec/quartzite/05_build_policy_and_semantics/s33_decision_index.md", "docs/spec/quartzite/08_appendices/app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md"]
 
 [[acceptance]]
