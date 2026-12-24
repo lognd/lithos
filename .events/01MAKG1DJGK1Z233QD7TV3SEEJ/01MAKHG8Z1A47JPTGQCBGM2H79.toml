@@ -1,0 +1,35 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T08:07:55Z"
+digest = "7007698acaa039f60814aa4cf0edc941982bcf78ac98ce89c0e3813280043981"
+exit_code = 0
+head = "74ade61eef98c99062779c5d43003b1a8618479d"
+inline = '''
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.35s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7fed6ea0-0313-43a9-80e1-cda38b3f2c82 with nextest profile: default
+    Starting 1 test across 202 binaries (1843 tests skipped)
+        PASS [   0.106s] lithos-conformance::static_spelling spec_storage_is_static
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.108s] 1 test run: 1 passed, 1843 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "spec_storage_is_static"
+size = 1308
+status = "measured"
+test_count = 1
+tests_digest = "56a5259f8073b4a6ab88d0808dd43e003909aa81f3258a26e79f7902cf3a1211"
+at = "2026-12-24T08:07:55Z"
+actor = "logandapp"
+rev = 1
