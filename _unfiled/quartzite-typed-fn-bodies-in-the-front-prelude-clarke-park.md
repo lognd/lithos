@@ -7,10 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:52:20Z"
-updated = "2026-12-24T20:48:08Z"
+updated = "2026-12-24T20:48:09Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "changelog.d/*WH63Q92*", "examples/bldc_esc/**"]
 
 [[acceptance]]
 text = "quartzite-front types fn bodies (fn_numerics tests) and quartzite-mid lowers them (fnlower tests); both test files pass"
-bound = false
+bound = true
 +++

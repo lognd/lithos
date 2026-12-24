@@ -1,0 +1,57 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T20:47:50Z"
+digest = "f97886a5eb8854b86522fe15f2f8184d42e25f6322f3487a71d51295b96e7afa"
+exit_code = 0
+head = "837a65988e84f5a70844dfdd10747e8e07f89791"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c98d436b-364b-4540-b86d-58e6a8864d28 with nextest profile: default
+    Starting 33 tests across 1 binary (23 binaries skipped)
+        PASS [   0.009s] quartzite-front::fn_numerics a_store_finer_than_its_place_is_r25009
+        PASS [   0.014s] quartzite-front::fn_numerics a_bare_literal_against_a_quantity_is_r25201
+        PASS [   0.018s] quartzite-front::fn_numerics a_constant_index_out_of_range_is_q45302
+        PASS [   0.022s] quartzite-front::fn_numerics a_product_of_one_word_values_beyond_i64_is_r25101
+        PASS [   0.026s] quartzite-front::fn_numerics a_missing_rounding_word_is_r25009
+        PASS [   0.049s] quartzite-front::fn_numerics an_annotated_let_is_typed_and_refused_like_return
+        PASS [   0.053s] quartzite-front::fn_numerics a_two_word_value_in_a_let_is_not_built_and_names_its_interval
+        PASS [   0.057s] quartzite-front::fn_numerics a_contained_sat_is_removed_and_a_live_one_is_a_site
+        PASS [   0.060s] quartzite-front::fn_numerics a_bound_into_a_plain_result_is_r25401
+        PASS [   0.064s] quartzite-front::fn_numerics an_auto_parameter_into_an_auto_result_carries_its_coefficient
+        PASS [   0.068s] quartzite-front::fn_numerics a_sum_of_two_kinds_is_r25301
+        PASS [   0.072s] quartzite-front::fn_numerics a_runtime_index_is_not_built
+        PASS [   0.068s] quartzite-front::fn_numerics clarke_park_summary_is_the_hand_verified_one
+        PASS [   0.070s] quartzite-front::fn_numerics clarke_park_vectors
+        PASS [   0.067s] quartzite-front::fn_numerics division_by_a_constant_zero_is_q45301
+        PASS [   0.067s] quartzite-front::fn_numerics division_by_a_runtime_value_is_q25304
+        PASS [   0.067s] quartzite-front::fn_numerics division_by_an_exact_constant_changes_only_the_scale
+        PASS [   0.047s] quartzite-front::fn_numerics division_by_an_inexact_constant_is_r25009_at_the_divisor
+        PASS [   0.047s] quartzite-front::fn_numerics equal_dimension_at_two_scales_is_q25505
+        PASS [   0.048s] quartzite-front::fn_numerics inv_park_summary_is_the_hand_verified_one
+        PASS [   0.049s] quartzite-front::fn_numerics inv_park_vectors
+        PASS [   0.047s] quartzite-front::fn_numerics max_and_min_take_the_largest_ends_and_need_one_scale
+        PASS [   0.047s] quartzite-front::fn_numerics max_of_two_scales_is_q25505
+        PASS [   0.048s] quartzite-front::fn_numerics narrowing_without_a_word_is_r25001
+        PASS [   0.047s] quartzite-front::fn_numerics rounding_a_square_root_is_decided_by_integer_comparison
+        PASS [   0.046s] quartzite-front::fn_numerics svm_summary_is_the_hand_verified_one
+        PASS [   0.049s] quartzite-front::fn_numerics svm_vectors
+        PASS [   0.053s] quartzite-front::fn_numerics the_exported_program_of_clarke_park_is_the_point_vectors
+        PASS [   0.052s] quartzite-front::fn_numerics the_exported_program_of_inv_park_is_the_point_vectors
+        PASS [   0.053s] quartzite-front::fn_numerics the_exported_program_of_svm_is_the_point_vectors
+        PASS [   0.049s] quartzite-front::fn_numerics the_rounding_error_is_half_an_lsb_for_round_and_one_for_floor
+        PASS [   0.048s] quartzite-front::fn_numerics the_two_constants_are_rounded_once_to_31_bits
+        PASS [   0.047s] quartzite-front::fn_numerics two_auto_parameters_sum_to_unit_coefficients
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.157s] 33 tests run: 33 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E binary(fn_numerics)"
+size = 3665
+status = "measured"
+test_count = 33
+tests_digest = "60be35b8ebec18ea855c04daeb7c5b1c7d842c049e4390d6ec6702e4be61f1a6"
+at = "2026-12-24T20:48:09Z"
+actor = "logandapp"
+rev = 1
