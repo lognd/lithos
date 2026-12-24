@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: lithos check CLI skeleton merged (4f3875b9a, 1cee1c9c6); criterion 1 bound to passing nextest over named lithos-cli and lithos-conformance tests (28 ran); fragment added in 837a65988"
+at = "2026-12-24T20:48:03Z"
+actor = "logandapp"
+rev = 1
