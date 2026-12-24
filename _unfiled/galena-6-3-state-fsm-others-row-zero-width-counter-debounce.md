@@ -2,7 +2,8 @@
 id = "01MA5DM1P1M94ECBXEB1P3DTNK"
 title = "galena 6.3 state: FSM others row, zero-width counter, debounce and mem init bounds (audit B RG1, N14-L700..N14-L702)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
