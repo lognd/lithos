@@ -4,10 +4,11 @@ title = "cup: handle discarded fallible results (ERR001/ERR002)"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T23:11:33Z"
-updated = "2026-12-24T23:11:33Z"
+updated = "2026-12-24T23:11:36Z"
 labels = ["standalone"]
 scope = ["crates/cuprite/cup/**"]
 
