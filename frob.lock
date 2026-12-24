@@ -322,6 +322,17 @@ acked_at = "2026-12-15T09:32:02.2692793Z"
 reason = "read each declaration: the match is in shape only, or the function changed legitimately in the esc stack, and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/outcome.rs::ErrorMember"
+symref = "crates/quartzite/quartzite-front/src/outcome.rs::ErrorMember"
+sig = "52b492938e554e094c88d0fd1f2dabfce1c54314b25ec32a59e8f3b68f7ffb1d"
+body = "e50de3b423554cc5f67b815f922f9979673b9a8026746268894c37427142d2f1"
+doc = "e5c83e306e668697e028572e8090c964f9014632988c3a4923e24b56709410a1"
+attr = "f45c52dfadc60e1a4b0081095de532fd2a90c35a268425519db4c8e4b8425503"
+contract = "2220e535cf999f5e4cd964f91978b34eee065bb06ad9798f608f6584ed7843cc"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-24T11:45:12.7372065Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/types.rs::Access"
 symref = "crates/quartzite/quartzite-front/src/types.rs::Access"
 sig = "7c48c5c6e501dba36e24ba617a2d1b0a74f5d7ff36b13146a759b1e5dd09d04e"
