@@ -1,0 +1,52 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T20:47:42Z"
+digest = "15eb586b68544ab6d82de48a4b9129333885172b40271a0ebc33e0cb98def832"
+exit_code = 0
+head = "837a65988e84f5a70844dfdd10747e8e07f89791"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 01739ea8-ad5b-4602-8787-a469e2814fc4 with nextest profile: default
+    Starting 28 tests across 15 binaries (91 tests skipped)
+        PASS [   0.021s] lithos-conformance::differential a_stub_lithos_check_fails_the_case
+        PASS [   0.023s] lithos-conformance::judge a_missing_message_substring_fails
+        PASS [   0.029s] lithos-conformance::differential a_stub_differential_case_is_uncased_and_edit_e_is_not_run
+        PASS [   0.044s] lithos-conformance::differential edit_e_is_not_run
+        PASS [   0.045s] lithos-conformance::judge a_missing_refusal_fails
+        PASS [   0.049s] lithos-conformance::judge also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run
+        PASS [   0.051s] lithos-conformance::differential run_case_runs_lithos_check_then_qz_build_per_quartzite_member
+        PASS [   0.053s] lithos-conformance::judge a_further_refuse_entry_is_matched_by_its_own_code
+        PASS [   0.057s] lithos-conformance::judge a_wrong_span_fails
+        PASS [   0.061s] lithos-conformance::judge a_witness_mismatch_or_absence_fails
+        PASS [   0.045s] lithos-conformance::judge another_error_in_the_refuse_run_fails
+        PASS [   0.047s] lithos-conformance::judge level_off_is_ignored
+        PASS [   0.045s] lithos-conformance::judge the_accept_run_must_not_emit_the_code_and_only_allowed_others
+        PASS [   0.034s] lithos-conformance::judge the_code_must_appear_exactly_once
+        PASS [   0.038s] lithos-conformance::judge the_emitter_and_slug_must_match
+        PASS [   0.037s] lithos-conformance::judge the_expected_refusal_and_a_clean_accept_pass
+        PASS [   0.041s] lithos-conformance::judge the_refuse_exit_follows_the_exit_class
+        PASS [   0.052s] lithos-conformance::runner a_kind_the_runner_does_not_implement_is_not_run_never_passed
+        PASS [   0.061s] lithos-conformance::runner a_conforming_product_passes_and_is_invoked_as_the_spec_says
+        PASS [   0.060s] lithos-conformance::runner a_failing_build_line_fails_the_case_before_any_run
+        PASS [   0.054s] lithos-conformance::runner a_short_carry_fixture_form_is_not_run_until_expansion_exists
+        PASS [   0.054s] lithos-conformance::runner a_stub_is_uncased_and_never_run
+        PASS [   0.130s] lithos-conformance::differential a_fake_image_does_not_match_the_g1_golden
+        PASS [   0.065s] lithos-conformance::runner a_nonconforming_product_fails_with_reasons
+        PASS [   0.058s] lithos-conformance::runner an_invalid_stanza_is_reported_and_not_run
+        PASS [   0.061s] lithos-conformance::runner the_build_line_runs_first_in_the_scratch_case_root
+        PASS [   0.061s] lithos-conformance::runner unparsable_output_fails_the_case
+        PASS [   0.174s] lithos-conformance::differential a_stub_lithos_check_fails_closed_on_the_g1_cases
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.175s] 28 tests run: 28 passed, 91 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-cli -p lithos-conformance -E '(package(=lithos-cli) & (test(=a_form_not_built_is_never_exit_0_and_the_verb_args_are_named) | test(=a_manifest_that_cannot_be_read_is_io_class_2) | test(=a_manifest_without_a_workspace_table_is_no_workspace) | test(=a_misspelt_verb_names_the_nearest_verbs) | test(=a_panic_inside_is_a_tool_defect_class_3) | test(=a_verb_with_the_global_flags_parses) | test(=an_argument_outside_the_grammar_is_class_1_before_any_workspace_lookup) | test(=an_argument_outside_the_grammar_is_m00104_class_1_span_null) | test(=args_fields_are_frozen_whole) | test(=every_built_verb_is_none_and_names_itself_as_not_built) | test(=every_verb_of_the_index_is_known) | test(=init_needs_no_existing_workspace) | test(=json_prints_exactly_one_summary_object_with_the_class) | test(=no_workspace_is_m00125_class_1_in_text_and_json) | test(=the_arguments_of_a_verb_are_kept_for_its_own_grammar) | test(=the_binary_exits_with_the_class) | test(=the_nearest_ancestor_workspace_is_found_and_workspace_overrides_it) | test(=the_skeleton_signatures_are_the_frozen_ones) | test(=version_alone_is_the_version_verb) | test(=version_prints_the_dev_build_form_and_exits_0))) | (package(=lithos-conformance) & (test(=a_conforming_product_passes_and_is_invoked_as_the_spec_says) | test(=a_failing_build_line_fails_the_case_before_any_run) | test(=a_fake_image_does_not_match_the_g1_golden) | test(=a_further_refuse_entry_is_matched_by_its_own_code) | test(=a_kind_the_runner_does_not_implement_is_not_run_never_passed) | test(=a_missing_message_substring_fails) | test(=a_missing_refusal_fails) | test(=a_nonconforming_product_fails_with_reasons) | test(=a_short_carry_fixture_form_is_not_run_until_expansion_exists) | test(=a_string_that_is_no_code_is_class_1_as_before) | test(=a_stub_differential_case_is_uncased_and_edit_e_is_not_run) | test(=a_stub_is_uncased_and_never_run) | test(=a_stub_lithos_check_fails_closed_on_the_g1_cases) | test(=a_stub_lithos_check_fails_the_case) | test(=a_witness_mismatch_or_absence_fails) | test(=a_wrong_span_fails) | test(=also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run) | test(=an_invalid_stanza_is_reported_and_not_run) | test(=another_error_in_the_refuse_run_fails) | test(=edit_e_is_not_run) | test(=level_off_is_ignored) | test(=run_case_runs_lithos_check_then_qz_build_per_quartzite_member) | test(=the_accept_run_must_not_emit_the_code_and_only_allowed_others) | test(=the_build_line_runs_first_in_the_scratch_case_root) | test(=the_code_must_appear_exactly_once) | test(=the_emitter_and_slug_must_match) | test(=the_expected_refusal_and_a_clean_accept_pass) | test(=the_refuse_exit_follows_the_exit_class) | test(=the_runner_table_is_the_regolith_diag_table) | test(=unparsable_output_fails_the_case)))'"
+size = 3148
+status = "measured"
+test_count = 28
+tests_digest = "126dc810032c202943bb722e5fb1a52622b6661e2b79aaaf55fd05952a6e727b"
+at = "2026-12-24T20:47:42Z"
+actor = "logandapp"
+rev = 1
