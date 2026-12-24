@@ -20,6 +20,8 @@ pub use cli::{ArgFailure, Args, Format, Verb, parse_args};
 pub use report::{Defect, Rendered, RunOutcome, artifacts, render};
 pub use runner::{TestRun, TestTally, Verdict, execute, judge};
 pub use select::{Selected, select_program};
+#[cfg(debug_assertions)]
+pub use source::SKIP_LAYOUT;
 pub use source::{
     Built, Graphed, ProgramFailure, ProgramInput, build_program, check_program_graph, region_table,
 };
@@ -27,7 +29,7 @@ use source::{build_reporting, check_all_reporting, check_reporting};
 pub use workspace::{LoadFailure, Loaded, find_root, load_workspace};
 
 use lithos_io::{IoError, Writer};
-use quartzite_emit::{VerifyDefect, verify_image};
+use quartzite_emit::VerifyDefect;
 use quartzite_link::{LinkInput, Linked, RegionTable, link};
 use quartzite_lir::{ForeignSym, LirUnit, Refusal, verify_all};
 use quartzite_mc::{McTable, thumb};
@@ -62,6 +64,23 @@ pub fn build_units(
     regions: &RegionTable,
     table: &McTable,
 ) -> Result<Linked, BuildFailure> {
+    build_units_checked(units, foreign, backend, regions, table, &|_| None).map(|(l, _)| l)
+}
+
+/// [`build_units`] with the image self-check of AN8 to AN11 (N14-L522, N14-L523): `facts` makes the
+/// facts of the link, or `None` for a program the checks do not cover. The count is the number of
+/// checks that ran and passed.
+///
+/// # Errors
+/// As [`build_units`]; an AN8 to AN11 defect is a `BuildFailure::Stage9`.
+pub fn build_units_checked(
+    units: &[LirUnit],
+    foreign: &[ForeignSym],
+    backend: &dyn Backend,
+    regions: &RegionTable,
+    table: &McTable,
+    facts: &dyn Fn(&Linked) -> Option<quartzite_emit::ImageFacts>,
+) -> Result<(Linked, u32), BuildFailure> {
     let vb = verify_all(units, foreign).map_err(BuildFailure::LirRefused)?;
     let mut objs = Vec::with_capacity(units.len());
     for u in units {
@@ -82,8 +101,11 @@ pub fn build_units(
         table,
     })
     .map_err(BuildFailure::Link)?;
-    verify_image(&linked.image.elf, &linked.annotation, table).map_err(BuildFailure::Stage9)?;
-    Ok(linked)
+    let f = facts(&linked);
+    let ok =
+        quartzite_emit::verify_image_with(&linked.image.elf, &linked.annotation, table, f.as_ref())
+            .map_err(BuildFailure::Stage9)?;
+    Ok((linked, ok.checks))
 }
 
 /// One invocation of the binary, everything but the process exit: parse, load, select, run the
@@ -193,6 +215,7 @@ fn outcome(verb: &'static str, selector: Option<String>) -> RunOutcome {
         ledger_line: None,
         unchecked: Vec::new(),
         claims_line: None,
+        self_check: None,
         tests: None,
         waivers: Vec::new(),
     }
@@ -264,6 +287,41 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
         ProgramFailure::Build(BuildFailure::Backend(BackendDefect::HardwareAbsent(row))) => {
             o.diagnostics.push(hardware_absent_row(row));
             None
+        }
+        // N14-L522: a failure of AN8 to AN11 is a defect of the tool chain, class 3, no image.
+        ProgramFailure::Build(BuildFailure::Stage9(ds))
+            if ds.iter().any(|d| {
+                matches!(
+                    d,
+                    VerifyDefect::AN8 { .. }
+                        | VerifyDefect::AN9 { .. }
+                        | VerifyDefect::AN10 { .. }
+                        | VerifyDefect::AN11 { .. }
+                )
+            }) =>
+        {
+            let first = ds
+                .iter()
+                .find(|d| {
+                    matches!(
+                        d,
+                        VerifyDefect::AN8 { .. }
+                            | VerifyDefect::AN9 { .. }
+                            | VerifyDefect::AN10 { .. }
+                            | VerifyDefect::AN11 { .. }
+                    )
+                })
+                .map(VerifyDefect::what)
+                .unwrap_or_default();
+            let more = ds.len().saturating_sub(1);
+            let tail = if more == 0 {
+                String::new()
+            } else {
+                format!(" (and {more} more)")
+            };
+            Some(Defect::Internal(format!(
+                "image self-check failed: {first}{tail}"
+            )))
         }
         ProgramFailure::Build(b) => Some(Defect::Internal(format!("build failed: {b:?}"))),
     };
@@ -564,6 +622,7 @@ fn run_verb(
         ledger_line: Some(built.ledger_line.clone()),
         unchecked: built.unchecked.clone(),
         claims_line: built.claims_line.clone(),
+        self_check: Some(built.self_check),
         diagnostics: reports,
         ..o
     };

@@ -56,6 +56,8 @@ pub struct RunOutcome {
     pub unchecked: Vec<&'static str>,
     /// The `unchecked claims:` line of a program that writes a claim (decision N14-L475).
     pub claims_line: Option<String>,
+    /// The checks of the image self-check (N14-L522) a build passed.
+    pub self_check: Option<u32>,
     /// The counts of a `qz test` run that read its tests (decision N14-L474).
     pub tests: Option<TestTally>,
     /// One stderr line per waived test of a `qz test` run.
@@ -252,6 +254,9 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         stderr.push('\n');
     }
     if !o.written.is_empty() {
+        if let Some(n) = o.self_check {
+            let _ = writeln!(stderr, "image self-check: {n} checks");
+        }
         let names = o.release_input();
         let _ = writeln!(
             stderr,
