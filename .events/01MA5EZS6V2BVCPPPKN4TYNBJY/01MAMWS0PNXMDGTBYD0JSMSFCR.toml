@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: merged by hand into experimental as 3512da408; branch deleted; doc-only, gates.py re-run at HEAD passed; F1-F9 outputs observed at authoring time"
+at = "2026-12-24T20:44:41Z"
+actor = "logandapp"
+rev = 1
