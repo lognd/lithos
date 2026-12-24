@@ -20,16 +20,21 @@ fn argument<'a>(inst: &'a Inst, name: &str) -> &'a [String] {
 }
 
 /// Every parameter is written and the `load` is a port, `fire` and `arm` placed parts
-/// (`C53108 module_param_missing`); an unknown parameter is not built.
+/// (`C53108 module_param_missing`), as is an unknown parameter or one given twice.
 fn check_params(inst: &Inst, board: &Board, pins: &Pins) -> Result<(), Failure> {
     if let Some((k, _)) = inst
         .args
         .iter()
         .find(|(k, _)| !PARAMETERS.contains(&k.as_str()))
     {
-        let what = format!("parameter `{k}` of `std.one_shot`");
-        return Err(Failure::not_built(what, &inst.at));
+        let args = [
+            ("inst", inst.name.as_str()),
+            ("module", "std.one_shot"),
+            ("param", k.as_str()),
+        ];
+        return Err(Failure::user("C53108", &inst.at, &args));
     }
+    crate::netlist::twice(inst, "std.one_shot")?;
     for name in PARAMETERS {
         let words = argument(inst, name);
         let placed = match name {

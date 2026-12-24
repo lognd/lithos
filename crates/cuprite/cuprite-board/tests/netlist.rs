@@ -352,7 +352,10 @@ fn a_std_instance_with_an_unknown_or_repeated_parameter_is_refused() {
 fn a_pin_stands_in_one_net() {
     let twice = BOARD.replace("r_led.p1, r_ledpd.p1", "r_led.p1, r_led.p1, r_ledpd.p1");
     assert!(compile(&twice).is_ok());
-    let two = BOARD.replace("net led_a: analog { r_led.p2,", "net led_a: analog { r_led.p1, r_led.p2,");
+    let two = BOARD.replace(
+        "net led_a: analog { r_led.p2,",
+        "net led_a: analog { r_led.p1, r_led.p2,",
+    );
     assert_eq!(codes(&two), ["C53146"]);
 }
 
@@ -370,7 +373,10 @@ fn a_name_is_used_once_in_a_scope() {
                   module m_b() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n";
     let two = BOARD.replace("board sensor_board", &format!("{module}board sensor_board"));
     assert!(compile(&two).is_ok());
-    let dup = module.replace("module m_b() {\n  part r1", "module m_b() {\n  part r2: generic.resistor { r: 1kohm, size: 0402 }\n  part r2");
+    let dup = module.replace(
+        "module m_b() {\n  part r1",
+        "module m_b() {\n  part r2: generic.resistor { r: 1kohm, size: 0402 }\n  part r2",
+    );
     let bad = BOARD.replace("board sensor_board", &format!("{dup}board sensor_board"));
     assert_eq!(codes(&bad), ["C53126"]);
 }

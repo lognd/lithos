@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 [[refuse]]
 at = "src/board.cup:12:3"
-message_contains = ["r_load", "8", "12"]
+message_contains = ["r_load", "10", "14"]
 witness = { name = "r_load", scope = "t" }
 [accept]
 allow = []

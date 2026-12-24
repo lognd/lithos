@@ -316,6 +316,11 @@ impl<'a> Cursor<'a> {
         self.at
     }
 
+    /// Go back (or forward) to a mark taken with [`Cursor::mark`].
+    pub(crate) fn rewind(&mut self, to: usize) {
+        self.at = to;
+    }
+
     /// The tokens from mark `from` to here: text, whether the token is a word, and where it
     /// starts.
     pub(crate) fn words_from(&self, from: usize) -> Vec<(&'a str, bool, Pos)> {

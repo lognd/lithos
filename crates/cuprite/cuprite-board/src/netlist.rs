@@ -603,6 +603,22 @@ fn argument<'a>(inst: &'a Inst, name: &str) -> &'a [String] {
         .map_or(&[], |(_, v)| v)
 }
 
+/// A parameter given twice is refused (`C53108 module_param_missing`, decision N14-M245).
+pub(crate) fn twice(inst: &Inst, module: &str) -> Result<(), Failure> {
+    let mut seen = BTreeSet::new();
+    match inst.args.iter().find(|(k, _)| !seen.insert(k.as_str())) {
+        Some((k, _)) => {
+            let args = [
+                ("inst", inst.name.as_str()),
+                ("module", module),
+                ("param", k),
+            ];
+            Err(Failure::user("C53108", &inst.at, &args))
+        }
+        None => Ok(()),
+    }
+}
+
 /// Every part parameter of a std pattern names placed parts.
 fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
     if inst.pattern == "one_shot" {
@@ -615,9 +631,15 @@ fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
         .iter()
         .find(|(k, _)| known.iter().all(|p| p.0 != k))
     {
-        let what = format!("parameter `{k}` of `std.{}`", inst.pattern);
-        return Err(Failure::not_built(what, &inst.at));
+        let module = format!("std.{}", inst.pattern);
+        let args = [
+            ("inst", inst.name.as_str()),
+            ("module", &module),
+            ("param", k),
+        ];
+        return Err(Failure::user("C53108", &inst.at, &args));
     }
+    twice(inst, &format!("std.{}", inst.pattern))?;
     let module = format!("std.{}", inst.pattern);
     for (name, required) in known {
         let words = argument(inst, name);
@@ -961,6 +983,7 @@ pub fn compile_board(
 ) -> Result<Compiled, Failure> {
     let mut board = read_board(source)?;
     crate::e16::check_waivers(&board)?;
+    crate::names::check_names(&board)?;
     let mut facets: BTreeMap<&str, Vec<Facet>> = BTreeMap::new();
     for (name, file) in packages {
         facets.entry(name).or_default().extend(read_facets(*file)?);
@@ -994,18 +1017,8 @@ pub fn compile_board(
         }
     }
     bind_ports(&board, &facets, &mut declared, &mut pins)?;
+    crate::names::check_pins(&board, &pins)?;
     for mi in &board.module_insts {
-        let Some(m) = board.modules.iter().find(|m| m.name == mi.module) else {
-            return Err(unresolved(&mi.module, &mi.at));
-        };
-        if let Some(param) = m.params.iter().find(|p| !mi.args.contains(p)) {
-            let args = [
-                ("inst", mi.name.as_str()),
-                ("module", &mi.module),
-                ("param", param),
-            ];
-            return Err(Failure::user("C53108", &mi.at, &args));
-        }
         if !declared.insert(mi.name.clone()) {
             let what = format!("`{}` declared twice", mi.name);
             return Err(Failure::not_built(what, &mi.at));

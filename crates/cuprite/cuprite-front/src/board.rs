@@ -493,13 +493,19 @@ pub struct Refdes {
     pub at: Pos,
 }
 
-/// `module <name>(<param>: <type>, ..) [proves ..] { .. }`; the body is skipped.
+/// `module <name>(<param>: <type>, ..) [proves ..] { .. }`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Module {
     /// Name.
     pub name: String,
-    /// Parameter names.
+    /// Parameter names, with the place of each (decision N14-M243).
     pub params: Vec<String>,
+    /// The place of each parameter name, in the order of `params`.
+    pub param_at: Vec<Pos>,
+    /// The body read as board entries (a module body is `board_entry*`, decision N14-M243);
+    /// `None` when the body holds an entry this reader does not build, in which case the
+    /// module stays in `skipped` and no check reads it.
+    pub body: Option<Box<Board>>,
     /// Where.
     pub at: Pos,
 }
@@ -578,13 +584,19 @@ fn part_ref(c: &mut Cursor<'_>) -> Result<String, Failure> {
     Ok(name)
 }
 
+/// `<part>.<pin>`, or `<inst>.<port>.<role>` / `<inst>.<word>.<word>` of an instance: the words
+/// after the first dot are kept joined by dots in `pin` (decision N14-M247).
 fn member(c: &mut Cursor<'_>) -> Result<Member, Failure> {
     let at = c.pos();
     let part = part_ref(c)?;
     c.expect(".")?;
+    let mut pin = c.word()?.to_owned();
+    while c.eat(".") {
+        pin = format!("{pin}.{}", c.word()?);
+    }
     let mut m = Member {
         part,
-        pin: c.word()?.to_owned(),
+        pin,
         at,
         ..Member::default()
     };
@@ -1909,16 +1921,43 @@ fn board(c: &mut Cursor<'_>, b: &mut Board, at: &Pos) -> Result<(), Failure> {
 fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
     let name = c.word()?.to_owned();
     let mut params = Vec::new();
+    let mut param_at = Vec::new();
     c.expect("(")?;
     c.list(")", |c| {
+        param_at.push(c.pos());
         params.push(c.word()?.to_owned());
         c.expect(":")?;
         c.skip_until(&[",", ")"]);
         Ok(())
     })?;
     c.skip_until(&["{"]);
+    let open = c.mark();
     c.skip_group()?;
-    Ok(Module { name, params, at })
+    let end = c.mark();
+    c.rewind(open);
+    let body = module_body(c);
+    c.rewind(end);
+    Ok(Module {
+        name,
+        params,
+        param_at,
+        body,
+        at,
+    })
+}
+
+/// The entries of a module body, read as the entries of a board; `None` when one is not built.
+fn module_body(c: &mut Cursor<'_>) -> Option<Box<Board>> {
+    let mut sub = Board::default();
+    let mut seen = Vec::new();
+    c.expect("{").ok()?;
+    while !c.eat("}") {
+        if c.done() {
+            return None;
+        }
+        entry(c, &mut sub, &mut seen).ok()?;
+    }
+    Some(Box::new(sub))
 }
 
 /// The path of a `use`: `a.b.c`, or a registry path `galena:top.interface` whose first segment
