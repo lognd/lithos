@@ -1,0 +1,88 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T09:35:12Z"
+digest = "7ded60cdd9a7fc99adc9d1bc9fca1c4ee9d66fcb9ed776ff838b6b70d6fb38d3"
+exit_code = 100
+failed_tests = ["a_pin_stands_in_one_net"]
+head = "5932517f53762ea166e97b1075304fcdfe3ab1a1"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-scenario v0.1.0 (<worktree>\crates\regolith\regolith-scenario)
+   Compiling regolith-records v0.1.0 (<worktree>\crates\regolith\regolith-records)
+   Compiling regolith-proto v0.1.0 (<worktree>\crates\regolith\regolith-proto)
+   Compiling cuprite-obligations v0.1.0 (<worktree>\crates\cuprite\cuprite-obligations)
+   Compiling regolith-obligation v0.1.0 (<worktree>\crates\regolith\regolith-obligation)
+   Compiling regolith-checkers v0.1.0 (<worktree>\crates\regolith\regolith-checkers)
+   Compiling regolith-query v0.1.0 (<worktree>\crates\regolith\regolith-query)
+   Compiling regolith-lti v0.1.0 (<worktree>\crates\regolith\regolith-lti)
+   Compiling regolith-sched v0.1.0 (<worktree>\crates\regolith\regolith-sched)
+   Compiling regolith-network v0.1.0 (<worktree>\crates\regolith\regolith-network)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling regolith-rng v0.1.0 (<worktree>\crates\regolith\regolith-rng)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling feldspar-stats v0.1.0 (<worktree>\crates\feldspar\feldspar-stats)
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+   Compiling lithos-sim v0.1.0 (<worktree>\crates\sim\lithos-sim)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 17s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 17797d67-1ab3-4d2f-b2ed-f6b3d5f6718a with nextest profile: default
+    Starting 1 test across 202 binaries (1852 tests skipped)
+        FAIL [   0.135s] cuprite-board::netlist a_pin_stands_in_one_net
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'a_pin_stands_in_one_net' (13276) panicked at crates\cuprite\cuprite-board\tests\netlist.rs:354:5:
+    assertion failed: compile(&twice).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test a_pin_stands_in_one_net ... FAILED
+
+    failures:
+
+    failures:
+        a_pin_stands_in_one_net
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.12s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.148s] 1 test run: 0 passed, 1 failed, 1852 skipped
+        FAIL [   0.135s] cuprite-board::netlist a_pin_stands_in_one_net
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "a_pin_stands_in_one_net"
+size = 4469
+status = "measured"
+test_count = 1
+tests_digest = "7559923e1d7500bcc51e3468549937833f31c0ba7cc119afe71f18cdbe57229a"
+at = "2026-12-24T09:35:12Z"
+actor = "logandapp"
+rev = 1
