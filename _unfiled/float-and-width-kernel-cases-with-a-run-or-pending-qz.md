@@ -2,7 +2,8 @@
 id = "01MA4XPF0SKR5FYSFA562E4EQP"
 title = "float and width kernel cases with a run-or-pending qz harness"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
