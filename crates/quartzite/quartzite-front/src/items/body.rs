@@ -550,6 +550,14 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
             let Some(i) = cx.params.iter().position(|q| q.name.as_str() == pname) else {
                 return Err(rd.unresolved(pname, p.span()));
             };
+            if cx.params[i].ty == ParamTy::Input {
+                return Err(Unsup::new(
+                    method,
+                    m.span(),
+                    format!("the method `.{method}(..)` on a `Pin[Input]`; an input pin is read, and `.set(<expr>)` is for a `Pin[Output]`"),
+                )
+                .into());
+            }
             if method != "set" {
                 return Err(Unsup::new(
                     method,

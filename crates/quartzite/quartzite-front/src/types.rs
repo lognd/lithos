@@ -1047,6 +1047,8 @@ pub struct Let {
 pub enum ParamTy {
     /// `Pin[Output]` or `Pin<PA5>[Output]`: an output pin.
     Output,
+    /// `Pin[Input]` or `Pin<PA5>[Input]`: an input pin (read, never set).
+    Input,
     /// `Sensor<Q>`: a linear sensor handle (12.1); the payload is `Q` as written, `auto` for the
     /// inferred spelling (15.5).
     Sensor(Symbol),
@@ -1070,6 +1072,7 @@ impl ParamTy {
     pub fn spelling(&self) -> String {
         match self {
             ParamTy::Output => "Pin[Output]".to_owned(),
+            ParamTy::Input => "Pin[Input]".to_owned(),
             ParamTy::Sensor(q) => format!("Sensor<{q}>"),
             ParamTy::Latest(t) => format!("Latest<{t}>"),
             ParamTy::Saturating(p) => format!("Saturating<{p}>"),

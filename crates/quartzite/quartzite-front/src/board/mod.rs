@@ -778,6 +778,13 @@ impl Board {
         }
     }
 
+    /// Whether the MCU has a pin named `name` on some net of the board (`PA5` names `pa5`).
+    pub(crate) fn has_mcu_pin(&self, name: &str) -> bool {
+        self.mcu_pins
+            .iter()
+            .any(|(_, pin)| pin.as_str().eq_ignore_ascii_case(name))
+    }
+
     /// The MCU pin a net is wired to, whatever the net's function.
     pub(crate) fn mcu_pin(&self, net: &Symbol) -> Option<&Symbol> {
         for (n, pin) in &self.mcu_pins {

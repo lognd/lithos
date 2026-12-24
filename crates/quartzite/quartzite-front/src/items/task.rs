@@ -15,7 +15,7 @@ use crate::types::{
 /// The task form of this toolchain, for a message.
 const TASK: &str = "`task <name>(<param>: <type>, ..) { static ..; <statement>; .. }`";
 /// The parameter form, for a message.
-const PARAM: &str = "a parameter `<name>: <type>`, a type being `Pin[Output]`, `Pwm`, `&ResetCause`, \
+const PARAM: &str = "a parameter `<name>: <type>`, a type being `Pin[Output]`, `Pin[Input]`, `Pwm`, `&ResetCause`, \
      `Sensor<Q>`, `Latest<T>`, `shared <T>` or `Saturating<Pwm3>`";
 /// The run form, for a message.
 const RUN: &str =
@@ -132,7 +132,7 @@ pub(super) fn read_task(
     Ok((task, sets))
 }
 
-/// A parameter type: `Pin<PA5>[Output]`, `Pin[Output]`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>`, `shared T` or
+/// A parameter type: `Pin<PA5>[Output]`, `Pin[Output]`, `Pin[Input]`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>`, `shared T` or
 /// `Saturating<Pwm3 | Pwm>` (12.1, 12.5, 21.1, 5.1a, 16.2).
 fn param_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
     let at = ts[0].span();
@@ -195,8 +195,9 @@ fn param_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
 }
 
 /// The pin type after `Pin`: `Pin<PA5>[Output]` or `Pin[Output]`; the direction is the state in the
-/// bracket (quartzite 5.1). Only `Output` is read; the pin name is not checked here.
-fn pin_ty(rd: &Rd<'_>, ts: &[Tt<'_>], rest: &[Tt<'_>]) -> R<ParamTy> {
+/// bracket (quartzite 5.1). Only `Output` and `Input` are read; a pin name that is no MCU pin of the board is
+/// `R20201 name_unresolved`.
+fn pin_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>], rest: &[Tt<'_>]) -> R<ParamTy> {
     let state = match rest {
         [Tt::Group(Delim::Bracket, inner, _)] => inner.as_slice(),
         [lt, n, gt, Tt::Group(Delim::Bracket, inner, _)]
@@ -204,6 +205,10 @@ fn pin_ty(rd: &Rd<'_>, ts: &[Tt<'_>], rest: &[Tt<'_>]) -> R<ParamTy> {
                 && is_punct(gt, rd.src, ">")
                 && word(n, rd.src).is_some() =>
         {
+            let name = word(n, rd.src).unwrap_or_default().to_owned();
+            if !rd.board.has_mcu_pin(&name) {
+                return Err(rd.unresolved(&name, n.span()));
+            }
             inner.as_slice()
         }
         _ => {
@@ -217,6 +222,7 @@ fn pin_ty(rd: &Rd<'_>, ts: &[Tt<'_>], rest: &[Tt<'_>]) -> R<ParamTy> {
     };
     match state {
         [d] if word(d, rd.src) == Some("Output") => Ok(ParamTy::Output),
+        [d] if word(d, rd.src) == Some("Input") => Ok(ParamTy::Input),
         _ => Err(Unsup::new(
             "Pin",
             ts[0].span(),
