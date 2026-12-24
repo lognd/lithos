@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T23:05:58Z"
+digest = "181dbae48cd4adf533a9940c939efaa8620ee89d34efcb08e5ca441158de94ca"
+exit_code = 1
+head = "be955b1fbf6727a578e9b20626a2b6e35a2194a0"
+passed = false
+provider = "command"
+ref = "frob check"
+size = 2401079
+status = "measured"
+uri = "dir:.git/frob/artifacts/181dbae48cd4adf533a9940c939efaa8620ee89d34efcb08e5ca441158de94ca"
+at = "2026-12-24T23:05:58Z"
+actor = "logandapp"
+rev = 1
