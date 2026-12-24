@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T23:11:33Z"
-updated = "2026-12-24T23:11:36Z"
+updated = "2026-12-24T23:32:19Z"
 labels = ["standalone"]
 scope = ["crates/cuprite/cup/**"]
 
 [[acceptance]]
 text = "frob check reports no ERR001/ERR002 in crates/cuprite/cup and the cup cli tests pass"
-bound = false
+bound = true
 +++
 
 Standalone: dispatcher serial lane finding cleanup

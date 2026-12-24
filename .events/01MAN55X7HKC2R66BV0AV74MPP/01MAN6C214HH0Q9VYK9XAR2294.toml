@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T23:32:19Z"
+digest = "2d3ee2e97c741b6fb71cbc4a9315874bc4b1e17559560d5c94052545c35725ab"
+exit_code = 0
+head = "a9fffd3f7802d095b037c079dd5e854b54c1d6c2"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 997bfac4-5019-442b-95dc-de49b905f1c6 with nextest profile: default
+    Starting 1 test across 219 binaries (2023 tests skipped)
+        PASS [   0.331s] cup::cli the_bldc_esc_example_board_forms_its_netlist
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.334s] 1 test run: 1 passed, 2023 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_bldc_esc_example_board_forms_its_netlist"
+size = 550
+status = "measured"
+test_count = 1
+tests_digest = "0badbb1e7b425c05036e661d03db82b58351435fd290943d1da3976e71ff93b2"
+at = "2026-12-24T23:32:19Z"
+actor = "logandapp"
+rev = 1
