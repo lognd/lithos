@@ -1,0 +1,15 @@
+# case: conformance/quartzite/_pending/Q07011_fact_bool_spelling/
+# pending: the check is built (quartzite-front facts reader), but a fact file is read from a path
+# dependency package of a workspace, and no quartzite case carries a workspace (lithos.toml, package
+# manifest, the fact set). Move up and delete the stub of the same name once one does.
+schema = 1
+code = "Q07011"
+slug = "fact_bool_spelling"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "pkgs/lib.st/stm32g474.qzf:2:62"
+message_contains = ["`no`", "true", "false"]
+witness = {}
+[accept]
+allow = []

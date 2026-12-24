@@ -1,0 +1,2 @@
+part: lib.st.stm32g474ceu6;
+addrspace data { word: 8bit, pointer: u32, access: rw, exec: no, latency: 2 }
