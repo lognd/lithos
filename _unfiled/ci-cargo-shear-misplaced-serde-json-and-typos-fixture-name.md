@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T21:14:00Z"
-updated = "2026-12-24T21:14:07Z"
+updated = "2026-12-24T21:26:42Z"
 labels = ["standalone"]
 scope = ["crates/lithos/lithos-cli/**"]
 
 [[acceptance]]
 text = "cargo shear and typos pass; lithos-cli tests green with serde_json in dev-dependencies and fixture renamed from anc"
-bound = false
+bound = true
 +++
 
 Standalone: ci fix, no epic
