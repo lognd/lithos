@@ -678,14 +678,42 @@ fn a_quantity_over_a_decimal_scale_is_no_scalar_duty() {
     assert!(w.contains("scalar duty") && w.contains("`V`"), "{w}");
 }
 
-#[test]
-fn a_duty3_of_a_decimal_channel_is_refused() {
-    let b3 = bind(4250, 32, ratio(22, 25), 3);
+/// N14-L583: a `Duty3` with a `pct` field is `Q25517 pct_form_not_built`, both conversions printed.
+fn pct_duty3(dec: u8, hi: i128) -> FnBind {
     let mut f = flat();
     f.fields[1].frac = 0;
-    f.fields[1].dec = 4;
-    let w = refusal(lower(&task(false, true), &b3, &f));
-    assert!(w.contains("Duty3") && w.contains("decimal"), "{w}");
+    f.fields[1].dec = dec;
+    f.fields[1].lo = 0;
+    f.fields[1].hi = hi;
+    f
+}
+
+fn assert_q25517(r: Result<LirUnit, MidFailure>) {
+    let (code, note) = user_refusal(r);
+    assert_eq!(code, "Q25517", "{note}");
+    assert!(note.contains("write the triple as binary fixed"), "{note}");
+    assert!(
+        note.contains("convert each field with `.to(fixed<i16, 13>, .round, .sat)`"),
+        "{note}"
+    );
+}
+
+#[test]
+fn duty3_pct_field_refused_q25517() {
+    let b3 = bind(4250, 32, ratio(22, 25), 3);
+    assert_q25517(lower(&task(false, true), &b3, &pct_duty3(4, 65535)));
+}
+
+#[test]
+fn duty3_pct8_field_refused_q25517() {
+    let b3 = bind(4250, 32, ratio(22, 25), 3);
+    assert_q25517(lower(&task(false, true), &b3, &pct_duty3(2, 255)));
+}
+
+#[test]
+fn duty3_binary_unchanged() {
+    let b3 = bind(4250, 32, ratio(22, 25), 3);
+    lower(&task(false, true), &b3, &flat()).unwrap_or_else(|e| panic!("{e:?}"));
 }
 
 #[test]
