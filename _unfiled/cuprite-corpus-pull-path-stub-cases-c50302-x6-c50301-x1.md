@@ -2,7 +2,8 @@
 id = "01MA5HVRE96XSYK95RZ4BDK3TX"
 title = "cuprite corpus: pull path stub cases (C50302 x6, C50301 x1, C50801 x3) for the pull ruling"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
