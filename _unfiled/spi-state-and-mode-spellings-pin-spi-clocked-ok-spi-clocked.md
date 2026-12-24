@@ -2,7 +2,7 @@
 id = "01MAKEGYHBR7RQM03TS7B3YDZC"
 title = "Spi state and mode spellings: pin Spi[Clocked] ok, Spi<Clocked> and Spi<Tx> refused"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
