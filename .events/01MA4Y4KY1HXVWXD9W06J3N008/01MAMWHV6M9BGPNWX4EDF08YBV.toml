@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: merged by hand into experimental (cuprite spec cells N14-L635..L646); branch deleted; evidence is the bound file record"
+at = "2026-12-24T20:40:46Z"
+actor = "logandapp"
+rev = 1
