@@ -665,16 +665,6 @@ fn item_cases() -> Vec<Case> {
             program(&format!("{}\nfn pick(a: Adc<Calibrated>) {{ }}\n", blinky())),
         ),
         case(
-            "a frame state in angle brackets (R2-02)",
-            "Q20311",
-            program(&format!("{}\nfn pick(a: Frame<Owned>) {{ }}\n", blinky())),
-        ),
-        case(
-            "a stale frame state in angle brackets (R2-02)",
-            "Q20311",
-            program(&format!("{}\nfn pick(a: Frame<Stale>) {{ }}\n", blinky())),
-        ),
-        case(
             "the old storage keyword `state` in a task body (B4)",
             "Q20322",
             program(&format!(
@@ -996,6 +986,22 @@ fn elem_order_cases() -> Vec<Case> {
     ]
 }
 
+/// The old `Frame` spellings, refused as the other handles are (R2-02).
+fn frame_cases() -> Vec<Case> {
+    vec![
+        case(
+            "a frame state in angle brackets (R2-02)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Frame<Owned>) {{ }}\n", blinky())),
+        ),
+        case(
+            "a stale frame state in angle brackets (R2-02)",
+            "Q20311",
+            program(&format!("{}\nfn pick(a: Frame<Stale>) {{ }}\n", blinky())),
+        ),
+    ]
+}
+
 fn cases() -> Vec<Case> {
     let mut v = vec![
         // ---- stage 1, the program source (plan 3.3 E6, E7) ----
@@ -1024,6 +1030,7 @@ fn cases() -> Vec<Case> {
         ),
     ];
     v.extend(item_cases());
+    v.extend(frame_cases());
     v.extend(elem_order_cases());
     v.extend(stage0_cases());
     // ---- the board's unconnected MCU pins and no `pins.unused` entry ----
