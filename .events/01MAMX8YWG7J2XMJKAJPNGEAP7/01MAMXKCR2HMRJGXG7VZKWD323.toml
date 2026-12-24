@@ -1,0 +1,19 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T20:59:05Z"
+digest = "8252f0847a1aa1285e6f00314f5591c15f68f3e8ff0bbb3f4781e3e349b6c8ae"
+dirty = true
+exit_code = 0
+head = "837a65988e84f5a70844dfdd10747e8e07f89791"
+inline = """
+ frob-baseline.toml | 493 -----------------------------------------------------
+ 1 file changed, 493 deletions(-)
+"""
+passed = true
+provider = "command"
+ref = "git diff --stat HEAD -- frob-baseline.toml"
+size = 114
+status = "measured"
+at = "2026-12-24T20:59:05Z"
+actor = "logandapp"
+rev = 1

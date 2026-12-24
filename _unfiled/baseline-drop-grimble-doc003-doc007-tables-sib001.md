@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T20:53:24Z"
-updated = "2026-12-24T20:53:35Z"
+updated = "2026-12-24T20:59:05Z"
 labels = ["standalone", "creates:frob-baseline.toml"]
 scope = ["frob-baseline.toml"]
 
 [[acceptance]]
 text = "frob check no longer reports SIB001"
-bound = false
+bound = true
 +++
 
 Standalone: standalone baseline repair
