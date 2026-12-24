@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T01:06:05Z"
+digest = "8737605c057d03bcefe3be68f0b8acc5eae08f9a37d5da757bc47faa16bb6e92"
+exit_code = 0
+head = "e228025fde303f390fd78270723495e2fec04671"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e24dd476-a035-4873-b9bd-ba9b4ef539ff with nextest profile: default
+    Starting 3 tests across 199 binaries (1809 tests skipped)
+        PASS [   0.120s] lithos-conformance::static_spelling spec_storage_is_static
+        PASS [   0.124s] lithos-conformance::static_spelling crate_and_tool_storage_is_static
+        PASS [   0.684s] lithos-conformance::static_spelling corpus_and_examples_storage_is_static
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.686s] 3 tests run: 3 passed, 1809 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "storage_is_static"
+size = 750
+status = "measured"
+test_count = 3
+tests_digest = "a5903dd2ee942e0b4b58f29be2271f0681bcafd43cc79683212f0bad1d4786f8"
+at = "2026-12-24T01:06:05Z"
+actor = "logandapp"
+rev = 1
