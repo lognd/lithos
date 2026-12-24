@@ -319,6 +319,9 @@ impl Pins {
             }
             std::collections::btree_map::Entry::Occupied(e) => {
                 let (list, was) = e.get();
+                if *list == here.0 {
+                    return Ok(());
+                }
                 let what = format!(
                     "pin {pin} in two member lists: {list} ({}:{}:{}) and {} ({}:{}:{})",
                     was.path, was.line, was.col, here.0, at.path, at.line, at.col
@@ -330,8 +333,12 @@ impl Pins {
 
     fn members(&mut self, list: &[Member]) -> Result<Value, Failure> {
         let mut out = Vec::new();
+        let mut seen = BTreeSet::new();
         for m in list {
             let pin = self.place(m)?;
+            if !seen.insert(pin.clone()) {
+                continue;
+            }
             let mut v = BTreeMap::new();
             v.insert("pin".to_owned(), leaf(&pin));
             if let Some(f) = &m.function {

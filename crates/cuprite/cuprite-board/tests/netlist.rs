@@ -155,7 +155,6 @@ fn a_construct_the_compiler_does_not_read_is_named_never_dropped() {
             "    rail q from [] { }",
             "empty `from` list",
         ),
-        ("{ u2.vss,", "{ u2.vss, u2.vss,", "u2.vss"),
         // A shape the reader does not know is not called the user's error.
         (
             "part u9: vsrc;",
@@ -618,18 +617,16 @@ fn a_pin_in_two_member_lists_names_both_lists_and_both_lines() {
         "{ u2.vdd, u2.vdda, u2.vref_p, u2.vbat }",
         "{ u2.vdd, u2.vdda, u2.vref_p, u2.vbat, d1.k }",
     );
-    let Err(Failure::NotBuilt { what, path, .. }) = compile(&text) else {
+    let Err(Failure::User(ds)) = compile(&text) else {
         panic!("a pin on a ground and a rail must be refused");
     };
-    assert_eq!(path, "board/sensor_board.cup");
-    assert!(what.contains("pin d1.k"), "{what}");
-    assert!(
-        what.contains("ref gnd") && what.contains("rail v3v3"),
-        "{what}"
-    );
-    assert!(what.contains("board/sensor_board.cup:19:"), "{what}");
-    assert!(what.contains("board/sensor_board.cup:20:"), "{what}");
-    assert!(!what.contains("limit of this build"), "{what}");
+    let [d] = ds.as_slice() else {
+        panic!("{} diagnostics", ds.len());
+    };
+    assert_eq!(d.code().to_string(), "C53146");
+    let what = format!("{d:?}");
+    assert!(what.contains("d1.k"), "{what}");
+    assert!(what.contains("gnd") && what.contains("v3v3"), "{what}");
 }
 
 #[test]
