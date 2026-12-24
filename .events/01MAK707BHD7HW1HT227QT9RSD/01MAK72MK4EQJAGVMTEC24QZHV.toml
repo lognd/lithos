@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["conformance"]
+new = ["conformance", "crates/quartzite/quartzite-corpus/tests/pending_q43103.rs"]
+at = "2026-12-24T05:06:13Z"
+actor = "logandapp"
+rev = 1
