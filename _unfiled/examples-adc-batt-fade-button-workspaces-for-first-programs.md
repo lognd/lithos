@@ -2,7 +2,8 @@
 id = "01MA585PV8AKHY827P63VC6B1P"
 title = "examples: adc_batt, fade, button workspaces for first programs 2-4 (NB-01)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
