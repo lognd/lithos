@@ -4,9 +4,10 @@ title = "quartzite: Q20320 any type name with an integer-literal bracket; Q20321
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T01:33:54Z"
-updated = "2026-12-24T01:33:54Z"
+updated = "2026-12-24T01:33:59Z"
 scope = ["crates/quartzite/quartzite-front/src/items/stateform.rs"]
 
 [[acceptance]]
