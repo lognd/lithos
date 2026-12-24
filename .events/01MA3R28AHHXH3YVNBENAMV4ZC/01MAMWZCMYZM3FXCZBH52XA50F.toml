@@ -1,0 +1,51 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T20:47:55Z"
+digest = "c900616cc8d82d63f5af10292a683d66d6896c71bf0685da859b8f94299f4539"
+exit_code = 0
+head = "837a65988e84f5a70844dfdd10747e8e07f89791"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 70af0965-9047-4369-bf39-7a3e6eedea81 with nextest profile: default
+    Starting 27 tests across 1 binary (28 binaries skipped)
+        PASS [   0.059s] qz::image_selfcheck an10_refuses_a_data_load_image_outside_the_copy_region
+        PASS [   0.060s] qz::image_selfcheck an10_refuses_a_segment_outside_every_region
+        PASS [   0.064s] qz::image_selfcheck an10_refuses_an_execute_flag_outside_a_code_region
+        PASS [   0.074s] qz::image_selfcheck an8_refuses_a_reset_word_without_the_thumb_bit
+        PASS [   0.075s] qz::image_selfcheck an8_refuses_a_handler_word_of_another_function
+        PASS [   0.076s] qz::image_selfcheck an8_refuses_a_reset_word_that_is_not_a_block_address
+        PASS [   0.088s] qz::image_selfcheck an11_refuses_a_misaligned_extent
+        PASS [   0.091s] qz::image_selfcheck an11_refuses_overlapping_extents
+        PASS [   0.098s] qz::image_selfcheck an11_refuses_an_extent_outside_ram
+        PASS [   0.105s] qz::image_selfcheck an10_refuses_segments_that_overlap
+        PASS [   0.111s] qz::image_selfcheck an8_refuses_a_non_zero_word_in_an_unnamed_slot
+        PASS [   0.062s] qz::image_selfcheck an8_refuses_a_stack_top_outside_ram
+        PASS [   0.063s] qz::image_selfcheck an8_refuses_a_stack_word_that_is_not_the_stack_top
+        PASS [   0.059s] qz::image_selfcheck an8_refuses_a_table_not_at_the_boot_fetch_address
+        PASS [   0.067s] qz::image_selfcheck an8_refuses_a_table_shorter_than_the_plan
+        PASS [   0.069s] qz::image_selfcheck an8_refuses_a_zero_fault_word_even_with_unbound_vector_trap_unchecked
+        PASS [   0.075s] qz::image_selfcheck an9_refuses_a_plan_whose_entry_is_not_the_one_the_reset_path_calls
+        PASS [   0.063s] qz::image_selfcheck an9_refuses_an_early_call_the_plan_names_and_the_image_lacks
+        PASS [   0.062s] qz::image_selfcheck an9_refuses_an_init_step_the_reset_path_does_not_run
+        PASS [   0.070s] qz::image_selfcheck an9_refuses_an_init_bound_that_is_not_the_words_of_the_extent
+        PASS [   0.056s] qz::image_selfcheck the_unmutated_blinky_build_passes
+        PASS [   0.347s] qz::image_selfcheck a_failed_self_check_is_a_tool_defect_and_writes_no_image
+        PASS [   0.338s] qz::image_selfcheck the_blinky_image_passes_the_self_check
+        PASS [   0.392s] qz::image_selfcheck the_quad_fc_image_passes_the_self_check
+        PASS [   0.412s] qz::image_selfcheck the_grow_node_image_passes_the_self_check
+        PASS [   0.497s] qz::image_selfcheck the_bldc_esc_image_passes_the_self_check
+        PASS [   0.533s] qz::image_selfcheck the_apogee_fc_image_passes_the_self_check
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.639s] 27 tests run: 27 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E binary(image_selfcheck)"
+size = 2952
+status = "measured"
+test_count = 27
+tests_digest = "72206beb77405a249a5e4695c52032157a61a67a2f556e46674a87714551bfd5"
+at = "2026-12-24T20:48:10Z"
+actor = "logandapp"
+rev = 1
