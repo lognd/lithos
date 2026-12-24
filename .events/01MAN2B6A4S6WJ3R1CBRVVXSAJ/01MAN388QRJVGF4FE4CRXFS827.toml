@@ -1,0 +1,115 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T22:36:45Z"
+digest = "0bcacb3310517574dc460fa89eb6678fc3b94fca82636ce4fdb3b0deee5ab0e8"
+exit_code = 0
+head = "59be9ac99d8fbb0e169906cc915e739a8437a580"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde v1.0.230
+   Compiling winnow v1.0.5
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.4
+   Compiling autocfg v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling unarray v0.1.4
+   Compiling rand v0.10.5
+   Compiling core_detect v1.0.0
+   Compiling bitflags v2.13.2
+   Compiling regex-syntax v0.8.12
+   Compiling regolith-rng v0.1.0 (<worktree>\crates\regolith\regolith-rng)
+   Compiling regolith-query v0.1.0 (<worktree>\crates\regolith\regolith-query)
+   Compiling regolith-obligation v0.1.0 (<worktree>\crates\regolith\regolith-obligation)
+   Compiling num-traits v0.2.19
+   Compiling cuprite-obligations v0.1.0 (<worktree>\crates\cuprite\cuprite-obligations)
+   Compiling regolith-scenario v0.1.0 (<worktree>\crates\regolith\regolith-scenario)
+   Compiling regolith-records v0.1.0 (<worktree>\crates\regolith\regolith-records)
+   Compiling syn v3.0.10
+   Compiling regolith-checkers v0.1.0 (<worktree>\crates\regolith\regolith-checkers)
+   Compiling regolith-network v0.1.0 (<worktree>\crates\regolith\regolith-network)
+   Compiling regolith-sched v0.1.0 (<worktree>\crates\regolith\regolith-sched)
+   Compiling regolith-proto v0.1.0 (<worktree>\crates\regolith\regolith-proto)
+   Compiling regolith-lti v0.1.0 (<worktree>\crates\regolith\regolith-lti)
+   Compiling feldspar-stats v0.1.0 (<worktree>\crates\feldspar\feldspar-stats)
+   Compiling lithos-sim v0.1.0 (<worktree>\crates\sim\lithos-sim)
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling proptest v1.12.0
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling serde_derive v1.0.230
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling regolith-time v0.1.0 (<worktree>\crates\regolith\regolith-time)
+   Compiling regolith-sym v0.1.0 (<worktree>\crates\regolith\regolith-sym)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 50.46s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 6905ebde-0d56-41e3-836e-06589286496c with nextest profile: default
+    Starting 15 tests across 219 binaries (2003 tests skipped)
+        PASS [   0.021s] magnetite::freeze the_slice_3_readers_are_the_frozen_ones
+        PASS [   0.035s] quartzite-front::freeze the_serial_port_takes_are_the_frozen_ones
+        PASS [   0.044s] quartzite-front::freeze the_test_name_check_signatures_are_the_frozen_ones
+        PASS [   0.050s] quartzite-front::freeze the_fact_compiler_signatures_are_the_frozen_ones
+        PASS [   0.052s] quartzite-front::freeze the_fn_body_numbers_are_the_frozen_ones
+        PASS [   0.075s] quartzite-front::freeze the_identity_facts_signatures_are_the_frozen_ones
+        PASS [   0.082s] quartzite-front::freeze the_bumped_fact_records_are_the_frozen_ones
+        PASS [   0.082s] quartzite-mid::freeze the_decimal_scale_and_lock_binds_are_the_frozen_ones
+        PASS [   0.090s] quartzite-front::freeze the_claim_items_are_the_frozen_ones
+        PASS [   0.097s] quartzite-front::freeze the_const_items_are_the_frozen_ones
+        PASS [   0.143s] quartzite-front::freeze the_board_binding_signatures_are_the_frozen_ones
+        PASS [   0.143s] quartzite-mid::freeze the_stage_3_to_6_signatures_are_the_frozen_ones
+        PASS [   0.110s] regolith-tir::freeze the_ic_tir_stub_signatures_are_the_frozen_ones
+        PASS [   0.155s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   0.226s] qz::freeze the_seam_from_source_signatures_are_the_frozen_ones
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.252s] 15 tests run: 15 passed, 2003 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "frozen_ones"
+size = 6443
+status = "measured"
+test_count = 15
+tests_digest = "ade7017502c4a224152e407624d60d1830226af285daa8562dbfc1b369a35eef"
+at = "2026-12-24T22:36:45Z"
+actor = "logandapp"
+rev = 1
