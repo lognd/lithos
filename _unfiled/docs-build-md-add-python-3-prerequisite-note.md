@@ -1,0 +1,21 @@
++++
+id = "01MAMWZKM34FGSZWQ6QJ59VT45"
+title = "docs/build.md: add python 3 prerequisite note"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 1
+reporter = "logandapp"
+created = "2026-12-24T20:48:17Z"
+updated = "2026-12-24T20:48:17Z"
+labels = ["standalone"]
+scope = ["docs/build.md"]
+
+[[acceptance]]
+text = "docs/build.md states python 3 as a build prerequisite"
+bound = false
++++
+
+Re-filed from X133YRG criterion 2 (docs/build.md was leased by another ticket at the time).
+
+Standalone: follow-up of dropped X133YRG
