@@ -2,7 +2,8 @@
 id = "01MA5AQDQAV76NJQA2D8AJMD0F"
 title = "Spec: lithos core audit V1-V4 and N1 (divisor, shift and bitwise refusals, s24 alignment, cores, s20 glossary)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
