@@ -1,0 +1,12 @@
+# case: conformance/quartzite/R20201_name_unresolved__input_pin_unknown/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:20:21"
+message_contains = ["PB9"]
+witness = {}
+[accept]
+allow = []

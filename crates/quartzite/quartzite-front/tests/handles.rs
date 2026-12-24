@@ -692,3 +692,53 @@ fn the_pin_type_conformance_cases_accept_the_new_spelling_and_refuse_the_old() {
         assert_eq!(codes(case_side(case, "refuse")), ["R20201"], "{case}");
     }
 }
+
+/// Blinky whose task takes `ty` and only reads it (an input pin has no `.set`).
+fn with_input_type(ty: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    let task = format!("task blink(led: {ty}) {{ static on: bool = false; on = not on; }}");
+    let src = src.replace(BLINK_TASK, &task);
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+#[test]
+fn a_pin_input_parameter_with_or_without_a_name_reads_as_an_input_pin() {
+    for ty in ["Pin[Input]", "Pin<PA5>[Input]"] {
+        let items = with_input_type(ty).unwrap_or_else(|e| panic!("{ty}: {e:?}"));
+        assert_eq!(items.tasks[0].params[0].ty.spelling(), "Pin[Input]", "{ty}");
+    }
+}
+
+#[test]
+fn a_pin_name_in_the_bracket_form_that_the_board_does_not_wire_is_refused() {
+    for ty in ["Pin<PB9>[Input]", "Pin<PB9>[Output]"] {
+        assert_eq!(codes(with_led_type(ty)), ["R20201"], "{ty}");
+    }
+}
+
+#[test]
+fn an_input_pin_has_no_set() {
+    let why = refused(with_led_type("Pin[Input]"));
+    assert!(why.contains("set"), "{why}");
+}
+
+#[test]
+fn a_pin_state_other_than_input_or_output_is_refused() {
+    for ty in ["Pin[Floating]", "Pin<PA5>[Analog]", "Pin[Input | Output]"] {
+        let why = refused(with_input_type(ty));
+        assert!(why.contains("Pin"), "{ty}: {why}");
+    }
+}
+
+#[test]
+fn the_input_pin_conformance_case_accepts_and_refuses_by_pin_name() {
+    let case = "R20201_name_unresolved__input_pin_unknown";
+    let ok = case_side(case, "accept").unwrap_or_else(|e| panic!("{case} accept: {e:?}"));
+    assert_eq!(ok.tasks[0].params[0].ty.spelling(), "Pin[Input]");
+    assert_eq!(codes(case_side(case, "refuse")), ["R20201"]);
+}
