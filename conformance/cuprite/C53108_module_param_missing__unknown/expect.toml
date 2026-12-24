@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53108_module_param_missing__unknown/
+schema = 1
+code = "C53108"
+slug = "module_param_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:3"
+message_contains = ["f1", "rc", "r_max"]
+witness = { inst = "f1", module = "rc", param = "r_max" }
+[accept]
+allow = []

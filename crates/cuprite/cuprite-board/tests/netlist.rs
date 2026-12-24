@@ -223,10 +223,7 @@ fn an_index_that_names_no_element_is_unresolved() {
 #[test]
 fn a_name_is_declared_once_indexed_or_not() {
     let text = indexed().replace("part r[2]: res;", "part r[2]: res;\n    part r: res;");
-    match compile(&text) {
-        Err(Failure::NotBuilt { what, .. }) => assert!(what.contains("declared twice"), "{what}"),
-        other => panic!("{other:?}"),
-    }
+    assert_eq!(codes(&text), ["C53126"]);
 }
 
 /// [`BOARD`] with a connector, a port, a brake chopper, a strap identity and a power mode
@@ -332,6 +329,65 @@ fn a_wrong_port_instance_or_identity_is_refused() {
         ("strap(u2.pc13,", "strap(u2.pz9,", "R20201"),
     ] {
         assert_eq!(codes(&esc_shaped().replace(from, to)), [code], "{to}");
+    }
+}
+
+/// An instance of a std pattern gives every parameter once (decision N14-M245).
+#[test]
+fn a_std_instance_with_an_unknown_or_repeated_parameter_is_refused() {
+    for (to, why) in [
+        ("driver: drv, bogus: drv)", "unknown"),
+        ("driver: drv, driver: drv)", "twice"),
+    ] {
+        assert_eq!(
+            codes(&esc_shaped().replace("driver: drv)", to)),
+            ["C53108"],
+            "{why}"
+        );
+    }
+}
+
+/// A pin written twice in one net counts once; in two nets it is refused (decision N14-M244).
+#[test]
+fn a_pin_stands_in_one_net() {
+    let twice = BOARD.replace("r_led.p1, r_ledpd.p1", "r_led.p1, r_led.p1, r_ledpd.p1");
+    assert!(compile(&twice).is_ok());
+    let two = BOARD.replace("net led_a: analog { r_led.p2,", "net led_a: analog { r_led.p1, r_led.p2,");
+    assert_eq!(codes(&two), ["C53146"]);
+}
+
+/// A name is used once in a scope; the same name in two modules is fine (decisions N14-M243).
+#[test]
+fn a_name_is_used_once_in_a_scope() {
+    for (from, to) in [
+        ("net led_a:", "net led:"),
+        ("rail v3v3 from", "rail d1 from"),
+        ("ref gnd: ground", "ref u2: ground"),
+    ] {
+        assert_eq!(codes(&BOARD.replace(from, to)), ["C53126"], "{to}");
+    }
+    let module = "module m_a() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n\
+                  module m_b() {\n  part r1: generic.resistor { r: 1kohm, size: 0402 }\n}\n";
+    let two = BOARD.replace("board sensor_board", &format!("{module}board sensor_board"));
+    assert!(compile(&two).is_ok());
+    let dup = module.replace("module m_b() {\n  part r1", "module m_b() {\n  part r2: generic.resistor { r: 1kohm, size: 0402 }\n  part r2");
+    let bad = BOARD.replace("board sensor_board", &format!("{dup}board sensor_board"));
+    assert_eq!(codes(&bad), ["C53126"]);
+}
+
+/// A module that places itself, directly or through others, is refused whether or not a board
+/// places it (decision N14-M246).
+#[test]
+fn a_module_that_places_itself_is_refused() {
+    let own = "module m_a() {\n  inst x = m_a();\n}\n";
+    let ring = "module m_a() {\n  inst x = m_b();\n}\nmodule m_b() {\n  inst y = m_a();\n}\n";
+    let chain = "module m_a() {\n  inst x = m_b();\n}\nmodule m_b() {\n}\n";
+    for (text, ok) in [(own, false), (ring, false), (chain, true)] {
+        let board = BOARD.replace("board sensor_board", &format!("{text}board sensor_board"));
+        assert_eq!(compile(&board).is_ok(), ok, "{text}");
+        if !ok {
+            assert_eq!(codes(&board), ["C53131"], "{text}");
+        }
     }
 }
 

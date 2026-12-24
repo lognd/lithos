@@ -1,0 +1,15 @@
+module m_a() {
+  inst b1 = m_b();
+}
+module m_b() {
+  inst a1 = m_a();
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part r1: generic.resistor { r: 100ohm +/- 5%, size: 0402 } source "case fixture"
+  unused { r1.p1, r1.p2 }: nc;
+}

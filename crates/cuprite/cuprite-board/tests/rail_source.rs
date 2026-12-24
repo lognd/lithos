@@ -137,13 +137,9 @@ fn rail_list_conduct_places_every_entry_once() {
     let body = format!(
         "{GROUNDS}rail v3v3 from [j1.vin, j2.vin] arbitrated_by ld {{ ld.vdd }}\n  net n: push_pull {{ j2.vin }}"
     );
-    let Err(Failure::NotBuilt { what, .. }) = compile(&board(&body)) else {
-        panic!("a pin in two member lists is not built");
-    };
-    assert!(
-        what.contains("j2.vin") && what.contains("two member lists"),
-        "{what}"
-    );
+    let (code, message, _) = refusal(compile(&board(&body)));
+    assert_eq!(code, "C53146");
+    assert!(message.contains("j2.vin"), "{message}");
 }
 
 #[test]

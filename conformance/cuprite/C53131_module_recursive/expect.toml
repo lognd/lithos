@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53131_module_recursive/
+schema = 1
+code = "C53131"
+slug = "module_recursive"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["m_a", "m_b"]
+witness = { module = "m_a", places = "m_b" }
+[accept]
+allow = []

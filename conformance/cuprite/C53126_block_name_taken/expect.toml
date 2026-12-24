@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53126_block_name_taken/
+schema = 1
+code = "C53126"
+slug = "block_name_taken"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:3"
+message_contains = ["r_load", "8", "12"]
+witness = { name = "r_load", scope = "t" }
+[accept]
+allow = []

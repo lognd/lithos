@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53146_pin_in_two_nets/
+schema = 1
+code = "C53146"
+slug = "pin_in_two_nets"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:13:37"
+message_contains = ["r_load.p2", "sw", "gate"]
+witness = { pin = "r_load.p2", net_a = "sw", net_b = "gate" }
+[accept]
+allow = []
