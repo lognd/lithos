@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T15:52:55Z"
-updated = "2026-12-18T16:23:47Z"
+updated = "2026-12-24T19:25:42Z"
 labels = ["creates:crates/quartzite/qz/tests/numeric_cases.rs"]
 scope = ["crates/quartzite/qz/tests/numeric_cases.rs", "conformance/lithos/R25506_float_equality*/**", "conformance/lithos/R25502_float_class_implicit*/**", "conformance/lithos/R25503_float_class_crossing*/**", "conformance/lithos/R25101_intermediate_over_64*/**", "conformance/lithos/R25104_intermediate_over_budget*/**"]
 
