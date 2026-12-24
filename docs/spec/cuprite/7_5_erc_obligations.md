@@ -42,7 +42,7 @@ The facet rules of 7.3 (`C52101 rail_group_split`, `C52201 af_illegal`, `C52202 
 Further refusals outside the numbered rows (decision Q468):
 - a `typ`-only datasheet value used in a proof is `unproved: missing_fact <u3.i_q.max>`; a typ-only row enters a proof only through a K9 term built from its `<row>_margin_ratio` (CANON K9, K31; 7.3);
 - a nonlinear device in an inline check, or a PWL region count above `policy.cuprite.pwl_regions_max`, is `unproved: missing_fact <component>.dc_op`; the message names the device or the cap and the producer alternative (7.10), or, at a `mated` case only a system holds, a `port` on that connector (7.4), and there is no silent reclassification;
-- a module parameter omitted is `C53108 module_param_missing` (cuprite, elaboration);
+- a module parameter omitted, unknown or given twice is `C53108 module_param_missing`; a name used twice in one scope is `C53126 block_name_taken`; a pin in two nets is `C53146 pin_in_two_nets`; a module that contains itself is `C53131 module_recursive`; a member inside an instance is `C53135 reach_into_block` (cuprite, elaboration; 7.3, Names, pins and instances);
 - a rule-pack rule without both a pass and a fail fixture is `C53109 rule_fixture_missing` (cuprite, pack load).
 
 Rationale: the first two have one fix, supplying a fact (a max row, a `dc_op` carry) or, at a `mated` case only a system holds, a `port`, so they are `unproved` outcomes naming that fact; the last two are authoring errors with no fact to supply, so each has its own code for CI filters and waivers.

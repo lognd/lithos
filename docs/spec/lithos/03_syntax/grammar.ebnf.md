@@ -155,10 +155,11 @@ qualifier   := <QUAL> &/\s*[A-Za-z\[&(?]/
 path        := NAME ("." LABEL)* ["@" DIGITS !^/[A-Za-z0-9_]/]
 type_args   := ^"<" type_arg ("," type_arg)* [","] ">"
 type_arg    := LABEL ":" (list | band) | type ("|" type)* &("," | ">") | band
-states      := ^"[" state_set ["->" state_set] ("," on_exit)* [","] "]"     // `Valve[Closed]`, `Valve[Opening -> Open, on Stuck -> Fault]` (quartzite 19.1)
-state_set   := STATE ("|" STATE)*
-on_exit     := "on" outcome ("|" outcome)* "->" state_set                   // an exit in a bracket with no arrow parses and is refused by CST check 16 (R2-03)
-outcome     := "true" | "false" | "none" | "error" | !"cancelled" NAME | "." MEMBER
+states      := ^"[" state_set ["->" exit_set] ("," on_exit)* [","] "]"     // `Valve[Closed]`, `Valve[Opening -> Open, on Stuck -> Fault]` (quartzite 19.1)
+state_set   := "_" | STATE ("|" STATE)*                                      // `_`: any state before the arrow, no promise after it
+exit_set    := "same" | state_set                                            // `same`: the state the handle came in with; after an arrow only
+on_exit     := "on" outcome ("|" outcome)* "->" exit_set                   // an exit in a bracket with no arrow parses and is refused by CST check 16 (R2-03)
+outcome     := "true" | "false" | "none" | "error" | "cancelled" | NAME | "." MEMBER    // cancelled: a wait inside the call was stopped from outside; `error` does not cover it
 
 // ---- 6. Relations, claims and terms (CANON K34) ----
 k34_term    := NAME ":" term_kind "on" postfix "=" band_expr "source" "(" source_ref ")" "retire" ":" retire_level ["corrects" "#fit=" DIGITS "because" STRING]   // lithos 4.4 Correction
@@ -238,7 +239,7 @@ The parse stops at the first diagnostic of a file only in the specification chec
 | X6 | `DATE` only directly after `@` | `R10101 lexical_invalid` |
 | X7 | precedence, loosest first: `orelse`, `try`, `within`, `\|>` `!>`, the temporal prefixes `always never eventually next` (each applies to the whole implication to its right), `implies` and `until` (one group; they do not mix or chain), `and` / `or`, comparison, band (`+/-`, `~`, `@` support), range, `++`, additive, multiplicative, unary, postfix. `and` and `or` never mix; comparisons do not chain; `implies` does not chain; a bitwise chain holds one operator kind and never stands beside arithmetic or a comparison without parentheses | `R10205 precedence_undefined_between_groups`, `R10206 comparison_chained` |
 | X8 | binary operators take the same trivia on both sides (`5%` percent, `5 % 3` modulo, `5%3` refused; CST check 12); `#(` is one token and trivia may precede it; `!` is never a prefix operator; `&&` does not exist; `++` is concatenation only | `R10207 operator_whitespace_asymmetric` |
-| X9 | a `[` tight after a type path (after its `<..>` if it has one) whose first token is a capitalized name opens a state bracket; it holds state names and `|`, then at most one `->` with its states, then `, on <outcome> -> <states>` exits, and nothing else; exits stand only in a bracket that has the arrow of the normal return (CST check 16). Every other `[` keeps its meaning: before an element type it is an array, a slice or a unit type; after a number it is a unit; after a value it is an index or a slice | `R10201 syntax_unexpected` |
+| X9 | a `[` tight after a type path (after its `<..>` if it has one) whose first token is a capitalized name or a lone `_` opens a state bracket; it holds state names and `|`, or `_`, then at most one `->` with its states, then `, on <outcome> -> <states>` exits, and nothing else; exits stand only in a bracket that has the arrow of the normal return (CST check 16). Every other `[` keeps its meaning: before an element type it is an array, a slice or a unit type; after a number it is a unit; after a value it is an index or a slice | `R10201 syntax_unexpected` |
 | L1..L7 | the list rules of 3.3 (empty and absent lists, positional before named, trailing comma, spread first) | `R10209 elab_list_empty`, `R10210 argument_positional_after_named` (refusal productions; spread order is CST check 6) |
 | W1 | every head, clause and statement-start word is a word of the product's tables, and a control, jump or expression form is one the product has (Forms by product, CST check 13); a near miss of a table word is named | `R10204 keyword_foreign`, `R10212 keyword_near_miss`, `R10102 reserved_word_as_name`, `R10201 syntax_unexpected` |
 | T1..T3 | the terminator rule of 3.1 principle 6 | `R10211 terminator_mismatch` |

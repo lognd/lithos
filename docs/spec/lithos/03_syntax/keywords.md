@@ -337,6 +337,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `cacheable` | std | value | region capability: behind a cache that `runtime { cache: }` turns on (24.1a) | guessable | quartzite 24.1a |
 | quartzite | `calibration` | P | head | declares a calibration region: placement, version, checksum, switch and its fields | guessable | quartzite 25.1 |
 | quartzite | `calls` | C | clause | the `export "C"` functions a foreign function may call back (41.10a) | guessable | quartzite 41.10a |
+| quartzite | `cancelled` | C | clause | `on cancelled -> S` in a state bracket, the state left when a wait inside is stopped from outside | weak | quartzite 19.1 |
 | quartzite | `channel` | C | clause, head | `channel <name>: REG as T ..` in a part profile: one register mapped to one typed value the program reads (12.3) | weak | quartzite 2.4 |
 | quartzite | `class` | C | clause | `class <lockclass>` after a `shared` type: the lock class of the object (`shared Dev class dev_lock`, 41.4) | weak | quartzite 2.4 |
 | quartzite | `clear_on` | C | clause | `clear_on(start \| stop)` after `sticky`: the transaction point at which the generated prologue clears the field | weak | quartzite 2.4 |
@@ -439,6 +440,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `rw` | std | value, clause | register field or address-space access: read-write (`access: rw`, `bool rw`) | guessable | quartzite 17 |
 | quartzite | `rwx` | std | value | region capability: read, write and execute (24.1a) | guessable | quartzite 24.1a |
 | quartzite | `rx` | std | value | region capability: read and execute (24.1a) | guessable | quartzite 24.1a |
+| quartzite | `same` | C | clause | `-> same` in a state bracket, the state the handle came in with | weak | quartzite 19.1 |
 | quartzite | `search` | P | head | declares a profile search (the clock-tree solve) and its objective order | guessable | quartzite 16.5 |
 | quartzite | `sections` | C | clause | the second-order section count of a filter (`sections(derived)`) | guessable | quartzite 34 |
 | quartzite | `settle` | C | clause | `settle <d>` on a rail, a part or a sequence step: the time that must pass before the next access; startup and the generated transactions insert it (16.2) | weak | quartzite 2.4 |

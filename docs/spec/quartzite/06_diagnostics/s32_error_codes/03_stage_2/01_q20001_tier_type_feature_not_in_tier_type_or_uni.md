@@ -115,14 +115,17 @@
 | `Q25805 try_member_not_in_set` | try propagates a member the declared set lacks | error | 2 THIR | 15.5 | row |
 | `Q25806 try_none_not_in_set` | try propagates none into a set or signature without it | error | 2 THIR | 15.5 | row |
 | `Q25807 try_in_no_set_function` | try in a function whose signature declares no set | error | 2 THIR | 15.5 | row |
+| `Q25830 optional_and_error_nested` | an optional and an error nested in a written type, `(?U)!E` or `?(U!E)`; write `?U!E` | error | 2 THIR | 15.3 | row |
 | `Q25808 outcome_optional_ok_with_none` | none variant written in an outcome with an optional ok type | error | 2 THIR | 15.3 | row |
 | `Q25809 chain_step_none_into_optional_ok` | none variant produced by a chain step into an optional ok | error | 2 THIR | 15.3 | row |
-| `Q25810 try_none_into_optional_ok` | none variant produced by try widening into an optional ok | error | 2 THIR | 15.3, 15.5 | row |
+| `Q25810 try_none_into_optional_ok` | none variant produced by try widening, or by a type argument, into an optional ok | error | 2 THIR | 15.3, 15.5 | row |
 | `Q25811 error_set_inferred_at_boundary` | bare inferred ! on a boundary item | error | 2 THIR | 23.1 | row |
 | `Q25812 error_set_name_clash` | error-set name clashes with a member or another set | error | 2 THIR | 23.1 | row |
 | `Q25813 error_set_undeclared` | set expression names an undeclared set | error | 2 THIR | 23.1 | row |
 | `Q25814 error_member_payload_restated` | error member payload stated differently from the owner module declaration | error | 2 THIR | 23.1 | row |
 | `Q25815 outcome_op_on_non_outcome` | try, orelse or outcome match applied to a value with no outcome type | error | 2 THIR | 15.5 | row |
+| `Q25829 orelse_is_try` | `orelse return none` on a `?T` where a none may leave the body, or a `match` whose every arm hands its case on as it is; write `try` | error | 2 THIR | 15.5 | row |
+| `Q25818 absent_and_failed_joined` | `orelse` or `catch` on a `?T!E`; write a `match`, or `try` | error | 2 THIR | 23.1 | row |
 | `Q25817 error_member_bare_name_ambiguous` | bare member name that two modules members share, in a set or signature | error | 2 THIR | 23.1 | row |
 | `Q25901 dispatch_else_if_chain` | else-if chain over a non-exclusive snapshot | error | 2 THIR | 6.1 | row |
 | `Q25902 dispatch_single_member_match` | single-member match patterns on a set | error | 2 THIR | 6.1 | row |
