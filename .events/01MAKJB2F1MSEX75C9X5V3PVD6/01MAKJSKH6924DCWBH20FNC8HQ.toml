@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T08:30:56Z"
+digest = "60bce60fb6815c1a8e70ae7532fedaac960fa9a620500e86edbdb03ac096e871"
+exit_code = 0
+head = "14d2f890eba7386dfa63dc1065b6241de26b0ce6"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 07374d94-6f5d-449b-b5e9-42db07f1f655 with nextest profile: default
+    Starting 3 tests across 202 binaries (1844 tests skipped)
+        PASS [   0.035s] regolith-syntax::fmt_r2 state_words_round_trip_and_stay_clean
+        PASS [   0.035s] regolith-syntax::expr R10201_syntax_unexpected__state_words_refuse
+        PASS [   0.042s] regolith-syntax::expr state_words_underscore_same_cancelled_parse
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.047s] 3 tests run: 3 passed, 1844 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "state_words"
+size = 743
+status = "measured"
+test_count = 3
+tests_digest = "97b369ee8193c92ae2383b9a9e169b6be57882bfa84656d13e4e52b40f08bf6e"
+at = "2026-12-24T08:30:56Z"
+actor = "logandapp"
+rev = 1
