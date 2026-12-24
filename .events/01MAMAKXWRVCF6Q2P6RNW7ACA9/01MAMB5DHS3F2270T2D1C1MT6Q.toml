@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite"]
+new = ["crates/cuprite", "conformance/cuprite/C53135_reach_into_block/accept/src/board.cup", "conformance/cuprite/C53135_reach_into_block/card.md", "conformance/cuprite/_pending/C53135_reach_into_block__port_role/accept/src/board.cup", "conformance/cuprite/_pending/C53135_reach_into_block__port_role/card.md", "conformance/cuprite/reports/erc_incomplete_netlist/src/board.cup"]
+at = "2026-12-24T15:36:52Z"
+actor = "logandapp"
+rev = 1
