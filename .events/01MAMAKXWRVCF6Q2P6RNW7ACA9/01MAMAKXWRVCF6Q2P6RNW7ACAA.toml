@@ -1,0 +1,10 @@
+kind = "create"
+title = "cuprite netlist reads module instance port roles"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/cuprite"]
+acceptance = ["A member <inst>.<port>.<role> of a module instance with a known proto role is placed in a net; an instance role left in no list is C50101 unconnected_pin; unknown forms stay not_built; cases C50101_unconnected_pin__module_signal_role and C53135_reach_into_block__port_role run"]
+at = "2026-12-24T15:27:20Z"
+actor = "logandapp"
+rev = 1
