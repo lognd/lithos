@@ -2,12 +2,13 @@
 id = "01MA5FPN66NX6674VFXDMYJ7PY"
 title = "cup: accept --version and --format text|json (lithos 10.1 global flags)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T21:07:36Z"
-updated = "2026-12-24T20:40:56Z"
+updated = "2026-12-24T20:41:00Z"
 scope = ["crates/cuprite/cup/**"]
 
 [[acceptance]]
