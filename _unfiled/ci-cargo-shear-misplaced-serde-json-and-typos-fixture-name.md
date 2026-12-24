@@ -8,7 +8,7 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T21:14:00Z"
-updated = "2026-12-24T21:26:42Z"
+updated = "2026-12-24T21:27:52Z"
 labels = ["standalone"]
 scope = ["crates/lithos/lithos-cli/**"]
 
