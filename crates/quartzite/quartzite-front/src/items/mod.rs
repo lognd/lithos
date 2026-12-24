@@ -601,6 +601,18 @@ impl<'a> Reading<'a> {
         Ok(())
     }
 
+    /// What a name this program declares is, for the order of type arguments: an integer `const` is
+    /// a constant, a `layout` is a type; any other name resolves to nothing here.
+    fn class_of(&self, rd: &Rd<'_>, name: &str) -> Option<elemorder::Class> {
+        if self.layouts.iter().any(|l| l.name.as_str() == name) {
+            return Some(elemorder::Class::Type);
+        }
+        let konst = self.consts.iter().find(|c| c.name.as_str() == name)?;
+        let integer = matches!(konst.value, Some(crate::types::ConstVal::Int(_)))
+            || rd.bconsts.scalar(name).is_some_and(|(_, frac)| frac == 0);
+        integer.then_some(elemorder::Class::Const)
+    }
+
     /// Carry an item that is read and not built (the mid stage refuses it).
     fn defer(&mut self, rd: &Rd<'_>, head: &str, at: Span) {
         self.unbuilt.push(Refusal {
@@ -717,7 +729,8 @@ impl<'a> Reading<'a> {
             return Err(unsupported_at(&ts, rd.src, ITEMS).into());
         };
         self.declare(rd, head, &ts)?;
-        if let Some(f) = elemorder::find(n.span.text(rd.src)) {
+        let declared = |w: &str| self.class_of(rd, w);
+        if let Some(f) = elemorder::find(n.span.text(rd.src), &declared) {
             let at = n.span.start + u32::try_from(f.at).unwrap_or(0);
             let end = at + u32::try_from(f.len).unwrap_or(0);
             return Err(rd.user_note("Q25715", Span::new(at, end), f.why));

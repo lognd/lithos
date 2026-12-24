@@ -4,10 +4,15 @@
 //! `vec`, `mat`, `qr`, `banded`, `chol`, `spd` and the other structure types alike: one predicate,
 //! a size written where the element type goes and a type written where a size goes.
 //!
-//! This module is the one place the order is read. A type written with no element type (`spd<N>`),
-//! and a use that reads the same either way (`vec<N, 3>` with `N` newton), is not refused. The
-//! refusal is fail closed: the old order is never accepted and never rewritten, and the message
-//! states what each reading is and asks which was meant.
+//! This module is the one place the order is read. The arguments are read by resolution first: the
+//! first must resolve to a type (a unit counts), a later one to an integer constant. A name the
+//! program declares as an integer `const` is a constant, whatever its spelling; a primitive type or
+//! a unit is a type. `vec<N, 3>` and `vec<N, M>` are accepted when `N` resolves to a type and `M`
+//! to a constant, and refused when the first resolves to a constant and a later one to a type. A
+//! name that resolves to neither (a generic parameter, a name a later file declares) is read as the
+//! text always was: by the spelling of a size (`N`, `M`, ...). A type written with no element type
+//! (`spd<N>`) is not refused. The refusal is fail closed: the old order is never accepted and never
+//! rewritten, and the message states what each reading is and asks which was meant.
 
 /// The types of one size: `T`, then `N`.
 const ONE: [&str; 14] = [
@@ -17,6 +22,38 @@ const ONE: [&str; 14] = [
 
 /// The types of two sizes: `T`, then rows, then columns.
 const TWO: [&str; 2] = ["mat", "qr"];
+
+/// What a name of a type argument resolves to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Class {
+    /// A type: a primitive, a unit.
+    Type,
+    /// An integer constant.
+    Const,
+}
+
+/// The primitive types.
+const PRIMS: [&str; 11] = [
+    "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64", "bool",
+];
+
+/// The units a type argument may name (SI base and the common derived).
+const UNITS: [&str; 15] = [
+    "m", "kg", "s", "A", "K", "mol", "cd", "N", "Pa", "J", "W", "V", "Hz", "rad", "ohm",
+];
+
+/// What `a` resolves to: a number is a constant; a name is what the program declares it (`declared`),
+/// else a primitive type or a unit; anything else (an expression, an unknown name) is unresolved.
+fn classify(a: &str, declared: &dyn Fn(&str) -> Option<Class>) -> Option<Class> {
+    if is_number(a) {
+        return Some(Class::Const);
+    }
+    let name = !a.is_empty() && !a.as_bytes()[0].is_ascii_digit() && a.bytes().all(is_word);
+    if !name {
+        return None;
+    }
+    declared(a).or_else(|| (PRIMS.contains(&a) || UNITS.contains(&a)).then_some(Class::Type))
+}
 
 /// A type written in the old order.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -141,9 +178,17 @@ fn is_size(a: &str) -> bool {
     named && tail.is_none_or(is_number)
 }
 
-/// Whether the positional arguments `pos` of a type with `want` of them are in the old order.
-fn old_order(pos: &[&str], want: usize) -> bool {
+/// Whether the positional arguments `pos` of a type with `want` of them are in the old order:
+/// by resolution when the arguments resolve, else by the spelling of a size.
+fn old_order(pos: &[&str], want: usize, declared: &dyn Fn(&str) -> Option<Class>) -> bool {
     if pos.len() != want || pos.contains(&"..") {
+        return false;
+    }
+    let cls: Vec<Option<Class>> = pos.iter().map(|a| classify(a, declared)).collect();
+    if cls[0] == Some(Class::Const) && cls[1..].contains(&Some(Class::Type)) {
+        return true;
+    }
+    if cls[0] == Some(Class::Type) && cls[1..].iter().all(|c| *c == Some(Class::Const)) {
         return false;
     }
     let (first, last) = (pos[0], pos[want - 1]);
@@ -154,7 +199,8 @@ fn old_order(pos: &[&str], want: usize) -> bool {
 }
 
 /// The first type of `text` written in the old order, if any. Comments and strings are skipped.
-pub(crate) fn find(text: &str) -> Option<Found> {
+/// `declared` says what a name the program declares is.
+pub(crate) fn find(text: &str, declared: &dyn Fn(&str) -> Option<Class>) -> Option<Found> {
     let b = mask(text);
     for (i, &c) in b.iter().enumerate() {
         if c != b'<' || i == 0 || !is_word(b[i - 1]) {
@@ -186,7 +232,7 @@ pub(crate) fn find(text: &str) -> Option<Found> {
         };
         let args = split(inner);
         let pos: Vec<&str> = args.iter().copied().filter(|a| !labelled(a)).collect();
-        if old_order(&pos, want) {
+        if old_order(&pos, want, declared) {
             let raw = text[s..=e].split_whitespace().collect::<Vec<_>>().join(" ");
             return Some(Found {
                 at: s,
@@ -215,7 +261,13 @@ mod tests {
     use super::*;
 
     fn old(t: &str) -> bool {
-        find(t).is_some()
+        find(t, &|_| None).is_some()
+    }
+
+    /// Whether `t` is in the old order when `ROWS` and `COLS` are declared integer constants.
+    fn old_with_consts(t: &str) -> bool {
+        let declared = |n: &str| matches!(n, "ROWS" | "COLS").then_some(Class::Const);
+        find(t, &declared).is_some()
     }
 
     #[test]
@@ -268,7 +320,7 @@ mod tests {
 
     #[test]
     fn the_place_is_the_type_name_and_the_message_states_both_readings() {
-        let f = find("fn pick(a: vec<3, f32>) -> f32 { 0.0 }").expect("old order");
+        let f = find("fn pick(a: vec<3, f32>) -> f32 { 0.0 }", &|_| None).expect("old order");
         assert_eq!(f.at, 11);
         assert!(f.why.contains("`vec<3, f32>`"), "{}", f.why);
         assert!(f.why.contains("`3` is the element type"), "{}", f.why);
@@ -279,7 +331,51 @@ mod tests {
 
     #[test]
     fn a_matrix_names_its_sizes() {
-        let f = find("let m: mat<3, 4, f32> = z;").expect("old order");
+        let f = find("let m: mat<3, 4, f32> = z;", &|_| None).expect("old order");
         assert!(f.why.contains("`3, 4`"), "{}", f.why);
+    }
+
+    #[test]
+    fn a_declared_constant_first_and_a_type_later_is_the_old_order() {
+        for t in [
+            "vec<ROWS, f32>",
+            "mat<ROWS, COLS, f32>",
+            "spd<ROWS, m>",
+            "banded<ROWS, f32, lower: 1, upper: 2>",
+        ] {
+            assert!(old_with_consts(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn a_type_first_and_integer_constants_later_is_accepted() {
+        for t in [
+            "vec<f32, ROWS>",
+            "mat<f32, ROWS, COLS>",
+            "vec<N, 3>",
+            "vec<N, M>",
+            "vec<N, ROWS>",
+            "vec<m, ROWS>",
+            "mat<N, ROWS, COLS>",
+            "vec<ROWS, COLS>",
+        ] {
+            assert!(!old_with_consts(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn an_unresolved_name_is_read_by_its_spelling_as_before() {
+        // `Vx` and `Wy` resolve to nothing: the spelling of a size decides, so neither is a size
+        assert!(!old("vec<Vx, Wy>"));
+        // `N` is newton (a type) and `T` resolves to nothing: the old order stays refused
+        assert!(old("spd<N, T>"));
+    }
+
+    #[test]
+    fn a_declared_name_shadows_a_unit() {
+        let declared = |n: &str| (n == "N").then_some(Class::Const);
+        assert!(find("vec<N, f32>", &declared).is_some());
+        // the unit `N` and `3`: a type first and a constant later
+        assert!(find("vec<N, 3>", &|_| None).is_none());
     }
 }
