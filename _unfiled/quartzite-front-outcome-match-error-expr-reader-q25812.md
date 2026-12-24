@@ -4,9 +4,10 @@ title = "quartzite-front: outcome match/error-expr reader; Q25812 Q25813 Q25814 
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T14:30:24Z"
-updated = "2026-12-24T14:30:24Z"
+updated = "2026-12-24T14:31:10Z"
 
 [[acceptance]]
 text = "A span-carrying reader reads match arms (ok(v), ok, none, error(e), error.Name, error.Name(x), _) and error.Name / error.Name(x) expressions; the error item checks emit Q25812 (repeated set name), Q25813 (undeclared bare set in a signature), Q25814 (differing payload restatement) at the case positions under qz check; Q25817 stays blocked."
