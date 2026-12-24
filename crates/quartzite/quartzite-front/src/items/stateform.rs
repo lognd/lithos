@@ -7,19 +7,21 @@
 //! - `Q20311 state_in_angle_brackets`: `Flash<Locked>`, `&mut Flash<Locked>`, `Valve<Closed | Open>`.
 //! - `Q20312 state_bracket_list`: states joined by a comma, `Valve[Closed, Open]`.
 //! - `Q20313 state_bracket_repeated`: a second bracket after the state bracket, `Valve[Closed][Open]`.
-//! - `Q20320 array_index_spelling`: the C habit `buf: u8[64]`, a primitive followed by an index.
-//! - `Q20321 mode_type_state_bracket`: a mode type with a state bracket, `Usart[Tx]`.
+//! - `Q20320 array_index_spelling`: the C habit `buf: u8[64]`, `Foo[3]`: any type name followed by an
+//!   integer literal in brackets. A name in the bracket (`Foo[N]`, `Foo[Open]`) is not read.
+//! - `Q20321 mode_type_state_bracket`: a mode type with a role in the state bracket, `Usart[Tx]`,
+//!   `Dma[Coherent]`. `Dma<T, Coherent | Streaming>` and the handle state `Dma[CpuOwned]` stay legal.
 //! - `Q20323 borrowed_state_set_undecided`: a borrowed handle with a set of states and no arrow,
 //!   `&mut Valve[Open | Closed]`. What such a header promises on the way out is not decided.
 //!
 //! - `Q20322 storage_keyword_state`: the old storage keyword in a task body, `state on: bool = false;`.
-//!   The word is `static` (release 1 row B4, N14-M240). Read at a statement start: after `{`, `;` or `}`.
+//!   The word is `static` (release 1 row B4, N14-M252). Read at a statement start: after `{`, `;` or `}`.
 //!
 //! Stage 1 accepts all of these shapes (they parse as a type with arguments or as an index) and
 //! leaves the refusal to this stage. Only a type position is read: after `:`, after `->`, after a
 //! borrow `&` or `&mut` in either place. The handle heads are the types the resource declarations
-//! of the corpus name; a head not in the table is left to name resolution. The refusals are fail
-//! closed: nothing is rewritten and the message offers no fix.
+//! of the corpus name; a type not in the table gets no handle finding, only name resolution. The
+//! refusals are fail closed: nothing is rewritten and the message offers no fix.
 
 use super::elemorder::{close, is_word, mask};
 
@@ -34,8 +36,31 @@ const PRIMS: [&str; 11] = [
     "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64", "bool",
 ];
 
-/// The roles of a mode type.
-const ROLES: [&str; 3] = ["Tx", "Rx", "Both"];
+/// The mode types and the roles each takes in its angle brackets.
+const MODES: [(&str, &[&str]); 2] = [
+    ("Usart", &["Tx", "Rx", "Both"]),
+    ("Dma", &["Coherent", "Streaming"]),
+];
+
+/// The roles of the mode type `word`, when it is one.
+fn roles_of(word: &str) -> Option<&'static [&'static str]> {
+    MODES.iter().find(|(name, _)| *name == word).map(|m| m.1)
+}
+
+/// Whether `word` names a type an index may follow: a primitive, or a user type (an upper-case
+/// letter first and a lower-case letter somewhere, so `N` and `MAX_LEN` read as values).
+fn is_type_name(word: &str) -> bool {
+    PRIMS.contains(&word)
+        || (word.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+            && word.bytes().any(|b| b.is_ascii_lowercase()))
+}
+
+/// An integer literal: a digit first, then letters, digits and `_` (`64`, `0x40`, `3u8`).
+fn is_int_literal(s: &str) -> bool {
+    let s = s.trim();
+    s.as_bytes().first().is_some_and(u8::is_ascii_digit)
+        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
 
 /// A refused spelling.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -136,19 +161,31 @@ pub(crate) fn find(text: &str) -> Option<Found> {
         let word = std::str::from_utf8(&bytes[start..after]).unwrap_or("");
         let found = if word == "state" {
             storage(text, &bytes, start, after)
-        } else if HEADS.contains(&word) {
-            type_place(&bytes, start).and_then(|pl| handle(text, &bytes, start, after, pl.borrow))
-        } else if word == "Usart" {
-            type_place(&bytes, start).and_then(|_| mode(text, &bytes, start, after))
-        } else if PRIMS.contains(&word) {
-            type_place(&bytes, start).and_then(|_| array(text, &bytes, start, after))
         } else {
-            None
+            type_place(&bytes, start).and_then(|pl| in_type(text, &bytes, (start, after), pl))
         };
         if found.is_some() {
             return found;
         }
         start = after;
+    }
+    None
+}
+
+/// The finding for the type name at `at.0..at.1` written at a type place: the mode bracket first,
+/// then the handle spellings (heads only), then the index habit.
+fn in_type(text: &str, bytes: &[u8], at: (usize, usize), place: Place) -> Option<Found> {
+    let (start, after) = at;
+    let word = std::str::from_utf8(&bytes[start..after]).unwrap_or("");
+    let mode_found = roles_of(word).and_then(|roles| mode(text, bytes, at, roles));
+    if mode_found.is_some() {
+        return mode_found;
+    }
+    if HEADS.contains(&word) {
+        return handle(text, bytes, start, after, place.borrow);
+    }
+    if is_type_name(word) {
+        return array(text, bytes, start, after);
     }
     None
 }
@@ -279,15 +316,19 @@ fn handle(
     }
 }
 
-/// `Usart` at `start..after` followed by a bracket of roles.
-fn mode(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
+/// A mode type at `at.0..at.1`, with its angle brackets if any, followed by a bracket of its roles.
+fn mode(text: &str, bytes: &[u8], at: (usize, usize), roles: &[&str]) -> Option<Found> {
+    let (start, mut after) = at;
+    if bytes.get(after) == Some(&b'<') {
+        after = close(bytes, after)? + 1;
+    }
     if bytes.get(after) != Some(&b'[') {
         return None;
     }
     let last = close_sq(bytes, after)?;
     let inner = std::str::from_utf8(&bytes[after + 1..last]).ok()?;
-    let roles = inner.split(['|', ',']).map(str::trim);
-    if !roles.clone().all(|shown| ROLES.contains(&shown)) {
+    let mut named = inner.split(['|', ',']).map(str::trim);
+    if !named.all(|shown| roles.contains(&shown)) {
         return None;
     }
     let shown = raw(text, start, last);
@@ -302,13 +343,14 @@ fn mode(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
     })
 }
 
-/// A primitive at `start..after` followed by an index, `u8[64]`.
+/// A type name at `start..after` followed by an integer-literal index, `u8[64]`, `Foo[3]`.
 fn array(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
     if bytes.get(after) != Some(&b'[') {
         return None;
     }
     let last = close_sq(bytes, after)?;
-    if bytes[after + 1..last].iter().all(u8::is_ascii_whitespace) {
+    let inner = std::str::from_utf8(&bytes[after + 1..last]).ok()?;
+    if !is_int_literal(inner) {
         return None;
     }
     let shown = raw(text, start, last);

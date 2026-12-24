@@ -105,7 +105,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `register N @ off: T reset v ro` | `register N @ off: T ro = v` | r3: N14-L351 |
 | `n: ro T @ off = v` | `n @ off: T ro = v` | r3: N14-L351 |
 | `state x: u27 wrap = 0` | `static x: wrapping u27 = 0` | r3: N14-L352 |
-| `state x: T = v;` (quartzite storage in a task or handle body) | `static x: T = v;`; the old keyword is `Q20322 storage_keyword_state` | release 1 row B4: N14-M240 |
+| `state x: T = v;` (quartzite storage in a task or handle body) | `static x: T = v;`; the old keyword is `Q20322 storage_keyword_state` | release 1 row B4: N14-M252 |
 | `assumed(slug, ..);` as a statement | `assume(slug, ..);` | r3: N14-L353 |
 | `delta(5K)`, `delta(360kPa)` | `5K`, `360kPa` where a type fixes the kind; else `let d: K<delta> = 5K;` | r3: N14-L371 |
 | `fixed<i16, 4>` | `sq<m, n>` / `uq<m, n>` | r3: N14-L369 (3.5 text) |

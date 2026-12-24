@@ -1,5 +1,5 @@
 //! A quartzite task keeps a value from release to release with `static` (`static on: bool = false;`),
-//! never with the old storage keyword `state` (release 1 row B4, decision N14-M240; the parser refuses
+//! never with the old storage keyword `state` (release 1 row B4, decision N14-M252; the parser refuses
 //! the old word as `Q20322 storage_keyword_state`). This walks the spec, the corpus, the examples and
 //! the crates and fails on the old spelling, so the respell stays done. The galena register word `state`
 //! and the state bracket `Type[State]` are other things and are not read here: a galena path is skipped.
@@ -18,7 +18,7 @@ const KEEP: &[(&str, &str)] = &[
     ("card.md", "state count: u16 = 0;"),
     ("main.qz", "state count: u16 = 0;"),
     // the rows that name the refused word
-    ("DECISIONS.md", "N14-M240"),
+    ("DECISIONS.md", "N14-M252"),
     // galena rows and earlier decision rows keep the spelling they were decided in
     ("DECISIONS.md", "id=\"ga-46\""),
     ("DECISIONS.md", "id=\"n14-q189\""),

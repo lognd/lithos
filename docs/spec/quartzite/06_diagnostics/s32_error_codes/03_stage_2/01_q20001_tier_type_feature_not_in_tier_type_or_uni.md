@@ -23,9 +23,9 @@
 | `Q20316 spelling_tf_uppercase_type` | Tf<..> where Tf resolves to no user type; needs name resolution, stage 2 | error | 2 THIR | 2.6, 34 | row |
 | `Q20318 fact_unknown` | a word in a fact slot, a record value or a reaction action that no row of `std.facts@1` admits for that declaration kind or key; prints the near-miss list | error | 2 THIR | 2.4, 17.1 | row |
 | `Q20319 waiver_slug_unknown` | the leading slug of `assume(..)`, `assumed(..)` or `#[allow(..)]` is not in the waiver registry | error | 2 THIR | 2.4, 27.4 | row |
-| `Q20320 array_index_spelling` | the C array habit `buf: u8[64]`: a primitive followed by an index in a type position (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
-| `Q20321 mode_type_state_bracket` | a mode type with a state bracket (`Usart[Tx]`); a mode keeps its angle brackets (release decision R2-06) | error | 2 THIR | 2.6, 19 | row |
-| `Q20322 storage_keyword_state` | the old quartzite storage keyword `state` in a task or handle body (`state on: bool = false;`); the word is `static` (release 1 row B4, N14-M240); to repair: replace `state` with `static` | error | 2 THIR | 10.2 | row |
+| `Q20320 array_index_spelling` | the C array habit `buf: u8[64]`, `Foo[3]`: any type name followed by an integer-literal index in a type position (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
+| `Q20321 mode_type_state_bracket` | a mode type with a role in the state bracket (`Usart[Tx]`, `Dma[Coherent]`); a mode keeps its angle brackets (release decision R2-06) | error | 2 THIR | 2.6, 19 | row |
+| `Q20322 storage_keyword_state` | the old quartzite storage keyword `state` in a task or handle body (`state on: bool = false;`); the word is `static` (release 1 row B4, N14-M252); to repair: replace `state` with `static` | error | 2 THIR | 10.2 | row |
 | `Q20323 borrowed_state_set_undecided` | a borrowed handle (`&` or `&mut`) with a set of states and no arrow (`&mut Valve[..]`); what the header promises on the way out is not decided (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |

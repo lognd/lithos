@@ -1,7 +1,7 @@
 ### Q20322 storage_keyword_state
 Status: current
 
-Rule (Q20322 storage_keyword_state): the storage keyword `static` replaces `state` in a task or handle body (release 1 row B4, N14-M240). The old form `state on: bool = false;` is refused at stage 2 with a repair edit that says to write `static`. Only the storage keyword changes: the galena register word `state`, the state-bracket forms (`Valve[Open]`) and prose words are untouched. Layer: quartzite stage 2 (release 1).
+Rule (Q20322 storage_keyword_state): the storage keyword `static` replaces `state` in a task or handle body (release 1 row B4, N14-M252). The old form `state on: bool = false;` is refused at stage 2 with a repair edit that says to write `static`. Only the storage keyword changes: the galena register word `state`, the state-bracket forms (`Valve[Open]`) and prose words are untouched. Layer: quartzite stage 2 (release 1).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
