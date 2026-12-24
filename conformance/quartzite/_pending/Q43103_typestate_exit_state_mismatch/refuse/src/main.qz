@@ -1,0 +1,5 @@
+fn rewrite(f: &mut Flash[Locked]) -> void!FlashError {
+    try unlock(f);
+    try erase(f);
+    lock(f);
+}

@@ -1,0 +1,15 @@
+# case: conformance/quartzite/_pending/Q43103_typestate_exit_state_mismatch/
+# pending: not built, no owner question. No stage 4 check reads a bare `&mut H[S]` header against the
+# state at each exit (R2-03: "no stage-4 check of arrows and exits is built"). Move up and delete the
+# stub of the same name once quartzite emits Q43103.
+schema = 1
+code = "Q43103"
+slug = "typestate_exit_state_mismatch"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["Flash[Unlocked]", "errdefer"]
+witness = {}
+[accept]
+allow = []
