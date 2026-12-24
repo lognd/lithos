@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["quartzite-front types fn bodies (fn_numerics tests) and quartzite-mid lowers them (fnlower tests); both test files pass"]
+moved = []
+at = "2026-12-24T20:48:08Z"
+actor = "logandapp"
+rev = 1
