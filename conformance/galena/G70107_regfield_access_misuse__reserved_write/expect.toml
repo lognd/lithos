@@ -1,0 +1,11 @@
+schema = 1
+code = "G70107"
+slug = "regfield_access_misuse"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:4:5"
+message_contains = ["ctl", "reserved"]
+witness = {}
+[accept]
+allow = []

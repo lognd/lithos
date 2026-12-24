@@ -1,0 +1,11 @@
+schema = 1
+code = "G30101"
+slug = "domain_crossing"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:8"
+message_contains = ["go", "cap", "raw"]
+witness = {}
+[accept]
+allow = []

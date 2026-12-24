@@ -1,0 +1,5 @@
+module ctl(go: bool at cap, q: out u8) on raw {
+    state r: u8 = 0;
+    if go { r = 1; }                          // cap is a PLL output, raw the source: still a crossing
+    q = r;
+}

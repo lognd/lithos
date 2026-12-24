@@ -1,0 +1,11 @@
+schema = 1
+code = "G30204"
+slug = "sync_hold_short"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:2:13"
+message_contains = ["k_hold", "4"]
+witness = { k_hold = 4 }
+[accept]
+allow = ["R26301"]

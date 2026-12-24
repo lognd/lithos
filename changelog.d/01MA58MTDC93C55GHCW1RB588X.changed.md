@@ -1,0 +1,1 @@
+Galena 6.5-6.8 and regolith 4.2, 4.5, 4.9, 4.10 take the 2026-12-18 rulings (clock hull ends, ppm hold, pipe stage and ii bounds, register-map offsets, exact-value caps, operator and mode table) with red conformance cases.

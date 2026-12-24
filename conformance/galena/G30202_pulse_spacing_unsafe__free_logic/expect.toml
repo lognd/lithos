@@ -1,0 +1,11 @@
+schema = 1
+code = "G30202"
+slug = "pulse_spacing_unsafe"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:14"
+message_contains = ["kick", "k_min", "min_gap"]
+witness = { k_min = "5" }
+[accept]
+allow = ["R26301"]

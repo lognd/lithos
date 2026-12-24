@@ -1,0 +1,4 @@
+module tx(bus: Apb3, q: out bool) on sys {
+    regmap regs on bus { st: bool w1c commit at start; }   // commit and w1c do not combine
+    q = regs.st.value;
+}

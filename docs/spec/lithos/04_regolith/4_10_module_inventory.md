@@ -77,7 +77,7 @@ impl Exact {
     pub fn signum(&self) -> i8;  pub fn is_zero(&self) -> bool;  pub fn pi_pow(&self) -> i16;
 }
 impl Ord for Exact { .. }                                           // total: equal pi powers compare exactly; unequal ones by the elementary ladder of 4.7 (never equal unless both zero)
-pub enum NumError { Syntax(String), DivisionByZero, MixedPiPowers /* R25220 pi_powers_inexact at the caller */, PiPowerOverflow, NotDecimal, NotExact, InvertedInterval, NotCanonical(String) /* R00805 number_not_exact at the caller */ }
+pub enum NumError { Syntax(String), DivisionByZero, MixedPiPowers /* R25220 pi_powers_inexact at the caller */, PiPowerOverflow /* exact value over the cap (4.2) at the caller */, Cap /* num or den past 65536 bits (4.2) at the caller */, NotDecimal, NotExact, InvertedInterval, NotCanonical(String) /* R00805 number_not_exact at the caller */ }
 pub struct Dyadic { mant: BigInt, exp: i32 }                    // mant * 2^exp
 pub struct Interval<T> { pub lo: T, pub hi: T }                  // closed; lo <= hi always
 impl<T: Ord> Interval<T> { pub fn contains(&self, x: &T) -> bool; pub fn within(&self, o: &Interval<T>) -> bool; pub fn overlaps(&self, o: &Interval<T>) -> bool; }
@@ -461,7 +461,7 @@ pub fn explain(q: &QueryResult) -> Vec<CandidateNote>;
 pub struct Proto { layers: BTreeMap<Owner /* Electrical | Cycle | Driver */, Layer> }   pub struct Wave { lanes: Vec<Lane>, domain: DomainId }
 ```
 
-Invariants: `before` is correct only within half the counter range and says so in its contract; factorizations are the only division; `response_time` never iterates past the deadline; `select` is total and its result is printed with its predicate; a proto layer from a non-owner is `R10319 proto_layer_foreign`, ragged wave lanes `R10320 wave_lanes_ragged`. CANON: `sched` feeds K37 `hb_jitter` and the K9 A5 band. Tier v0.
+Invariants: `before` is correct only within half the counter range, refuses a `width` outside `1..=64` (a serial width error; the width is the `wrap<W>` type width, so a source program cannot reach it and the refusal guards IC-TIR input), and is false for both `before` and `after` at equality and at exactly half range (quartzite 13.1; decision N14-L693, N14-L694); factorizations are the only division; `response_time` never iterates past the deadline; `select` is total and its result is printed with its predicate; a proto layer from a non-owner is `R10319 proto_layer_foreign`, ragged wave lanes `R10320 wave_lanes_ragged`. CANON: `sched` feeds K37 `hb_jitter` and the K9 A5 band. Tier v0.
 
 ## IC-RECORDS-SCHEMA: `regolith-records`
 

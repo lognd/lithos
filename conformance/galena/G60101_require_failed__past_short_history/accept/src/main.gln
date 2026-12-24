@@ -1,0 +1,4 @@
+module h(x: bool, q: out bool) on sys {
+    rules { always past(x, 1) implies past(x, 1); }   // a bool past is false in the first cycle: vacuous
+    q = true;
+}

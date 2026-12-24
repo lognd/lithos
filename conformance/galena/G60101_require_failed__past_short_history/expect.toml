@@ -1,0 +1,11 @@
+schema = 1
+code = "G60101"
+slug = "require_failed"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:20"
+message_contains = ["history shorter than k"]
+witness = {}
+[accept]
+allow = []

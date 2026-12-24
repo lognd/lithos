@@ -1,0 +1,4 @@
+module m(go: bool, o: out bool at sys) on cap { state flag: bool = false; flag = go and not flag;
+    let f = ff_sync#(stages: 2, dst: sys)(flag, init: false, reset: dst, min_hold: 4cycles);
+    o = f;
+}

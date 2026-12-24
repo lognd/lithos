@@ -1,0 +1,9 @@
+use cuprite:esc_f@r1.board_netlist as board;     // a board subject always carries its revision (lithos 2.4)
+fabric {
+    clocks: { raw: { from: board.osc, buffer: .global },                              // the source itself
+              cap: { from: board.osc, pll: 200MHz, buffer: .global } },               // a PLL output of the same source: unrelated to raw
+    reset: { raw_rst: { from: board.btn_rst, sync: raw, stretch: 16cycles },
+             cap_rst: { from: board.btn_rst, sync: cap, stretch: 16cycles } },
+    target: lattice.ecp5@0,
+}
+reset_group all_rst { raw_rst, cap_rst }
