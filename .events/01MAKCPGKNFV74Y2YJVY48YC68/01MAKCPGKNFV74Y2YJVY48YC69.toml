@@ -1,0 +1,9 @@
+kind = "create"
+title = "Q07011 fact_bool_spelling: full conformance case"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["Q07011 has a full conformance case with accept and refuse sources, or a precisely reported gap"]
+at = "2026-12-24T06:44:28Z"
+actor = "logandapp"
+rev = 1
