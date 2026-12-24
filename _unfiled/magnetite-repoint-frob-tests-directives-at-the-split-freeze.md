@@ -5,9 +5,10 @@ type = "chore"
 category = "todo"
 priority = "medium"
 class = "expedite"
+points = 1
 reporter = "logandapp"
 created = "2026-12-24T22:49:58Z"
-updated = "2026-12-24T22:50:02Z"
+updated = "2026-12-24T22:50:12Z"
 labels = ["standalone"]
 
 [[acceptance]]
