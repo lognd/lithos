@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T04:48:27Z"
+digest = "ccabf363d58811fe48e53a6ce54e3bc050fdad1d9672af4653273ce0471f7514"
+exit_code = 0
+head = "a3460c26d029694d8bcd8734d89c7e77fe297139"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ee165c0e-d1d1-4f79-8ded-fe7052734091 with nextest profile: default
+    Starting 1 test across 199 binaries (1824 tests skipped)
+        PASS [   0.422s] lithos-conformance::state_spelling spec_states_stand_in_square_brackets
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.425s] 1 test run: 1 passed, 1824 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "spec_states_stand_in_square_brackets"
+size = 568
+status = "measured"
+test_count = 1
+tests_digest = "8aaba55e83f97143d48e7f6f1deaa3b292849eb018a3c8dbb3c8dbb18d9da3f3"
+at = "2026-12-24T04:48:27Z"
+actor = "logandapp"
+rev = 1
