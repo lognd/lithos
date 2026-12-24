@@ -37,6 +37,9 @@ The binaries are `target/debug/cup` and `target/debug/qz` (`.exe` on Windows). `
 (`cargo build --workspace`) is a stub that prints nothing and exits 3 ([Using lithos](using_lithos.md)). On a machine with little
 memory, limit the parallel jobs with `cargo build -p cup -p qz -j 2`.
 
+After `git pull`, run `cargo build -p cup -p qz` again: a stale binary reads the examples with an
+old grammar and refuses package files with `R10201 syntax_unexpected`.
+
 Check the build on the example workspace:
 
 ```sh

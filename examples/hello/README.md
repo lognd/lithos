@@ -25,6 +25,7 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ../../target/debug/cup check
 ../../target/debug/qz check
 ../../target/debug/qz build
+../../target/debug/qz test
 ```
 
 (Use `$CARGO_TARGET_DIR/debug/cup` and `qz` if that variable is set; `.exe` on Windows.)

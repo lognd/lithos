@@ -46,7 +46,7 @@ A second argument, or any argument to `check`, is `M00104 argument_unresolved`.
 |---|---|
 | `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
 | `qz build` | checks, then writes the ELF image and two companion files |
-| `qz test` | checks the names of the test files and judges each `test` item; executes none yet (below) |
+| `qz test` | checks the names the test files use and refuses a bad `skip`; executes no test yet, so every run ends `tests: executed 0 ..` and exit 3 (not a failure of your program; below) |
 | `qz --version` | prints the version (`qz 0.1.0 build=none` from a source build; a `build=none` qz cannot do a release build, see `--release` below) |
 
 | Flag | Meaning |
@@ -97,6 +97,11 @@ cd examples/blinky
 ../../target/debug/qz check
 ../../target/debug/qz build
 ```
+
+If you set `CARGO_TARGET_DIR`, replace `../../target` with that directory. Show the exit status
+with `echo $?` (Git Bash) or `$LASTEXITCODE` (PowerShell). A run from `examples/blinky` ends
+`0 error, 0 report; exit 0` for `cup check`, `qz check` and `qz build`; `qz test` is described
+below.
 
 `cup check` (built with `cargo build -p cup`) writes the board's netlist under `.lithos/run/`,
 which `qz` reads. If you run `qz` before `cup check`, or after a refused or cleaned run, `qz`
