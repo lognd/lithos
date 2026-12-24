@@ -4,9 +4,10 @@ title = "cuprite netlist reads module instance port roles"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T15:27:20Z"
-updated = "2026-12-24T15:27:20Z"
+updated = "2026-12-24T15:27:24Z"
 scope = ["crates/cuprite"]
 
 [[acceptance]]
