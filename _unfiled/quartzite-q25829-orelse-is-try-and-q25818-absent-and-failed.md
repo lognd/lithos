@@ -2,7 +2,7 @@
 id = "01MAKSQFQGDSQCWKJDFWKPQQYT"
 title = "quartzite: Q25829 orelse_is_try and Q25818 absent_and_failed_joined cases (N14-M241, M250)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
