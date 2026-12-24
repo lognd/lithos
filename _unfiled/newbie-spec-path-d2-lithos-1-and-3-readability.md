@@ -2,7 +2,8 @@
 id = "01MA5HZH4E18BVGHGK8VSJTQX2"
 title = "newbie spec path D2: lithos 1 and 3 readability"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
