@@ -1,5 +1,0 @@
-module deb(btn: bool, q: out bool) on sys {
-    state b: bool debounce(0ms) = false;
-    b = btn;
-    q = b;
-}

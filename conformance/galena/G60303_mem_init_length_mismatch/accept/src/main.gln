@@ -1,4 +1,0 @@
-module lut_m(q: out u8) on sys {
-    mem lut: mem<u8, 4> { kind: .block, read_latency: 1cycles, ports: [rw], read_during_write: .old, init: [1, 2, 3, 4] };
-    // ..
-}
