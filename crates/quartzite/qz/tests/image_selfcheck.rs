@@ -155,47 +155,28 @@ fn example_passes(name: &str) {
 }
 
 #[test]
-#[ignore = "C6: the startup generator leaves NMI and HardFault unbound, AN8 refuses (L571)"]
 fn the_apogee_fc_image_passes_the_self_check() {
     example_passes("apogee_fc");
 }
 
 #[test]
-#[ignore = "C6: the startup generator leaves NMI and HardFault unbound, AN8 refuses (L571)"]
 fn the_bldc_esc_image_passes_the_self_check() {
     example_passes("bldc_esc");
 }
 
 #[test]
-#[ignore = "C6: the startup generator leaves NMI and HardFault unbound, AN8 refuses (L571)"]
 fn the_blinky_image_passes_the_self_check() {
     example_passes("blinky");
 }
 
 #[test]
-#[ignore = "C6: the startup generator leaves NMI and HardFault unbound, AN8 refuses (L571)"]
 fn the_grow_node_image_passes_the_self_check() {
     example_passes("grow_node");
 }
 
 #[test]
-#[ignore = "C6: the startup generator leaves NMI and HardFault unbound, AN8 refuses (L571)"]
 fn the_quad_fc_image_passes_the_self_check() {
     example_passes("quad_fc");
-}
-
-/// Until plan item C6 binds NMI and HardFault, every example is refused by AN8 (L571). Delete
-/// this test and un-ignore the five above when C6 lands.
-#[test]
-fn until_c6_an_example_is_refused_for_its_unbound_fault_slots() {
-    let ws = stress_copy("blinky");
-    let (code, out) = qz(&ws, "build", None);
-    assert_eq!(code, Some(3), "{out}");
-    assert!(
-        out.contains("tool defect: image self-check failed: AN8 FaultWordZero"),
-        "{out}"
-    );
-    clear_dir(&ws);
 }
 
 /// N14-L522: a failed check is a tool defect, exit class 3, no image, the line names the rule.
