@@ -153,12 +153,14 @@ pub(crate) fn find(text: &str) -> Option<Found> {
     None
 }
 
-/// `state` at `start..after` at a statement start, then a name and `:`: the old storage keyword.
-fn storage(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
+/// Whether the word before `start` leaves it at a statement start: after `{`, `;` or `}`.
+fn at_statement_start(bytes: &[u8], start: usize) -> bool {
     let before = back(bytes, start);
-    if before == 0 || !matches!(bytes[before - 1], b'{' | b';' | b'}') {
-        return None;
-    }
+    before != 0 && matches!(bytes[before - 1], b'{' | b';' | b'}')
+}
+
+/// The lower-case name that follows `after` when a `:` follows it.
+fn name_then_colon<'a>(text: &'a str, bytes: &[u8], after: usize) -> Option<&'a str> {
     let mut pos = after;
     while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
         pos += 1;
@@ -178,7 +180,16 @@ fn storage(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found
     while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
         pos += 1;
     }
-    (bytes.get(pos) == Some(&b':')).then(|| Found {
+    (bytes.get(pos) == Some(&b':')).then_some(ident)
+}
+
+/// `state` at `start..after` at a statement start, then a name and `:`: the old storage keyword.
+fn storage(text: &str, bytes: &[u8], start: usize, after: usize) -> Option<Found> {
+    if !at_statement_start(bytes, start) {
+        return None;
+    }
+    let ident = name_then_colon(text, bytes, after)?;
+    Some(Found {
         code: "Q20322",
         at: start,
         len: after - start,
