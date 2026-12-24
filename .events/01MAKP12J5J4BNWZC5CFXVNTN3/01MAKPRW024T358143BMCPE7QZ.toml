@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T09:40:13Z"
+digest = "fbbdbb89072001389d0221f77401c160fe5ce23aa4d1a883ce187c2e1199a0eb"
+exit_code = 0
+head = "ca667431de7c240019e5c1d889c1b242a5dccf97"
+inline = '''
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID fec15bb6-585d-479a-81f0-f1f9f8311308 with nextest profile: default
+    Starting 1 test across 202 binaries (1852 tests skipped)
+        PASS [   0.263s] cuprite-board::netlist a_pin_stands_in_one_net
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.266s] 1 test run: 1 passed, 1852 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_pin_stands_in_one_net"
+size = 744
+status = "measured"
+test_count = 1
+tests_digest = "7559923e1d7500bcc51e3468549937833f31c0ba7cc119afe71f18cdbe57229a"
+at = "2026-12-24T09:40:13Z"
+actor = "logandapp"
+rev = 1
