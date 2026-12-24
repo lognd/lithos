@@ -1,0 +1,29 @@
+kind = "evidence"
+captured_at = "2026-12-24T20:47:51Z"
+digest = "9c733b893c16a4d303ff81f205e5bab7d6eb54b702f2448e507fe082b5c883b2"
+exit_code = 0
+head = "837a65988e84f5a70844dfdd10747e8e07f89791"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3f01f9d5-b304-460f-8f73-a9f33c0906e7 with nextest profile: default
+    Starting 6 tests across 1 binary (11 binaries skipped)
+        PASS [   0.015s] quartzite-mid::fnlower inv_park_returns_the_d16_vectors
+        PASS [   0.024s] quartzite-mid::fnlower the_e2e_fn_units_are_the_lowering
+        PASS [   0.025s] quartzite-mid::fnlower svm_returns_the_d16_vectors
+        PASS [   0.027s] quartzite-mid::fnlower round_even_of_two_words_is_a_power_of_two_or_a_refusal
+        PASS [   0.036s] quartzite-mid::fnlower clarke_park_returns_the_d16_vectors
+        PASS [   0.164s] quartzite-mid::fnlower round_even_by_any_divisor_is_the_exact_quotient
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.164s] 6 tests run: 6 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E binary(fnlower)"
+size = 989
+status = "measured"
+test_count = 6
+tests_digest = "1fc8c7cc42106acfd1e295e2ac4eba600f44db2e9b58c82ba98c43432d1f287c"
+at = "2026-12-24T20:47:51Z"
+actor = "logandapp"
+rev = 1
