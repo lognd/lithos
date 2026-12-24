@@ -7,10 +7,10 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T02:05:54Z"
-updated = "2026-12-24T02:08:33Z"
+updated = "2026-12-24T02:38:29Z"
 scope = ["conformance/quartzite/R20201_name_unresolved__input_pin_unknown/accept/src/main.qz", "conformance/quartzite/R20201_name_unresolved__input_pin_unknown/card.md", "conformance/quartzite/R20201_name_unresolved__input_pin_unknown/expect.toml", "conformance/quartzite/R20201_name_unresolved__input_pin_unknown/refuse/src/main.qz", "crates/quartzite/quartzite-front/src/board/mod.rs", "crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/handles.rs", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md"]
 
 [[acceptance]]
 text = "Pin<PA5>[Input] and Pin[Input] task parameters parse and check with today's input-pin operations; an unknown pin in the bracket form is refused with a coded diagnostic"
-bound = false
+bound = true
 +++
