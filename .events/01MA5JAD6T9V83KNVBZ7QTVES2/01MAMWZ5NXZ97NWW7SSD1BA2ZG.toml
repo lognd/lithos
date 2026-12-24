@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: G70301 off_check_unproved case merged; criteria 1-3 bound to conformance_lint evidence; fragment added in 837a65988"
+at = "2026-12-24T20:48:03Z"
+actor = "logandapp"
+rev = 1

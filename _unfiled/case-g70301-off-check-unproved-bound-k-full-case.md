@@ -2,12 +2,13 @@
 id = "01MA5JAD6T9V83KNVBZ7QTVES2"
 title = "Case G70301 off_check_unproved (bound_k) full case"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T21:53:18Z"
-updated = "2026-12-18T22:10:36Z"
+updated = "2026-12-24T20:48:03Z"
 labels = ["conformance", "galena", "creates:conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 
