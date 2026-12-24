@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T02:40:11Z"
+digest = "e7c30c92b7b18594539faf8061c6a86cee1e399969df6addc936898839db1e7f"
+exit_code = 0
+head = "370e53f5b6af67683e84e6769f0bff9c8295cf92"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 11b3b55e-71b0-4369-af00-78396555ea32 with nextest profile: default
+    Starting 1 test across 199 binaries (1817 tests skipped)
+        PASS [   0.094s] quartzite-front::handles a_pin_name_in_the_bracket_form_that_the_board_does_not_wire_is_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.098s] 1 test run: 1 passed, 1817 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_pin_name_in_the_bracket_form_that_the_board_does_not_wire_is_refused"
+size = 592
+status = "measured"
+test_count = 1
+tests_digest = "0d2025a1565b5162557a417ab1c616508355e6790515e801d25e1e2afc631441"
+at = "2026-12-24T02:40:11Z"
+actor = "logandapp"
+rev = 1
