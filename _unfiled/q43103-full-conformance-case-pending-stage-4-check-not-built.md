@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T05:04:55Z"
-updated = "2026-12-24T05:42:16Z"
+updated = "2026-12-24T05:51:34Z"
 scope = ["conformance", "crates/quartzite/quartzite-corpus/tests/pending_q43103.rs", "design/caps/lithos.grmb"]
 
 [[acceptance]]
