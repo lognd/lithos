@@ -2,7 +2,8 @@
 id = "01MA5DM27461MA6B17CFXPBN4J"
 title = "galena 6.15 and 6.14: GA-57 tier wording, mined-bug count, iCE40 G90101 cases (audit B RG2)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
