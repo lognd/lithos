@@ -3,9 +3,7 @@
 //! `error.Name`, `error.Name(v)` and `_`, each with its span, and the forms the spec says do not
 //! parse.
 
-use quartzite_front::outcome::{
-    ArmPattern, MatchSyntax, TypeError, parse_error_expr, parse_match,
-};
+use quartzite_front::outcome::{ArmPattern, MatchSyntax, TypeError, parse_error_expr, parse_match};
 
 fn read(text: &str) -> MatchSyntax {
     parse_match(text, 0).unwrap_or_else(|e| panic!("{text}: {e:?}"))
@@ -128,7 +126,14 @@ fn error_name_and_error_name_with_a_payload_are_expressions() {
 
 #[test]
 fn an_error_expression_that_does_not_parse_is_unread() {
-    for text in ["error.none", "error", "error.", "error.A.B", "error.A(", "error.A x"] {
+    for text in [
+        "error.none",
+        "error",
+        "error.",
+        "error.A.B",
+        "error.A(",
+        "error.A x",
+    ] {
         assert!(
             matches!(parse_error_expr(text, 0), Err(TypeError::Unread(_))),
             "{text}"

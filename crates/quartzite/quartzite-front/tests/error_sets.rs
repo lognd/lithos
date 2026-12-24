@@ -14,7 +14,10 @@ fn run(src: &str, tys: &[&str]) -> Vec<(SetFinding, (usize, usize))> {
         items.push(parse_error_item(line, at).expect("item"));
         at += u32::try_from(line.len()).expect("len") + 1;
     }
-    let types: Vec<TypeSyntax> = tys.iter().map(|t| parse_type(t, 1000).expect("ty")).collect();
+    let types: Vec<TypeSyntax> = tys
+        .iter()
+        .map(|t| parse_type(t, 1000).expect("ty"))
+        .collect();
     let refs: Vec<&TypeSyntax> = types.iter().collect();
     check_error_sets(&items, &refs)
         .into_iter()
@@ -39,7 +42,13 @@ fn a_second_set_of_the_same_name_is_q25812() {
 
 #[test]
 fn distinct_set_names_do_not_clash() {
-    assert!(run("error CfgError = BadHeader | Crc;\nerror LinkError = Timeout;", &[]).is_empty());
+    assert!(
+        run(
+            "error CfgError = BadHeader | Crc;\nerror LinkError = Timeout;",
+            &[]
+        )
+        .is_empty()
+    );
 }
 
 #[test]
@@ -72,17 +81,33 @@ fn a_qualified_name_is_left_to_module_resolution() {
 
 #[test]
 fn a_differing_payload_at_a_later_mention_is_q25814() {
-    let src = "error ParseError = Corrupt | Version(u8);\nerror LoadError = ParseError | Version(u16);";
+    let src =
+        "error ParseError = Corrupt | Version(u8);\nerror LoadError = ParseError | Version(u16);";
     let got = run(src, &[]);
     assert_eq!(got.len(), 1);
     let (f, at) = &got[0];
-    assert_eq!((f.code, f.slug), ("Q25814", "error_member_payload_restated"));
+    assert_eq!(
+        (f.code, f.slug),
+        ("Q25814", "error_member_payload_restated")
+    );
     assert_eq!(&src[at.0..at.1], "Version(u16)");
     assert!(f.note.contains("Version") && f.note.contains("u8") && f.note.contains("u16"));
 }
 
 #[test]
 fn a_bare_or_identical_mention_agrees() {
-    assert!(run("error A = Corrupt | Version(u8);\nerror B = A | Version;", &[]).is_empty());
-    assert!(run("error A = Corrupt | Version(u8);\nerror B = A | Version( u8 );", &[]).is_empty());
+    assert!(
+        run(
+            "error A = Corrupt | Version(u8);\nerror B = A | Version;",
+            &[]
+        )
+        .is_empty()
+    );
+    assert!(
+        run(
+            "error A = Corrupt | Version(u8);\nerror B = A | Version( u8 );",
+            &[]
+        )
+        .is_empty()
+    );
 }

@@ -545,6 +545,24 @@ fn outcome_spelling_cases() -> Vec<Case> {
             program(&format!("{}fn f(k: u8) -> u8!?;\n", blinky())),
         ),
         case(
+            "an error set declared twice",
+            "Q25812",
+            program(&format!("{}error E = A;\nerror E = B;\n", blinky())),
+        ),
+        case(
+            "a bare set name that no declaration gives",
+            "Q25813",
+            program(&format!("{}fn f(k: u8) -> u8!Nope;\n", blinky())),
+        ),
+        case(
+            "a member payload restated differently",
+            "Q25814",
+            program(&format!(
+                "{}error E = V(u8);\nerror F = E | V(u16);\n",
+                blinky()
+            )),
+        ),
+        case(
             "`<..>` for an inferred argument",
             "Q10329",
             program(&format!("{}fn f(s: Sensor<..>);\n", blinky())),
