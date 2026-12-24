@@ -1,0 +1,15 @@
+edition = "0.1"
+
+[workspace]
+members = ["."]
+
+[toolchain]
+lithos = "0.1.0"
+build  = { "x86_64-linux" = "sha256:0000000000000000000000000000000000000000000000000000000000000000" }
+
+[dependencies]
+"lib.arm" = { version = "0.1.0", path = "pkgs/lib.arm" }
+"lib.st"  = { version = "0.1.0", path = "pkgs/lib.st" }
+
+[quartzite]
+version = "0"
