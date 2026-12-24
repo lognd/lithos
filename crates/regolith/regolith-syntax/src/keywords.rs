@@ -331,8 +331,10 @@ mod tests {
             .lines()
             .map(|l| l.split('\t').collect::<Vec<_>>())
             .find(|c| c.len() > 9 && c[0] == product && c[1] == word)
-            .map(|c| c[9].to_owned())
-            .unwrap_or_else(|| panic!("no row for {product} {word}"))
+            .map_or_else(
+                || panic!("no row for {product} {word}"),
+                |c| c[9].to_owned(),
+            )
     }
 
     #[test]

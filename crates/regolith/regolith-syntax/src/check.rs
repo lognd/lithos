@@ -341,20 +341,7 @@ impl Ctx<'_> {
         };
         if !glued(j) {
             // `secret [16]u8`: a qualifier before an array type is no state bracket
-            if states::is_candidate(src, &inner) {
-                self.once(
-                    "R10201",
-                    open,
-                    "a state bracket is written tight after its type",
-                );
-            } else if states::is_state_set(src, &inner)
-                && its.get(j + 1).is_none_or(|n| {
-                    n.tok().is_some_and(|t| {
-                        matches!(t.text(src), "=" | "," | ";" | ")" | "]" | "}" | "{")
-                    })
-                })
-            {
-                // no element type follows, so the bracket cannot be an array type's length
+            if states::is_candidate(src, &inner) || spaced_state_set(src, &inner, its.get(j + 1)) {
                 self.once(
                     "R10201",
                     open,
@@ -878,4 +865,14 @@ fn unit_start(text: &str) -> Option<usize> {
         }
     }
     (i < b.len()).then_some(i)
+}
+
+/// `Valve [Closed]`: a state set after a space with no element type after the `]`, so the
+/// bracket cannot be an array type's length (`secret [16]u8` has one).
+fn spaced_state_set(src: &str, inner: &[Item<'_>], after: Option<&Item<'_>>) -> bool {
+    states::is_state_set(src, inner)
+        && after.is_none_or(|n| {
+            n.tok()
+                .is_some_and(|t| matches!(t.text(src), "=" | "," | ";" | ")" | "]" | "}" | "{"))
+        })
 }
