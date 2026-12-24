@@ -4,10 +4,11 @@ title = "baseline: drop grimble.DOC003/DOC007 tables (SIB001)"
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T20:53:24Z"
-updated = "2026-12-24T20:53:33Z"
+updated = "2026-12-24T20:53:35Z"
 labels = ["standalone", "creates:frob-baseline.toml"]
 scope = ["frob-baseline.toml"]
 
