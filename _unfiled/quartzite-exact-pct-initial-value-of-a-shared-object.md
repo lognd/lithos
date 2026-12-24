@@ -2,7 +2,8 @@
 id = "01MA5A0KNDE1TRS0VMNW072N53"
 title = "quartzite: exact pct initial value of a shared object"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
