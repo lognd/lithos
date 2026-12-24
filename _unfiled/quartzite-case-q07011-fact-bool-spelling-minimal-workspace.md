@@ -4,9 +4,10 @@ title = "quartzite case Q07011 fact_bool_spelling: minimal workspace case, qz dr
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T13:37:30Z"
-updated = "2026-12-24T13:37:30Z"
+updated = "2026-12-24T13:37:34Z"
 
 [[acceptance]]
 text = "The case Q07011 fact_bool_spelling leaves _pending with a minimal workspace (src/ beside pkgs/) on each side, and a qz test refuses the refuse side at the printed position and accepts the accept side without Q07011"
