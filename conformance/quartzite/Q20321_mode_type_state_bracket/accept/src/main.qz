@@ -1,1 +1,3 @@
 fn pick(u: Usart<Tx>) { }
+fn pick2(d: Dma<T, Coherent | Streaming>) { }
+fn pick3(d: Dma[CpuOwned]) { }

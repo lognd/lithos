@@ -8,5 +8,9 @@ stage = 2
 at = "src/main.qz:1:12"
 message_contains = ["mode"]
 witness = {}
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["mode"]
+witness = {}
 [accept]
 allow = []

@@ -1,1 +1,3 @@
 fn pick(buf: [64]u8) { }
+fn pick2(buf: Foo[N]) { }
+fn pick3(buf: Foo[Open]) { }

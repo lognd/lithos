@@ -1,1 +1,2 @@
 fn pick(u: Usart[Tx]) { }
+fn pick2(d: Dma[Coherent]) { }

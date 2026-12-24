@@ -693,6 +693,16 @@ fn item_cases() -> Vec<Case> {
             program(&format!("{}\nfn pick() -> f32[4] {{ }}\n", blinky())),
         ),
         case(
+            "an array habit on a user type name",
+            "Q20320",
+            program(&format!("{}\nfn pick(buf: Foo[3]) {{ }}\n", blinky())),
+        ),
+        case(
+            "a dma mode as a state bracket",
+            "Q20321",
+            program(&format!("{}\nfn pick(d: Dma[Coherent]) {{ }}\n", blinky())),
+        ),
+        case(
             "a mode as a state bracket (R2-06)",
             "Q20321",
             program(&format!("{}\nfn pick(u: Usart[Tx]) {{ }}\n", blinky())),

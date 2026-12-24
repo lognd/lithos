@@ -1,1 +1,2 @@
 fn pick(buf: u8[64]) { }
+fn pick2(buf: Foo[3]) { }

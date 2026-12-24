@@ -345,7 +345,12 @@ mod tests {
             ("fn f(a: &mut Valve[Closed][Open]) { }", "Q20313"),
             ("fn f(buf: u8[64]) { }", "Q20320"),
             ("fn f() -> f32[4] { }", "Q20320"),
-            ("fn f(buf: u8[N]) { }", "Q20320"),
+            ("fn f(buf: Foo[3]) { }", "Q20320"),
+            ("fn f() -> Foo[0x10] { }", "Q20320"),
+            ("fn f(buf: &mut Foo[3]) { }", "Q20320"),
+            ("fn f(u: Dma[Coherent]) { }", "Q20321"),
+            ("fn f(u: Dma<u8>[Streaming]) { }", "Q20321"),
+            ("fn f(u: Dma[Coherent | Streaming]) { }", "Q20321"),
             ("fn f(u: Usart[Tx]) { }", "Q20321"),
             ("fn f(u: Usart[Tx | Rx]) { }", "Q20321"),
             ("fn f(a: &mut Valve[Open | Closed]) { }", "Q20323"),
@@ -373,6 +378,14 @@ mod tests {
             "fn f(u: Usart<Tx>) { }",
             "fn f(u: Usart<Tx|Rx|Both>) { }",
             "fn f(u: Usart[Other]) { }",
+            "fn f(buf: u8[N]) { }",
+            "fn f(buf: Foo[N]) { }",
+            "fn f(buf: Foo[Open]) { }",
+            "fn f(buf: Foo[]) { }",
+            "fn f(buf: foo[3]) { }",
+            "fn f(u: Dma<T, Coherent | Streaming>) { }",
+            "fn f(u: Dma[CpuOwned]) { }",
+            "fn f(u: Dma<u8>[CpuOwned]) { }",
             "fn f(buf: [64]u8) { }",
             "fn f(buf: u8) { buf[0] }",
             "fn f(p: Pin[Output]) { }",
@@ -385,6 +398,20 @@ mod tests {
             "state count: u16 = 0;",
             "task t() { x.state y: u8 }",
             "task t() { // state on: bool = false;\n }",
+        ] {
+            assert_eq!(code(t), None, "{t}");
+        }
+    }
+
+    #[test]
+    fn a_type_outside_the_head_table_gets_no_handle_finding() {
+        for t in [
+            "fn f(a: Widget<Locked>) { }",
+            "fn f(a: Widget[Closed, Open]) { }",
+            "fn f(a: Widget[Closed][Open]) { }",
+            "fn f(a: &mut Widget[Open | Closed]) { }",
+            "fn f(a: Widget[Tx]) { }",
+            "fn f(a: Widget[Coherent]) { }",
         ] {
             assert_eq!(code(t), None, "{t}");
         }
