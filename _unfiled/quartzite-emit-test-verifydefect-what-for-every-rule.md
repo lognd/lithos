@@ -2,7 +2,7 @@
 id = "01MAN0WV5MMPZ1AFTDEKX74A1G"
 title = "quartzite-emit: test VerifyDefect::what for every rule"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
