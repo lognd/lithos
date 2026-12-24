@@ -1142,3 +1142,82 @@ fn an_image_stage9_cannot_read_is_refused_never_passed() {
         }
     }
 }
+
+/// N14-L522: `what` is the line after the fixed prefix, `<rule> <what>`; each rule names its subject.
+#[test]
+fn verify_defect_what_names_rule_and_subject() {
+    use quartzite_emit::{An8, An9, An10, An11};
+    let f = Symbol::new("main");
+    let cases: Vec<(VerifyDefect, String)> = vec![
+        (
+            VerifyDefect::AN2 { addr: 0x0800_0100 },
+            "AN2 unprovenanced executable byte at 0x08000100".into(),
+        ),
+        (
+            VerifyDefect::AN3 {
+                addr: 0x20,
+                why: An3::Undecodable,
+            },
+            "AN3 Undecodable at 0x00000020".into(),
+        ),
+        (
+            VerifyDefect::AN4 {
+                func: f.clone(),
+                read: 8,
+                stated: 16,
+            },
+            format!("AN4 frame of {f} read 8, stated 16"),
+        ),
+        (
+            VerifyDefect::AN6 {
+                func: f.clone(),
+                why: An6::LoopWithoutBound,
+            },
+            format!("AN6 LoopWithoutBound in {f}"),
+        ),
+        (
+            VerifyDefect::AN7 {
+                why: An7::HashMismatch,
+            },
+            "AN7 HashMismatch".into(),
+        ),
+        (
+            VerifyDefect::AN8 {
+                word: Some(1),
+                why: An8::ResetWord,
+            },
+            "AN8 ResetWord at vector word 1".into(),
+        ),
+        (
+            VerifyDefect::AN8 {
+                word: None,
+                why: An8::TableShort,
+            },
+            "AN8 TableShort for the vector table".into(),
+        ),
+        (
+            VerifyDefect::AN9 {
+                addr: 0x10,
+                why: An9::NoResetFunction,
+            },
+            "AN9 NoResetFunction at 0x00000010".into(),
+        ),
+        (
+            VerifyDefect::AN10 {
+                addr: 0x2000_0000,
+                why: An10::Overlap,
+            },
+            "AN10 Overlap for the segment at 0x20000000".into(),
+        ),
+        (
+            VerifyDefect::AN11 {
+                extent: "ram.bss".into(),
+                why: An11::Misaligned,
+            },
+            "AN11 Misaligned for extent ram.bss".into(),
+        ),
+    ];
+    for (d, want) in cases {
+        assert_eq!(d.what(), want);
+    }
+}
