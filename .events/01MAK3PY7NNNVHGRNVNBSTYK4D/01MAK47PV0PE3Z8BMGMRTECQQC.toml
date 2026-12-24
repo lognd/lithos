@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T04:16:15Z"
+digest = "d5d146f43eb2ef8559dfc888bad9495c376cf78fce1c5da60522437e35feb272"
+exit_code = 0
+head = "7d96db83becf3796361322b9c9c9eac06d297207"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.79s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 01692758-7221-42aa-94dd-95294d6e4f81 with nextest profile: default
+    Starting 1 test across 199 binaries (1824 tests skipped)
+        PASS [   0.027s] quartzite-front items::stateform::tests::the_old_frame_spelling_is_q20311
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.033s] 1 test run: 1 passed, 1824 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_old_frame_spelling_is_q20311"
+size = 624
+status = "measured"
+test_count = 1
+tests_digest = "391ae848d776012fdba15b24dac9df2ae1c44487fca5a4901c8ba82bf76a8374"
+at = "2026-12-24T04:16:15Z"
+actor = "logandapp"
+rev = 1
