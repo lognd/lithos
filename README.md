@@ -123,8 +123,9 @@ refused as `not built` (`#![profile]` is not built): delete the `#![profile]` li
 decision the profile would default (the policy line, `let cause`, a `runtime` block, a
 `supervise` line), as `blinky.qz` does. The smallest edit that works: change `every 500ms` to
 `every 200ms` and rerun. A new board needs its own `.cup` (about 125 lines for blinky's); copy
-`board/sensor_board.cup` the same way. The six workspaces under [examples/](examples) are the
-templates for what builds today.
+`board/sensor_board.cup` the same way. The workspaces under [examples/](examples) are the
+templates for what builds today; `examples/hello` builds but prints nothing, and keeps the program
+that does not build yet as a `.gap` record (its README lists what is not built).
 
 Mistakes and what they report: `every 500` is `R25201 dimensionless_literal`; deleting the
 `supervise` line is `Q37202 decision_watchdog_missing`; `led.set(1)` is `R25301 kind_mismatch`
@@ -170,7 +171,7 @@ that is never run (`cup` lists nets with more than one output as notes and does 
 |---|---|
 | `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`, with the manifest and package reader `magnetite`), the products (`cuprite`, `quartzite`), the simulator (`lithos-sim`, under `sim`; no verb is built yet) and the producer crates (`feldspar-stats`, under `feldspar`) |
 | `docs/` | the specification and guides |
-| `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built (`hello` prints nothing on purpose: its README says why) |
+| `examples/` | the example workspaces (one directory each; `ls examples`); every one passes `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built (`hello` prints nothing on purpose: its README says why) |
 | `conformance/` | conformance cases ([about](conformance/README.md)) |
 | `design/` | grimble models of the toolchain's design |
 | `tools/` | repository scripts and specification gates ([about](tools/README.md)) |

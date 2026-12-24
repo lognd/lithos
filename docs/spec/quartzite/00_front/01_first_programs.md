@@ -7,13 +7,17 @@ Decision N14-M234. Four complete programs, the board each runs on, what a first 
 
 ## What exists today
 
-- No toolchain has been released (lithos 1.4). Built from this repository, `qz check` and `qz build` run on the workspace `examples/blinky` for a subset of the language; `qz flash` and `qz test` do not run yet.
+- No toolchain has been released ([lithos 1.4](../../lithos/01_overview/1_4_tiers.md)). Built from this repository, `qz check` and `qz build` run on the workspace `examples/blinky` for a subset of the language; `qz flash` and `qz test` do not run yet.
 - The current toolchain builds no profile: it refuses the inner attribute `#![profile(bringup)]` that opens the programs below. `examples/blinky/blinky/blinky.qz` is a form it builds, with the decisions written out.
 - A program needs a cuprite board: line 1 of every program imports one (16.1). A board stub, a `todo;` cuprite board that holds only the MCU, its `boot` record and the nets the program takes, is admitted in v0 (decision N14-Q218): its form and what a release asks of it are cuprite's (cuprite 7.2 "Stub boards", decision N14-C148), quartzite reads its carry as any other, and a fact the stub lacks is the ordinary missing-fact outcome of the row that reads it.
 - A program needs firmware profiles for its MCU (16.1). v0 ships those that section 1 and Appendix G use: the STM32G474 package `lib.st.stm32g474ceu6` and one Cortex-M0+ fixture. Another part means writing its profile by hand in v0 (decision Q76).
-- So the programs below run on the one board whose full source is printed: `sensor_board` rev b of [cuprite 7.19](../../cuprite/7_19_complete_example.md#sensor-board) (an STM32G474CEU6, an LED on `pa5`, a UART on `pa9`/`pa10`, a battery divider on ADC1 input 1). Workspace layout and `lithos.toml` are lithos 1.7. That board's source is printed; the firmware facet `stm32g474.qzf` (16.1) and some library facets the board `use`s are neither printed here nor all in the fixture tree, so a reader cannot yet resolve `board.runtime` and its like by hand: the listings below teach the language and their printed results are the spec's statement, not a run.
+- So the programs below run on the one board whose full source is printed: `sensor_board` rev b of [cuprite 7.19](../../cuprite/7_19_complete_example.md#sensor-board) (an STM32G474CEU6, an LED on `pa5`, a UART on `pa9`/`pa10`, a battery divider on ADC1 input 1). Workspace layout and `lithos.toml` are [lithos 1.7](../../lithos/01_overview/1_7_starting_a_new_design.md). That board's source is printed; the firmware facet `stm32g474.qzf` (16.1) and some library facets the board `use`s are neither printed here nor all in the fixture tree, so a reader cannot yet resolve `board.runtime` and its like by hand: the listings below teach the language and their printed results are the spec's statement, not a run.
 
-Commands (lithos 10): `qz build` (check and compile; prints the build report), `qz flash` (write the image through the board's `debug:` access), `qz test --level sim` (run the tests on the host, on the `LIR@1` interpreter; no host C compiler is needed, 29.5.6, provisional).
+- A program that builds and prints nothing is `examples/hello`; its README lists what is not built.
+
+A bare section number in this file (`21.4`, `10.2`) is a quartzite section; `lithos 1.7` and `cuprite 7.2` name the other two languages. To find one: `grep -rnE "^#+ 21\.4" docs/spec`.
+
+Commands ([lithos 10](../../lithos/10_tools/)): `qz build` (check and compile; prints the build report), `qz flash` (write the image through the board's `debug:` access), `qz test --level sim` (run the tests on the host, on the `LIR@1` interpreter; no host C compiler is needed, 29.5.6, provisional).
 
 ## 1. Blink
 
@@ -29,6 +33,7 @@ run blink(board.led) every 500ms budget 20us;
 - `static` keeps its value between releases (a C `static`); `var` would be reset at every release (10.2).
 - `led.set(true)` means "on". Whether that is a high or a low pin is the board's fact (`as gpio.out`, `active_low`; 5.1).
 - `budget 20us` is the CPU time one release may use. A release that runs longer is a fault, not a slow blink. Start generous: the build report prints the measured time after `qz test`.
+- The release blink below writes `startup 100ms`; the buildable `examples/blinky` writes `startup 1.5s` and a startup-identity waiver that expires 2027-12-31.
 - The board's `led` net is written `safe(off: low)`, so the LED starts off and goes off on a panic (23.3). A net without it is `Q07103 fact_pin_safe_missing`.
 
 ## 2. Button
@@ -118,6 +123,8 @@ run fade(led) every 100ms budget 20us;
 - `pct<u16>` literals are written `25%`; a bare `0.25` is `R25218 bare_int_to_port`.
 
 ## What bringup left out
+
+Words in the release form: a `supervise` line names the watchdog and the tasks that must report alive (`leaf` marks one); a waiver is a counted, dated `assumed(..)` that lets a check pass with a stated reason; `startup identity` is the check that this image is on this board revision; `shared` is state two contexts touch; `commit at` names when a write lands. [GLOSSARY](../../GLOSSARY.md) has each.
 
 `#![profile(bringup)]` builds without the lines below and lists each under `bringup:` in the report (27.3a). A release build refuses the profile (`Q10002 bringup_at_release`); `lithos fix --decide` writes every line with the value the build used. Blink, release form:
 
