@@ -7,11 +7,11 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T10:32:11Z"
-updated = "2026-12-24T10:32:15Z"
+updated = "2026-12-24T10:36:35Z"
 labels = ["creates:conformance/quartzite/_pending/Q25829_orelse_is_try*/**", "creates:conformance/quartzite/_pending/Q25818_absent_and_failed_joined*/**"]
 scope = ["conformance/quartzite/_pending/Q25829_orelse_is_try*/**", "conformance/quartzite/_pending/Q25818_absent_and_failed_joined*/**", "crates/lithos/lithos-conformance/tests/corpus.rs"]
 
 [[acceptance]]
 text = "Q25829 (7 dirs) and Q25818 (2 dirs) cases exist under conformance/quartzite/_pending, each with a card naming the grammar gap and a flat or try/match accept; a test pairs them"
-bound = false
+bound = true
 +++
