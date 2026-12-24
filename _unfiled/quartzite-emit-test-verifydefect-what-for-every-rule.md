@@ -4,10 +4,11 @@ title = "quartzite-emit: test VerifyDefect::what for every rule"
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-24T21:56:41Z"
-updated = "2026-12-24T21:56:50Z"
+updated = "2026-12-24T21:56:52Z"
 labels = ["standalone", "creates:crates/quartzite/quartzite-emit"]
 scope = ["crates/quartzite/quartzite-emit"]
 
