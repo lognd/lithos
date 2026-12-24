@@ -2,7 +2,8 @@
 id = "01MA55F12WRWN71DV637E28G1Z"
 title = "code the pid-over-pct refusal as Q25517 (quartzite-mid pid.rs)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
