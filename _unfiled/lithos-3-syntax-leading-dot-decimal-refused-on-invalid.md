@@ -2,7 +2,8 @@
 id = "01MA5EPMY1JJP6N5DQ35H0M7BR"
 title = "lithos 3 syntax: leading-dot decimal refused, on_invalid marked retired (audit B LB-L6 part, N14-L728 L711)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
