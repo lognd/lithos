@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: quartzite typed fn bodies merged; acceptance criterion added at closeout (ticket had none); fn_numerics (33) and fnlower (6) pass; fragment added in 837a65988"
+at = "2026-12-24T20:48:13Z"
+actor = "logandapp"
+rev = 1

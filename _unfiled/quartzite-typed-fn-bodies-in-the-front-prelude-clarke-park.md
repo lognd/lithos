@@ -2,12 +2,13 @@
 id = "01M9X6F7A9YX140304CWH63Q92"
 title = "quartzite: typed fn bodies in the front (prelude clarke_park, inv_park, svm)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:52:20Z"
-updated = "2026-12-24T20:48:09Z"
+updated = "2026-12-24T20:48:13Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "changelog.d/*WH63Q92*", "examples/bldc_esc/**"]
 
 [[acceptance]]
