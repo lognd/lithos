@@ -63,7 +63,9 @@ fn collapse_same_state(src: &str, toks: &[Token], drop: &mut BTreeSet<u32>) {
     for (i, open) in toks.iter().enumerate() {
         let tight = i > 0
             && toks[i - 1].span.end == open.span.start
-            && (toks[i - 1].kind == TokenKind::Word || text(&toks[i - 1]) == ">");
+            && (toks[i - 1].kind == TokenKind::Word
+                || text(&toks[i - 1]) == ">"
+                || is_revision(src, toks, i - 1));
         if !(tight && open.kind == TokenKind::Punct && text(open) == "[") {
             continue;
         }
@@ -96,6 +98,17 @@ fn collapse_same_state(src: &str, toks: &[Token], drop: &mut BTreeSet<u32>) {
             // keep the space-free `[S]`: the whitespace before `S` goes too
         }
     }
+}
+
+/// True when `toks[k]` is the revision number of `Dev@2` (R2-05): a number glued to an `@`
+/// that is glued to a name.
+fn is_revision(src: &str, toks: &[Token], k: usize) -> bool {
+    k >= 2
+        && toks[k].kind == TokenKind::Number
+        && toks[k - 1].span.end == toks[k].span.start
+        && toks[k - 1].text(src) == "@"
+        && toks[k - 2].kind == TokenKind::Word
+        && toks[k - 2].span.end == toks[k - 1].span.start
 }
 
 /// `(end of an entry, start of the next top-level attribute or item)`: a blank line goes

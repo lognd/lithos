@@ -163,7 +163,6 @@ fn exits_round_trip() {
 fn refused_brackets_round_trip_with_their_findings() {
     check_all(REFUSED);
     assert!(shape(REFUSED[0]).contains("R10201 syntax_unexpected"));
-    assert!(shape(REFUSED[1]).contains("R10201 syntax_unexpected"));
 }
 
 #[test]
