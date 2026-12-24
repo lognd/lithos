@@ -166,7 +166,7 @@ pub struct Package {
 /// # Errors
 /// `M00125 manifest_incomplete` for a missing required key, naming the line to add;
 /// `M00104 argument_unresolved` for an unknown key, naming the nearest keys.
-// frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_readers_are_the_frozen_ones
+// frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_manifest_reader_refuses_a_bare_manifest
 pub fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnostic>> {
     read::read_manifest(path, bytes)
 }
@@ -176,7 +176,7 @@ pub fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnosti
 /// # Errors
 /// `M00125 manifest_incomplete` for a missing `name`, `version` or `products`;
 /// `M00104 argument_unresolved` for an unknown key.
-// frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_readers_are_the_frozen_ones
+// frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_package_reader_reads_a_complete_manifest
 pub fn read_package(path: &str, bytes: &[u8]) -> Result<Package, Vec<Diagnostic>> {
     read::read_package(path, bytes)
 }
