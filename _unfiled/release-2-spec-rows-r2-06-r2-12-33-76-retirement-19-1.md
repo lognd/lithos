@@ -2,7 +2,7 @@
 id = "01MAK5BKKFQF2SECK2T2036F8Q"
 title = "Release 2 spec rows: R2-06, R2-12, 33.76 retirement, 19.1 sentence"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
