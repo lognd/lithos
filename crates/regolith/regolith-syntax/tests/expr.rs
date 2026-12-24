@@ -226,7 +226,10 @@ fn R10207_operator_whitespace_asymmetric__accept() {
 fn R10207_operator_whitespace_asymmetric__unary_tilde_accept() {
     // prefix `~` (grammar `unary`) after a clause word is not a binary operator (X8)
     accept("fn f(a: u8) -> u8 {\n    return ~a;\n}\n", QZ);
-    accept("fn f(a: u8) -> u8 {\n    let b = ~a;\n    return b;\n}\n", QZ);
+    accept(
+        "fn f(a: u8) -> u8 {\n    let b = ~a;\n    return b;\n}\n",
+        QZ,
+    );
 }
 
 #[test]

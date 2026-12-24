@@ -300,6 +300,14 @@ impl<'a> ExprParser<'a, '_> {
             {
                 break;
             }
+            // `return ~a`: a jump word and its prefix `~` operand (grammar `jump`, `unary`)
+            if op_text == "~"
+                && !self.glued_before(i)
+                && self.glued_after(i)
+                && matches!(&lhs, Expr::Atom(s) if CONTROL_WORDS.contains(&s.text(self.src)))
+            {
+                break;
+            }
             // a word relational after a complete comparison is the clause `in r`, `after d`
             if g == OpGroup::Relational
                 && self.kind(i) == Some(TokenKind::Word)
