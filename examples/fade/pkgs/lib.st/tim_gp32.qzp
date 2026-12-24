@@ -1,0 +1,19 @@
+block: TIM_GP32;
+// FIXTURE VALUES (cuprite 7.3b), written for this example and not vendor data: the registers and fields the
+// one-channel PWM sequences write (TIM2, 32-bit counter, channel 1). source: ST RM0440 general-purpose timer
+// registers, from memory and not checked against the document: every row is `not verified`.
+register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, DIR: bool ro, CMS: u2 rw, ARPE: bool rw, _: u24 };   // not verified: RM0440 30.4.1 TIMx_CR1
+register DIER @ 0x0C: Dier { UIE: bool rw, _: u31 };   // not verified: RM0440 30.4.4 TIMx_DIER, UIE bit 0
+register SR @ 0x10: Sr { UIF: bool w0c, _: u31 };   // not verified: RM0440 30.4.5 TIMx_SR, UIF bit 0
+register EGR @ 0x14: Egr { UG: bool wo, _: u31 };   // not verified: RM0440 30.4.6 TIMx_EGR, UG bit 0
+register CCMR1 @ 0x18: Ccmr1 { _: u3, OC1PE: bool rw, OC1M: u3 rw, _: u25 };   // not verified: RM0440 30.4.7 TIMx_CCMR1, output compare view: OC1PE bit 3, OC1M bits 6:4
+register CCER @ 0x20: Ccer { CC1E: bool rw, _: u31 };   // not verified: RM0440 30.4.9 TIMx_CCER, CC1E bit 0
+register PSC @ 0x28: Psc { PSC: u16 rw, _: u16 };   // not verified: RM0440 30.4.13 TIMx_PSC
+register ARR @ 0x2C: Arr { ARR: u32 rw };   // not verified: RM0440 30.4.14 TIMx_ARR (32-bit on TIM2)
+register CCR1 @ 0x34: Ccr1 { CCR1: u32 rw };   // not verified: RM0440 30.4.15 TIMx_CCR1 (32-bit on TIM2)
+generators { update: { flag: SR.UIF, enable: DIER.UIE, edge: rising } }   // not verified: RM0440 30.4
+sequence start(t, psc, arr) { steps { t.CR1.ARPE = true; t.PSC = psc; t.ARR = arr; t.CR1.URS = true; t.EGR.UG = true; t.SR.UIF = false; t.CR1.CEN = true; } }
+sequence channel1(t, cmp) { steps { t.CCR1 = cmp; t.CCMR1.OC1PE = true; t.CCMR1.OC1M = 6; t.CCER.CC1E = true; } }
+sequence duty1(t, cmp) { steps { t.CCR1 = cmp; } }   // one whole-register store of the compare; the holding register (OC1PE, set by channel1) makes it land at the next update
+sequence repeat(t, rcr) { steps { } }   // TIM2 has no repetition counter: the step list is empty
+sequence outputs_on(t) { steps { } }   // a general-purpose timer has no main-output enable (BDTR.MOE): the step list is empty

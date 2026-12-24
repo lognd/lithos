@@ -1,0 +1,28 @@
+arch: cortex_m4;
+// fixture: conformance/quartzite/_fixtures/g4/cortex_m4.qzp, ticket ~MEQPQZ0 (slice 2 WP-D), form of quartzite 16.1b (N14-Q245).
+// FIXTURE VALUES (cuprite 7.3b). ~1GCJYXK: every Arm row checked against the text of Arm DDI 0403E.e (ARMv7-M
+// Architecture Reference Manual, developer.arm.com, ID021621) and, for the part, ST DS12288 Rev 6 (STM32G474xB/xC/xE
+// datasheet, st.com) and RM0440 Rev 9. Each row states `verified <section>`, `not verified`, or a non-vendor source.
+isa: thumbv7em;                     // verified DS12288 Rev 6 3.1: Arm Cortex-M4 with FPU and DSP instructions (ARMv7E-M); the name is the region table `arch` of 29.5.2
+byte_order: little;                 // verified RM0440 Rev 9 2.2.1 ("coded in memory in Little Endian format"); ARMv7-M ARM A3.3 allows either
+masking: threshold;                 // verified B1.4.3: BASEPRI, "a value of zero disables masking"
+task_level: pended;                 // source: quartzite 20.0 (not a vendor fact)
+nesting: hardware;                  // verified B1.5 (preemption by priority, B1.5.4); section cited loosely
+atomic_width: 32;                   // verified A3.5.3: word accesses to word-aligned locations are single-copy atomic
+cycle_counter: dwt;                 // verified C1.8.8 DWT_CYCCNT exists when DWT_CTRL.NOCYCCNT is RAZ; its presence on the G474 not verified
+extent_align: 4;                    // source: lithos LK8 (not a vendor fact)
+fn_addr: thumb_bit;                 // verified A2.3.1 (BXWritePC, BLXWritePC) and A4.1.1 "Armv7-M and interworking support": bit 0 of an interworking address must be 1
+entry_return: 0xFFFF_FFF9;          // verified B1.5.8 Table B1-9 (FP extension, the G474 has one): 0xFFFFFFF9 returns to Thread mode, Main stack, basic frame; Table B1-8 (no FP) states the same value
+vector_table: relocatable;          // verified B3.2.5: VTOR, TBLOFF [31:7]
+vector_base: scb.VTOR;              // source: quartzite 16.1b; written in S2 when `runtime { vectors: }` is entered
+level { bits: 8, top: 0 }           // verified B3.2.12 SHPR3 and B3.4.9 NVIC_IPRn (8-bit fields), B1.5.4 (lower value, higher priority)
+idle { wfi: wait, loop: spin }      // source: quartzite 29.5.5 (not a vendor fact)
+instructions { muls: { cycles: 1 }, sdiv: { cycles: 2..=12 }, udiv: { cycles: 2..=12 }, smull: { cycles: 1 }, smlal: { cycles: 1 }, ldr: { cycles: 2 }, str: { cycles: 2 }, alu: { cycles: 1 }, b: { cycles: 2..=4 }, mrs: { cycles: 2 }, msr: { cycles: 2 } }   // source: Arm Cortex-M4 TRM instruction timing (MUL 1, SDIV and UDIV 2 to 12, SMULL 1, SMLAL 1; LDR and STR 2, data processing 1, B taken 1 + P with P 1 to 3, MRS and MSR 2); not verified against the TRM text here. The rows ldr, str, alu, b, mrs and msr price the lock region estimate (27.4)
+exception_frame { basic: 32, extended: 104 }   // verified B1.5.6 PushStack (framesize 0x20, 0x68 with CONTROL.FPCA) and B1.5.7
+vectors {
+    reset: { word: 1 },
+    hard_fault: { word: 3 },
+    pendsv: { word: 14, level: scb.SHPR3.PRI_14, pend: scb.pend_pendsv },
+}                                   // verified B1.5.2 Table B1-4 (Reset 1, HardFault 3, PendSV 14) and Table B1-5 (word n of the table is exception n)
+peripheral scb: SCB @ 0xE000_ED00 { }    // verified B3.2.2 Table B3-4 (CPUID, the first SCB register, at 0xE000ED00)
+peripheral nvic: NVIC @ 0xE000_E100 { }  // verified B3.4.3 Table B3-8 (NVIC_ISER0 at 0xE000E100)

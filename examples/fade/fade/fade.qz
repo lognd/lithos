@@ -1,0 +1,38 @@
+use cuprite:first_fade@a.board_netlist as board;      // the board in board/first_fade.cup (a member of this workspace)
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1 }
+
+runtime {
+    tick: periodic(board.tim6, at: 1kHz),
+    dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],
+    budget_timer: board.tim7,
+    stack: board.sram1[0x7000..0x8000],
+    frames: board.sram1.static,
+    init: [zero(.bss), copy(.data, from: flash)],
+    vectors: board.image.app,
+    cache: [art_i, art_d],
+    idle: wfi,
+    fpu: save_in_isr(false),
+    panic: reset_after(blackbox),
+    timing: measured,
+}
+let cause = board.reset_cause;
+
+// The LED is on pa5, bound `as tim2.ch1` on the board: the timer is taken, then its channel.
+let tim2 = board.tim2.take(at: 1kHz +/- 1%, count: .edge);
+let led = tim2.ch(1).pwm(out: board.led);
+
+task fade(l: Pwm) {
+    state i: int<0..=7> = 0;
+    if i == 0 { l.duty(0%) commit at tim2.update; }
+    else if i == 1 { l.duty(2%) commit at tim2.update; }
+    else if i == 2 { l.duty(5%) commit at tim2.update; }
+    else if i == 3 { l.duty(12%) commit at tim2.update; }
+    else if i == 4 { l.duty(25%) commit at tim2.update; }
+    else if i == 5 { l.duty(45%) commit at tim2.update; }
+    else if i == 6 { l.duty(70%) commit at tim2.update; }
+    else { l.duty(100%) commit at tim2.update; }
+    i = (i + 1) % 8;
+}
+run fade(led) every 100ms budget 20us;
+
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf fade; }

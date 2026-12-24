@@ -1,0 +1,29 @@
+block: RCC_G4;
+// fixture: conformance/quartzite/_fixtures/g4/rcc_g4.qzp, tickets ~MEQPQZ0, ~MVX70PM, form of quartzite 16.1b (N14-Q244,
+// N14-Q253). FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 RCC registers. ~1GCJYXK: every row checked against
+// RM0440 Rev 9 (st.com, March 2025) and DS12288 Rev 6 5.3.9 Table 46 (PLL input 2.66 to 16 MHz, VCO 96 to 344 MHz,
+// lock 15 to 40 us): verified. The PLL runs from HSI16: /4, x85, /2 gives 170 MHz. The raise to 170 MHz is the
+// `clock_solved` list of the part file (N14-Q253): `ahb_div2`, then the boost mode and the flash wait states of the
+// other blocks, then `sysclk_pll_170`, which settles 1 us, then `ahb_div1` (RM0440 Rev 9 6.1.5, "switch from Range1
+// normal mode to Range1 boost mode" steps 1 to 5; 3.3.4).
+register CR @ 0x00: Cr { _: u8, HSION: bool rw, HSIKERON: bool rw, HSIRDY: bool ro, _: u5, HSEON: bool rw, HSERDY: bool ro, HSEBYP: bool rw, CSSON: bool rw, _: u4, PLLON: bool rw, PLLRDY: bool ro, _: u6 } = 0x0000_0500;   // verified 7.4.1, offset 0x00, reset 0x0000_0500
+register CFGR @ 0x08: Cfgr { SW: u2 rw, SWS: u2 ro, HPRE: u4 rw, _: u24 } = 0x0000_0005;   // verified RM0440 Rev 9 7.4.3, offset 0x08; HPRE bits 7:4, 1000 /2, 0xxx /1; SW and SWS 11 PLL, reset 0x0000_0005
+register PLLCFGR @ 0x0C: Pllcfgr { PLLSRC: u2 rw, _: u2, PLLM: u4 rw, PLLN: u7 rw, _: u9, PLLREN: bool rw, PLLR: u2 rw, _: u5 };   // verified 7.4.4: PLLSRC 10 HSI16, PLLM [7:4] value + 1, PLLN [14:8], PLLREN 24, PLLR [26:25] 00 /2
+register AHB1ENR @ 0x48: Ahb1enr { _: u8, FLASHEN: bool rw, _: u23 } = 0x0000_0100;   // source: RM0440 Rev 9 7.4.14, reset 0x0000_0100 (FLASHEN set)
+register AHB2ENR @ 0x4C: Ahb2enr { GPIOAEN: bool rw, GPIOBEN: bool rw, GPIOCEN: bool rw, _: u10, ADC12EN: bool rw, _: u18 } = 0x0000_0000;   // verified 7.4.15 for GPIOAEN to GPIOCEN, reset 0x0000_0000; not verified: ADC12EN 13
+register APB1ENR1 @ 0x58: Apb1enr1 { TIM2EN: bool rw, TIM3EN: bool rw, _: u2, TIM6EN: bool rw, TIM7EN: bool rw, _: u22, PWREN: bool rw, _: u3 };   // source: RM0440 Rev 9 7.4.17, TIM3EN 1, TIM6EN 4, TIM7EN 5, PWREN 28
+register APB2ENR @ 0x60: Apb2enr { _: u11, TIM1EN: bool rw, _: u20 };   // not verified: RM0440 7.4.19, TIM1EN 11
+register CCIPR @ 0x88: Ccipr { _: u26, ADC12SEL: u2 rw, _: u4 };   // not verified: RM0440 7.4.27 CCIPR, ADC12SEL 27:26 (00 none, 01 PLLP, 10 sysclk)
+register CSR @ 0x94: Csr { LSION: bool rw, LSIRDY: bool ro, _: u21, RMVF: bool rw, _: u1, OBLRSTF: bool ro, PINRSTF: bool ro, BORRSTF: bool ro, SFTRSTF: bool ro, IWDGRSTF: bool ro, WWDGRSTF: bool ro, LPWRRSTF: bool ro } = 0x0C00_0000;   // verified 7.4.28, reset 0x0C00_0000 (PINRSTF, BORRSTF), RMVF 23, flags 25 to 31
+sequence enable(r, field) { steps { field = true; } }
+sequence ahb_div2(r) { steps { r.CFGR.HPRE = 8; } }   // source: RM0440 Rev 9 6.1.5 step 1, 7.4.3 HPRE 1000
+sequence sysclk_pll_170(r) settle(170, clock: sysclk) {   // settle: 6.1.5 step 5, at least 1 us after the switch (170 cycles at 170 MHz)
+    steps {
+        r.PLLCFGR.PLLSRC = 2; r.PLLCFGR.PLLM = 3; r.PLLCFGR.PLLN = 85; r.PLLCFGR.PLLR = 0; r.PLLCFGR.PLLREN = true;
+        r.CR.PLLON = true;
+        await r.CR.PLLRDY == true within 2ms;
+        r.CFGR.SW = 3;
+        await r.CFGR.SWS == 3 within 1ms;
+    }
+}
+sequence ahb_div1(r) { steps { r.CFGR.HPRE = 0; } }   // source: RM0440 Rev 9 6.1.5 step 5, 7.4.3 HPRE 0xxx

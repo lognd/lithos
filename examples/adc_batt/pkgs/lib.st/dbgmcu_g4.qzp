@@ -1,0 +1,4 @@
+block: DBGMCU_G4;
+// fixture: conformance/quartzite/_fixtures/g4/dbgmcu_g4.qzp, ticket ~RE99WPK, form of quartzite 16.1b. FIXTURE VALUES.
+// source: ST RM0440 DBGMCU. IDCODE is reachable by the core at 0xE004_2000: DEV_ID [11:0], REV_ID [31:16].
+register IDCODE @ 0x00: Idcode { DEV_ID: u12 ro, _: u4, REV_ID: u16 ro };   // not verified: RM0440 DBGMCU_IDCODE, offset 0x00, DEV_ID 0x469 for the G474, REV_ID bits 31 to 16

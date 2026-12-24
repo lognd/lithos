@@ -1,0 +1,7 @@
+use cuprite:first_fade@a.board_netlist as board;   // the board in board/first_fade.cup (a member of this workspace)
+probe led_rises: board.led.rose();                 // the led pin rises once per pwm period while the duty is above 0%
+
+test fade_runs for fade runs [sim] {
+    duration 2s;
+    expect pulses: count(led_rises) in 1..=3000;
+}

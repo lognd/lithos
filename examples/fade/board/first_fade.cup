@@ -1,0 +1,125 @@
+use lib.ti.tps63001drcr as bbreg;                      // 3.3 V fixed buck-boost, runs from 1.8 V in: a cell down to 3.0 V needs no headroom
+use lib.st.stm32g474ceu6 as mcu;
+use lib.bosch.bno055 as imu;
+use lib.jst.ph as jst_ph;
+use lib.tag_connect.tc2030;
+
+board first_fade rev a {
+    boundary { temp_amb: -20degC..=60degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.boundary.temp_amb
+    derating: std.policy.derating;                 // must be written; none is legal
+    layout: none source "the example carries no layout file";
+
+    part u1: bbreg;
+    part u2: mcu;
+    part u3: imu;
+    part mh1: lib.generic.mounting_hole_m3;
+    part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
+    part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
+    part r_rst: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }
+    part r_addr: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }     // pull-down holding the IMU address strap
+    part r_bl: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }       // pull-up holding the IMU BOOT_LOAD pin high (normal run)
+    part l1: generic.inductor { l: 2.2uH +/- 20%, i_sat: >= 1.5A, size: 0806 }        // placed between pins u1.l1 and u1.l2; its value and i_sat are not checked against u1 in v0 (7.21)
+    part c_cap: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }  // IMU CAP pin reservoir
+    part d1: lib.generic.led_green_0603;                  // status LED the blink step observes
+    part r_led: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }       // about 1.3 mA from the 3.3 V pin at a 2.0 V forward drop
+    part r_ledpd: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }   // 0.033 mA with the LED on (nominal; 0.04 mA at 3.366 V and 95 kohm, 7.11)
+    part r_rx: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }      // pull-up so the UART rx line idles high with no cable fitted
+    part r_bt: generic.resistor { r: 1Mohm +/- 1% ~ norm(3sigma), size: 0402 }        // battery divider, top: 2.1 uA at 4.2 V
+    part r_bb: generic.resistor { r: 1Mohm +/- 1% ~ norm(3sigma), size: 0402 }        // battery divider, bottom: 2.1 V at 4.2 V, inside the 3.3 V ADC range
+    part c_bat: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }   // ADC sample reservoir for the 500 kohm divider source
+    part c_in: generic.capacitor { c: 4.7uF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0603 }
+    part c_out: generic.capacitor { c: 22uF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0805 }   // 22uF so the DC-bias-derated value (about half at 3.3V for a class-II part; the picked facet's curve is authoritative, 7.3) stays in the 7.10 c_out window of u1
+    part c_d2: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }  // local decoupling at u2.vdd
+    part c_d3: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }  // local decoupling at u3.vdd
+    connector j2: tc2030 { side: .top }                   // SWD, SWO and reset access (chapter 11, 11.6); the tc2030 facet is a pad pattern for a plug-in cable with no fitted component, so it exports with no MPN (7.20)
+    connector j3: jst_ph.receptacle(3) { side: .bottom }  // UART access: 1 tx, 2 rx, 3 gnd (the bring-up plan's report channel); on the mount face, inside height_max.mount_face
+    correlated { r_sda.r, r_scl.r }                       // one reel
+
+    port j1: Power.dc.in on jst_ph.receptacle(2) { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, capacity: 1900mAh..=2000mAh source "cell facet, 25degC",
+                                                   surge: { level: 6Vdc, duration: 1ms, z_src: 100mohm } source "cell lead hot-plug, pack ICD r1",
+                                                   esd: none(because: "internal cell lead; the enclosure carries the ESD posture"), pins { vin: 1, gnd: 2 } }
+
+    ref gnd: ground { j1.gnd, u1.gnd, u2.vss, u2.ep, u3.gnd, c_in.p2, c_out.p2, c_d2.p2, c_d3.p2, c_cap.p2, r_addr.p2, j2.gnd, u1.pgnd, u1.ep, u1.ps, u3.ps0, u3.ps1, j3.3, d1.k, r_bb.p2, c_bat.p2, r_ledpd.p2 }
+    ref chassis: chassis;
+    bond gnd -> chassis at mh1;
+    rail vbat from j1.vin { u1.in, u1.vina, u1.en, c_in.p1, r_bt.p1 }
+    rail v3v3 from u1.out { u2.vdd, u2.vdda, u2.vref_p, u3.vdd, u3.vddio, r_sda.p1, r_scl.p1, r_rst.p1, c_out.p1, c_d2.p1, c_d3.p1, r_rx.p1, u1.fb, u2.vbat, j2.vref, r_bl.p1 }
+        leak_allowed: 0uA..=50uA source "u1 facet: output clamp current tolerated with the regulator off";   // the E5 injection branch reads it (batt_div below)
+
+    net sda1: open_drain { u2.pb9 as i2c1.sda, u3.sda, r_sda.p2 }
+    net scl1: open_drain { u2.pb8 as i2c1.scl, u3.scl, r_scl.p2 }
+    net imu_nrst: push_pull { u2.pb7 as gpio.out active_low, u3.nreset, r_rst.p2 }
+    net imu_addr: strap { u3.com3, r_addr.p1 }            // address derived, never restated; r_addr.p2 is on gnd
+        assumed(net_unreachable, because: "strap under the IMU package; identity readback covers it", expires: "2027-03-01")
+    net sw1: analog { u1.l1, l1.p1 }                      // buck-boost switch node A
+    net sw2: analog { u1.l2, l1.p2 }                      // buck-boost switch node B
+    net imu_cap: analog { u3.cap, c_cap.p1 }
+    net imu_bl: strap { u3.boot_load, r_bl.p2 }           // pulled to v3v3 through r_bl
+        assumed(net_unreachable, because: "BOOT_LOAD strap under the IMU package; a part stuck in bootloader mode fails imu_id", expires: "2027-03-01")
+    net swdio: push_pull { u2.pa13, j2.swdio }
+    net swclk: push_pull { u2.pa14, j2.swclk }
+    net nrst: open_drain { u2.nrst, j2.nrst }             // pulled up inside u2 (facet reset-state row): the pull path E3 asks for; reachable through connector j2 (E16)
+    net swo: push_pull { u2.pb3, j2.swo }                 // trace output
+    net led: push_pull { u2.pa5 as tim2.ch1, r_led.p1, r_ledpd.p1 } safe(off: low);   // board.led, active high; r_ledpd holds it low before firmware runs
+    net led_a: analog { r_led.p2, d1.a }
+    net uart_tx: push_pull { u2.pa9 as usart1.tx, j3.1 }
+    net uart_rx: push_pull { u2.pa10 as usart1.rx, j3.2, r_rx.p2 }   // j3.2 is the external driver (E2); unmated, r_rx holds the line high; mated, E5 and E8 read the far-end port bands of the system that mates j3 (decision Q559)
+    net batt_div: analog { u2.pa0 as adc1.in1, r_bt.p2, r_bb.p1, c_bat.p1 }   // board.batt_div.ratio = r_bb / (r_bt + r_bb); with v3v3 off pa0 sees <= 2.1V from a 500kohm Thevenin source, above abs_max at VDD = 0V, so E5 takes its injection branch (7.3): <= 4.2uA is injected, inside the u2 facet's i_inj_max, and the back-powered v3v3 clamp current is inside leak_allowed above
+    // assumed layout bound, not a measured population: a uniform draw over 15..40 pF, source named for the yield claim below
+    parasitic sda1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }   // trace only: a facet gives a pin capacitance as a maximum (about 10pF each, from the u2 and u3 facets), never a guaranteed minimum, so the bus total is 15pF..=60pF; in v0 the `source` is an authored assumption (`pcb_intent` and its `length_group` rows are v0.5, 7.14, and no layout is checked against them), so `i2c_rise` rests on it
+    parasitic scl1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }   // E10 checks the rise time of every net of the bus, scl1 included (7.5)
+    unused { u3.res_1, u3.res_2, u3.int, u3.xin32, u3.xout32 }: nc;   // INT unused (the driver polls); no 32 kHz crystal fitted
+    unused u2: analog;
+    boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u2.nrst }   // PB8 carries i2c1.scl and is also the BOOT0 pad, so boot source is the option byte, never the BOOT0 pad; option bits and pad sharing are rows of the stm32g474ceu6 facet, sourced from ST RM0440 and the device pinout
+
+    power_mode run { u2: run(sysclk: 170MHz), u3: normal }   // the board names no crystal or oscillator: sysclk derives from the u2 facet's internal-oscillator row; a clock-source facet section is v0.5 (decision Q726)
+    power_mode sleep { u2: stop1, u3: suspend }
+
+    require exclusive_imu: never_both(u3.normal, u2.stop1) proved_by quartzite:sensor_fw;
+    require budget: v3v3.i_load <= u1.out.i_max over power_mode;
+    require i2c_rise: sda1.rise_time.wc <= 300ns over power_mode;
+    require run_draw: j1.i_draw <= 110mA over power_mode.run;  // cell-side: 103.1mA is the derived run maximum at V_rail 3.366V (7.11)
+    require i2c_rise_yield: yield(sda1.rise_time <= 300ns) >= 99.9% over power_mode at rss(3sigma);
+    require hot_plug: u2.pins.v.wc within u2.abs_max over mating;            // `staged` is enumerated only for families that declare make-first pins; JST PH has none
+    // u1.ps is tied to gnd, so power-save is enabled in every mode and the regulator enters PFM (pulse-frequency modulation, a burst mode) at light load whatever firmware is doing;
+    // the run ripple claim is simulated by the SPICE pack's `trace` (v0.5, 7.13; a transient result is `simulated` or `model_derived`, never `proved`, chapter 11, 11.7) with the facet's PS-low model,
+    // burst ripple included, over the run rail band, not down to 0mA; a sleep ripple claim would be a separate `require` over `power_mode.sleep` (decision Q657)
+    // not checked for this regulator in v0 (7.21): inductor value and saturation current (v1; interim: a hand `require` over facet fields), hot-loop area (v0.5),
+    // switching losses (v1 loss producer), passive power rating (v0.5, E7), bulk-capacitor ripple current (v0.5)
+    // heights: from v0.5 the height_zones rows of mech_env are proved here from mech.height_max (no require line; with an authored block the tightest zone of the matching face applies, decision Q208)
+
+    testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom, pitch: 2.54mm }
+    testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom, pitch: 2.54mm }
+    testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom, pitch: 2.54mm }
+    testpoint tp_sda: Probe { net: sda1, class: .pad, side: .top, bandwidth: 100MHz }
+    testpoint tp_scl: Probe { net: scl1, class: .pad, side: .top, bandwidth: 100MHz }
+    testpoint tp_nrst: Probe { net: imu_nrst, class: .pad, side: .top }
+    testpoint inj_sda: Probe { net: sda1, class: .pad, side: .top, inject: [stuck_low] }   // an injector: a clip holds sda1 low on command (chapter 11, 11.6; E20)
+
+    carry board_netlist: BoardNetlist role value = board.elaborate();
+    carry pin_map: PinMap role value = board.pins(mcu: u2);
+    carry test_access: TestAccess role value = board.test_access();
+    carry power_modes: PowerModes role value = board.power_modes();
+    require part_temp u1: <= 85degC ref .pad source "u1 pad limit, authored";   // CU-B4: row cuprite:sensor_board.part_temp.u1, bounds.heat over run and sleep, bounds.ambient -20degC..=60degC, proved_by fluorite
+
+    mech {                                                // CU-M1: exported as cuprite:sensor_board@b.board_mech; hematite's sensor_mount reads it as pcb
+        outline: rect(40mm, 30mm) in frame.board source "layout rev b (authored)",
+        mount_face: .bottom,
+        thickness: 1.6mm +/- 0.16mm ~ norm(3sigma) source "fab class 2, IPC-6012",
+        alpha_z: 50[ppm/K]..=70[ppm/K] source "FR4 ds", alpha_xy: 14[ppm/K]..=17[ppm/K] source "FR4 ds",
+        bow_twist: 0mm..=0.38mm source "IPC-6012 0.75% of the 50mm diagonal",
+        mounting_holes: { mh1: { pos: [4mm, 4mm], d: 3.2mm +/- 0.1mm source "drill table rev b", plated: true } },
+        thermal_pads: { u1: { area: 400[mm^2], side: .mount_face, k_z: 10[W/(m*K)]..=15[W/(m*K)] source "via array under u1, calc rev b", pose: [12mm, 15mm] } },
+        height_max: { mount_face: 6.5mm source "jst_ph receptacle facet height plus 0.5mm seating", far_face: 0.1mm source "tc2030 and testpoint pads only on far face" },
+        mass: 6g..=8g source "BOM roll-up rev b",
+    }
+
+}
+
+test contention_trips expects driver_contention {
+    board t rev a {
+        part a: generic.gpio_out;                         // the std fixture generic: one push-pull output pin `o` (decision Q250)
+        part b: generic.gpio_out;
+        net n: push_pull { a.o, b.o }                     // two push-pull outputs on one net, no arbitrated_by
+    }
+}

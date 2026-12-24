@@ -1,0 +1,27 @@
+# Blinky workspace (lithos 10.2). No toolchain release exists, so the build hash is a
+# placeholder that `qz` does not compare (on any host: the key is a label, not checked) (N14-L425). `[cuprite]` is left out: neither `cup check` nor `qz` needs it.
+edition = "0.1"
+
+[workspace]
+members = ["board", "fade"]
+
+[toolchain]
+lithos = "0.1.0"
+build  = { "x86_64-linux" = "sha256:0000000000000000000000000000000000000000000000000000000000000000" }
+
+[dependencies]
+"lib.arm" = { version = "0.1.0", path = "pkgs/lib.arm" }
+"lib.st"  = { version = "0.1.0", path = "pkgs/lib.st" }
+# The electrical facets `cup` reads: fixture packages, illustrative values.
+"lib.ti"          = { version = "0.1.0", path = "pkgs/lib.ti" }
+"lib.bosch"       = { version = "0.1.0", path = "pkgs/lib.bosch" }
+"lib.jst"         = { version = "0.1.0", path = "pkgs/lib.jst" }
+"lib.tag_connect" = { version = "0.1.0", path = "pkgs/lib.tag_connect" }
+"lib.generic"     = { version = "0.1.0", path = "pkgs/lib.generic" }
+
+[quartzite]
+version = "0"
+
+# The workspace ceiling: fade.qz counts one waiver, its missing identity strap.
+[policy]
+waivers = 1
