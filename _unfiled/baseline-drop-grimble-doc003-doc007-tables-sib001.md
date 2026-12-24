@@ -2,7 +2,7 @@
 id = "01MAMX8YWG7J2XMJKAJPNGEAP7"
 title = "baseline: drop grimble.DOC003/DOC007 tables (SIB001)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
