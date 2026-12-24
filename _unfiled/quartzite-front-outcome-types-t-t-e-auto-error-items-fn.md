@@ -4,9 +4,10 @@ title = "quartzite-front: outcome types ?T, T!E, !auto, error items, fn signatur
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T10:58:48Z"
-updated = "2026-12-24T10:58:48Z"
+updated = "2026-12-24T10:58:51Z"
 
 [[acceptance]]
 text = "quartzite-front reads ?T, T!E, ?T!E, T!auto, error items and fn signatures using them, with spans, and refuses the spelling forms Q10208 Q10318 Q10324 Q10329 Q10301"
