@@ -3,7 +3,7 @@ part of lithos;
 
 /// Capability grants of repository support code: the CI workflows, the slice fixture of the
 /// conformance corpus and spec fixture builders. The internal tools under tools/ are excluded from
-/// grimble (grimble.toml). Each grant names one file or directory that holds the use.
+/// grimble ([check.grimble] in frob.toml). Each grant names one file or directory that holds the use.
 extend node repo_support {
   may env.read at "conformance/lithos/_fixtures/slice_prep/prep.py" because="prep.py runs in the case environment (PATH, LITHOS) and passes it to the lithos steps it spawns (prep.py:153)";
   may exit at "conformance/lithos/_fixtures/slice_prep/prep.py" because="prep.py exits 1 when a slice step fails, the case build verdict (lithos 11.11, prep.py:153)";

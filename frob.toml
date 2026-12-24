@@ -1,13 +1,11 @@
 [check]
 # tools/grammar/*.py (not indep/): the handoff's own grammar gate, imported from the research tree as byte copies
 # plus a documented patch (tools/grammar/README.md, sha256 table); not re-documented line by line (~QCF4TWP).
-exclude = ["target/", ".frob/", ".wt/", "archive/", "docs/spec/**", "conformance/**", "board_study/**",
-  "tools/grammar/check_grammar.py", "tools/grammar/peg.py", "tools/grammar/cst_checks.py", "tools/grammar/step6.py",
-  "tools/grammar/check_keywords.py", "tools/grammar/gen_keywords.py", "tools/grammar/gen_keywords_tsv.py"]
+exclude = ["board_study/**"]
 # Lowest severity that makes `frob check` exit 1; `none` never fails.
 fail_on = "error"
 # Which Unresolved findings fail the gate: `required`, `never` or `all`.
-fail_on_unresolved = "never"
+fail_on_unresolved = "required"
 # Ref the diff of a `--ticket` run (SCOPE001, TICK002) is taken against.
 base = "experimental"
 # Wall-clock bound in seconds of one sibling `check --json` run (docs/design/shared/sibling-contract.md section 7).
@@ -16,6 +14,16 @@ base = "experimental"
 sibling_timeout_secs = 400
 # When true an unusable configured sibling is a required Unresolved (`SIB001`).
 require_siblings = true
+
+[check.frob]
+# Frob-only exclusions, appended to the shared `exclude` (was frob.toml `exclude` before the one-file layout).
+exclude_also = ["target/", ".frob/", ".wt/", "archive/", "docs/spec/**", "conformance/**",
+  "tools/grammar/check_grammar.py", "tools/grammar/peg.py", "tools/grammar/cst_checks.py", "tools/grammar/step6.py",
+  "tools/grammar/check_keywords.py", "tools/grammar/gen_keywords.py", "tools/grammar/gen_keywords_tsv.py"]
+
+[check.grimble]
+# Grimble-only exclusions (was grimble.toml `exclude`): material kept outside git and the internal repository tools.
+exclude_also = ["COMMS/**", "tools/**"]
 
 [compute]
 # How an unannotated public signature is treated (`warn-unresolved` or `required`).
@@ -45,6 +53,8 @@ namespaces = ["frob", "grimble", "crunk"]
 allowed_tools = ["cargo", "git", "pytest", "vitest", "jest", "dotnet", "python", "python3", "grimble"]
 # Identities (git `user.email`) that may attest a criterion; `frob init` and `config sync` write the repository owner's email, and an empty list means nobody may.
 attesters = ["logandapp@gmail.com"]
+# Names of separate reviewer agents that may record a review (`frob ack --review`, `grimble approve grants --review`); only the committed file counts, and an empty list means no agent may.
+reviewer_agents = []
 
 [git]
 # Compare-and-swap retries when moving a ledger ref.
@@ -56,10 +66,14 @@ cas_retries = 5
 models = ["design/model.grmb"]
 
 [packs]
-# Enabled pack ids in load order. Built-in packs are opt-in: add `"unity"` (`enabled = ["unity"]`) to turn on the Unity engine vocabulary pack; only the root `grimble.toml` enables it, never an adapter.
+# Enabled pack ids in load order. Built-in packs are opt-in: add `"unity"` (`enabled = ["unity"]`) to turn on the Unity engine vocabulary pack; only the root `frob.toml` enables it, never an adapter.
 enabled = []
 # Path of the pack lock, relative to the repository root.
 lock = "grimble.packs.lock"
+
+[log]
+# The logging layer modules; every other file logs through them (LOG001).
+modules = ["tools/_log.py"]
 
 [pm]
 # Deprecated no-op: every PM rule is now an Error, so strict changes nothing; still accepted and logs a deprecation WARN when true. Remove it from config.

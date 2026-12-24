@@ -1,6 +1,6 @@
-version = 1
+version = 2
 
-[rules.DOC003]
+[grimble.DOC003]
 reason = "docs/spec is the imported normative handoff (r51), edited only through decision rows; its pages carry no Status line and 136 are not reachable by links from docs/spec/README.md. [check] exclude does not reach these repo-scope relay rules (frob reads git-tracked paths for DOC003/DOC007), so the spec findings are baselined; docs outside docs/spec stay gated"
 ticket = "~V69TR2Y"
 findings = [
@@ -351,7 +351,7 @@ findings = [
   "ffd7e51bbaa894eb0df4fb0db66065765f8166fcc5c58f105ed07c03d5f7d5cd",
 ]
 
-[rules.DOC007]
+[grimble.DOC007]
 reason = "docs/spec is the imported normative handoff (r51), edited only through decision rows; its pages carry no Status line and 136 are not reachable by links from docs/spec/README.md. [check] exclude does not reach these repo-scope relay rules (frob reads git-tracked paths for DOC003/DOC007), so the spec findings are baselined; docs outside docs/spec stay gated"
 ticket = "~V69TR2Y"
 findings = [
@@ -493,7 +493,7 @@ findings = [
   "ff20f7ef5911128317cab368e311221a35ecd688b0bc4f4729c57e4b7205275d",
 ]
 
-[rules.DUP002]
+[grimble.DUP002]
 reason = "same-shape struct fields, enum variants and one-line lookups made new by ~6698J3F, no shared behaviour; remove when frob ~ZQQAAW6 ships"
 ticket = "~15RBYGZ"
 findings = [
