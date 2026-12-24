@@ -447,6 +447,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `spin` | C | clause | a spin lock bound (`lock (x) spin <= 40us { }`) | guessable | quartzite 21.1 |
 | quartzite | `spurious_ok` | C | clause, lead | `spurious_ok` on a vector: an interrupt on it with no bound handler is accepted and dropped where the generated `panic(.unexpected_interrupt(..))` would stand; the report lists the acceptance | weak | quartzite 2.4 |
 | quartzite | `stack_guard` | C | clause | `stack_guard: none assumed(..)`: declines the stack guard floor item with one counted waiver (24.3) | fail | quartzite 2.4 |
+| quartzite | `state` | P | head | the retired quartzite storage keyword; write `static` (`Q20322 storage_keyword_state`); still read as a head so the refusal is a coded one | guessable | quartzite 2.4 |
 | quartzite | `step` | C | head | one step of the bring-up plan: what it reports or observes, what it needs, its body | guessable | quartzite 28.4 |
 | quartzite | `sticky` | C | clause | `sticky` on a status field: it may still hold the state of the previous transaction until it is cleared (`sticky clear_on(start)`) | weak | quartzite 2.4 |
 | quartzite | `stoppable` | C | clause | `stoppable: true \| false` on a watchdog: whether software can stop it once started (`false` for an STM32 IWDG), which the supervision check of 21.4 reads | weak | quartzite 2.4 |
@@ -617,7 +618,7 @@ A row of the tables above that lists several words under one caption; here each 
 | kernel | `compare` | a ladder print line, one per `compares[]` entry (`compare b2b bitexact <observable> ref <rung>`, lithos 11.10); no source clause spells it |
 | kernel | `bitexact` | comparison mode: the two runs agree bit for bit (fixed-point back-to-back) |
 | quartzite | `var` | mutable binding |
-| quartzite | `static` | static storage; in a task or handle body `static x: T = init;` is cross-release storage kept from release to release |
+| quartzite | `static` | static storage; in a task or handle body `static x: T = init;` is cross-release storage kept from release to release (release 1 row B4) |
 | quartzite | `shared` | [head] cross-context storage; [qualifier] type qualifier (grammar.ebnf.md <QUAL>) |
 | quartzite | `fn` | [head] a function declaration (`fn name(params) -> T!E { .. }`); its kind word (`pure`, `anytime`, `interrupt`, `syscall`) goes before it; [head2] a function with no effect; [head2] a function evaluated at compile time; [head2] a function whose result is a derived carry, called with `derived`; [head2] a solver that returns its best answer when its budget ends; [head2] a function that runs as an interrupt handler; [head2] a function callable across the kernel boundary; [head2] a function that runs as a kernel thread; [head2] a function the compiler must show free of trap sites: it insists on the inferred absence of the `traps` effect |
 | quartzite | `pure` | [head] `pure fn`: a function with the empty effect set, checked; `const fn` is pure with constant arguments; [head2] a function with no effect |
@@ -771,7 +772,6 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `check` | `startup.identity: check`: the program reads MCU and board revision first in state S1 (16.2) |
 | quartzite | `zoh` | `.zoh`: zero-order-hold discretization (`tf.to(z, .zoh, ts: 1ms)`) |
 | quartzite | `tustin` | `.tustin(prewarp: f)`: bilinear (Tustin) discretization, optional prewarp |
-| quartzite | `state` | the retired storage keyword; write `static` (`Q20322 storage_keyword_state`) |
 | quartzite | `param` | `param k: T from <task> commit at <event>;`: a parameter written by a slower context and committed at an event |
 | quartzite | `source` | `source <name>: event(..) ..`: an event source, with its `max_rate` and `on_storm` clauses (20.1, 21.3) |
 | quartzite | `derived` | `derived`: as a keyword, a value a producer computed, read from a carry; as a carry header value, `origin: derived`, a file a producer wrote |
@@ -1396,8 +1396,8 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `spare` | quartzite: `board.spare(n)`: a vector the part does not use, which `runtime { dispatch: [..] }` may take as a dispatcher level (20.4); cuprite: `spare <cable>.<conductor>;`: a declared unrouted conductor of a cable |
 | `speed` | quartzite: `domain speed` on a `source`: an event source whose arrivals follow shaft speed; its inter-arrival band is derived from `max_rate` (20.1); fluorite: pump field: the shaft speed, a literal or a driven port |
 | `stack` | quartzite: `stack: <region range>`: the system stack region the stack bound is checked against (24.3); hematite: `stack` in a mate's `paths`: tolerance stacks may cross the mate |
-| `state` | quartzite: the retired storage keyword, write `static` (`Q20322 storage_keyword_state`); galena: a register in the module domain |
-| `static` | quartzite: static storage, and in a task or handle body cross-release storage (`static x: T = init;`); hematite: check kind (CANON K47): static strength of a part under a load case, by the `method` modes |
+| `state` | quartzite: the retired quartzite storage keyword; write `static` (`Q20322 storage_keyword_state`); still read as a head so the refusal is a coded one; galena: a register in the module domain |
+| `static` | quartzite: static storage; in a task or handle body `static x: T = init;` is cross-release storage kept from release to release (release 1 row B4); hematite: check kind (CANON K47): static strength of a part under a load case, by the `method` modes |
 | `surge` | cuprite: port transient field: `{ level, duration, z_src }` of the surge the port must survive; fluorite: `surge`: the pressure transient when a valve closes or a pump trips, a `surge` row of a `demand` over the event axis, proved inline only from a registry law marked `conservative` |
 | `temp` | hematite: `temp:` in a material's `valid: { temp: .. }` box: the temperature band its property rows hold over; fluorite: the temperature band of a medium state box (`valid: { temp: .., p: .. }`) |
 | `through` | quartzite: names the stream or chain a routed sensor reading is read through; hematite: `through [<mates>]` in a stack: the mates the stack path must cross |

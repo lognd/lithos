@@ -667,9 +667,9 @@ fn item_cases() -> Vec<Case> {
         case(
             "the old storage keyword `state` in a task body (B4)",
             "Q20322",
-            program(&blinky_with(
-                "static on: bool = false;",
-                "state on: bool = false;",
+            program(&format!(
+                "{}\ntask old() {{ state on: bool = false; }}\n",
+                blinky()
             )),
         ),
         case(

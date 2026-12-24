@@ -45,7 +45,7 @@ const KEEP: &[(&str, &str)] = &[
         "Q20322 storage_keyword_state",
     ),
     // the parser's own refusal tests and the doc of the module that reads the form
-    ("diag.rs", "\"state on: bool = false;\""),
+    ("diag.rs", "task old() {{ state on: bool = false; }}"),
     ("stateform.rs", "state on: bool"),
 ];
 

@@ -212,11 +212,11 @@ quartzite	sat	C	clause	var|state	-	-	-	`sat`: store-mode slot words	weak		quartz
 quartzite	trap	C	clause	-	-	-	-	store mode `trap` in the slot after a binding's type: a store outside the type's range traps (the chip stops on the fault) where `sat` would clamp it	weak		quartzite 2.4	v0	-
 quartzite	reinit_on_fault	C	clause	shared	-	-	-	on a `shared` declaration: a reader sees the last whole value or the initializer after a writer's restart, never a torn one	guessable	reset_on_fault|reinit	quartzite 2.4	v0	-
 quartzite	age	C	clause	-	-	-	-	`age(x)`: the time since `x` was last written; `require fresh: age(x) <= 2s;` bounds data age (21.5)	guessable		quartzite 2.4	v0	-
-quartzite	lifecycle	C	clause	state	-	-	-	`lifecycle { init = ..; reset_on [..] to ..; }` on a `state`: its initial value and reset events across mode entries and faults	fail		quartzite 2.4	v0	-
-quartzite	init	C	clause	state member	-	-	-	the initial value of a `state` in its `lifecycle` (`init = .zero;`), and the `init:` startup steps of an entry	fail		quartzite 2.4	v0	-
-quartzite	reset_on	C	clause	-	-	-	-	`reset_on [<events>] to <value>`: the events after which a `state` is reset	fail		quartzite 2.4	v0	-
-quartzite	carry_over	C	clause	-	-	-	-	`carry_over [<events>]`: keeps a `state` across the listed mode changes; a counted waiver (27.4)	fail		quartzite 2.4	v0	-
-quartzite	on_nonfinite	C	clause	-	-	-	-	`on_nonfinite to <value>`: what a `state` takes when a stored float becomes NaN or infinite	fail		quartzite 2.4	v0	-
+quartzite	lifecycle	C	clause	state	-	-	-	`lifecycle { init = ..; reset_on [..] to ..; }` on a `static`: its initial value and reset events across mode entries and faults	fail		quartzite 2.4	v0	-
+quartzite	init	C	clause	state member	-	-	-	the initial value of a `static` in its `lifecycle` (`init = .zero;`), and the `init:` startup steps of an entry	fail		quartzite 2.4	v0	-
+quartzite	reset_on	C	clause	-	-	-	-	`reset_on [<events>] to <value>`: the events after which a `static` is reset	fail		quartzite 2.4	v0	-
+quartzite	carry_over	C	clause	-	-	-	-	`carry_over [<events>]`: keeps a `static` across the listed mode changes; a counted waiver (27.4)	fail		quartzite 2.4	v0	-
+quartzite	on_nonfinite	C	clause	-	-	-	-	`on_nonfinite to <value>`: what a `static` takes when a stored float becomes NaN or infinite	fail		quartzite 2.4	v0	-
 quartzite	track	C	clause	-	-	-	-	`reset_on [..] to track(e)`: sets the state so its output equals `e` at the reset (bumpless transfer)	fail		quartzite 2.4	v0	-
 quartzite	mirrored	C	clause	state	-	-	-	`mirrored(complement)` after a state's type: the value is stored twice and checked on read	fail	shadow|dual	quartzite 2.4	v0	-
 quartzite	ecc	C	clause	state	-	-	-	`ecc`: an error-correcting code: galena's `ecc` encoding (v0.5) and quartzite's `ecc` storage placement, which reads data back through the code (`Q88004 ecc_unsupported` on a part without it; the older spelling `edac` is retired)	fail		quartzite 2.4	v0	-
@@ -287,7 +287,7 @@ quartzite	check	std	value	-	-	-	-	`startup.identity: check`: the program reads M
 quartzite	exact	std	value	-	-	-	-	`.exact`: a conversion, rate or rounding that must hold with no loss; refused at compile time otherwise	guessable		quartzite 2.4	v0	-
 quartzite	zoh	std	value	-	-	-	-	`.zoh`: zero-order-hold discretization (`tf.to(z, .zoh, ts: 1ms)`)	guessable		quartzite 2.4	v0	-
 quartzite	tustin	std	value	-	-	-	-	`.tustin(prewarp: f)`: bilinear (Tustin) discretization, optional prewarp	guessable		quartzite 2.4	v0	-
-quartzite	state	std	value	-	-	-	-	the retired quartzite storage keyword; write `static` (`Q20322 storage_keyword_state`)	guessable		quartzite 2.4	v0	-
+quartzite	state	P	head	-	-	-	-	the retired quartzite storage keyword; write `static` (`Q20322 storage_keyword_state`); still read as a head so the refusal is a coded one	guessable		quartzite 2.4	v0	named
 quartzite	param	P	head	-	-	-	-	`param k: T from <task> commit at <event>;`: a parameter written by a slower context and committed at an event	guessable		quartzite 2.4	v1	named
 quartzite	source	P	head	-	-	-	-	`source <name>: event(..) ..`: an event source, with its `max_rate` and `on_storm` clauses (20.1, 21.3)	guessable		quartzite 2.4	v0	named
 quartzite	derived	P	head	-	-	-	-	`derived`: as a keyword, a value a producer computed, read from a carry; as a carry header value, `origin: derived`, a file a producer wrote	guessable		quartzite 2.4	v1	named

@@ -1,2 +1,2 @@
-task tick() { state count: u16 = 0; count +%= 1; }
+task tick() { static count: u16 = 0; count +%= 1; }
 run tick() every 10ms budget 5us;
