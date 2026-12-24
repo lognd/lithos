@@ -2,7 +2,7 @@
 id = "01MAK3PY7NNNVHGRNVNBSTYK4D"
 title = "quartzite: Frame[Owned] and Frame[Stale] respell (release 2)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
