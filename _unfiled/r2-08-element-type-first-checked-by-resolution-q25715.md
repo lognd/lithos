@@ -2,7 +2,7 @@
 id = "01MAK092NRRNDQS0VSB62Z3Z2C"
 title = "R2-08: element type first checked by resolution (Q25715)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
