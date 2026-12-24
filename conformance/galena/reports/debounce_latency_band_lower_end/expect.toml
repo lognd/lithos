@@ -1,3 +1,2 @@
 schema = 1
 kind = "report"
-verb = "gln build"
