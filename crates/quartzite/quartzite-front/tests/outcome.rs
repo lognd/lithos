@@ -257,3 +257,13 @@ fn an_error_item_without_members_or_semicolon_is_unread() {
         );
     }
 }
+
+// ~P3XGQRF: the formatter keeps the outcome spellings as written and is idempotent on them.
+#[test]
+fn the_formatter_round_trips_outcome_types_and_error_items() {
+    use regolith_syntax::{Product, fmt};
+    let src = "error CfgError = BadHeader | Crc;\n\nfn f(r: (?u8)!CfgError) -> ?u8!CfgError;\n\nfn g() -> u8!auto;\n";
+    let once = fmt(src, Some(Product::Quartzite));
+    assert_eq!(once, src);
+    assert_eq!(fmt(&once, Some(Product::Quartzite)), once);
+}
