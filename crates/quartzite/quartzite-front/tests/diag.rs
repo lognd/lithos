@@ -645,19 +645,6 @@ fn item_cases() -> Vec<Case> {
             program(&format!("{}\nfn pick(a: spd<3, f32>) {{ }}\n", blinky())),
         ),
         case(
-            "a declared integer const first and the type later (R2-08, by resolution)",
-            "Q25715",
-            program(&format!("{}\nconst rows: u8 = 3;\nfn pick(a: vec<rows, f32>) {{ }}\n", blinky())),
-        ),
-        case(
-            "declared integer consts for the sizes of a `mat` written first (R2-08, by resolution)",
-            "Q25715",
-            program(&format!(
-                "{}\nconst rows: u8 = 3;\nconst cols: u8 = 4;\nfn pick(a: mat<rows, cols, f32>) {{ }}\n",
-                blinky()
-            )),
-        ),
-        case(
             "a state in angle brackets (R2-02)",
             "Q20311",
             program(&format!("{}\nfn pick(a: Flash<Locked>) {{ }}\n", blinky())),
@@ -977,6 +964,28 @@ fn stage0_cases() -> Vec<Case> {
     ]
 }
 
+/// The rows of the type-argument order by resolution (R2-08): one input per resolved reading.
+fn elem_order_cases() -> Vec<Case> {
+    vec![
+        case(
+            "a declared integer const first and the type later (R2-08, by resolution)",
+            "Q25715",
+            program(&format!(
+                "{}\nconst rows: u8 = 3;\nfn pick(a: vec<rows, f32>) {{ }}\n",
+                blinky()
+            )),
+        ),
+        case(
+            "declared integer consts for the sizes of a `mat` written first (R2-08, by resolution)",
+            "Q25715",
+            program(&format!(
+                "{}\nconst rows: u8 = 3;\nconst cols: u8 = 4;\nfn pick(a: mat<rows, cols, f32>) {{ }}\n",
+                blinky()
+            )),
+        ),
+    ]
+}
+
 fn cases() -> Vec<Case> {
     let mut v = vec![
         // ---- stage 1, the program source (plan 3.3 E6, E7) ----
@@ -1005,6 +1014,7 @@ fn cases() -> Vec<Case> {
         ),
     ];
     v.extend(item_cases());
+    v.extend(elem_order_cases());
     v.extend(stage0_cases());
     // ---- the board's unconnected MCU pins and no `pins.unused` entry ----
     v.push({
