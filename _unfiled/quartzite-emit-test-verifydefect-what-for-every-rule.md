@@ -4,10 +4,12 @@ title = "quartzite-emit: test VerifyDefect::what for every rule"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-24T21:56:41Z"
-updated = "2026-12-24T21:56:41Z"
-labels = ["standalone"]
+updated = "2026-12-24T21:56:50Z"
+labels = ["standalone", "creates:crates/quartzite/quartzite-emit"]
+scope = ["crates/quartzite/quartzite-emit"]
 
 [[acceptance]]
 text = "VerifyDefect::what returns the documented '<rule> <what>' line for each of AN2..AN11, asserted by a stage9 test"

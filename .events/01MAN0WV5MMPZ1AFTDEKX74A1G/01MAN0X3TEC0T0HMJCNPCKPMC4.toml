@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["standalone"]
+new = ["standalone", "creates:crates/quartzite/quartzite-emit"]
+at = "2026-12-24T21:56:50Z"
+actor = "logandapp"
+rev = 1
