@@ -7,7 +7,7 @@ priority = "medium"
 class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T10:58:48Z"
-updated = "2026-12-24T11:21:44Z"
+updated = "2026-12-24T11:39:04Z"
 scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/lib.rs", "crates/quartzite/quartzite-front/src/outcome.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/diag.rs", "crates/quartzite/quartzite-front/tests/items.rs", "crates/quartzite/quartzite-front/tests/outcome.rs"]
 
 [[acceptance]]
