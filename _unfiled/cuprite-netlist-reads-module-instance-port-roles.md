@@ -2,7 +2,7 @@
 id = "01MAMAKXWRVCF6Q2P6RNW7ACA9"
 title = "cuprite netlist reads module instance port roles"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 reporter = "logandapp"
