@@ -1,0 +1,36 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-24T20:41:01Z"
+digest = "87e3826dfb82eaf7bd41854ee1f7006e28059cfe2223b9f35a25c3b00e990d8e"
+exit_code = 0
+head = "477447c2d6e64b51c1398bae6652e15a108d2ec4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 817d3b0d-4655-49e4-8708-e692f3ef3211 with nextest profile: default
+    Starting 12 tests across 219 binaries (2005 tests skipped)
+        PASS [   0.033s] quartzite-front::shared_pct another_unit_for_a_shared_pct_is_refused
+        PASS [   0.043s] quartzite-mid::shared_pct shared_pct8_initial_bytes
+        PASS [   0.062s] quartzite-front::shared_pct shared_pct_u16_refuses_a_lost_digit_as_r25009
+        PASS [   0.067s] quartzite-mid::shared_pct shared_pct16_trailing_zeros_equal
+        PASS [   0.068s] quartzite-mid::shared_pct shared_pct_zero_is_the_zero_image
+        PASS [   0.072s] quartzite-mid::shared_pct shared_ranged_pct_initial_bytes
+        PASS [   0.073s] quartzite-mid::shared_pct shared_pct16_initial_bytes
+        PASS [   0.088s] quartzite-front::shared_pct shared_pct_u16_refuses_a_value_past_the_width_as_r25001
+        PASS [   0.104s] quartzite-front::shared_pct shared_pct_u8_takes_whole_percents_only
+        PASS [   0.112s] quartzite-front::shared_pct a_ranged_shared_pct_is_refused_outside_its_interval
+        PASS [   0.125s] quartzite-front::shared_pct a_bare_number_for_a_shared_pct_is_q25512
+        PASS [   0.131s] quartzite-front::shared_pct shared_pct_u16_takes_up_to_two_written_percent_decimals
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.134s] 12 tests run: 12 passed, 2005 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(shared_pct) or test(shared_ranged_pct) or test(shared_pct_cases)'"
+size = 1587
+status = "measured"
+test_count = 12
+tests_digest = "32e36ad207ef3b93260b74210a9dc8c577dc6874792120f7b778e6d41795c0d7"
+at = "2026-12-24T20:41:01Z"
+actor = "logandapp"
+rev = 1
