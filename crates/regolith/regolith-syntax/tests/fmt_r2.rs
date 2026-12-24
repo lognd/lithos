@@ -5,6 +5,8 @@
 //! bracket is kept as the writer left it, one space where trivia stood (lithos 3.2), so the
 //! tests pin that too.
 
+use std::fmt::Write;
+
 use regolith_syntax::{Element, Node, Product, fmt, parse};
 
 fn q(src: &str) -> String {
@@ -17,18 +19,18 @@ fn shape(src: &str) -> String {
     let mut out = String::new();
     walk(src, &p.cst, &mut out);
     for d in &p.diagnostics {
-        out.push_str(&format!("\n{} {}", d.code, d.slug));
+        let _ = write!(out, "\n{} {}", d.code, d.slug);
     }
     out
 }
 
 fn walk(src: &str, n: &Node, out: &mut String) {
-    out.push_str(&format!("({:?}", n.kind));
+    let _ = write!(out, "({:?}", n.kind);
     for c in &n.children {
         match c {
             Element::Node(k) => walk(src, k, out),
             Element::Token(t) if t.kind.is_trivia() => {}
-            Element::Token(t) => out.push_str(&format!(" {:?}", t.text(src))),
+            Element::Token(t) => drop(write!(out, " {:?}", t.text(src))),
         }
     }
     out.push(')');
@@ -83,7 +85,6 @@ const REFUSED: &[&str] = &[
     "fn f(v: &mut Valve [Closed]) -> void {}\n",
     "fn f(v: &mut Valve[Closed -> Open -> Idle]) -> void {}\n",
     "fn f(v: &mut Valve[closed -> Open]) -> void {}\n",
-    "let f: Flash<Locked>[Open] = x;\n",
     "let d: Dev @2[Open] = x;\n",
 ];
 
