@@ -7,7 +7,7 @@ priority = "high"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T18:15:36Z"
-updated = "2026-12-18T18:39:40Z"
+updated = "2026-12-24T19:25:42Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/const_range.rs"]
 scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-front/tests/const_range.rs"]
 
