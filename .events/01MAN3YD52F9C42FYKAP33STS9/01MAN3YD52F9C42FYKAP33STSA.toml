@@ -1,0 +1,11 @@
+kind = "create"
+title = "magnetite: repoint frob:tests directives at the split freeze tests"
+type = "chore"
+category = "todo"
+priority = "medium"
+labels = ["standalone"]
+acceptance = ["frob check reports no TEST001 for magnetite"]
+body = "Standalone: follow-up of RVVXSAJ: the renamed freeze test left two TEST001 findings"
+at = "2026-12-24T22:49:58Z"
+actor = "logandapp"
+rev = 1

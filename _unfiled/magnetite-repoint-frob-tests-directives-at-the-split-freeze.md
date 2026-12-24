@@ -1,0 +1,17 @@
++++
+id = "01MAN3YD52F9C42FYKAP33STS9"
+title = "magnetite: repoint frob:tests directives at the split freeze tests"
+type = "chore"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-24T22:49:58Z"
+updated = "2026-12-24T22:49:58Z"
+labels = ["standalone"]
+
+[[acceptance]]
+text = "frob check reports no TEST001 for magnetite"
+bound = false
++++
+
+Standalone: follow-up of RVVXSAJ: the renamed freeze test left two TEST001 findings
