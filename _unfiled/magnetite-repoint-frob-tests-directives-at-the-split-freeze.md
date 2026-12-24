@@ -4,9 +4,10 @@ title = "magnetite: repoint frob:tests directives at the split freeze tests"
 type = "chore"
 category = "todo"
 priority = "medium"
+class = "expedite"
 reporter = "logandapp"
 created = "2026-12-24T22:49:58Z"
-updated = "2026-12-24T22:49:58Z"
+updated = "2026-12-24T22:50:02Z"
 labels = ["standalone"]
 
 [[acceptance]]
