@@ -1,0 +1,9 @@
+kind = "create"
+title = "Release 4 T0: decision rows N14-M241..M251, codes, spec hunks (spec only)"
+type = "docs"
+category = "todo"
+priority = "medium"
+acceptance = ["Release 4 decision rows and code registry entries are present and the spec gates pass"]
+at = "2026-12-24T07:42:51Z"
+actor = "logandapp"
+rev = 1
