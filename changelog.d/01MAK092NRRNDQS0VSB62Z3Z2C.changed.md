@@ -1,0 +1,1 @@
+R2-08 element type first, by resolution: the first type argument must resolve to a type (a unit counts) and a later size to an integer constant; a declared integer const written before a type is Q25715 element_type_not_first, whatever its spelling.
