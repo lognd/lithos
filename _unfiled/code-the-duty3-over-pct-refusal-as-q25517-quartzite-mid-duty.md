@@ -2,7 +2,8 @@
 id = "01MA522AEA1A8M33WN8K3NB68H"
 title = "code the Duty3-over-pct refusal as Q25517 (quartzite-mid duty.rs)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
