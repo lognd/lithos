@@ -1531,17 +1531,6 @@ fn place_sym(p: Option<&Place>) -> Symbol {
     }
 }
 
-fn kind_rank(k: SectionKind) -> u8 {
-    match k {
-        SectionKind::Vectors => 0,
-        SectionKind::Code => 1,
-        SectionKind::Rodata => 2,
-        SectionKind::Data => 3,
-        SectionKind::Bss => 4,
-        SectionKind::Noinit => 5,
-    }
-}
-
 fn data_section_kind(d: &LirData) -> SectionKind {
     if d.vectors {
         return SectionKind::Vectors;
@@ -1693,7 +1682,7 @@ pub(crate) fn lower_unit(unit: &LirUnit, table: &McTable, instrs: &Instrs) -> Re
         });
     }
     // Sections by kind in LK4 order, then declaration order (stable sort).
-    secs.sort_by_key(|s| kind_rank(s.section.kind));
+    secs.sort_by_key(|s| s.section.kind);
 
     let mut sections = Vec::new();
     let mut symbols = Vec::new();

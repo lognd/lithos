@@ -20,17 +20,6 @@ const RUN_KINDS: [SectionKind; 3] = [SectionKind::Data, SectionKind::Bss, Sectio
 const FLASH_KINDS: [SectionKind; 3] =
     [SectionKind::Vectors, SectionKind::Code, SectionKind::Rodata];
 
-fn kind_key(k: SectionKind) -> &'static str {
-    match k {
-        SectionKind::Vectors => "vectors",
-        SectionKind::Code => "code",
-        SectionKind::Rodata => "rodata",
-        SectionKind::Data => "data",
-        SectionKind::Bss => "bss",
-        SectionKind::Noinit => "noinit",
-    }
-}
-
 fn align_up(x: u64, a: u64) -> u64 {
     let a = a.max(1);
     x.div_ceil(a) * a
@@ -151,7 +140,7 @@ pub(crate) fn lay_out(input: &LinkInput<'_>, reach: &Reach) -> Result<Lay, Vec<D
             if !reach.reached[oi][si] {
                 continue;
             }
-            match region_for(input, &s.place, kind_key(s.kind)) {
+            match region_for(input, &s.place, &s.kind.to_string()) {
                 Some(r) => {
                     if s.kind == SectionKind::Code
                         && !rs[r].caps.iter().any(|c| c.as_str().contains('x'))

@@ -1093,16 +1093,6 @@ pub fn verify_image(
     verify_image_with(elf, ann, table, None)
 }
 
-/// AN7: the image bytes hash to `Annotation.image`.
-fn check_image_hash(elf: &[u8], ann: &Annotation) -> Result<(), Vec<VerifyDefect>> {
-    if sha256(elf) == ann.image {
-        return Ok(());
-    }
-    Err(vec![VerifyDefect::AN7 {
-        why: An7::HashMismatch,
-    }])
-}
-
 /// Stage 9 (AN2 to AN7, and AN8 to AN11 when `facts` are given, N14-L523).
 ///
 /// # Errors
@@ -1116,7 +1106,11 @@ pub fn verify_image_with(
     facts: Option<&ImageFacts>,
 ) -> Result<VerifiedImage, Vec<VerifyDefect>> {
     // AN7 first; nothing else runs after it fails.
-    check_image_hash(elf, ann)?;
+    if sha256(elf) != ann.image {
+        return Err(vec![VerifyDefect::AN7 {
+            why: An7::HashMismatch,
+        }]);
+    }
     let Some(img) = parse_elf(elf, table) else {
         return Err(vec![VerifyDefect::AN7 { why: An7::NotElf }]);
     };
