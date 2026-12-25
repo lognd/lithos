@@ -14,10 +14,6 @@ aliases = ["plan F-144"]
 labels = ["1.0", "area-f"]
 scope = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/fnbody.rs", "crates/quartzite/quartzite-front/src/types.rs", "conformance/quartzite/Q45802_must_use_field_unread"]
 
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YX0K198THXH682Q9S8PB"
-
 [[acceptance]]
 text = "`let r = rx.take() orelse return;` without a word on `r.lost` is Q45802 at the `let`, naming the field; `_ = r.lost;`, a pattern that binds it and passing `r` on whole are accepted; `r.bits()` is not enough."
 bound = false
