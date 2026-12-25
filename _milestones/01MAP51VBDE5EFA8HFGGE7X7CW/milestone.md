@@ -3,6 +3,7 @@ id = "01MAP51VBDE5EFA8HFGGE7X7CW"
 version = "0.3.0"
 goal = "Flight and field: quad_fc, apogee_fc, grow_node"
 state = "open"
+epics = ["01MAP51VGNRW3F8A5T6GH75QWH"]
 created = "2026-12-25T08:28:34Z"
 updated = "2026-12-25T08:28:34Z"
 
