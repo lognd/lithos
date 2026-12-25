@@ -513,6 +513,27 @@ fn a_second_build_writes_equal_bytes() {
     );
 }
 
+/// Fail closed: a clean build whose stderr block cannot be delivered must not exit 0 (10.1,
+/// N14-L427: an output the host will not write is class 2).
+#[test]
+fn a_build_whose_stderr_cannot_be_written_exits_2_or_more() {
+    use std::process::Stdio;
+    let ws = scratch("stderr_closed");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(&ws)
+        .env_remove("QZ_TEST_INJECT")
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|e| panic!("spawn qz: {e}"));
+    // The read end goes away before the build ends, so the stderr write breaks.
+    drop(child.stderr.take());
+    let status = child.wait().expect("qz exits");
+    let code = status.code().expect("an exit code");
+    assert!(code >= 2, "a lost stderr write exited {code}");
+}
+
 /// Row 130: `qz check` on the example exits 0, prints one summary and writes no file.
 #[test]
 fn qz_check_on_the_example_exits_0_and_writes_no_file() {
