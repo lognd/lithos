@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-13T01:57:54Z"
-updated = "2026-12-13T02:20:07Z"
+updated = "2026-12-25T06:35:26Z"
 idempotency_key = "qz-corpus-stubs-v2pmyqm"
 scope = ["conformance/quartzite/**"]
 
