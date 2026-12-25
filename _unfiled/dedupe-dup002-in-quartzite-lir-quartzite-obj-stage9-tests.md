@@ -8,9 +8,9 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T02:15:45Z"
-updated = "2026-12-25T03:12:18Z"
+updated = "2026-12-25T03:25:55Z"
 labels = ["standalone"]
-scope = ["crates/quartzite/quartzite-emit/tests/**", "crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-obj/**", "crates/quartzite/quartzite-emit/src/stage9.rs", "crates/quartzite/quartzite-link/src/layout.rs", "crates/quartzite/quartzite-native/src/thumb.rs"]
+scope = ["crates/quartzite/quartzite-emit/tests/**", "crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-obj/**", "crates/quartzite/quartzite-emit/src/stage9.rs", "crates/quartzite/quartzite-link/src/layout.rs", "crates/quartzite/quartzite-native/src/thumb.rs", "crates/regolith/regolith-diag/src/lib.rs"]
 
 [[acceptance]]
 text = "quartzite-lir, -obj and -emit tests pass unchanged"
