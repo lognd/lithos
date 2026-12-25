@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-13T00:02:16Z"
-updated = "2026-12-13T00:24:27Z"
+updated = "2026-12-25T06:34:37Z"
 labels = ["regolith"]
 scope = ["crates/regolith/regolith-profile/**", "Cargo.lock"]
 
