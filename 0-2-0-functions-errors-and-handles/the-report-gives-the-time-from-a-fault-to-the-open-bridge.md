@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50P7JCC24TPS7VQ33F53G"
 reporter = "logandapp"
 created = "2026-12-25T08:28:14Z"
-updated = "2026-12-25T08:45:21Z"
+updated = "2026-12-25T08:45:44Z"
 idempotency_key = "plan-1-0-E-132"
 aliases = ["plan E-132"]
 labels = ["1.0", "area-e"]
@@ -21,6 +21,10 @@ target = "01MAP4ZDRT3NP6K7EHBC21BZGM"
 [[links]]
 kind = "blocked-by"
 target = "01MAP513SBVMRSFZPN111R8MK9"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WQ76303H0DCQ5VTSJ6Y1"
 
 [[acceptance]]
 text = "For bldc_esc the report prints entry of the exception + cycles of the path to its last break store + latency of the break, each with its source, and the sum; one more instruction in front of that store raises the number."
