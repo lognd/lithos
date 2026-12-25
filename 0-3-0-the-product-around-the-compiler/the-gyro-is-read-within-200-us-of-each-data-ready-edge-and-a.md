@@ -46,6 +46,10 @@ target = "01MAP52MY4AS218N2F5MQ76SWH"
 kind = "blocked-by"
 target = "01MAP5X0D1GXD63QNE19NW8KWX"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X2MAYJTRPTMQTHJW0PNG"
+
 [[acceptance]]
 text = "An edge on imu_int starts one burst over SPI. Rates and accelerations reach the rate loop with the signs of a table of six positions of the board. A failed burst, or 5 ms without an edge, leads to `failsafe` and never to an old value."
 bound = false
