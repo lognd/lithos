@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP542T5PC0JJ6Y4SKVEE4TY"
 reporter = "logandapp"
 created = "2026-12-25T08:29:57Z"
-updated = "2026-12-25T08:45:13Z"
+updated = "2026-12-25T08:46:11Z"
 idempotency_key = "plan-1-0-D-155"
 aliases = ["plan D-155"]
 labels = ["1.0", "area-d", "creates:examples/winder/**", "creates:crates/quartzite/qz/tests/three_programs.rs"]
@@ -33,6 +33,10 @@ target = "01MAP5491RJA5JQ8QMH7J1JWAR"
 [[links]]
 kind = "blocked-by"
 target = "01MAP54AZEKGR3517A6S3KSJ8G"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XCTA9ZYRET094PF0TRXK"
 
 [[acceptance]]
 text = "`turns 1200`, `wire 0.2`, `width 12.5`, `start`, `stop` and `show`. A value out of its range is answered with the range, an unknown word with the list. During a job only `stop` and `show` are taken. The last setup is there again after a loss of power."
