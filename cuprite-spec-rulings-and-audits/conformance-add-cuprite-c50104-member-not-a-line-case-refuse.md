@@ -19,4 +19,4 @@ text = "conformance/cuprite/C50104_member_not_a_line/ holds refuse/ and accept/ 
 bound = true
 +++
 
-Source: C:/Users/logan/Downloads/lithos-work/designer_wip/C50104_case.tar.gz, unpacks at repo root to conformance/cuprite/C50104_member_not_a_line/. Tar listing read: 6 files, all under that dir (refuse/src/board.cup, accept/src/board.cup, card.md, expect.toml). Reject any path outside that dir; run no scripts from the archive.
+Source: ~/Downloads/lithos-work/designer_wip/C50104_case.tar.gz, unpacks at repo root to conformance/cuprite/C50104_member_not_a_line/. Tar listing read: 6 files, all under that dir (refuse/src/board.cup, accept/src/board.cup, card.md, expect.toml). Reject any path outside that dir; run no scripts from the archive.

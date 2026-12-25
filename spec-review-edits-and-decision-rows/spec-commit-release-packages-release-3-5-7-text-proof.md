@@ -17,4 +17,4 @@ text = "docs/spec_review/releases/RELEASE_3, RELEASE_5 and RELEASE_7 each hold t
 bound = false
 +++
 
-Source: final_spec/D_decisions_and_releases/RELEASE_n/ in C:/Users/logan/Downloads/lithos-work. Constraints: files must carry no tool or vendor names and cite no untracked notes. Vectors and refs used by tests should sit beside the tests; the package links there. Land each release's package with the first ticket of that release.
+Source: final_spec/D_decisions_and_releases/RELEASE_n/ in ~/Downloads/lithos-work. Constraints: files must carry no tool or vendor names and cite no untracked notes. Vectors and refs used by tests should sit beside the tests; the package links there. Land each release's package with the first ticket of that release.
