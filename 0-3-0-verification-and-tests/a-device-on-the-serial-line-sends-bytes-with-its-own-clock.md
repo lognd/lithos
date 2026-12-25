@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:29:05Z"
-updated = "2026-12-25T08:45:01Z"
+updated = "2026-12-25T08:45:54Z"
 idempotency_key = "plan-1-0-V-039"
 aliases = ["plan V-039"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/usart.rs", "creates:crates/quartzite/quartzite-world/src/terminal.rs", "creates:crates/quartzite/quartzite-world/tests/usart.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-front/src/testplan.rs", "crates/quartzite/q
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZCXRTB8C5JH47RMAN7S1"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WW254T3SM41DJFX44SZ6"
 
 [[acceptance]]
 text = "A GPS line that a test sends at 115200 baud reaches the receive queue of quad_fc byte for byte when the sender runs 2 percent fast; at 6 percent framing errors are counted. When the queue is full the byte is lost that the queue rule names."
