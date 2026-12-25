@@ -1,0 +1,20 @@
++++
+id = "01MAP50GGEQQWMJ41E4MXW7JNM"
+version = "0.2.0"
+goal = "The motor: bldc_esc"
+state = "open"
+created = "2026-12-25T08:27:50Z"
+updated = "2026-12-25T08:27:50Z"
+
+[[criteria]]
+text = "the motor program and its board check with no open row that no waiver names"
+bound = false
+
+[[criteria]]
+text = "the motor turns in a test, and every claim of the board has a test that can fail"
+bound = false
+
+[[criteria]]
+text = "the release command makes a folder that is the same on a second run"
+bound = false
++++

@@ -1,0 +1,8 @@
+kind = "create"
+object = "milestone"
+version = "0.2.0"
+goal = "The motor: bldc_esc"
+criteria = ["the motor program and its board check with no open row that no waiver names", "the motor turns in a test, and every claim of the board has a test that can fail", "the release command makes a folder that is the same on a second run"]
+at = "2026-12-25T08:27:50Z"
+actor = "logandapp"
+rev = 1
