@@ -4,10 +4,12 @@ title = "qz: refuse error.none expression and match pattern with Q10301 spelling
 type = "task"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-25T03:44:29Z"
-updated = "2026-12-25T03:44:29Z"
+updated = "2026-12-25T03:44:33Z"
 labels = ["standalone"]
+scope = ["crates/quartzite"]
 
 [[acceptance]]
 text = "a qz program using error.none (expression or match pattern) is refused with Q10301 spelling_outcome_none_member at the none"
