@@ -2,7 +2,8 @@
 id = "01MANRGPQ6QDR7J8GNHAE5YV6T"
 title = "R3-1 reader: fixed<I, frac: n> is read, beside the number without a label"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
