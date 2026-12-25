@@ -3,7 +3,7 @@ id = "01MAP4YQXPHJ0B90PEP182FY9A"
 version = "0.1.0"
 goal = "The six first programs: blinky, button, hello, hello_blink, fade, adc_batt"
 state = "open"
-epics = ["01MAP4YR39PH0NQDEDX4N1TP3R"]
+epics = ["01MAP4YR39PH0NQDEDX4N1TP3R", "01MAP4YRS8PHQYZXK6C5TFFD6S"]
 created = "2026-12-25T08:26:52Z"
 updated = "2026-12-25T08:26:53Z"
 
