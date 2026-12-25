@@ -4,11 +4,12 @@ title = "conformance: add cuprite C50104_member_not_a_line case (refuse and acce
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-25T07:00:33Z"
-updated = "2026-12-25T07:00:33Z"
+updated = "2026-12-25T08:00:51Z"
 labels = ["conformance", "creates:conformance/cuprite/C50104_member_not_a_line/**"]
 scope = ["conformance/cuprite/C50104_member_not_a_line/**"]
 
