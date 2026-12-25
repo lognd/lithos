@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:17Z"
-updated = "2026-12-25T08:45:05Z"
+updated = "2026-12-25T08:45:58Z"
 idempotency_key = "plan-1-0-D-142"
 aliases = ["plan D-142"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/grow_parts.rs"]
@@ -29,6 +29,10 @@ target = "01MAP52RP5ZRKKPS0FAZV98GFN"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52WQ66K7MJZABFJ8HZH2B"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WX0JQQ6N2809REQHW4AA"
 
 [[acceptance]]
 text = "Every 2 s one measurement with its wait and its check byte. A missing sensor, a stuck line and a wrong check byte give none for this reading, the bus is freed again, and after five in a row the state says `air sensor lost`. The heater goes on meanwhile."
