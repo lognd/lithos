@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-13T02:16:42Z"
-updated = "2026-12-13T02:28:02Z"
+updated = "2026-12-25T06:35:33Z"
 idempotency_key = "cuprite-bldc-fixtures"
 scope = ["conformance/cuprite/**"]
 
