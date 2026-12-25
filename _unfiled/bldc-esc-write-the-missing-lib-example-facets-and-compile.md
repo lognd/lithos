@@ -5,9 +5,10 @@ type = "task"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-15T00:14:13Z"
-updated = "2026-12-15T00:17:17Z"
+updated = "2026-12-25T06:39:18Z"
 scope = [".gitignore", "conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp", "conformance/lithos/DEFECTS.md", "crates/cuprite/cup/tests/cli.rs", "examples/bldc_esc/README.md", "examples/bldc_esc/pkgs/lib.example/facets.cupp"]
 
 [[acceptance]]
