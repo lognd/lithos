@@ -24,6 +24,10 @@ target = "01MAP52HN815RDTJNZ6TA5FDH7"
 
 [[links]]
 kind = "blocked-by"
+target = "01MAP5WSH1BJE9M6QYJWEG7THW"
+
+[[links]]
+kind = "blocked-by"
 target = "01MAP5WSTXH4Z6C9GR2H0316F7"
 
 [[links]]
