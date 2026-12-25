@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T00:40:42Z"
-updated = "2026-12-25T00:43:37Z"
+updated = "2026-12-25T01:11:14Z"
 labels = ["standalone", "creates:crates/quartzite/quartzite-front"]
 scope = ["crates/quartzite/quartzite-front", "conformance/quartzite/Q07011_fact_bool_spelling/card.md", "conformance/quartzite/Q07011_fact_bool_spelling/expect.toml", "crates/quartzite/qz/tests/spelling_cases.rs"]
 
 [[acceptance]]
 text = "all three Q10301 forms refused; Q07011 reported at the value"
-bound = false
+bound = true
 +++
 
 Standalone: designer-directed serial lane task
