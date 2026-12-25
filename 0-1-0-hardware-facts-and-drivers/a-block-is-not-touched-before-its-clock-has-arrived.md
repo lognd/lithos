@@ -2,7 +2,7 @@
 id = "01MAP5WJET8PJ1994H4RE10EZQ"
 title = "A block is not touched before its clock has arrived"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
