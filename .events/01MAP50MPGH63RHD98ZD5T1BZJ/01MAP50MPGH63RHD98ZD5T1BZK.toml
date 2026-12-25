@@ -1,0 +1,12 @@
+kind = "create"
+title = "0.2.0: Front"
+type = "epic"
+category = "todo"
+priority = "medium"
+idempotency_key = "plan-1-0-0.2.0-F"
+aliases = ["plan 0.2.0-F"]
+labels = ["1.0"]
+body = 'Everything of the area "Front" that version 0.2.0 needs. The version: The motor: bldc_esc.'
+at = "2026-12-25T08:27:54Z"
+actor = "logandapp"
+rev = 1
