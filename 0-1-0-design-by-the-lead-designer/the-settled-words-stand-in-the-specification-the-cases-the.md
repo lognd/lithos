@@ -2,7 +2,8 @@
 id = "01MAP4YVM3MVRD1KRSZX6K3BZV"
 title = "The settled words stand in the specification, the cases, the examples and the compiler"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
