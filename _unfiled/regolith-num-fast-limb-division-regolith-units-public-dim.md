@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-13T00:00:10Z"
-updated = "2026-12-13T00:08:13Z"
+updated = "2026-12-25T06:34:30Z"
 scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-units/src/**", "crates/regolith/regolith-units/tests/**"]
 
 [[acceptance]]
