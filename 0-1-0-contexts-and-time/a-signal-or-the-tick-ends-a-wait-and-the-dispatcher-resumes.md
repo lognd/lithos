@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YY7K3WZQSGJBCCN2R10N"
 reporter = "logandapp"
 created = "2026-12-25T08:27:02Z"
-updated = "2026-12-25T08:44:49Z"
+updated = "2026-12-25T08:45:36Z"
 idempotency_key = "plan-1-0-C-042"
 aliases = ["plan C-042"]
 labels = ["1.0", "area-c", "creates:crates/quartzite/quartzite-mid/tests/waits.rs"]
@@ -25,6 +25,10 @@ target = "01MAP4YZ681M98PGKC0ABVF464"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4YZF1V7CWWHDCFMKQXVMN"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 
 [[acceptance]]
 text = "`sleep(d)` and a limit `within d` end after d at the earliest and after (ceil(d/T) + 1) * T at the latest. When signal and limit fall into one tick the task goes on once, with the signal. In hello with a queue of 8 bytes `print` waits for the driver, and all 13 bytes leave in order."
