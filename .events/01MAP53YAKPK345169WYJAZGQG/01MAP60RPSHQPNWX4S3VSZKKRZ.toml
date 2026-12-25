@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["uno_button prints its line at 115200 baud with the 2.1 percent error of UBRR 16 in double-speed mode, and the terminal reads it. The converter takes 13 of its clocks and 25 the first time; a late `wdr` resets the board and WDRF stays set until it is cleared."]
+new = ["uno_button prints its line at 57,600 baud with divisor 34 in double-speed mode, 0.8 percent slow, and the terminal reads it; with `baud: 115_200 +/- 2.5%` it reads it as well. A late `wdr` resets the board and WDRF stays set until it is cleared."]
+moved = [0]
+at = "2026-12-25T08:45:27Z"
+actor = "logandapp"
+rev = 1

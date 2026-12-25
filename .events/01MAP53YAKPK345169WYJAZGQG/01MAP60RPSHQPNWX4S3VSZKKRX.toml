@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "Serial port, converter and watchdog of the ATmega answer their drivers"
+new = "Serial port and watchdog of the ATmega answer their drivers"
+at = "2026-12-25T08:45:27Z"
+actor = "logandapp"
+rev = 1
