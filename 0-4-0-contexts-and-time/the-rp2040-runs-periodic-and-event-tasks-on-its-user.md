@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP541P43S5A2CZKSNPX66J7"
 reporter = "logandapp"
 created = "2026-12-25T08:29:52Z"
-updated = "2026-12-25T08:45:11Z"
+updated = "2026-12-25T08:46:08Z"
 idempotency_key = "plan-1-0-C-132"
 aliases = ["plan C-132"]
 labels = ["1.0", "area-c", "creates:crates/quartzite/qz/tests/rp2040_run.rs"]
@@ -29,6 +29,10 @@ target = "01MAP544A9VF8PYEVXE52RBEY7"
 [[links]]
 kind = "blocked-by"
 target = "01MAP544KYA7MQ7Z53WMDM1HB5"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X8E8ZJV29246D7AGRR95"
 
 [[acceptance]]
 text = "With SysTick as tick at 1 kHz and the interrupts 26 to 31 as dispatch vectors an LED task of 500 ms changes its pin once in each period on the emulator, and a task of 1 ms interrupts one of 500 ms."
