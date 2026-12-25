@@ -1,0 +1,8 @@
+kind = "create"
+object = "milestone"
+version = "0.3.0"
+goal = "Flight and field: quad_fc, apogee_fc, grow_node"
+criteria = ["the gaps directories of the three examples are empty", "each of the three has tests with faults that can fail"]
+at = "2026-12-25T08:28:34Z"
+actor = "logandapp"
+rev = 1
