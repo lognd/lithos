@@ -1634,6 +1634,17 @@ acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-25T03:08:37.4026789Z"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-obj/src/obj.rs::obj_to_json"
+symref = "crates/quartzite/quartzite-obj/src/obj.rs::obj_to_json"
+sig = "4f77720005365315ed1f858a61d03ffa341f1edffcb10982494a321e1db120db"
+body = "57361e632284006228ece84dea19dbdd27ee906fd02bae31bd7cf21d88fb1b30"
+doc = "b89614bbd218488dcfd5c8f1ec13c6bdf8659427487dd63237a82cc3e98996b8"
+attr = "f8491651279bf4d18e5fc268fd490622a518e22008206cc8fe8f5b1a2ab09788"
+contract = "1535691dad25fb01a8a6a91607ad7b2347636c8d0a03676385108aacef2f72cb"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-25T03:08:43.278157Z"
+
+[[symbol]]
 identity = "crates/quartzite/qz/src/cli.rs::parse_args"
 symref = "crates/quartzite/qz/src/cli.rs::parse_args"
 sig = "641335462d1b94dc6c2201c3733ef875805d42042ade9f930294412d59777b5a"
