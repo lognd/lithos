@@ -541,6 +541,7 @@ impl<'a> Parser<'a> {
         Ok(l)
     }
 
+    // frob:accept DUP002 because="record fields are read or written in turn; the matches are shape only while the fields and messages differ; drop when frob ~ZQQAAW6 ships"
     fn unit(mut self) -> PResult<LirUnit> {
         if self.lines.is_empty() {
             return bad("empty text or no final line feed");
@@ -595,6 +596,7 @@ impl<'a> Parser<'a> {
         Ok(unit)
     }
 
+    // frob:accept DUP002 because="record fields are read or written in turn; the matches are shape only while the fields and messages differ; drop when frob ~ZQQAAW6 ships"
     fn function(&mut self, header: &str) -> PResult<LirFn> {
         let mut c = Cur::new(header);
         let sym = c.name()?;
@@ -671,6 +673,7 @@ impl<'a> Parser<'a> {
     }
 }
 
+// frob:accept DUP002 because="record fields are read or written in turn; the matches are shape only while the fields and messages differ; drop when frob ~ZQQAAW6 ships"
 fn space_line(rest: &str) -> PResult<LirSpace> {
     let mut c = Cur::new(rest);
     let name = c.name()?;
@@ -685,6 +688,7 @@ fn space_line(rest: &str) -> PResult<LirSpace> {
     Ok(LirSpace { name, bits, stack })
 }
 
+// frob:accept DUP002 because="record fields are read or written in turn; the matches are shape only while the fields and messages differ; drop when frob ~ZQQAAW6 ships"
 fn data_line(rest: &str) -> PResult<LirData> {
     let mut c = Cur::new(rest);
     let sym = c.name()?;

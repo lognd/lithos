@@ -242,6 +242,7 @@ pub struct LineRow {
     pub span: SpanPos,
 }
 
+// frob:accept DUP002 because="record fields are read or written in turn; the matches are shape only while the fields and messages differ; drop when frob ~ZQQAAW6 ships"
 /// Canonical JSON of the record (`"v": "1"`, `"record": "Obj"`; 29.5.7).
 #[allow(clippy::too_many_lines)] // one block per array of the record
 pub fn obj_to_json(o: &Obj) -> Vec<u8> {
@@ -362,6 +363,7 @@ pub fn obj_to_json(o: &Obj) -> Vec<u8> {
     regolith_hash::canonical_json(&v)
 }
 
+// frob:accept DUP002 because="record fields are read or written in turn; the matches are shape only while the fields and messages differ; drop when frob ~ZQQAAW6 ships"
 /// Read a record written by [`obj_to_json`].
 ///
 /// # Errors
