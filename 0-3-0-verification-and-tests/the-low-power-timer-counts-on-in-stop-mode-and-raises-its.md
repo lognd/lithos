@@ -22,6 +22,10 @@ target = "01MAP4Z9XE0W1RKXNS4GKQZ2DR"
 kind = "blocked-by"
 target = "01MAP5WXXPRHFRE3F8BGGP0138"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X1P3ZJ7G5ZHSJR9FDP7Y"
+
 [[acceptance]]
 text = "LPTIM1 on the slow inner oscillator with a reload of 31 raises its line every 32 clocks, at a frequency that the harness chooses in 29.5 to 34 kHz; it counts on while the core clock stands; a reload that is written before the last one has arrived is lost, as on the part, and its flag says when it has arrived."
 bound = false
