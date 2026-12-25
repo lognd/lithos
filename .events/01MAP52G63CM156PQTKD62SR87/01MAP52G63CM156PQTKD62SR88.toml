@@ -1,0 +1,37 @@
+kind = "create"
+title = "The DMA controller moves data between memory and blocks on its own cycles"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+parent = "01MAP524GHWP5C96ZBWYCJKSDX"
+idempotency_key = "plan-1-0-V-038"
+aliases = ["plan V-038"]
+labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/dma.rs", "creates:crates/quartzite/quartzite-world/tests/dma.rs"]
+scope = ["crates/quartzite/quartzite-world/src/st/dma.rs", "crates/quartzite/quartzite-world/tests/dma.rs"]
+acceptance = ["A receive of 64 bytes from SPI lands in the buffer byte by byte, one at each request, and the half and full flags rise at byte 32 and 64. A disable in the middle stops after the current transfer and the count register holds the bytes that are left."]
+body = """
+Part of: Buses, storage and sleep exist on the simulated board.
+
+Rules: 19.4; 24.1.
+
+Red test: quartzite-world::dma::a_disable_leaves_the_right_count.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The core must be able to see a half-filled buffer: copy at the cycle of each request, never all at the end. The request routing (DMAMUX) is a block of its own on the G4."""
+at = "2026-12-25T08:28:55Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4YRGCE4EFCCC8807TC6Z7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP52B3DEESXGRKWX02Y199R"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP52BCGC7S9GS641A609QTW"
