@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-18T22:53:32Z"
-updated = "2026-12-24T19:25:42Z"
+updated = "2026-12-25T06:46:26Z"
 labels = ["creates:crates/lithos/lithos-cli/**", "creates:crates/lithos/lithos-protocol/**"]
 scope = ["crates/lithos/lithos-conformance/src/exit.rs", "Cargo.lock", "crates/lithos/lithos-cli/**", "crates/lithos/lithos-protocol/**", "design/caps/lithos.grmb", "design/model.grmb"]
 
