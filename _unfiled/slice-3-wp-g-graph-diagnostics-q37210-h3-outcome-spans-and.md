@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "high"
 points = 3
+parent = "01MANYAMPW4SYD74S6S9W6DPSZ"
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T17:04:33Z"
+updated = "2026-12-25T06:38:12Z"
 idempotency_key = "slice3-wp-g"
 scope = ["crates/quartzite/quartzite-mid/src/graph/**", "crates/quartzite/quartzite-mid/tests/graph.rs", "crates/quartzite/qz/tests/source.rs"]
 
