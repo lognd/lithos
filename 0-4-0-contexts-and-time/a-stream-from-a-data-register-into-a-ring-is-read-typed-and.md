@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP541P43S5A2CZKSNPX66J7"
 reporter = "logandapp"
 created = "2026-12-25T08:29:46Z"
-updated = "2026-12-25T08:45:09Z"
+updated = "2026-12-25T08:46:05Z"
 idempotency_key = "plan-1-0-C-031"
 aliases = ["plan C-031"]
 labels = ["1.0", "area-c"]
@@ -25,6 +25,10 @@ target = "01MAP5270KARRM0X0HG9N0AEV2"
 [[links]]
 kind = "blocked-by"
 target = "01MAP54077X9GR0PWXYPCFK9VK"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XAMAW46WYE76895AM0ZC"
 
 [[acceptance]]
 text = "`board.adc.data -> samples: ring<u16, 64> { half -> pack; error -> adc_fault; };` is accepted. A ring of `u32` on that register is Q31301, and a second stream or a second borrower of `samples` is Q43006."
