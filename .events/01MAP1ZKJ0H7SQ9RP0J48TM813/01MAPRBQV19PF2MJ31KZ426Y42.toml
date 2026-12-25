@@ -1,0 +1,7 @@
+kind = "transition"
+from = "done"
+to = "todo"
+reason = "closed in the ledger but never landed: branch ticket/48TM813 (637a566c9) is not on experimental or main; land blocked on SYS013 flow approval pending owner"
+at = "2026-12-25T14:06:01Z"
+actor = "logandapp"
+rev = 1
