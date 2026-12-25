@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYAHZWM1WPVVD9M84ZCQGM"
 reporter = "logandapp"
 created = "2026-12-23T05:56:27Z"
-updated = "2026-12-23T06:32:09Z"
+updated = "2026-12-25T06:48:02Z"
 labels = ["quartzite"]
 scope = ["crates/quartzite/quartzite-mid/src/body/duty.rs", "crates/quartzite/quartzite-mid/tests/duty3.rs", "changelog.d/*", "conformance/lithos/differential/qz_g1_noclaims/golden.txt", "conformance/lithos/differential/qz_g1_rename/golden.txt", "conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "crates/quartzite/qz/tests/differential.rs"]
 
