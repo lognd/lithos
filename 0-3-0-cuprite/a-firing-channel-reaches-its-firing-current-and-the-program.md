@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP52FEPFF0CRX6MF32T3GWQ"
 reporter = "logandapp"
 created = "2026-12-25T08:29:13Z"
-updated = "2026-12-25T08:45:03Z"
+updated = "2026-12-25T08:45:57Z"
 idempotency_key = "plan-1-0-U-075"
 aliases = ["plan U-075"]
 labels = ["1.0", "area-u"]
@@ -17,6 +17,10 @@ scope = ["crates/cuprite/cuprite-board/src/one_shot.rs", "crates/cuprite/cuprite
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZCN3ADRMH0ANM13FQV9Z"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP52TQ3HQ76SZCCDEZ6255P"
 
 [[acceptance]]
 text = "On apogee_fc both channels carry at least 1.6 A when closed, above the 0.8 A that fires for certain; a battery port that gives 0.7 A is refused with note `source_limit`; the netlist carries switches, currents and the 10 ms of `t_fire`, and qz refuses a program that opens the switch after 5 ms; a port without `t_no_fire` is an open row; the four stub cases of C53816 are full."
