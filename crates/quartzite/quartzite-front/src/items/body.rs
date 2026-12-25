@@ -29,7 +29,7 @@ const EXPR: &str = "an expression: a `bool` or number literal, a `static` or `le
 /// The state form, for a message.
 const STATE: &str = "`static <name>: <type> = <literal>;`";
 /// The types, for a message.
-const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16`, `fixed<iN, f>` with N in 8, 16, 32 or `fixed<int<a..=b>, f>` inside `i32` (`u32` and `int<a..=b>` for a `static` or `let`)";
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16`, `fixed<iN, frac: f>` with N in 8, 16, 32 or `fixed<int<a..=b>, frac: f>` inside `i32` (the unlabelled `f` is read too) (`u32` and `int<a..=b>` for a `static` or `let`)";
 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
@@ -256,8 +256,11 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     }))
 }
 
-/// The scale `f` of a `fixed<.., f>`: digits only (no sign, no point), `0..=31`.
-fn scale_digits(f: &str) -> Option<u8> {
+/// The scale `f` of a `fixed<.., f>` or `fixed<.., frac: f>`: digits only (no sign, no point), `0..=31`;
+/// the label `frac:` is the same scale.
+pub(super) fn scale_digits(f: &str) -> Option<u8> {
+    let f = f.trim();
+    let f = f.strip_prefix("frac:").map_or(f, str::trim_start);
     let digits = f.bytes().all(|b| b.is_ascii_digit());
     digits.then(|| f.parse().ok())?.filter(|f| *f <= 31)
 }
