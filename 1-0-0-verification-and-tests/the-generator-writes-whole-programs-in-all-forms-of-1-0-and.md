@@ -8,7 +8,7 @@ points = 5
 parent = "01MAP54T2J34G0YZKWB8XH4J56"
 reporter = "logandapp"
 created = "2026-12-25T08:30:26Z"
-updated = "2026-12-25T08:45:15Z"
+updated = "2026-12-25T08:46:16Z"
 idempotency_key = "plan-1-0-V-119"
 aliases = ["plan V-119"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-attack/**"]
@@ -37,6 +37,10 @@ target = "01MAP551X2GPS6CV7WHW8HA4RT"
 [[links]]
 kind = "blocked-by"
 target = "01MAP553DHCQD36DG2ZDYQ7RVM"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XF5974EPHBMAJ6PMAC4X"
 
 [[acceptance]]
 text = "Of 10 000 programs with tasks, handlers, locks, queues, waits, sensors and buses at least 60 percent are accepted and run for 20 ms on the model. A table counts each form of the grammar of 1.0 and none stands at 0; each code that guards G1 to G12 occurs."
