@@ -1,0 +1,30 @@
++++
+id = "01MANV4HPW0CNGEMWYZCWFX7QW"
+title = "R5-5 one finding for one line of a module, with the first path and the number of the others"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+reporter = "logandapp"
+created = "2026-12-25T05:35:16Z"
+updated = "2026-12-25T05:35:16Z"
+idempotency_key = "designer-r5-5"
+labels = ["designer-r5", "standalone"]
+scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MANV4GJR8ZMT5SF3X5Z8FR21"
+
+[[acceptance]]
+text = "a pin left open in a module that a board places eight times prints one finding with the first path and the words and 7 more instances; --format json prints eight records"
+bound = false
+
+[[acceptance]]
+text = "an assumed(..) in a module that a board places eight times counts as eight against [policy] waivers"
+bound = false
++++
+
+Rule: 7.3 The flat board, last sentences. Red tests: one_finding_for_eight_instances; a_waiver_counts_once_for_each_instance.
+
+Standalone: Release 5 of the designer: cuprite modules are expanded
