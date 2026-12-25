@@ -9,7 +9,7 @@ points = 2
 parent = "01MAP4YR39PH0NQDEDX4N1TP3R"
 reporter = "logandapp"
 created = "2026-12-25T08:43:10Z"
-updated = "2026-12-25T10:18:29Z"
+updated = "2026-12-25T10:28:15Z"
 idempotency_key = "plan-1-0-H-231"
 aliases = ["plan H-231"]
 labels = ["1.0", "area-h"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/qua
 
 [[acceptance]]
 text = "After each gate the start reads the gate register back before the next access; the image of blinky has one load more for each gate; a test with scripted registers fails when a block is written between the store of the gate and its read."
-bound = false
+bound = true
 +++
 
 Part of: From reset to the first task each step has its order, its longest time and its settings.
