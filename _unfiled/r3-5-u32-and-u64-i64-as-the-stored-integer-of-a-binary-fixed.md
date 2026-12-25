@@ -1,0 +1,30 @@
++++
+id = "01MANRGQMB7BRCR30M9BKPM9EC"
+title = "R3-5 u32 and u64, i64 as the stored integer of a binary fixed"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-25T04:49:30Z"
+updated = "2026-12-25T04:49:30Z"
+idempotency_key = "designer-r3-5"
+labels = ["designer-r3", "standalone"]
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MANRGPYV8P72QWSN84QW1NFS"
+
+[[acceptance]]
+text = "fixed<u32, frac: 32>, fixed<i64, frac: 40> and fixed<u64, frac: 64> are read as a parameter, a static and a .to(..) target, and add, compare and convert with the results of quartzite 8.1.1"
+bound = false
+
+[[acceptance]]
+text = "a form that is not built for 64 bits stops as not built and is never stepped past"
+bound = false
++++
+
+Answer (d) of message 0019: a gap between text and reader that is older than this release. May wait behind the other releases. Red test: wide_stored_integers.
+
+Standalone: Release 3 of the designer (messages 0018, 0019): binary fixed point has one spelling
