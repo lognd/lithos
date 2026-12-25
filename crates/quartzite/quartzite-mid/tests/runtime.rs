@@ -2212,3 +2212,44 @@ fn a_register_with_a_wo_field_is_not_read_before_the_store() {
         "a wo register is not read: {l:x?}"
     );
 }
+
+// ---- clock gates (17.1, 20.0) ----
+
+#[test]
+fn a_gate_is_read_back_before_the_block_is_used() {
+    // The gate registers of the fixture: RCC AHB1ENR, AHB2ENR, APB1ENR1.
+    let gates = [0x4002_1048_u64, 0x4002_104C, 0x4002_1058];
+    let out = generate();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let acc: Vec<(bool, u64)> = t
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access { store, addr, .. } => Some((*store, *addr)),
+            _ => None,
+        })
+        .collect();
+    let mut seen = 0;
+    for (i, (store, addr)) in acc.iter().enumerate() {
+        if *store && gates.contains(addr) {
+            seen += 1;
+            assert_eq!(
+                acc.get(i + 1),
+                Some(&(false, *addr)),
+                "the store of the gate at {addr:#x} is followed by its read back: {acc:x?}"
+            );
+        }
+    }
+    assert!(seen >= 2, "the build sets gates: {acc:x?}");
+}
