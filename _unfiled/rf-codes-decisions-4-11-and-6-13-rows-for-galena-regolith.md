@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAGJJYZH1G1E3HJ7D7DYQ"
 reporter = "logandapp"
 created = "2026-12-18T20:59:10Z"
-updated = "2026-12-19T00:50:45Z"
+updated = "2026-12-25T06:46:05Z"
 labels = ["creates:changelog.d/01MA5F773BEDRSR5VCK0TXGC9G.changed.md"]
 scope = ["docs/spec/galena/6_13_diagnostics.md", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "changelog.d/01MA5F773BEDRSR5VCK0TXGC9G.changed.md"]
 
