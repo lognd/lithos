@@ -1,0 +1,12 @@
+kind = "create"
+title = "Release 7: orelse for an absence, catch for an error"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "designer-epic-r7"
+labels = ["designer-epic"]
+body = "Q20324 spelling_orelse_or_catch; rows N14-M265..M268. Tickets R7-1..R7-5."
+at = "2026-12-25T06:27:37Z"
+actor = "logandapp"
+rev = 1
