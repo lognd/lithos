@@ -3,9 +3,9 @@ id = "01MAP50GGEQQWMJ41E4MXW7JNM"
 version = "0.2.0"
 goal = "The motor: bldc_esc"
 state = "open"
-epics = ["01MAP50GPR9GBBZ5XYWP4NRJN8", "01MAP50HCDMMF7DDJH2P5WYPEB"]
+epics = ["01MAP50GPR9GBBZ5XYWP4NRJN8", "01MAP50HCDMMF7DDJH2P5WYPEB", "01MAP50JX8NDF89T86HA0VQRFW"]
 created = "2026-12-25T08:27:50Z"
-updated = "2026-12-25T08:27:51Z"
+updated = "2026-12-25T08:27:53Z"
 
 [[criteria]]
 text = "the motor program and its board check with no open row that no waiver names"
