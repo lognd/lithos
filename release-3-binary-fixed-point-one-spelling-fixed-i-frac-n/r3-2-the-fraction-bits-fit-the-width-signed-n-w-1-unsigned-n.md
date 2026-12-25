@@ -2,7 +2,8 @@
 id = "01MANRGPYV8P72QWSN84QW1NFS"
 title = "R3-2 the fraction bits fit the width: signed n <= W - 1, unsigned n <= W"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
