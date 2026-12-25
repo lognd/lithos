@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2026-12-25T08:27:29Z"
-updated = "2026-12-25T08:44:54Z"
+updated = "2026-12-25T08:45:41Z"
 idempotency_key = "plan-1-0-E-116"
 aliases = ["plan E-116"]
 labels = ["1.0", "area-e"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/qua
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZS7QMX0HZVM4TBS7FBZG"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WJ4XDRHBJPBY9XYBX90J"
 
 [[acceptance]]
 text = "With an exception frame inside the stack region the record holds its return address, its link register and the fault status word; with a stack pointer outside it marks both addresses as not valid. `blackbox` leaves the list of checks not run."
