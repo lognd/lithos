@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-18T00:10:49Z"
-updated = "2026-12-18T00:15:27Z"
+updated = "2026-12-25T06:43:14Z"
 labels = ["creates:conformance/lithos/M00129_unchecked_denied/**"]
 scope = ["crates/cuprite/cup/**", "docs/using_qz.md", "docs/using_cup.md", "docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/cuprite/**", "changelog.d/**", "conformance/lithos/M00129_unchecked_denied/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
