@@ -1593,12 +1593,12 @@ reason = "read each declaration: the match is in shape only, or the function cha
 identity = "crates/quartzite/quartzite-obj/src/annotation.rs::annotation_from_json"
 symref = "crates/quartzite/quartzite-obj/src/annotation.rs::annotation_from_json"
 sig = "63a4490d49a15e90cf83334da3a36d827be34320a181a0ccec12489ab4758723"
-body = "20b1a16cfcaae019fdfbf84947eb3c888ed839f7f8a50c416e65128208459577"
+body = "a200bf1f92a5a288ca35e4cdbf61023f47b7e6cde0f56f029b0d55deee913487"
 doc = "f9ccb2a568fccb4599d53118b6f0cfef93033ba859cab02393fd460b4d21acaf"
 attr = "a4328c3c7ee8a6da19539edd871c30ac5c0f9edba580fba8a21e2e7c0b26a9ee"
 contract = "cc6a0876fb9407c58d704f833283e2896438a1dbc74e10b32e4aa1e251876c4c"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-25T03:08:23.573093Z"
+acked_at = "2026-12-25T03:25:56.6892351Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-obj/src/annotation.rs::annotation_to_json"
