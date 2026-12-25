@@ -5,9 +5,10 @@ type = "task"
 category = "todo"
 priority = "medium"
 points = 2
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-19T04:07:40Z"
-updated = "2026-12-19T04:07:40Z"
+updated = "2026-12-25T06:47:06Z"
 idempotency_key = "plan-2026-12-19-LC7"
 scope = ["conformance/lithos/differential/qz_g1_rename/**", "conformance/lithos/differential/qz_g1_noclaims/**"]
 
