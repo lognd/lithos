@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "high"
 class = "expedite"
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-19T03:27:47Z"
-updated = "2026-12-19T03:26:19Z"
+updated = "2026-12-25T06:46:48Z"
 scope = ["conformance/lithos/R25905_waiver_unused__*/**", "conformance/lithos/T50212_serial_nonconforming*/**"]
 
 [[acceptance]]
