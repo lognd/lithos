@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "high"
 points = 3
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-13T14:55:10Z"
-updated = "2026-12-13T15:04:35Z"
+updated = "2026-12-25T06:37:54Z"
 scope = ["conformance/quartzite/_fixtures/g4/", "crates/quartzite/quartzite-front/tests/facts.rs", "crates/quartzite/qz/tests/source.rs", "conformance/quartzite/_toolchain/e2e/blinky/"]
 
 [[acceptance]]
