@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: `always`, `eventually`, `next` and `until` leave quartzite and cuprite (F-Q12)"
+at = "2026-12-25T08:31:16Z"
+actor = "logandapp"
+rev = 1
