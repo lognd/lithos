@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-16T17:39:20Z"
-updated = "2026-12-16T18:04:45Z"
+updated = "2026-12-25T06:41:22Z"
 labels = ["creates:examples/apogee_fc/**"]
 scope = ["examples/apogee_fc/**"]
 
