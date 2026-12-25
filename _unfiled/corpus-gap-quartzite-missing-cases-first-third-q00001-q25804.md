@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-12T23:00:55Z"
-updated = "2026-12-12T23:17:45Z"
+updated = "2026-12-25T06:33:44Z"
 scope = ["conformance/quartzite/"]
 
 [[acceptance]]
