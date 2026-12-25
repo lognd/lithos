@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:09Z"
-updated = "2026-12-25T08:29:09Z"
+updated = "2026-12-25T08:45:02Z"
 idempotency_key = "plan-1-0-D-125"
 aliases = ["plan D-125"]
 labels = ["1.0", "area-d"]
 scope = ["examples/quad_fc/firmware/**"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
