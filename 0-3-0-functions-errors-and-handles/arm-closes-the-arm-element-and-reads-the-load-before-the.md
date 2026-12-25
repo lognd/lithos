@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51VGNRW3F8A5T6GH75QWH"
 reporter = "logandapp"
 created = "2026-12-25T08:28:59Z"
-updated = "2026-12-25T08:44:59Z"
+updated = "2026-12-25T08:45:50Z"
 idempotency_key = "plan-1-0-E-072"
 aliases = ["plan E-072"]
 labels = ["1.0", "area-e"]
@@ -29,6 +29,10 @@ target = "01MAP52CWEJKP6SEGY336MC4B9"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52D5QVXJDZ52SCDFSPMDQ"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WM9RYRZVCDS1JWCEPXJ1"
 
 [[acceptance]]
 text = "`sq.arm(hold: 10s) within 50ms catch { return; };` drives the arm pin and goes on in `Armed` when the sense chain reads a load; an open or a shorted load ends in `error.Open` or `error.Short` with the arm pin back at its safe level."
