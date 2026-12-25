@@ -4,10 +4,11 @@ title = "qz and quartzite-lir: stop discarding fallible results (ERR002); a lost
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T00:00:21Z"
-updated = "2026-12-25T00:00:21Z"
+updated = "2026-12-25T00:00:24Z"
 labels = ["standalone"]
 scope = ["crates/quartzite/qz", "crates/quartzite/quartzite-lir"]
 
