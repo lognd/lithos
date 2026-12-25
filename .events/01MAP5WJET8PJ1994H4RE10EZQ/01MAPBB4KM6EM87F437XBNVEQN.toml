@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/quartzite-mid/tests/runtime.rs", "conformance/lithos/differential/qz_g1_noclaims/golden.txt", "conformance/lithos/differential/qz_g1_rename/golden.txt", "conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "conformance/quartzite/_toolchain/e2e/baseline/trace.txt", "conformance/quartzite/_toolchain/e2e/blinky/trace.txt"]
+new = ["crates/quartzite/quartzite-mid/src/rt/units.rs", "crates/quartzite/quartzite-mid/tests/runtime.rs", "conformance/lithos/differential/qz_g1_noclaims/golden.txt", "conformance/lithos/differential/qz_g1_rename/golden.txt", "conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "conformance/quartzite/_toolchain/e2e/baseline/trace.txt", "conformance/quartzite/_toolchain/e2e/blinky/trace.txt", "crates/quartzite/qz/tests/differential.rs"]
+at = "2026-12-25T10:18:29Z"
+actor = "logandapp"
+rev = 1
