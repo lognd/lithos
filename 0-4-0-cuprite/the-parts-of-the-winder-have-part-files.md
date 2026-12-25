@@ -8,7 +8,7 @@ points = 5
 parent = "01MAP53TSKQ9WMW8M1Q6JD0R0P"
 reporter = "logandapp"
 created = "2026-12-25T08:29:40Z"
-updated = "2026-12-25T08:45:06Z"
+updated = "2026-12-25T08:46:01Z"
 idempotency_key = "plan-1-0-U-233"
 aliases = ["plan U-233"]
 labels = ["1.0", "area-u", "creates:examples/winder/pkgs/lib.winder/facets.cupp", "creates:crates/cuprite/cuprite-front/tests/real_parts.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4Z4VG0Y01FAJ46YZ1ZHEK"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53V7HKNJTTJ4Y5S802BWZ"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X8R3RZGTB683C2Y6GMN7"
 
 [[acceptance]]
 text = "Two step and direction drivers, a motor with 200 steps a turn, an encoder with 600 lines, limit switches that are normally closed, two power inputs and a serial connector, all parts that one can buy, have part files with sources; the file of the driver states the shortest step pulse, the setup time of the direction and the level that disables it."
