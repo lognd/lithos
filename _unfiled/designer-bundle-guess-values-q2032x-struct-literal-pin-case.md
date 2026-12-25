@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYAMPW4SYD74S6S9W6DPSZ"
 reporter = "logandapp"
 created = "2026-12-24T12:50:02Z"
-updated = "2026-12-24T13:20:37Z"
+updated = "2026-12-25T06:49:13Z"
 scope = ["crates/lithos/lithos-conformance/tests/state_spelling.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/stateform.rs", "crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite/quartzite-front/tests/handles.rs", "crates/regolith/regolith-syntax/src/check.rs", "crates/regolith/regolith-syntax/src/fmt.rs", "crates/regolith/regolith-syntax/src/keywords.rs", "crates/regolith/regolith-syntax/src/states.rs", "crates/regolith/regolith-syntax/tests/expr.rs", "crates/regolith/regolith-syntax/tests/fmt_r2.rs", "docs/spec/lithos/03_syntax/keywords.md", "docs/spec/lithos/registry/keywords.tsv"]
 
 [[acceptance]]
