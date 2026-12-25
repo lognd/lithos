@@ -50,6 +50,10 @@ target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 kind = "blocked-by"
 target = "01MAP5WGXAEFBB4FTVS275XT9B"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WM9RYRZVCDS1JWCEPXJ1"
+
 [[acceptance]]
 text = "CI checks, builds and tests a copy of each example with `cup` and `qz` of the same commit. The job is red when `not executed` is not 0 for blinky, hello_blink, hello, fade, button or adc_batt; the four larger ones stand in a list of exceptions that may only get shorter."
 bound = false
