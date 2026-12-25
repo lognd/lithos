@@ -3,7 +3,9 @@
 //!
 //! A write of a field is chosen by its access word (17.1): `rw` is a read-modify-write (one
 //! `volatile` load, one `mmio1` store); `wo`, `w1s` and `w1c` store the field's bits alone; `w0c`
-//! stores ones everywhere but where the value has a zero, so no other flag is cleared. A write of a
+//! stores ones everywhere but where the value has a zero. Every other field of the register gets its
+//! neutral write: a flag beside the field is never written back as read (an `rw` field beside flags
+//! is read, the flags go out neutral), and a register with a `wo` field is not read. A write of a
 //! whole register is one store. An `await c == v within d` is a load in a loop with the bound
 //! `ceil(d * f)`, `f` the upper end of the core clock, and a trap at a generated site when the bound
 //! is reached (29.5.5, decision N14-Q250).
@@ -134,6 +136,58 @@ fn reg<'a>(
     })
 }
 
+/// The `(keep, value)` of a store to one field: every other field gets its neutral write (17.1) --
+/// `rw` is read back and kept, `w1c`/`w1s`/`wo`/`ro` are written 0, `w0c` is written 1 -- so a
+/// flag beside the field is neither cleared nor set. A register with a `wo` field is never read:
+/// an `rw` field beside it has no value to keep (`unsupported`).
+fn field_store(
+    r: &Reg<'_>,
+    (lo, bits, access): (u8, u8, Access),
+    value: u64,
+    what: &str,
+) -> Result<(Option<u64>, u64), MidFailure> {
+    let full = ones(r.fact.bits);
+    let mask = ones(bits) << lo;
+    let v = (value << lo) & mask;
+    let (mut rw, mut ro, mut w0c, mut listed) = (0u64, 0u64, 0u64, mask);
+    let mut has_wo = access == Access::Wo;
+    for g in r
+        .fact
+        .fields
+        .iter()
+        .filter(|g| (ones(g.bits) << g.lo) & mask == 0)
+    {
+        let gm = ones(g.bits) << g.lo;
+        listed |= gm;
+        has_wo |= g.access == Access::Wo;
+        match g.access {
+            Access::Rw => rw |= gm,
+            Access::W0c => w0c |= gm,
+            Access::Ro => ro |= gm,
+            Access::Wo | Access::W1c | Access::W1s => {}
+        }
+    }
+    if access == Access::Ro {
+        return Err(unsupported(format!("write of the read-only field {what}")));
+    }
+    let reads = access == Access::Rw || rw != 0;
+    if reads && has_wo {
+        return Err(unsupported(format!(
+            "write of {what}: an `rw` field beside a `wo` field cannot be kept, the register is not read"
+        )));
+    }
+    if reads {
+        // Read back what an `rw` field, a `ro` field and a reserved bit hold; every flag beside is written neutral.
+        return Ok((Some(rw | ro | (full & !listed)), v | w0c));
+    }
+    let open = if access == Access::W0c {
+        full & !listed
+    } else {
+        0
+    };
+    Ok((None, v | w0c | open))
+}
+
 fn write(r: &Reg<'_>, value: u64, what: &str) -> Result<Mmio, MidFailure> {
     let ty = ty_of(r.fact.bits)?;
     let full = ones(r.fact.bits);
@@ -153,16 +207,7 @@ fn write(r: &Reg<'_>, value: u64, what: &str) -> Result<Mmio, MidFailure> {
             if value > ones(bits) {
                 return Err(unsupported(format!("value {value:#x} wider than {what}")));
             }
-            let mask = ones(bits) << lo;
-            let v = (value << lo) & mask;
-            match access {
-                Access::Rw => (Some(full & !mask), v),
-                Access::Wo | Access::W1s | Access::W1c => (None, v),
-                Access::W0c => (None, (full & !mask) | v),
-                Access::Ro => {
-                    return Err(unsupported(format!("write of the read-only field {what}")));
-                }
-            }
+            field_store(r, (lo, bits, access), value, what)?
         }
     };
     Ok(Mmio::Write {
