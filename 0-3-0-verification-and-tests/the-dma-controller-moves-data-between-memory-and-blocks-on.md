@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:28:55Z"
-updated = "2026-12-25T08:44:58Z"
+updated = "2026-12-25T08:45:48Z"
 idempotency_key = "plan-1-0-V-038"
 aliases = ["plan V-038"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/dma.rs", "creates:crates/quartzite/quartzite-world/tests/dma.rs"]
@@ -21,6 +21,10 @@ target = "01MAP52B3DEESXGRKWX02Y199R"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52BCGC7S9GS641A609QTW"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X0391JFKVPSQ18PEK5YR"
 
 [[acceptance]]
 text = "A receive of 64 bytes from SPI lands in the buffer byte by byte, one at each request, and the half and full flags rise at byte 32 and 64. A disable in the middle stops after the current transfer and the count register holds the bytes that are left."
