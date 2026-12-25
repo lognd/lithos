@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-18T20:06:29Z"
-updated = "2026-12-19T01:55:36Z"
+updated = "2026-12-25T06:45:29Z"
 labels = ["creates:conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/**"]
 scope = ["docs/spec/cuprite/7_5_erc_obligations.md", "conformance/cuprite/_fixtures/pkgs/**", "changelog.d/*", "conformance/cuprite/C50701_dissipation/**", "conformance/cuprite/C53122_facet_unit_missing/**", "conformance/cuprite/C53122_facet_unit_missing__theta_wrong_unit/**"]
 
