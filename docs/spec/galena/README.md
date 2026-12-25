@@ -6,7 +6,7 @@ Galena is the lithos hardware description language, FPGA first. Lattice only (EC
 |---|---|---|
 | 6.0 | [6_0_first_design.md](6_0_first_design.md) | a first design: blink on the kit board, what `top` is, the build commands, where the engines come from, how the board is programmed |
 | 6 and 6.1 | [6_1_thesis.md](6_1_thesis.md) | chapter summary, reader routes, the design rules and their consequences |
-| 6.2 | [6_2_type_spine.md](6_2_type_spine.md) | types (integers, encodings, fixed point `sq`/`uq`, angle `turn`, `vec`/`mat`, `event<d>`), parameter domains, domains are types, no width inference, polarity / encoding / validity, pins and constraints |
+| 6.2 | [6_2_type_spine.md](6_2_type_spine.md) | types (integers, encodings, fixed point `fixed<.., frac: n>`, angle `turn`, `vec`/`mat`, `event<d>`), parameter domains, domains are types, no width inference, polarity / encoding / validity, pins and constraints |
 | 6.3 | [6_3_module_inst_state_protocols.md](6_3_module_inst_state_protocols.md) | `module`, `inst`, file-level items (one design per programmable device), `state`, `shared`, `mem`, port attribute records, reset style, memories, protocol ports and transfers, state machines (`enum` plus `match`), Verilog construct table |
 | 6.4 | [6_4_model_and_impl.md](6_4_model_and_impl.md) | `model`, `impl refines .. map`, tolerance refinement (`refines within`, `encloses within`), coverage, when a model is required, vendor IP and wrapped SystemVerilog, versions, unwritten bodies, plant-solver lowering |
 | 6.5 | [6_5_protocols_waves_properties.md](6_5_protocols_waves_properties.md) | the proto cycle layer, waves, properties |

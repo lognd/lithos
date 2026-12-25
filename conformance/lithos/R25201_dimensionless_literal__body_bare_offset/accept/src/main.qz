@@ -1,1 +1,1 @@
-fn off(v: V<fixed<i16, 11>>) -> V<fixed<i32, 11>> { v + 1V }
+fn off(v: V<fixed<i16, frac: 11>>) -> V<fixed<i32, frac: 11>> { v + 1V }

@@ -1,1 +1,1 @@
-fn f(x: fixed<i16, 11>) -> fixed<i16, 11> { return (0.1 * x).to(fixed<i16, 11>, .round); }
+fn f(x: fixed<i16, frac: 11>) -> fixed<i16, frac: 11> { return (0.1 * x).to(fixed<i16, frac: 11>, .round); }

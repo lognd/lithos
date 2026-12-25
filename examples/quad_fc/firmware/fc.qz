@@ -18,8 +18,8 @@ let pwm = std.pwm3(m1, m2, m3, max: 95%);   // std.pwm3 is the only group, so th
 let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
 let vb = adc1.ch(1).sense(from: board.v_batt, bandwidth: 10Hz, alias_margin: 20dB);   // battery voltage through the board divider chain
 task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>, m4: Pwm) {
-    static st_r: PidState<V<fixed<i16, 11>>> = .zero;
-    static st_p: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_r: PidState<V<fixed<i16, frac: 11>>> = .zero;
+    static st_p: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let a = att.get() orelse return;
     let s = sp.get() orelse return;
     let ur = std.control.pid(s.roll - a.roll, rate_cfg, &st_r, pwm.sat);

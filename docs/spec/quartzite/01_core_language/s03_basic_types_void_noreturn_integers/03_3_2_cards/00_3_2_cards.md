@@ -173,7 +173,7 @@ var acc: int<0..=1000> sat(0..=100) = 50;
 for i in 0..60 { acc = acc + x[i]; }      // x: [60]int<5..=10>; clamped to the declared type: acc in 350..=650 (false); to the band: acc in 100..=100
 let k = 1000 /_ (acc - 100);              // Q45301 divisor_may_be_zero divisor acc - 100: int<0..=0> is zero
 ```
-Clamping to the declared type would accept the division, and the generated code divides by zero on every input. Banded `sat` on a wider type is the ordinary case (34.5 and a 34.6 card use `sat(-12V..=12V)` on a `fixed<i16, 11>` voltage).
+Clamping to the declared type would accept the division, and the generated code divides by zero on every input. Banded `sat` on a wider type is the ordinary case (34.5 and a 34.6 card use `sat(-12V..=12V)` on a `fixed<i16, frac: 11>` voltage).
 
 Quartzite: the same holds when the loop is spelled with `+|=` on the banded binding:
 ```quartzite

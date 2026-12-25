@@ -8,7 +8,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A76. `G70105
 - Evidence: (no mined commit; rule from 6.4, Unwritten bodies)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     impl todo;
 }
 ```
@@ -16,7 +16,7 @@ module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
 - Expected: `G70105 todo_at_release`, layer galena stage 7 (release), emitter `galena`, at `src/main.gln:2:5`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     impl { y = x; }
 }
 ```

@@ -5,14 +5,14 @@ Rule: a bare `/` by a constant that is not exact (`sqrt(3)`, 7.1) has no exact r
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn beta(x: A<fixed<i16, 11>>) -> A<fixed<i16, 11>> { (x / sqrt(3)).to(A<fixed<i16, 11>>, .round) }
+fn beta(x: A<fixed<i16, frac: 11>>) -> A<fixed<i16, frac: 11>> { (x / sqrt(3)).to(A<fixed<i16, frac: 11>>, .round) }
 ```
-Expected: `R25009 fixed_precision_lost` at `src/main.qz:1:59`.
+Expected: `R25009 fixed_precision_lost` at `src/main.qz:1:71`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-const inv_root3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);
-fn beta(x: A<fixed<i16, 11>>) -> A<fixed<i16, 11>> { (x * inv_root3).to(A<fixed<i16, 11>>, .round) }
+const inv_root3: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round);
+fn beta(x: A<fixed<i16, frac: 11>>) -> A<fixed<i16, frac: 11>> { (x * inv_root3).to(A<fixed<i16, frac: 11>>, .round) }
 ```
 
 Accept: the constant is `1239850262` (`2^31 / sqrt(3) = 1239850262.25..`); the product is two words (D18), shifted by 31.

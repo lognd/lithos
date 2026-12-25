@@ -145,7 +145,7 @@ pub(crate) fn is_punct(t: &Tt<'_>, src: &str, p: &str) -> bool {
 pub(crate) fn split_commas<'a, 'n>(ts: &'a [Tt<'n>], src: &str) -> Vec<&'a [Tt<'n>]> {
     let mut out = Vec::new();
     let mut start = 0;
-    // inside the `<..>` of `fixed<iN, f>`, `fixed<int<lo..=hi>, f>` and `pct<u16, lo..=hi>` a comma
+    // inside the `<..>` of `fixed<iN, frac: f>`, `fixed<int<lo..=hi>, frac: f>` and `pct<u16, lo..=hi>` a comma
     // separates no part: a depth, since the repr of a `fixed` may itself be `int<..>`
     let mut angle = 0usize;
     for (i, t) in ts.iter().enumerate() {
@@ -198,7 +198,7 @@ pub(crate) enum V {
     Neg(Box<Val>),
     /// `<l> <op> <r>`: the operator, its bytes and its operands.
     Binary(String, Span, Box<Val>, Box<Val>),
-    /// A `fixed<iN, f>` or `int<a..=b>` type written as a call argument, as its text.
+    /// A `fixed<iN, frac: f>` or `int<a..=b>` type written as a call argument, as its text.
     Ty(String),
     /// `<v> orelse return`: the error or `none` ends the release (15.5).
     OrReturn(Box<Val>),

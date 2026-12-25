@@ -684,12 +684,13 @@ fn a_plant_and_a_layout_are_carried_and_reported_not_lowered() {
 // ~step 2b (N14-L449), step 4a (N14-L452): a `fn` the front typed is built into the image as the
 // unit `fn.<name>` and the report names it (it is no longer carried, not lowered); a `fn` the front read and cannot build
 // (outside the numeric subset, or typed with a form the mid has no lowering for) is refused at its
-// own line with the front's words; the two `fixed<i32, 31>` constants are built.
+// own line with the front's words; the two `fixed<i32, frac: 31>` constants are built.
 #[test]
 fn a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line() {
     let base = String::from_utf8(read(BLINKY)).expect("UTF-8");
-    let typed = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }";
-    let consts = "const inv_sqrt3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);";
+    let typed = "fn twice(a: A<fixed<i16, frac: 11>>) -> A<fixed<i32, frac: 11>> { return a + a; }";
+    let consts =
+        "const inv_sqrt3: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round);";
     let src = format!("{base}\n{consts}\n{typed}\n");
     let (checked, board, facts) = front(Some(&src));
     let g = context_graph(&checked.expect("checks"), &board, &facts)
@@ -704,7 +705,7 @@ fn a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line() {
     assert!(!line.contains("const"), "{line}");
     for (item, words) in [
         (
-            "fn pick(v: [2]V<fixed<i16, 11>>, i: u8) -> V<fixed<i16, 11>> { return v[i]; }",
+            "fn pick(v: [2]V<fixed<i16, frac: 11>>, i: u8) -> V<fixed<i16, frac: 11>> { return v[i]; }",
             "constant index",
         ),
         (
@@ -730,7 +731,7 @@ fn a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line() {
 
 // ---- ticket ~8BBB3TS: `shared` objects (quartzite 21.1, 29.5.5) ----
 
-const DQ: &str = "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n";
+const DQ: &str = "layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }\n";
 
 /// Blinky with `extra` appended, stages 0 to 3.
 fn graph_with(extra: &str) -> (String, Result<Graph, MidFailure>) {
@@ -764,7 +765,7 @@ fn a_shared_object_within_atomic_width_is_built_and_reported() {
 #[test]
 fn a_shared_object_wider_than_atomic_width_is_refused_at_its_line() {
     let item = "shared wide: Wide = Wide(a: 0A, b: 0A, c: 0A);";
-    let layout = "layout Wide { a: A<fixed<i16, 11>>, b: A<fixed<i16, 11>>, c: A<fixed<i16, 11>> }";
+    let layout = "layout Wide { a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>>, c: A<fixed<i16, frac: 11>> }";
     let (src, g) = graph_with(&format!("{layout}\n{item}"));
     match g {
         Err(MidFailure::Defect(MidDefect::UnsupportedAt(r))) => {
@@ -857,7 +858,8 @@ fn a_program_with_no_shared_object_has_no_rt_shared_unit() {
     assert!(out.units.iter().all(|u| u.name.as_str() != "rt.shared"));
 }
 
-const TWICE: &str = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }";
+const TWICE: &str =
+    "fn twice(a: A<fixed<i16, frac: 11>>) -> A<fixed<i32, frac: 11>> { return a + a; }";
 
 /// Stages 0 to 6 over blinky whose task `blink` also runs `stmt` first, with `item` after it.
 fn lowered_calling(stmt: &str, item: &str) -> Result<quartzite_mid::Lowered, MidFailure> {
@@ -967,8 +969,8 @@ fn a_typed_fn_binds_its_scalar_parameters_at_their_scale() {
     assert_eq!(params[0].frac, 11);
 }
 
-const MIX: &str = "fn mix(v: [2]V<fixed<i16, 11>>) -> AlphaBeta<V<fixed<i16, 11>>> { return AlphaBeta(alpha: v[0], beta: v[1]); }\n\
-fn norm(v: AlphaBeta<V<fixed<i16, 11>>>) -> V<fixed<i32, 11>> { return v.alpha + v.beta; }";
+const MIX: &str = "fn mix(v: [2]V<fixed<i16, frac: 11>>) -> AlphaBeta<V<fixed<i16, frac: 11>>> { return AlphaBeta(alpha: v[0], beta: v[1]); }\n\
+fn norm(v: AlphaBeta<V<fixed<i16, frac: 11>>>) -> V<fixed<i32, frac: 11>> { return v.alpha + v.beta; }";
 
 /// Ticket E4 (N14-L462): a declared parameter is a scalar, a list or an aggregate, by the names
 /// the front flattened it to (`v[0]`, `v.alpha`).

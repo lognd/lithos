@@ -5,7 +5,7 @@ slug = "spelling_round_half_up"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:50"
+at = "src/main.qz:1:56"
 message_contains = [".round"]
 witness = {}
 [accept]

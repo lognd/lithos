@@ -1,2 +1,2 @@
-unmodelled q_eps { q_round: add_out on i_d = derived source("sq<3,12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
+unmodelled q_eps { q_round: add_out on i_d = derived source("fixed<i15, frac: 12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
 impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..

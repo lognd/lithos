@@ -1,7 +1,7 @@
 // Temperature is carried as the NTC divider voltage: this toolchain has no temperature unit or type.
-const heat_cfg: PidCfg<V<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.5[V/V], ki: 0.01[V/(V*s)], kd: 0[V*s/V], d_filter: .identity, aw: back_calc(0.1Hz), limits: 0V..=1V);   // example values, not tuned
-const v_ntc_trip: V<fixed<i16, 11>> = 0.5V;           // divider voltage at the runaway limit (80 degC on the r25 10 kohm beta 3950 part, not verified)
-const soil_dry: V<fixed<i16, 11>> = 1V;               // a comparison is built only against a constant quantity: the layout field cannot be the threshold 
-layout Setpoint { v_set: V<fixed<i16, 11>>, v_band: V<fixed<i16, 11>> }   // a one-field (2 byte) layout fails in the backend: "load of a width other than 8 or 32 bits"
+const heat_cfg: PidCfg<V<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.5[V/V], ki: 0.01[V/(V*s)], kd: 0[V*s/V], d_filter: .identity, aw: back_calc(0.1Hz), limits: 0V..=1V);   // example values, not tuned
+const v_ntc_trip: V<fixed<i16, frac: 11>> = 0.5V;           // divider voltage at the runaway limit (80 degC on the r25 10 kohm beta 3950 part, not verified)
+const soil_dry: V<fixed<i16, frac: 11>> = 1V;               // a comparison is built only against a constant quantity: the layout field cannot be the threshold 
+layout Setpoint { v_set: V<fixed<i16, frac: 11>>, v_band: V<fixed<i16, frac: 11>> }   // a one-field (2 byte) layout fails in the backend: "load of a width other than 8 or 32 bits"
 shared setpoint: Setpoint = Setpoint(v_set: 1.25V, v_band: 0.125V);   // written by the command path (not lowered here); defaults until a command arrives
 const detents: int<1..=64> = 4;                  // encoder detents per turn; the menu angle winds on it

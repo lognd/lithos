@@ -1,1 +1,1 @@
-fn half(x: A<fixed<i16, 11>>) -> A<fixed<i16, 11>> { return (x / 2).to(A<fixed<i16, 11>>, .round); }
+fn half(x: A<fixed<i16, frac: 11>>) -> A<fixed<i16, frac: 11>> { return (x / 2).to(A<fixed<i16, frac: 11>>, .round); }

@@ -9,4 +9,4 @@ fn f(a: fixed<u32, dec: 2>, b: fixed<u32, dec: 2>) -> fixed<i32, dec: 2> { a - b
 ```
 Expected: `Q25517 pct_form_not_built` at `src/main.qz:1:76`.
 
-Fix (`accept/`): use 16-bit operands; the signed result crosses to `fixed<i32, dec: 2>` with `.to` (a decimal `uq`-origin value into a decimal `sq` is the sign crossing).
+Fix (`accept/`): use 16-bit operands; the signed result crosses to `fixed<i32, dec: 2>` with `.to` (a decimal unsigned-origin value into a decimal signed fixed is the sign crossing).

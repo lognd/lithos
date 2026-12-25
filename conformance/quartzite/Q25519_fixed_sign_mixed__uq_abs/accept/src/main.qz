@@ -1,1 +1,1 @@
-fn g(a: fixed<i16, 11>) -> fixed<i32, 11> { abs(a) }
+fn g(a: fixed<i16, frac: 11>) -> fixed<i32, frac: 11> { abs(a) }

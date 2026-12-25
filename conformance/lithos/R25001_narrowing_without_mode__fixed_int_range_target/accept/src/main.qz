@@ -18,10 +18,10 @@ runtime {
 let cause = board.reset_cause;                                 // consumed at startup (16.2)
 
 task blink(led: Pin[Output]) {
-    static x: fixed<i16, 13> = 0;
-    static y: fixed<int<0..=8192>, 13> = 0;
+    static x: fixed<i16, frac: 13> = 0;
+    static y: fixed<int<0..=8192>, frac: 13> = 0;
     static on: bool = false;
-    y = x.to(fixed<int<0..=8192>, 13>, .sat);
+    y = x.to(fixed<int<0..=8192>, frac: 13>, .sat);
     on = not on; led.set(on);
 }
 run blink(board.led)                              every 500ms budget 20us;

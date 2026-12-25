@@ -34,7 +34,7 @@ reset_ref  := reset_src | "[" reset_src ( "," reset_src )* "]"      // reset_src
 
 - The order is `name [@ offset]: type access [= reset]`, then the facts; every field ends with `;`. The order before GA-49 (`name: access type [in ..] [= reset] .. [@ offset];`) is retired (lithos 3.A). The leading word `register` is optional, and `lithos fmt` drops it inside a `regmap`.
 - The fact words (`in`, `commit` with `group`, `reset_on`) are not grammar words: the fact slot of a tabular row resolves its words in `std.facts@n` (lithos chapter 3, decisions N14-L350, N14-L354), whose rows for a regmap field are these three; `at` is the kernel clause word, and the access word is the first fact and required. A word with no row, or one in a row kind that does not admit it, is refused at stage 1 with the near-miss test (lithos 3.6). Each fact is written at most once, and `lithos fmt` orders them as listed.
-- Several idents before one `:` declare consecutive fields with identical type, access and facts (`kp, ki: sq<4,12> rw ..;`); `a, b @ 0x10` places `a` at 0x10 and `b` at the next field slot after `a`; fields are never aliased. Example: `ctrl, status @ 0x10` puts `ctrl` at 0x10 and `status` at 0x14 on a 32-bit word stride (decision N14-L685). Offsets obey three rules (decision N14-L684): two fields at one offset are `G70104 memmap_overlap`; an offset that is not aligned to the bus word, or not a multiple of the stride, is refused at stage 7 as an invalid field offset; and a memmap block whose base or size is not aligned to the bus word is refused at stage 7 as a misaligned memmap.
+- Several idents before one `:` declare consecutive fields with identical type, access and facts (`kp, ki: fixed<i16, frac: 12> rw ..;`); `a, b @ 0x10` places `a` at 0x10 and `b` at the next field slot after `a`; fields are never aliased. Example: `ctrl, status @ 0x10` puts `ctrl` at 0x10 and `status` at 0x14 on a 32-bit word stride (decision N14-L685). Offsets obey three rules (decision N14-L684): two fields at one offset are `G70104 memmap_overlap`; an offset that is not aligned to the bus word, or not a multiple of the stride, is refused at stage 7 as an invalid field offset; and a memmap block whose base or size is not aligned to the bus word is refused at stage 7 as a misaligned memmap.
 - `= reset_lit` is the field's reset value, a constant of the field's type (a literal, an enum value or a layout constructor); absent, the reset value is the type's zero (as 6.9 undriven test inputs). The value appears in the schema, the C header and `device_model`.
 - `commit at <event> [group <g>]` makes the field a committed field (Commit holds, below).
 - `reset_on <event>` returns the field to its reset value at that event (Commit holds, below); `reset_on [a, b]` lists several events.
@@ -57,9 +57,9 @@ A value that crosses from a slower or software domain into a block that consumes
 
 ```galena
 regmap ctrl_regs on bus {
-    duty_a: uq<0,16> rw commit at pwm.valley;
+    duty_a: fixed<u16, frac: 16> rw commit at pwm.valley;
     dead:   u8 rw commit at pwm.valley group g0;   // a dead-time count
-    kp, ki: sq<4,12> rw  commit at loop.sample group g1;      // atomic multi-word; never loop.step_done, which is impl-only (G70109 model_reads_impl, 6.11.1.2)
+    kp, ki: fixed<i16, frac: 12> rw  commit at loop.sample group g1;      // atomic multi-word; never loop.step_done, which is impl-only (G70109 model_reads_impl, 6.11.1.2)
 }
 ```
 

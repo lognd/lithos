@@ -5,11 +5,11 @@ Rule: a decimal constant is exact, so `0.1 * x` is the exact product `x / 10` an
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(x: fixed<i16, 11>) -> fixed<i16, 11> { return 0.1 * x; }
+fn f(x: fixed<i16, frac: 11>) -> fixed<i16, frac: 11> { return 0.1 * x; }
 ```
-Expected: `R25009 fixed_precision_lost` at `src/main.qz:1:52`.
+Expected: `R25009 fixed_precision_lost` at `src/main.qz:1:64`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-fn f(x: fixed<i16, 11>) -> fixed<i16, 11> { return (0.1 * x).to(fixed<i16, 11>, .round); }
+fn f(x: fixed<i16, frac: 11>) -> fixed<i16, frac: 11> { return (0.1 * x).to(fixed<i16, frac: 11>, .round); }
 ```

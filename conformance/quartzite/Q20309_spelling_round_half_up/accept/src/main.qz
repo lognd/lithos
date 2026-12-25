@@ -1,1 +1,1 @@
-fn narrow(x: fixed<i32, 20>) -> q15 { x.to(q15, .round, .sat) }
+fn narrow(x: fixed<i32, frac: 20>) -> q15 { x.to(q15, .round, .sat) }

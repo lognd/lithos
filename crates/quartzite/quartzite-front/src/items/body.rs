@@ -1,5 +1,5 @@
 //! The statements and expressions of a task body (quartzite 3.1, 7, 8), slice subset: `static`s and
-//! `let`s of type `bool`, an integer (`i8 i16 i32 u8 u16`) or `fixed<iN, f>`; `if`/`else`; `+ - *`
+//! `let`s of type `bool`, an integer (`i8 i16 i32 u8 u16`) or `fixed<iN, frac: f>`; `if`/`else`; `+ - *`
 //! (exact), the comparisons, `not`, unary `-` and `.to(T, ..)`.
 //!
 //! Every number carries its mantissa interval and its scale (a [`Num`]). `+ - *` never wrap: the
@@ -206,7 +206,7 @@ fn index(i: usize) -> R<u32> {
     })
 }
 
-/// `bool`, an integer or `fixed<iN, f>` from its text, spaces dropped.
+/// `bool`, an integer or `fixed<iN, frac: f>` from its text, spaces dropped.
 pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     let t: String = squeezed(text);
     let int = int_bounds;
@@ -269,8 +269,8 @@ pub(super) fn frac_fits(lo: i64, hi: i64, f: u8) -> bool {
     u32::from(f) <= bits - u32::from(lo < 0)
 }
 
-/// The widest type that fits, `fixed<i16, frac: 15>`, when `text` holds a `fixed<iN, f>` or
-/// `fixed<uN, f>` whose scale is a valid number but does not fit the width.
+/// The widest type that fits, `fixed<i16, frac: 15>`, when `text` holds a `fixed<iN, frac: f>` or
+/// `fixed<uN, frac: f>` whose scale is a valid number but does not fit the width.
 pub(super) fn fraction_misfit(text: &str) -> Option<String> {
     let t: String = squeezed(text);
     let mut rest = t.as_str();
@@ -317,14 +317,14 @@ fn scale_upto(max: u8, f: &str) -> Option<u8> {
     digits.then(|| f.parse().ok())?.filter(|f| *f <= max)
 }
 
-/// `fixed<int<lo..=hi>, f>` from the text of its repr and of its `f`: the mantissa interval and the
+/// `fixed<int<lo..=hi>, frac: f>` from the text of its repr and of its `f`: the mantissa interval and the
 /// scale, or nothing (a refusal; no bound or scale is ever clamped to fit).
 pub(super) fn fixed_int_read(repr: &str, f: &str) -> Option<(i64, i64, u8)> {
     let (lo, hi) = fixed_int_bounds(repr)?;
     Some((lo, hi, scale_digits(f.trim())?))
 }
 
-/// The mantissa interval of the repr `int<lo..=hi>` of a `fixed<int<lo..=hi>, f>` (8.1): two whole
+/// The mantissa interval of the repr `int<lo..=hi>` of a `fixed<int<lo..=hi>, frac: f>` (8.1): two whole
 /// numbers, `lo <= hi`, both inside `i32` (the body computes in 32 signed bits, so `0..=u32::MAX`
 /// is not read here, N14-L488). A bound is an optional `-` and digits, with a single `_` only
 /// between two digits; anything else is not read, and a bound is never clamped to fit.

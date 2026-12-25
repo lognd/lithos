@@ -1,1 +1,1 @@
-fn g(a: sq<9, 15>) -> sq<10, 15> { a * 2 }
+fn g(a: fixed<i24, frac: 15>) -> fixed<i25, frac: 15> { a * 2 }

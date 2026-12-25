@@ -1,1 +1,1 @@
-fn f(a: fixed<u64, 0>, b: fixed<u64, 0>) -> fixed<u64, 0> { a + b }
+fn f(a: fixed<u64, frac: 0>, b: fixed<u64, frac: 0>) -> fixed<u64, frac: 0> { a + b }

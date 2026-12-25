@@ -1,5 +1,5 @@
 //! Declared types and the items that carry them (quartzite 7, 8, lithos 4.3, 4.12, 14.5.4):
-//! quantity types `V<fixed<i16, 11>>`, `rot2<u16>`, `int<lo..=hi>`, arrays `[N]T` and named types,
+//! quantity types `V<fixed<i16, frac: 11>>`, `rot2<u16>`, `int<lo..=hi>`, arrays `[N]T` and named types,
 //! and the typed `const`, `shared`, `layout` and `fn` items. A `fn` is read to its signature; its
 //! body holds the W6 math and is not read.
 
@@ -27,9 +27,9 @@ const STD_TYPES: [(&str, usize); 6] = [
 const STD_FNS: [&str; 5] = [
     "pid(e: Q +/- auto, cfg: PidCfg<Q, U>, st: &PidState<U>, sat: SatFace, r: Q) -> U",
     "pwm_sat() -> SatFace",
-    "clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto",
-    "inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>",
-    "svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3",
+    "clarke_park(ia: A<fixed<i16, frac: 11>> +/- auto, ib: A<fixed<i16, frac: 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, frac: 11>>> +/- auto",
+    "inv_park(v: [2]V<fixed<i16, frac: 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, frac: 11>>>",
+    "svm(v: AlphaBeta<V<fixed<i16, frac: 11>>>) -> Duty3",
 ];
 
 /// The std function of dotted path `path` (`std.control.pid`, `pwm.sat`), its signature read from
@@ -189,7 +189,7 @@ pub(super) fn read_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<DeclTy> {
         return Err(rd.user_note(
             "R20102",
             at,
-            format!("`{text}` is a unit, not a type: write `{text}<repr>` with a representation, for example `{text}<fixed<i16, 11>>`"),
+            format!("`{text}` is a unit, not a type: write `{text}<repr>` with a representation, for example `{text}<fixed<i16, frac: 11>>`"),
         ));
     }
     if let Some(stop) = super::body::misfit_stop(rd, first.span(), text) {
@@ -304,7 +304,7 @@ pub(super) fn check_value(rd: &mut Rd<'_>, ty: &DeclTy, v: &Val, layouts: &[Layo
             }
             Ok(())
         }
-        // an integer literal of an integer or `fixed<iN, f>` type: the mantissa `n * 2^f` must lie
+        // an integer literal of an integer or `fixed<iN, frac: f>` type: the mantissa `n * 2^f` must lie
         // in the type's interval; nothing is wrapped or truncated
         (DeclTy::Scalar(Ty::Num(num)), V::Int(_) | V::Neg(_)) if num.dec == 0 => {
             check_int_fits(rd, num, v)

@@ -12,7 +12,7 @@
 //!
 //! A single channel takes a scalar duty the same way (N14-L491, speculative pending the owner's
 //! ruling on N14-L480 item 4, option A): the result of a built `fn` with one plain field, a
-//! `fixed<i16, f>` ratio, is clamped to `0..=hi` (`hi` from the channel's `max:`, else `100%`),
+//! `fixed<i16, frac: f>` ratio, is clamped to `0..=hi` (`hi` from the channel's `max:`, else `100%`),
 //! converted, and stored with the face of a `Saturating` parameter. A `pct<u16>` literal needs no
 //! such path: it is a ratio literal, converted exactly by the front.
 //!
@@ -263,7 +263,7 @@ fn compare(plan: &Plan, m: i64) -> i64 {
 }
 
 /// The one field of a scalar duty written to a single channel, or why the value is none: a plain
-/// `fixed<i16, f>` ratio in one word, the same shape as one field of a `Duty3` (N14-L491,
+/// `fixed<i16, frac: f>` ratio in one word, the same shape as one field of a `Duty3` (N14-L491,
 /// speculative; the clamp, the conversion and the face are those of a `Duty3` channel).
 fn scalar_field(fields: &[FieldBind]) -> Result<&FieldBind, String> {
     let [f] = fields else {
@@ -323,7 +323,7 @@ fn pct_duty3_refusal(fields: &[FieldBind], task: &Task, span: &Span) -> Result<(
     let note = format!(
         "task `{}`: a `Duty3` holds a binary ratio, but field `{}` is of a `pct` scale, and a \
          decimal `Duty3` is not built; write the triple as binary fixed (`Duty3` of \
-         `fixed<i16, 13>` fields), or convert each field with `.to(fixed<i16, 13>, .round, .sat)`",
+         `fixed<i16, frac: 13>` fields), or convert each field with `.to(fixed<i16, frac: 13>, .round, .sat)`",
         task.name, f.name
     );
     Err(MidFailure::User(vec![

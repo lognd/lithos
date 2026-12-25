@@ -1118,7 +1118,7 @@ pub struct Param {
 
 /// The mantissa interval and scale of a numeric value: the value is `m * 2^-frac * 10^-dec` for an
 /// integer `m` in `lo..=hi` (quartzite 7, 8). An integer type has `frac` 0 and `dec` 0;
-/// `fixed<iN, f>` has `frac` `f`; `pct<u16>` (100% = 10000, N14-L491) has `dec` 4. The scale is one
+/// `fixed<iN, frac: f>` has `frac` `f`; `pct<u16>` (100% = 10000, N14-L491) has `dec` 4. The scale is one
 /// exact rational, binary times decimal, and the rules of section 8 apply to it unchanged.
 /// IC-QZ bump ~M1VJFXW: `dec` added (additive).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1138,11 +1138,11 @@ pub struct Num {
 pub enum Ty {
     /// `bool`.
     Bool,
-    /// An integer or `fixed<iN, f>`.
+    /// An integer or `fixed<iN, frac: f>`.
     Num(Num),
 }
 
-/// A `static`: `bool`, an integer or a `fixed<iN, f>` number.
+/// A `static`: `bool`, an integer or a `fixed<iN, frac: f>` number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct State {
     /// The name.
@@ -1155,13 +1155,13 @@ pub struct State {
     pub span: Span,
 }
 
-/// A declared type that is no scalar: a name with type arguments, `PidState<V<fixed<i16, 11>>>`,
+/// A declared type that is no scalar: a name with type arguments, `PidState<V<fixed<i16, frac: 11>>>`,
 /// or a scalar leaf inside one (IC bump: added with the aggregate `static`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DeclTy {
-    /// `bool`, an integer or `fixed<iN, f>`.
+    /// `bool`, an integer or `fixed<iN, frac: f>`.
     Scalar(Ty),
-    /// A quantity `<unit><<repr>>`, `V<fixed<i16, 11>>`: the unit as written and its
+    /// A quantity `<unit><<repr>>`, `V<fixed<i16, frac: 11>>`: the unit as written and its
     /// representation (lithos 4.3, quartzite 7).
     Quantity {
         /// The unit head, `V`, `A`, `Hz`, `s`.
@@ -1198,7 +1198,7 @@ pub enum DeclTy {
 }
 
 /// A `static` of an aggregate type, initialised `.zero` (its lifecycle `init`), as
-/// `static st: PidState<V<fixed<i16, 11>>> = .zero;` (IC bump: added with the aggregate `static`).
+/// `static st: PidState<V<fixed<i16, frac: 11>>> = .zero;` (IC bump: added with the aggregate `static`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggState {
     /// The name.
@@ -1261,8 +1261,8 @@ pub enum ConstVal {
     List(Vec<ConstVal>),
     /// `true` or `false`.
     Bool(bool),
-    /// A number of a `fixed<iN, f>` type, exact (IC-QZ bump, N14-L449, additive): `mant` is the
-    /// value times `2^frac`, as `(1 / sqrt(3)).to(fixed<i32, 31>, .round)` rounds it once.
+    /// A number of a `fixed<iN, frac: f>` type, exact (IC-QZ bump, N14-L449, additive): `mant` is the
+    /// value times `2^frac`, as `(1 / sqrt(3)).to(fixed<i32, frac: 31>, .round)` rounds it once.
     Fixed {
         /// The mantissa, inside the interval of the declared type.
         mant: i64,

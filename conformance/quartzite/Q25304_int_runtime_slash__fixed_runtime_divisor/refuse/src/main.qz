@@ -1,1 +1,1 @@
-fn ratio(u: V<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> fixed<i32, 11> { u / v }
+fn ratio(u: V<fixed<i16, frac: 11>>, v: V<fixed<i16, frac: 11>>) -> fixed<i32, frac: 11> { u / v }

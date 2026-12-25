@@ -5,8 +5,8 @@ Rule: aligning `a` (32 integer bits) to `n = 40` needs 72 bits, over 64; the mes
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(a: fixed<i32, 0>, b: fixed<i64, 40>) -> fixed<i64, 40> { a + b }
+fn f(a: fixed<i32, frac: 0>, b: fixed<i64, frac: 40>) -> fixed<i64, frac: 40> { a + b }
 ```
-Expected: `Q25505 fixed_scales_mixed` at `src/main.qz:1:63`.
+Expected: `Q25505 fixed_scales_mixed` at `src/main.qz:1:81`.
 
 Fix (`accept/`): narrow `b` to `n = 0` with a rounding word and a range word.

@@ -1,1 +1,1 @@
-lower plant(cuprite:esc_f.drive_a) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
+lower plant(cuprite:esc_f.drive_a) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)

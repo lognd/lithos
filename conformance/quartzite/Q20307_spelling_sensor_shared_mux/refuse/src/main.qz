@@ -1,1 +1,1 @@
-mux ia_latest: shared A<fixed<i16, 11>> +/- auto from ia every 1ms;
+mux ia_latest: shared A<fixed<i16, frac: 11>> +/- auto from ia every 1ms;

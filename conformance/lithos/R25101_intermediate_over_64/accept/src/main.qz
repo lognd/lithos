@@ -1,1 +1,1 @@
-fn f(a: fixed<i32, 0>) -> fixed<i32, 0> { return a.mul_div(a, 1, .round); }
+fn f(a: fixed<i32, frac: 0>) -> fixed<i32, frac: 0> { return a.mul_div(a, 1, .round); }

@@ -1,2 +1,2 @@
 const n: i16 = 5;
-fn f() -> fixed<i16, 11> { 5.0 }
+fn f() -> fixed<i16, frac: 11> { 5.0 }

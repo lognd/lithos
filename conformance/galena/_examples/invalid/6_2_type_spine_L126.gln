@@ -4,10 +4,10 @@ let h: u8 = x.to(u8, .exact);                 // proved: 0..=200 fits u8
 let lt = s.widen(9) < uv.to_signed();         // i<9> < i<9>
 let sum: u8 = a + b;                          // G22101 width_overflow: u<9> into u8; fix-it .to(u8, .wrap | .sat | .check)
 
-// c: sq<3,12>; th: turn<16>; th_ref: turn<16>
-let acc = c * c;                              // sq<6,24>
-let y: sq<2,8> = acc.to(sq<2,8>, .sat, .round_half_even);
-let y2: sq<2,8> = acc.to(sq<2,8>, .sat);        // G22301 fixed_point_rounding_missing: the rounding mode is required
+// c: fixed<i15, frac: 12>; th: turn<16>; th_ref: turn<16>
+let acc = c * c;                              // fixed<i30, frac: 24>
+let y: fixed<i10, frac: 8> = acc.to(fixed<i10, frac: 8>, .sat, .round_half_even);
+let y2: fixed<i10, frac: 8> = acc.to(fixed<i10, frac: 8>, .sat);        // G22301 fixed_point_rounding_missing: the rounding mode is required
 let err = th - th_ref;                        // dturn<16>, wraps by definition
 let el = th * 4;                              // turn<16>: four pole pairs
 let bad = th - 3;                             // G22302 turn_mixed_with_int: 3 would mean 3 LSB of a turn

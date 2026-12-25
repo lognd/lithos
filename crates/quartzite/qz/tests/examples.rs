@@ -223,7 +223,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // of `regen` (~QNF1KGZ), the `adc1.eos -> run` line, and the claim items. The mid builds the
     // event run (22.2) and carries the `plant` as not lowered; it stops at the first item an image
     // needs and no lowering holds yet.
-    // Step 2a (N14-L448): the front types the fn bodies and the two `fixed<i32, 31>` constants.
+    // Step 2a (N14-L448): the front types the fn bodies and the two `fixed<i32, frac: 31>` constants.
     // Step 2b (N14-L449): the constants are evaluated to their mantissas and the typed fns are
     // carried (no body calls them yet). Ticket ~8BBB3TS builds the `shared` (see below).
     assert!(!all.contains("`fixed`"), "{all}");
@@ -773,13 +773,13 @@ fn an_apogee_fc_variant_with_scalar_consts_builds() {
         &ws,
         "firmware/apogee.qz",
         "task flight(f: Latest<Fix>) {",
-        "const lim: u16 = 100;\nconst arm_on: bool = true;\nconst half: fixed<i16, 8> = (1 / 2).to(fixed<i16, 8>, .round);\n\ntask flight(f: Latest<Fix>) {",
+        "const lim: u16 = 100;\nconst arm_on: bool = true;\nconst half: fixed<i16, frac: 8> = (1 / 2).to(fixed<i16, frac: 8>, .round);\n\ntask flight(f: Latest<Fix>) {",
     );
     edit_source(
         &ws,
         "firmware/apogee.qz",
         "    static ticks: u16 = 0;",
-        "    static ticks: u16 = 0;\n    static live: bool = false;\n    static mark: u16 = 0;\n    static w: fixed<i16, 8> = 0.0;",
+        "    static ticks: u16 = 0;\n    static live: bool = false;\n    static mark: u16 = 0;\n    static w: fixed<i16, frac: 8> = 0.0;",
     );
     edit_source(
         &ws,
@@ -909,7 +909,7 @@ fn an_apogee_fc_variant_with_u32_compares_builds() {
 #[test]
 fn u32_outside_a_task_state_and_let_stays_refused() {
     for (tag, decl) in [
-        ("fixed", "    static big: fixed<u32, 4> = 0.0;"),
+        ("fixed", "    static big: fixed<u32, frac: 4> = 0.0;"),
         ("pct", "    static big: pct<u32> = 0;"),
     ] {
         let ws = stress_copy_as("apogee_fc", &format!("apogee_u32o_{tag}"));
@@ -1007,7 +1007,7 @@ fn a_u32_conversion_beyond_the_two_words_is_refused() {
     for (tag, stmt, want) in [
         ("u16", "    ticks = big.to(u16, .sat);", 3),
         ("check", "    back = big.to(i32, .check);", 3),
-        ("scale", "    back = big.to(fixed<i32, -4>, .sat);", 3),
+        ("scale", "    back = big.to(fixed<i32, frac: -4>, .sat);", 3),
         ("nomode", "    back = big.to(i32);", 1),
     ] {
         let ws = stress_copy_as("apogee_fc", &format!("apogee_u32cv_{tag}"));

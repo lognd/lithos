@@ -1,2 +1,2 @@
-const v_ref: V<fixed<i16, 10>> = 24V;
-fn mix(i: A<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> A<fixed<i32, 11>> { (i * (v / v_ref)).to(A<fixed<i32, 11>>, .round) }
+const v_ref: V<fixed<i16, frac: 10>> = 24V;
+fn mix(i: A<fixed<i16, frac: 11>>, v: V<fixed<i16, frac: 11>>) -> A<fixed<i32, frac: 11>> { (i * (v / v_ref)).to(A<fixed<i32, frac: 11>>, .round) }

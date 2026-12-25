@@ -150,14 +150,14 @@ G.1 (prelude):
 
 ```quartzite
 const pole_pairs: int<1..=32> = 7;
-const v_bus_nom: V<fixed<i16, 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
-const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
-const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
-layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
+const v_bus_nom: V<fixed<i16, frac: 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
+const cfg_d: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
+const cfg_q: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
+layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }
 shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the command path; zero until armed
-fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
-fn inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>;
-fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3;
+fn clarke_park(ia: A<fixed<i16, frac: 11>> +/- auto, ib: A<fixed<i16, frac: 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, frac: 11>>> +/- auto;
+fn inv_park(v: [2]V<fixed<i16, frac: 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, frac: 11>>>;
+fn svm(v: AlphaBeta<V<fixed<i16, frac: 11>>>) -> Duty3;
 ```
 
 The three function bodies are pure fixed-point arithmetic and are shipped with the conformance workspace (`conformance/quartzite/_fixtures/g1_workspace/firmware/prelude.qz`, the "G.1 workspace" of CARDS); their signatures above are normative.
@@ -189,8 +189,8 @@ let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
 let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
 let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
-    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
-    static st_q: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
+    static st_q: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
     let rf = r.get() orelse return;
     let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
@@ -244,7 +244,7 @@ task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
 task regen(vbus: Sensor<auto>) {
     let v = vbus.read() orelse return;
     unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }
-    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, 16>, .floor) within 10us orelse fault(.brake_link); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, 16>, .floor) within 10us orelse fault(.brake_link); }             // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, 16> (galena uq<0,16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
+    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, frac: 16>, .floor) within 10us orelse fault(.brake_link); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, frac: 16>, .floor) within 10us orelse fault(.brake_link); }             // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, frac: 16> (galena fixed<u16, frac: 16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
 }
 run bus(cmd) every 1ms deadline 1ms budget 100us;
 run regen(vbus) every 20us deadline 20us budget 4us;                // the transaction is a `waits` suspension (S_i <= 6.1us, 21.3), charged in R_i, not in the budget

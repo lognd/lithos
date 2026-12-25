@@ -1,18 +1,18 @@
 const pole_pairs: int<1..=32> = 7;
-const v_bus_nom: V<fixed<i16, 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
-const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
-const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
-layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
+const v_bus_nom: V<fixed<i16, frac: 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
+const cfg_d: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
+const cfg_q: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
+layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }
 shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the command path; zero until armed
-fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto {   // lithos 14.5.4: amplitude-invariant Clarke, then Park at theta
+fn clarke_park(ia: A<fixed<i16, frac: 11>> +/- auto, ib: A<fixed<i16, frac: 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, frac: 11>>> +/- auto {   // lithos 14.5.4: amplitude-invariant Clarke, then Park at theta
     let alpha = ia;
     let beta = (ia + 2 * ib) / sqrt(3);
     return Dq(d: alpha * cos(theta) + beta * sin(theta), q: beta * cos(theta) - alpha * sin(theta));
 }
-fn inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>> {   // lithos 14.5.4: inverse Park
+fn inv_park(v: [2]V<fixed<i16, frac: 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, frac: 11>>> {   // lithos 14.5.4: inverse Park
     return AlphaBeta(alpha: v[0] * cos(theta) - v[1] * sin(theta), beta: v[0] * sin(theta) + v[1] * cos(theta));
 }
-fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3 {   // lithos 14.5.4: min-max zero-sequence injection over v_bus_nom; no clamp (std.pwm3 max: 88% clamps and reports pwm.sat)
+fn svm(v: AlphaBeta<V<fixed<i16, frac: 11>>>) -> Duty3 {   // lithos 14.5.4: min-max zero-sequence injection over v_bus_nom; no clamp (std.pwm3 max: 88% clamps and reports pwm.sat)
     let u_a = v.alpha;
     let u_b = -v.alpha / 2 + sqrt(3) / 2 * v.beta;
     let u_c = -v.alpha / 2 - sqrt(3) / 2 * v.beta;

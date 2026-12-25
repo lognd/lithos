@@ -1,1 +1,1 @@
-fn g(a: sq<9, 15>, b: sq<9, 15>) -> sq<9, 15> { (a * b).to(sq<9, 15>, .round, .sat) }
+fn g(a: fixed<i24, frac: 15>, b: fixed<i24, frac: 15>) -> fixed<i24, frac: 15> { (a * b).to(fixed<i24, frac: 15>, .round, .sat) }

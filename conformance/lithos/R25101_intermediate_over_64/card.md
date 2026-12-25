@@ -5,11 +5,11 @@ Rule: a result needing more than 64 bits is refused; the named wide primitives (
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(a: fixed<i32, 0>) -> fixed<i32, 0> { return ((a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a)).to(fixed<i32, 0>, .round); }
+fn f(a: fixed<i32, frac: 0>) -> fixed<i32, frac: 0> { return ((a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a)).to(fixed<i32, frac: 0>, .round); }
 ```
-Expected: `R25101 intermediate_over_64` at `src/main.qz:1:51`.
+Expected: `R25101 intermediate_over_64` at `src/main.qz:1:63`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-fn f(a: fixed<i32, 0>) -> fixed<i32, 0> { return a.mul_div(a, 1, .round); }
+fn f(a: fixed<i32, frac: 0>) -> fixed<i32, frac: 0> { return a.mul_div(a, 1, .round); }
 ```

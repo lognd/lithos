@@ -4,7 +4,7 @@ module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out b
     regmap regs on bus { enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
-    model { state integ: sq<8,12> = 0 sat(-4.0, 4.0); action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..; no reset_on wd.trip, no hold
-    inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(uq<0,16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
+    model { state integ: fixed<i20, frac: 12> = 0 sat(-4.0, 4.0); action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..; no reset_on wd.trip, no hold
+    inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(fixed<u16, frac: 16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }

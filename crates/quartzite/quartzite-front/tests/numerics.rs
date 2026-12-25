@@ -84,7 +84,7 @@ fn num(lo: i64, hi: i64, frac: u8) -> Ty {
 #[test]
 fn integer_and_fixed_states_carry_their_interval_and_scale() {
     let items = ok(
-        "task blink(led: Pin[Output]) { static n: u8 = 7; static g: fixed<i16, 11> = -1.5; \
+        "task blink(led: Pin[Output]) { static n: u8 = 7; static g: fixed<i16, frac: 11> = -1.5; \
                     static on: bool = true; led.set(on); }",
     );
     let st = &items.tasks[0].states;
@@ -138,7 +138,7 @@ fn let_if_else_and_exact_operators_are_read_typed() {
 fn multiply_adds_scales() {
     // 4 * 3 fixed multiply: scales add, so the product is not a store into scale 11.
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static a: fixed<i16, 11> = 0; static on: bool = false; \
+        "task blink(led: Pin[Output]) { static a: fixed<i16, frac: 11> = 0; static on: bool = false; \
          a = a * a; led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
@@ -180,36 +180,36 @@ fn a_written_mode_makes_the_narrowing_a_conversion() {
 #[test]
 fn mixed_scales_in_one_operation_are_q25505() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static a: fixed<i16, 11> = 0; static b: fixed<i16, 15> = 0; \
-         static s: fixed<i32, 15> = 0; static on: bool = false; s = (a + b).to(fixed<i32, 15>); \
+        "task blink(led: Pin[Output]) { static a: fixed<i16, frac: 11> = 0; static b: fixed<i16, frac: 15> = 0; \
+         static s: fixed<i32, frac: 15> = 0; static on: bool = false; s = (a + b).to(fixed<i32, frac: 15>); \
          led.set(on); }",
     ));
     assert_eq!(c, ["Q25505"]);
     // each operand written at the common scale is accepted
     ok(
-        "task blink(led: Pin[Output]) { static a: fixed<i16, 11> = 0; static b: fixed<i16, 15> = 0; \
-        static s: fixed<i32, 15> = 0; static on: bool = false; \
-        s = a.to(fixed<i32, 15>) + b.to(fixed<i32, 15>); led.set(on); }",
+        "task blink(led: Pin[Output]) { static a: fixed<i16, frac: 11> = 0; static b: fixed<i16, frac: 15> = 0; \
+        static s: fixed<i32, frac: 15> = 0; static on: bool = false; \
+        s = a.to(fixed<i32, frac: 15>) + b.to(fixed<i32, frac: 15>); led.set(on); }",
     );
 }
 
 #[test]
 fn a_coarser_scale_needs_a_rounding_word() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static a: fixed<i32, 15> = 0; static s: fixed<i16, 11> = 0; \
-         static on: bool = false; s = a.to(fixed<i16, 11>); led.set(on); }",
+        "task blink(led: Pin[Output]) { static a: fixed<i32, frac: 15> = 0; static s: fixed<i16, frac: 11> = 0; \
+         static on: bool = false; s = a.to(fixed<i16, frac: 11>); led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
     ok(
-        "task blink(led: Pin[Output]) { static a: fixed<i32, 15> = 0; static s: fixed<i16, 11> = 0; \
-        static on: bool = false; s = a.to(fixed<i16, 11>, .round, .sat); led.set(on); }",
+        "task blink(led: Pin[Output]) { static a: fixed<i32, frac: 15> = 0; static s: fixed<i16, frac: 11> = 0; \
+        static on: bool = false; s = a.to(fixed<i16, frac: 11>, .round, .sat); led.set(on); }",
     );
 }
 
 #[test]
 fn a_fixed_literal_must_be_exact() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static s: fixed<i16, 4> = 0.1; static on: bool = false; \
+        "task blink(led: Pin[Output]) { static s: fixed<i16, frac: 4> = 0.1; static on: bool = false; \
          led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
@@ -246,7 +246,7 @@ fn a_let_is_visible_to_its_block_only() {
 fn a_state_of_an_aggregate_type_is_zero_initialised_and_read_by_its_type() {
     use quartzite_front::DeclTy;
     let items = ok("task blink(led: Pin[Output]) { static on: bool = false; \
-         static st: PidState<V<fixed<i16, 11>>> = .zero; led.set(on); }");
+         static st: PidState<V<fixed<i16, frac: 11>>> = .zero; led.set(on); }");
     let t = &items.tasks[0];
     assert_eq!(t.states.len(), 1, "the scalar state is unchanged");
     assert_eq!(t.aggregates.len(), 1);
@@ -375,7 +375,7 @@ fn a_bare_slash_on_numbers_is_q25304() {
 fn a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors() {
     // x at scale 2^-8 over 1.5 (scale 2^-1, mantissa 3): (x << 1) /_ 3 at scale 2^-8
     let items = ok(
-        "task blink(led: Pin[Output]) { static x: fixed<i16, 8> = 0.5; \
+        "task blink(led: Pin[Output]) { static x: fixed<i16, frac: 8> = 0.5; \
          static on: bool = false; let d = 1.5; let q = x /_ d; led.set(on); }",
     );
     let t = &items.tasks[0];
@@ -392,7 +392,7 @@ fn a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors() {
 #[test]
 fn a_dividend_that_does_not_fit_32_bits_after_the_shift_is_not_built() {
     let got = with_task(
-        "task blink(led: Pin[Output]) { static x: fixed<i32, 15> = 0; static on: bool = false; \
+        "task blink(led: Pin[Output]) { static x: fixed<i32, frac: 15> = 0; static on: bool = false; \
          let d = 1.5; let q = x /_ d; led.set(on); }",
     );
     let Err(FrontFailure::Defect(d)) = got else {
@@ -565,9 +565,9 @@ const TYPES: [T; 17] = [
     T("u16", 0, 65535, 0, 0),
     T("i16", -32768, 32767, 0, 0),
     T("i32", -(1 << 31), (1 << 31) - 1, 0, 0),
-    T("fixed<i16, 13>", -32768, 32767, 13, 0),
-    T("fixed<i16, 15>", -32768, 32767, 15, 0),
-    T("fixed<i32, 31>", -(1 << 31), (1 << 31) - 1, 31, 0),
+    T("fixed<i16, frac: 13>", -32768, 32767, 13, 0),
+    T("fixed<i16, frac: 15>", -32768, 32767, 15, 0),
+    T("fixed<i32, frac: 31>", -(1 << 31), (1 << 31) - 1, 31, 0),
     T("pct<u16>", 0, 65535, 0, 4),
     // the ranged pct (Q11): the same scale, a narrower interval
     T("pct<u16, 0%..=100%>", 0, 10_000, 0, 4),
@@ -943,25 +943,25 @@ fn pct_to_pct_widening_and_the_range_words() {
 }
 
 /// pct to a binary fixed type and back goes through `.to` with a rounding word; a bare mix is
-/// `Q25505` (same rule as `fixed<i16, 13>` beside `fixed<i16, 15>`).
+/// `Q25505` (same rule as `fixed<i16, frac: 13>` beside `fixed<i16, frac: 15>`).
 #[test]
 fn pct_beside_fixed_follows_the_scale_rules() {
     let task = |s: &str| {
         outcome(&format!(
-            "task blink(led: Pin[Output]) {{ static p: pct<u16> = 10%; static q: fixed<i16, 13> = 0.5; \
+            "task blink(led: Pin[Output]) {{ static p: pct<u16> = 10%; static q: fixed<i16, frac: 13> = 0.5; \
              static on: bool = false; {s} led.set(on); }}"
         ))
     };
     let code = |c: &str| Out::Code(c.to_owned());
     assert_eq!(task("let r = p + q;"), code("Q25505"));
     assert_eq!(task("on = p < q;"), code("Q25505"));
-    assert_eq!(task("let r = p.to(fixed<i16, 13>);"), code("R25009"));
+    assert_eq!(task("let r = p.to(fixed<i16, frac: 13>);"), code("R25009"));
     assert_eq!(
-        task("let r = p.to(fixed<i16, 13>, .round);"),
+        task("let r = p.to(fixed<i16, frac: 13>, .round);"),
         code("R25001")
     );
     assert_eq!(
-        task("let r = p.to(fixed<i16, 13>, .round, .sat); on = r == q;"),
+        task("let r = p.to(fixed<i16, frac: 13>, .round, .sat); on = r == q;"),
         Out::Ok
     );
     assert_eq!(

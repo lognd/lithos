@@ -5,7 +5,7 @@ slug = "fixed_sign_mixed"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:59"
+at = "src/main.qz:1:77"
 message_contains = ["sign", ".to", "abs"]
 witness = {}
 [accept]

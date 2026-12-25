@@ -10,8 +10,8 @@ let a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105
 let b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
 let c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
 let pwm = std.pwm3(a, b, c);
-fn lo(x: i16) -> fixed<int<0..=8192>, 13> { x.to(fixed<int<0..=8192>, 13>, .round, .sat) }
-fn hi(x: i16) -> fixed<int<0..=9000>, 13> { x.to(fixed<int<0..=9000>, 13>, .round, .sat) }
+fn lo(x: i16) -> fixed<int<0..=8192>, frac: 13> { x.to(fixed<int<0..=8192>, frac: 13>, .round, .sat) }
+fn hi(x: i16) -> fixed<int<0..=9000>, frac: 13> { x.to(fixed<int<0..=9000>, frac: 13>, .round, .sat) }
 task chop(pwm: Pwm3) {
     pwm.duty([lo(1), hi(2), lo(3)]) commit at tim1.update;
 }
@@ -20,6 +20,6 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf chop; }
 ```
 Expected: `Q25513 duty_out_of_range` at `src/main.qz:9:5`.
 
-Fix (`accept/`): give field `b` the interval `0..=8192` with `.to(fixed<int<0..=8192>, 13>, .round, .sat)`.
+Fix (`accept/`): give field `b` the interval `0..=8192` with `.to(fixed<int<0..=8192>, frac: 13>, .round, .sat)`.
 
 Run by `crates/quartzite/qz/tests/pwm_cases.rs` on the board of `examples/bldc_esc` once the case is listed there (the fragment follows the firmware preamble).

@@ -15,17 +15,17 @@ Shared fixtures. "The fabric fixture" is a second source file `src/fabric.gln` h
 - Evidence: (no mined commit; rule from 6.2, No width inference).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module scale(x: sq<3,12>, y: out sq<2,8>) on sys side controller {
-    let acc = x * x;                          // sq<6,24>
-    y = acc.to(sq<2,8>, .sat);                 // round argument missing
+module scale(x: fixed<i15, frac: 12>, y: out fixed<i10, frac: 8>) on sys side controller {
+    let acc = x * x;                          // fixed<i30, frac: 24>
+    y = acc.to(fixed<i10, frac: 8>, .sat);                 // round argument missing
 }
 ```
 - Expected: `G22301 fixed_point_rounding_missing`, layer galena stage 2 (types), emitter `galena`, at `src/main.gln:3:9`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module scale(x: sq<3,12>, y: out sq<2,8>) on sys side controller {
-    let acc = x * x;                          // sq<6,24>
-    y = acc.to(sq<2,8>, .sat, .round_half_even);
+module scale(x: fixed<i15, frac: 12>, y: out fixed<i10, frac: 8>) on sys side controller {
+    let acc = x * x;                          // fixed<i30, frac: 24>
+    y = acc.to(fixed<i10, frac: 8>, .sat, .round_half_even);
 }
 ```
 - Why better: The rounding direction sets the DC bias of every narrowed sample; naming it makes the bias a reviewed choice instead of a tool default.
@@ -158,8 +158,8 @@ allow = []
 ```galena
 module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sys side controller {
     regmap regs on bus {
-        kp: sq<4,12> rw commit at step_done group g1;
-        ki: sq<4,12> rw commit at cap_evt group g1;   // same group, other event and domain
+        kp: fixed<i16, frac: 12> rw commit at step_done group g1;
+        ki: fixed<i16, frac: 12> rw commit at cap_evt group g1;   // same group, other event and domain
     }
 }
 ```
@@ -169,8 +169,8 @@ module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sy
 ```galena
 module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sys side controller {
     regmap regs on bus {
-        kp: sq<4,12> rw commit at step_done group g1;
-        ki: sq<4,12> rw commit at step_done group g1;
+        kp: fixed<i16, frac: 12> rw commit at step_done group g1;
+        ki: fixed<i16, frac: 12> rw commit at step_done group g1;
     }
 }
 ```
@@ -195,16 +195,16 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Plant-solver lowering, rule L3).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 100ns, num: sq<5,18>, schedule: serial(macs: 1), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<fixed<i15, frac: 12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 100ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 1), modes: table)
     encloses within(derived);
 ```
 - Fixtures: `refuse/carries/cuprite_esc_f_drive_a_fit2.json` (`Plant@1`, `Fit@1`); `step_dom` at 100 MHz.
 - Expected: `G50301 solver_step_overrun`, layer galena stage 5 (solver lowering budget), emitter `galena`, at `src/main.gln:2:86`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<fixed<i15, frac: 12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)
     encloses within(derived);
 ```
 - Why better: A solver that overruns its step silently stretches simulated time; checking latency against `ts.cycles_in(step_dom, .down)` refuses it at build.
@@ -228,7 +228,7 @@ allow = []
 - Evidence: [A] enjoy-digital/litex@7b5515c and [A] lowRISC/opentitan@86db2898 (combinational PWM outputs glitched at reset or on shared-register writes; both fixed by registering every output).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
+module pwm1(duty: fixed<u16, frac: 16>, out_a: out bool) on sys {
     impl { state count: u16 = 0; count +%= 1;
            out_a = count < duty; }           // comparator straight to the pin
 }
@@ -236,7 +236,7 @@ module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
 - Expected: `G50401 output_unregistered`, layer galena stage 5 (I/O rules), emitter `galena`, at `src/main.gln:3:12`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
+module pwm1(duty: fixed<u16, frac: 16>, out_a: out bool) on sys {
     impl { state count: u16 = 0; count +%= 1;
            state out_q: bool = false; out_q = count < duty; out_a = out_q; }
 }
@@ -262,15 +262,15 @@ allow = []
 - Evidence: [A] chmousset/hmmc@51fbd17 (a float-to-fixed range formula was wrong and was corrected with added asserts; Q-format range bookkeeping by hand fails).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module integ(e: sq<3,12>, step_done: event<sys>, y: out sq<4,12>) on sys side controller {
-    model { state acc: sq<4,12> = 0; action step when step_done { acc = acc + e; } }   // unbounded sum
+module integ(e: fixed<i15, frac: 12>, step_done: event<sys>, y: out fixed<i16, frac: 12>) on sys side controller {
+    model { state acc: fixed<i16, frac: 12> = 0; action step when step_done { acc = acc + e; } }   // unbounded sum
 }
 ```
 - Expected: `G60401 range_unprovable`, layer galena stage 6 (interval widths), emitter `galena`, at `src/main.gln:2:67`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module integ(e: sq<3,12>, step_done: event<sys>, y: out sq<4,12>) on sys side controller {
-    model { state acc: sq<4,12> = 0 sat(-8.0, 8.0); action step when step_done { acc = (acc + e).to(sq<4,12>, .sat, .trunc); } }
+module integ(e: fixed<i15, frac: 12>, step_done: event<sys>, y: out fixed<i16, frac: 12>) on sys side controller {
+    model { state acc: fixed<i16, frac: 12> = 0 sat(-8.0, 8.0); action step when step_done { acc = (acc + e).to(fixed<i16, frac: 12>, .sat, .trunc); } }
 }
 ```
 - Why better: The width is either proved from intervals or the compiler names the sufficient width; nothing is guessed.
@@ -294,16 +294,16 @@ allow = []
 - Evidence: [B] Typhoon HIL documentation, FAQ on the simulation time step (N > 10 acceptable, N > 100 high fidelity).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 10us, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<fixed<i15, frac: 12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 10us, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)
     encloses within(derived);
 ```
 - Fixtures: as `G50301 solver_step_overrun`, controller carrier 20 kHz.
 - Expected: `G60402 step_too_coarse`, layer galena stage 6 (solver lowering, carrier/step ratio), emitter `galena`, at `src/main.gln:2:60`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<fixed<i15, frac: 12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)
     encloses within(derived);
 ```
 - Why better: Below ten steps per carrier period the rig cannot represent the switching ripple the controller is tested against.
@@ -395,7 +395,7 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip; }
+    regmap regs on bus { duty: fixed<u16, frac: 16> rw commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: false);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: true);
@@ -409,7 +409,7 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
 module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+    regmap regs on bus { duty: fixed<u16, frac: 16> rw commit at pwm.valley reset_on wd.trip;
                          enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
@@ -444,8 +444,8 @@ module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out b
     regmap regs on bus { enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
-    model { state integ: sq<8,12> = 0 sat(-4.0, 4.0); action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..; no reset_on wd.trip, no hold
-    inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(uq<0,16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
+    model { state integ: fixed<i20, frac: 12> = 0 sat(-4.0, 4.0); action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..; no reset_on wd.trip, no hold
+    inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(fixed<u16, frac: 16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
 ```
@@ -459,8 +459,8 @@ module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out b
     regmap regs on bus { enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
-    model { state integ: sq<8,12> = 0 reset_on [wd.trip] sat(-4.0, 4.0); action hold when wd.trip or regs.enable != .enabled { integ = 0.0; } action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..
-    inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(uq<0,16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
+    model { state integ: fixed<i20, frac: 12> = 0 reset_on [wd.trip] sat(-4.0, 4.0); action hold when wd.trip or regs.enable != .enabled { integ = 0.0; } action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..
+    inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(fixed<u16, frac: 16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
 ```
@@ -519,13 +519,13 @@ allow = []
 - Evidence: (no mined commit; rule from 6.11.1.2, 6.11.3 step 4, and CANON K2).
 - Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 46 replaced by:
 ```galena
-        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.95 commit at pwm.valley reset_on wd.trip;   // authored range 0..=0.95
+        duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.95 commit at pwm.valley reset_on wd.trip;   // authored range 0..=0.95
 ```
 - Fixtures: cuprite `esc_f` rows: `require duty_max <= board.i_a.duty_max_allowed proved_by galena:foc_current`, `t_valid.hi` 2.26 us; `board.i_a.t_sample` 0.5 us.
 - Expected: `C53701 settle_window`, layer galena stage 7, prover of the CANON K2 row (RTL PWM), emitter `galena`, at `src/main.gln:46:44`.
 - Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 46 is:
 ```galena
-        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
+        duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
 ```
 - Why better: The clamp that firmware or fabric enforces is checked against the board's settling numbers, so a duty range that blinds the current sensor is refused before it is measured as noise.
 - Test stanza (`conformance/galena/C53701_settle_window/expect.toml`):
@@ -621,7 +621,7 @@ module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `{
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
 module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+    regmap regs on bus { duty: fixed<u16, frac: 16> rw commit at pwm.valley reset_on wd.trip;
                          enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
@@ -663,7 +663,7 @@ module bridge(gates: out bits<2>) on sys side controller {
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
 module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+    regmap regs on bus { duty: fixed<u16, frac: 16> rw commit at pwm.valley reset_on wd.trip;
                          enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
@@ -734,12 +734,12 @@ allow = []
 - Evidence: [A] lowRISC/opentitan@b2a422bb (a new duty could land mid-pulse; fixed by switching only at a legal boundary).
 - Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 46 replaced by:
 ```galena
-        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
+        duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
 ```
 - Expected: `T20202 commit_point_missing`, layer galena stage 2 (commit holds, cross-product rule), emitter `galena`, at `src/main.gln:46:9`.
 - Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 46 is:
 ```galena
-        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
+        duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
 ```
 - Why better: The commit event is a declared fact of the field, so the holding register and its crossing are derived and the duty changes only at the valley.
 - Test stanza (`conformance/galena/T20202_commit_point_missing/expect.toml`):
@@ -820,12 +820,12 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Relation row).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-impl refines model map { integ_q = acc_q.to(sq<8,12>, .check, .trunc) } { }   // ..; test `b2b` runs it at `twin(impl)`; the model's `step` narrows `integ_q` with `.round_half_even`
+impl refines model map { integ_q = acc_q.to(fixed<i20, frac: 12>, .check, .trunc) } { }   // ..; test `b2b` runs it at `twin(impl)`; the model's `step` narrows `integ_q` with `.round_half_even`
 ```
 - Expected: `G70101 refines_counterexample`, layer galena stage 7 (refinement), emitter `galena`, at `src/main.gln:1:1`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-impl refines model map { integ_q = acc_q.to(sq<8,12>, .check, .round_half_even) } { }   // ..; the map narrows as the model's `step` does
+impl refines model map { integ_q = acc_q.to(fixed<i20, frac: 12>, .check, .round_half_even) } { }   // ..; the map narrows as the model's `step` does
 ```
 - Why better: Fixed-point values at mapped points must match exactly; a mismatch is a real disagreement, not tolerance noise.
 - Test stanza (`conformance/galena/G70101_refines_counterexample__fixed_point/expect.toml`):
@@ -887,7 +887,7 @@ module foc_current() on sys side controller {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module foc_current() on sys side controller {
-    impl refines model within(derived) map { integ_q = acc_q.to(sq<8,12>, .check, .trunc) } { }   // ..
+    impl refines model within(derived) map { integ_q = acc_q.to(fixed<i20, frac: 12>, .check, .trunc) } { }   // ..
 }
 ```
 - Why better: A controller is checked as refining its model and a plant solver as enclosing its dynamics; mixing them inverts the soundness direction.
@@ -918,7 +918,7 @@ impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 - Expected: `R26324 eps_unaccounted`, layer relation check (6.4 rule R2), emitter `kernel(relation_check)`, at `src/main.gln:2:20`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-unmodelled q_eps { q_round: add_out on i_d = derived source("sq<3,12> lsb of acc_d") retire: proof }
+unmodelled q_eps { q_round: add_out on i_d = derived source("fixed<i15, frac: 12> lsb of acc_d") retire: proof }
 impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 ```
 - Why better: Every tolerance is a list of named, sourced, retirable terms; an empty eps would be an unexplained number.
@@ -1001,13 +1001,13 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Plant-solver lowering, and CANON K1, K7).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f.drive_a#fit=3) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)   // fit 3 adds the chopper modes
+lower plant(cuprite:esc_f.drive_a#fit=3) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)   // fit 3 adds the chopper modes
 ```
 - Fixtures: `Fit@1` generation 3 of `cuprite:esc_f.drive_a.fit` with a mode set that differs from generation 2.
 - Expected: `R26329 structure_change_in_fit_chain`, layer fit chain check (CANON K1, K7), emitter `kernel(ledger_join)`, at `src/main.gln:1:34`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f.drive_brake#fit=1) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)   // new structure = new subject
+lower plant(cuprite:esc_f.drive_brake#fit=1) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)   // new structure = new subject
 ```
 - Why better: A fit can tighten numbers inside a fixed structure; a structural change is a new plant, so old evidence cannot silently carry over.
 - Test stanza (`conformance/lithos/R26329_structure_change_in_fit_chain/expect.toml`):
@@ -1031,12 +1031,12 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Plant-solver lowering, and CANON K7).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f.drive_a) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
+lower plant(cuprite:esc_f.drive_a) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)
 ```
 - Expected: `R26332 fit_unpinned`, layer carry read check (CANON K7), emitter `kernel(carry_io)`, at `src/main.gln:1:13`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
+lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)
 ```
 - Why better: A rig built against an unpinned fit changes when someone re-identifies the motor; pinning makes the change one reviewed line.
 - Test stanza (`conformance/lithos/R26332_fit_unpinned/expect.toml`):
@@ -2584,7 +2584,7 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Unwritten bodies)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     impl todo;
 }
 ```
@@ -2592,7 +2592,7 @@ module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
 - Expected: `G70105 todo_at_release`, layer galena stage 7 (release), emitter `galena`, at `src/main.gln:2:5`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     impl { y = x; }
 }
 ```
@@ -3077,7 +3077,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 use dsp_lib.fir;                            // lithos.toml lists dsp_lib with no version
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     inst f = fir#(taps: 16)(x: x, y: y);
 }
 ```
@@ -3086,7 +3086,7 @@ module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use dsp_lib.fir;                            // pinned 1.4.2 in lithos.toml and lithos.lock
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     inst f = fir#(taps: 16)(x: x, y: y);
 }
 ```

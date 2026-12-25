@@ -811,7 +811,7 @@ fn item_cases() -> Vec<Case> {
             "R25009",
             program(&blinky_with(
                 "static on: bool = false;",
-                "static on: bool = false; static a: fixed<i16, 11> = 0; static b: fixed<i16, 15> = 0; a = b;",
+                "static on: bool = false; static a: fixed<i16, frac: 11> = 0; static b: fixed<i16, frac: 15> = 0; a = b;",
             )),
         ),
         case(
@@ -827,7 +827,7 @@ fn item_cases() -> Vec<Case> {
             "Q25505",
             program(&blinky_with(
                 "static on: bool = false;",
-                "static on: bool = false; static a: fixed<i16, 11> = 0; static b: fixed<i16, 15> = 0; static c: fixed<i32, 15> = 0; c = a + b;",
+                "static on: bool = false; static a: fixed<i16, frac: 11> = 0; static b: fixed<i16, frac: 15> = 0; static c: fixed<i32, frac: 15> = 0; c = a + b;",
             )),
         ),
         case(
@@ -880,7 +880,7 @@ fn item_cases() -> Vec<Case> {
             "Q45302",
             program(&blinky_with(
                 "runtime {",
-                "fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[2]; }\nruntime {",
+                "fn second(v: [2]V<fixed<i16, frac: 11>>) -> V<fixed<i16, frac: 11>> { return v[2]; }\nruntime {",
             )),
         ),
         case(
@@ -888,7 +888,7 @@ fn item_cases() -> Vec<Case> {
             "R25101",
             program(&blinky_with(
                 "runtime {",
-                "fn big(a: fixed<i32, 0>) -> fixed<i32, 0> { return ((a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a)).to(fixed<i32, 0>, .round); }\nruntime {",
+                "fn big(a: fixed<i32, frac: 0>) -> fixed<i32, frac: 0> { return ((a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a)).to(fixed<i32, frac: 0>, .round); }\nruntime {",
             )),
         ),
         case(
@@ -896,7 +896,7 @@ fn item_cases() -> Vec<Case> {
             "R25401",
             program(&blinky_with(
                 "runtime {",
-                "fn keep(x: A<fixed<i16, 11>> +/- auto) -> A<fixed<i16, 11>> { return x; }\nruntime {",
+                "fn keep(x: A<fixed<i16, frac: 11>> +/- auto) -> A<fixed<i16, frac: 11>> { return x; }\nruntime {",
             )),
         ),
         case(

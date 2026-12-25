@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 5
 emitter_stage = 7
 [[refuse]]
-at = "src/main.gln:46:44"
+at = "src/main.gln:46:56"
 message_contains = ["duty_lim", "window"]
 witness = { window = "1.136us", needed = "2.76us" }
 [accept]

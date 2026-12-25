@@ -675,7 +675,7 @@ impl<'a> Reading<'a> {
                     report_body_findings(rd, &found);
                     return Err(Stop::User);
                 }
-                // a `.to` of an exact expression into a `fixed<iN, f>` is its mantissa (N14-L449)
+                // a `.to` of an exact expression into a `fixed<iN, frac: f>` is its mantissa (N14-L449)
                 if let (
                     None,
                     Some(crate::types::DeclTy::Scalar(crate::types::Ty::Num(n))),

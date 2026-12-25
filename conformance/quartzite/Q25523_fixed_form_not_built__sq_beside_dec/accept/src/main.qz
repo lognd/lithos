@@ -1,1 +1,1 @@
-fn g(a: fixed<i16, 11>, c: fixed<i16, 11>) -> fixed<i32, 11> { a + c }
+fn g(a: fixed<i16, frac: 11>, c: fixed<i16, frac: 11>) -> fixed<i32, frac: 11> { a + c }

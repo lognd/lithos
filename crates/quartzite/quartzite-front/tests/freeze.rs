@@ -326,7 +326,7 @@ fn the_const_items_are_the_frozen_ones() {
     };
     let _: fn(Vec<ConstVal>) -> ConstVal = ConstVal::List;
     let _: fn(bool) -> ConstVal = ConstVal::Bool;
-    // IC-QZ bump (N14-L449, additive): a `fixed<iN, f>` constant, its mantissa and fraction bits.
+    // IC-QZ bump (N14-L449, additive): a `fixed<iN, frac: f>` constant, its mantissa and fraction bits.
     let _: fn(i64, u8) -> ConstVal = |mant, frac| ConstVal::Fixed { mant, frac };
     assert_eq!(ConstVal::Bool(true), ConstVal::Bool(true));
 }

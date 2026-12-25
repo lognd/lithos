@@ -1,4 +1,4 @@
-module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
+module pwm1(duty: fixed<u16, frac: 16>, out_a: out bool) on sys {
     impl { state count: u16 = 0; count +%= 1;
            state out_q: bool = false; out_q = count < duty; out_a = out_q; }
 }

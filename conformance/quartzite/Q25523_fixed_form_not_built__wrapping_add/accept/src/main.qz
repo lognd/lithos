@@ -1,1 +1,1 @@
-fn g(a: fixed<i16, 11>, b: fixed<i16, 11>) -> fixed<i16, 11> { (a + b).to(fixed<i16, 11>, .wrap) }
+fn g(a: fixed<i16, frac: 11>, b: fixed<i16, frac: 11>) -> fixed<i16, frac: 11> { (a + b).to(fixed<i16, frac: 11>, .wrap) }

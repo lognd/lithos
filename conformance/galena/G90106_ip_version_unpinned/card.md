@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A89. `G90106
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 use dsp_lib.fir;                            // lithos.toml lists dsp_lib with no version
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     inst f = fir#(taps: 16)(x: x, y: y);
 }
 ```
@@ -18,7 +18,7 @@ module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use dsp_lib.fir;                            // pinned 1.4.2 in lithos.toml and lithos.lock
-module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
+module filt(x: fixed<i15, frac: 12>, y: out fixed<i15, frac: 12>) on sys {
     inst f = fir#(taps: 16)(x: x, y: y);
 }
 ```

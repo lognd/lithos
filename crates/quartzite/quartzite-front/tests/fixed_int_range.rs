@@ -1,4 +1,4 @@
-//! `fixed<int<lo..=hi>, f>` is read wherever a type is written (quartzite 8.1; pct follow-up C0,
+//! `fixed<int<lo..=hi>, frac: f>` is read wherever a type is written (quartzite 8.1; pct follow-up C0,
 //! decisions N14-L580..L585): the mantissa interval is exactly `lo..=hi`, the scale is `2^-f`,
 //! `f` is `0..=31`, the bounds are whole numbers inside `i32` with `lo <= hi`, and every other
 //! spelling is refused. The oracle is written here in exact integer arithmetic: a value bound is
@@ -137,7 +137,7 @@ struct Row {
 
 const ACCEPT: [Row; 8] = [
     Row {
-        written: "fixed<int<0..=8192>, 13>",
+        written: "fixed<int<0..=8192>, frac: 13>",
         lo: 0,
         hi: 8192,
         f: 13,
@@ -145,7 +145,7 @@ const ACCEPT: [Row; 8] = [
         value_hi: Some("1"),
     },
     Row {
-        written: "fixed<int<-1..=8192>, 13>",
+        written: "fixed<int<-1..=8192>, frac: 13>",
         lo: -1,
         hi: 8192,
         f: 13,
@@ -153,7 +153,7 @@ const ACCEPT: [Row; 8] = [
         value_hi: Some("1"),
     },
     Row {
-        written: "fixed<int<0..=8193>, 13>",
+        written: "fixed<int<0..=8193>, frac: 13>",
         lo: 0,
         hi: 8193,
         f: 13,
@@ -162,7 +162,7 @@ const ACCEPT: [Row; 8] = [
     },
     // a point is legal: `lo <= hi`
     Row {
-        written: "fixed<int<5..=5>, 13>",
+        written: "fixed<int<5..=5>, frac: 13>",
         lo: 5,
         hi: 5,
         f: 13,
@@ -171,16 +171,16 @@ const ACCEPT: [Row; 8] = [
     },
     // the two bounds of the 32-bit signed body word; the high bound is 2147483647 / 2^30
     Row {
-        written: "fixed<int<-2147483648..=2147483647>, 30>",
+        written: "fixed<int<-2147483648..=2147483647>, frac: 30>",
         lo: -2_147_483_648,
         hi: 2_147_483_647,
         f: 30,
         value_lo: Some("-2"),
         value_hi: None,
     },
-    // f = 31 is the top of the scale range, as `fixed<i16, 31>` is
+    // f = 31 is the top of the scale range, as `fixed<i16, frac: 31>` is
     Row {
-        written: "fixed<int<0..=1>, 31>",
+        written: "fixed<int<0..=1>, frac: 31>",
         lo: 0,
         hi: 1,
         f: 31,
@@ -189,7 +189,7 @@ const ACCEPT: [Row; 8] = [
     },
     // f = 0 is a whole-number interval
     Row {
-        written: "fixed<int<0..=7>, 0>",
+        written: "fixed<int<0..=7>, frac: 0>",
         lo: 0,
         hi: 7,
         f: 0,
@@ -198,7 +198,7 @@ const ACCEPT: [Row; 8] = [
     },
     // `_` separators, as `int<a..=b>` reads them
     Row {
-        written: "fixed<int<0..=8_192>, 13>",
+        written: "fixed<int<0..=8_192>, frac: 13>",
         lo: 0,
         hi: 8192,
         f: 13,
@@ -210,35 +210,35 @@ const ACCEPT: [Row; 8] = [
 /// Spellings that are not read. Each is refused; none is widened to fit.
 const REFUSE: [&str; 24] = [
     // the body computes in 32 signed bits: `0..=u32::MAX` is a `state` / `let` `int<a..=b>` only
-    "fixed<int<0..=4294967295>, 13>",
-    "fixed<int<0..=2147483648>, 13>",
-    "fixed<int<-2147483649..=0>, 13>",
+    "fixed<int<0..=4294967295>, frac: 13>",
+    "fixed<int<0..=2147483648>, frac: 13>",
+    "fixed<int<-2147483649..=0>, frac: 13>",
     // a scale outside 0..=31
-    "fixed<int<0..=1>, 32>",
-    "fixed<int<0..=1>, -1>",
-    "fixed<int<0..=1>, 1.5>",
-    "fixed<int<0..=1>, +13>",
+    "fixed<int<0..=1>, frac: 32>",
+    "fixed<int<0..=1>, frac: -1>",
+    "fixed<int<0..=1>, frac: 1.5>",
+    "fixed<int<0..=1>, frac: +13>",
     "fixed<int<0..=1>, >",
     "fixed<int<0..=1>>",
     // an empty interval
-    "fixed<int<2..=1>, 13>",
+    "fixed<int<2..=1>, frac: 13>",
     // a bound that is not a whole number
-    "fixed<int<0..=1.5>, 13>",
-    "fixed<int<0.5..=1>, 13>",
-    "fixed<int<0x10..=20>, 13>",
-    "fixed<int<+0..=1>, 13>",
+    "fixed<int<0..=1.5>, frac: 13>",
+    "fixed<int<0.5..=1>, frac: 13>",
+    "fixed<int<0x10..=20>, frac: 13>",
+    "fixed<int<+0..=1>, frac: 13>",
     // separators only between digits
-    "fixed<int<_0..=1>, 13>",
-    "fixed<int<0..=1_>, 13>",
-    "fixed<int<0..=1__0>, 13>",
+    "fixed<int<_0..=1>, frac: 13>",
+    "fixed<int<0..=1_>, frac: 13>",
+    "fixed<int<0..=1__0>, frac: 13>",
     // a half-written range
-    "fixed<int<0..>, 13>",
-    "fixed<int<..=1>, 13>",
+    "fixed<int<0..>, frac: 13>",
+    "fixed<int<..=1>, frac: 13>",
     "fixed<int<>, 13>",
     "fixed<int<0..=1, 13>",
     "fixed<int<0..=1>, 13, 2>",
     // no nesting, no other word in the repr slot
-    "fixed<fixed<int<0..=1>, 2>, 13>",
+    "fixed<fixed<int<0..=1>, frac: 2>, 13>",
     "fixed<uint<0..=1>, 13>",
 ];
 
@@ -263,20 +263,23 @@ fn the_reader_table_is_exact_in_a_fn() {
     }
     // the two high bounds that are not short decimals, as exact ratios
     assert_eq!(
-        identity("fixed<int<-2147483648..=2147483647>, 30>"),
+        identity("fixed<int<-2147483648..=2147483647>, frac: 30>"),
         Some((-2_147_483_648, 2_147_483_647, 1, 1 << 30))
     );
-    assert_eq!(identity("fixed<int<0..=1>, 31>"), Some((0, 1, 1, 1 << 31)));
+    assert_eq!(
+        identity("fixed<int<0..=1>, frac: 31>"),
+        Some((0, 1, 1, 1 << 31))
+    );
 }
 
 #[test]
 fn whitespace_does_not_change_the_read() {
-    let want = identity("fixed<int<0..=8192>, 13>");
+    let want = identity("fixed<int<0..=8192>, frac: 13>");
     assert!(want.is_some());
     for spelled in [
-        "fixed<int<0..=8192>,13>",
-        "fixed< int<0..=8192> , 13 >",
-        "fixed<int<0..=8_192>, 13>",
+        "fixed<int<0..=8192>, frac: 13>",
+        "fixed<int<0..=8192>, frac: 13>",
+        "fixed<int<0..=8_192>, frac: 13>",
         "fixed <int < 0..=8192 >, 13>",
     ] {
         assert_eq!(identity(spelled), want, "{spelled}");
@@ -320,15 +323,15 @@ fn every_other_spelling_is_refused_by_a_task_state() {
 #[test]
 fn a_fn_parameter_and_result_carry_the_interval() {
     // case 1 of the brief: parameter, result, `return x`
-    let got = identity("fixed<int<0..=8192>, 13>").expect("read");
+    let got = identity("fixed<int<0..=8192>, frac: 13>").expect("read");
     assert_eq!(got, (0, 8192, 1, 8192));
     assert!(equals_decimal(0, 8192, "0") && equals_decimal(8192, 8192, "1"));
 }
 
 #[test]
 fn a_fn_let_carries_the_interval() {
-    let src = "fn f(x: fixed<int<0..=8192>, 13>) -> fixed<int<0..=8192>, 13> \
-               { let y: fixed<int<0..=8192>, 13> = x; return y; }";
+    let src = "fn f(x: fixed<int<0..=8192>, frac: 13>) -> fixed<int<0..=8192>, frac: 13> \
+               { let y: fixed<int<0..=8192>, frac: 13> = x; return y; }";
     let r = run(src, "f");
     let f = r.summary.unwrap_or_else(|| panic!("{:?}", r.diags));
     let f = &f.fields[0];
@@ -338,16 +341,16 @@ fn a_fn_let_carries_the_interval() {
 #[test]
 fn a_fn_let_of_a_wider_interval_is_r25001() {
     // a wider interval into it is a narrowing: R25001, nothing is widened to fit
-    let src = "fn f(x: fixed<i16, 13>) -> fixed<int<0..=8192>, 13> \
-               { let y: fixed<int<0..=8192>, 13> = x; return y; }";
+    let src = "fn f(x: fixed<i16, frac: 13>) -> fixed<int<0..=8192>, frac: 13> \
+               { let y: fixed<int<0..=8192>, frac: 13> = x; return y; }";
     assert_eq!(codes_of(&run(src, "f")), ["R25001"]);
 }
 
 #[test]
 fn a_fn_to_target_gives_exactly_the_written_interval() {
-    // case 2 of the brief: a `fixed<i16, 13>` result, `.sat` into 0..=8192
-    let src = "fn f(x: fixed<i16, 13>) -> fixed<int<0..=8192>, 13> \
-               { return x.to(fixed<int<0..=8192>, 13>, .round, .sat); }";
+    // case 2 of the brief: a `fixed<i16, frac: 13>` result, `.sat` into 0..=8192
+    let src = "fn f(x: fixed<i16, frac: 13>) -> fixed<int<0..=8192>, frac: 13> \
+               { return x.to(fixed<int<0..=8192>, frac: 13>, .round, .sat); }";
     let r = run(src, "f");
     let s = r
         .summary
@@ -359,8 +362,8 @@ fn a_fn_to_target_gives_exactly_the_written_interval() {
 #[test]
 fn a_fn_to_target_without_a_range_word_is_r25001() {
     // without a range word the input -32768..=32767 does not fit: R25001 (existing)
-    let src = "fn f(x: fixed<i16, 13>) -> fixed<int<0..=8192>, 13> \
-               { return x.to(fixed<int<0..=8192>, 13>, .round); }";
+    let src = "fn f(x: fixed<i16, frac: 13>) -> fixed<int<0..=8192>, frac: 13> \
+               { return x.to(fixed<int<0..=8192>, frac: 13>, .round); }";
     assert_eq!(codes_of(&run(src, "f")), ["R25001"]);
 }
 
@@ -368,7 +371,7 @@ fn a_fn_to_target_without_a_range_word_is_r25001() {
 fn a_task_state_stores_the_exact_mantissa_of_its_literal() {
     for (lit, mantissa) in [("0", 0), ("0.5", 4096), ("1", 8192), ("0.0001220703125", 1)] {
         let items = ok(&format!(
-            "task blink(led: Pin[Output]) {{ static s: fixed<int<0..=8192>, 13> = {lit}; \
+            "task blink(led: Pin[Output]) {{ static s: fixed<int<0..=8192>, frac: 13> = {lit}; \
              static on: bool = false; led.set(on); }}"
         ));
         let st = &items.tasks[0].states[0];
@@ -378,7 +381,7 @@ fn a_task_state_stores_the_exact_mantissa_of_its_literal() {
     // one count over and one count under are not the type's values: never clamped
     for lit in ["1.0001220703125", "-0.0001220703125", "2"] {
         let c = codes(with_task(&format!(
-            "task blink(led: Pin[Output]) {{ static s: fixed<int<0..=8192>, 13> = {lit}; \
+            "task blink(led: Pin[Output]) {{ static s: fixed<int<0..=8192>, frac: 13> = {lit}; \
              static on: bool = false; led.set(on); }}"
         )));
         assert_eq!(c, ["R25001"], "{lit}");
@@ -388,8 +391,8 @@ fn a_task_state_stores_the_exact_mantissa_of_its_literal() {
 #[test]
 fn a_task_to_target_and_let_carry_the_interval() {
     let items = ok(
-        "task blink(led: Pin[Output]) { static x: fixed<i16, 13> = 0; static y: fixed<int<0..=8192>, 13> = 0; \
-         static on: bool = false; let r = x.to(fixed<int<0..=8192>, 13>, .round, .sat); y = r; \
+        "task blink(led: Pin[Output]) { static x: fixed<i16, frac: 13> = 0; static y: fixed<int<0..=8192>, frac: 13> = 0; \
+         static on: bool = false; let r = x.to(fixed<int<0..=8192>, frac: 13>, .round, .sat); y = r; \
          led.set(on); }",
     );
     let t = &items.tasks[0];
@@ -412,8 +415,8 @@ fn a_task_to_target_and_let_carry_the_interval() {
 fn a_task_to_target_without_a_range_word_is_r25001() {
     // without the range word: R25001, as for any narrowing
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static x: fixed<i16, 13> = 0; static on: bool = false; \
-         let r = x.to(fixed<int<0..=8192>, 13>, .round); led.set(on); }",
+        "task blink(led: Pin[Output]) { static x: fixed<i16, frac: 13> = 0; static on: bool = false; \
+         let r = x.to(fixed<int<0..=8192>, frac: 13>, .round); led.set(on); }",
     ));
     assert_eq!(c, ["R25001"]);
 }
@@ -421,8 +424,8 @@ fn a_task_to_target_without_a_range_word_is_r25001() {
 #[test]
 fn a_task_let_annotation_carries_the_interval() {
     let items = ok(
-        "task blink(led: Pin[Output]) { static x: fixed<int<0..=100>, 13> = 0; static on: bool = false; \
-         let r: fixed<int<0..=8192>, 13> = x; led.set(on); }",
+        "task blink(led: Pin[Output]) { static x: fixed<int<0..=100>, frac: 13> = 0; static on: bool = false; \
+         let r: fixed<int<0..=8192>, frac: 13> = x; led.set(on); }",
     );
     assert_eq!(items.tasks[0].locals[0].ty, num(0, 8192, 13));
 }
@@ -432,8 +435,8 @@ fn a_task_let_annotation_carries_the_interval() {
 #[test]
 fn a_sum_beside_fixed_i16_at_one_scale_is_the_exact_interval_sum() {
     // 0..=8192 + -32768..=32767 = -32768..=40959, one scale, the existing engine
-    let src = "fn f(x: fixed<int<0..=8192>, 13>, y: fixed<i16, 13>) \
-               -> fixed<int<-32768..=40959>, 13> { return x + y; }";
+    let src = "fn f(x: fixed<int<0..=8192>, frac: 13>, y: fixed<i16, frac: 13>) \
+               -> fixed<int<-32768..=40959>, frac: 13> { return x + y; }";
     let r = run(src, "f");
     let s = r
         .summary
@@ -444,15 +447,15 @@ fn a_sum_beside_fixed_i16_at_one_scale_is_the_exact_interval_sum() {
 #[test]
 fn a_sum_one_count_short_on_the_high_side_is_r25001() {
     // one count short on the high side is a narrowing, so the sum is not narrower than that
-    let src = "fn f(x: fixed<int<0..=8192>, 13>, y: fixed<i16, 13>) \
-               -> fixed<int<-32768..=40958>, 13> { return x + y; }";
+    let src = "fn f(x: fixed<int<0..=8192>, frac: 13>, y: fixed<i16, frac: 13>) \
+               -> fixed<int<-32768..=40958>, frac: 13> { return x + y; }";
     assert_eq!(codes_of(&run(src, "f")), ["R25001"]);
 }
 
 #[test]
 fn a_sum_into_i16_needs_a_range_word() {
     // into i16 it needs a range word
-    let src = "fn f(x: fixed<int<0..=8192>, 13>, y: fixed<i16, 13>) -> fixed<i16, 13> \
+    let src = "fn f(x: fixed<int<0..=8192>, frac: 13>, y: fixed<i16, frac: 13>) -> fixed<i16, frac: 13> \
                { return x + y; }";
     assert_eq!(codes_of(&run(src, "f")), ["R25001"]);
 }
@@ -460,9 +463,9 @@ fn a_sum_into_i16_needs_a_range_word() {
 #[test]
 fn a_sum_beside_another_scale_is_q25505_unchanged() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static a: fixed<int<0..=8192>, 13> = 0; \
-         static b: fixed<i16, 12> = 0; static s: fixed<i32, 13> = 0; static on: bool = false; \
-         s = (a + b).to(fixed<i32, 13>); led.set(on); }",
+        "task blink(led: Pin[Output]) { static a: fixed<int<0..=8192>, frac: 13> = 0; \
+         static b: fixed<i16, frac: 12> = 0; static s: fixed<i32, frac: 13> = 0; static on: bool = false; \
+         s = (a + b).to(fixed<i32, frac: 13>); led.set(on); }",
     ));
     assert_eq!(c, ["Q25505"]);
 }
@@ -471,7 +474,7 @@ fn a_sum_beside_another_scale_is_q25505_unchanged() {
 #[ignore = "waits for Q25516 (D1 ticket C3 is not landed: no crate names the code yet)"]
 fn a_pct_beside_the_ranged_fixed_is_q25516() {
     let c = codes(with_task(
-        "task blink(led: Pin[Output]) { static p: pct<u8> = 10%; static q: fixed<int<0..=100>, 2> = 0; \
+        "task blink(led: Pin[Output]) { static p: pct<u8> = 10%; static q: fixed<int<0..=100>, frac: 2> = 0; \
          static on: bool = false; let r = p + q; led.set(on); }",
     ));
     assert_eq!(c, ["Q25516"]);
@@ -549,8 +552,11 @@ fn the_case_accepts_with_a_range_word_and_refuses_without() {
 
 /// `fixed<repr, f>` and `fixed<repr, frac: f>`: the two spellings of one type.
 const SPELLINGS: [(&str, &str); 2] = [
-    ("fixed<i16, 11>", "fixed<i16, frac: 11>"),
-    ("fixed<int<0..=8192>, 13>", "fixed<int<0..=8192>, frac: 13>"),
+    ("fixed<i16, frac: 11>", "fixed<i16, frac: 11>"),
+    (
+        "fixed<int<0..=8192>, frac: 13>",
+        "fixed<int<0..=8192>, frac: 13>",
+    ),
 ];
 
 #[test]
@@ -562,7 +568,7 @@ fn frac_label_is_the_same_type() {
         // a fn let and a fn `.to(..)` target
         let fn_src = |t: &str| {
             let src = format!(
-                "fn f(x: fixed<i16, 13>) -> {t} {{ let y: {t} = x.to({t}, .round, .sat); return y; }}"
+                "fn f(x: fixed<i16, frac: 13>) -> {t} {{ let y: {t} = x.to({t}, .round, .sat); return y; }}"
             );
             let r = run(&src, "f");
             r.summary
@@ -572,7 +578,7 @@ fn frac_label_is_the_same_type() {
         // a task: a static, a let and a `.to(..)` target
         let task = |t: &str| {
             with_task(&format!(
-                "task blink(led: Pin[Output]) {{ static x: fixed<i16, 13> = 0; static s: {t} = 0; \
+                "task blink(led: Pin[Output]) {{ static x: fixed<i16, frac: 13> = 0; static s: {t} = 0; \
                  static on: bool = false; let r: {t} = x.to({t}, .round, .sat); s = r; led.set(on); }}"
             ))
             .map(|i| (i.tasks[0].states[1].ty, i.tasks[0].locals[0].ty, i.tasks[0].body.clone()))
@@ -599,12 +605,12 @@ fn frac_label_is_the_same_type() {
 fn frac_label_is_refused_when_malformed() {
     for t in [
         "fixed<i16, frac: >",
-        "fixed<i16, frac 11>",
+        "fixed<i16, frac: frac 11>",
         "fixed<i16, frac: -1>",
         "fixed<i16, frac: 32>",
         "fixed<i16, frac: frac: 11>",
         "fixed<i16, dec: 11>",
-        "fixed<i16, Frac: 11>",
+        "fixed<i16, frac: Frac: 11>",
     ] {
         let src = format!("fn f(x: {t}) -> {t} {{ return x; }}");
         assert!(run(&src, "f").summary.is_none(), "{t}");
@@ -661,12 +667,12 @@ const FITS: [(&str, bool); 16] = [
     ("fixed<i8, frac: 8>", false),
     ("fixed<u8, frac: 8>", true),
     ("fixed<u8, frac: 9>", false),
-    ("fixed<i16, 15>", true),
-    ("fixed<i16, 16>", false),
-    ("fixed<u16, 16>", true),
-    ("fixed<u16, 17>", false),
+    ("fixed<i16, frac: 15>", true),
+    ("fixed<i16, frac: 16>", false),
+    ("fixed<u16, frac: 16>", true),
+    ("fixed<u16, frac: 17>", false),
     ("fixed<int<0..=8192>, frac: 31>", true),
-    ("fixed<int<0..=8192>, 31>", true),
+    ("fixed<int<0..=8192>, frac: 31>", true),
 ];
 
 #[test]
@@ -702,7 +708,7 @@ fn a_fraction_that_does_not_fit_is_r10201_in_every_position() {
     for ty in [
         "fixed<i16, frac: 16>",
         "fixed<u16, frac: 17>",
-        "fixed<i32, 32>",
+        "fixed<i32, frac: 32>",
     ] {
         // a fn signature: the finding is the signature's, not an unsupported form
         let src = format!("fn f(x: A<{ty}>) -> A<{ty}> {{ return x; }}");
@@ -713,7 +719,7 @@ fn a_fraction_that_does_not_fit_is_r10201_in_every_position() {
         assert_eq!(codes(items), ["R10201"], "{ty}");
         // a task let and a `.to(..)` target
         let items = with_task(&format!(
-            "task blink(led: Pin[Output]) {{ static x: fixed<i16, 13> = 0; static on: bool = false; \
+            "task blink(led: Pin[Output]) {{ static x: fixed<i16, frac: 13> = 0; static on: bool = false; \
              let r: {ty} = x.to({ty}, .round, .sat); led.set(on); }}"
         ));
         assert!(codes(items).iter().all(|c| c == "R10201"), "{ty}");

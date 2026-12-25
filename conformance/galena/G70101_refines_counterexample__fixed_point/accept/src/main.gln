@@ -1,1 +1,1 @@
-impl refines model map { integ_q = acc_q.to(sq<8,12>, .check, .round_half_even) } { }   // ..; the map narrows as the model's `step` does
+impl refines model map { integ_q = acc_q.to(fixed<i20, frac: 12>, .check, .round_half_even) } { }   // ..; the map narrows as the model's `step` does

@@ -5,7 +5,7 @@ slug = "intermediate_over_64"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:61"
+at = "src/main.qz:1:79"
 message_contains = ["64"]
 witness = {}
 [accept]

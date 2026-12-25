@@ -1,1 +1,1 @@
-fn top(a: V<fixed<i16, 11>>, b: V<fixed<i16, 11>>) -> V<fixed<i32, 12>> { return max(a, b / 2); }
+fn top(a: V<fixed<i16, frac: 11>>, b: V<fixed<i16, frac: 11>>) -> V<fixed<i32, frac: 12>> { return max(a, b / 2); }

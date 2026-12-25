@@ -1,1 +1,1 @@
-fn s(t: rot2<u16>) -> fixed<i16, 15> { return sin(t).to(fixed<i16, 15>, .sat); }
+fn s(t: rot2<u16>) -> fixed<i16, frac: 15> { return sin(t).to(fixed<i16, frac: 15>, .sat); }

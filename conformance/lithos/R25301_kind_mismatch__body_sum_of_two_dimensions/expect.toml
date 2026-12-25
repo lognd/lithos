@@ -5,7 +5,7 @@ slug = "kind_mismatch"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:72"
+at = "src/main.qz:1:90"
 message_contains = ["A", "V"]
 witness = {}
 [accept]

@@ -5,7 +5,7 @@ slug = "index_may_be_out_of_range"
 emitter = "quartzite"
 stage = 4
 [[refuse]]
-at = "src/main.qz:1:68"
+at = "src/main.qz:1:80"
 message_contains = ["2", "0..2"]
 witness = {}
 [accept]

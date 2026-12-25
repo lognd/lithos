@@ -1,2 +1,2 @@
-let sum = src.sum();                          // fixed<int<..>, 15>, exact; width from len
+let sum = src.sum();                          // fixed<int<..>, frac: 15>, exact; width from len
 let avg = sum.div(src.len, .round, to: q15);

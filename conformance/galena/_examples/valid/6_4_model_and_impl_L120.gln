@@ -1,7 +1,7 @@
-module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<sq<3,12>, 3>, theta: out turn<16>) on step_dom side plant
+module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<fixed<i15, frac: 12>, 3>, theta: out turn<16>) on step_dom side plant
     lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(
         ts: 500ns,                       // must satisfy ts.cycles_in(step_dom, .down) >= schedule latency
-        num: sq<5,18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
+        num: fixed<i23, frac: 18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
         schedule: serial(macs: 2),
         modes: table,                    // per-mode matrices in ROM
     )

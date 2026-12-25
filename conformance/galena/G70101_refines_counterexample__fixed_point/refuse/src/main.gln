@@ -1,1 +1,1 @@
-impl refines model map { integ_q = acc_q.to(sq<8,12>, .check, .trunc) } { }   // ..; test `b2b` runs it at `twin(impl)`; the model's `step` narrows `integ_q` with `.round_half_even`
+impl refines model map { integ_q = acc_q.to(fixed<i20, frac: 12>, .check, .trunc) } { }   // ..; test `b2b` runs it at `twin(impl)`; the model's `step` narrows `integ_q` with `.round_half_even`

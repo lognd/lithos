@@ -4,7 +4,7 @@ slug = "range_unprovable"
 emitter = "galena"
 stage = 6
 [[refuse]]
-at = "src/main.gln:2:67"
+at = "src/main.gln:2:79"
 message_contains = ["acc", "width"]
 witness = {}
 [accept]

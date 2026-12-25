@@ -11,7 +11,7 @@ module foc_current() on sys side controller {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module foc_current() on sys side controller {
-    impl refines model within(derived) map { integ_q = acc_q.to(sq<8,12>, .check, .trunc) } { }   // ..
+    impl refines model within(derived) map { integ_q = acc_q.to(fixed<i20, frac: 12>, .check, .trunc) } { }   // ..
 }
 ```
 - Why better: A controller is checked as refining its model and a plant solver as enclosing its dynamics; mixing them inverts the soundness direction.

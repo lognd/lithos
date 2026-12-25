@@ -1,1 +1,1 @@
-fn f(x: u16, s: sq<9, 15>) -> sq<9, 15> { (x * 3 / 4) + s }
+fn f(x: u16, s: fixed<i24, frac: 15>) -> fixed<i24, frac: 15> { (x * 3 / 4) + s }

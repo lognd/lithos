@@ -1,2 +1,2 @@
 inst adc = std.spi_adc#(facet: board.adc0, f_sck: 20MHz)(sck: adc_sck, cs_n: adc_cs_n, mosi: adc_mosi, miso: adc_miso, start: loop.sample);   // board: the imported board_netlist (6.10)
-// adc.sample: out ?[N]sq<3,12> at d (N = facet channel count; valid for one cycle when all N frames of a conversion are in); adc.t_conv, adc.t_acq, adc.t_frame: Band<s>
+// adc.sample: out ?[N]fixed<i15, frac: 12> at d (N = facet channel count; valid for one cycle when all N frames of a conversion are in); adc.t_conv, adc.t_acq, adc.t_frame: Band<s>

@@ -5,7 +5,7 @@ slug = "uncertainty_dropped"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:71"
+at = "src/main.qz:1:83"
 message_contains = ["+/- auto", ".nominal"]
 witness = {}
 [accept]

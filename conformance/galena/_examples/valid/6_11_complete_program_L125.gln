@@ -1,2 +1,2 @@
 inst trig = std.sincos#(addr_bits: 10)(theta: theta_e);
-// trig.sin, trig.cos: out sq<2,14> at d, the values for the `theta` of the previous cycle; trig.err: sq<2,14> (compile-time constant)
+// trig.sin, trig.cos: out fixed<i16, frac: 14> at d, the values for the `theta` of the previous cycle; trig.err: fixed<i16, frac: 14> (compile-time constant)

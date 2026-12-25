@@ -1,1 +1,1 @@
-lower plant(cuprite:esc_f.drive_brake#fit=1) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)   // new structure = new subject
+lower plant(cuprite:esc_f.drive_brake#fit=1) as solver#(ts: 500ns, num: fixed<i23, frac: 18>, schedule: serial(macs: 2), modes: table)   // new structure = new subject

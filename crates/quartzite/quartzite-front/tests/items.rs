@@ -335,10 +335,10 @@ fn refused(got: Result<Items, FrontFailure>, what: &str) -> quartzite_front::Ref
 fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
     for (form, item) in [
         ("const", "const pole_pairs: int<1..=32> = 7;"),
-        ("const", "const v: V<fixed<i16, 10>> = 24V;"),
+        ("const", "const v: V<fixed<i16, frac: 10>> = 24V;"),
         (
             "const",
-            "const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], \
+            "const cfg: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], \
              ki: 1200[V/(A*s)], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);",
         ),
         ("const", "const f: Hz<u16> = 20kHz +/- 0.5%;"),
@@ -350,11 +350,11 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
         ("const", "const y = (1 + 2) * 3 - 4 / 5 >= 6;"),
         (
             "layout",
-            "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }",
+            "layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }",
         ),
         (
             "layout",
-            "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n\
+            "layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }\n\
              shared refs: DqRef = DqRef(id: 0A, iq: 0A);",
         ),
         ("shared", "shared on: bool = false;"),
@@ -388,8 +388,8 @@ fn a_const_is_evaluated_and_not_deferred() {
     use quartzite_front::ConstVal;
     let items = blinky_with(
         "const pole_pairs: int<1..=32> = 7;\n\
-         const v_bus_nom: V<fixed<i16, 10>> = 24V;\n\
-         const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], \
+         const v_bus_nom: V<fixed<i16, frac: 10>> = 24V;\n\
+         const cfg: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], \
          ki: 1200[V/(A*s)], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);\n",
     )
     .unwrap_or_else(|e| panic!("{e:?}"));
@@ -517,10 +517,10 @@ fn codes_of(got: Result<Items, FrontFailure>, what: &str) -> Vec<String> {
 #[test]
 fn a_const_value_is_checked_against_its_quantity_or_range_type() {
     for (item, code) in [
-        ("const v: V<fixed<i16, 10>> = 24A;", "R25301"),
-        ("const v: V<fixed<i16, 10>> = 24;", "R25201"),
-        ("const v: V<fixed<i16, 10>> = 40V;", "R25001"),
-        ("const v: V<fixed<i16, 10>> = 0.0001V;", "R25009"),
+        ("const v: V<fixed<i16, frac: 10>> = 24A;", "R25301"),
+        ("const v: V<fixed<i16, frac: 10>> = 24;", "R25201"),
+        ("const v: V<fixed<i16, frac: 10>> = 40V;", "R25001"),
+        ("const v: V<fixed<i16, frac: 10>> = 0.0001V;", "R25009"),
         ("const p: int<1..=32> = 40;", "R25001"),
         ("const v: Hz = 5Hz;", "R20102"),
         ("const v: Mystery<u8> = 1;", "R20201"),
@@ -528,20 +528,20 @@ fn a_const_value_is_checked_against_its_quantity_or_range_type() {
         assert_eq!(codes_of(blinky_with(&format!("{item}\n")), item), [code]);
     }
     // a struct value is checked field by field against its layout
-    let layout = "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n";
+    let layout = "layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }\n";
     for (item, code) in [
         ("shared r: DqRef = DqRef(id: 0A, iq: 0V);", "R25301"),
         ("shared r: DqRef = DqRef(id: 0A, iq: 100A);", "R25001"),
         ("shared r: DqRef = DqRef(id: 0A, ix: 0A);", "R20201"),
-        ("shared r: [2]A<fixed<i16, 11>> = [0A, 1V];", "R25301"),
+        ("shared r: [2]A<fixed<i16, frac: 11>> = [0A, 1V];", "R25301"),
     ] {
         let src = format!("{layout}{item}\n");
         assert_eq!(codes_of(blinky_with(&src), item), [code], "{item}");
     }
     // a value that fits is read and evaluated, not found
     for item in [
-        "const v: V<fixed<i16, 10>> = 24V;",
-        "const v: V<fixed<i16, 10>> = 24000mV;",
+        "const v: V<fixed<i16, frac: 10>> = 24V;",
+        "const v: V<fixed<i16, frac: 10>> = 24000mV;",
         "const p: int<1..=32> = 7;",
     ] {
         let items = blinky_with(&format!("{item}\n")).unwrap_or_else(|e| panic!("{item}: {e:?}"));
@@ -588,16 +588,16 @@ fn svm_is_a_std_function_with_its_prelude_signature() {
 }
 
 // ~step 2b (N14-L449): a `const` whose value is a `.to` of an exact expression is evaluated at
-// read time, to its mantissa at the scale of its `fixed<iN, f>` type (f up to 31, the two prelude
+// read time, to its mantissa at the scale of its `fixed<iN, frac: f>` type (f up to 31, the two prelude
 // constants of lithos 14.5.4); a typed `fn` is built (it puts no code in an image until a body
 // calls it); an untyped or not-built `fn` stays a refusal.
 #[test]
 fn a_to_const_is_evaluated_to_its_mantissa_at_31_bits() {
     use quartzite_front::ConstVal;
     let items = blinky_with(
-        "const inv_sqrt3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);\n\
-         const half_sqrt3: fixed<i32, 31> = (sqrt(3) / 2).to(fixed<i32, 31>, .round);\n\
-         const small: fixed<i16, 4> = sqrt(2).to(fixed<i16, 4>, .floor);\n",
+        "const inv_sqrt3: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round);\n\
+         const half_sqrt3: fixed<i32, frac: 31> = (sqrt(3) / 2).to(fixed<i32, frac: 31>, .round);\n\
+         const small: fixed<i16, frac: 4> = sqrt(2).to(fixed<i16, frac: 4>, .floor);\n",
     )
     .unwrap_or_else(|e| panic!("{e:?}"));
     assert!(
@@ -629,20 +629,22 @@ fn a_to_const_is_evaluated_to_its_mantissa_at_31_bits() {
 #[test]
 fn a_to_const_without_a_rounding_word_is_r25009_not_a_silent_deferral() {
     // an inexact value with no rounding word is R25009 (the same finding as in a fn body)
-    let got = blinky_with("const c: fixed<i16, 4> = sqrt(2).to(fixed<i16, 4>);\n");
+    let got = blinky_with("const c: fixed<i16, frac: 4> = sqrt(2).to(fixed<i16, frac: 4>);\n");
     assert_eq!(codes_of(got, "no rounding word"), ["R25009"]);
 }
 
 #[test]
 fn a_to_const_beyond_its_type_is_r25001_not_a_silent_deferral() {
     // 4000 at 4 fraction bits is 64000, beyond the 32767 of an i16
-    let got = blinky_with("const c: fixed<i16, 4> = (4000).to(fixed<i16, 4>, .round);\n");
+    let got =
+        blinky_with("const c: fixed<i16, frac: 4> = (4000).to(fixed<i16, frac: 4>, .round);\n");
     assert_eq!(codes_of(got, "out of range"), ["R25001"]);
 }
 
 #[test]
 fn a_typed_fn_is_built() {
-    let typed = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }\n";
+    let typed =
+        "fn twice(a: A<fixed<i16, frac: 11>>) -> A<fixed<i32, frac: 11>> { return a + a; }\n";
     let items = blinky_with(typed).unwrap_or_else(|e| panic!("{e:?}"));
     assert!(
         items.unbuilt.iter().all(|r| r.form != "fn"),
@@ -659,7 +661,7 @@ fn a_typed_fn_is_built() {
 
 #[test]
 fn a_typed_fn_with_a_runtime_index_stays_a_refusal_with_its_words() {
-    let idx = "fn pick(v: [2]V<fixed<i16, 11>>, i: u8) -> V<fixed<i16, 11>> { return v[i]; }\n";
+    let idx = "fn pick(v: [2]V<fixed<i16, frac: 11>>, i: u8) -> V<fixed<i16, frac: 11>> { return v[i]; }\n";
     let items = blinky_with(idx).unwrap_or_else(|e| panic!("{e:?}"));
     let r = items
         .unbuilt
@@ -683,7 +685,7 @@ fn a_fn_body_outside_the_numeric_subset_stays_deferred() {
 fn a_shared_item_keeps_its_value_and_is_not_deferred() {
     use quartzite_front::ConstVal;
     let items = blinky_with(
-        "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n\
+        "layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }\n\
          shared refs: DqRef = DqRef(id: 0A, iq: 0A);\n\
          shared on: bool = true;\n",
     )

@@ -1,1 +1,1 @@
-fn f(x: fixed<i16, 11>) -> fixed<i16, 11> { let y: fixed<i16, 11> = 0.1 * x; return y; }
+fn f(x: fixed<i16, frac: 11>) -> fixed<i16, frac: 11> { let y: fixed<i16, frac: 11> = 0.1 * x; return y; }

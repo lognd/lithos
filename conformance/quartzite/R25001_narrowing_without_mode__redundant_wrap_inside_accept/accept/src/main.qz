@@ -1,1 +1,1 @@
-fn g(a: sq<2, 14>) -> sq<3, 14> { a.to(sq<3, 14>, .wrap) }
+fn g(a: fixed<i16, frac: 14>) -> fixed<i17, frac: 14> { a.to(fixed<i17, frac: 14>, .wrap) }

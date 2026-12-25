@@ -5,8 +5,8 @@ Rule: a division word whose divisor interval contains zero is `Q45301 divisor_ma
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(a: fixed<i16, 11>, n: u16) -> fixed<i16, 11> { a /~ n }
+fn f(a: fixed<i16, frac: 11>, n: u16) -> fixed<i16, frac: 11> { a /~ n }
 ```
-Expected: `Q45301 divisor_may_be_zero` at `src/main.qz:1:58`.
+Expected: `Q45301 divisor_may_be_zero` at `src/main.qz:1:70`.
 
 Fix (`accept/`): bound the divisor away from zero: `n: int<1..=100>`.

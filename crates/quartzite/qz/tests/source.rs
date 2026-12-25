@@ -1084,7 +1084,7 @@ fn integer_arithmetic_and_comparisons_run_to_the_stated_values() {
 fn rounding_words_run_to_the_stated_values() {
     let t = vec![true; 5];
     numeric_task(
-        "    let h: fixed<i16, 8> = 0.5;
+        "    let h: fixed<i16, frac: 8> = 0.5;
     let nh = 0 - h;
     led.set(h.to(i16, .round) == 1);
     led.set(nh.to(i16, .round) == -1);
@@ -1101,10 +1101,10 @@ fn rounding_words_run_to_the_stated_values() {
 fn fixed_products_and_range_words_run_to_the_stated_values() {
     let t = vec![true; 5];
     numeric_task(
-        "    let x: fixed<i16, 8> = 1.5;
-    let y: fixed<i16, 8> = 2.25;
+        "    let x: fixed<i16, frac: 8> = 1.5;
+    let y: fixed<i16, frac: 8> = 2.25;
     let p = x * y;
-    led.set(p.to(fixed<i16, 8>, .round, .sat) == 3.375);
+    led.set(p.to(fixed<i16, frac: 8>, .round, .sat) == 3.375);
     let big: i16 = 300;
     let ng: i16 = -300;
     led.set(big.to(i8, .sat) == 127);
@@ -1197,7 +1197,7 @@ fn integer_division_and_modulo_run_to_the_stated_values() {
 fn fixed_division_runs_to_the_stated_values() {
     let t = vec![true; 3];
     numeric_task(
-        "    let x: fixed<i16, 8> = 1.0;
+        "    let x: fixed<i16, frac: 8> = 1.0;
     let d = 1.5;
     led.set(x /_ d == 0.6640625);
     led.set(x /^ d == 0.66796875);
@@ -1249,7 +1249,7 @@ fn sin_and_cos_run_to_the_reference_models_values() {
 #[test]
 fn sqrt_runs_to_the_stated_values() {
     use quartzite_mid::body::model::isqrt;
-    // u16: result scale 8; fixed<u16, 8>: result scale 12
+    // u16: result scale 8; fixed<u16, frac: 8>: result scale 12
     let int = |n: u32| dyadic(i64::from(isqrt(n << 16)), 8);
     let fixed = |m: u32| dyadic(i64::from(isqrt(m << 16)), 12);
     let body = format!(
@@ -1261,9 +1261,9 @@ fn sqrt_runs_to_the_stated_values() {
     led.set(sqrt(b) == 1);
     led.set(sqrt(c) == {});
     led.set(sqrt(z) == 0);
-    let x: fixed<u16, 8> = 2.0;
+    let x: fixed<u16, frac: 8> = 2.0;
     led.set(sqrt(x) == {});
-    led.set(sqrt(3).to(fixed<i16, 12>, .floor) == {});",
+    led.set(sqrt(3).to(fixed<i16, frac: 12>, .floor) == {});",
         int(50_000),
         int(65_535),
         fixed(512),

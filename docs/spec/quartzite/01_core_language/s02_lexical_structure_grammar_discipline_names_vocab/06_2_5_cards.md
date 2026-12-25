@@ -17,7 +17,7 @@ Error: in a const-evaluable subexpression `/` is exact rational division (sectio
 Quartzite, correct:
 ```quartzite
 let jerk_time = pow(x, (1/3).to(f32, .round));
-const z_steps = (200*8/3).to(fixed<u32, 8>, .round);
+const z_steps = (200*8/3).to(fixed<u32, frac: 8>, .round);
 ```
 C, correct:
 ```c

@@ -157,7 +157,7 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
   `leak_allowed` source of 7.19 names `i_inj_max`; quartzite 16.1b prints the fact forms for vectors,
   peripheral bodies, `reset_cause`, `runtime_default`, IP-block files and pins (N14-Q288 and earlier).
   Still unprinted: `board.vrefint`, the sleep table, `revision_id`. No `bno055.qzf` is written
-  (quartzite 12 prints that part profile with the retired `fixed<i16, 4>`).
+  (quartzite 12 prints that part profile with the retired `fixed<i16, frac: 4>`).
 - D23. `lib.st.stm32g474ceu6` gained pins (`vbat`, `pa5`, `pb3`, `pb7`, `pb9`) and its `power_states`
   currents changed (fixture values; the 7.11 worked band). No case states a number that read the old
   currents (searched: `10mA..=60mA`, `200uA`, `66mA`). The card boards wire no MCU rails (D21), so the

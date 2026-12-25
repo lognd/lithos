@@ -1,1 +1,1 @@
-fn f(a: fixed<u64, 0>) -> fixed<i64, 0> { -a }
+fn f(a: fixed<u64, frac: 0>) -> fixed<i64, frac: 0> { -a }

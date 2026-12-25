@@ -1,1 +1,1 @@
-fn rot(a: A<fixed<i16, 11>>, b: A<fixed<i16, 11>>, t: rot2<u16>) -> A<fixed<i16, 11>> { (a * cos(t) + b * sin(t)).to(A<fixed<i16, 11>>, .round, .sat) }
+fn rot(a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>>, t: rot2<u16>) -> A<fixed<i16, frac: 11>> { (a * cos(t) + b * sin(t)).to(A<fixed<i16, frac: 11>>, .round, .sat) }

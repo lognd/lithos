@@ -1,1 +1,1 @@
-fn g(x: u8) -> sq<9, 15> { (x * 3 / 4).to(sq<9, 15>) }
+fn g(x: u8) -> fixed<i24, frac: 15> { (x * 3 / 4).to(fixed<i24, frac: 15>) }

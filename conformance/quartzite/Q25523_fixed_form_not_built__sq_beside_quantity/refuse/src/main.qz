@@ -1,1 +1,1 @@
-fn f(a: fixed<i16, 11>, u: V<fixed<i16, 11>>) -> V<fixed<i32, 11>> { a + u }
+fn f(a: fixed<i16, frac: 11>, u: V<fixed<i16, frac: 11>>) -> V<fixed<i32, frac: 11>> { a + u }

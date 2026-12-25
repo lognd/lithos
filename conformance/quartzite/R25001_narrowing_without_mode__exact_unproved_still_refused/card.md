@@ -5,8 +5,8 @@ Rule: `.exact` is the one word that needs a proof: it is refused when the interv
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn f(a: sq<3, 14>) -> sq<2, 14> { a.to(sq<2, 14>, .exact) }
+fn f(a: fixed<i17, frac: 14>) -> fixed<i16, frac: 14> { a.to(fixed<i16, frac: 14>, .exact) }
 ```
-Expected: `R25001 narrowing_without_mode` at `src/main.qz:1:35`.
+Expected: `R25001 narrowing_without_mode` at `src/main.qz:1:57`.
 
 Fix (`accept/`): the accepting source widens the integer part, so the interval is proved inside and `.exact` is accepted.

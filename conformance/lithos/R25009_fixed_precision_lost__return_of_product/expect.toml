@@ -5,7 +5,7 @@ slug = "fixed_precision_lost"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:76"
+at = "src/main.qz:1:88"
 message_contains = ["2^-26", "2^-11", ".round"]
 witness = {}
 [accept]

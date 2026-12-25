@@ -5,8 +5,8 @@ slug = "fixed_scales_mixed"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:49"
-message_contains = [".to(sq<9, 15>"]
+at = "src/main.qz:1:82"
+message_contains = [".to(fixed<i24, frac: 15>"]
 witness = {}
 [accept]
 allow = []

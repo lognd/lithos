@@ -5,7 +5,7 @@ slug = "dimensionless_literal"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:53"
+at = "src/main.qz:1:65"
 message_contains = ["1V"]
 witness = {}
 [accept]

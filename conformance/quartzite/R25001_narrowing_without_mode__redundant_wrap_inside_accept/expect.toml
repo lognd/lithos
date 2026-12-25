@@ -5,7 +5,7 @@ slug = "narrowing_without_mode"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:35"
+at = "src/main.qz:1:57"
 message_contains = ["mode"]
 witness = {}
 [accept]

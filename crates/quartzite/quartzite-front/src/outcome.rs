@@ -23,7 +23,7 @@ pub struct TypeSyntax {
 /// The forms of a type.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TypeKind {
-    /// A name with its arguments, as written: `u8`, `V<fixed<i16, 11>>`.
+    /// A name with its arguments, as written: `u8`, `V<fixed<i16, frac: 11>>`.
     Named(String),
     /// A prefix constructor over the ok type: `&`, `&mut`, `[]`, `[N]`, `secret`.
     Ctor {

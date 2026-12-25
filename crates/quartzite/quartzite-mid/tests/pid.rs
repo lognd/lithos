@@ -737,7 +737,7 @@ mod fields {
         }
     }
 
-    /// `DqRef { id, iq }`: two `A<fixed<i16, 11>>` in one word.
+    /// `DqRef { id, iq }`: two `A<fixed<i16, frac: 11>>` in one word.
     fn dq_ref() -> LatestBind {
         LatestBind {
             param: 1,
@@ -751,7 +751,7 @@ mod fields {
         }
     }
 
-    /// `Dq { d, q }` as `fn park() -> Dq<A<fixed<i16, 11>>>`: two result words.
+    /// `Dq { d, q }` as `fn park() -> Dq<A<fixed<i16, frac: 11>>>`: two result words.
     fn park() -> FnBind {
         FnBind {
             name: sym("park"),

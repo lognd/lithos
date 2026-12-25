@@ -5,7 +5,7 @@ Rule: `mux N: shared T from S every d` instead of std.publish (quartzite 2.6, 12
 
 Refusing source (`refuse/src/main.qz`, prelude `pwm`):
 ```quartzite
-mux ia_latest: shared A<fixed<i16, 11>> +/- auto from ia every 1ms;
+mux ia_latest: shared A<fixed<i16, frac: 11>> +/- auto from ia every 1ms;
 ```
 Expected: `Q20307 spelling_sensor_shared_mux` at `src/main.qz:1:1`.
 

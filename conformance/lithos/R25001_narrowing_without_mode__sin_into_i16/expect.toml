@@ -5,7 +5,7 @@ slug = "narrowing_without_mode"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:47"
+at = "src/main.qz:1:53"
 message_contains = ["32768", ".sat"]
 witness = {}
 [accept]

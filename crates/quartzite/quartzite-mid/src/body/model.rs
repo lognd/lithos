@@ -61,7 +61,7 @@ pub fn isqrt(v: u32) -> u32 {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The std helpers of lithos 14.5.4 and 4.12 over `fixed<i16, 11>` quantities (raw value = the
+// The std helpers of lithos 14.5.4 and 4.12 over `fixed<i16, frac: 11>` quantities (raw value = the
 // quantity times 2048), built from the kernels above. Products widen to 64 bits here; the tests
 // assert every intermediate of the in-range inputs also fits the 32-bit body.
 

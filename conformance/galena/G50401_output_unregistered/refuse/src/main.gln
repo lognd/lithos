@@ -1,4 +1,4 @@
-module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
+module pwm1(duty: fixed<u16, frac: 16>, out_a: out bool) on sys {
     impl { state count: u16 = 0; count +%= 1;
            out_a = count < duty; }           // comparator straight to the pin
 }

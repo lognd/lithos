@@ -1,1 +1,1 @@
-fn pair(a: A<fixed<i16, 11>>, b: A<fixed<i16, 11>>) -> Dq<A<fixed<i16, 11>>> { return Dq(d: (a + b).to(A<fixed<i16, 11>>, .sat), q: (a - b).to(A<fixed<i16, 11>>, .sat)); }
+fn pair(a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>>) -> Dq<A<fixed<i16, frac: 11>>> { return Dq(d: (a + b).to(A<fixed<i16, frac: 11>>, .sat), q: (a - b).to(A<fixed<i16, frac: 11>>, .sat)); }

@@ -1,1 +1,1 @@
-fn add(a: fixed<i16, 11>, b: fixed<i16, 15>) -> fixed<i32, 15> { a + b }
+fn add(a: fixed<i16, frac: 11>, b: fixed<i16, frac: 15>) -> fixed<i32, frac: 15> { a + b }

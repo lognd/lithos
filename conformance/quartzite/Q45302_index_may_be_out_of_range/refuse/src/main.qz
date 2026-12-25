@@ -1,1 +1,1 @@
-fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[2]; }
+fn second(v: [2]V<fixed<i16, frac: 11>>) -> V<fixed<i16, frac: 11>> { return v[2]; }

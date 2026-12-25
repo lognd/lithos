@@ -5,7 +5,7 @@ fabric {
     reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ice40up@0,
 }
-module leg(duty: uq<0,16>, kill: bool, en: bool, hi: out bool, lo: out bool) on sys {
+module leg(duty: fixed<u16, frac: 16>, kill: bool, en: bool, hi: out bool, lo: out bool) on sys {
     inst pwm = std.carrier#(mode: modes.drive)();
     inst ph = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: duty, kill: kill, enable: en);
     hi = ph.hi;

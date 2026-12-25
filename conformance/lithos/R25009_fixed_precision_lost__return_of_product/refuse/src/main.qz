@@ -1,1 +1,1 @@
-fn scale(a: A<fixed<i16, 11>>, t: rot2<u16>) -> A<fixed<i16, 11>> { return a * cos(t); }
+fn scale(a: A<fixed<i16, frac: 11>>, t: rot2<u16>) -> A<fixed<i16, frac: 11>> { return a * cos(t); }

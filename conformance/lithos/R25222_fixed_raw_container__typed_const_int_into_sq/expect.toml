@@ -5,7 +5,7 @@ slug = "fixed_raw_container"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:2:28"
+at = "src/main.qz:2:34"
 message_contains = ["raw"]
 witness = {}
 [accept]

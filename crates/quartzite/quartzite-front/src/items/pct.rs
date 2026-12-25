@@ -372,7 +372,7 @@ mod tests {
         assert!(matches!(read("pct<u32, 0%..=100%>"), PctRead::NotBuilt(_)));
         assert!(matches!(read("pct<i8, 0%..=100%>"), PctRead::NotBuilt(_)));
         assert_eq!(read("Duty3"), PctRead::NotPct);
-        assert_eq!(read("fixed<i16, 13>"), PctRead::NotPct);
+        assert_eq!(read("fixed<i16, frac: 13>"), PctRead::NotPct);
         assert_eq!(read("u16"), PctRead::NotPct);
     }
 

@@ -40,7 +40,7 @@ module m#(..)(ports) on d [side controller | plant] {
 The Relation row above is the default: `refines`, exact, existential on mapped observables. Two forms from the closed relation registry (CANON K34) relate a fixed-point implementation to a model it cannot match bit for bit:
 
 ```galena
-unmodelled q_eps { q_round: add_out on i_d = derived source("sq<3,12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
+unmodelled q_eps { q_round: add_out on i_d = derived source("fixed<i15, frac: 12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
 impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 ```
 
@@ -118,10 +118,10 @@ The same module without its `model { .. }` block also compiles, prints `wrapped 
 **Form.**
 
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<sq<3,12>, 3>, theta: out turn<16>) on step_dom side plant
+module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<fixed<i15, frac: 12>, 3>, theta: out turn<16>) on step_dom side plant
     lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(
         ts: 500ns,                       // must satisfy ts.cycles_in(step_dom, .down) >= schedule latency
-        num: sq<5,18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
+        num: fixed<i23, frac: 18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
         schedule: serial(macs: 2),
         modes: table,                    // per-mode matrices in ROM
     )

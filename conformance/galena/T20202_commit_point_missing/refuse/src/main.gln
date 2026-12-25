@@ -40,23 +40,23 @@ module foc_current(bus: Axil, enc_a: bool at async(enc_a), enc_b: bool at async(
                    gates: out bits<6>, brake: out bits<2>,
                    irq: out bool { irq: .level, clear: regs.flags }) on sys side controller {
     regmap regs on bus {
-        id_ref, iq_ref: sq<3,12> rw commit at loop.sample group refs reset_on wd.trip;
-        kp, ki:         sq<4,12> rw commit at loop.sample group gains reset_on wd.trip;
+        id_ref, iq_ref: fixed<i15, frac: 12> rw commit at loop.sample group refs reset_on wd.trip;
+        kp, ki:         fixed<i16, frac: 12> rw commit at loop.sample group gains reset_on wd.trip;
         theta_off:      dturn<16> rw commit at loop.sample reset_on wd.trip;                      // electrical zero, written by firmware after alignment
-        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
-        brake_duty:     uq<0,16> rw = 0.0 commit at pwm.valley reset_on wd.trip;
+        duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
+        brake_duty:     fixed<u16, frac: 16> rw = 0.0 commit at pwm.valley reset_on wd.trip;
         enable:         Enable rw = .disabled commit at pwm.valley reset_on wd.trip;              // CANON K37: reset .disabled, returned there by the trip
         flags:          Flags rw;                                                                // w1c: tripped, enc_skip, overrun
     }
     model {                                                                      // the algorithm as two atomic actions; no sequencing
-        state meas: [2]sq<3,12> = [0.0, 0.0] reset_on [wd.trip];                  // i_a, i_b of the last conversion
-        state sn, cs: sq<2,14> = 0.0 reset_on [wd.trip];                          // sine and cosine latched with it
-        state integ_d, integ_q: sq<8,24> = 0.0 reset_on [wd.trip] sat(-4.0, 4.0); // init 0 at domain reset; the trip is the loop's mode entry (6.4 state lifecycle)
+        state meas: [2]fixed<i15, frac: 12> = [0.0, 0.0] reset_on [wd.trip];                  // i_a, i_b of the last conversion
+        state sn, cs: fixed<i16, frac: 14> = 0.0 reset_on [wd.trip];                          // sine and cosine latched with it
+        state integ_d, integ_q: fixed<i32, frac: 24> = 0.0 reset_on [wd.trip] sat(-4.0, 4.0); // init 0 at domain reset; the trip is the loop's mode entry (6.4 state lifecycle)
         action hold when wd.trip or regs.enable != .enabled { meas = [0.0, 0.0]; sn = 0.0; cs = 0.0; integ_d = 0.0; integ_q = 0.0; }   // bridge off: G70303 state_runs_while_off
         action step when adc.sample.valid and regs.enable == .enabled and not wd.trip {                                        // a written PI law per axis (its integrator narrows with `.trunc`), anti-windup clamp by the saturation `sat(-4.0, 4.0)` of its state
             let m = adc.sample orelse meas; meas = m; sn = trig.sin; cs = trig.cos; let i_dq = park(clarke(m), trig.sin, trig.cos);
-            integ_d = (integ_d + regs.ki * (regs.id_ref - i_dq[0])).to(sq<8,24>, .sat, .trunc);
-            integ_q = (integ_q + regs.ki * (regs.iq_ref - i_dq[1])).to(sq<8,24>, .sat, .trunc);
+            integ_d = (integ_d + regs.ki * (regs.id_ref - i_dq[0])).to(fixed<i32, frac: 24>, .sat, .trunc);
+            integ_q = (integ_q + regs.ki * (regs.iq_ref - i_dq[1])).to(fixed<i32, frac: 24>, .sat, .trunc);
         }
         invariant integ_bounded: integ_d.abs() <= 4.0 and integ_q.abs() <= 4.0;
     }
@@ -67,26 +67,26 @@ module foc_current(bus: Axil, enc_a: bool at async(enc_a), enc_b: bool at async(
         inst loop = std.sampler#(carrier: pwm, lead: 0s)(done: st == .clamp);   // loop.sample, loop.step_done
         inst enc  = std.quadrature#(shift: 2)(a: enc_a, b: enc_b);               // 4096-line encoder; enc.theta: turn<16> mechanical
         let theta_e = enc.theta * 7 + regs.theta_off;                            // electrical angle: 7 pole pairs, wraps; turn<16> + dturn<16>
-        inst trig = std.sincos#(addr_bits: 10)(theta: theta_e);                       // trig.sin, trig.cos: sq<2,14>, one cycle behind theta_e
+        inst trig = std.sincos#(addr_bits: 10)(theta: theta_e);                       // trig.sin, trig.cos: fixed<i16, frac: 14>, one cycle behind theta_e
 
         state st: Step = .idle;                                                  // the step sequencer: at most one multiplier layer or one add-and-saturate per state
-        state i_ab, i_albe, i_dq: [2]sq<3,12> = [0.0, 0.0];
-        state sin_h, cos_h: sq<2,14> = 0.0;
-        state acc_d, acc_q: sq<8,24> = 0.0;
-        state e_dq: [2]sq<4,12> = [0.0, 0.0]; state prod_i, prod_p: [2]sq<8,24> = [0.0, 0.0];
-        state v_dq, v_albe: [2]sq<2,14> = [0.0, 0.0];
-        state duty_raw, duty: [3]uq<0,16> = [0.0, 0.0, 0.0];
+        state i_ab, i_albe, i_dq: [2]fixed<i15, frac: 12> = [0.0, 0.0];
+        state sin_h, cos_h: fixed<i16, frac: 14> = 0.0;
+        state acc_d, acc_q: fixed<i32, frac: 24> = 0.0;
+        state e_dq: [2]fixed<i16, frac: 12> = [0.0, 0.0]; state prod_i, prod_p: [2]fixed<i32, frac: 24> = [0.0, 0.0];
+        state v_dq, v_albe: [2]fixed<i16, frac: 14> = [0.0, 0.0];
+        state duty_raw, duty: [3]fixed<u16, frac: 16> = [0.0, 0.0, 0.0];
         state irq_q: bool = false;
 
         match st {
             .idle   => { if adc.sample.valid { i_ab = adc.sample orelse i_ab; sin_h = trig.sin; cos_h = trig.cos; st = .clarke; } },
             .clarke => { i_albe = clarke(i_ab); st = .park; },
             .park   => { i_dq = park(i_albe, sin_h, cos_h); st = .err; },
-            .err    => { e_dq = [regs.id_ref - i_dq[0], regs.iq_ref - i_dq[1]]; st = .prod; },   // sq<3,12> - sq<3,12> is sq<4,12>
-            .prod   => { prod_i = [regs.ki * e_dq[0], regs.ki * e_dq[1]]; prod_p = [regs.kp * e_dq[0], regs.kp * e_dq[1]]; st = .acc; },   // sq<4,12> * sq<4,12> is sq<8,24>
-            .acc    => { acc_d = (acc_d + prod_i[0]).to(sq<8,24>, .sat, .trunc).max(-4.0).min(4.0);   // sq<8,24> + sq<8,24> is sq<9,24>; narrowed, then the anti-windup clamp
-                         acc_q = (acc_q + prod_i[1]).to(sq<8,24>, .sat, .trunc).max(-4.0).min(4.0); st = .out; },
-            .out    => { v_dq = [(prod_p[0] + acc_d).to(sq<2,14>, .sat, .round_half_even), (prod_p[1] + acc_q).to(sq<2,14>, .sat, .round_half_even)]; st = .ipark; },
+            .err    => { e_dq = [regs.id_ref - i_dq[0], regs.iq_ref - i_dq[1]]; st = .prod; },   // fixed<i15, frac: 12> - fixed<i15, frac: 12> is fixed<i16, frac: 12>
+            .prod   => { prod_i = [regs.ki * e_dq[0], regs.ki * e_dq[1]]; prod_p = [regs.kp * e_dq[0], regs.kp * e_dq[1]]; st = .acc; },   // fixed<i16, frac: 12> * fixed<i16, frac: 12> is fixed<i32, frac: 24>
+            .acc    => { acc_d = (acc_d + prod_i[0]).to(fixed<i32, frac: 24>, .sat, .trunc).max(-4.0).min(4.0);   // fixed<i32, frac: 24> + fixed<i32, frac: 24> is fixed<i33, frac: 24>; narrowed, then the anti-windup clamp
+                         acc_q = (acc_q + prod_i[1]).to(fixed<i32, frac: 24>, .sat, .trunc).max(-4.0).min(4.0); st = .out; },
+            .out    => { v_dq = [(prod_p[0] + acc_d).to(fixed<i16, frac: 14>, .sat, .round_half_even), (prod_p[1] + acc_q).to(fixed<i16, frac: 14>, .sat, .round_half_even)]; st = .ipark; },
             .ipark  => { v_albe = ipark(v_dq, sin_h, cos_h); st = .svm; },
             .svm    => { duty_raw = svm(v_albe); st = .clamp; },
             .clamp  => { for k in 0..3 { duty[k] = duty_raw[k].min(regs.duty_lim); } st = .idle; },   // the clamp the K2 proof reads; `done` is true in this cycle

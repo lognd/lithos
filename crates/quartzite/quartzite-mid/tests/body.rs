@@ -1786,7 +1786,7 @@ fn a_conversion_between_i32_and_u32_clamps_or_copies_the_word() {
 }
 
 // Ticket ~CH6XBXB: the mixed-precision table of the mid end. Every `.to` between two of
-// `u8 i16 fixed<i16,13> fixed<i16,15> fixed<i32,31> pct<u16>` with at least one `pct` is run over
+// `u8 i16 fixed<i16, frac: 13> fixed<i16, frac: 15> fixed<i32, frac: 31> pct<u16>` with at least one `pct` is run over
 // the interpreter and compared with the exact rational result, or refused by name; nothing is
 // ever lowered as a plain count.
 
@@ -1794,9 +1794,9 @@ fn a_conversion_between_i32_and_u32_clamps_or_copies_the_word() {
 const NUMS: [(&str, i64, i64, u8, u8); 6] = [
     ("u8", 0, 255, 0, 0),
     ("i16", -32768, 32767, 0, 0),
-    ("fixed<i16,13>", -32768, 32767, 13, 0),
-    ("fixed<i16,15>", -32768, 32767, 15, 0),
-    ("fixed<i32,31>", -2_147_483_648, 2_147_483_647, 31, 0),
+    ("fixed<i16, frac: 13>", -32768, 32767, 13, 0),
+    ("fixed<i16, frac: 15>", -32768, 32767, 15, 0),
+    ("fixed<i32, frac: 31>", -2_147_483_648, 2_147_483_647, 31, 0),
     ("pct<u16>", 0, 65535, 0, 4),
 ];
 

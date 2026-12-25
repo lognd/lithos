@@ -1,1 +1,1 @@
-fn g(raw: sq<9, 31>) -> q31 { raw.to(q31, .sat) }
+fn g(raw: fixed<i40, frac: 31>) -> q31 { raw.to(q31, .sat) }

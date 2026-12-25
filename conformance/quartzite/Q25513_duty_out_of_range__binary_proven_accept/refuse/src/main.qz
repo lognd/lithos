@@ -1,6 +1,6 @@
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
-fn level(x: i16) -> fixed<i16, 13> { x.to(fixed<i16, 13>, .round, .sat) }
+fn level(x: i16) -> fixed<i16, frac: 13> { x.to(fixed<i16, frac: 13>, .round, .sat) }
 task chop(brake: Pwm) {
     brake.duty(level(5)) commit at tim1.update;
 }

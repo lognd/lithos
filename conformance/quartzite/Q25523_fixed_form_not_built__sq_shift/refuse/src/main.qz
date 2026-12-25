@@ -1,1 +1,1 @@
-fn f(a: sq<9, 15>) -> sq<9, 15> { a << 1 }
+fn f(a: fixed<i24, frac: 15>) -> fixed<i24, frac: 15> { a << 1 }

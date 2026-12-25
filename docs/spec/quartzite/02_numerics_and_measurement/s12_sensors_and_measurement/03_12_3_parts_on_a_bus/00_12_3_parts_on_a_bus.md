@@ -13,13 +13,13 @@ part bno055 {
     config volatile; readback true;
     register PAGE_ID @ 0x07: u8 rw bank .all;
     register CHIP_ID @ 0x00: u8 ro = 0xA0 bank 0;
-    layout Gyr: le { x: dps<fixed<i16, 4>>, y: dps<fixed<i16, 4>>, z: dps<fixed<i16, 4>> }
+    layout Gyr: le { x: dps<fixed<i16, frac: 4>>, y: dps<fixed<i16, frac: 4>>, z: dps<fixed<i16, frac: 4>> }
     register GYR_DATA @ 0x14: Gyr ro burst bank 0;
     register TEMP @ 0x34: i8 ro bank 0;
     register OPR_MODE @ 0x3D: OprMode rw requires(settle(600ms, after: .write)) bank 0;   // vendor driver
     register SYS_TRIGGER @ 0x3F: SysTrigger wo bank 0;
     mode via(OPR_MODE) legal [.imu, .ndof, .amg];             // the program picks one; .config is the reset mode
-    channel gyro: GYR_DATA as vec<dps<fixed<i16, 4>>, 3> noise 0.1dps rate <= 100Hz ready(STATUS.GYR_RDY | pin.int) bandwidth 32Hz requires(OPR_MODE != .config);
+    channel gyro: GYR_DATA as vec<dps<fixed<i16, frac: 4>>, 3> noise 0.1dps rate <= 100Hz ready(STATUS.GYR_RDY | pin.int) bandwidth 32Hz requires(OPR_MODE != .config);
     channel temp: TEMP as degC<i8> noise 1K requires(OPR_MODE != .config);
     erratum e1 { affects: rev(0x00..=0x03), summary: "..", workaround: "..", source: "BNO055 errata v1.1" }
 }

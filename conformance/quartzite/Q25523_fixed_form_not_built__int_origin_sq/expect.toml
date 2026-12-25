@@ -5,7 +5,7 @@ slug = "fixed_form_not_built"
 emitter = "quartzite"
 stage = 2
 [[refuse]]
-at = "src/main.qz:1:43"
+at = "src/main.qz:1:65"
 message_contains = ["INT-origin"]
 witness = {}
 [accept]

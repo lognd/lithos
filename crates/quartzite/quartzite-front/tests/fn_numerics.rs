@@ -55,7 +55,7 @@ fn codes(r: &FnRun) -> Vec<&'static str> {
     r.diags.iter().map(|d| d.code).collect()
 }
 
-const A11: &str = "A<fixed<i16, 11>>";
+const A11: &str = "A<fixed<i16, frac: 11>>";
 
 fn one(body: &str, params: &str, ret: &str) -> FnRun {
     let src = format!("fn f({params}) -> {ret} {{ {body} }}");
@@ -133,10 +133,10 @@ fn svm_summary_is_the_hand_verified_one() {
 
 #[test]
 fn the_two_constants_are_rounded_once_to_31_bits() {
-    let src = "const inv_sqrt3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);\n\
-               const half_sqrt3: fixed<i32, 31> = (sqrt(3) / 2).to(fixed<i32, 31>, .round);\n\
-               fn k() -> fixed<i32, 31> { return inv_sqrt3; }\n\
-               fn h() -> fixed<i32, 31> { return half_sqrt3; }";
+    let src = "const inv_sqrt3: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round);\n\
+               const half_sqrt3: fixed<i32, frac: 31> = (sqrt(3) / 2).to(fixed<i32, frac: 31>, .round);\n\
+               fn k() -> fixed<i32, frac: 31> { return inv_sqrt3; }\n\
+               fn h() -> fixed<i32, frac: 31> { return half_sqrt3; }";
     let k = run(src, "k", None).summary.expect("k");
     assert_eq!(
         (k.fields[0].lo, k.fields[0].hi),
@@ -154,15 +154,15 @@ fn rounding_a_square_root_is_decided_by_integer_comparison() {
     // sqrt(2) * 2^4 = 22.627..: floor 22, ceil 23, round 23, trunc 22
     for (w, want) in [("floor", 22), ("ceil", 23), ("round", 23), ("trunc", 22)] {
         let src = format!(
-            "const c: fixed<i16, 4> = sqrt(2).to(fixed<i16, 4>, .{w});\n\
-             fn k() -> fixed<i16, 4> {{ return c; }}"
+            "const c: fixed<i16, frac: 4> = sqrt(2).to(fixed<i16, frac: 4>, .{w});\n\
+             fn k() -> fixed<i16, frac: 4> {{ return c; }}"
         );
         let s = run(&src, "k", None).summary.expect(w);
         assert_eq!(s.fields[0].lo, want, "{w}");
     }
     // a tie cannot occur for an irrational: -sqrt(2) mirrors it
-    let src = "const c: fixed<i16, 4> = (-sqrt(2)).to(fixed<i16, 4>, .floor);\n\
-               fn k() -> fixed<i16, 4> { return c; }";
+    let src = "const c: fixed<i16, frac: 4> = (-sqrt(2)).to(fixed<i16, frac: 4>, .floor);\n\
+               fn k() -> fixed<i16, frac: 4> { return c; }";
     assert_eq!(run(src, "k", None).summary.expect("k").fields[0].lo, -23);
 }
 
@@ -274,7 +274,7 @@ fn a_bare_literal_against_a_quantity_is_r25201() {
 fn a_sum_of_two_kinds_is_r25301() {
     let r = one(
         "return x + y;",
-        &format!("x: {A11}, y: V<fixed<i16, 11>>"),
+        &format!("x: {A11}, y: V<fixed<i16, frac: 11>>"),
         A11,
     );
     assert_eq!(codes(&r), ["R25301"]);
@@ -284,7 +284,7 @@ fn a_sum_of_two_kinds_is_r25301() {
 fn equal_dimension_at_two_scales_is_q25505() {
     let r = one(
         "return x + y;",
-        &format!("x: {A11}, y: A<fixed<i16, 12>>"),
+        &format!("x: {A11}, y: A<fixed<i16, frac: 12>>"),
         A11,
     );
     assert_eq!(codes(&r), ["Q25505"]);
@@ -375,13 +375,14 @@ fn two_auto_parameters_sum_to_unit_coefficients() {
 
 #[test]
 fn a_constant_index_out_of_range_is_q45302() {
-    let src = "fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[2]; }";
+    let src =
+        "fn second(v: [2]V<fixed<i16, frac: 11>>) -> V<fixed<i16, frac: 11>> { return v[2]; }";
     let r = run(src, "second", None);
     assert_eq!(codes(&r), ["Q45302"]);
     let at = r.diags[0].at;
     assert_eq!(&src[at.0..at.1], "2");
     assert!(r.diags[0].args.contains(&("n", "2".to_owned())));
-    let ok = "fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[1]; }";
+    let ok = "fn second(v: [2]V<fixed<i16, frac: 11>>) -> V<fixed<i16, frac: 11>> { return v[1]; }";
     assert!(run(ok, "second", None).summary.is_some());
 }
 
@@ -389,8 +390,8 @@ fn a_constant_index_out_of_range_is_q45302() {
 fn a_runtime_index_is_not_built() {
     let r = one(
         "return v[i];",
-        "v: [2]V<fixed<i16, 11>>, i: u8",
-        "V<fixed<i16, 11>>",
+        "v: [2]V<fixed<i16, frac: 11>>, i: u8",
+        "V<fixed<i16, frac: 11>>",
     );
     assert!(r.diags.is_empty());
     let (_, what) = r.not_built.expect("refused as not built");
@@ -402,7 +403,7 @@ fn max_and_min_take_the_largest_ends_and_need_one_scale() {
     let r = one(
         "return max(a, b, c) + min(a, b, c);",
         &format!("a: {A11}, b: {A11}, c: {A11}"),
-        "A<fixed<i32, 11>>",
+        "A<fixed<i32, frac: 11>>",
     );
     let f = &r.summary.expect("max").fields[0];
     assert_eq!((f.lo, f.hi), (-65536, 65534));
@@ -412,7 +413,7 @@ fn max_and_min_take_the_largest_ends_and_need_one_scale() {
 fn max_of_two_scales_is_q25505() {
     let bad = one(
         "return max(a, b);",
-        &format!("a: {A11}, b: A<fixed<i16, 12>>"),
+        &format!("a: {A11}, b: A<fixed<i16, frac: 12>>"),
         A11,
     );
     assert_eq!(codes(&bad), ["Q25505"]);
@@ -423,7 +424,7 @@ fn max_of_two_scales_is_q25505() {
 #[test]
 fn a_two_word_value_in_a_let_is_not_built_and_names_its_interval() {
     let r = one(
-        "let t = a * cos(theta) + a * sin(theta); return t.to(A<fixed<i16, 11>>, .round, .sat);",
+        "let t = a * cos(theta) + a * sin(theta); return t.to(A<fixed<i16, frac: 11>>, .round, .sat);",
         &format!("a: {A11}, theta: rot2<u16>"),
         A11,
     );
@@ -440,9 +441,9 @@ fn a_product_of_one_word_values_beyond_i64_is_r25101() {
     // (2^31 - 1)^2 is inside 64 bits; the sum of five of them is not
     let t = "(a * a)";
     let body = format!(
-        "return ({t} + {t} + {t} + {t} + {t} + {t} + {t} + {t} + {t}).to(fixed<i32, 0>, .round);"
+        "return ({t} + {t} + {t} + {t} + {t} + {t} + {t} + {t} + {t}).to(fixed<i32, frac: 0>, .round);"
     );
-    let r = one(&body, "a: fixed<i32, 0>", "fixed<i32, 0>");
+    let r = one(&body, "a: fixed<i32, frac: 0>", "fixed<i32, frac: 0>");
     // 9 * 2^62 > 2^63
     assert_eq!(codes(&r), ["R25101"]);
 }

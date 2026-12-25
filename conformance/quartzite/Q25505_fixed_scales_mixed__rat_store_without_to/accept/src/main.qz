@@ -1,1 +1,1 @@
-fn g(a: fixed<i16, 11>) -> fixed<i16, 11> { (a / 3).to(fixed<i16, 11>, .round) }
+fn g(a: fixed<i16, frac: 11>) -> fixed<i16, frac: 11> { (a / 3).to(fixed<i16, frac: 11>, .round) }

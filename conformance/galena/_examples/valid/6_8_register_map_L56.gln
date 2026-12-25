@@ -1,5 +1,5 @@
 regmap ctrl_regs on bus {
-    duty_a: uq<0,16> rw commit at pwm.valley;
+    duty_a: fixed<u16, frac: 16> rw commit at pwm.valley;
     dead:   u8 rw commit at pwm.valley group g0;   // a dead-time count
-    kp, ki: sq<4,12> rw  commit at loop.sample group g1;      // atomic multi-word; never loop.step_done, which is impl-only (G70109 model_reads_impl, 6.11.1.2)
+    kp, ki: fixed<i16, frac: 12> rw  commit at loop.sample group g1;      // atomic multi-word; never loop.step_done, which is impl-only (G70109 model_reads_impl, 6.11.1.2)
 }

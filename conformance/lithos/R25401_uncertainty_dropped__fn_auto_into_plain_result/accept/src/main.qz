@@ -1,1 +1,1 @@
-fn twice(x: A<fixed<i16, 11>> +/- auto) -> A<fixed<i32, 11>> +/- auto { return 2 * x; }
+fn twice(x: A<fixed<i16, frac: 11>> +/- auto) -> A<fixed<i32, frac: 11>> +/- auto { return 2 * x; }

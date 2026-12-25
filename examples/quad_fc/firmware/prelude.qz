@@ -1,13 +1,13 @@
 // quad_fc prelude: the control constants, the setpoint and attitude layouts, and the mixers.
 // Example gains, not tuned; no flight dynamics were modelled (see README).
-const rate_cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
-layout Att { roll: A<fixed<i16, 11>>, pitch: A<fixed<i16, 11>> }   // 32 bits: a 48-bit layout is refused (decision N14-Q248)
+const rate_cfg: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
+layout Att { roll: A<fixed<i16, frac: 11>>, pitch: A<fixed<i16, frac: 11>> }   // 32 bits: a 48-bit layout is refused (decision N14-Q248)
 shared att: Att = Att(roll: 0A, pitch: 0A);   // estimator output; no writer is built (see README, gaps)
 shared sp: Att = Att(roll: 0A, pitch: 0A);    // pilot setpoint; no writer is built (the RC receiver take is not built)
 shared mode: i32 = 0;                         // arming state: 0 disarmed, 1 armed, 2 failsafe (enum is not built)
-fn mix4(ur: V<fixed<i16, 11>>, up: V<fixed<i16, 11>>) -> fixed<i16, 13> {   // motor 4 of the x-frame: a scalar duty, one channel
-    return (1/2 + (0V - ur - up) / 24V).to(fixed<i16, 13>, .round, .sat);
+fn mix4(ur: V<fixed<i16, frac: 11>>, up: V<fixed<i16, frac: 11>>) -> fixed<i16, frac: 13> {   // motor 4 of the x-frame: a scalar duty, one channel
+    return (1/2 + (0V - ur - up) / 24V).to(fixed<i16, frac: 13>, .round, .sat);
 }
-fn mix3(ur: V<fixed<i16, 11>>, up: V<fixed<i16, 11>>) -> Duty3 {   // x-frame mix of motors 1..3; motor 4 below
-    return Duty3(a: (1/2 + (ur + up) / 24V).to(fixed<i16, 13>, .round), b: (1/2 + (ur - up) / 24V).to(fixed<i16, 13>, .round), c: (1/2 + (up - ur) / 24V).to(fixed<i16, 13>, .round));
+fn mix3(ur: V<fixed<i16, frac: 11>>, up: V<fixed<i16, frac: 11>>) -> Duty3 {   // x-frame mix of motors 1..3; motor 4 below
+    return Duty3(a: (1/2 + (ur + up) / 24V).to(fixed<i16, frac: 13>, .round), b: (1/2 + (ur - up) / 24V).to(fixed<i16, frac: 13>, .round), c: (1/2 + (up - ur) / 24V).to(fixed<i16, frac: 13>, .round));
 }

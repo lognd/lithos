@@ -1,1 +1,1 @@
-fn beta(x: A<fixed<i16, 11>>) -> A<fixed<i16, 11>> { (x / sqrt(3)).to(A<fixed<i16, 11>>, .round) }
+fn beta(x: A<fixed<i16, frac: 11>>) -> A<fixed<i16, frac: 11>> { (x / sqrt(3)).to(A<fixed<i16, frac: 11>>, .round) }

@@ -6,7 +6,7 @@ Every bug class quartzite is built to catch has a card, and every code quartzite
 
 - Path: `conformance/quartzite/<code>_<slug>/` holding `refuse/` (a minimal workspace that `lithos check` refuses with exactly the expected diagnostic), `accept/` (the same workspace with the one fix applied; `lithos check` emits no diagnostic of that code), `expect.toml` (the stanza below) and `card.md` (the card text).
 - Source: `refuse/src/main.qz` is exactly the fence headed "Naive quartzite" (or "Refusing source"), and `accept/src/main.qz` is the fence headed "Correct quartzite" (or "Fix" applied to it). Line and column in `at` count from the first line of that fence. The workspace compiles `src/prelude.qz` before `main.qz`. A case whose predicate is over a profile fact writes the fact files it changes in `refuse/profile/` (and `accept/profile/`): a `.qzp` or `.qzf` file there replaces, for that workspace only, the shipped fact file of the same name (`stm32g474.qzf`, `cortex_m4.qzp`, `drv8323rs.qzf`), and a `.qzpatch` there applies over the shipped file it names, with its `because:` (16.1); every other fact file is the shipped one of the pinned toolchain release (decision N14-Q167).
-- Prelude (`src/prelude.qz`, generated per workspace by the conformance tool from this list and that workspace's `main.qz`; the list is shared, the file is not): the lines `use cuprite:esc_a@r1.board_netlist as board;`, `policy { ..std.policy, task.deadline: period, startup.identity: check, pins.unused: pull_down }`, `let cause = board.reset_cause;`, the G.1 `runtime { .. }` block with its tick entry written `tick: periodic(board.tim6, at: 100kHz)` (10 us, so every `every`, `deadline` and `within` a card writes is a whole number of ticks, 13.1) and `supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { .. }` whose leaves the conformance author fills from the case's run lines (a task released by an event or an event source for which 21.4 derives no maximum inter-arrival, such as `injection` of the `Q34815 event_rate_unbounded` case, is filled as a counted waiver, `leaf injection within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31")`, never as a bare leaf, which would raise `Q34311 wdt_event_task_window_missing`, and never left out, which would raise `Q37210 unsupervised_context`; lithos 4.6 sets no horizon on `expires:`; decision N14-Q64), then naming the fixture board carry `refuse/carries/esc_a.json` (the cuprite `esc_a` example board with its netlist, chains `i_a`, `i_b`, `v_bus`, bridges `bridge_a`, `brake_a`, parts, `adc1`, `adc2`, `tim1` at a 170 MHz timer clock, `iwdg`, and no `require` row); the consts `cfg_d` (a `PidCfg`, 34.0, with `aw: back_calc(2Hz)` and `limits: -12V..=12V`), `kp`, `ki_ts`, `id_ref`, `theta`; the helpers a fence calls or names and does not define, bodiless as in G.1 (prelude): `fn svm(v: V<fixed<i16, 11>>) -> Duty3;`, `fn slerp(a: rot3<f32, repr: quat>, b: rot3<f32, repr: quat>, t: f32) -> rot3<f32, repr: quat>;`, `fn use_alt(alt: m<f32>);`, `fn refine(e: A<f32>) -> A<f32>;`, `layout Stamped<T> { value: T, t: Instant<tick> }` and `layout QuatMsg { att: rot3<ieee f32, repr: quat> }`, and in its `policy` line `rot3.err_bound: 8ulp` (14); the input ports a task parameter names, with the element type the card states. No mode is declared (the program is the implicit single mode) unless `main.qz` declares modes. The prelude adapts to `main.qz`: it omits its `policy` line when `main.qz` writes a `policy` block (which then spreads `..std.policy` itself), its `runtime { .. }` block when `main.qz` writes a `runtime` block, the `pins.unused` entry of its `policy` line when the stanza comment says `# prelude: no unused` (decision N14-Q167; N14-Q195 made the former `unused pins:` line this policy entry), and it writes the runtime's `budget_timer` entry as `budget_timer: none assumed(because: "conformance fixture", expires: "2099-12-31")` when the stanza comment says `# prelude: no budget_timer` (a case under `policy { release.panic_sites: 0 }`, which 23.3 says a program with a `budget_timer` cannot reach), and its `supervise` line when `main.qz` writes a `supervise` root, when `main.qz` has no `every` or `on e` task and no handler that needs a leaf (21.4: the root would have no leaf, `Q37223 mode_without_live_leaf` on the implicit mode), or when the stanza comment says `# prelude: no root` (both runs); when `main.qz` declares modes it adds `task keepalive() { }`, `run keepalive() every 250ms budget 2us;` and `leaf keepalive;` in its root, so that no mode is without a live leaf except in the `Q37223 mode_without_live_leaf` case, and one `event <e>;` for each event that an `on` or `ignore` item of `main.qz` names, other than `fault_clear`. The mode fences write no `power` clause: no case writes `budget { duty: }` or an `energy` claim (20.6).
+- Prelude (`src/prelude.qz`, generated per workspace by the conformance tool from this list and that workspace's `main.qz`; the list is shared, the file is not): the lines `use cuprite:esc_a@r1.board_netlist as board;`, `policy { ..std.policy, task.deadline: period, startup.identity: check, pins.unused: pull_down }`, `let cause = board.reset_cause;`, the G.1 `runtime { .. }` block with its tick entry written `tick: periodic(board.tim6, at: 100kHz)` (10 us, so every `every`, `deadline` and `within` a card writes is a whole number of ticks, 13.1) and `supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { .. }` whose leaves the conformance author fills from the case's run lines (a task released by an event or an event source for which 21.4 derives no maximum inter-arrival, such as `injection` of the `Q34815 event_rate_unbounded` case, is filled as a counted waiver, `leaf injection within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31")`, never as a bare leaf, which would raise `Q34311 wdt_event_task_window_missing`, and never left out, which would raise `Q37210 unsupervised_context`; lithos 4.6 sets no horizon on `expires:`; decision N14-Q64), then naming the fixture board carry `refuse/carries/esc_a.json` (the cuprite `esc_a` example board with its netlist, chains `i_a`, `i_b`, `v_bus`, bridges `bridge_a`, `brake_a`, parts, `adc1`, `adc2`, `tim1` at a 170 MHz timer clock, `iwdg`, and no `require` row); the consts `cfg_d` (a `PidCfg`, 34.0, with `aw: back_calc(2Hz)` and `limits: -12V..=12V`), `kp`, `ki_ts`, `id_ref`, `theta`; the helpers a fence calls or names and does not define, bodiless as in G.1 (prelude): `fn svm(v: V<fixed<i16, frac: 11>>) -> Duty3;`, `fn slerp(a: rot3<f32, repr: quat>, b: rot3<f32, repr: quat>, t: f32) -> rot3<f32, repr: quat>;`, `fn use_alt(alt: m<f32>);`, `fn refine(e: A<f32>) -> A<f32>;`, `layout Stamped<T> { value: T, t: Instant<tick> }` and `layout QuatMsg { att: rot3<ieee f32, repr: quat> }`, and in its `policy` line `rot3.err_bound: 8ulp` (14); the input ports a task parameter names, with the element type the card states. No mode is declared (the program is the implicit single mode) unless `main.qz` declares modes. The prelude adapts to `main.qz`: it omits its `policy` line when `main.qz` writes a `policy` block (which then spreads `..std.policy` itself), its `runtime { .. }` block when `main.qz` writes a `runtime` block, the `pins.unused` entry of its `policy` line when the stanza comment says `# prelude: no unused` (decision N14-Q167; N14-Q195 made the former `unused pins:` line this policy entry), and it writes the runtime's `budget_timer` entry as `budget_timer: none assumed(because: "conformance fixture", expires: "2099-12-31")` when the stanza comment says `# prelude: no budget_timer` (a case under `policy { release.panic_sites: 0 }`, which 23.3 says a program with a `budget_timer` cannot reach), and its `supervise` line when `main.qz` writes a `supervise` root, when `main.qz` has no `every` or `on e` task and no handler that needs a leaf (21.4: the root would have no leaf, `Q37223 mode_without_live_leaf` on the implicit mode), or when the stanza comment says `# prelude: no root` (both runs); when `main.qz` declares modes it adds `task keepalive() { }`, `run keepalive() every 250ms budget 2us;` and `leaf keepalive;` in its root, so that no mode is without a live leaf except in the `Q37223 mode_without_live_leaf` case, and one `event <e>;` for each event that an `on` or `ignore` item of `main.qz` names, other than `fault_clear`. The mode fences write no `power` clause: no case writes `budget { duty: }` or an `energy` claim (20.6).
 - Prelude `pwm` (named in the stanza comment `# prelude: pwm`): the prelude plus, in this order, `let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);`, `let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);` and the same for `ph_b` (`g_bh`, `g_bl`, ch 2) and `ph_c` (`g_ch`, `g_cl`, ch 3), `let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);`, `let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);`, `let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);` (the G.1 lines).
 - Board variants: a case that needs another board or a row names it in the stanza comment `# board: <board> + <row id>`; `<board>` is `esc_a` (default), `esc_a_io` (`esc_a` plus one peripheral of each kind on pins its `unused` line covers, which that line then no longer covers; decisions N14-Q165, N14-Q167): a push button `sw1` to ground on net `btn`, bound `as gpio.in_pu`; a push-pull LED net `led` bound `as gpio.out` with `safe(off: low)`; USART nets `uart1_tx`, `uart1_rx` to a header; an I2C bus `i2c1` (`sda1`, `scl1`, pull-ups on the logic rail) to a sensor part `imu` whose `level` interrupt output is net `imu_int` on an EXTI pin; the `drv` SPI nets `drv_sck`, `drv_mosi`, `drv_miso`, `drv_cs_n`; CAN nets `can1_tx`, `can1_rx` to a transceiver `xcvr`; a 32.768 kHz crystal `lse` on the LSE pins (the RTC clock); an analog input net `aux_in` (a divider from the logic rail) on an `adc2` pin with no `SenseChain`, the non-chain sensor whose `rails`, `noise`, `map` and `range` a program writes (decision N14-Q169); and one MCU pin in a `unused { }: nc;` line (so a program whose policy has no `pins.unused` is `Q07104 fact_unused_pin_policy_missing`). The fixture board file under `conformance/quartzite/_fixtures/` names the pins, each a row of the stm32g474 `af` table; a case cites nets, never pins, `esc_f` (the cuprite example with gates on FPGA pins and heartbeat net `board.hb`, t_hb_max 2.1 ms, t_hb_hold_off 20 ms) or `chiller_a` (a two-pump board for the fluorite `twin_pump` example (fluorite 8.5), timer `tim3`, net `pump_pwm` with `safe(off: low)`), and the fixture adds exactly that row with `proved_by quartzite:case.<unit>` (the case program is named `case`). A case whose source names `board.tim2` uses the `esc_a` variant that adds a capture timer `tim2`.
 - Layer names the compiler stage of the base stage table (29.1: 0 fact DB, 1 CST/AST, 2 THIR typed, 3 context graph, 4 QMIR, 5 HAIR, 6 LIR, 8 link, 9 binary verifier) or the proving step of a CANON K3 role. `stage` in the stanza is the code's stage digit (CANON K30).
@@ -27,7 +27,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    static integ: V<sq<5, 11>> = 0V;
+    static integ: V<fixed<i16, frac: 11>> = 0V;
     let e = id_ref - (ia.read() orelse return);
     integ = integ + ki_ts * e;                  // integrates while pwm saturates
     pwm.duty(svm(kp * e + integ)) commit at tim1.update;
@@ -40,7 +40,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    static st_d: PidState<V<sq<5, 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
     let e = id_ref - (ia.read() orelse return);
     let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2Hz)
     pwm.duty(svm(v)) commit at tim1.update;
@@ -86,7 +86,7 @@ mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    static st_d: PidState<V<sq<5, 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -101,7 +101,7 @@ mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    static st_d: PidState<V<sq<5, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -347,7 +347,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>) {
-    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let s = svm(std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat));
     ph_a.duty(s[0]) commit at tim1.update;
     ph_b.duty(s[1]) commit at tim1.update;
@@ -361,7 +361,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>) {
-    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let s = svm(std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat));
     pwm.duty(s) commit at tim1.update;
 }
@@ -455,7 +455,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 95%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -467,7 +467,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }

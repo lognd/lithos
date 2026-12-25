@@ -10,7 +10,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A12. `G70306
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip; }
+    regmap regs on bus { duty: fixed<u16, frac: 16> rw commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: false);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: true);
@@ -24,7 +24,7 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
 module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+    regmap regs on bus { duty: fixed<u16, frac: 16> rw commit at pwm.valley reset_on wd.trip;
                          enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);

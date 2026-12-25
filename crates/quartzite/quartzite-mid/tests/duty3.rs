@@ -424,7 +424,7 @@ fn a_group_of_other_than_three_channels_is_refused() {
     assert!(w.contains("`Duty3`") && w.contains("2 channels"), "{w}");
 }
 
-/// `fn one() -> fixed<i16, 13>`: one result word, the unnamed field of a scalar result.
+/// `fn one() -> fixed<i16, frac: 13>`: one result word, the unnamed field of a scalar result.
 fn one() -> FnBind {
     FnBind {
         name: sym("one"),
@@ -463,7 +463,7 @@ fn single_task(saturating: bool) -> Task {
     t
 }
 
-/// A scalar `fixed<i16, 13>` duty on one channel (N14-L480 option A, speculative): the same clamp
+/// A scalar `fixed<i16, frac: 13>` duty on one channel (N14-L480 option A, speculative): the same clamp
 /// `0..=hi`, compare conversion and face as one channel of a `Duty3`.
 #[test]
 fn a_scalar_duty_on_a_single_channel_is_stored_clamped_and_converted() {
@@ -693,7 +693,7 @@ fn assert_q25517(r: Result<LirUnit, MidFailure>) {
     assert_eq!(code, "Q25517", "{note}");
     assert!(note.contains("write the triple as binary fixed"), "{note}");
     assert!(
-        note.contains("convert each field with `.to(fixed<i16, 13>, .round, .sat)`"),
+        note.contains("convert each field with `.to(fixed<i16, frac: 13>, .round, .sat)`"),
         "{note}"
     );
 }

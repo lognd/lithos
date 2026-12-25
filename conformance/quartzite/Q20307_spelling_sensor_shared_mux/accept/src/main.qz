@@ -1,2 +1,2 @@
-shared ia_latest: A<fixed<i16, 11>> +/- auto = 0A;
+shared ia_latest: A<fixed<i16, frac: 11>> +/- auto = 0A;
 run std.publish(ia, ia_latest, wait: 50us) every 1ms deadline 1ms budget 5us;

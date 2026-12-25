@@ -31,9 +31,9 @@ fn wrap_a_binary_integer_into_a_pct_is_q25517() {
 #[test]
 fn wrap_a_pct_into_a_binary_fixed_is_q25517() {
     let r = one(
-        "return x.to(fixed<u8, 0>, .wrap);",
+        "return x.to(fixed<u8, frac: 0>, .wrap);",
         "x: pct<u16>",
-        "fixed<u8, 0>",
+        "fixed<u8, frac: 0>",
     );
     assert_eq!(codes(&r), ["Q25517"]);
 }
@@ -59,7 +59,7 @@ fn wrap_with_a_rounding_word_is_still_q25517() {
 fn trunc_of_a_possibly_negative_source_into_pct_is_q25517() {
     let r = one(
         "return x.to(pct<u16>, .trunc, .sat);",
-        "x: fixed<int<-1..=8192>, 13>",
+        "x: fixed<int<-1..=8192>, frac: 13>",
         "pct<u16>",
     );
     assert_eq!(codes(&r), ["Q25517"], "{:?}", r.not_built);
@@ -70,7 +70,7 @@ fn trunc_of_a_non_negative_source_is_exact_like_floor() {
     let src = |w: &str| {
         one(
             &format!("return x.to(pct<u16>, .{w});"),
-            "x: fixed<int<0..=8192>, 13>",
+            "x: fixed<int<0..=8192>, frac: 13>",
             "pct<u16>",
         )
     };
@@ -87,9 +87,9 @@ fn trunc_of_a_non_negative_source_is_exact_like_floor() {
 #[test]
 fn binary_trunc_of_a_negative_source_is_unchanged() {
     let r = one(
-        "return x.to(fixed<i16, 0>, .trunc);",
-        "x: fixed<i16, 3>",
-        "fixed<i16, 0>",
+        "return x.to(fixed<i16, frac: 0>, .trunc);",
+        "x: fixed<i16, frac: 3>",
+        "fixed<i16, frac: 0>",
     );
     assert!(r.diags.is_empty(), "{:?} {:?}", r.diags, r.not_built);
 }
@@ -97,9 +97,9 @@ fn binary_trunc_of_a_negative_source_is_unchanged() {
 #[test]
 fn binary_wrap_is_not_a_decimal_refusal() {
     let r = one(
-        "return x.to(fixed<u8, 0>, .wrap);",
-        "x: fixed<u16, 0>",
-        "fixed<u8, 0>",
+        "return x.to(fixed<u8, frac: 0>, .wrap);",
+        "x: fixed<u16, frac: 0>",
+        "fixed<u8, frac: 0>",
     );
     assert!(!codes(&r).contains(&"Q25517"), "{:?}", r.diags);
 }

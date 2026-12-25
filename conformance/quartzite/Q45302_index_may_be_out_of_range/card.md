@@ -5,13 +5,13 @@ Rule: an index not proved inside `0..N` (quartzite 14.0, D21, N14-Q300). A const
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[2]; }
+fn second(v: [2]V<fixed<i16, frac: 11>>) -> V<fixed<i16, frac: 11>> { return v[2]; }
 ```
-Expected: `Q45302 index_may_be_out_of_range` at `src/main.qz:1:68`.
+Expected: `Q45302 index_may_be_out_of_range` at `src/main.qz:1:80`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[1]; }
+fn second(v: [2]V<fixed<i16, frac: 11>>) -> V<fixed<i16, frac: 11>> { return v[1]; }
 ```
 
 Stage 4 (the value-proof family of `Q45301 divisor_may_be_zero`).

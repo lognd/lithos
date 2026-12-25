@@ -1,1 +1,1 @@
-fn f(a: pct<u16>, b: fixed<i16, 13>) -> pct<u16> { (a + b.to(pct<u16>, .round, .sat)).to(pct<u16>, .sat) }
+fn f(a: pct<u16>, b: fixed<i16, frac: 13>) -> pct<u16> { (a + b.to(pct<u16>, .round, .sat)).to(pct<u16>, .sat) }

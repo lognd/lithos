@@ -5,13 +5,13 @@ Rule: a two-word accumulate narrowed with a rounding word and no range word (qua
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn rot(a: A<fixed<i16, 11>>, b: A<fixed<i16, 11>>, t: rot2<u16>) -> A<fixed<i16, 11>> { (a * cos(t) + b * sin(t)).to(A<fixed<i16, 11>>, .round) }
+fn rot(a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>>, t: rot2<u16>) -> A<fixed<i16, frac: 11>> { (a * cos(t) + b * sin(t)).to(A<fixed<i16, frac: 11>>, .round) }
 ```
-Expected: `R25001 narrowing_without_mode` at `src/main.qz:1:89`.
+Expected: `R25001 narrowing_without_mode` at `src/main.qz:1:107`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-fn rot(a: A<fixed<i16, 11>>, b: A<fixed<i16, 11>>, t: rot2<u16>) -> A<fixed<i16, 11>> { (a * cos(t) + b * sin(t)).to(A<fixed<i16, 11>>, .round, .sat) }
+fn rot(a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>>, t: rot2<u16>) -> A<fixed<i16, frac: 11>> { (a * cos(t) + b * sin(t)).to(A<fixed<i16, frac: 11>>, .round, .sat) }
 ```
 
 The sum is `-2^31..=2^31` (two words by one count); shifted by 15 it is `-65536..=65536`.

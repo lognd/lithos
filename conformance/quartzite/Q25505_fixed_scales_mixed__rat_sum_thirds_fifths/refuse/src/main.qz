@@ -1,1 +1,1 @@
-fn f(x: fixed<i16, 11>) -> fixed<i32, 11> { x / 3 + x / 5 }
+fn f(x: fixed<i16, frac: 11>) -> fixed<i32, frac: 11> { x / 3 + x / 5 }

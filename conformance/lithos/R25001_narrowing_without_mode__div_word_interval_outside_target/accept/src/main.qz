@@ -1,1 +1,1 @@
-fn g(a: fixed<i32, 11>, n: int<1..=100>) -> fixed<i16, 11> { (a /~ n).to(fixed<i16, 11>, .sat) }
+fn g(a: fixed<i32, frac: 11>, n: int<1..=100>) -> fixed<i16, frac: 11> { (a /~ n).to(fixed<i16, frac: 11>, .sat) }

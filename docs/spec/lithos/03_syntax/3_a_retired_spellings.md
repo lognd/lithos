@@ -108,13 +108,15 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `state x: T = v;` (quartzite storage in a task or handle body) | `static x: T = v;`; the old keyword is `Q20322 storage_keyword_state` | release 1 row B4: N14-M252 |
 | `assumed(slug, ..);` as a statement | `assume(slug, ..);` | r3: N14-L353 |
 | `delta(5K)`, `delta(360kPa)` | `5K`, `360kPa` where a type fixes the kind; else `let d: K<delta> = 5K;` | r3: N14-L371 |
-| `fixed<i16, 4>` | `sq<m, n>` / `uq<m, n>` | r3: N14-L369 (3.5 text) |
+| `fixed<i16, 4>` | `fixed<i16, frac: 4>`; where the 4 counted decimal places, `fixed<i16, dec: 4>` | N14-M240 |
+| `sq<m, n>` | `fixed<iW, frac: n>` with `W = m + n` (`sq<3, 12>` is `fixed<i15, frac: 12>`) | N14-M240 |
+| `uq<m, n>` | `fixed<uW, frac: n>` with `W = m + n` (`uq<0, 16>` is `fixed<u16, frac: 16>`) | N14-M240 |
 | print form `proved [assumed: authored]` | `proved grade=assumed [authored]` | r3: N14-L370 (a print form, not source; cards and goldens change) |
 | `360kdPa`, `10dbar`, `5dpsi`, `5ddegC`, `9ddegF` in a difference slot | `360kPa`, `10bar`, `5psi`, `5K` | r3: N14-L365; slot carries the kind |
 | the same outside a difference slot | an annotated binding (`let d: K<delta> = 5K;`) where no slot or operand fixes the kind (N14-L371) | r3: N14-L365, N14-L371 |
 | `use shop.example.materials as mat;` reading an `.assumed` row | `use shop.example.materials as mat assumed;` | r3: N14-L366 |
 | `(y / y.nominal - 1)` in a claim | `y.rel` | r3: N14-L367 |
-| `q<m, n>` | `sq<m, n>` | r3: N14-L369 |
+| `q<m, n>` | `fixed<iW, frac: n>` with `W = m + n` | r3: N14-L369, N14-M240 |
 | `x^(p/q)`, `x^g`, `x^n` as a value power (never parsed as one: `^` is bitwise xor) | `pow(x, p/q)`, `pow(x, g)`, `pow(x, n)`; `sqrt(x)` for `pow(x, 1/2)` | r4: N14-L400 (amends N14-L386) |
 
 ## quartzite
@@ -209,7 +211,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `ctrl: rw Ctrl;` | `ctrl: Ctrl rw;` | r3: GA-49 |
 | `data: wo u8 @ 0x10;` | `data @ 0x10: u8 wo;` | r3: GA-49 |
 | `f: rw T in a..=b = v commit at e;` | `f: T rw = v in a..=b commit at e;` | r3: GA-49 |
-| `q<m, n>` (type; also `q<m, n, Dim>`) | `sq<m, n>` | r3: GA-52 (lithos N14-L369) |
+| `q<m, n>`, `sq<m, n>`, `uq<m, n>` (type; also `sq<m, n, Dim>`) | `fixed<i<m + n>, frac: n>`, `fixed<u<m + n>, frac: n>`; with a dimension `Dim<fixed<..>>` | N14-M240 |
 
 ## cuprite
 

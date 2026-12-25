@@ -198,7 +198,7 @@ fn pid_program(call: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
         "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
-         static st: PidState<V<fixed<i16, 11>>> = .zero; \
+         static st: PidState<V<fixed<i16, frac: 11>>> = .zero; \
          let i = s.read() orelse return; let e = 1; {call} led.set(true); }}"
     );
     let src = src.replace(BLINK_TASK, &task).replace(
@@ -298,7 +298,7 @@ fn a_reading_used_as_a_bool_is_r25406_and_a_bad_end_or_unit_is_refused() {
     );
 }
 
-const PID_CFG: &str = "const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = \
+const PID_CFG: &str = "const cfg: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = \
     PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, \
     aw: back_calc(0.5Hz), limits: -12V..=12V);";
 
@@ -307,7 +307,7 @@ fn pid_with_cfg(e: &str) -> Result<Items, FrontFailure> {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
     let task = format!(
         "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
-         static st: PidState<V<fixed<i16, 11>>> = .zero; \
+         static st: PidState<V<fixed<i16, frac: 11>>> = .zero; \
          let a = s.read() orelse return; let b = s.read() orelse return; \
          let v = std.control.pid({e}, cfg, &st, p.sat); led.set(true); }} {PID_CFG}"
     );

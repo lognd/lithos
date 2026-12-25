@@ -5,14 +5,14 @@ Rule: a `+` of two numbers of different dimension in a `fn` body (quartzite 7.1,
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn mix(i: A<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> fixed<i32, 11> { i + v }
+fn mix(i: A<fixed<i16, frac: 11>>, v: V<fixed<i16, frac: 11>>) -> fixed<i32, frac: 11> { i + v }
 ```
-Expected: `R25301 kind_mismatch` at `src/main.qz:1:72`.
+Expected: `R25301 kind_mismatch` at `src/main.qz:1:90`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-const v_ref: V<fixed<i16, 10>> = 24V;
-fn mix(i: A<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> A<fixed<i32, 11>> { (i * (v / v_ref)).to(A<fixed<i32, 11>>, .round) }
+const v_ref: V<fixed<i16, frac: 10>> = 24V;
+fn mix(i: A<fixed<i16, frac: 11>>, v: V<fixed<i16, frac: 11>>) -> A<fixed<i32, frac: 11>> { (i * (v / v_ref)).to(A<fixed<i32, frac: 11>>, .round) }
 ```
 
 The refusal is at the sum. Accept: `v / v_ref` is a ratio and `A * ratio` is `A`. The product is `-2^30..=2^30` (one word) at scale `2^-22 / 24`; to `2^-11` the ratio is `1/49152`, so the store is one `/~ 49152`, in `-21845..=21845`.

@@ -295,7 +295,7 @@ fn leaf(t: &str) -> Option<Leaf> {
     let t = t.trim();
     if let Some(inner) = strip(t, "fixed") {
         let (w, f) = inner.split_once(',')?;
-        // `fixed<int<lo..=hi>, f>` (8.1) is read by the one reader of `body.rs`, so a spelling is read
+        // `fixed<int<lo..=hi>, frac: f>` (8.1) is read by the one reader of `body.rs`, so a spelling is read
         // or refused alike in a task and in a `fn`
         let (lo, hi, f) = if let Some((lo, hi)) = int_range(w.trim()) {
             let f = super::body::scale_digits(f)?;
@@ -366,7 +366,7 @@ fn tp(t: &str) -> Option<Tp> {
         return Some(Tp::Agg(&["alpha", "beta"], Box::new(tp(inner)?)));
     }
     if t == "Duty3" {
-        let inner = tp("fixed<i16, 13>")?;
+        let inner = tp("fixed<i16, frac: 13>")?;
         return Some(Tp::Agg(&["a", "b", "c"], Box::new(inner)));
     }
     leaf(t).map(Tp::Leaf)

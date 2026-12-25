@@ -5,13 +5,13 @@ Rule: accept-led: a rounding is the value's `.ferr` and no type-level bound, so 
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn twice(x: A<fixed<i16, 11>> +/- auto) -> A<fixed<i32, 11>> { return 2 * x; }
+fn twice(x: A<fixed<i16, frac: 11>> +/- auto) -> A<fixed<i32, frac: 11>> { return 2 * x; }
 ```
-Expected: `R25401 uncertainty_dropped` at `src/main.qz:1:71`.
+Expected: `R25401 uncertainty_dropped` at `src/main.qz:1:83`.
 
 Accepted source (`accept/src/main.qz`):
 ```quartzite
-fn half(x: A<fixed<i16, 11>>) -> A<fixed<i16, 11>> { return (x / 2).to(A<fixed<i16, 11>>, .round); }
+fn half(x: A<fixed<i16, frac: 11>>) -> A<fixed<i16, frac: 11>> { return (x / 2).to(A<fixed<i16, frac: 11>>, .round); }
 ```
 
 Accept: no `+/-` anywhere, the rounding is `.ferr` only: summary `ferr 0.000244140625 A (0.5 lsb)`, no `R25401 uncertainty_dropped`. (`x / 2` has scale `2^-12`; to `2^-11` is a shift of 1.)

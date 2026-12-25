@@ -1,1 +1,1 @@
-fn f(a: fixed<i16, 11>) -> fixed<u16, 11> { abs(a).to(fixed<u16, 11>) }
+fn f(a: fixed<i16, frac: 11>) -> fixed<u16, frac: 11> { abs(a).to(fixed<u16, frac: 11>) }

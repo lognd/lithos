@@ -1,2 +1,2 @@
-const v_ref: V<fixed<i16, 10>> = 24V;
-fn ratio(u: V<fixed<i16, 11>>) -> fixed<i16, 13> { (1/2 + u / (2 * v_ref)).to(fixed<i16, 13>, .round) }
+const v_ref: V<fixed<i16, frac: 10>> = 24V;
+fn ratio(u: V<fixed<i16, frac: 11>>) -> fixed<i16, frac: 13> { (1/2 + u / (2 * v_ref)).to(fixed<i16, frac: 13>, .round) }

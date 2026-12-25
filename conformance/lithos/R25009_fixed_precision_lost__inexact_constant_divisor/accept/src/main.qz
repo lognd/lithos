@@ -1,2 +1,2 @@
-const inv_root3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);
-fn beta(x: A<fixed<i16, 11>>) -> A<fixed<i16, 11>> { (x * inv_root3).to(A<fixed<i16, 11>>, .round) }
+const inv_root3: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round);
+fn beta(x: A<fixed<i16, frac: 11>>) -> A<fixed<i16, frac: 11>> { (x * inv_root3).to(A<fixed<i16, frac: 11>>, .round) }

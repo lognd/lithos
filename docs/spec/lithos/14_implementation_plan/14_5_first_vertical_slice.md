@@ -76,20 +76,20 @@ The rows the board publishes (ids per CANON K1): `cuprite:esc_a.duty_max.i_a`, `
 
 `firmware/esc.qz` is the program below (program `esc`; units `esc.current` and `esc.regen`), compiled after `firmware/prelude.qz`. Both files are the two fences of quartzite appendix G.1 (QZ-009). The prelude declares `pole_pairs`, `cfg_d`, `cfg_q`, `DqRef`, `refs`, `clarke_park`, `inv_park`, `svm`; the workspace's `firmware/prelude.qz` is the fence below with the three function bodies of the quartzite G.1 workspace `conformance/quartzite/_fixtures/g1_workspace/firmware/prelude.qz` in place of the three bodiless lines (T43 writes them; an image needs them); `i_dq`, `fault` and `v_bus` are entries of `interface O` of the plant the pin `drive` reads and `duty_abc` is the signal of its `input u` (cuprite 7.13); an observable name in a claim, a term or an expectation resolves against the program's plant pins (quartzite 35), and a name two pins export is written `<pin>.<observable>`; no other name in the two fences below is defined anywhere else. It uses the PWM and ADC takes of [quartzite s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md), sensors bound to cuprite chains ([s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md)), commit points ([s20](../../quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md)), the supervision root ([s21](../../quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/00_intro.md)), `std.control` ([s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md)) and the release relation ([s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md)).
 
-The bodies compute, in the program's fixed-point types (every rounding and saturation is written in the body, quartzite 3.1 and 8.1, decision N14-Q298: the two irrational constants are each rounded once to `fixed<i32, 31>`, each sum of products is exact and narrowed once with `.round, .sat`, and each duty is exact up to one `.round`): `clarke_park(ia, ib, theta)`: `alpha = ia`, `beta = (ia + 2 * ib) / sqrt(3)`, `d = alpha * cos(theta) + beta * sin(theta)`, `q = beta * cos(theta) - alpha * sin(theta)`; `inv_park([vd, vq], theta)`: `alpha = vd * cos(theta) - vq * sin(theta)`, `beta = vd * sin(theta) + vq * cos(theta)`; `svm(v)`: `u_a = alpha`, `u_b = -alpha / 2 + sqrt(3) / 2 * beta`, `u_c = -alpha / 2 - sqrt(3) / 2 * beta`, `u_0 = -(max(u_a, u_b, u_c) + min(u_a, u_b, u_c)) / 2`, `duty_x = 1/2 + (u_x + u_0) / v_bus_nom`. `svm` does not clamp; `std.pwm3(.., max: 88%)` does, and reports saturation through `pwm.sat`. `Dq<T>` is the layout `{ d: T, q: T }`, `AlphaBeta<T>` is `{ alpha: T, beta: T }`, and `Duty3` is `{ a: fixed<i16, 13>, b: fixed<i16, 13>, c: fixed<i16, 13> }`, each duty the fraction of the period as a signed ratio (`1` is 100%). The range -4 to 4 holds every value the interval engine can give `svm`, so `svm` writes no range word, and a duty outside `0%..=max` reaches the port, which clamps it and sets its face (decision N14-Q301).
+The bodies compute, in the program's fixed-point types (every rounding and saturation is written in the body, quartzite 3.1 and 8.1, decision N14-Q298: the two irrational constants are each rounded once to `fixed<i32, frac: 31>`, each sum of products is exact and narrowed once with `.round, .sat`, and each duty is exact up to one `.round`): `clarke_park(ia, ib, theta)`: `alpha = ia`, `beta = (ia + 2 * ib) / sqrt(3)`, `d = alpha * cos(theta) + beta * sin(theta)`, `q = beta * cos(theta) - alpha * sin(theta)`; `inv_park([vd, vq], theta)`: `alpha = vd * cos(theta) - vq * sin(theta)`, `beta = vd * sin(theta) + vq * cos(theta)`; `svm(v)`: `u_a = alpha`, `u_b = -alpha / 2 + sqrt(3) / 2 * beta`, `u_c = -alpha / 2 - sqrt(3) / 2 * beta`, `u_0 = -(max(u_a, u_b, u_c) + min(u_a, u_b, u_c)) / 2`, `duty_x = 1/2 + (u_x + u_0) / v_bus_nom`. `svm` does not clamp; `std.pwm3(.., max: 88%)` does, and reports saturation through `pwm.sat`. `Dq<T>` is the layout `{ d: T, q: T }`, `AlphaBeta<T>` is `{ alpha: T, beta: T }`, and `Duty3` is `{ a: fixed<i16, frac: 13>, b: fixed<i16, frac: 13>, c: fixed<i16, frac: 13> }`, each duty the fraction of the period as a signed ratio (`1` is 100%). The range -4 to 4 holds every value the interval engine can give `svm`, so `svm` writes no range word, and a duty outside `0%..=max` reaches the port, which clamps it and sets its face (decision N14-Q301).
 
 `firmware/prelude.qz` (quartzite G.1 (prelude), verbatim; the workspace file adds the three bodies):
 
 ```quartzite
 const pole_pairs: int<1..=32> = 7;
-const v_bus_nom: V<fixed<i16, 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
-const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
-const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
-layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
+const v_bus_nom: V<fixed<i16, frac: 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
+const cfg_d: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
+const cfg_q: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
+layout DqRef { id: A<fixed<i16, frac: 11>>, iq: A<fixed<i16, frac: 11>> }
 shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the command path; zero until armed
-fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
-fn inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>;
-fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3;
+fn clarke_park(ia: A<fixed<i16, frac: 11>> +/- auto, ib: A<fixed<i16, frac: 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, frac: 11>>> +/- auto;
+fn inv_park(v: [2]V<fixed<i16, frac: 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, frac: 11>>>;
+fn svm(v: AlphaBeta<V<fixed<i16, frac: 11>>>) -> Duty3;
 ```
 
 `firmware/esc.qz` (quartzite G.1 (program), with the slice-1 changes of IP-6 and IP-7 marked in comments, and the `proves` link of the named export `cuprite:esc_a.bridge_a.phase_limit`):
@@ -119,8 +119,8 @@ let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
 let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
 let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
-    static st_d: PidState<V<fixed<i16, 11>>> = .zero;
-    static st_q: PidState<V<fixed<i16, 11>>> = .zero;
+    static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
+    static st_q: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
     let rf = r.get() orelse return;
     let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
