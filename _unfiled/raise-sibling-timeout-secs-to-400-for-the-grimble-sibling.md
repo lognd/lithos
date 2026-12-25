@@ -5,9 +5,10 @@ type = "chore"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-18T09:41:13Z"
-updated = "2026-12-18T09:52:13Z"
+updated = "2026-12-25T06:44:13Z"
 scope = ["frob.toml"]
 
 [[acceptance]]
