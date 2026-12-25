@@ -5,9 +5,10 @@ type = "bug"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-14T23:40:03Z"
-updated = "2026-12-15T00:38:09Z"
+updated = "2026-12-25T06:39:09Z"
 scope = [".github/workflows/ci.yml", "conformance/lithos/R25415_interval_half_open_quantity/**", "conformance/quartzite/_examples/valid/app_g_113.qz", "docs/spec/**", "tools/grammar/**"]
 
 [[acceptance]]
