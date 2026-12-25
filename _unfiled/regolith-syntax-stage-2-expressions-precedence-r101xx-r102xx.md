@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-12T22:52:43Z"
-updated = "2026-12-12T23:13:43Z"
+updated = "2026-12-25T06:33:37Z"
 idempotency_key = "regolith-syntax-stage2"
 scope = ["crates/regolith/regolith-syntax/**", "Cargo.lock", "conformance/lithos/R101*/**", "conformance/lithos/R102*/**"]
 
