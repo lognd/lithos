@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["The page is in the tree, its examples pass the grammar gate, the old pages on the topic say in their first line where the new one is, and the gates of the specification pass."]
+new = ["The page and ref/store.py are in the tree; the search over every history of cuts runs in CI in under a minute; the old pages on the topic say in their first line where the new one is, and the gates of the specification pass."]
+moved = [0]
+at = "2026-12-25T08:45:25Z"
+actor = "logandapp"
+rev = 1

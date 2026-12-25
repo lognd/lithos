@@ -1,0 +1,17 @@
+kind = "field"
+field = "body"
+old = """
+Rules: 1.0.
+
+Red test: the gates of the specification.
+
+Written from the plan of area H."""
+new = """
+Rules: 1.0.
+
+Red test: the gates of the specification.
+
+Rulings H-Q7, H-Q10. The store rule and its search are the judge of ~ZSN1X9P (H-254) and ~PF0TRXK (H-259)."""
+at = "2026-12-25T08:45:25Z"
+actor = "logandapp"
+rev = 1
