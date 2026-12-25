@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-19T08:42:44Z"
-updated = "2026-12-19T08:56:36Z"
+updated = "2026-12-25T06:47:29Z"
 scope = ["tools/tests/test_layer_lint.py"]
 
 [[acceptance]]
