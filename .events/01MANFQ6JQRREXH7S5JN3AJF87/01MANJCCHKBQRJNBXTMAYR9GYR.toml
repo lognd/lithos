@@ -1,0 +1,34 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T03:02:00Z"
+digest = "d4e9b11c915a56f827398c718245ec1f90740b3f9d1837ff236bd8d46e58762c"
+exit_code = 0
+head = "1ab402d1209d7d307912c2e7d42432eb0c329da7"
+inline = '''
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.88s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b10ad224-a559-4c47-94aa-e0b3350898c1 with nextest profile: default
+    Starting 1 test across 221 binaries (2036 tests skipped)
+        PASS [   0.011s] quartzite-obj::backend a_backend_reports_its_id
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.015s] 1 test run: 1 passed, 2036 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_backend_reports_its_id"
+size = 1233
+status = "measured"
+test_count = 1
+tests_digest = "f97d10455f08bc6a7133ea1e8bb18a512588510fe8e8e2b9f71bf5325cd03a50"
+at = "2026-12-25T03:02:00Z"
+actor = "logandapp"
+rev = 1
