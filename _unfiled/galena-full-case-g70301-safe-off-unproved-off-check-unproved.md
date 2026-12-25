@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-19T02:37:06Z"
-updated = "2026-12-19T01:55:36Z"
+updated = "2026-12-25T06:46:45Z"
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**", "conformance/galena/DEFECTS.md"]
 
 [[acceptance]]
