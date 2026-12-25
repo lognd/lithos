@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP4YTYH0FAGNFJDT09QEHW0"
 reporter = "logandapp"
 created = "2026-12-25T08:27:15Z"
-updated = "2026-12-25T08:27:15Z"
+updated = "2026-12-25T08:44:51Z"
 idempotency_key = "plan-1-0-B-092"
 aliases = ["plan B-092"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-emit/src/longest.rs", "creates:crates/quartzite/quartzite-emit/tests/longest.rs"]
 scope = ["crates/quartzite/quartzite-emit/src/lib.rs", "crates/quartzite/quartzite-emit/src/stage9.rs", "crates/quartzite/quartzite-mc/src/lib.rs", "crates/quartzite/quartzite-emit/src/longest.rs", "crates/quartzite/quartzite-emit/tests/longest.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[acceptance]]
 text = "For each function of blinky the count gives the cycles from entry to return on the longest path, at the lower and at the upper end: classes of instructions, waits of the flash, loops times their bound, calls with what they call. A class without a row gives no number but its name."
