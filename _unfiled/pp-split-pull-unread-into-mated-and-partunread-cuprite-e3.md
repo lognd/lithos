@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-23T04:24:01Z"
-updated = "2026-12-23T05:05:53Z"
+updated = "2026-12-25T06:47:59Z"
 scope = ["crates/cuprite/cuprite-board/src/erc.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/src/pull_path.rs", "crates/cuprite/cuprite-board/tests/pull_path.rs"]
 
 [[acceptance]]
