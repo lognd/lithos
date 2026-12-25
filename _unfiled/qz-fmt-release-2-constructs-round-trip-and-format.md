@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYAMPW4SYD74S6S9W6DPSZ"
 reporter = "logandapp"
 created = "2026-12-24T05:56:36Z"
-updated = "2026-12-24T06:30:19Z"
+updated = "2026-12-25T06:48:53Z"
 scope = ["crates/regolith/regolith-syntax"]
 
 [[acceptance]]
