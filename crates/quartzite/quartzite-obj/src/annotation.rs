@@ -209,12 +209,12 @@ pub fn annotation_to_json(a: &Annotation) -> Vec<u8> {
 #[allow(clippy::too_many_lines)] // one block per array of the record
 pub fn annotation_from_json(bytes: &[u8]) -> Result<Annotation, String> {
     use crate::json::{
-        Fields, as_str, dec_u32, dec_u64, from_name, header, parse, provenance_of, span_of,
+        Fields, as_str, dec_u32, dec_u64, from_name, header, parse, provenance_of, rows, span_of,
     };
     let mut f = Fields::of(parse(bytes)?, "Annotation")?;
     header(&mut f, "Annotation")?;
     let image = Sha256::from_hex(&f.str("image")?).map_err(|e| e.to_string())?;
-    let functions = f.rows("functions", "functions[]", |g| {
+    let functions = rows!(f, "functions", "functions[]", |g| {
         Ok(AnnFn {
             symbol: g.sym("symbol")?,
             addr: g.u64("addr")?,
@@ -223,8 +223,8 @@ pub fn annotation_from_json(bytes: &[u8]) -> Result<Annotation, String> {
             context: g.opt_str("context")?.map(Symbol::new),
             provenance: provenance_of(&g.str("provenance")?)?,
         })
-    })?;
-    let blocks = f.rows("blocks", "blocks[]", |g| {
+    });
+    let blocks = rows!(f, "blocks", "blocks[]", |g| {
         Ok(AnnBlock {
             func: g.sym("fn")?,
             kind: from_name::<AnnRowKind>(&g.str("kind")?, "blocks kind")?,
@@ -245,8 +245,8 @@ pub fn annotation_from_json(bytes: &[u8]) -> Result<Annotation, String> {
                 })
                 .transpose()?,
         })
-    })?;
-    let calls = f.rows("calls", "calls[]", |g| {
+    });
+    let calls = rows!(f, "calls", "calls[]", |g| {
         Ok(AnnCall {
             addr: g.u64("addr")?,
             targets: g
@@ -255,27 +255,27 @@ pub fn annotation_from_json(bytes: &[u8]) -> Result<Annotation, String> {
                 .map(|t| as_str(t).map(Symbol::new))
                 .collect::<Result<_, _>>()?,
         })
-    })?;
-    let windows = f.rows("windows", "windows[]", |g| {
+    });
+    let windows = rows!(f, "windows", "windows[]", |g| {
         Ok(AnnWindow {
             id: dec_u32(&g.str("id")?)?,
             kind: from_name::<WindowKind>(&g.str("kind")?, "window kind")?,
             addr_lo: g.u64("addr_lo")?,
             addr_hi: g.u64("addr_hi")?,
         })
-    })?;
-    let contracts = f.rows("contracts", "contracts[]", |g| {
+    });
+    let contracts = rows!(f, "contracts", "contracts[]", |g| {
         Ok(AnnContract {
             addr: g.u64("addr")?,
             row: g.sym("row")?,
         })
-    })?;
-    let lines = f.rows("lines", "lines[]", |g| {
+    });
+    let lines = rows!(f, "lines", "lines[]", |g| {
         Ok(AnnLine {
             addr: g.u64("addr")?,
             span: span_of(&g.str("span")?)?,
         })
-    })?;
+    });
     f.done()?;
     let a = Annotation {
         image,

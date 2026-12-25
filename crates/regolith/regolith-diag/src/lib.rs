@@ -65,17 +65,8 @@ impl Letter {
 
     /// The letter as written in a code.
     pub fn as_char(self) -> char {
-        match self {
-            Letter::R => 'R',
-            Letter::T => 'T',
-            Letter::M => 'M',
-            Letter::P => 'P',
-            Letter::C => 'C',
-            Letter::Q => 'Q',
-            Letter::G => 'G',
-            Letter::H => 'H',
-            Letter::F => 'F',
-        }
+        // declaration order of the variants
+        char::from(b"RTMPCQGHF"[self as usize])
     }
 }
 

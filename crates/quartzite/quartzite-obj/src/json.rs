@@ -279,24 +279,6 @@ impl Fields {
         }
     }
 
-    /// Read every row of the array `k`, each as its own record labelled `what`.
-    pub(crate) fn rows<T>(
-        &mut self,
-        k: &str,
-        what: &'static str,
-        read: impl Fn(&mut Fields) -> Result<T, String>,
-    ) -> Result<Vec<T>, String> {
-        self.arr(k)?
-            .into_iter()
-            .map(|v| {
-                let mut g = Fields::of(v, what)?;
-                let r = read(&mut g)?;
-                g.done()?;
-                Ok(r)
-            })
-            .collect()
-    }
-
     pub(crate) fn done(self) -> Result<(), String> {
         match self.m.keys().next() {
             Some(k) => Err(format!("{}: unknown key `{k}`", self.what)),
@@ -427,3 +409,20 @@ pub(crate) fn header(f: &mut Fields, record: &str) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// `rows!(f, "k", "what[]", |g| record)`: read every row of the array `k`, each as its own record
+/// labelled `what`, into a `Vec`; a refusal returns from the enclosing fn. A macro, so the row
+/// body is not a function value the effect analysis cannot read.
+macro_rules! rows {
+    ($f:expr, $k:expr, $what:expr, |$g:ident| $body:expr) => {{
+        let mut out = Vec::new();
+        for v in $f.arr($k)? {
+            let mut $g = $crate::json::Fields::of(v, $what)?;
+            let row: Result<_, String> = $body;
+            out.push(row?);
+            $g.done()?;
+        }
+        out
+    }};
+}
+pub(crate) use rows;

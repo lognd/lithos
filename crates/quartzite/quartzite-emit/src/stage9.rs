@@ -1093,6 +1093,7 @@ pub fn verify_image(
     verify_image_with(elf, ann, table, None)
 }
 
+// frob:accept COH003 because="verify_image_with is the stage 9 orchestrator and hashes the image first (AN7); the hash call stays here so the quartzite to regolith.hash edge keeps its key (SYS013)"
 /// Stage 9 (AN2 to AN7, and AN8 to AN11 when `facts` are given, N14-L523).
 ///
 /// # Errors

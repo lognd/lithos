@@ -372,7 +372,7 @@ pub fn obj_to_json(o: &Obj) -> Vec<u8> {
 pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
     use crate::json::{
         Fields, as_str, boolean_of, bound_of, dec_i64, dec_u32, from_name, header, parse,
-        provenance_of, span_of, unhex,
+        provenance_of, rows, span_of, unhex,
     };
     let mut f = Fields::of(parse(bytes)?, "Obj")?;
     header(&mut f, "Obj")?;
@@ -404,7 +404,7 @@ pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
-    let symbols = f.rows("symbols", "symbols[]", |g| {
+    let symbols = rows!(f, "symbols", "symbols[]", |g| {
         Ok(ObjSymbol {
             name: g.sym("name")?,
             section: g.sym("section")?,
@@ -414,8 +414,8 @@ pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
             binding: from_name::<Binding>(&g.str("binding")?, "binding")?,
             root: boolean_of(&g.str("root")?)?,
         })
-    })?;
-    let relocs = f.rows("relocs", "relocs[]", |g| {
+    });
+    let relocs = rows!(f, "relocs", "relocs[]", |g| {
         Ok(ObjReloc {
             section: g.sym("section")?,
             offset: g.u64("offset")?,
@@ -423,14 +423,14 @@ pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
             symbol: g.sym("symbol")?,
             addend: dec_i64(&g.str("addend")?)?,
         })
-    })?;
-    let frames = f.rows("frames", "frames[]", |g| {
+    });
+    let frames = rows!(f, "frames", "frames[]", |g| {
         Ok(FrameRow {
             func: g.sym("fn")?,
             bytes: g.u64("bytes")?,
         })
-    })?;
-    let block_map = f.rows("block_map", "block_map[]", |g| {
+    });
+    let block_map = rows!(f, "block_map", "block_map[]", |g| {
         Ok(BlockRow {
             func: g.sym("fn")?,
             kind: from_name::<RowKind>(&g.str("kind")?, "row kind")?,
@@ -443,8 +443,8 @@ pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
                 .transpose()?,
             bound: g.opt_str("bound")?.map(|b| bound_of(&b)).transpose()?,
         })
-    })?;
-    let calls = f.rows("calls", "calls[]", |g| {
+    });
+    let calls = rows!(f, "calls", "calls[]", |g| {
         Ok(CallRow {
             func: g.sym("fn")?,
             offset: g.u64("offset")?,
@@ -454,8 +454,8 @@ pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
                 .map(|t| as_str(t).map(Symbol::new))
                 .collect::<Result<_, _>>()?,
         })
-    })?;
-    let windows = f.rows("windows", "windows[]", |g| {
+    });
+    let windows = rows!(f, "windows", "windows[]", |g| {
         Ok(ObjWindow {
             id: dec_u32(&g.str("id")?)?,
             kind: from_name::<WindowKind>(&g.str("kind")?, "window kind")?,
@@ -463,21 +463,21 @@ pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
             offset_lo: g.u64("offset_lo")?,
             offset_hi: g.u64("offset_hi")?,
         })
-    })?;
-    let contracts = f.rows("contracts", "contracts[]", |g| {
+    });
+    let contracts = rows!(f, "contracts", "contracts[]", |g| {
         Ok(ContractSite {
             func: g.sym("fn")?,
             offset: g.u64("offset")?,
             row: g.sym("row")?,
         })
-    })?;
-    let lines = f.rows("lines", "lines[]", |g| {
+    });
+    let lines = rows!(f, "lines", "lines[]", |g| {
         Ok(LineRow {
             func: g.sym("fn")?,
             offset: g.u64("offset")?,
             span: span_of(&g.str("span")?)?,
         })
-    })?;
+    });
     f.done()?;
     let o = Obj {
         unit,
