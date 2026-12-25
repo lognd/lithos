@@ -1,0 +1,12 @@
+kind = "create"
+title = "1.0.0: Contexts and time"
+type = "epic"
+category = "todo"
+priority = "medium"
+idempotency_key = "plan-1-0-1.0.0-C"
+aliases = ["plan 1.0.0-C"]
+labels = ["1.0"]
+body = 'Everything of the area "Contexts and time" that version 1.0.0 needs. The version: The freeze.'
+at = "2026-12-25T08:30:14Z"
+actor = "logandapp"
+rev = 1
