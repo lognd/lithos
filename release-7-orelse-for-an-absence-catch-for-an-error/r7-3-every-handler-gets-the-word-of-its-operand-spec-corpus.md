@@ -2,7 +2,8 @@
 id = "01MANVH21QDDTK16Y4QZS1H9GF"
 title = "R7-3 every handler gets the word of its operand: spec, corpus, examples and crate tests in one change, with the front end reading catch return"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
