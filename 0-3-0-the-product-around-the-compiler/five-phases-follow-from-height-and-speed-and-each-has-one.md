@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:09Z"
-updated = "2026-12-25T08:45:03Z"
+updated = "2026-12-25T08:45:56Z"
 idempotency_key = "plan-1-0-D-132"
 aliases = ["plan D-132"]
 labels = ["1.0", "area-d", "creates:tools/flight_reference.py"]
@@ -25,6 +25,10 @@ target = "01MAP52QGYXZHCWHJ0KMJ2JE05"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52RD3Z2S22DGFT9BNJFKW"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X48FGYA3D090P1BE01N8"
 
 [[acceptance]]
 text = "pad, boost, coast, descent, landed. On 200 computed flights (burn 0.5 s to 5 s, top 100 m to 3000 m) the top is found once and at most 0.5 s late. An hour on the pad in the wind or a dropped board fires nothing. After a reset in flight the program goes on in the phase it was in."
