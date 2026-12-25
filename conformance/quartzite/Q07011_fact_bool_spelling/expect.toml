@@ -5,7 +5,7 @@ slug = "fact_bool_spelling"
 emitter = "quartzite"
 stage = 0
 [[refuse]]
-at = "pkgs/lib.st/stm32g474.qzf:2:56"
+at = "pkgs/lib.st/stm32g474.qzf:2:62"
 message_contains = ["`no`", "true", "false"]
 witness = {}
 [accept]

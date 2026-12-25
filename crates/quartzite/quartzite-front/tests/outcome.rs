@@ -224,6 +224,24 @@ fn a_none_member_of_a_set_is_q10301() {
 }
 
 #[test]
+fn a_none_member_of_an_error_item_is_q10301() {
+    for (src, at) in [
+        ("error E = A | none;", 14),
+        ("error E = none | A;", 10),
+        ("error E = none;", 10),
+    ] {
+        match parse_error_item(src, 0) {
+            Err(TypeError::Refused(f)) => {
+                assert_eq!((f.code, f.slug), ("Q10301", "spelling_outcome_none_member"));
+                assert_eq!((f.span.start, f.span.end), (at, at + 4), "{src}");
+            }
+            other => panic!("{src}: want a refusal, got {other:?}"),
+        }
+    }
+    assert!(parse_error_item("error E = A | nonesuch;", 0).is_ok());
+}
+
+#[test]
 fn text_that_is_no_type_is_unread() {
     for text in ["", "?", "u8!(", "u8!(A", "(u8", "u8)", "[4", "u8 u8"] {
         assert!(

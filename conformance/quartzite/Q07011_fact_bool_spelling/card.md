@@ -10,6 +10,6 @@ Refusing source (`refuse/pkgs/lib.st/stm32g474.qzf`):
 part: lib.st.stm32g474ceu6;
 addrspace data { word: 8bit, pointer: u32, access: rw, exec: no, latency: 2 }
 ```
-Expected: `Q07011 fact_bool_spelling` at `pkgs/lib.st/stm32g474.qzf:2:56`, the position the reader prints (the `exec` key of the row; the `no` itself is at column 62, which the reader does not report). The message is ``A boolean fact of a chip or part file written `yes` or `no`; write `true` or `false`.``; the case checks three fragments.
+Expected: `Q07011 fact_bool_spelling` at `pkgs/lib.st/stm32g474.qzf:2:62`, the `no` itself. The message is ``A boolean fact of a chip or part file written `yes` or `no`; write `true` or `false`.``; the case checks three fragments.
 
 Fix (`accept/`): `exec: false`. The accept side clears stage 0; `qz check` then stops with exit 3 (`a program of 0 carries` is not built), because the case carries no board netlist. The runner judges the accept side on diagnostics only, so this does not fail the case.

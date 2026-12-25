@@ -92,7 +92,6 @@ fn the_base_offset_moves_every_arm_span() {
 fn error_none_and_a_qualified_member_are_not_patterns() {
     // `none` is not an error name (23.1): `error.none` does not parse
     for text in [
-        "match r { error.none => 0 }",
         "match r { a.b => 0 }",
         "match r { ok(v, w) => 0 }",
         "match r { => 0 }",
@@ -131,7 +130,6 @@ fn error_name_alone_is_an_expression_without_a_payload() {
 #[test]
 fn an_error_expression_that_does_not_parse_is_unread() {
     for text in [
-        "error.none",
         "error",
         "error.",
         "error.A.B",
@@ -142,5 +140,23 @@ fn an_error_expression_that_does_not_parse_is_unread() {
             matches!(parse_error_expr(text, 0), Err(TypeError::Unread(_))),
             "{text}"
         );
+    }
+}
+
+#[test]
+fn error_none_is_the_removed_spelling_q10301() {
+    match parse_error_expr("error.none", 10) {
+        Err(TypeError::Refused(f)) => {
+            assert_eq!((f.code, f.slug), ("Q10301", "spelling_outcome_none_member"));
+            assert_eq!((f.span.start, f.span.end), (16, 20));
+        }
+        other => panic!("want a refusal, got {other:?}"),
+    }
+    match parse_match("match r { error.none => 0 }", 0) {
+        Err(TypeError::Refused(f)) => {
+            assert_eq!((f.code, f.slug), ("Q10301", "spelling_outcome_none_member"));
+            assert_eq!((f.span.start, f.span.end), (18, 22));
+        }
+        other => panic!("want a refusal, got {other:?}"),
     }
 }

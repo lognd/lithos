@@ -535,6 +535,11 @@ fn outcome_spelling_cases() -> Vec<Case> {
             program(&format!("{}fn f(k: u8) -> u8!(A | none);\n", blinky())),
         ),
         case(
+            "a `none` member in an error item",
+            "Q10301",
+            program(&format!("{}error E = A | none;\n", blinky())),
+        ),
+        case(
             "a lone `!` for an inferred set",
             "Q10318",
             program(&format!("{}fn f(k: u8) -> u8!;\n", blinky())),
