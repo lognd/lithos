@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T22:15:11Z"
+updated = "2026-12-25T06:31:32Z"
 labels = ["no-story", "creates:docs/spec_review/lithos/**"]
 scope = ["docs/spec_review/lithos/**", "docs/README.md"]
 
