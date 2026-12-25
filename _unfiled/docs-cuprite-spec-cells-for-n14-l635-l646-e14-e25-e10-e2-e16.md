@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-18T16:00:39Z"
-updated = "2026-12-24T20:40:46Z"
+updated = "2026-12-25T06:44:57Z"
 labels = ["spec"]
 scope = ["docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_3a_grammar.md", "docs/spec/cuprite/7_3b_facet_files.md", "docs/spec/cuprite/7_5_erc_obligations.md", "docs/spec/cuprite/7_11_power_budget_by_mode.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/7_21_v0_cut_and_tiers.md", "docs/spec/cuprite/7_22_decision_index.md", "changelog.d/*", "docs/spec/CODES.md"]
 
