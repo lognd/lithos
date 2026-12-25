@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:29:43Z"
-updated = "2026-12-25T08:46:02Z"
+updated = "2026-12-25T08:46:03Z"
 idempotency_key = "plan-1-0-V-057"
 aliases = ["plan V-057"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/avr/usart.rs", "creates:crates/quartzite/quartzite-world/src/avr/adc.rs", "creates:crates/quartzite/quartzite-world/src/avr/wdt.rs", "creates:crates/quartzite/quartzite-world/tests/avr_serial.rs"]
@@ -29,6 +29,10 @@ target = "01MAP53WTYG5YBS6S49F0EZ61A"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5X91YV2Z91SRXABV7B6CM"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XAADNG4T89A11XED7J2B"
 
 [[acceptance]]
 text = "uno_button prints its line at 57,600 baud with divisor 34 in double-speed mode, 0.8 percent slow, and the terminal reads it; with `baud: 115_200 +/- 2.5%` it reads it as well. A late `wdr` resets the board and WDRF stays set until it is cleared."
