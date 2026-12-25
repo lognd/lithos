@@ -2,13 +2,14 @@
 id = "01MAP539Q018TDKNT0P14YHZR5"
 title = "Input capture stores the count of the timer at the edge"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 2
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:29:21Z"
-updated = "2026-12-25T08:45:16Z"
+updated = "2026-12-25T08:45:35Z"
 idempotency_key = "plan-1-0-V-042"
 aliases = ["plan V-042"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/timer.rs", "creates:crates/quartzite/quartzite-world/tests/tim_capture.rs"]

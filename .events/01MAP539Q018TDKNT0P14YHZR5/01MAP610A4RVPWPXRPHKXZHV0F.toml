@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "It left the plan to 1.0; docs/spec/quartzite/1.0/RULINGS.md says what is out, and the newer plan has what takes its place."
+at = "2026-12-25T08:45:35Z"
+actor = "logandapp"
+rev = 1
