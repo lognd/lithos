@@ -1,0 +1,12 @@
+kind = "create"
+title = "Cuprite: spec rulings and audits"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-cuprite-spec-and-audits"
+labels = ["organizing-epic"]
+body = "Organizing epic: Cuprite: spec rulings and audits."
+at = "2026-12-25T06:31:00Z"
+actor = "logandapp"
+rev = 1
