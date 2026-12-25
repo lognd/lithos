@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50S4WP16V81319S4K203Q"
 reporter = "logandapp"
 created = "2026-12-25T08:28:25Z"
-updated = "2026-12-25T08:44:57Z"
+updated = "2026-12-25T08:45:45Z"
 idempotency_key = "plan-1-0-U-094"
 aliases = ["plan U-094"]
 labels = ["1.0", "area-u"]
@@ -17,6 +17,10 @@ scope = ["conformance/quartzite/C53701*/**", "crates/quartzite/quartzite-front/s
 [[links]]
 kind = "blocked-by"
 target = "01MAP50X2R4PTY3B9600NG936X"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WPK7K5GR1J14G6KRF415"
 
 [[acceptance]]
 text = "esc.qz with `max: 88%` passes; `max: 95%` is C53701 at the argument and prints the window of 1.15 us and the need of 2.26 us; a timer that counts `.edge` on a board that states `align: .center` is refused with both words."
