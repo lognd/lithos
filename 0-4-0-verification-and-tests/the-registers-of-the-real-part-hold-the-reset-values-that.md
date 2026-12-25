@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:30:00Z"
-updated = "2026-12-25T08:45:14Z"
+updated = "2026-12-25T08:46:13Z"
 idempotency_key = "plan-1-0-V-105"
 aliases = ["plan V-105"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/qz/src/bench.rs", "creates:crates/quartzite/qz/tests/bench.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4ZZ1XCVWQW92G7W8XC73V"
 [[links]]
 kind = "blocked-by"
 target = "01MAP514Y9MT669D3AXMJY3BTQ"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WGKD40DJEMT64H86VZ16"
 
 [[acceptance]]
 text = "A step halts the part before its first instruction, reads every register that has a reset value and prints each difference with block, register, expected and read value. For a G474, an ATmega328P and an RP2040 no difference is left, or the fact file was corrected."
