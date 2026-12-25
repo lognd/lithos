@@ -2,7 +2,8 @@
 id = "01MAP56N59GF6D5FJ08TPAATWS"
 title = "A return inside a lock restores the interrupt mask"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "critical"
 class = "expedite"
 points = 3
