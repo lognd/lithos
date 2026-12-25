@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-18T00:15:27Z"
-updated = "2026-12-18T01:04:41Z"
+updated = "2026-12-25T06:43:16Z"
 scope = ["crates/quartzite/qz/**", "docs/using_qz.md", "changelog.d/**", "conformance/lithos/M00129_unchecked_denied/**"]
 
 [[links]]
