@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-25T07:34:12Z"
+digest = "af7439f2a8aaa729b1ffebb00c89df64eae35b920ce06a6c136ada5d935a6de9"
+exit_code = 0
+head = "be2d1d5f322a7fc7a983051daaf481643c7800f6"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e790d5ed-5671-4dde-9a7f-5cbfe0d7728d with nextest profile: default
+    Starting 14 tests across 221 binaries (2029 tests skipped)
+        PASS [   0.025s] quartzite-link::link a_fixed_stack_keeps_its_range_and_ram_on_both_sides_stays_usable
+        PASS [   0.027s] quartzite-front::fixed_int_range a_sum_beside_fixed_i16_at_one_scale_is_the_exact_interval_sum
+        PASS [   0.031s] quartzite-front::numerics a_fixed_literal_must_be_exact
+        PASS [   0.042s] quartzite-front::fn_pct_refusals wrap_a_pct_into_a_binary_fixed_is_q25517
+        PASS [   0.035s] regolith-hash::primitives len_prefixed_frames_each_part
+        PASS [   0.038s] regolith-hash::vector_01 vector_01_len_prefixed_bytes
+        PASS [   0.068s] quartzite-front::numerics integer_and_fixed_states_carry_their_interval_and_scale
+        PASS [   0.071s] quartzite-front::numerics a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors
+        PASS [   0.107s] quartzite-front::numerics pct_beside_fixed_follows_the_scale_rules
+        PASS [   0.178s] cuprite-board::i2c_target a_weighted_target_off_the_fixed_address_is_accepted
+        PASS [   0.226s] cuprite-board::i2c_target a_weighted_target_on_the_address_of_a_fixed_target_is_refused
+        PASS [   0.245s] cuprite-board::chain a_divider_chain_is_one_fixed_map_with_no_zero
+        PASS [   0.760s] qz::source fixed_products_and_range_words_run_to_the_stated_values
+        PASS [   0.782s] qz::source fixed_division_runs_to_the_stated_values
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.784s] 14 tests run: 14 passed, 2029 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "fixed"
+size = 1834
+status = "measured"
+test_count = 14
+tests_digest = "fe4815322c5f48955b26315fcaa54bcdfa2cc12ecd64d6ed741d18f96e3f113d"
+at = "2026-12-25T07:34:12Z"
+actor = "logandapp"
+rev = 1
