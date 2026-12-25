@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-18T11:32:08Z"
-updated = "2026-12-18T12:00:06Z"
+updated = "2026-12-25T06:44:23Z"
 scope = ["docs/spec_review/**", "docs/README.md", "changelog.d/**"]
 
 [[acceptance]]
