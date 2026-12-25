@@ -2,13 +2,13 @@
 id = "01MANA95RK0F3N1WFVMV9K842J"
 title = "Q10301 none member refused in item and expression forms; Q07011 at the value"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T00:40:42Z"
-updated = "2026-12-25T00:40:48Z"
+updated = "2026-12-25T00:40:49Z"
 labels = ["standalone", "creates:crates/quartzite/quartzite-front"]
 scope = ["crates/quartzite/quartzite-front"]
 
