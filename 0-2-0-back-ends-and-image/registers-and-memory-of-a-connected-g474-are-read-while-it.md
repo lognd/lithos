@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50JX8NDF89T86HA0VQRFW"
 reporter = "logandapp"
 created = "2026-12-25T08:28:11Z"
-updated = "2026-12-25T08:45:19Z"
+updated = "2026-12-25T08:45:44Z"
 idempotency_key = "plan-1-0-B-112"
 aliases = ["plan B-112"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/qz/src/probe.rs", "creates:crates/quartzite/qz/tests/probe.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/qz/src/lib.rs", "crates/quartzite/qz/src/probe.rs", "
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z548PNTQRRJM21HPR6CW"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WQ76303H0DCQ5VTSJ6Y1"
 
 [[acceptance]]
 text = "`halt`, `run`, `read` and `core_registers` work on a NUCLEO-G474RE: after a halt the program counter lies in the image and the watchdog does not bite; a word of RAM is read each 100 ms while the LED goes on blinking. CI replays a stored dialogue with the probe."
