@@ -8,11 +8,15 @@ points = 2
 parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
 reporter = "logandapp"
 created = "2026-12-25T08:27:44Z"
-updated = "2026-12-25T08:44:55Z"
+updated = "2026-12-25T08:45:43Z"
 idempotency_key = "plan-1-0-V-073"
 aliases = ["plan V-073"]
 labels = ["1.0", "area-v"]
 scope = ["crates/quartzite/quartzite-front/src/facts/build.rs", "crates/quartzite/quartzite-front/src/facts/syntax.rs", "crates/cuprite/cuprite-front/src/facet.rs", "conformance/lithos/R25903_row_without_source/**"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WEPQAK2Y1TJKKMB3SA7V"
 
 [[acceptance]]
 text = "A register, limit, time or part row of a `.qzf`, `.qzp` or `.cupp` file that names no document and place is R25903 at that row. All fact files of the six M1 examples pass, each number with document, edition and section or table."
