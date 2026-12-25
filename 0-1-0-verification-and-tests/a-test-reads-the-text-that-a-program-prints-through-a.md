@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
 reporter = "logandapp"
 created = "2026-12-25T08:27:14Z"
-updated = "2026-12-25T08:44:50Z"
+updated = "2026-12-25T08:45:37Z"
 idempotency_key = "plan-1-0-V-016"
 aliases = ["plan V-016"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/usart.rs", "creates:crates/quartzite/quartzite-world/src/terminal.rs", "creates:crates/quartzite/quartzite-world/tests/usart.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4YVM3MVRD1KRSZX6K3BZV"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZA64HR47844EVV9NF48Z"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 
 [[acceptance]]
 text = '`expect said: text(board.uart_tx, 115_200) == "hello, world\n" within 1500ms` passes in examples/hello. With the port claimed at 9600 baud it fails and prints the bytes that the terminal saw; TXE, TC and the FIFO flags follow the shift register.'
