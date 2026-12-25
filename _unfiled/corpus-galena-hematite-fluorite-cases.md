@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAGJJYZH1G1E3HJ7D7DYQ"
 reporter = "logandapp"
 created = "2026-12-12T21:48:15Z"
-updated = "2026-12-12T21:56:13Z"
+updated = "2026-12-25T06:32:00Z"
 labels = ["no-story", "creates:conformance/galena/**", "creates:conformance/hematite/**", "creates:conformance/fluorite/**"]
 scope = ["conformance/galena/**", "conformance/hematite/**", "conformance/fluorite/**"]
 
