@@ -1,0 +1,41 @@
+kind = "create"
+title = "Ports, pull-ups and pin interrupts of the ATmega behave as the data sheet says"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+parent = "01MAP53WCNDN8FS6NG84KPPNHB"
+idempotency_key = "plan-1-0-V-055"
+aliases = ["plan V-055"]
+labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/avr/ports.rs", "creates:crates/quartzite/quartzite-world/tests/avr_ports.rs"]
+scope = ["crates/quartzite/quartzite-world/src/avr/ports.rs", "crates/quartzite/quartzite-world/tests/avr_ports.rs"]
+acceptance = ["A 1 written to PINB5 toggles the pin, a 1 in PORT with DDR 0 turns the pull-up on, and a read sees the pin one clock later. INT0 and the pin-change groups of the ATmega328P raise their own vectors."]
+body = """
+Part of: uno_button, winder and pico_adc run on models of their own processors.
+
+Rules: 5.1; 22.2.
+
+Red test: quartzite-world::avr_ports::a_one_written_to_pin_toggles_the_output.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The registers appear twice, as I/O address and as data address with an offset of 0x20; the emulator should give one address space to the models. All pins of a pin-change group share one vector and one flag."""
+at = "2026-12-25T08:29:41Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4YRGCE4EFCCC8807TC6Z7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZA64HR47844EVV9NF48Z"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP53TGQ6501EETS3C286J76"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP53VTHP45QNEYXSHXPR4E2"
