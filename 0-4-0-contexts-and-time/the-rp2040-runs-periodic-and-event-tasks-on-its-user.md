@@ -34,6 +34,10 @@ target = "01MAP544KYA7MQ7Z53WMDM1HB5"
 kind = "blocked-by"
 target = "01MAP5X8E8ZJV29246D7AGRR95"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X9CFHQ52QP2G5AYMWCYY"
+
 [[acceptance]]
 text = "With SysTick as tick at 1 kHz and the interrupts 26 to 31 as dispatch vectors an LED task of 500 ms changes its pin once in each period on the emulator, and a task of 1 ms interrupts one of 500 ms."
 bound = false
