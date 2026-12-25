@@ -1,0 +1,1 @@
+The settled words of quartzite 1.0 stand in the specification, the cases, the examples and the compiler (N14-M276): a resource of the board is claimed with `board.usart1.claim(..)`, a converter states `min_sample_time:`, the program gives up with `panic(.name)`, the watchdog and the tasks it watches are one `watchdog` line with `watch`, and a mode `stops [..]` contexts.
