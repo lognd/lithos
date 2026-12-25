@@ -2,13 +2,14 @@
 id = "01MAP53S5SPYM75JFP8G9DCASX"
 title = "The analogue output puts the voltage on its net that the program wrote"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 1
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:29:37Z"
-updated = "2026-12-25T08:45:16Z"
+updated = "2026-12-25T08:45:35Z"
 idempotency_key = "plan-1-0-V-045"
 aliases = ["plan V-045"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/dac.rs", "creates:crates/quartzite/quartzite-world/tests/dac.rs"]
