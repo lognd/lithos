@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_avr_panic_path_drives_the_pins_safe.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+An AVR has no reset request and no fault exceptions. With its COM bits 0 a compare pin follows its PORT bit again (data sheet, Compare Match Output Unit), so the level has to stand there first. 16 ms is the shortest time of the watchdog."""
+new = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_avr_panic_path_drives_the_pins_safe.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+An AVR has no reset request and no fault exceptions. With its COM bits 0 a compare pin follows its PORT bit again (data sheet, Compare Match Output Unit), so the level has to stand there first. 16 ms is the shortest time of the watchdog. The judge is ref/panic_path.py."""
+at = "2026-12-25T08:45:34Z"
+actor = "logandapp"
+rev = 1
