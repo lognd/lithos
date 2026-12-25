@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-16T17:40:35Z"
-updated = "2026-12-16T17:54:52Z"
+updated = "2026-12-25T06:41:24Z"
 labels = ["creates:examples/quad_fc/**"]
 scope = ["examples/quad_fc/**", "changelog.d/*"]
 
