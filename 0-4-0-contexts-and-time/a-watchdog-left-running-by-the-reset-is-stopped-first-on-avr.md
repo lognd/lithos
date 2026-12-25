@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP541P43S5A2CZKSNPX66J7"
 reporter = "logandapp"
 created = "2026-12-25T08:29:55Z"
-updated = "2026-12-25T08:45:13Z"
+updated = "2026-12-25T08:46:10Z"
 idempotency_key = "plan-1-0-C-145"
 aliases = ["plan C-145"]
 labels = ["1.0", "area-c"]
@@ -25,6 +25,10 @@ target = "01MAP53ZFX0RNBK1SF4AY2VJPP"
 [[links]]
 kind = "blocked-by"
 target = "01MAP542GS18J9DYVA9DZAJTW8"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X91YV2Z91SRXABV7B6CM"
 
 [[acceptance]]
 text = "After a watchdog reset the image of uno_button clears WDRF and switches the watchdog off before memory is set up, then starts it with the smallest time of its table that fits. The tick feeds it by `wdr`."
