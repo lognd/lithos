@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25818_absent_and_failed_joined__catch/
+schema = 1
+code = "Q25818"
+slug = "absent_and_failed_joined"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:22"
+message_contains = ["match"]
+witness = {}
+[accept]
+allow = []

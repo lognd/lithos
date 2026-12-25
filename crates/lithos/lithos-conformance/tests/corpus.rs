@@ -309,32 +309,38 @@ fn the_q25829_cases_pair_a_hand_on_with_try() {
     }
 }
 
-/// `Q25818 absent_and_failed_joined` (decision N14-M250, row R4-10): `orelse` on a `?T!E` gives
-/// one answer to two facts. Pending like the rest; the accept is a three-arm `match` or a `try`.
+/// `Q25818 absent_and_failed_joined` (decision N14-M250, rows R4-10 and R7-02): either word on a
+/// `?T!E` gives one answer to two facts. The four cases stand with the full cases; the accept is a
+/// three-arm `match` or a `try`.
 #[test]
-fn the_q25818_cases_pair_orelse_on_a_joined_value_with_a_match() {
-    let dir = root().join("quartzite/_pending");
+fn the_q25818_cases_pair_a_handler_on_a_joined_value_with_a_match() {
+    let dir = root().join("quartzite");
     for name in [
         "Q25818_absent_and_failed_joined",
         "Q25818_absent_and_failed_joined__call",
+        "Q25818_absent_and_failed_joined__catch",
+        "Q25818_absent_and_failed_joined__within",
     ] {
         let read = |side: &str| {
             std::fs::read_to_string(dir.join(name).join(side).join("src/main.qz"))
                 .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"))
         };
         let (refuse, accept) = (read("refuse"), read("accept"));
+        let joined = refuse.contains("-> ?u8!LookupError") || refuse.contains("within 1ms");
         assert!(
-            refuse.contains("-> ?u8!LookupError") && refuse.contains("orelse 0"),
-            "{name}: the refuse source does not `orelse` a `?T!E`"
+            joined && (refuse.contains("orelse 0") || refuse.contains("catch 0")),
+            "{name}: the refuse source does not hand a `?T!E` to a handler"
         );
         assert!(
-            !accept.contains("orelse 0") && (accept.contains("match") || accept.contains("try ")),
+            !accept.contains("orelse 0")
+                && !accept.contains("catch 0")
+                && (accept.contains("match") || accept.contains("try ")),
             "{name}: the accept source does not take the three cases flat"
         );
         let card = std::fs::read_to_string(dir.join(name).join("card.md")).expect("card.md");
         assert!(
-            card.contains("grammar gap"),
-            "{name}: the card names no gap"
+            !card.contains("grammar gap"),
+            "{name}: the card still names a gap"
         );
     }
 }

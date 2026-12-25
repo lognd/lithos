@@ -1,0 +1,4 @@
+fn slot(k: u8) -> ?u8;
+fn first(k: u8) -> u8 {
+    return match (slot(k) within 1ms) { ok(v) => v, none => 0, error.Timeout => 255 };
+}

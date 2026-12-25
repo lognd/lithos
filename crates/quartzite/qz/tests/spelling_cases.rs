@@ -10,12 +10,16 @@ use std::process::Command;
 use quartzite_corpus::repo_root;
 
 /// Cases whose refuse and accept sides both hold today.
-const RUN: [&str; 1] = ["Q10321_spelling_deleted_policy_entry"];
+const RUN: [&str; 3] = [
+    "Q10321_spelling_deleted_policy_entry",
+    "Q20324_spelling_orelse_or_catch__latest_get",
+    "Q20324_spelling_orelse_or_catch__sensor_read",
+];
 
 /// `(case dir, needs)`: the case is written, its emitter is not built or does not yet agree.
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
-const PENDING: [(&str, &str); 65] = [
+const PENDING: [(&str, &str); 67] = [
     // observed: refuse Q10301 at the case position (holds)
     //           accept not built `fn`
     (
@@ -303,67 +307,75 @@ const PENDING: [(&str, &str); 65] = [
     ),
     (
         "Q20324_spelling_orelse_or_catch",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__await_within",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__block",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__block_optional",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__call_within",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__catch_on_optional",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__chain",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__chain_optional",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__continue",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__continue_optional",
-        "emitter ticket unfiled: Q20324",
-    ),
-    (
-        "Q20324_spelling_orelse_or_catch__latest_get",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__queue_push",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__return",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__return_optional",
-        "emitter ticket unfiled: Q20324",
-    ),
-    (
-        "Q20324_spelling_orelse_or_catch__sensor_read",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
         "Q20324_spelling_orelse_or_catch__within_block",
-        "emitter ticket unfiled: Q20324",
+        "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
+    ),
+    (
+        "Q25818_absent_and_failed_joined",
+        "emitter ticket unfiled: Q25818 (fn items are not built)",
+    ),
+    (
+        "Q25818_absent_and_failed_joined__call",
+        "emitter ticket unfiled: Q25818 (fn items are not built)",
+    ),
+    (
+        "Q25818_absent_and_failed_joined__catch",
+        "emitter ticket unfiled: Q25818 (fn items are not built)",
+    ),
+    (
+        "Q25818_absent_and_failed_joined__within",
+        "emitter ticket unfiled: Q25818 (fn items are not built)",
     ),
 ];
 
@@ -614,4 +626,65 @@ fn error_none_expression_in_a_fn_body_is_q10301() {
 fn error_none_match_pattern_is_q10301() {
     let item = "error LookupError = Missing;\nfn find(k: u8) -> u8 {\n    match lookup(k) { error.none => 0, ok(v) => v, _ => 1 }\n}\n";
     assert_none_refused("pattern", item, "none =>");
+}
+
+/// The shipped firmware with `from` written as `to` on the first match at `line` (1-based);
+/// returns the program and the 1-based column of the word.
+fn swap_word(line: usize, from: &str, to: &str) -> (String, usize) {
+    let shipped = read(&repo_root().join("examples/bldc_esc/firmware/esc.qz"));
+    let mut out = String::new();
+    let mut col = 0;
+    for (i, l) in shipped.split_inclusive('\n').enumerate() {
+        if i + 1 == line {
+            let at = l
+                .find(from)
+                .unwrap_or_else(|| panic!("`{from}` not on line {line}"));
+            col = at + 1;
+            out.push_str(&format!("{}{to}{}", &l[..at], &l[at + from.len()..]));
+        } else {
+            out.push_str(l);
+        }
+    }
+    (out, col)
+}
+
+/// In `examples/bldc_esc` the wrong word on line 28, 29 or 35 prints one `Q20324` finding at the
+/// word and exits 1; the lines that use the value print no "not built" over it.
+#[test]
+fn the_wrong_word_in_the_esc_example_is_one_q20324_at_the_word() {
+    let ws = workspace("esc_wrong_word");
+    let cases = [
+        (28, "orelse", "catch", "can be absent"),
+        (29, "catch", "orelse", "can fail"),
+        (35, "catch", "orelse", "can fail"),
+    ];
+    let mut failures = Vec::new();
+    for (line, right, wrong, words) in cases {
+        let (src, col) = swap_word(line, right, wrong);
+        let (status, out) = check(&ws, &src);
+        let place = format!("--> firmware/esc.qz:{line}:{col}\n");
+        let one = out.matches("Q20324 spelling_orelse_or_catch").count() == 1;
+        if status != Some(1) || !one || !out.contains(&place) || !out.contains(words) {
+            failures.push(format!(
+                "line {line}: want one Q20324 at {place}, got {status:?}\n{out}"
+            ));
+        }
+        if out.contains("not built") {
+            failures.push(format!(
+                "line {line}: a \"not built\" hides the finding\n{out}"
+            ));
+        }
+    }
+    clean(&ws);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The shipped firmware, with each word as written, has no `Q20324`.
+#[test]
+fn the_right_words_in_the_esc_example_print_no_q20324() {
+    let ws = workspace("esc_right_word");
+    let shipped = read(&repo_root().join("examples/bldc_esc/firmware/esc.qz"));
+    let (_, out) = check(&ws, &shipped);
+    clean(&ws);
+    assert!(!out.contains("Q20324"), "{out}");
 }

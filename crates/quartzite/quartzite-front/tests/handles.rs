@@ -171,7 +171,7 @@ fn finding_text(got: Result<Items, FrontFailure>) -> String {
 }
 
 /// `catch return` stands where `orelse return` stands (15.5, Release 7): the front end reads the
-/// word on a reading and on a `get()`; it takes either word until the check of Q20324 lands.
+/// word on a reading and on a `get()`, each with the word of its operand (Q20324 checks that).
 #[test]
 fn catch_return_is_read() {
     reaches_the_items(with_body(
@@ -180,6 +180,32 @@ fn catch_return_is_read() {
     reaches_the_items(with_body(
         "let a = s.read() catch return; let b = twice(a, 1);",
     ));
+}
+
+/// The wrong one of the two words is Q20324, at the word; the value goes on as with the right
+/// word, so the lines that use it print no "not built" over the finding.
+#[test]
+fn the_wrong_one_of_the_two_words_is_q20324() {
+    assert_eq!(
+        codes(with_body("let a = s.read() orelse return;")),
+        ["Q20324"]
+    );
+    assert_eq!(
+        codes(with_body("let a = l.get() catch return;")),
+        ["Q20324"]
+    );
+    assert_eq!(
+        codes(with_body(
+            "let a = s.read() orelse return; let b = twice(a, 1);"
+        )),
+        ["Q20324"]
+    );
+    let read = finding_text(with_body("let a = s.read() orelse return;"));
+    assert!(read.contains("can fail"), "{read}");
+    assert!(read.contains("`catch`"), "{read}");
+    let get = finding_text(with_body("let a = l.get() catch return;"));
+    assert!(get.contains("can be absent"), "{get}");
+    assert!(get.contains("`orelse`"), "{get}");
 }
 
 /// A reading advises `catch return` and a `get()` advises `orelse return` (Q25802).
