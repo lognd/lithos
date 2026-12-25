@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-18T20:01:03Z"
-updated = "2026-12-19T04:01:46Z"
+updated = "2026-12-25T06:45:25Z"
 labels = ["creates:conformance/cuprite/C53110_**"]
 scope = ["docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/README.md", "conformance/cuprite/C53110_*/**", "changelog.d/*", "conformance/cuprite/C53110_**"]
 
