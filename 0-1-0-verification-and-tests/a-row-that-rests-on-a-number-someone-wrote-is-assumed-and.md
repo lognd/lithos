@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
 reporter = "logandapp"
 created = "2026-12-25T08:27:31Z"
-updated = "2026-12-25T08:44:54Z"
+updated = "2026-12-25T08:45:41Z"
 idempotency_key = "plan-1-0-V-072"
 aliases = ["plan V-072"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/qz/tests/rows.rs"]
@@ -25,6 +25,10 @@ target = "01MAP4ZNC9QP865W9FBA735JFN"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZNN2TS0CWFTS2B5K7YFF"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WEPQAK2Y1TJKKMB3SA7V"
 
 [[acceptance]]
 text = "In adc_batt the parasitic band, the LED voltage and each other hand-written number stand under ASSUMED with file, line and the rows that read them. When one fact changes from `typical` to a limit of the data sheet, exactly those rows move to PROVED."
