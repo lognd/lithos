@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-12T22:36:08Z"
-updated = "2026-12-12T22:45:24Z"
+updated = "2026-12-25T06:33:04Z"
 idempotency_key = "hash-t04"
 scope = ["crates/regolith/regolith-hash/**", "Cargo.lock", "design/model.grmb"]
 
