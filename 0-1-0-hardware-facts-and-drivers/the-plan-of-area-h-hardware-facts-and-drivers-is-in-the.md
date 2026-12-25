@@ -2,13 +2,14 @@
 id = "01MAP4YRGCE4EFCCC8807TC6Z7"
 title = "The plan of area H (hardware facts and drivers) is in the ledger"
 type = "chore"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "high"
 points = 1
 parent = "01MAP4YR39PH0NQDEDX4N1TP3R"
 reporter = "logandapp"
 created = "2026-12-25T08:26:53Z"
-updated = "2026-12-25T08:26:53Z"
+updated = "2026-12-25T08:45:35Z"
 idempotency_key = "plan-1-0-H-000"
 aliases = ["plan H-000"]
 labels = ["1.0", "area-h"]
