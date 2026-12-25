@@ -9,7 +9,7 @@ points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:04Z"
-updated = "2026-12-25T13:25:17Z"
+updated = "2026-12-25T13:25:20Z"
 idempotency_key = "designer-r7-3"
 labels = ["designer-r7", "standalone"]
 scope = ["docs/spec/**", "conformance/**", "examples/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "respell_catch.py --columns <before> <root> prints wrong: 0; the spec gates, the grammar gate and the stanza lint pass"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the front end reads <v> catch return where it reads <v> orelse return, and Q25802 fallible_used_as_plain advises catch return on a reading and orelse return on a get()"
