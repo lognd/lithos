@@ -26,6 +26,10 @@ target = "01MAP545S9E3PNE9ZTXAPGRP0E"
 kind = "blocked-by"
 target = "01MAP5X0391JFKVPSQ18PEK5YR"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XC5VBNBH7M6BGZGT9A92"
+
 [[acceptance]]
 text = "On the RP2040 two chained channels fill the halves of the ring in turn; each end signals its event, and the task started by `half` has the period 32 samples / sample rate in the table. An overrun signals `error` and `take_half` gives Overrun."
 bound = false
