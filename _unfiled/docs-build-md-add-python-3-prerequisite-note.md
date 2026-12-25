@@ -5,9 +5,10 @@ type = "docs"
 category = "todo"
 priority = "medium"
 points = 1
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-24T20:48:17Z"
-updated = "2026-12-24T20:48:17Z"
+updated = "2026-12-25T06:49:21Z"
 labels = ["standalone"]
 scope = ["docs/build.md"]
 
