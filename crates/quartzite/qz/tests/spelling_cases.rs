@@ -16,11 +16,11 @@ const RUN: [&str; 1] = ["Q10321_spelling_deleted_policy_entry"];
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
 const PENDING: [(&str, &str); 50] = [
-    // observed: refuse not built `error`
-    //           accept not built `error`
+    // observed: refuse Q10301 at the case position (holds)
+    //           accept not built `fn`
     (
         "Q10301_spelling_outcome_none_member",
-        "emitter ticket unfiled: Q10301",
+        "accept side: a fn with an outcome return is not built",
     ),
     // observed: refuse R10207 operator_whitespace_asymmetric at 12:34
     //           accept not built `first`

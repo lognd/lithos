@@ -382,11 +382,7 @@ impl P<'_> {
                 return Err(self.unread());
             }
             if name == "none" {
-                return Err(self.refuse(
-                    ("Q10301", "spelling_outcome_none_member"),
-                    (at, self.i),
-                    "write the optional `?T` for an absent value".to_owned(),
-                ));
+                return Err(none_member(self.span(at, self.i)));
             }
             ms.push(ErrMember {
                 name,
@@ -536,6 +532,9 @@ impl P<'_> {
         if name.is_empty() {
             return Err(self.unread());
         }
+        if name == "none" {
+            return Err(none_member(self.span(at, self.i)));
+        }
         let mut payload = None;
         if self.peek() == Some('(') {
             let mut depth = 0_i32;
@@ -561,4 +560,14 @@ impl P<'_> {
             payload,
         })
     }
+}
+
+/// `Q10301 spelling_outcome_none_member` at the `none` spelled as a member of an error set.
+pub(crate) fn none_member(span: Span) -> TypeError {
+    TypeError::Refused(Finding {
+        code: "Q10301",
+        slug: "spelling_outcome_none_member",
+        span,
+        fixit: Some("write the optional `?T` for an absent value".to_owned()),
+    })
 }

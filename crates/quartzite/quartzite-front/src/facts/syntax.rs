@@ -48,6 +48,8 @@ pub(crate) struct Item {
     pub val: Option<V>,
     /// Byte offset of the item.
     pub at: u32,
+    /// Byte offset of the value after `:` or `=>`, else of the item.
+    pub val_at: u32,
 }
 
 /// A register field or register type: `bool rw`, `u4`, `u32 rw`.
@@ -737,14 +739,21 @@ impl P<'_, '_> {
         while !self.eat("}") {
             let at = self.at();
             let key = self.postfix()?;
+            let mut val_at = at;
             let val = if self.eat(":") || self.eat("=>") {
+                val_at = self.at();
                 Some(self.value()?)
             } else if self.is(0, "{") {
                 Some(self.rec()?)
             } else {
                 None
             };
-            items.push(Item { key, val, at });
+            items.push(Item {
+                key,
+                val,
+                at,
+                val_at,
+            });
             if !self.eat(",") && !self.eat(";") && !self.is(0, "}") {
                 return self.unexpected();
             }

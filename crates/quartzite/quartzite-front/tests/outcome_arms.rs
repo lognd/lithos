@@ -129,13 +129,7 @@ fn error_name_alone_is_an_expression_without_a_payload() {
 
 #[test]
 fn an_error_expression_that_does_not_parse_is_unread() {
-    for text in [
-        "error",
-        "error.",
-        "error.A.B",
-        "error.A(",
-        "error.A x",
-    ] {
+    for text in ["error", "error.", "error.A.B", "error.A(", "error.A x"] {
         assert!(
             matches!(parse_error_expr(text, 0), Err(TypeError::Unread(_))),
             "{text}"
@@ -155,7 +149,7 @@ fn error_none_is_the_removed_spelling_q10301() {
     match parse_match("match r { error.none => 0 }", 0) {
         Err(TypeError::Refused(f)) => {
             assert_eq!((f.code, f.slug), ("Q10301", "spelling_outcome_none_member"));
-            assert_eq!((f.span.start, f.span.end), (18, 22));
+            assert_eq!((f.span.start, f.span.end), (16, 20));
         }
         other => panic!("want a refusal, got {other:?}"),
     }

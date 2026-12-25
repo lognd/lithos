@@ -192,8 +192,10 @@ impl Cur<'_> {
             "error" if self.s[word_to..].starts_with('.') => {
                 let n0 = word_to + 1;
                 let n1 = self.word_end(n0).min(b);
-                // `none` is not an error name (23.1): `error.none` does not parse
-                if n0 == n1 || &self.s[n0..n1] == "none" {
+                if &self.s[n0..n1] == "none" {
+                    return Err(super::none_member(self.span(n0, n1)));
+                }
+                if n0 == n1 {
                     return Err(self.unread(n0));
                 }
                 let binding = if n1 == b {
@@ -290,7 +292,7 @@ pub fn parse_match(text: &str, base: u32) -> Result<MatchSyntax, TypeError> {
 /// `error.Name` or `error.Name(x)` from `text`, whose first byte is at offset `base`.
 ///
 /// # Errors
-/// [`TypeError::Unread`] for other text, and for `error.none` (23.1: `none` is not an error name).
+/// [`TypeError::Unread`] for other text; [`TypeError::Refused`] for `error.none` (`Q10301 spelling_outcome_none_member`).
 pub fn parse_error_expr(text: &str, base: u32) -> Result<ErrorExpr, TypeError> {
     let c = Cur { s: text, base };
     let (a, b) = c.trim(0, text.len());
@@ -299,7 +301,10 @@ pub fn parse_error_expr(text: &str, base: u32) -> Result<ErrorExpr, TypeError> {
     }
     let n0 = a + 6;
     let n1 = c.word_end(n0).min(b);
-    if n0 == n1 || &text[n0..n1] == "none" {
+    if &text[n0..n1] == "none" {
+        return Err(super::none_member(c.span(n0, n1)));
+    }
+    if n0 == n1 {
         return Err(c.unread(n0));
     }
     let payload = if n1 == b {

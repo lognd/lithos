@@ -902,7 +902,7 @@ impl B {
                     "word" => wd.replace(small::<u32>(v, &rctx)?).is_some(),
                     "rise" => rise.replace(qty(v, "s", &rctx)?).is_some(),
                     "fall" => fall.replace(qty(v, "s", &rctx)?).is_some(),
-                    "anfoff" => anfoff.replace(boolean(p, f.at, v, &rctx)?).is_some(),
+                    "anfoff" => anfoff.replace(boolean(p, f.val_at, v, &rctx)?).is_some(),
                     "dnf" => dnf.replace(small::<u8>(v, &rctx)?).is_some(),
                     _ => return unsupported(format!("{rctx}: `{k}`")),
                 };
@@ -1019,7 +1019,7 @@ impl B {
                             "pointer" => bits = width(&word(v, &ctx)?, &ctx)?,
                             "access" => rw = word(v, &ctx)? == "rw",
                             "exec" => {
-                                boolean(p, it.at, v, &ctx)?;
+                                boolean(p, it.val_at, v, &ctx)?;
                             }
                             "word" | "latency" => {}
                             _ => return unsupported(format!("addrspace entry `{k}`")),
@@ -1130,7 +1130,7 @@ impl B {
                                     match fk.as_str() {
                                         "on" => on = Some(seq_ref(fv, &ctx)?),
                                         "speculative_fill" | "can_disable" => {
-                                            boolean(p, f.at, fv, &ctx)?;
+                                            boolean(p, f.val_at, fv, &ctx)?;
                                         }
                                         "line" => {}
                                         _ => {
