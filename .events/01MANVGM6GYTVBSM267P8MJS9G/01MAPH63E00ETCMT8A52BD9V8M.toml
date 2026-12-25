@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T12:00:33Z"
+digest = "6b5f1b89e0b6483fe98bbaeb547b5ede2422a46180c55e71a972d9855f847b59"
+exit_code = 0
+head = "e40fd302aa571120a13224c6c900be6bc8750244"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8a767472-67e7-415d-880c-3359fa004457 with nextest profile: default
+    Starting 1 test across 222 binaries (2062 tests skipped)
+        PASS [   0.013s] regolith-syntax::semantic_hash catch_has_a_node_of_its_own
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.015s] 1 test run: 1 passed, 2062 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "catch_has_a_node_of_its_own"
+size = 555
+status = "measured"
+test_count = 1
+tests_digest = "3468c1abcb8b4732c16c9fab18ac596df6d3f7be725ea714f5a173793f8dfb67"
+at = "2026-12-25T12:00:33Z"
+actor = "logandapp"
+rev = 1
