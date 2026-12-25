@@ -8,15 +8,11 @@ points = 1
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:49Z"
-updated = "2026-12-25T08:27:49Z"
+updated = "2026-12-25T08:44:55Z"
 idempotency_key = "plan-1-0-U-193"
 aliases = ["plan U-193"]
 labels = ["1.0", "area-u", "creates:crates/quartzite/qz/tests/part_files_agree.rs"]
 scope = ["crates/quartzite/qz/tests/part_files_agree.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
