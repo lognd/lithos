@@ -8,11 +8,15 @@ points = 3
 parent = "01MAP52FEPFF0CRX6MF32T3GWQ"
 reporter = "logandapp"
 created = "2026-12-25T08:28:55Z"
-updated = "2026-12-25T08:44:58Z"
+updated = "2026-12-25T08:45:47Z"
 idempotency_key = "plan-1-0-U-133"
 aliases = ["plan U-133"]
 labels = ["1.0", "area-u"]
 scope = ["crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "examples/grow_node/pkgs/lib.grow/facets.cupp", "crates/quartzite/quartzite-front/src/board/mod.rs"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WYV8PZV7SQWW1K7PM7GZ"
 
 [[acceptance]]
 text = "The netlist of grow_node lists the 32.768 kHz crystal with its tolerance on pc14 and pc15; the 16 MHz of an Arduino Uno and the 12 MHz of a Pico read the same way; qz takes frequency and tolerance of a clock from it; a program that names a crystal the board does not have is refused."
