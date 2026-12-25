@@ -208,7 +208,7 @@ fn index(i: usize) -> R<u32> {
 
 /// `bool`, an integer or `fixed<iN, f>` from its text, spaces dropped.
 pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
-    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let t: String = squeezed(text);
     let int = int_bounds;
     if t == "bool" {
         return Some(Ty::Bool);
@@ -272,7 +272,7 @@ pub(super) fn frac_fits(lo: i64, hi: i64, f: u8) -> bool {
 /// The widest type that fits, `fixed<i16, frac: 15>`, when `text` holds a `fixed<iN, f>` or
 /// `fixed<uN, f>` whose scale is a valid number but does not fit the width.
 pub(super) fn fraction_misfit(text: &str) -> Option<String> {
-    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let t: String = squeezed(text);
     let mut rest = t.as_str();
     while let Some(i) = rest.find("fixed<") {
         rest = &rest[i + "fixed<".len()..];
@@ -329,7 +329,7 @@ pub(super) fn fixed_int_read(repr: &str, f: &str) -> Option<(i64, i64, u8)> {
 /// is not read here, N14-L488). A bound is an optional `-` and digits, with a single `_` only
 /// between two digits; anything else is not read, and a bound is never clamped to fit.
 fn fixed_int_bounds(repr: &str) -> Option<(i64, i64)> {
-    let t: String = repr.chars().filter(|c| !c.is_whitespace()).collect();
+    let t: String = squeezed(repr);
     let (lo, hi) = t
         .strip_prefix("int<")?
         .strip_suffix('>')?
@@ -350,7 +350,7 @@ fn fixed_int_bounds(repr: &str) -> Option<(i64, i64)> {
 
 /// `int<a..=b>` with two whole literals, `a <= b`, inside `i32` or inside `0..=u32::MAX` (N14-L488).
 fn int_range(text: &str) -> Option<Num> {
-    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let t: String = squeezed(text);
     let (lo, hi) = t
         .strip_prefix("int<")?
         .strip_suffix('>')?
@@ -2508,4 +2508,9 @@ fn lit_quotient(rd: &mut Rd<'_>, num: Lit, den: Lit, op: DivOp, at: Span) -> R<O
         }
     };
     Ok(Opd::Lit(Lit::whole(m)))
+}
+
+/// `text` with its whitespace dropped, the form every type reader matches on.
+pub(super) fn squeezed(text: &str) -> String {
+    text.chars().filter(|c| !c.is_whitespace()).collect()
 }

@@ -102,7 +102,7 @@ fn split_top(text: &str) -> Option<Vec<&str>> {
 
 /// A declared type from its text.
 pub(crate) fn parse_ty(text: &str) -> Option<DeclTy> {
-    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let t: String = super::body::squeezed(text);
     // a `&T` parameter is typed as its `T`: a reference is a mode of the call, not of the type
     let t = t.strip_prefix('&').unwrap_or(&t).to_owned();
     if let Some(ty) = ty_of_text(&t) {
