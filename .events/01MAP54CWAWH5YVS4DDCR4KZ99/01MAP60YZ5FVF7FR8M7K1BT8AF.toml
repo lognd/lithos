@@ -1,0 +1,21 @@
+kind = "field"
+field = "body"
+old = """
+Part of: Three new programs run on three other processors.
+
+Rules: quartzite 5.1, 19.1.
+
+Red test: qz::three_programs::uno_button_counts_each_press_once.
+
+115200 baud is 2.1 percent off at 16 MHz and is refused (Q06101): 57600 is 0.8 percent off. Few people have a second Uno: the README also shows the count on the LED."""
+new = """
+Part of: Three new programs run on three other processors.
+
+Rules: quartzite 5.1, 19.1.
+
+Red test: qz::three_programs::uno_button_counts_each_press_once.
+
+115,200 baud is 2.1 percent off at 16 MHz and is refused without a tolerance in the claim (Q06101): 57,600 is 0.8 percent off. Few people have a second Uno: the README also shows the count on the LED."""
+at = "2026-12-25T08:45:33Z"
+actor = "logandapp"
+rev = 1

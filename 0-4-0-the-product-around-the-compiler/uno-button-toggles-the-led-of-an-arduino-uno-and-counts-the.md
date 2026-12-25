@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP542T5PC0JJ6Y4SKVEE4TY"
 reporter = "logandapp"
 created = "2026-12-25T08:29:57Z"
-updated = "2026-12-25T08:45:13Z"
+updated = "2026-12-25T08:45:33Z"
 idempotency_key = "plan-1-0-D-151"
 aliases = ["plan D-151"]
 labels = ["1.0", "area-d", "creates:examples/uno_button/**", "creates:crates/quartzite/qz/tests/three_programs.rs"]
@@ -73,4 +73,4 @@ Rules: quartzite 5.1, 19.1.
 
 Red test: qz::three_programs::uno_button_counts_each_press_once.
 
-115200 baud is 2.1 percent off at 16 MHz and is refused (Q06101): 57600 is 0.8 percent off. Few people have a second Uno: the README also shows the count on the LED.
+115,200 baud is 2.1 percent off at 16 MHz and is refused without a tolerance in the claim (Q06101): 57,600 is 0.8 percent off. Few people have a second Uno: the README also shows the count on the LED.
