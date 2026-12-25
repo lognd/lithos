@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "high"
 points = 8
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-13T18:06:40Z"
-updated = "2026-12-13T18:29:18Z"
+updated = "2026-12-25T06:38:28Z"
 scope = ["crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/quartzite-front/**", "crates/lithos/magnetite/**", "crates/lithos/lithos-io/**", "crates/regolith/regolith-diag/**", "docs/spec/**", "changelog.d/**", "Cargo.lock"]
 
 [[links]]
