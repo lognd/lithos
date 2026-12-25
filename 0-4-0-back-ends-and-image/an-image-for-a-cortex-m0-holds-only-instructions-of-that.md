@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53SSM299MZRNT5BVZ2XW6"
 reporter = "logandapp"
 created = "2026-12-25T08:29:45Z"
-updated = "2026-12-25T08:45:09Z"
+updated = "2026-12-25T08:46:04Z"
 idempotency_key = "plan-1-0-B-061"
 aliases = ["plan B-061"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-native/src/select.rs", "creates:crates/quartzite/quartzite-native/tests/v6m.rs"]
@@ -29,6 +29,10 @@ target = "01MAP526QFM5HCCGMSJY4QQ1KC"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53YM0PWSEYD7FF76TA0S5"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X8E8ZJV29246D7AGRR95"
 
 [[acceptance]]
 text = "2,000 random functions agree between the interpreter and the Cortex-M0+ of the emulator. Every instruction in the image of a blink for the RP2040 has a row that LLVM assembles for thumbv6m; one that only ARMv7-M has stops the build as a defect of the tool."
