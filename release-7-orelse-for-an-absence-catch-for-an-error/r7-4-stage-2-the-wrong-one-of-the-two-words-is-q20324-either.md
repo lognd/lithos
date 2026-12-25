@@ -2,7 +2,7 @@
 id = "01MANVH9QZG1D8FH12KDBQVA4G"
 title = "R7-4 stage 2: the wrong one of the two words is Q20324, either word on a value that can be both is Q25818 (4 pending cases move or are new)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
