@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:12Z"
-updated = "2026-12-25T08:45:03Z"
+updated = "2026-12-25T08:45:56Z"
 idempotency_key = "plan-1-0-D-144"
 aliases = ["plan D-144"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/grow_parts.rs"]
@@ -21,6 +21,10 @@ target = "01MAP52SV69PH9CW67WZRZBNJB"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52V9FSAFPD1TAMWF8M7V6"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X4JKWE9VQ1VB11YDST0Z"
 
 [[acceptance]]
 text = "Each second one frame with temperature, humidity and state. A frame with the id of the targets sets them when they are in range. With the bus unplugged for 10 s the heater goes on, and the frames come again when it is back."
