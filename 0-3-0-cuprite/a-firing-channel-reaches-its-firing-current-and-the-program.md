@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP52FEPFF0CRX6MF32T3GWQ"
 reporter = "logandapp"
 created = "2026-12-25T08:29:13Z"
-updated = "2026-12-25T08:29:13Z"
+updated = "2026-12-25T08:45:03Z"
 idempotency_key = "plan-1-0-U-075"
 aliases = ["plan U-075"]
 labels = ["1.0", "area-u"]
 scope = ["crates/cuprite/cuprite-board/src/one_shot.rs", "crates/cuprite/cuprite-board/src/one_shot_solve.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "conformance/cuprite/C53816*/**", "examples/apogee_fc/board/apogee_fc.cup", "crates/quartzite/quartzite-front/src/board/mod.rs", "crates/cuprite/cuprite-board/tests/corpus.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
