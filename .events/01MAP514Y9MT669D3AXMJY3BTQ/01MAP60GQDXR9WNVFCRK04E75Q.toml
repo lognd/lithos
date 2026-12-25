@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "Registers and memory of a connected part are read while it is halted and while it runs"
+new = "Registers and memory of a connected G474 are read while it is halted and while it runs"
+at = "2026-12-25T08:45:19Z"
+actor = "logandapp"
+rev = 1

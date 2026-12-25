@@ -1,6 +1,6 @@
 +++
 id = "01MAP514Y9MT669D3AXMJY3BTQ"
-title = "Registers and memory of a connected part are read while it is halted and while it runs"
+title = "Registers and memory of a connected G474 are read while it is halted and while it runs"
 type = "task"
 category = "todo"
 priority = "medium"
@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50JX8NDF89T86HA0VQRFW"
 reporter = "logandapp"
 created = "2026-12-25T08:28:11Z"
-updated = "2026-12-25T08:44:56Z"
+updated = "2026-12-25T08:45:19Z"
 idempotency_key = "plan-1-0-B-112"
 aliases = ["plan B-112"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/qz/src/probe.rs", "creates:crates/quartzite/qz/tests/probe.rs"]
@@ -19,7 +19,7 @@ kind = "blocked-by"
 target = "01MAP4Z548PNTQRRJM21HPR6CW"
 
 [[acceptance]]
-text = "`halt`, `run`, `read` and `core_registers` work on a NUCLEO-G474RE and on a Raspberry Pi Pico: after a halt the program counter lies in the image and the watchdog does not bite; a word of RAM is read each 100 ms while the LED goes on blinking. CI replays a recorded dialogue."
+text = "`halt`, `run`, `read` and `core_registers` work on a NUCLEO-G474RE: after a halt the program counter lies in the image and the watchdog does not bite; a word of RAM is read each 100 ms while the LED goes on blinking. CI replays a stored dialogue with the probe."
 bound = false
 +++
 
