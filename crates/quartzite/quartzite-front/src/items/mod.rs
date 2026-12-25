@@ -773,12 +773,10 @@ impl<'a> Reading<'a> {
             let end = at + u32::try_from(f.len).unwrap_or(0);
             return Err(rd.user_note("Q25715", Span::new(at, end), f.why));
         }
-        if let Some(f) = nonespell::find(n.span.text(rd.src)) {
-            let at = n.span.start + u32::try_from(f.at).unwrap_or(0);
-            let end = at + u32::try_from(f.len).unwrap_or(0);
-            return Err(rd.user_note(f.code, Span::new(at, end), f.why));
-        }
-        if let Some(f) = stateform::find(n.span.text(rd.src)) {
+        let spelling = || {
+            nonespell::find(n.span.text(rd.src)).or_else(|| stateform::find(n.span.text(rd.src)))
+        };
+        if let Some(f) = spelling() {
             let at = n.span.start + u32::try_from(f.at).unwrap_or(0);
             let end = at + u32::try_from(f.len).unwrap_or(0);
             return Err(rd.user_note(f.code, Span::new(at, end), f.why));
