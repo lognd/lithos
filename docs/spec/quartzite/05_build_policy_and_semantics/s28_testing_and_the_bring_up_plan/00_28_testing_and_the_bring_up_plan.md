@@ -117,7 +117,7 @@ test bringup for board {
 
 The compiler emits a `sim_obligations` carry per variant (27.6): the list of things a level above `proof` must exercise, each reported by the suite as `covered`, `waived` (a counted `assume(sim_obligation: <address>, because: "..", expires: "..")`, bound to one entry's address, never to the code) or `open`. An `open` entry in a release build is `T50501 sim_obligation_open`. The list is a compiler output, so a `[toolchain]` bump stales it like any compiler output.
 
-- **Error arms.** Every `orelse`, `on .error`, `on .init_error` and `on .fault` arm, and every member of an error set a call can return, is reached by at least one run (`sim` or `twin`). A member that no run can provoke is reported for removal from the type, not for a test.
+- **Error arms.** Every `orelse`, `catch`, `on .error`, `on .init_error` and `on .fault` arm, and every member of an error set a call can return, is reached by at least one run (`sim` or `twin`). A member that no run can provoke is reported for removal from the type, not for a test.
 - **Fault classes.** Each part and bus crossed with the fault classes its profile declares (absent, wrong identity, NACK, held line, stretch, ignored acknowledgement, `.level_stuck`, `Overrun`, brown-out, interrupt storm).
 - **Mode edges.** Every mode transition the program declares.
 - **Model assumptions.** Each claim proved under an assumption that names a model or world fact (28.1).

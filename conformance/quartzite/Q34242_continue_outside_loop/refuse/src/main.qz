@@ -1,5 +1,5 @@
 task watch(ia: Sensor<auto>) {
-    let v = ia.read() orelse continue;
+    let v = ia.read() catch continue;
     _ = v;
 }
 run watch(ia) every 1ms deadline 1ms budget 10us;

@@ -1,0 +1,7 @@
+event done;
+task after_done(e: event) {
+    (await e within 1ms) orelse return;
+}
+task finish(e: event) { e.signal(); }
+run after_done(done) every 10ms deadline 10ms budget 20us;
+run finish(done) every 5ms deadline 5ms budget 5us;

@@ -1,0 +1,8 @@
+error StoreError = Missing | Corrupt;
+fn load(k: u8) -> ?u8!StoreError;
+fn show(v: u8);
+task page(k: shared u8) {
+    match load(k.read()) { ok(v) => show(v), _ => {} }
+}
+shared key: u8 = 0;
+run page(key) every 10ms deadline 10ms budget 20us;

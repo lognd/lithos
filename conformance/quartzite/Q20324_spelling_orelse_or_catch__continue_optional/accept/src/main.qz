@@ -1,0 +1,9 @@
+fn slot(k: u8) -> ?u8;
+fn sum() -> u8 {
+    var s: u8 = 0;
+    for k in 0..4 {
+        let v = slot(k) orelse continue;
+        s = s +| v;
+    }
+    return s;
+}

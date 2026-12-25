@@ -58,7 +58,7 @@ Why: every wait in the cycle is bounded, so nothing blocks, and nothing progress
 
 C: `if (read(&v) < 0) continue;   // in a task body with no loop: does not compile in C; in a macro-expanded loop it silently skips the rest`
 
-Quartzite, naive: `let v = imu.gyro.read() orelse continue;` at the top of a periodic body -- `Q34242 continue_outside_loop: continue outside a loop in thermo: write orelse return to give up this release (stage 3)`.
+Quartzite, naive: `let v = imu.gyro.read() orelse continue;` at the top of a periodic body -- `Q34242 continue_outside_loop: continue outside a loop in thermo: write catch return to give up this release (stage 3)`.
 
 Quartzite, correct: `let v = imu.gyro.read() orelse return;`
 

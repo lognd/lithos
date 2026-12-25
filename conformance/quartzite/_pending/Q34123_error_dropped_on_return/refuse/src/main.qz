@@ -1,5 +1,0 @@
-shared q: queue<u8, 4> = .empty;
-task feed(qq: shared queue<u8, 4>) {
-    lock qq budget 5us { qq.push(1) orelse {}; }
-}
-run feed(q) every 10ms deadline 10ms budget 5us;

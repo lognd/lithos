@@ -1,0 +1,5 @@
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn first(k: u8) -> u8 {
+    return rd(k) orelse 100;
+}

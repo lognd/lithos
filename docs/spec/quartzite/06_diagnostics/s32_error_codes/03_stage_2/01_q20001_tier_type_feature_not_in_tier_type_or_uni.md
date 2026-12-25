@@ -27,6 +27,7 @@
 | `Q20321 mode_type_state_bracket` | a mode type with a role in the state bracket (`Usart[Tx]`, `Dma[Coherent]`); a mode keeps its angle brackets (release decision R2-06) | error | 2 THIR | 2.6, 19 | row |
 | `Q20322 storage_keyword_state` | the old quartzite storage keyword `state` in a task or handle body (`state on: bool = false;`); the word is `static` (release 1 row B4, N14-M252); to repair: replace `state` with `static` | error | 2 THIR | 10.2 | row |
 | `Q20323 borrowed_state_set_undecided` | a borrowed handle (`&` or `&mut`) with a set of states and no arrow (`&mut Valve[..]`); what the header promises on the way out is not decided (release decision R2-02) | error | 2 THIR | 2.6, 19 | row |
+| `Q20324 spelling_orelse_or_catch` | `orelse` on a `T!E`, or `catch` on a `?T`; the word for an absence is `orelse`, the word for an error is `catch` (decision N14-M266); to repair: write the other word | error | 2 THIR | 2.6, 15.5 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
 | `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |
@@ -123,7 +124,7 @@
 | `Q25812 error_set_name_clash` | error-set name clashes with a member or another set | error | 2 THIR | 23.1 | row |
 | `Q25813 error_set_undeclared` | set expression names an undeclared set | error | 2 THIR | 23.1 | row |
 | `Q25814 error_member_payload_restated` | error member payload stated differently from the owner module declaration | error | 2 THIR | 23.1 | row |
-| `Q25815 outcome_op_on_non_outcome` | try, orelse or outcome match applied to a value with no outcome type | error | 2 THIR | 15.5 | row |
+| `Q25815 outcome_op_on_non_outcome` | try, orelse, catch or outcome match applied to a value with no outcome type | error | 2 THIR | 15.5 | row |
 | `Q25829 orelse_is_try` | `orelse return none` on a `?T` where a none may leave the body, or a `match` whose every arm hands its case on as it is; write `try` | error | 2 THIR | 15.5 | row |
 | `Q25818 absent_and_failed_joined` | `orelse` or `catch` on a `?T!E`; write a `match`, or `try` | error | 2 THIR | 23.1 | row |
 | `Q25817 error_member_bare_name_ambiguous` | bare member name that two modules members share, in a set or signature | error | 2 THIR | 23.1 | row |
@@ -224,4 +225,4 @@
 | `Q29204 extern_export_unreached` | `export "C" fn <f>` is listed by no foreign function's `calls(..)`; add it to the function that calls it | error | 2 THIR | 41.10a | row |
 | `Q29901 lint_decided_compare` | decided comparison; an error, waived per item by `#[allow(lint_decided_compare, because: "..", expires: "..")]` | error | 2 THIR | 4.2, 27.5 | row |
 | `Q29902 lint_error_absorb` | an error set or none absorbed by a default arm | lint (std: report) | 2 THIR | 23.1 | row |
-| `Q29903 error_set_gained_member_absorbed` | a member an error set gained is absorbed by an existing orelse or _ arm | error | 2 THIR | 23.1 | row |
+| `Q29903 error_set_gained_member_absorbed` | a member an error set gained is absorbed by an existing `catch`, `error(e)` arm or `_` arm | error | 2 THIR | 23.1 | row |

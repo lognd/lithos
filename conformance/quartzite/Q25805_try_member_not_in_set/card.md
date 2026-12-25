@@ -13,7 +13,7 @@ fn read_cfg(b: u8) -> u8!CfgError {
     return v;
 }
 ```
-Fix (`accept/`): write the propagated member into the declared set: `-> u8!ReadError` (the machine-applicable "add it" fix-it of 15.5).
+Fix (`accept/`): write the propagated member into the declared set: `-> u8!ReadError` (the machine-applicable "add it" fix-it of 15.5). The message also advises to handle the error with `catch` (decision N14-M267).
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 
@@ -26,7 +26,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:5:13"
-message_contains = ["Timeout", "read_cfg"]
+message_contains = ["Timeout", "read_cfg", "catch"]
 witness = {}
 [accept]
 allow = []

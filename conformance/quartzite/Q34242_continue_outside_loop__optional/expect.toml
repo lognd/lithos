@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34242_continue_outside_loop__optional/
+schema = 1
+code = "Q34242"
+slug = "continue_outside_loop"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:30"
+message_contains = ["follow", "orelse return"]
+witness = {}
+[accept]
+allow = []

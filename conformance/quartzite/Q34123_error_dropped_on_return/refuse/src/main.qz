@@ -1,0 +1,7 @@
+error LinkError = Nack;
+fn send(v: u8) -> void!LinkError;
+task feed() {
+    send(1) catch {};
+    send(2) catch return;
+}
+run feed() every 10ms deadline 10ms budget 20us;

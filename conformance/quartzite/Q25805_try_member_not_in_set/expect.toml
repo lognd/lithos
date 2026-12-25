@@ -5,7 +5,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:5:13"
-message_contains = ["Timeout", "read_cfg"]
+message_contains = ["Timeout", "read_cfg", "catch"]
 witness = {}
 [accept]
 allow = []

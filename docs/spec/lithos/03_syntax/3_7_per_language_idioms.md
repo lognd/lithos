@@ -23,7 +23,7 @@ watchdog board.iwdg every 250ms startup 100ms { watch blink; }
 
 | Idiom | WHY |
 |---|---|
-| `?T`, `T!E`, `?T!E`, `try`, `orelse`, `\|>`, `!>`, `$` | firmware has fallible runtime values; one flat outcome type replaces return codes |
+| `?T`, `T!E`, `?T!E`, `try`, `orelse`, `catch`, `\|>`, `!>`, `$` | firmware has fallible runtime values; one flat outcome type replaces return codes |
 | `run t(..) every d deadline d budget c frame b;` and `<source> -> handler(..) budget c;` over `shared` storage, `queue<T, n>` and typed ports (quartzite 20, 21) | tasks are scheduled; period, deadline and CPU bound are written where the task is started; priorities are derived, never written |
 | `mode <name> [entry] [safe] case <axis>.<point> { on .ev -> next; }`, `stops [..]`, `ignore [..]` | quartzite owns `mode`; each `case` clause names the point of one board axis the mode stands for (`case pm.drive` for a cuprite `power_mode`, `case trig_mux.ext` for a program-set mux; 3.6, Case axes). `power pm.<mode>` is the retired spelling of the first |
 | `watchdog .. every d { watch .. within d; }`, `on .fault -> restart(max: 3, within: 10s, then: panic)` on a run line (one reaction form, `on <event> -> <action>`, quartzite 21), `alive;` in a task body | the watchdog kick is the derived conclusion of every watched task, never a hand-placed call; `alive;` reports a task alive only after it validated its inputs (`Q33107 alive_before_validation`) |

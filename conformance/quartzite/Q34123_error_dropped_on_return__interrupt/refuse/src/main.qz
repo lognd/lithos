@@ -1,0 +1,5 @@
+error LinkError = Nack;
+fn send(v: u8) -> void!LinkError;
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
+fn on_edge() inside interrupt { send(1) catch {}; }
+rx_edge -> on_edge() budget 2us;

@@ -1,0 +1,2 @@
+fn slot(k: u8) -> ?u8;
+fn get(raw: u8) -> u8 { let v = try slot(raw) orelse 0; v }

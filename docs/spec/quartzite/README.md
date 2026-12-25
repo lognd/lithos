@@ -41,7 +41,7 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 
 | Sec | Path | What it settles |
 | --- | --- | --- |
-| 15 | [03_functions_and_profiles/s15_functions_purity_effects_pipelines_lambdas_anyti/](03_functions_and_profiles/s15_functions_purity_effects_pipelines_lambdas_anyti/) | functions, purity, inferred effects, lambdas, pipelines, record update, `try`/`orelse`, anytime solvers |
+| 15 | [03_functions_and_profiles/s15_functions_purity_effects_pipelines_lambdas_anyti/](03_functions_and_profiles/s15_functions_purity_effects_pipelines_lambdas_anyti/) | functions, purity, inferred effects, lambdas, pipelines, record update, `try`/`orelse`/`catch`, anytime solvers |
 | 16 | [03_functions_and_profiles/s16_profiles_parts_boards_programs/](03_functions_and_profiles/s16_profiles_parts_boards_programs/) | part, board and program layers; entry state and rails; the netlist and electrical checks; the circuit model |
 | 17 | [03_functions_and_profiles/s17_registers_and_register_groups/](03_functions_and_profiles/s17_registers_and_register_groups/) | registers, register groups, access kinds, multi-owner registers |
 | 18 | [03_functions_and_profiles/s18_protected_and_timed_sequences.md](03_functions_and_profiles/s18_protected_and_timed_sequences.md) | protected and timed register sequences, verified on the binary |

@@ -17,7 +17,7 @@ Galena uses the shared spine of chapter 3, section 3.5. Representation and domai
 | `vec<T, n>`, `mat<T, r, c>` | static vectors and matrices whose elements are a signed fixed (v0.5) | `+`, `.scale`; a matrix-vector product is the std module `matvec` (below), not an operator |
 | `gray<w>`, `onehot<n>`, `ecc<T>` | encodings (`onehot` and `ecc` are v0.5, [6.15](6_15_v0_cut_and_tiers.md)) | own methods only: `ecc<T>` takes `ecc.encode(x)` and `.decode()`; `gray<w>` takes `.next()`, `.prev()`, `gray.encode(x)` from a `u<w>` and `.decode()` to a `u<w>` (decision Q213); arithmetic on an encoded value is refused as for every encoding |
 | `?T` | valid-qualified data (a T that may be absent) | `match`, `orelse`, `.valid` |
-| `T!E` | data with ECC, parity or framing outcome (a T or an error) | `match`, `orelse` |
+| `T!E` | data with ECC, parity or framing outcome (a T or an error) | `match`, `catch` |
 | proto ports (`Stream<T>`, `Apb3`, user protos) | a chapter 3 `proto` instance with its galena cycle layer ([6.5](6_5_protocols_waves_properties.md)) | arrows, face fields, transaction methods (`.valid`, `.push`, `.pop`) |
 | `event<d>` | a one-cycle strobe in domain `d` with a declared source (`carrier.valley`, `step.done`) | produced only by a module that declares it as an `out event<d>` port ([6.3](6_3_module_inst_state_protocols.md)); read as a `bool` in `d`; named by `commit at` and `reset_on` ([6.7](6_7_clocks_resets_crossings.md), [6.8](6_8_register_map.md)) |
 | `clock<d>`, `reset<d>` | clock and reset of domain `d` | none: not values |

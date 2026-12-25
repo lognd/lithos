@@ -12,7 +12,8 @@
 | `try` scope (2.0) | `try` takes the whole pipe and deadline expression | -- | precedence group |
 | Pipeline stage (15.3) | `$` for a stage with more than one parameter; field access `$.f` | `parse(Hdr)` for `$.parse(Hdr)`, `field(.f)` | existing `$` rule; Q10303 spelling_pipeline_stage_method_arg (`parse(Hdr)`), Q10325 spelling_pipeline_stage_field_arg (`field(.f)`) |
 | Stage lambda | `x \|> f(a, $)` | `x \|> \|v\| f(a, v)` where the lambda only calls | fmt |
-| Default handling | `e orelse v` | a `match` whose ok arm is the identity `ok(x) => x` and whose only other arm is `_ => v` (any other ok arm is left as written) | fmt |
+| Handler word (15.5) | `orelse` on a `?T`, `catch` on a `T!E` | the other word of the two | Q20324 spelling_orelse_or_catch (the right word) |
+| Default handling | `e orelse v` on a `?T`, `e catch v` on a `T!E` | a `match` whose ok arm is the identity `ok(x) => x` and whose only other arm is `_ => v` (any other ok arm, and a `match` on a `?T!E`, is left as written) | fmt; it reads the type of `e`, and without the type the `match` stays |
 | Unit product (2.3) | `*` | `.` | Q10304 spelling_unit_product_dot |
 | Simple unit | suffix, `3V` | `3[V]` | fmt |
 | Ohm | `ohm` in `.qz`; netlist slots `4.7k`, `220` | `R` alias; RKM `4k7`, `220R`; a unit suffix in a slot | Q20308 spelling_ohm_r_alias (`R` alias, fix-it `ohm`), Q20315 spelling_ohm_rkm_code (RKM code, fix-it `4.7kohm`); fmt in a netlist and on import |

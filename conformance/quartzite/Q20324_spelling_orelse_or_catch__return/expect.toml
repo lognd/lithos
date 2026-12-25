@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20324_spelling_orelse_or_catch__return/
+schema = 1
+code = "Q20324"
+slug = "spelling_orelse_or_catch"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:19"
+message_contains = ["can fail", "catch"]
+witness = {}
+[accept]
+allow = []

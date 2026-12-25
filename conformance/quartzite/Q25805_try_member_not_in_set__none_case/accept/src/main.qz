@@ -1,0 +1,7 @@
+error CfgError = BadHeader | Crc;
+error ReadError = CfgError | Timeout;
+fn fetch(b: u8) -> ?u8!ReadError;
+fn read_cfg(b: u8) -> ?u8!ReadError {
+    let v = try fetch(b);
+    return v;
+}

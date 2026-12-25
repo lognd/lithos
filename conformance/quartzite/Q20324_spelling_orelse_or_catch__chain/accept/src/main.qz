@@ -1,0 +1,6 @@
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn scale(v: u8) -> u8;
+fn first(k: u8) -> u8 {
+    return k !> rd |> scale catch 0;
+}

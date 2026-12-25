@@ -87,7 +87,7 @@
 | `Q34120 nmi_lockfree_too_wide` | lockfree object named by an `inside nmi` fn wider than one instruction or accessed by a multi-instruction RMW | error | 3 context graph | 41.2, 41.5 | row |
 | `Q34121 cross_profile_lock_protocol` | lock or hold of a shared object declared in a module of the other profile, firmware MSRP against the kernel class rule | error | 3 context graph | 21.1, 41.4 | row |
 | `Q34122 fnptr_called_outside_inside_list` | call through a function-pointer type from a context class its inside list, written or defaulted, does not contain | error | 3 context graph | 41.3 | row |
-| `Q34123 error_dropped_on_return` | `orelse {}` over `T!E` or `?T!E` in a periodic or interrupt context drops the error and keeps running; a written `orelse return` is accepted (decision N14-Q176) | error | 3 context graph | 23.1 | row |
+| `Q34123 error_dropped_on_return` | `catch {}` over `T!E`, or an arm of a `match` over `T!E` or `?T!E` that takes an error and does nothing (`error(e) => {}`, `error.Name => {}`, `_ => {}`), in a periodic or interrupt context drops the error and keeps running; a written `catch return`, or an arm that returns, is accepted (decision N14-Q176) | error | 3 context graph | 23.1 | row |
 | `Q34124 hold_without_recovery` | `hold` on a bus whose driver has no `recovery` clause | error | 3 context graph | 12.3 | row |
 | `Q34125 fifo_on_prioritised_bus` | plain FIFO queue in front of a prioritised bus (CAN arbitration) instead of a keyed `queue .. by` | error | 3 context graph | 12.3 | row |
 | `Q34134 shared_rmw_split` | `x.write(e)` with `e` data-dependent on `x.read()` in one release, outside one `lock x`, while another context writes `x`: an update can be lost between the two locks; write `lock x { x = f(x); }` (decision N14-Q174) | error | 3 context graph | 21.1 | row |
@@ -132,7 +132,7 @@
 | `Q34239 wait_waker_silenced_by_callee` | untimed wait whose every remaining waker source is silenced by a call of a function whose inferred effects write its enables field or release or stop its peripheral | error | 3 context graph | 21.1 | row |
 | `Q34240 background_never_suspends` | background body with a path through its loop that never suspends | error | 3 context graph | 20.1 | row |
 | `Q34241 event_coalescing_undeclared` | event whose signals can outpace its waiter, not declared coalesce | error | 3 context graph | 21.1 | row |
-| `Q34242 continue_outside_loop` | continue after orelse outside any loop in a task body | error | 3 context graph | 21.3 | row |
+| `Q34242 continue_outside_loop` | continue after `orelse` or `catch` outside any loop in a task body | error | 3 context graph | 21.3 | row |
 | `Q34243 wait_cycle_timeouts_only` | wait cycle broken only by within timeouts, no token and no waiver | error | 3 context graph | 21.1 | row |
 | `Q34244 settle_drop_on_sustained_source` | during_settle .drop on a level or reader-sustained trigger | error | 3 context graph | 12.3 | row |
 | `Q34245 loop_bound_hit_unhandled` | bounded loop in a deadline task whose bound-hit exit is neither handled nor waived | error | 3 context graph | 21.3 | B |

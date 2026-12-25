@@ -6,7 +6,7 @@ emitter = "quartzite"
 stage = 1
 [[refuse]]
 at = "src/main.qz:3:33"
-message_contains = ["try", "orelse"]
+message_contains = ["try", "catch"]
 witness = {}
 [accept]
 allow = []

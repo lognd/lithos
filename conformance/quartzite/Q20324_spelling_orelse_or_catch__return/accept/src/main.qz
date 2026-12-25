@@ -1,0 +1,6 @@
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn next(k: u8) -> u8 {
+    let v = rd(k) catch return 0;
+    return v +| 1;
+}

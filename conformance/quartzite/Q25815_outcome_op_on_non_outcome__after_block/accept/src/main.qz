@@ -1,0 +1,4 @@
+task blink(led: Pin[Output]) {
+    after 5ms { led.set(true); }
+}
+run blink(board.led) every 100ms deadline 100ms budget 20us;

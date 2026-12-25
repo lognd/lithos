@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q15801_try_and_orelse_same_value__orelse/
+schema = 1
+code = "Q15801"
+slug = "try_and_orelse_same_value"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:33"
+message_contains = ["try", "orelse"]
+witness = {}
+[accept]
+allow = []

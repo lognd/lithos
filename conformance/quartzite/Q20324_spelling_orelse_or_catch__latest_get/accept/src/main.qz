@@ -1,0 +1,6 @@
+shared level: u8 = 0;
+task follow(cmd: Latest<u8>) {
+    let d = cmd.get() orelse return;
+    _ = d;
+}
+run follow(level) every 1ms deadline 1ms budget 10us;

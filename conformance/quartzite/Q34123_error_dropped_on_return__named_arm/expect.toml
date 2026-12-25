@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34123_error_dropped_on_return__named_arm/
+schema = 1
+code = "Q34123"
+slug = "error_dropped_on_return"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:5:83"
+message_contains = ["error.Corrupt"]
+witness = {}
+[accept]
+allow = []

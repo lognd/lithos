@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25805_try_member_not_in_set__none_case/
+schema = 1
+code = "Q25805"
+slug = "try_member_not_in_set"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:13"
+message_contains = ["Timeout", "read_cfg", "match"]
+witness = {}
+[accept]
+allow = []

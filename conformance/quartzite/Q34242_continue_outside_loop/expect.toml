@@ -5,8 +5,8 @@ slug = "continue_outside_loop"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:2:30"
-message_contains = ["watch"]
+at = "src/main.qz:2:29"
+message_contains = ["watch", "catch return"]
 witness = {}
 [accept]
 allow = []

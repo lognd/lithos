@@ -1,0 +1,5 @@
+fn flush();
+task log_out() {
+    within 2ms { flush(); } orelse { return; }
+}
+run log_out() every 10ms deadline 10ms budget 20us;

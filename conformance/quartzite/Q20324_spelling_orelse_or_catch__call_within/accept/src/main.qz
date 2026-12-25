@@ -1,0 +1,4 @@
+fn level() -> u8;
+fn read_level() -> u8 {
+    return level() within 2ms catch 0;
+}

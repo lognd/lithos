@@ -1,0 +1,10 @@
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn sum() -> u8 {
+    var s: u8 = 0;
+    for k in 0..4 {
+        let v = rd(k) catch continue;
+        s = s +| v;
+    }
+    return s;
+}

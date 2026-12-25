@@ -200,7 +200,7 @@ Constructs a first program meets:
 | `3mV`, `500ms`, `25%`, `1kHz +/- 1%`, `a..=b` | quantities, tolerances, intervals | 7, 11 |
 | `mV<u16>`, `int<0..=7>`, `[8]T` | unit and storage; ranged integer; array | 7, 3, 14.0 |
 | `T!E`, `?T` | a `T` or an error; a `T` or none | 23.1 |
-| `e orelse v`, `e orelse return`, `try e` | handle; propagate | 15.5 |
+| `e orelse v`, `e catch v`, `try e` | handle an absence; handle an error; propagate both | 15.5 |
 | `f() within 2ms` | a wall-clock deadline that yields `Timeout` | 21.1 |
 | `x.to(T, .round)`, `.sat`, `.check` | named rounding and range conversion; no `as` | 8.1 |
 | `board.<adc>.ch(n).sense(..)`, `board.<bus>.part(..)` | sensor claims | 12.1 |
@@ -218,7 +218,7 @@ Codes a first program meets (each message carries its fix):
 | `Q34401 runtime_entry_missing` | the program needs a `runtime` entry it did not declare |
 | `Q37209 decision_task_deadline_missing` | a periodic `run` with no deadline and no `task.deadline` policy |
 | `Q34706 task_on_error_missing` | a task can fail and its run line has no `on .error` |
-| `Q25802 fallible_used_as_plain` | a `T!E` used as a `T`; add `orelse` or `try` |
+| `Q25802 fallible_used_as_plain` | a `T!E` used as a `T`; add `catch` or `try` |
 | `Q34018 context_resource_not_parameter` | a task names `board.x` or a `shared` directly; pass it as a parameter |
 | `Q43001 claimed_twice`, `Q43005 linear_value_used_twice` | one pin, timer or handle used by two owners |
 | `R25610 stateful_mode_on_var` | a store mode on a `var`; write `static` |

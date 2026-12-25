@@ -56,7 +56,7 @@
 | `Q10344 spelling_tf_fs_parameter` | `tf<z, fs>` instead of `tf<z, ts>` | error | 1 CST/AST | 2.6, 34.1 | row |
 | `Q10349 graph_query_retired` | retired `graph.*` intrinsic (fix-it writes the equivalent `select`) | error | 1 CST/AST | 35.1, 2.6 | row |
 | `Q10350 numeric_priority` | integer in a priority position (`priority: 3`, `#[priority(..)]`) | error | 1 CST/AST | 20.1 | row |
-| `Q15801 try_and_orelse_same_value` | try and orelse on one value | error | 1 CST/AST | 15.5 | row |
+| `Q15801 try_and_orelse_same_value` | try and a handler (`orelse` or `catch`) on one value | error | 1 CST/AST | 15.5 | row |
 | `Q17201 policy_level_retries_below_min` | input.level_retries below 2 | error | 1 CST/AST | 22.3, 27.5 | row |
 | `Q17202 policy_remask_bus_retries_below_min` | input.remask_bus_retries below 2 | error | 1 CST/AST | 22.3, 27.5 | row |
 | `Q17203 policy_relaxation_unwaived` | std policy entry set to another value without assumed(because:) | error | 1 CST/AST | 27.5 | row |

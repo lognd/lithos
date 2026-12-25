@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q20324_spelling_orelse_or_catch__sensor_read/
+# prelude: pwm
+schema = 1
+code = "Q20324"
+slug = "spelling_orelse_or_catch"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:23"
+message_contains = ["can fail", "catch"]
+witness = {}
+[accept]
+allow = []

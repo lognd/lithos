@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25815_outcome_op_on_non_outcome__after_block/
+schema = 1
+code = "Q25815"
+slug = "outcome_op_on_non_outcome"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["not an outcome", "catch"]
+witness = {}
+[accept]
+allow = []
