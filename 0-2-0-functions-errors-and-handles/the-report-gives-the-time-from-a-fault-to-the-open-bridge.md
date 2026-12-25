@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50P7JCC24TPS7VQ33F53G"
 reporter = "logandapp"
 created = "2026-12-25T08:28:14Z"
-updated = "2026-12-25T08:44:56Z"
+updated = "2026-12-25T08:45:21Z"
 idempotency_key = "plan-1-0-E-132"
 aliases = ["plan E-132"]
 labels = ["1.0", "area-e"]
@@ -33,4 +33,4 @@ Rules: 23.5.
 
 Red test: qz::report::the_time_from_a_fault_to_the_open_bridge_is_counted_in_the_image.
 
-23.5 case (a), CANON K37. The count comes from the bytes of the image. The comparison with the board (C53807) and the case of the watchdog are a ticket of area U, which reads this number.
+23.5 case (a), CANON K37. The count comes from the bytes of the image. The comparison with the board (C53807) and the case of the watchdog are a ticket of area U, which reads this number. Add the longest time that an erase of the flash holds the core up, when the code of the path lies in that flash.

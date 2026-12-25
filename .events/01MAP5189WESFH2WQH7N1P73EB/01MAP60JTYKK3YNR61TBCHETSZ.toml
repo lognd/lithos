@@ -1,0 +1,21 @@
+kind = "field"
+field = "body"
+old = """
+Part of: The bridge of the motor is off in a proved time after any fault.
+
+Rules: 23.5.
+
+Red test: qz::report::the_time_from_a_fault_to_the_open_bridge_is_counted_in_the_image.
+
+23.5 case (a), CANON K37. The count comes from the bytes of the image. The comparison with the board (C53807) and the case of the watchdog are a ticket of area U, which reads this number."""
+new = """
+Part of: The bridge of the motor is off in a proved time after any fault.
+
+Rules: 23.5.
+
+Red test: qz::report::the_time_from_a_fault_to_the_open_bridge_is_counted_in_the_image.
+
+23.5 case (a), CANON K37. The count comes from the bytes of the image. The comparison with the board (C53807) and the case of the watchdog are a ticket of area U, which reads this number. Add the longest time that an erase of the flash holds the core up, when the code of the path lies in that flash."""
+at = "2026-12-25T08:45:21Z"
+actor = "logandapp"
+rev = 1
