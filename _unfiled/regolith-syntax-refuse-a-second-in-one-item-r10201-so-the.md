@@ -5,9 +5,10 @@ type = "bug"
 category = "done"
 outcome = "done"
 priority = "high"
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-18T13:49:29Z"
-updated = "2026-12-18T14:26:28Z"
+updated = "2026-12-25T06:44:34Z"
 scope = ["crates/regolith/regolith-syntax/src/check.rs", "changelog.d/**"]
 
 [[acceptance]]
