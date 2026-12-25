@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-15T15:45:30Z"
-updated = "2026-12-15T16:07:50Z"
+updated = "2026-12-25T06:39:57Z"
 labels = ["creates:design/galena_requirements.grmb"]
 scope = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**", "design/model.grmb", "docs/README.md"]
 
