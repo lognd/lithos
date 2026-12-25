@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53ZS1ZK01ZF76WCW0ZMRP"
 reporter = "logandapp"
 created = "2026-12-25T08:29:59Z"
-updated = "2026-12-25T08:45:14Z"
+updated = "2026-12-25T08:46:13Z"
 idempotency_key = "plan-1-0-E-067"
 aliases = ["plan E-067"]
 labels = ["1.0", "area-e"]
@@ -25,6 +25,10 @@ target = "01MAP54077X9GR0PWXYPCFK9VK"
 [[links]]
 kind = "blocked-by"
 target = "01MAP546Z966P7JWZP7GEP1PNY"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XC5VBNBH7M6BGZGT9A92"
 
 [[acceptance]]
 text = "In pico_adc a task that `half ->` starts is accepted with a deadline of 0.9 half times; with 1.1 half times it is Q34511 at the deadline and the message prints both times; a release that is still open at the next half enters the panic path from that event."
