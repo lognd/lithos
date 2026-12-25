@@ -446,8 +446,25 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
             }
             _ => Err(rd.unsupported_val_as(v, RICH).into()),
         },
-        V::OrReturn(inner, handler) => {
+        V::OrReturn(inner, handler, at) => {
             let (r, ty) = value(cx, rd, inner)?;
+            let operand = inner.span.text(rd.src);
+            let wrong = match (ty, handler.as_str()) {
+                (RichTy::Read, "orelse") => Some(format!(
+                    "`{operand}` can fail, and the word for a failure is `catch`; `orelse` is for \
+                     a value that is absent"
+                )),
+                (RichTy::Get, "catch") => Some(format!(
+                    "`{operand}` can be absent, and the word for that is `orelse`; `catch` is for \
+                     a failure"
+                )),
+                _ => None,
+            };
+            if let Some(note) = wrong {
+                // The finding stands; the value goes on as with the right word.
+                let at = rd.span(*at);
+                rd.diag_at("Q20324", at, note);
+            }
             if ty == RichTy::Value {
                 return Err(Unsup::new(
                     handler,

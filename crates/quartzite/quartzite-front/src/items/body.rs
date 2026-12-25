@@ -500,6 +500,15 @@ pub(super) fn stmts<'n>(
             }
             continue;
         }
+        // `_ = <name>;`: the value is read and dropped; it makes no statement.
+        if let [u, eq, v] = ets.as_slice()
+            && word(u, rd.src) == Some("_")
+            && is_punct(eq, rd.src, "=")
+            && let Some(name) = word(v, rd.src)
+            && (cx.bind(name).is_some() || cx.names_a_number(name))
+        {
+            continue;
+        }
         match stmt(cx, rd, &ets, e.span) {
             Ok(s) => out.push(s),
             Err(Stop::User) => user = true,

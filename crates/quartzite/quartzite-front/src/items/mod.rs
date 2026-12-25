@@ -424,7 +424,7 @@ impl<'a> Rd<'a> {
             V::Not(inner)
             | V::Neg(inner)
             | V::Suffixed(_, inner)
-            | V::OrReturn(inner, _)
+            | V::OrReturn(inner, ..)
             | V::Ref(inner) => self.units(inner),
             V::Binary(_, _, l, r) => {
                 self.units(l)?;

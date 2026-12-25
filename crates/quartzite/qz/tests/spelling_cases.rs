@@ -19,7 +19,7 @@ const RUN: [&str; 3] = [
 /// `(case dir, needs)`: the case is written, its emitter is not built or does not yet agree.
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
-const PENDING: [(&str, &str); 67] = [
+const PENDING: [(&str, &str); 68] = [
     // observed: refuse Q10301 at the case position (holds)
     //           accept not built `fn`
     (
@@ -362,6 +362,10 @@ const PENDING: [(&str, &str); 67] = [
         "emitter ticket unfiled: Q20324 (fn, event, queue items are not built)",
     ),
     (
+        "Q25815_outcome_op_on_non_outcome__after_block",
+        "emitter ticket unfiled: Q25815 (after blocks are not built)",
+    ),
+    (
         "Q25818_absent_and_failed_joined",
         "emitter ticket unfiled: Q25818 (fn items are not built)",
     ),
@@ -434,7 +438,24 @@ fn head_of(firmware: &str, src: &str) -> String {
     };
     let end = firmware.find(stop).expect("the shipped item");
     let head = &firmware[..end];
-    if stop == "let cause" {
+    if stop == "let cause" && src.contains("(ia") {
+        // a case that runs a task on the board sensor `ia`: the shipped lines to the first task
+        // `ia` of the shipped firmware is a triggered take, which `every` cannot run (Q31105); the
+        // case's `ia` is the free-running channel of `vbus`.
+        let task = firmware.find("task current").expect("the first task");
+        let free =
+            "let ia = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);";
+        let mut out = String::new();
+        for l in firmware[..task].split_inclusive('\n') {
+            if l.starts_with("let ia = ") {
+                out.push_str(free);
+                out.push('\n');
+            } else if !l.starts_with("let vbus = ") && !l.starts_with("let ib = ") {
+                out.push_str(l);
+            }
+        }
+        out
+    } else if stop == "let cause" {
         format!("{head}let cause = board.reset_cause;\n")
     } else {
         head.to_owned()
@@ -446,6 +467,20 @@ fn head_of(firmware: &str, src: &str) -> String {
 fn tail_of(firmware: &str, src: &str) -> String {
     let own = |key: &str| src.lines().any(|l| l.starts_with(key));
     let cause = "let cause = board.reset_cause;\n";
+    if !own("policy ") && !own("runtime ") && !own("watchdog ") {
+        // a task that runs `every` is watched (21.4): the watchdog line of the shipped firmware
+        let tasks: Vec<&str> = src
+            .lines()
+            .filter(|l| l.starts_with("run ") && l.contains(" every "))
+            .filter_map(|l| l["run ".len()..].split('(').next())
+            .collect();
+        if !tasks.is_empty() {
+            let watch: String = tasks.iter().map(|t| format!(" watch {t};")).collect();
+            return format!(
+                "watchdog board.iwdg every 250ms startup 1.5s window 50% {{{watch} }}\n"
+            );
+        }
+    }
     if own("policy ") {
         let rt = firmware.find("runtime {").expect("the runtime block");
         let end = firmware.find("let cause").expect("the cause let");

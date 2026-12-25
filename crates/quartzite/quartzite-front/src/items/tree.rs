@@ -201,8 +201,8 @@ pub(crate) enum V {
     /// A `fixed<iN, frac: f>` or `int<a..=b>` type written as a call argument, as its text.
     Ty(String),
     /// `<v> orelse return` and `<v> catch return`: the `none` or the error ends the release
-    /// (15.5); the word that is written.
-    OrReturn(Box<Val>, String),
+    /// (15.5); the word that is written and its bytes.
+    OrReturn(Box<Val>, String, Span),
     /// `&<v>`: a reference to a `state` (4.12 `&st`).
     Ref(Box<Val>),
     /// `<v>.<name>` after a call or another value that is no path, with its `(..)` when written.
@@ -256,7 +256,7 @@ pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
     {
         let span = join(v.span, r.span());
         return Ok(Val {
-            v: V::OrReturn(Box::new(v), w.to_owned()),
+            v: V::OrReturn(Box::new(v), w.to_owned(), o.span()),
             span,
         });
     }
