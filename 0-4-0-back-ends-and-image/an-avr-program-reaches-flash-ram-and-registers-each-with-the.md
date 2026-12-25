@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53SSM299MZRNT5BVZ2XW6"
 reporter = "logandapp"
 created = "2026-12-25T08:29:41Z"
-updated = "2026-12-25T08:45:07Z"
+updated = "2026-12-25T08:46:01Z"
 idempotency_key = "plan-1-0-B-054"
 aliases = ["plan B-054"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-native/src/avr.rs", "creates:crates/quartzite/quartzite-native/tests/avr.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-lir/src/verify.rs", "crates/quartzite/quart
 [[links]]
 kind = "blocked-by"
 target = "01MAP53VH2SYCFB3N5YH6KDTC8"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X91YV2Z91SRXABV7B6CM"
 
 [[acceptance]]
 text = "A table in flash is read by `lpm` and takes no RAM; a register in reach of `in` and `out` is read and written by them, and one bit in reach of `sbi` is set by it. A 16-bit register is written high byte first and read low byte first, without an interrupt in between."
