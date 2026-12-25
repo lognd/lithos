@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:01Z"
-updated = "2026-12-25T08:45:00Z"
+updated = "2026-12-25T08:45:51Z"
 idempotency_key = "plan-1-0-D-113"
 aliases = ["plan D-113"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/esc_starts.rs"]
@@ -29,6 +29,10 @@ target = "01MAP50YM62WYF0926RN4FBKSY"
 [[links]]
 kind = "blocked-by"
 target = "01MAP51XKYK61NYXQFVRPJPMNS"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WGXAEFBB4FTVS275XT9B"
 
 [[acceptance]]
 text = "`drv_en` goes high when the supply is in its range and both current readings lie within 0.5 A of zero. It goes low when nFAULT falls, the supply leaves its range or three readings in a row fail. On the simulated board no gate moves before it is high."
