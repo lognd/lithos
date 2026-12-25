@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["quartzite-lir, -obj and -emit tests pass unchanged"]
+moved = []
+at = "2026-12-25T03:01:57Z"
+actor = "logandapp"
+rev = 1
