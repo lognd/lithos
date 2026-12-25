@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP52387CME3BH0T18KQ3AZ6"
 reporter = "logandapp"
 created = "2026-12-25T08:29:02Z"
-updated = "2026-12-25T08:29:02Z"
+updated = "2026-12-25T08:45:00Z"
 idempotency_key = "plan-1-0-F-033"
 aliases = ["plan F-033"]
 labels = ["1.0", "area-f", "creates:crates/regolith/regolith-syntax/src/tree.rs"]
 scope = ["crates/quartzite/quartzite-front/src/facts/syntax.rs", "crates/quartzite/quartzite-front/src/facts/build.rs", "crates/quartzite/quartzite-front/tests/facts.rs", "crates/regolith/regolith-syntax/src/tree.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
