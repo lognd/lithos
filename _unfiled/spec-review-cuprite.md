@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-12T21:48:15Z"
-updated = "2026-12-12T22:15:57Z"
+updated = "2026-12-25T06:31:36Z"
 labels = ["no-story", "creates:docs/spec_review/cuprite/**"]
 scope = ["docs/spec_review/cuprite/**", "docs/README.md"]
 
