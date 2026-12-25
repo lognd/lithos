@@ -1,0 +1,21 @@
+kind = "field"
+field = "body"
+old = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_black_box_is_read_once_after_a_fault.
+
+P: grow_node keeps fault records; it stores this one in its journal (area H). `?BlackBox` is `none` when mark or sum is wrong (N14-Q200). Startup copies the record and clears the mark."""
+new = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_black_box_is_read_once_after_a_fault.
+
+P: grow_node keeps fault records; it stores this one in its journal (area H). `?BlackBox` is `none` when mark or sum is wrong (N14-Q200). Startup copies the record and clears the mark. The fields are those of page 14, part 7: kind, number, open, address, caller, status, image."""
+at = "2026-12-25T08:45:25Z"
+actor = "logandapp"
+rev = 1
