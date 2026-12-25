@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAK2F0X25YBEVK9KQA7AY"
 reporter = "logandapp"
 created = "2026-12-13T03:00:44Z"
-updated = "2026-12-13T03:04:26Z"
+updated = "2026-12-25T06:36:08Z"
 labels = ["creates:board_study/RECON.md"]
 scope = ["board_study/RECON.md", "board_study/RECON.md"]
 
