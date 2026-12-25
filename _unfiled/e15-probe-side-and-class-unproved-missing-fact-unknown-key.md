@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-23T14:13:28Z"
-updated = "2026-12-23T14:30:19Z"
+updated = "2026-12-25T06:48:19Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
