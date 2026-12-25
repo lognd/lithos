@@ -5,9 +5,10 @@ type = "chore"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-14T16:41:08Z"
-updated = "2026-12-14T22:56:20Z"
+updated = "2026-12-25T06:38:38Z"
 scope = [".github/**"]
 +++
 
