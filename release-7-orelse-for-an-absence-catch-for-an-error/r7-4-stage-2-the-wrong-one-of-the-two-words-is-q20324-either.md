@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:12Z"
-updated = "2026-12-25T14:21:16Z"
+updated = "2026-12-25T14:21:21Z"
 idempotency_key = "designer-r7-4"
 labels = ["designer-r7", "standalone", "creates:conformance/quartzite/Q25818_*/**"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/quartzite/_pending/Q25818_*/**", "conformance/quartzite/Q25818_*/**", "changelog.d/01MAQ0R74DBQVA4G0000000001.changed.md"]
@@ -32,7 +32,7 @@ bound = false
 
 [[acceptance]]
 text = "in examples/bldc_esc the wrong word on line 28, 29 or 35 prints one finding, at the word, and exit 1"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "an operand whose type the front end does not know stops as not built and is never passed over"

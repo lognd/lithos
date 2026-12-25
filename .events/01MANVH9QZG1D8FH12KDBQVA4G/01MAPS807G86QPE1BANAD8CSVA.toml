@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-25T14:21:21Z"
+digest = "45031dfcb6ee3cd982b62f939106b5cddadc4f434857401098f0cdbe6171fe7c"
+exit_code = 0
+head = "96bd2a84e063522cc1484a16bafbd317d30070b3"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID a56f6771-87fa-44cf-b348-2c734ca21ada with nextest profile: default
+    Starting 1 test across 222 binaries (2067 tests skipped)
+        PASS [   0.629s] qz::spelling_cases the_wrong_word_in_the_esc_example_is_one_q20324_at_the_word
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.633s] 1 test run: 1 passed, 2067 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_wrong_word_in_the_esc_example_is_one_q20324_at_the_word"
+size = 575
+status = "measured"
+test_count = 1
+tests_digest = "d1d878b831ed9c842896f1c44cb340eea433dd0fc8f1615bfeeb2b877ec83411"
+at = "2026-12-25T14:21:21Z"
+actor = "logandapp"
+rev = 1
