@@ -4,8 +4,6 @@
 //! (Canonical text items 1 to 3), then prints the unit and compares bytes: a text is canonical exactly
 //! when printing what was parsed gives the same bytes (LV10).
 
-use std::fmt::Write as _;
-
 use regolith_diag::Symbol;
 
 use crate::unit::{
@@ -15,6 +13,18 @@ use crate::unit::{
     WindowKind, WindowRow,
 };
 use crate::verify::{LirRule, Refusal};
+
+/// Append formatted text and a newline to a text buffer. Appending to a `String` cannot fail,
+/// so there is no result to drop (unlike `writeln!`, whose `fmt::Result` is vacuous here).
+fn emit_line(buf: &mut String, args: std::fmt::Arguments<'_>) {
+    emit(buf, args);
+    buf.push('\n');
+}
+
+/// Append formatted text to a text buffer (infallible, as [`emit_line`]).
+fn emit(buf: &mut String, args: std::fmt::Arguments<'_>) {
+    buf.push_str(&args.to_string());
+}
 
 /// Parse one canonical unit. No rule but LV10 is judged here.
 ///
@@ -43,24 +53,32 @@ pub fn parse_unit(text: &[u8]) -> Result<LirUnit, Refusal> {
 /// Print a unit canonically; `print_unit(&parse_unit(t)?) == t` on every canonical `t`.
 pub fn print_unit(unit: &LirUnit) -> Vec<u8> {
     let mut o = String::new();
-    let _ = writeln!(o, "lir 1");
-    let _ = writeln!(o, "unit {} context {}", unit.name, unit.context);
+    emit_line(&mut o, format_args!("lir 1"));
+    emit_line(
+        &mut o,
+        format_args!("unit {} context {}", unit.name, unit.context),
+    );
     for sp in &unit.spaces {
         let stack = if sp.stack { " stack" } else { "" };
-        let _ = writeln!(o, "space {} bits {}{stack}", sp.name, sp.bits);
+        emit_line(
+            &mut o,
+            format_args!("space {} bits {}{stack}", sp.name, sp.bits),
+        );
     }
     for d in &unit.data {
         let vectors = if d.vectors { " vectors" } else { "" };
         let init: Vec<String> = d.init.iter().map(init_text).collect();
-        let _ = writeln!(
-            o,
-            "data @{} {} {} {}{vectors} align {} = {}",
-            d.sym,
-            d.space,
-            kind_text(d.kind),
-            place_text(&d.place),
-            d.align,
-            init.join(", ")
+        emit_line(
+            &mut o,
+            format_args!(
+                "data @{} {} {} {}{vectors} align {} = {}",
+                d.sym,
+                d.space,
+                kind_text(d.kind),
+                place_text(&d.place),
+                d.align,
+                init.join(", ")
+            ),
         );
     }
     for f in &unit.fns {
@@ -74,20 +92,28 @@ pub fn print_unit(unit: &LirUnit) -> Vec<u8> {
                 format!("extent {region}.{} {step}", kind_text(*kind))
             }
         };
-        let _ = writeln!(o, "bound @{} b{} {bound}", b.func, b.block);
+        emit_line(
+            &mut o,
+            format_args!("bound @{} b{} {bound}", b.func, b.block),
+        );
     }
     for r in &unit.ranges {
-        let _ = writeln!(o, "range @{} v{} {}..={}", r.func, r.value.0, r.lo, r.hi);
+        emit_line(
+            &mut o,
+            format_args!("range @{} v{} {}..={}", r.func, r.value.0, r.lo, r.hi),
+        );
     }
     for w in &unit.windows {
         let kind = match w.kind {
             WindowKind::Sequence => "sequence",
             WindowKind::ConstTime => "const_time",
         };
-        let _ = writeln!(
-            o,
-            "window @{} w{} {kind} b{}.{} ..= b{}.{}",
-            w.func, w.id, w.from.block, w.from.line, w.to.block, w.to.line
+        emit_line(
+            &mut o,
+            format_args!(
+                "window @{} w{} {kind} b{}.{} ..= b{}.{}",
+                w.func, w.id, w.from.block, w.from.line, w.to.block, w.to.line
+            ),
         );
     }
     for s in &unit.spans {
@@ -95,7 +121,10 @@ pub fn print_unit(unit: &LirUnit) -> Vec<u8> {
             SpanPos::Source { path, line, col } => format!("{path}:{line}:{col}"),
             SpanPos::Generated(svc) => format!("generated({svc})"),
         };
-        let _ = writeln!(o, "span @{} b{}.{} {pos}", s.func, s.at.block, s.at.line);
+        emit_line(
+            &mut o,
+            format_args!("span @{} b{}.{} {pos}", s.func, s.at.block, s.at.line),
+        );
     }
     o.into_bytes()
 }
@@ -132,7 +161,7 @@ fn place_text(p: &Place) -> &str {
 fn hex_text(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len() * 2);
     for b in bytes {
-        let _ = write!(s, "{b:02x}");
+        emit(&mut s, format_args!("{b:02x}"));
     }
     s
 }
@@ -179,23 +208,28 @@ fn print_fn(o: &mut String, f: &LirFn) {
         .as_ref()
         .map(|p| format!(" place {}", place_text(p)))
         .unwrap_or_default();
-    let _ = writeln!(
+    emit_line(
         o,
-        "fn @{}({}) -> {result}{noreturn}{place} {{",
-        f.sym,
-        params_text(&f.params)
+        format_args!(
+            "fn @{}({}) -> {result}{noreturn}{place} {{",
+            f.sym,
+            params_text(&f.params)
+        ),
     );
     for s in &f.slots {
-        let _ = writeln!(o, "slot s{} {} align {}", s.id, s.size, s.align);
+        emit_line(
+            o,
+            format_args!("slot s{} {} align {}", s.id, s.size, s.align),
+        );
     }
     for b in &f.blocks {
-        let _ = writeln!(o, "b{}({}):", b.id, params_text(&b.params));
+        emit_line(o, format_args!("b{}({}):", b.id, params_text(&b.params)));
         for i in &b.instrs {
-            let _ = writeln!(o, "    {}", instr_text(i));
+            emit_line(o, format_args!("    {}", instr_text(i)));
         }
-        let _ = writeln!(o, "    {}", term_text(&b.term));
+        emit_line(o, format_args!("    {}", term_text(&b.term)));
     }
-    let _ = writeln!(o, "}}");
+    emit_line(o, format_args!("}}"));
 }
 
 fn term_text(t: &Terminator) -> String {

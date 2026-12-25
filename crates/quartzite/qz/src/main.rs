@@ -18,16 +18,28 @@ fn main() -> std::process::ExitCode {
         Ok(argv) => qz::run(&argv, &cwd),
         Err(bad) => qz::not_unicode(&bad.to_string_lossy()),
     };
-    let mut exit = r.exit.code();
+    // A diagnostic that cannot be delivered must never pass as a clean run.
+    let stderr_sent = std::io::stderr().lock().write_all(&r.stderr);
     let printed = std::io::stdout()
         .lock()
         .write_all(&r.stdout)
         .and_then(|()| std::io::stdout().lock().flush());
-    let _ = std::io::stderr().lock().write_all(&r.stderr);
+    let mut exit = r
+        .exit
+        .code()
+        .max(failed_io(&stderr_sent))
+        .max(failed_io(&printed));
     if let Err(e) = printed {
-        // Lithos 10.1 (N14-L427): an output the host will not write is class 2.
-        let _ = writeln!(std::io::stderr().lock(), "qz: io: <stdout>: {e}");
-        exit = exit.max(2);
+        // Lithos 10.1 (N14-L427): an output the host will not write is class 2. Last resort:
+        // stderr is the only channel left; if it fails too, the exit code (>= 2 from
+        // `failed_io` above) is the sole signal and nothing further can be reported.
+        let report = writeln!(std::io::stderr().lock(), "qz: io: <stdout>: {e}");
+        exit = exit.max(failed_io(&report));
     }
     std::process::ExitCode::from(u8::try_from(exit).unwrap_or(3))
+}
+
+/// The infrastructure exit code (2) when a write failed, else 0.
+fn failed_io(result: &std::io::Result<()>) -> i32 {
+    if result.is_err() { 2 } else { 0 }
 }

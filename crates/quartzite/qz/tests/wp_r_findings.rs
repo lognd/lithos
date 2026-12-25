@@ -18,6 +18,17 @@ const SRC: &str = "blinky/blinky.qz";
 const OUT: &str = "derived/quartzite/blinky";
 const CARRY: &str = "derived/cuprite/sensor_board@b.board_netlist.lart";
 
+/// Remove a tree; an absent one is fine, any other failure would taint the test.
+fn remove_tree(path: &Path) {
+    let removed = std::fs::remove_dir_all(path);
+    let absent = matches!(&removed, Err(e) if e.kind() == std::io::ErrorKind::NotFound);
+    assert!(
+        removed.is_ok() || absent,
+        "remove {}: {removed:?}",
+        path.display()
+    );
+}
+
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap_or_else(|e| panic!("{}: {e}", to.display()));
     for e in std::fs::read_dir(from).unwrap_or_else(|e| panic!("{}: {e}", from.display())) {
@@ -33,7 +44,7 @@ fn copy_dir(from: &Path, to: &Path) {
 
 /// Stands in for `cup check`: the netlist the corpus authored, at the carry path.
 fn put_netlist(ws: &Path) {
-    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    remove_tree(&ws.join(".lithos"));
     let to = ws.join("derived/cuprite/sensor_board@b.board_netlist.lart");
     std::fs::create_dir_all(to.parent().expect("a parent")).expect("mkdir");
     let from = corpus::repo_root()
@@ -51,7 +62,7 @@ fn scratch(name: &str) -> PathBuf {
             N.fetch_add(1, Ordering::Relaxed)
         ))
         .join("ws");
-    let _ = std::fs::remove_dir_all(&dir);
+    remove_tree(&dir);
     copy_dir(&corpus::repo_root().join("examples/blinky"), &dir);
     put_netlist(&dir);
     dir

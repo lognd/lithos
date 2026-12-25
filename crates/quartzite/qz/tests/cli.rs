@@ -31,6 +31,17 @@ const SRC: &str = "blinky/blinky.qz";
 // ---------------------------------------------------------------------------------------------
 // The scratch workspace and the binary.
 
+/// Remove a tree; an absent one is fine, any other failure would taint the test.
+fn remove_tree(path: &Path) {
+    let removed = std::fs::remove_dir_all(path);
+    let absent = matches!(&removed, Err(e) if e.kind() == std::io::ErrorKind::NotFound);
+    assert!(
+        removed.is_ok() || absent,
+        "remove {}: {removed:?}",
+        path.display()
+    );
+}
+
 fn example() -> PathBuf {
     corpus::repo_root().join("examples/blinky")
 }
@@ -50,7 +61,7 @@ fn copy_dir(from: &Path, to: &Path) {
 
 /// Stands in for `cup check`: the netlist the corpus authored, at the carry path.
 fn put_netlist(ws: &Path) {
-    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    remove_tree(&ws.join(".lithos"));
     let to = ws.join("derived/cuprite/sensor_board@b.board_netlist.lart");
     std::fs::create_dir_all(to.parent().expect("a parent")).expect("mkdir");
     let from = corpus::repo_root()
@@ -66,7 +77,7 @@ fn scratch(name: &str) -> PathBuf {
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ));
-    let _ = std::fs::remove_dir_all(&dir);
+    remove_tree(&dir);
     copy_dir(&example(), &dir);
     put_netlist(&dir);
     dir

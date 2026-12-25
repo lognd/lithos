@@ -2,8 +2,6 @@
 //! N14-L422, N14-L423, N14-L426, N14-L427). Pure: the binary prints the bytes and writes the
 //! artifacts through `lithos-io`.
 
-use std::fmt::Write as _;
-
 use quartzite_lir::print_unit;
 use quartzite_obj::annotation_to_json;
 use regolith_diag::{
@@ -93,6 +91,18 @@ const DEFECT_NOTE: &str =
 const NOT_BUILT_NOTE: &str =
     "  = note: a limit of this toolchain build; the workspace may be valid as written";
 
+/// Append formatted text and a newline to a text buffer. Appending to a `String` cannot fail,
+/// so there is no result to drop (unlike `writeln!`, whose `fmt::Result` is vacuous here).
+fn emit_line(buf: &mut String, args: std::fmt::Arguments<'_>) {
+    emit(buf, args);
+    buf.push('\n');
+}
+
+/// Append formatted text to a text buffer (infallible, as [`emit_line`]).
+fn emit(buf: &mut String, args: std::fmt::Arguments<'_>) {
+    buf.push_str(&args.to_string());
+}
+
 /// A JSON string literal.
 fn json_str(s: &str) -> String {
     let mut o = String::with_capacity(s.len() + 2);
@@ -105,7 +115,7 @@ fn json_str(s: &str) -> String {
             '\r' => o.push_str("\\r"),
             '\t' => o.push_str("\\t"),
             c if u32::from(c) < 0x20 => {
-                let _ = write!(o, "\\u{:04x}", u32::from(c));
+                emit(&mut o, format_args!("\\u{:04x}", u32::from(c)));
             }
             c => o.push(c),
         }
@@ -197,7 +207,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     for d in defect.iter().chain(&o.more_defects) {
         exit = exit.max(ExitClass::ToolDefect);
         let (line, note) = defect_text(d);
-        let _ = writeln!(stderr, "qz: {line}");
+        emit_line(&mut stderr, format_args!("qz: {line}"));
         stderr.push_str(note);
         stderr.push('\n');
     }
@@ -207,7 +217,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     }
     if let Some((path, host)) = &o.io {
         exit = exit.max(ExitClass::Infrastructure);
-        let _ = writeln!(stderr, "qz: io: {path}: {host}");
+        emit_line(&mut stderr, format_args!("qz: io: {path}: {host}"));
     }
     match f {
         Format::Text => {
@@ -226,11 +236,13 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 stdout.push_str(&t.line());
                 stdout.push('\n');
             }
-            let _ = writeln!(
-                stdout,
-                "{}{sel}: {errors} error, {reports} report; exit {}",
-                o.verb,
-                exit.code()
+            emit_line(
+                &mut stdout,
+                format_args!(
+                    "{}{sel}: {errors} error, {reports} report; exit {}",
+                    o.verb,
+                    exit.code()
+                ),
             );
         }
         Format::Json => {
@@ -255,16 +267,15 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     }
     if !o.written.is_empty() {
         if let Some(n) = o.self_check {
-            let _ = writeln!(stderr, "image self-check: {n} checks");
+            emit_line(&mut stderr, format_args!("image self-check: {n} checks"));
         }
         let names = o.release_input();
-        let _ = writeln!(
-            stderr,
-            "not a release input: {} checks not run",
-            names.len()
+        emit_line(
+            &mut stderr,
+            format_args!("not a release input: {} checks not run", names.len()),
         );
         for n in names {
-            let _ = writeln!(stderr, "{n}");
+            emit_line(&mut stderr, format_args!("{n}"));
         }
     }
     Rendered {
