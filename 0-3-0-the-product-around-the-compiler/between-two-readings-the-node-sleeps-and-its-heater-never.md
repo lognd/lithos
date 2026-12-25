@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:19Z"
-updated = "2026-12-25T08:45:58Z"
+updated = "2026-12-25T08:45:59Z"
 idempotency_key = "plan-1-0-D-146"
 aliases = ["plan D-146"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/grow_parts.rs"]
@@ -41,6 +41,10 @@ target = "01MAP532H2FWN06BFR00NC8QCZ"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5WY7FGC5B4WG2EMG7VAZ6"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X1P3ZJ7G5ZHSJR9FDP7Y"
 
 [[acceptance]]
 text = "With the heater off and both buses quiet for 5 s the node goes into its sleep and wakes by timer, button, or a byte on RS-485, whose first frame may be lost. In sleep the heater pin is low. firmware/not_built is gone."
