@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-15T02:32:25Z"
-updated = "2026-12-15T02:32:41Z"
+updated = "2026-12-25T06:39:25Z"
 scope = ["frob.toml", "changelog.d/**"]
 
 [[acceptance]]
