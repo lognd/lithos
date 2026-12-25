@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YY7K3WZQSGJBCCN2R10N"
 reporter = "logandapp"
 created = "2026-12-25T08:27:17Z"
-updated = "2026-12-25T08:44:52Z"
+updated = "2026-12-25T08:45:39Z"
 idempotency_key = "plan-1-0-C-081"
 aliases = ["plan C-081"]
 labels = ["1.0", "area-c", "creates:crates/quartzite/quartzite-mid/tests/cost.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4YYMKNZPBC9B4FGA8XMD5"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZDRT3NP6K7EHBC21BZGM"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WH7EB1FDC707A6RFM58E"
 
 [[acceptance]]
 text = "The report of blinky prints for the tick, for a dispatch and for the entry of an exception a time in cycles and microseconds with the word `estimated`. A path that uses an instruction class without a cycle row is Q34605 with the class."
