@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-16T17:41:37Z"
-updated = "2026-12-16T18:56:08Z"
+updated = "2026-12-25T06:41:26Z"
 scope = ["design/caps/**", "crates/cuprite/cuprite-board/src/layout.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-interchange/**", "conformance/cuprite/C53604_mech_layout_mismatch__thermal_pad*/**", "docs/spec/cuprite/7_20_interchange.md", "docs/spec/cuprite/cards/CARDS.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
