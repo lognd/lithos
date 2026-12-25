@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP52387CME3BH0T18KQ3AZ6"
 reporter = "logandapp"
 created = "2026-12-25T08:29:02Z"
-updated = "2026-12-25T08:45:00Z"
+updated = "2026-12-25T08:45:52Z"
 idempotency_key = "plan-1-0-F-033"
 aliases = ["plan F-033"]
 labels = ["1.0", "area-f", "creates:crates/regolith/regolith-syntax/src/tree.rs"]
@@ -21,6 +21,10 @@ target = "01MAP50N4398DKVRAP39NM6VE6"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52HN815RDTJNZ6TA5FDH7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WSTXH4Z6C9GR2H0316F7"
 
 [[acceptance]]
 text = "Every `.qzp` and `.qzf` file of the examples and of conformance gives the same fact base as before (its printed form is compared); a fact word misspelt in a register row is R10212 at that word."
