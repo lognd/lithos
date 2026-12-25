@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-19T15:05:35Z"
-updated = "2026-12-19T15:33:45Z"
+updated = "2026-12-25T06:47:56Z"
 labels = ["creates:crates/cuprite/cuprite-front/tests/facet_pins.rs"]
 scope = ["crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-board/tests/facet_elements.rs", "changelog.d/*", "crates/cuprite/cuprite-front/tests/facet_pins.rs"]
 
