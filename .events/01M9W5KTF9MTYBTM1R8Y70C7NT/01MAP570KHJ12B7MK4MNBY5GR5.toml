@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: multiply and divide are in the Thumb back end, with vectors; what lacks (64-bit arguments, shifts by a register) has tickets of its own"
+at = "2026-12-25T08:31:23Z"
+actor = "logandapp"
+rev = 1
