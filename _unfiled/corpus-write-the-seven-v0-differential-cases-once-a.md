@@ -5,8 +5,9 @@ type = "task"
 category = "todo"
 priority = "medium"
 points = 5
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-14T22:42:46Z"
-updated = "2026-12-14T23:13:44Z"
+updated = "2026-12-25T06:39:01Z"
 idempotency_key = "corpus-differential-v0"
 +++
