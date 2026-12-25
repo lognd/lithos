@@ -2174,25 +2174,37 @@ fn flag_run(steps: Vec<RtStep>) -> (Vec<(u64, u64)>, Vec<u64>) {
 }
 
 #[test]
-fn a_field_write_keeps_the_flags_beside_it() {
-    // A w1c flag is written alone: ISR.JEOS stores 0x40 and nothing else.
+fn a_w1c_flag_is_written_alone() {
     let (s, l) = flag_run(vec![w(0, "ISR", Some("JEOS"), yes())]);
     assert_eq!(s, vec![(SPI1 + 0x10, 0x40)], "{s:x?}");
     assert!(
         !l.contains(&(SPI1 + 0x10)),
         "a flag register is not read: {l:x?}"
     );
-    // A w0c flag: ones everywhere but its bit, and a w0c sibling is written 1 as well.
+}
+
+#[test]
+fn a_w0c_flag_is_written_with_ones_everywhere_else() {
     let (s, _) = flag_run(vec![w(0, "SR0", Some("UIF"), no())]);
     assert_eq!(s, vec![(SPI1 + 0x14, 0xffff_fffe)], "{s:x?}");
-    // A w1c sibling of a w0c flag is written 0, not 1.
+}
+
+#[test]
+fn a_w1c_sibling_of_a_w0c_flag_is_written_zero() {
     let (s, _) = flag_run(vec![w(0, "SR1", Some("UIF"), no())]);
     assert_eq!(s, vec![(SPI1 + 0x18, 0xffff_fffc)], "{s:x?}");
-    // An rw field beside flags: read back, its own bit set, w1c at 0, w0c at 1, reserved kept.
+}
+
+#[test]
+fn a_field_write_keeps_the_flags_beside_it() {
+    // rw field beside flags: read back, its own bit set, w1c at 0, w0c at 1, reserved kept.
     let (s, l) = flag_run(vec![w(0, "CC", Some("EN"), yes())]);
     assert_eq!(s, vec![(SPI1 + 0x1c, 0xffff_fffd)], "{s:x?}");
     assert!(l.contains(&(SPI1 + 0x1c)), "the rw field is read: {l:x?}");
-    // A register with a wo field is not read before the store.
+}
+
+#[test]
+fn a_register_with_a_wo_field_is_not_read_before_the_store() {
     let (s, l) = flag_run(vec![w(0, "KR", Some("KEY"), int(0x5a))]);
     assert_eq!(s, vec![(SPI1 + 0x20, 0x5a)], "{s:x?}");
     assert!(
