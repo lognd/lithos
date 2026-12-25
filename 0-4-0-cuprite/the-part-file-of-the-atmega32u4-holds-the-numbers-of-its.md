@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP53TSKQ9WMW8M1Q6JD0R0P"
 reporter = "logandapp"
 created = "2026-12-25T08:29:39Z"
-updated = "2026-12-25T08:29:39Z"
+updated = "2026-12-25T08:45:06Z"
 idempotency_key = "plan-1-0-U-195"
 aliases = ["plan U-195"]
 labels = ["1.0", "area-u", "creates:examples/winder/pkgs/lib.microchip/facets.cupp", "creates:crates/cuprite/cuprite-front/tests/real_parts.rs"]
 scope = ["examples/winder/pkgs/lib.microchip/facets.cupp", "crates/cuprite/cuprite-front/tests/real_parts.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
