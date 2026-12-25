@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-13T16:21:10Z"
-updated = "2026-12-13T16:46:57Z"
+updated = "2026-12-25T06:38:22Z"
 idempotency_key = "slice3-wp-io"
 scope = ["crates/lithos/lithos-io/**"]
 
