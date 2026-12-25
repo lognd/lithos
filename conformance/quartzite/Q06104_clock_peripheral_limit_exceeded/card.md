@@ -5,9 +5,9 @@ Rule: peripheral clock above its limit (quartzite 16). Layer: quartzite stage 0 
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let adc2 = board.adc2.take(continuous, sample_time: 0.5us, clock: 85MHz..=85MHz);
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us, clock: 85MHz..=85MHz);
 ```
-Expected: `Q06104 clock_peripheral_limit_exceeded` at `src/main.qz:1:60`.
+Expected: `Q06104 clock_peripheral_limit_exceeded` at `src/main.qz:1:65`.
 
 Fix (`accept/`): drop the `clock:` argument so the prescaler is chosen from the clock tree (B7 card).
 

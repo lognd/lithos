@@ -1,4 +1,4 @@
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 40ns..=50ns);
 task regen(brake: Pwm) { brake.duty(0%) commit at tim1.update; }
 run regen(brake) every 20us deadline 20us budget 4us;

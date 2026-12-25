@@ -4,7 +4,7 @@ slug = "wdt_task_listed_twice"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:3:77"
+at = "src/main.qz:3:61"
 message_contains = ["blink"]
 witness = {}
 [accept]

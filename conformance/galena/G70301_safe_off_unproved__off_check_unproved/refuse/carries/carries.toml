@@ -1,4 +1,4 @@
 proofs = [
-  { id = "quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" },
+  { id = "quartzite:esc_f.watchdog.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" },
   { id = "galena:bridge.br.proof.off_check", proves = "galena:bridge.br.off_check", outcome = "unproved:bound_k" },
 ]

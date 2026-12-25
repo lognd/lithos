@@ -5,7 +5,7 @@ slug = "vector_unknown"
 emitter = "quartzite"
 stage = 0
 [[refuse]]
-at = "src/main.qz:2:37"
+at = "src/main.qz:2:38"
 message_contains = ["tim1.nonsense"]
 witness = {}
 [accept]

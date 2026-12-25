@@ -1,0 +1,6 @@
+### Q43001 claimed_twice
+Status: current
+
+Rule: Q43001 claimed_twice. Construct under test: `run regen(vbus, brake) every 20us` with handle arguments. Slice 3 wave W5.
+
+Stub (`status = "stub"` in expect.toml): no workspace yet, so the case is `uncased` and never a pass. The task of its wave writes the pair. Accept: each handle goes to one run. Refuse: the same handle goes to two runs.

@@ -1,7 +1,7 @@
 test bringup for board {
-    let (tx, _) = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10).split();
+    let (tx, _) = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10).split();
     task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
-    step panic_path report probe.blackbox { fault(.selftest); }
+    step panic_path report probe.blackbox { panic(.selftest); }
     step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" needs [panic_path] { run blink(board.led) every 500ms budget 20us; }
     step uart report board.usart1 needs [blink] { tx.print("hello\n"); }
     step conform report probe.blackbox needs [panic_path] { diff_registers(board.regmaps); }

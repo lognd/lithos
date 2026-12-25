@@ -1,3 +1,3 @@
 policy { ..std.policy, task.deadline: period, startup.identity: check, waivers: 1 }
-let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);
 sensor vbus: adc adc2.ch(3) from board.v_bus dc(because: "the bus moves over seconds", expires: "2027-06-30");

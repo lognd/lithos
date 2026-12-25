@@ -1,1 +1,1 @@
-for x in dma.status() { match x { .ht => half(), .tc => full(), .te => fault(.dma_transfer) } }   // order [ht, tc, te]
+for x in dma.status() { match x { .ht => half(), .tc => full(), .te => panic(.dma_transfer) } }   // order [ht, tc, te]

@@ -8,7 +8,7 @@ void current_loop(void) { u = pid_step(&pid_d, id_ref - i_d); }
 ```
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
-mode boot entry { dormant [current]; on .arm -> align; }
+mode boot entry { stops [current]; on .arm -> align; }
 mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
@@ -23,7 +23,7 @@ Expected: `Q26501 state_lifecycle_incomplete`, layer: quartzite stage 2 (THIR, t
 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
-mode boot entry { dormant [current]; on .arm -> align; }
+mode boot entry { stops [current]; on .arm -> align; }
 mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);

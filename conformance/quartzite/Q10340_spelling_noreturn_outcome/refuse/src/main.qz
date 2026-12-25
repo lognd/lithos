@@ -1,1 +1,1 @@
-fn give_up() -> noreturn!Timeout { fault(.bad_cfg) }
+fn give_up() -> noreturn!Timeout { panic(.bad_cfg) }

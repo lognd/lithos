@@ -1,1 +1,1 @@
-supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { leaf bus; leaf regen; }
+watchdog board.iwdg every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { watch bus; watch regen; }

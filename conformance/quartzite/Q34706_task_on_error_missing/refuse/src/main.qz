@@ -3,4 +3,4 @@ task monitor(batt: Sensor<auto>) {
     alive;
 }
 run monitor(batt) every 1s deadline 1s budget 3ms;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch monitor; }

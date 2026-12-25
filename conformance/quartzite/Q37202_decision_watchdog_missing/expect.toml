@@ -1,12 +1,12 @@
 schema = 1
-# prelude: no root
+# prelude: no watchdog
 code = "Q37202"
 slug = "decision_watchdog_missing"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
 at = "src/main.qz:2:1"
-message_contains = ["sampler", "supervise", "supervision.watchdog: optional"]
+message_contains = ["sampler", "watchdog", "supervision.watchdog: optional"]
 witness = {}
 [accept]
 allow = []

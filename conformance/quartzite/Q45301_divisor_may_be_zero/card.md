@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: a division whose divisor interval contains zero (B3.8) (quartzite 3.1, 3.2). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: a division whose divisor interval contains zero (B3.8) (quartzite 3.1, 3.2). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

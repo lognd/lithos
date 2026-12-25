@@ -18,7 +18,7 @@ task offboard(cmd: Latest<SetpointMsg>) {     // SetpointMsg.thrust: ieee f32 fr
     thrust_ref = t;
 }
 run offboard(sp_cmd) every 20ms deadline 20ms budget 200us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf offboard within 100ms; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch offboard within 100ms; }
 ```
 Expected: `Q33107 alive_before_validation`, layer: quartzite stage 3 (context graph: tasks, sources, modes, supervision), at `src/main.qz:4:5`.
 
@@ -32,7 +32,7 @@ task offboard(cmd: Latest<SetpointMsg>) {
     alive;
 }
 run offboard(sp_cmd) every 20ms deadline 20ms budget 200us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf offboard within 100ms; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch offboard within 100ms; }
 ```
 Correct C:
 ```c

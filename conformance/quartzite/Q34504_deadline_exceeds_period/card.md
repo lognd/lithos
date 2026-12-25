@@ -8,7 +8,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task slow() { }
 run slow() every 100ms deadline 115ms budget 1ms;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf slow; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch slow; }
 ```
 Expected: `Q34504 deadline_exceeds_period` at `src/main.qz:2:24`.
 

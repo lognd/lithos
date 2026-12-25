@@ -5,7 +5,7 @@ slug = "settle_window"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/t.qz:2:55"
+at = "src/t.qz:2:56"
 message_contains = ["carrier_mismatch", "center", "edge"]
 witness = { note = "carrier_mismatch" }
 [accept]

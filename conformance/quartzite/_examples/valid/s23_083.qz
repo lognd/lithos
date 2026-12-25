@@ -1,4 +1,4 @@
 runtime { panic: reset_after(blackbox) }                    // system default: halt | reset_system | reset_after(blackbox)
-run dsp(pack_buf, pack_out) every 1ms deadline 1ms budget 400us on .fault -> restart(max: 3, within: 1s, then: reset_system);   // this instance alone
+run dsp(pack_buf, pack_out) every 1ms deadline 1ms budget 400us on .fault -> restart(max: 3, within: 1s, then: panic);   // this instance alone
 run heater(board.heater) every 100ms deadline 100ms budget 1ms on .fault -> reset_system;
 shared att_q: rot3<f32, repr: quat> = rot3.identity on .fault -> init;    // may be reset underneath its readers

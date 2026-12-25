@@ -1,0 +1,12 @@
+# board: esc_f + cuprite:esc_f.heartbeat
+schema = 1
+code = "Q33106"
+slug = "heartbeat_outside_watchdog"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:1:16"
+message_contains = ["hb", "watchdog"]
+witness = {}
+[accept]
+allow = []

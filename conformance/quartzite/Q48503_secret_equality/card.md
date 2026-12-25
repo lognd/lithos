@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: `==` on a `secret` value (B26.2) (quartzite 26). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: `==` on a `secret` value (B26.2) (quartzite 26). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

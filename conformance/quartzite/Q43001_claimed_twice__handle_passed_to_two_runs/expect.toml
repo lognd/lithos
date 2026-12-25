@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q43001_claimed_twice__handle_passed_to_two_runs/
+schema = 1
+code = "Q43001"
+slug = "claimed_twice"
+status = "stub"
+emitter = "quartzite"
+stage = 4
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/05_stage_4.md"
+message_contains = []

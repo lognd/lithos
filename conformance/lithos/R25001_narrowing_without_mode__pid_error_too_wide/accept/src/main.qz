@@ -1,9 +1,9 @@
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
 let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
 let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
-let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);
+let adc1 = board.adc1.claim(trigger: tim1.update, offset: 0ns, min_sample_time: 0.5us);
 let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
 let enc = board.tim3.count(per_rev: 4096);
@@ -16,4 +16,4 @@ task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<Dq
     pwm.duty(svm(inv_park([vd, vd], theta))) commit at tim1.update;
 }
 adc1.eos -> run current(ia, ib, enc, refs, pwm, &cause) deadline 40us budget 18us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf current; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch current; }

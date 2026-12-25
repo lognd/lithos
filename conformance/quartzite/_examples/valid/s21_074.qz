@@ -1,5 +1,5 @@
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% {
-    leaf sampler;                  // alive bound derived, max(d, T + J + R), printed
-    leaf monitor within 2s;        // written alive bound, checked against every gap below
-    leaf btn_task within 5s assumed(because: "operator presses at least every 5s in normal use", expires: "2027-06-30");
+watchdog board.iwdg every 250ms startup 1.5s window 50% {
+    watch sampler;                  // alive bound derived, max(d, T + J + R), printed
+    watch monitor within 2s;        // written alive bound, checked against every gap below
+    watch btn_task within 5s assumed(because: "operator presses at least every 5s in normal use", expires: "2027-06-30");
 }

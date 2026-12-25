@@ -2,4 +2,4 @@ task sampler() { }
 task logger() { }
 run sampler() every 1ms deadline 1ms budget 20us;
 run logger() every 100ms deadline 100ms budget 50us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf sampler; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch sampler; }

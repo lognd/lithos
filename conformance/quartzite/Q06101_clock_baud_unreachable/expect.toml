@@ -5,7 +5,7 @@ slug = "clock_baud_unreachable"
 emitter = "quartzite"
 stage = 0
 [[refuse]]
-at = "src/main.qz:1:39"
+at = "src/main.qz:1:40"
 message_contains = ["unreachable", "10625000", "limit 2%"]
 witness = {}
 [accept]

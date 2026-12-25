@@ -1,2 +1,2 @@
-ph_a.duty(duty) commit at tim1.update;                   // holding register (derived, CANON K25), applied at the take's update event (section 5)
+ph_a.duty(duty) commit at tim1.update;                   // holding register (derived, CANON K25), applied at the claim's update event (section 5)
 param kp: f32 from slow_task commit at control.release_start;

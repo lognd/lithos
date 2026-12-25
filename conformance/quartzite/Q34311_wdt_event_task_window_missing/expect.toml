@@ -4,7 +4,7 @@ slug = "wdt_event_task_window_missing"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:4:65"
+at = "src/main.qz:4:48"
 message_contains = ["sample"]
 witness = {}
 [accept]

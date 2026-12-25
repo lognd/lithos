@@ -2,7 +2,7 @@ use cuprite:t@a as board;
 let en = board.drv_en;
 task brake_bridge(en: Pin[Output], pwm: Saturating<Pwm3>) { en.set(false); pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
 run brake_bridge(en, pwm) every 10ms budget 20us;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns, duty: 50%);
 let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns, duty: 50%);
 let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns, duty: 50%);

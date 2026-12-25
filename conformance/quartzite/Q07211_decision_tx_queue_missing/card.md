@@ -1,13 +1,13 @@
 ### Q07211 decision_tx_queue_missing
 Status: current
 
-Rule: USART take without tx_queue: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
+Rule: USART claim without tx_queue: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let console = board.usart1.take(baud: 115_200, frame: .8n1, tx: board.pa9, rx: board.pa10);
+let console = board.usart1.claim(baud: 115_200, frame: .8n1, tx: board.pa9, rx: board.pa10);
 ```
-The take names no `tx_queue:`. Expected: `Q07211 decision_tx_queue_missing` at `src/main.qz:1:15`.
+The claim names no `tx_queue:`. Expected: `Q07211 decision_tx_queue_missing` at `src/main.qz:1:15`.
 
 Fix (`accept/`): write `tx_queue: 64`.
 

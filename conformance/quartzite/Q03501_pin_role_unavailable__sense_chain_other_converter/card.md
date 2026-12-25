@@ -5,10 +5,10 @@ Rule: Q03501 pin_role_unavailable: the `adc` stage of a sense chain fixes conver
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);
 let v = adc2.ch(3).sense(from: board.i_a, bandwidth: 5kHz, alias_margin: 20dB);
 ```
-Fix (`accept/`): the take uses the converter the chain ends at (`from: board.v_bus`).
+Fix (`accept/`): the claim uses the converter the chain ends at (`from: board.v_bus`).
 
 The board is the `esc_a` fixture; the lines follow the preamble of `examples/bldc_esc/firmware/esc.qz`.
 

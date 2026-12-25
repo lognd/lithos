@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07208_decision_spi_sck_missing__spi_claim/
+schema = 1
+code = "Q07208"
+slug = "decision_spi_sck_missing"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["spi1", "sck"]
+witness = {}
+[accept]
+allow = []

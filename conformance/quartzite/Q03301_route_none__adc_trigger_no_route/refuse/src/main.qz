@@ -1,2 +1,2 @@
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
-let adc1 = board.adc1.take(trigger: tim1.break, offset: 0ns, sample_time: 0.5us);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let adc1 = board.adc1.claim(trigger: tim1.break, offset: 0ns, min_sample_time: 0.5us);

@@ -1,7 +1,7 @@
 block: TIM_GP16;
 // fixture: conformance/quartzite/_fixtures/gp_timer/tim_gp16.qzp, ticket ~AHRM83T, form of quartzite 16.1b (N14-Q288, N14-Q289).
 // FIXTURE VALUES (not verified against a datasheet). A general-purpose timer block with the registers and
-// sequences of a PWM take: no break input and no repetition counter, so `repeat` and `outputs_on` state no step.
+// sequences of a PWM claim: no break input and no repetition counter, so `repeat` and `outputs_on` state no step.
 register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, DIR: bool ro, CMS: u2 rw, ARPE: bool rw, _: u24 };   // not verified: general-purpose timer CR1
 register EGR @ 0x14: Egr { UG: bool wo, _: u31 };   // not verified: general-purpose timer EGR
 register SR @ 0x10: Sr { UIF: bool w0c, _: u31 };   // not verified: general-purpose timer SR

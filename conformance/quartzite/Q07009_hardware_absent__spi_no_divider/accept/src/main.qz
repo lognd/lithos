@@ -1,1 +1,1 @@
-let bus = board.spi1.take(sck: 8MHz, max: 10MHz);
+let bus = board.spi1.claim(sck: 8MHz, max: 10MHz);

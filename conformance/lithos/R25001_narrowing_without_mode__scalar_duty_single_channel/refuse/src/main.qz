@@ -1,8 +1,8 @@
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 fn ratio_of(x: V<fixed<i16, frac: 11>>) -> fixed<i16, frac: 13> {
     return (x / 2V).to(fixed<i16, frac: 13>, .round);
 }
 task chop(brake: Pwm) { brake.duty(ratio_of(3V)) commit at tim1.update; }
 run chop(brake) every 1ms deadline 1ms budget 20us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf chop; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch chop; }

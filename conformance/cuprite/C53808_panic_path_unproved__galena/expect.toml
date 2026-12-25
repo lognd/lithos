@@ -6,7 +6,7 @@ stage = 5
 emitter_stage = 7
 [[refuse]]
 at = "src/main.gln:1:8"
-message_contains = ["no_supervision_root", "hard_fault"]
+message_contains = ["no_watchdog_line", "hard_fault"]
 witness = {}
 [accept]
 allow = []

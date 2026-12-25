@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: a `return` in a user `fn` declared `-> noreturn` (3.0 Declaration) (quartzite 3.0). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: a `return` in a user `fn` declared `-> noreturn` (3.0 Declaration) (quartzite 3.0). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

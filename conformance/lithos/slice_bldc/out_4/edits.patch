@@ -3,7 +3,7 @@
 @@ -10,7 +10,7 @@
  let cause = board.reset_cause;
  plant drive = cuprite:esc_a.drive_a#fit=0;            // slice 1 pins fit 0 (IP-6); quartzite G.1 pins #fit=2
- let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // 5.1a; CANON K2 carrier premise; K37 break path admitted
+ let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // 5.1a; CANON K2 carrier premise; K37 break path admitted
 -let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
 +let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=(105ns * board.i_a.duty_max_allowed));   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
  let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);

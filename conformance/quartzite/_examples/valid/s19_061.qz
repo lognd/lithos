@@ -1,1 +1,1 @@
-let uart = board.usart2.take(baud: 9600, frame: .7e1, tx_queue: 32, tx: board.pa2, rx: board.pa3);
+let uart = board.usart2.claim(baud: 9600, frame: .7e1, tx_queue: 32, tx: board.pa2, rx: board.pa3);

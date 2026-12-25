@@ -1,5 +1,5 @@
 block: I2C_V2;
-// fixture: the serial take fixtures (ticket ~WFBPH7Q, quartzite 19.1); replaces the one-register placeholder of
+// fixture: the serial claim fixtures (ticket ~WFBPH7Q, quartzite 19.1); replaces the one-register placeholder of
 // `g4/i2c_v2.qzp`. FIXTURE VALUES. source: ST RM0440 I2C registers, from memory and not checked against the
 // document: every row is `not verified`.
 register CR1 @ 0x00: Cr1 { PE: bool rw, _: u31 };   // verified 39.9.1 I2C_CR1, offset 0x00, PE bit 0

@@ -5,7 +5,7 @@ Rule: Q03501 pin_role_unavailable: `adc2.ch(2).sense(from: board.v_bus, ..)` nam
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);
 let v = adc2.ch(2).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);
 ```
 Fix (`accept/`): the channel the chain ends at, `ch(3)`.

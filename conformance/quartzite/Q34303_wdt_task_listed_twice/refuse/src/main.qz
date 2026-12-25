@@ -1,3 +1,3 @@
 task blink() { }
 run blink() every 10ms deadline 10ms budget 5us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; leaf blink; }
+watchdog board.iwdg every 250ms startup 1.5s { watch blink; watch blink; }

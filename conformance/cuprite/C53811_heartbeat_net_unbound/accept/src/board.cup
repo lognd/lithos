@@ -15,5 +15,5 @@ board t rev a {
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
-    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
+    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.watchdog;
 }

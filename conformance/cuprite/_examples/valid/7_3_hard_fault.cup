@@ -1,3 +1,3 @@
 require hard_fault: off(bridge_a, brake_a) within 8ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // esc_a: gates on MCU pins, no row 2
 // on esc_f, whose bridge PWM is RTL and whose MCU drives net hb into the fabric's heartbeat port (7.19, Variant esc_f):
-require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "CANON K37: two d_hb plus jitter; below startup 1.5s" proved_by quartzite:esc_f.root;
+require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "CANON K37: two d_hb plus jitter; below startup 1.5s" proved_by quartzite:esc_f.watchdog;

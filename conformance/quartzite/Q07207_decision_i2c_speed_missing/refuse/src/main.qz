@@ -1,1 +1,1 @@
-let bus = board.i2c1.take();
+let bus = board.i2c1.claim();

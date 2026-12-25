@@ -1,3 +1,3 @@
-let t1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let t1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 task on_tick() { }
 t1.update -> run on_tick() budget 2us;

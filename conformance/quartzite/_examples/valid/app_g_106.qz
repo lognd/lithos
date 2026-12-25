@@ -6,4 +6,4 @@ runtime { tick: periodic(board.tim14, at: 1kHz), dispatch: [board.spare(0)], bud
 let cause = board.reset_cause;
 task blink(led: Pin<PA5>[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;   // binding cause decides the reset cause (16.2); the report prints it
-supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
+watchdog board.iwdg every 250ms startup 100ms { watch blink; }

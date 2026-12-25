@@ -1,3 +1,3 @@
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah);
 let lo = board.g_al.output(initial: false);

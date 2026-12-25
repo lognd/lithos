@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: an exit after one member test that skips the test of a later member (B6.3) (quartzite 6.1, 6.2). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: an exit after one member test that skips the test of a later member (B6.3) (quartzite 6.1, 6.2). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

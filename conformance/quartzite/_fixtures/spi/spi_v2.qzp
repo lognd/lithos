@@ -1,8 +1,8 @@
 block: SPI_V2;
-// fixture: the spi take fixtures (tickets ~HZSHR1W and ~AQ7RZCQ, quartzite 19.1, 16.1b, N14-L478 and its follow-up
+// fixture: the spi claim fixtures (tickets ~HZSHR1W and ~AQ7RZCQ, quartzite 19.1, 16.1b, N14-L478 and its follow-up
 // row); the SPI block of the g4 part has no file in `g4/`. FIXTURE VALUES, NOT VERIFIED AGAINST RM0440: no number
 // below is a vendor claim. The register offset and the bit positions are from memory of RM0440 chapter 40 (SPI_CR1);
-// the divider list is the power-of-two list of that register's BR field as remembered. The take looks the divider
+// the divider list is the power-of-two list of that register's BR field as remembered. The claim looks the divider
 // up, compares exactly, and solves nothing else.
 register CR1 @ 0x00: Cr1 { CPHA: bool rw, CPOL: bool rw, MSTR: bool rw, BR: u3 rw, SPE: bool rw, _: u25 };   // not verified: RM0440 SPI_CR1, CPHA 0, CPOL 1, MSTR 2, BR 5:3, SPE 6, offset 0x00
 divide { div: { field: CR1.BR, by: [2, 4, 8, 16, 32, 64, 128, 256] } }   // not verified: RM0440 SPI_CR1 BR 000 /2 to 111 /256

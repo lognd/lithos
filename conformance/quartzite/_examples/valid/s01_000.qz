@@ -64,14 +64,14 @@ task console(uart: Usart<Tx>, q: shared queue<u8, 64>, mv: shared mV<u16> +/- au
 }
 
 // ---- wiring --------------------------------------------------------------------
-let uart = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let uart = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 let (tx, rx) = uart.split();
 
 run blink(board.led)                              every 500ms budget 20us;
 run monitor(batt, batt_mv, board.buzzer)          every 1s    budget 3ms   frame 128B;
 run thermo(imu, temp_c)                           every 100ms budget 400us frame 64B
-                                                  on .fault -> restart(max: 3, within: 10s, then: reset_system);
+                                                  on .fault -> restart(max: 3, within: 10s, then: panic);
 run console(tx, rx_q, batt_mv, &cause)            background;
 board.usart1.rxne -> on_rx(rx, rx_q)              budget 2us;
 
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; leaf monitor; leaf thermo within 2s; }
+watchdog board.iwdg every 250ms startup 1.5s { watch blink; watch monitor; watch thermo within 2s; }

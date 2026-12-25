@@ -17,7 +17,7 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
 ```
-- Fixtures: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
+- Fixtures: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.watchdog.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
 - Expected: `G70306 enable_field_missing`, layer galena stage 7 (safe-off, CANON K37), emitter `galena`, at `src/main.gln:6:113`.
 - Correct galena (`accept/src/main.gln`):
 ```galena

@@ -4,7 +4,7 @@ slug = "pwm_rate_unrepresentable"
 emitter = "quartzite"
 stage = 4
 [[refuse]]
-at = "src/main.qz:1:32"
+at = "src/main.qz:1:33"
 message_contains = ["at", "20000"]
 witness = {}
 [accept]

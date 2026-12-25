@@ -1,9 +1,9 @@
 block: I2C_V2;
-// fixture: the I2C take fixtures (ticket ~CSTMY1B, quartzite 19.1, 16.1b, N14-L471 and its follow-up row). FIXTURE
+// fixture: the I2C claim fixtures (ticket ~CSTMY1B, quartzite 19.1, 16.1b, N14-L471 and its follow-up row). FIXTURE
 // VALUES, NOT VERIFIED AGAINST RM0440: no number below is a vendor claim. The register offsets and bit positions
 // are from memory of RM0440 chapter 39. Each `timingr` word is a FIXTURE WORD (an obviously made-up pattern, not a
 // word computed or copied from the RM tables); the rise, fall and filter values are the assumptions the fixture
-// states for that word, as a real row would state those of the RM example it is taken from. The take compares the
+// states for that word, as a real row would state those of the RM example it is taken from. The claim compares the
 // board's stated bus edge times with them and does not solve anything.
 register CR1 @ 0x00: Cr1 { PE: bool rw, _: u7, DNF: u4 rw, ANFOFF: bool rw, _: u19 };   // not verified: RM0440 39.9.1 I2C_CR1, PE 0, DNF 11:8, ANFOFF 12
 register TIMINGR @ 0x10: u32 rw;   // not verified: RM0440 39.9.5 I2C_TIMINGR (PRESC, SCLDEL, SDADEL, SCLH, SCLL packed in one word)

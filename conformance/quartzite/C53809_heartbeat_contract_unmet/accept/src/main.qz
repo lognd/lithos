@@ -1,3 +1,3 @@
 task bus() { }
 run bus() every 1ms deadline 1ms budget 100us;
-supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { leaf bus within 2ms; }
+watchdog board.iwdg every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { watch bus within 2ms; }

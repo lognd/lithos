@@ -8,7 +8,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task thermo() { }
 run thermo() every 100ms budget 400us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf thermo; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch thermo; }
 ```
 Expected: `Q37209 decision_task_deadline_missing` at `src/main.qz:2:1`.
 

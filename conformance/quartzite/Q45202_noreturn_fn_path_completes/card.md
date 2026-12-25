@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: a user `fn` declared `-> noreturn` with a path that reaches the end of its body (3.0 Declaration) (quartzite 3.0). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: a user `fn` declared `-> noreturn` with a path that reaches the end of its body (3.0 Declaration) (quartzite 3.0). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

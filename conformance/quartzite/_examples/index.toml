@@ -172,7 +172,7 @@ line = 99
 [[example]]
 file = "valid/s05_025.qz"
 source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
-section = "5.1a PWM and ADC takes"
+section = "5.1a PWM and ADC claims"
 line = 56
 
 [[example]]
@@ -467,7 +467,7 @@ line = 70
 [[example]]
 file = "valid/s21_074.qz"
 source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/04_21_4_watchdog.md"
-section = "21.4 Watchdog: the supervision root"
+section = "21.4 Watchdog"
 line = 14
 
 [[example]]

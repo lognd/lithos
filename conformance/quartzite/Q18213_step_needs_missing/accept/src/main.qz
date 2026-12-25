@@ -1,4 +1,4 @@
 test bringup for board {
-    step panic_path report probe.blackbox { fault(.selftest); }
+    step panic_path report probe.blackbox { panic(.selftest); }
     step blink observe "LED blinks at 1 Hz" needs [panic_path] { }
 }

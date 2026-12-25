@@ -1,2 +1,2 @@
-let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);
 let vbus = adc2.ch(3).sense(from: board.v_bus);

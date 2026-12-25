@@ -5,7 +5,7 @@ Rule: `never` instead of noreturn (quartzite 2.6, 3.0). Layer: quartzite stage 1
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-fn give_up() -> never { fault(.bad_cfg) }
+fn give_up() -> never { panic(.bad_cfg) }
 ```
 Expected: `Q10320 spelling_empty_type_never` at `src/main.qz:1:17`.
 

@@ -5,7 +5,7 @@ slug = "heartbeat_contract_unmet"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/main.qz:3:75"
+at = "src/main.qz:3:58"
 message_contains = ["heartbeat", "t_hb_max"]
 witness = {bound = "2.1ms"}
 [accept]

@@ -1,5 +1,5 @@
 use galena:foc_current.regmap as regs over fpga_link;   // fpga_link: the 12.3 driver on spi1 (nets bus_sck, bus_cs_n, bus_mosi, bus_miso); toolchain 0.2 lowers it                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
-let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a)
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);   // free-running (5.1a)
 let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);    // free-running MCU ADC: no window row (CANON K2)
 task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
     let c = cmd.get() orelse return;
@@ -9,9 +9,9 @@ task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
 task regen(vbus: Sensor<auto>) {
     let v = vbus.read() orelse return;
     unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }
-    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, frac: 16>, .floor) within 10us orelse fault(.brake_link); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, frac: 16>, .floor) within 10us orelse fault(.brake_link); }             // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, frac: 16> (galena fixed<u16, frac: 16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
+    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, frac: 16>, .floor) within 10us orelse panic(.brake_link); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, frac: 16>, .floor) within 10us orelse panic(.brake_link); }             // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, frac: 16> (galena fixed<u16, frac: 16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
 }
 run bus(cmd) every 1ms deadline 1ms budget 100us;
 run regen(vbus) every 20us deadline 20us budget 4us;                // the transaction is a `waits` suspension (S_i <= 6.1us, 21.3), charged in R_i, not in the budget
-supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { leaf bus; leaf regen; }   // RTL PWM: CU-B2 row 2 is due and proved by the root (21.4)
+watchdog board.iwdg every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { watch bus; watch regen; }   // RTL PWM: CU-B2 row 2 is due and proved by the watchdog line (21.4)
 progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;            // cuprite esc_f's H14 row, proved_by quartzite:esc_f.regen: 12.7's sum is G.1's 122.9us, since the register write ends inside regen's response (<= D = 20us), so the frame adds no term; the commit wait is galena's commit event (N14-Q164)

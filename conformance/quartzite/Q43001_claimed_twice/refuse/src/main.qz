@@ -1,0 +1,2 @@
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let again = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);

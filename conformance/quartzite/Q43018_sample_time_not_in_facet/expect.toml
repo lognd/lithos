@@ -4,8 +4,8 @@ slug = "sample_time_not_in_facet"
 emitter = "quartzite"
 stage = 4
 [[refuse]]
-at = "src/main.qz:2:76"
-message_contains = ["sample_time", "0.3us"]
+at = "src/main.qz:2:81"
+message_contains = ["min_sample_time", "0.3us"]
 witness = {}
 [accept]
 allow = []

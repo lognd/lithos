@@ -1,3 +1,3 @@
 task console() { }
-run console() background on .fault -> restart(max: 3, within: 10s, then: reset_system);
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf console; }
+run console() background on .fault -> restart(max: 3, within: 10s, then: panic);
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch console; }

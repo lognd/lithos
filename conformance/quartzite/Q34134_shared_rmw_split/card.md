@@ -15,7 +15,7 @@ task clear(n: shared u8) {
 }
 run tally(ntasks) every 10ms deadline 10ms budget 5us;
 run clear(ntasks) every 100ms deadline 100ms budget 5us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf tally; leaf clear; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch tally; watch clear; }
 ```
 Fix (`accept/`): one `lock n budget 5us { n +|= 1; }`.
 

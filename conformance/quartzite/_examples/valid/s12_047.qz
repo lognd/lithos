@@ -1,7 +1,7 @@
 let hotend = board.adc0.ch(0).sense(ref: board.avcc, rails: 4, noise: 2count);   // the other arguments as in 12.1
 match hotend.read() {
     ok(t)                => heater.set(pid.step(t)),
-    error.Clipped(.high) => fault(.thermistor_open),
-    error.Clipped(.low)  => fault(.thermistor_short),
-    error.Timeout        => fault(.adc),
+    error.Clipped(.high) => panic(.thermistor_open),
+    error.Clipped(.low)  => panic(.thermistor_short),
+    error.Timeout        => panic(.adc),
 }

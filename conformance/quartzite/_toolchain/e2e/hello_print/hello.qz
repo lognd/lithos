@@ -20,9 +20,9 @@ runtime {
 let cause = board.reset_cause;
 
 
-let uart = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let uart = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 let (tx, rx) = uart.split();
 task greet(out: Usart<Tx>) { out.print("hello, world\n"); }
 run greet(tx) every 1s budget 200us;
 
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf greet; }
+watchdog board.iwdg every 250ms startup 1.5s { watch greet; }

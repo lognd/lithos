@@ -1,0 +1,1 @@
+let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);

@@ -1,1 +1,1 @@
-let bus = board.i2c1.take(speed: 400kHz);
+let bus = board.i2c1.claim(speed: 400kHz);

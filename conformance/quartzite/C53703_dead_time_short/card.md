@@ -7,7 +7,7 @@ set_deadtime(BRAKE_CH, 40);   /* ns, copied from the phase channels; the brake F
 ```
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 40ns..=50ns);
 task regen(brake: Pwm) { brake.duty(0%) commit at tim1.update; }
 run regen(brake) every 20us deadline 20us budget 4us;
@@ -16,7 +16,7 @@ Expected: `C53703 dead_time_short`, layer: quartzite proving step as the CANON K
 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 task regen(brake: Pwm) { brake.duty(0%) commit at tim1.update; }
 run regen(brake) every 20us deadline 20us budget 4us;

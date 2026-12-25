@@ -3,11 +3,11 @@ Rule: CU-B2 row 1 refuted: with `break: .idle_levels` no break path is admitted,
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .idle_levels);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .idle_levels);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
 task current(ph_a: Pwm) { ph_a.duty(0%) commit at tim1.update; }
 run current(ph_a) every 50us deadline 40us budget 18us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf current; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch current; }
 ```
 Fix (`accept/`): `break: .outputs_disabled`.
 
@@ -20,7 +20,7 @@ slug = "panic_path_slow"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/main.qz:1:71"
+at = "src/main.qz:1:72"
 message_contains = ["hard_fault", "idle_levels"]
 witness = {bound = "8ms"}
 [accept]

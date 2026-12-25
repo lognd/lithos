@@ -5,7 +5,7 @@ slug = "timer_period_unreachable"
 emitter = "quartzite"
 stage = 0
 [[refuse]]
-at = "src/main.qz:1:28"
+at = "src/main.qz:1:29"
 message_contains = ["TIM1", "not reachable"]
 witness = {}
 [accept]

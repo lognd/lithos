@@ -1,13 +1,13 @@
 ### Q07206 decision_uart_frame_missing
 Status: current
 
-Rule: USART take without frame: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
+Rule: USART claim without frame: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let console = board.usart1.take(baud: 115_200, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let console = board.usart1.claim(baud: 115_200, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 ```
-The take names no `frame:`. Expected: `Q07206 decision_uart_frame_missing` at `src/main.qz:1:15`.
+The claim names no `frame:`. Expected: `Q07206 decision_uart_frame_missing` at `src/main.qz:1:15`.
 
 Fix (`accept/`): write `frame: .8n1`.
 

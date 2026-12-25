@@ -1,6 +1,6 @@
 mode pumping entry { on .defrost -> defrost; }
-mode defrost { dormant [pump_ctl]; on .done -> pumping; }
-let tim3 = board.tim3.take(at: 25kHz +/- 1%, count: .edge, break: .outputs_disabled);
+mode defrost { stops [pump_ctl]; on .done -> pumping; }
+let tim3 = board.tim3.claim(at: 25kHz +/- 1%, count: .edge, break: .outputs_disabled);
 let pumps = tim3.ch(1).pwm(out: board.pump_pwm);      // net pump_pwm feeds the speed inputs of p2 and p3
 task pump_ctl(cmd: Latest<pct<u16>>) { let d = cmd.get() orelse return; pumps.duty(d) commit at tim3.update; }
 run pump_ctl(pump_cmd) every 10ms deadline 10ms budget 50us;

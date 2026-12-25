@@ -8,11 +8,11 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task thermo() { }
 run thermo() every 100ms deadline 100ms budget 400us on .fault -> restart;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf thermo; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch thermo; }
 ```
 Expected: `Q37204 decision_fault_restart_escalate_missing` at `src/main.qz:2:63`.
 
-Fix (`accept/`): write `on .fault -> restart(max: 3, within: 10s, then: reset_system)`.
+Fix (`accept/`): write `on .fault -> restart(max: 3, within: 10s, then: panic)`.
 
 Test:
 ```toml

@@ -1,1 +1,0 @@
-let bus = board.spi1.take(max: 10MHz);

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q43001_claimed_twice__sense_channel_twice/
+schema = 1
+code = "Q43001"
+slug = "claimed_twice"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:3:9"
+message_contains = ["adc2.ch(3)", "claimed twice"]
+witness = {}
+[accept]
+allow = []

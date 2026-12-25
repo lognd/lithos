@@ -1,4 +1,4 @@
 source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 task sample() { }
 rx_edge -> run sample() deadline 1ms budget 5us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf sample within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31"); }
+watchdog board.iwdg every 250ms startup 1.5s { watch sample within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31"); }

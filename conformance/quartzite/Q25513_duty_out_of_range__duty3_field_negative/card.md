@@ -5,7 +5,7 @@ Rule: a plain `Pwm3` takes a `Duty3` only when each field has its exact interval
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
 let b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
 let c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
@@ -16,7 +16,7 @@ task chop(pwm: Pwm3) {
     pwm.duty([lo(1), ok(2), ok(3)]) commit at tim1.update;
 }
 run chop(pwm) every 20us deadline 20us budget 4us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf chop; }
+watchdog board.iwdg every 250ms startup 1.5s { watch chop; }
 ```
 Expected: `Q25513 duty_out_of_range` at `src/main.qz:9:5`.
 

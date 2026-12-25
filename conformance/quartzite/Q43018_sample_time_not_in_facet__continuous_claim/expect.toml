@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q43018_sample_time_not_in_facet__continuous_claim/
+schema = 1
+code = "Q43018"
+slug = "sample_time_not_in_facet"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:1:58"
+message_contains = ["min_sample_time", "0.3us"]
+witness = {}
+[accept]
+allow = []

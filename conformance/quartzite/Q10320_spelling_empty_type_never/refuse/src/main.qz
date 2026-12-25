@@ -1,1 +1,1 @@
-fn give_up() -> never { fault(.bad_cfg) }
+fn give_up() -> never { panic(.bad_cfg) }

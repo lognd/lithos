@@ -1,9 +1,9 @@
 block: USART_V2;
-// fixture: the serial take fixtures (ticket ~WFBPH7Q, quartzite 19.1); replaces the one-register placeholder of
-// `g4/usart_v2.qzp` in the cases that take a USART. FIXTURE VALUES. source: ST RM0440 USART registers, from
-// memory and not checked against the document: every row is `not verified`. Only the registers the take's init
+// fixture: the serial claim fixtures (ticket ~WFBPH7Q, quartzite 19.1); replaces the one-register placeholder of
+// `g4/usart_v2.qzp` in the cases that claim a USART. FIXTURE VALUES. source: ST RM0440 USART registers, from
+// memory and not checked against the document: every row is `not verified`. Only the registers the claim's init
 // writes are stated; the transmit and receive registers belong to the transfer path (not built).
 register CR1 @ 0x00: Cr1 { UE: bool rw, _: u1, RE: bool rw, TE: bool rw, _: u5, PS: bool rw, PCE: bool rw, _: u1, M0: bool rw, _: u2, OVER8: bool rw, _: u12, M1: bool rw, _: u3 };   // not verified: RM0440 40.8.1 USART_CR1: UE 0, RE 2, TE 3, PS 9, PCE 10, M0 12, OVER8 15, M1 28
 register CR2 @ 0x04: Cr2 { _: u12, STOP: u2 rw, _: u18 };   // not verified: RM0440 40.8.2 USART_CR2, STOP 13:12 (00 one stop bit, 10 two)
 register BRR @ 0x0C: Brr { BRR: u16 rw, _: u16 };   // not verified: RM0440 40.8.4 USART_BRR; with OVER8 = 0 the register holds USARTDIV (fck / baud), 16 or more
-sequence start_uart(u, brr, m1, m0, pce, ps, stop) { steps { u.BRR = brr; u.CR2.STOP = stop; u.CR1.M1 = m1; u.CR1.M0 = m0; u.CR1.PCE = pce; u.CR1.PS = ps; u.CR1.OVER8 = false; u.CR1.TE = true; u.CR1.RE = true; u.CR1.UE = true; } }   // not verified: RM0440 40.5.2 (the word length, parity and stop bits and BRR are set while UE = 0, then UE, TE and RE); TE and RE both enabled: a take with one pin drives that pin only, the unused direction idles
+sequence start_uart(u, brr, m1, m0, pce, ps, stop) { steps { u.BRR = brr; u.CR2.STOP = stop; u.CR1.M1 = m1; u.CR1.M0 = m0; u.CR1.PCE = pce; u.CR1.PS = ps; u.CR1.OVER8 = false; u.CR1.TE = true; u.CR1.RE = true; u.CR1.UE = true; } }   // not verified: RM0440 40.5.2 (the word length, parity and stop bits and BRR are set while UE = 0, then UE, TE and RE); TE and RE both enabled: a claim with one pin drives that pin only, the unused direction idles

@@ -3,5 +3,5 @@ task monitor(batt: Sensor<auto>) {
     let r = try batt.read();
     alive;
 }
-run monitor(batt) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: reset_system, alive: true);
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; }
+run monitor(batt) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: panic, alive: true);
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch monitor; }

@@ -2,5 +2,5 @@ require duty_max i_a: <= board.i_a.duty_max_allowed proved_by galena:foc_current
 require duty_max i_b: <= board.i_b.duty_max_allowed proved_by galena:foc_current at assumed;
 require hard_fault: off(bridge_a, brake_a) within 8ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by galena:foc_current at estimated;   // galena's panic_path rests on wd.t_trip, a std invariant checked to a bounded depth in v0 (galena 6.9): the row grades estimated
 require phase_limit: i_phase(bridge_a) <= 30A source "FET and shunt sizing r1" proved_by galena:foc_current;   // no v0 prover: galena returns unproved: missing_evidence (galena 6.10), so R26301 export_unproved is a report in plain check and an error under --release (7.21)
-require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "CANON K37: two d_hb plus jitter; below startup 1.5s" proved_by quartzite:esc_f.root;
+require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "CANON K37: two d_hb plus jitter; below startup 1.5s" proved_by quartzite:esc_f.watchdog;
 require progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V proved_by quartzite:esc_f.regen at assumed;

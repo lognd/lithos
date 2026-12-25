@@ -2,5 +2,5 @@ use cuprite:blinky@r2.board_netlist as board;
 policy { ..std.policy, startup.identity: check, pins.unused: pull_down }
 runtime { stack: board.sram[0x0F00..0x1000], idle: wfi, panic: halt }
 let cause = board.reset_cause;                    // consumed at startup (16.2)
-let t = board.tim14.take(at: 1Hz +/- 1%, count: .edge);
+let t = board.tim14.claim(at: 1Hz +/- 1%, count: .edge);
 let led = t.ch(1).pwm(out: board.led, duty: 50%);   // duty from the end of startup (5.1a); the timer drives the pin and no code runs after startup

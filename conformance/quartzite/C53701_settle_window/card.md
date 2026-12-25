@@ -31,7 +31,7 @@ Correct C:
 ```c
 #define DUTY_MAX 0.88f   /* 1 - (t_valid + t_dead) * 2 * f_pwm with the sample ending 0.5 us after the valley, recomputed by hand for every gain and sample time */
 ```
-Why better: the window is a cuprite row proved from the take, the sense chain and the clamp, so a sample-time or gain change re-proves it instead of regressing silently.
+Why better: the window is a cuprite row proved from the claim of the port, the sense chain and the clamp, so a sample-time or gain change re-proves it instead of regressing silently.
 
 Test:
 ```toml

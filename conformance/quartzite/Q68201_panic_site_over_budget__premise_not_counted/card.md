@@ -17,7 +17,7 @@ Expected: `Q68201 panic_site_over_budget` at `src/main.qz:3:57` (the `.to(u8, .t
 
 Fix (`accept/`): convert with `.sat` instead of `.trap`; no panic site the program chose remains.
 
-The accept run needs the shipped target profile to state `noreturn assumed(..)` for the reset sequence (3.0), as the G.1 program's `then: reset_system` already does; without it the accept run raises `Q07113 fact_noreturn_assumption_missing` and the case is wrong, not the rule.
+The accept run needs the shipped target profile to state `noreturn assumed(..)` for the reset sequence (3.0), as the G.1 program's `then: panic` already does; without it the accept run raises `Q07113 fact_noreturn_assumption_missing` and the case is wrong, not the rule.
 
 Test:
 ```toml

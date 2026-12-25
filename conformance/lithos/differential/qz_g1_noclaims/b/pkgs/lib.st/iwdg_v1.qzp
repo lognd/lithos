@@ -16,4 +16,4 @@ register WINR @ 0x10: Winr { WIN: u12 rw, _: u20 };   // RM0440 Rev 9 35.4.5 (re
 divide { prescaler: { field: PR.PR, by: [4, 8, 16, 32, 64, 128, 256, 256] } }   // source: RM0440 Rev 9 35.4.2, PR 000 /4 to 110 /256, 111 /256
 sequence start(w, prescaler, reload) { steps { w.KR.KEY = 0xCCCC; w.KR.KEY = 0x5555; w.PR.PR = prescaler; w.RLR.RL = reload; await w.SR.PVU == false within 42ms; await w.SR.RVU == false within 42ms; w.KR.KEY = 0xAAAA; } }
 sequence kick(w) { steps { w.KR.KEY = 0xAAAA; } }
-sequence window(w, win) { steps { w.KR.KEY = 0x5555; w.WINR.WIN = win; await w.SR.WVU == false within 42ms; } }   // the `window p%` word of `supervise root` (quartzite 21.4); absent from a block without WINR
+sequence window(w, win) { steps { w.KR.KEY = 0x5555; w.WINR.WIN = win; await w.SR.WVU == false within 42ms; } }   // the `window p%` word of the `watchdog` line (quartzite 21.4); absent from a block without WINR

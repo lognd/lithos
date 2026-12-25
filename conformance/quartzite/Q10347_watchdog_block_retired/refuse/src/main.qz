@@ -1,3 +1,0 @@
-task blink() { }
-run blink() every 10ms deadline 10ms budget 5us;
-watchdog board.iwdg every 250ms { check_in [blink]; }

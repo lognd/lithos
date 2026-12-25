@@ -1,13 +1,13 @@
 ### Q07207 decision_i2c_speed_missing
 Status: current
 
-Rule: I2C take without speed: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
+Rule: I2C claim without speed: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-let bus = board.i2c1.take();
+let bus = board.i2c1.claim();
 ```
-The take names no `speed:`. Expected: `Q07207 decision_i2c_speed_missing` at `src/main.qz:1:11`.
+The claim names no `speed:`. Expected: `Q07207 decision_i2c_speed_missing` at `src/main.qz:1:11`.
 
 Fix (`accept/`): write `speed: 400kHz`. The speed then selects a row of the part's `timingr` table (N14-L471); the
 refuse side is run by `qz/tests/pwm_cases.rs` (`the_i2c_cases_refuse_and_accept` covers the later refusals) and

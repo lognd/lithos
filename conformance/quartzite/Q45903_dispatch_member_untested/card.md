@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: an enabled member of a flag snapshot that no path tests (B6.3) (quartzite 6.1, 6.2). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: an enabled member of a flag snapshot that no path tests (B6.3) (quartzite 6.1, 6.2). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

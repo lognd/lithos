@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q34312_wdt_event_window_below_deferral_gap__route_released_task/
+schema = 1
+code = "Q34312"
+slug = "wdt_event_window_below_deferral_gap"
+status = "stub"
+emitter = "quartzite"
+stage = 3
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/04_stage_3/01_q30001_tier_context_feature_not_in_tier_context_.md"
+message_contains = []

@@ -1,0 +1,3 @@
+task blink() { board.hb.toggle(); }
+run blink() every 1ms deadline 1ms budget 5us;
+watchdog board.iwdg every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { watch blink within 2ms; }

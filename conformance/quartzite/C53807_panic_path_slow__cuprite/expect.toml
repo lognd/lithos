@@ -5,7 +5,7 @@ slug = "panic_path_slow"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/t.qz:2:82"
+at = "src/t.qz:2:83"
 message_contains = ["hard_fault", "break"]
 witness = { row = "cuprite:t.hard_fault" }
 [accept]

@@ -1,3 +1,3 @@
 t.wait() within 50ms orelse { let (ch, buf, _) = t.cancel(); release ch; release buf; return; };   // t is Transfer[Running], still owned
 let (ch, buf, n) = t.finish();                                            // Transfer[Done], established by ok
-process(buf, n); release ch; release buf;                                 // both are linear; dropping them is Q43007 linear_value_leaked
+process(buf, n); release ch; release buf;                                 // both are linear; dropping them is Q43007 handle_not_given_back

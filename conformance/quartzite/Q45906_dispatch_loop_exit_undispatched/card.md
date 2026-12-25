@@ -2,7 +2,7 @@
 
 Status: current
 
-Rule: an exit inside the iteration over a snapshot that leaves later members undispatched (B6.3) (quartzite 6.1, 6.2). Layer: quartzite stage 4 (QMIR: resources, takes, dataflow).
+Rule: an exit inside the iteration over a snapshot that leaves later members undispatched (B6.3) (quartzite 6.1, 6.2). Layer: quartzite stage 4 (QMIR: resources, claims, dataflow).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

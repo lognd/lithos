@@ -4,7 +4,7 @@ Status: current
 
 From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A18. `C53808 panic_path_unproved``.
 
-- Bug class: A fabric-only bridge controller with no supervision root released.
+- Bug class: A fabric-only bridge controller that no `watchdog` line guards is released.
 - Evidence: (no mined commit; rule from 6.11.1.2 and CANON K37).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
@@ -13,8 +13,8 @@ module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `{
 }
 // lithos release esc_f
 ```
-- Fixtures: cuprite board with no MCU pin on a heartbeat net (row 2 not due); the accept board has one (row 2 due); both carry the CU-B2 rows of A12 (row 2 in `accept/` only), and `accept/carries/carries.toml` holds the row-2 `proofs` record of A12, and in `refuse/` `gates` is bound to no gate net of the board (as A19's refuse), so 6.11's module check prints no `G70301 safe_off_unproved` there and the refuse run prints `C53808 panic_path_unproved` alone, galena recording `unproved: no_supervision_root` for the unit row 1's `proved_by` names (`galena:bridge`).
-- Expected: `C53808 panic_path_unproved`, layer kernel ledger join; galena records `unproved: no_supervision_root`, emitter `kernel(ledger_join)`, at `src/main.gln:1:8`.
+- Fixtures: cuprite board with no MCU pin on a heartbeat net (row 2 not due); the accept board has one (row 2 due); both carry the CU-B2 rows of A12 (row 2 in `accept/` only), and `accept/carries/carries.toml` holds the row-2 `proofs` record of A12, and in `refuse/` `gates` is bound to no gate net of the board (as A19's refuse), so 6.11's module check prints no `G70301 safe_off_unproved` there and the refuse run prints `C53808 panic_path_unproved` alone, galena recording `unproved: no_watchdog_line` for the unit row 1's `proved_by` names (`galena:bridge`).
+- Expected: `C53808 panic_path_unproved`, layer kernel ledger join; galena records `unproved: no_watchdog_line`, emitter `kernel(ledger_join)`, at `src/main.gln:1:8`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;

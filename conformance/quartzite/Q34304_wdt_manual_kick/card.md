@@ -10,7 +10,7 @@ task blink() {
 }
 run blink() every 10ms deadline 10ms budget 5us;
 ```
-Fix (`accept/`): delete the kick; the root kicks from its leaves (the prelude root lists `leaf blink`).
+Fix (`accept/`): delete the kick; the kick is derived from the alive reports (the `watchdog` line of the prelude has `watch blink;`).
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 
@@ -23,7 +23,7 @@ emitter = "quartzite"
 stage = 3
 [[refuse]]
 at = "src/main.qz:2:5"
-message_contains = ["kick", "leaf"]
+message_contains = ["kick", "watch"]
 witness = {}
 [accept]
 allow = []

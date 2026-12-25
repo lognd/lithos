@@ -8,7 +8,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task monitor() { }
 run monitor() every 1s deadline 1s;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch monitor; }
 ```
 Expected: `Q37201 decision_task_budget_missing` at `src/main.qz:2:1`.
 
