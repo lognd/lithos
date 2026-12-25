@@ -1,4 +1,4 @@
-//! The PWM takes of a program (quartzite 5.1a): what startup writes for each taken timer, and the
+//! The PWM claims of a program (quartzite 5.1a): what startup writes for each claimed timer, and the
 //! report line of each (rule 1).
 
 use quartzite_front::{
@@ -8,7 +8,7 @@ use quartzite_front::{
 use crate::rt::{PwmChannelIn, PwmIn, internal};
 use crate::types::MidFailure;
 
-/// Every timer take, in source order, with the channel takes on it.
+/// Every timer claim, in source order, with the channel claims on it.
 fn takes(items: &Items) -> impl Iterator<Item = (&PwmTake, Vec<&PwmChannel>)> {
     items.lets.iter().filter_map(|l| match &l.value {
         LetValue::PwmTimer(t) => {
@@ -26,7 +26,7 @@ fn takes(items: &Items) -> impl Iterator<Item = (&PwmTake, Vec<&PwmChannel>)> {
     })
 }
 
-/// The startup input of each timer take.
+/// The startup input of each timer claim.
 pub(crate) fn timers(items: &Items, facts: &FactDb) -> Result<Vec<PwmIn>, MidFailure> {
     takes(items)
         .map(|(t, channels)| {
@@ -73,7 +73,7 @@ pub(crate) fn timers(items: &Items, facts: &FactDb) -> Result<Vec<PwmIn>, MidFai
         .collect()
 }
 
-/// One line per timer take: frequency, prescaler, reload, dead time, compare resolution and
+/// One line per timer claim: frequency, prescaler, reload, dead time, compare resolution and
 /// whether `0%` and `100%` are held (rules 1 and 6).
 pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
     takes(items)

@@ -50,7 +50,7 @@ pub struct Built {
     pub linked: Linked,
     /// The `runtime:` line of the build report.
     pub ledger_line: String,
-    /// Each taken resource with an MMIO extent `[lo, hi)`, in ledger order.
+    /// Each claimed resource with an MMIO extent `[lo, hi)`, in ledger order.
     pub taken: Vec<(Symbol, u64, u64)>,
     /// The checks the build did not run; not empty means the image is not a release input.
     pub unchecked: Vec<&'static str>,
@@ -450,7 +450,7 @@ fn init_covers(c: &Checked, units: &[LirUnit]) -> Result<(), ProgramFailure> {
 pub struct Graphed {
     /// The `runtime:` line of the build report.
     pub ledger_line: String,
-    /// Each taken resource with an MMIO extent `[lo, hi)`, in ledger order.
+    /// Each claimed resource with an MMIO extent `[lo, hi)`, in ledger order.
     pub taken: Vec<(Symbol, u64, u64)>,
     /// The checks not run (`Graph::unchecked`).
     pub unchecked: Vec<&'static str>,
@@ -856,7 +856,7 @@ fn image_facts(
     Some(f)
 }
 
-/// What a program that passed stage 3 reports: the ledger, the takes, the checks not run and the
+/// What a program that passed stage 3 reports: the ledger, the claims of the board, the checks not run and the
 /// `unchecked claims:` line.
 fn graphed_of(
     graph: &quartzite_mid::Graph,
@@ -911,7 +911,7 @@ fn expired_waivers(checked: &Checked, today: &str) -> Vec<Diagnostic> {
         .collect()
 }
 
-/// Each taken resource with an MMIO extent, in ledger order.
+/// Each claimed resource with an MMIO extent, in ledger order.
 fn taken_of(graph: &quartzite_mid::Graph) -> Vec<(Symbol, u64, u64)> {
     graph
         .taken()
@@ -983,7 +983,7 @@ pub(crate) fn build_reporting(
     )
     .map_err(ProgramFailure::Build)?;
     let reports = expired_waivers(&checked, today);
-    // The masked regions of the `lock` bodies follow the lines the takes solved (21.1, N14-L468).
+    // The masked regions of the `lock` bodies follow the lines the claims solved (21.1, N14-L468).
     let ledger_line = std::iter::once(graph.ledger_line())
         .chain(lowered.regions)
         .collect::<Vec<_>>()

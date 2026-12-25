@@ -459,9 +459,9 @@ impl Gen<'_> {
                 PinRole::GpioOut => ops.extend(self.seq("mode_output", &args)?),
             }
         }
-        // S4: the PWM takes (5.1a; N14-Q289), in their own functions, a few accesses each, so a
+        // S4: the PWM claims (5.1a; N14-Q289), in their own functions, a few accesses each, so a
         // frame stays inside the reach of one `sub sp` (508 bytes).
-        // The converter takes follow them: a converter armed for a timer event waits for it.
+        // The converter claims follow them: a converter armed for a timer event waits for it.
         let mut s4 = Vec::new();
         if !i.pwm.is_empty()
             || !i.adc.is_empty()
@@ -509,7 +509,7 @@ impl Gen<'_> {
         Ok(phases)
     }
 
-    /// A timer take: the timer is set up and started before its pins leave their reset mode, so a
+    /// A timer claim: the timer is set up and started before its pins leave their reset mode, so a
     /// pin is never driven by a timer whose compare and dead time are not written (N14-Q289).
     fn pwm_start(&self, t: &super::PwmIn) -> Result<Vec<Mmio>, MidFailure> {
         let timer = Arg::Periph(t.timer.clone());
@@ -622,7 +622,7 @@ impl Gen<'_> {
     }
 
     // frob:accept DUP002 because="one phase loop per take kind, step by step; the blocks match in shape and differ in names and literals"
-    /// The functions of the PWM takes, a few accesses each, then one per converter take: bring-up
+    /// The functions of the PWM claims, a few accesses each, then one per converter claim: bring-up
     /// settles for thousands of cycles and calibration waits, so each is kept apart.
     fn take_phases(&self) -> Result<Vec<(Symbol, Vec<Mmio>)>, MidFailure> {
         let mut pwm = Vec::new();
@@ -669,7 +669,7 @@ impl Gen<'_> {
         Ok(out)
     }
 
-    /// A converter take: regulator bring-up, calibration and enable, the sample time, then armed:
+    /// A converter claim: regulator bring-up, calibration and enable, the sample time, then armed:
     /// for its trigger with the route's selectors, or free-running (5.1a rule 8). Its vector is
     /// held, not enabled: no context is bound to it.
     ///
@@ -1074,7 +1074,7 @@ impl Gen<'_> {
         Ok(self.unit(name, name, data, vec![f.finish("tick")]))
     }
 
-    /// The program contexts of a leaf: `ctx.<leaf>` and its instances `ctx.<leaf>.<n>`.
+    /// The program contexts of a watched task: `ctx.<task>` and its instances `ctx.<task>.<n>`.
     fn leaf_contexts(&self, leaf: &Symbol) -> Vec<&Context> {
         let base = format!("ctx.{leaf}");
         let inst = format!("{base}.");
@@ -1275,7 +1275,7 @@ impl Gen<'_> {
     fn panic(&mut self) -> Result<LirUnit, MidFailure> {
         let mut f = Func::new(sym("rt.panic.enter"), true);
         let mut ops = Vec::new();
-        // First the break of every timer taken with `break:` (5.1a rule 5).
+        // First the break of every timer claimed with `break:` (5.1a rule 5).
         for t in self.input.pwm.iter().filter(|t| t.brk) {
             ops.extend(self.seq("break_off", &[Arg::Periph(t.timer.clone())])?);
         }

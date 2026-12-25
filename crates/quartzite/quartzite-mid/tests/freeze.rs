@@ -171,7 +171,7 @@ fn the_unchecked_list_of_slice_2_is_the_twenty_six_names_of_29_5_5() {
 
 #[test]
 fn the_serial_port_startup_input_is_the_frozen_one() {
-    // IC-QZ bump ~WFBPH7Q (additive): `RtInput.usart`, one `UsartIn` per serial port take (19.1).
+    // IC-QZ bump ~WFBPH7Q (additive): `RtInput.usart`, one `UsartIn` per serial port claim (19.1).
     let _ = |u: quartzite_mid::rt::UsartIn| {
         let quartzite_mid::rt::UsartIn {
             peripheral: _,
@@ -188,7 +188,7 @@ fn the_serial_port_startup_input_is_the_frozen_one() {
 
 #[test]
 fn the_i2c_startup_input_is_the_frozen_one() {
-    // IC-QZ bump ~CSTMY1B (additive): `RtInput.i2c`, one `I2cIn` per I2C master take (19.1).
+    // IC-QZ bump ~CSTMY1B (additive): `RtInput.i2c`, one `I2cIn` per I2C master claim (19.1).
     let _ = |u: quartzite_mid::rt::I2cIn| {
         let quartzite_mid::rt::I2cIn {
             peripheral: _,

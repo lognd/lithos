@@ -14,7 +14,7 @@
 //!   set once per build, N14-Q253);
 //! - `rt.expiry`: `@rt.expiry.isr` (`noreturn`) calls `@rt.panic.enter`;
 //! - `rt.tick`: `@rt.tick.isr`: `clear_update`; the count `@rt.tick.count`; every `d / T_tick`-th
-//!   entry the kick when every leaf's alive stamp is younger than its bound; for each release whose
+//!   entry the kick when every watched task's stamp is younger than its bound; for each release whose
 //!   period ends, `@rt.tick.released.<name>` and the `pend` sequence of its level's vector;
 //! - `rt.dispatch.<k>`: `@rt.dispatch.<k>.isr`: for each context of the level, in unit order, while
 //!   its served count differs from its released count (at most [`DISPATCH_CAP`] turns an entry):
@@ -142,7 +142,7 @@ pub struct IdentityIn {
     pub strap: Option<StrapIn>,
 }
 
-/// A channel take (quartzite 5.1a).
+/// A channel claim (quartzite 5.1a).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmChannelIn {
     /// The channel number, 1 based.
@@ -155,7 +155,7 @@ pub struct PwmChannelIn {
     pub out_n: Option<PwmPin>,
 }
 
-/// A timer take and its channels.
+/// A timer claim and its channels.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmIn {
     /// The timer.
@@ -176,7 +176,7 @@ pub struct PwmIn {
     pub channels: Vec<PwmChannelIn>,
 }
 
-/// A converter take (quartzite 5.1a rule 8).
+/// A converter claim (quartzite 5.1a rule 8).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AdcIn {
     /// The converter.
@@ -189,7 +189,7 @@ pub struct AdcIn {
     pub arm: AdcArm,
 }
 
-/// How a taken converter is armed.
+/// How a claimed converter is armed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdcArm {
     /// For a timer event: its route.
@@ -215,7 +215,7 @@ pub struct CountIn {
     pub pins: Vec<PwmPin>,
 }
 
-/// A serial port take: the init the port needs and the pins of its lines (quartzite 19.1). No
+/// A serial port claim: the init the port needs and the pins of its lines (quartzite 19.1). No
 /// queue, interrupt or transfer is lowered (R2a; the transmit path is R4).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UsartIn {
@@ -229,11 +229,11 @@ pub struct UsartIn {
     pub parity: quartzite_front::UartParity,
     /// Stop bits, 1 or 2.
     pub stop_bits: u8,
-    /// The pins of `tx:` and `rx:`, those the take names.
+    /// The pins of `tx:` and `rx:`, those the claim names.
     pub pins: Vec<PwmPin>,
 }
 
-/// An I2C master take: the timing word and filters its chip-data row gives (quartzite 19.1).
+/// An I2C master claim: the timing word and filters its chip-data row gives (quartzite 19.1).
 /// No pin, interrupt or transfer is lowered.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct I2cIn {
@@ -247,7 +247,7 @@ pub struct I2cIn {
     pub dnf: u8,
 }
 
-/// A SPI master take with a bus clocking: the divisor field value its `divide` entry gives
+/// A SPI master claim with a bus clocking: the divisor field value its `divide` entry gives
 /// (quartzite 19.1). `start_spi` and `spi_cfg` run in S4; no pin, chip select or transfer is lowered.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpiIn {
@@ -290,7 +290,7 @@ pub struct RunIn {
     pub budget_s: Ratio,
 }
 
-/// `supervise root: Watchdog(<w>) every <d> { leaf .. }` with what the kick window reads.
+/// `watchdog <w> every <d> { watch .. }` with what the kick window reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RootIn {
     /// The watchdog.
@@ -340,23 +340,23 @@ pub struct RtInput {
     pub clock: Option<ClockIn>,
     /// The contexts of the graph, in unit order.
     pub contexts: Vec<Context>,
-    /// The taken resources, in ledger order.
+    /// The claimed resources, in ledger order.
     pub taken: Vec<Taken>,
     /// The board's `unused` line.
     pub unused: Option<UnusedMode>,
     /// The named pins, in the source order of their first naming.
     pub pins: Vec<PinFact>,
-    /// The timer takes, in source order.
+    /// The timer claims, in source order.
     pub pwm: Vec<PwmIn>,
-    /// The converter takes, in source order.
+    /// The converter claims, in source order.
     pub adc: Vec<AdcIn>,
     /// The encoder counts, in source order.
     pub count: Vec<CountIn>,
-    /// The serial port takes, in source order.
+    /// The serial port claims, in source order.
     pub usart: Vec<UsartIn>,
-    /// The I2C master takes, in source order.
+    /// The I2C master claims, in source order.
     pub i2c: Vec<I2cIn>,
-    /// The SPI master takes with a bus clocking, in source order.
+    /// The SPI master claims with a bus clocking, in source order.
     pub spi: Vec<SpiIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
@@ -364,7 +364,7 @@ pub struct RtInput {
     pub budget: Option<BudgetIn>,
     /// One per program context, in unit order.
     pub runs: Vec<RunIn>,
-    /// `supervise root`.
+    /// The `watchdog` line.
     pub root: Option<RootIn>,
 }
 

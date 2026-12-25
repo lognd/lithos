@@ -86,13 +86,13 @@ pub struct OutputOps {
     pub off: PinWrite,
 }
 
-/// What a `Pwm` or `Saturating<..>` parameter is bound to (5.1a, D15): the timer take and the
+/// What a `Pwm` or `Saturating<..>` parameter is bound to (5.1a, D15): the timer claim and the
 /// holding-register write of each channel, in channel order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmBind {
     /// The parameter's index in the task.
     pub param: u32,
-    /// The take of the timer the handle's channels belong to.
+    /// The claim of the timer the handle's channels belong to.
     pub take: quartzite_front::PwmTake,
     /// The address and width of the `CCRn` the `duty<n>` sequence writes, per channel.
     pub writes: Vec<PinWrite>,

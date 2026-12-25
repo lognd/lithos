@@ -787,7 +787,7 @@ fn the_adc_block_states_where_its_results_are_read() {
         (r.continuous.0.as_str(), r.continuous.1.as_str()),
         ("DR", "RDATA")
     );
-    // the injected group is the take's group: the end-of-group event is JEOS.
+    // the injected group is the claim's group: the end-of-group event is JEOS.
     let eos = db.generator(&s("ADC_V2"), &s("eos")).expect("eos");
     assert_eq!(eos.flag.1.as_str(), "JEOS");
     assert_eq!(eos.enable.1.as_str(), "JEOSIE");

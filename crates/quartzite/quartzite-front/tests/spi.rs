@@ -1,10 +1,10 @@
-//! The SPI master take (quartzite 19.1, tickets ~HZSHR1W and ~AQ7RZCQ): `board.spiN.take()` enables
-//! the peripheral clock and yields the `Spi[Clocked]` handle; `take(sck: .., max: ..)` also gives the
+//! The SPI master claim (quartzite 19.1, tickets ~HZSHR1W and ~AQ7RZCQ): `board.spiN.claim()` enables
+//! the peripheral clock and yields the `Spi[Clocked]` handle; `claim(sck: .., max: ..)` also gives the
 //! bus its divisor. The divisor is the least entry of the block's `divide` table with
 //! `kernel / d <= sck` (never nearest, exact arithmetic); `sck:` above the part's `max:` is refused
 //! first (`Q03512`), no such divisor is `Q07009`, a missing `sck:` is `Q07208`. Every other argument
-//! is refused with its name, a take of a peripheral the part facet does not declare (or declares
-//! without a `gate:`) is `Q07009`, a second take is `Q43001`. The facts are the g4 fixtures with the
+//! is refused with its name, a claim of a peripheral the part facet does not declare (or declares
+//! without a `gate:`) is `Q07009`, a second claim is `Q43001`. The facts are the g4 fixtures with the
 //! spi fixtures laid over them; chip data there is not verified against a datasheet.
 
 mod common;
@@ -117,7 +117,7 @@ fn text_of(r: Result<Items, FrontFailure>) -> String {
 
 #[test]
 fn a_spi_take_is_the_clocked_handle_of_the_peripheral() {
-    let items = program("let bus = board.spi1.take();\n").expect("accepted");
+    let items = program("let bus = board.spi1.claim();\n").expect("accepted");
     let take = items
         .lets
         .iter()
@@ -125,7 +125,7 @@ fn a_spi_take_is_the_clocked_handle_of_the_peripheral() {
             LetValue::Spi(t) => Some(t.clone()),
             _ => None,
         })
-        .expect("a spi take");
+        .expect("a spi claim");
     assert_eq!(
         take,
         SpiTake {
@@ -139,7 +139,7 @@ fn a_spi_take_is_the_clocked_handle_of_the_peripheral() {
 fn every_spi_take_argument_is_refused_by_name() {
     for arg in ["speed: 8MHz", "bit_order: .msb_first", "cs: board.pa4"] {
         let name = arg.split(':').next().expect("a name");
-        let text = refused(&format!("let bus = board.spi1.take({arg});\n"));
+        let text = refused(&format!("let bus = board.spi1.claim({arg});\n"));
         assert!(
             text.contains("UnsupportedAt") && text.contains(name) && text.contains("spi1"),
             "{arg}: {text}"
@@ -149,7 +149,7 @@ fn every_spi_take_argument_is_refused_by_name() {
 
 #[test]
 fn a_take_of_an_undeclared_spi_is_q07009_naming_it() {
-    let text = refused("let bus = board.spi2.take();\n");
+    let text = refused("let bus = board.spi2.claim();\n");
     assert!(
         text.contains("Q07009") && text.contains("spi2") && !text.contains("5.1a"),
         "{text}"
@@ -158,7 +158,7 @@ fn a_take_of_an_undeclared_spi_is_q07009_naming_it() {
 
 #[test]
 fn a_spi_without_a_gate_in_the_facts_is_q07009_naming_the_gate() {
-    let text = refused("let bus = board.spi3.take();\n");
+    let text = refused("let bus = board.spi3.claim();\n");
     assert!(
         text.contains("Q07009") && text.contains("spi3") && text.contains("gate"),
         "{text}"
@@ -167,7 +167,7 @@ fn a_spi_without_a_gate_in_the_facts_is_q07009_naming_the_gate() {
 
 #[test]
 fn a_second_take_of_a_spi_is_q43001() {
-    let text = refused("let a = board.spi1.take();\nlet b = board.spi1.take();\n");
+    let text = refused("let a = board.spi1.claim();\nlet b = board.spi1.claim();\n");
     assert!(text.contains("Q43001") && text.contains("spi1"), "{text}");
 }
 
@@ -175,7 +175,7 @@ fn a_second_take_of_a_spi_is_q43001() {
 fn a_spi_handed_to_a_task_is_refused_naming_the_type() {
     // Every use of the handle (`.part(..)`, transfers) is not built: a task that takes it is refused.
     let text = refused(
-        "let bus = board.spi1.take();\ntask talk(b: Spi[Clocked]) { }\nrun talk(bus) every 1s budget 20us;\n",
+        "let bus = board.spi1.claim();\ntask talk(b: Spi[Clocked]) { }\nrun talk(bus) every 1s budget 20us;\n",
     );
     assert!(
         text.contains("UnsupportedAt") && text.contains("Spi"),
@@ -183,7 +183,7 @@ fn a_spi_handed_to_a_task_is_refused_naming_the_type() {
     );
 }
 
-// ---- the bus take: sck, max, the divisor (ticket ~AQ7RZCQ) -------------------------------------
+// ---- the bus claim: sck, max, the divisor (ticket ~AQ7RZCQ) -------------------------------------
 
 fn bus_of(items: &Items) -> SpiBus {
     match items.lets.iter().map(|l| &l.value).find_map(|v| match v {
@@ -201,7 +201,7 @@ fn hz(n: i64) -> Exact {
 
 #[test]
 fn a_bus_take_rounds_the_divisor_up_and_states_requested_and_achieved() {
-    let items = program("let bus = board.spi1.take(sck: 8MHz, max: 10MHz);\n")
+    let items = program("let bus = board.spi1.claim(sck: 8MHz, max: 10MHz);\n")
         .unwrap_or_else(|e| panic!("{e:?}"));
     let b = bus_of(&items);
     // 170 MHz / 16 = 10.625 MHz is above 8 MHz; / 32 = 5.3125 MHz is the least divider that fits.
@@ -219,7 +219,7 @@ fn a_clock_exactly_on_a_divider_is_kept() {
     // 170 MHz / 8 = 21.25 MHz exactly.
     let on = bus_of(
         &run(
-            "let bus = board.spi1.take(sck: 21.25MHz, max: 25MHz);\n",
+            "let bus = board.spi1.claim(sck: 21.25MHz, max: 25MHz);\n",
             "170MHz",
             |t| t,
         )
@@ -232,7 +232,7 @@ fn a_clock_exactly_on_a_divider_is_kept() {
 fn one_hertz_under_a_divider_takes_the_next() {
     let under = bus_of(
         &run(
-            "let bus = board.spi1.take(sck: 21249999Hz, max: 25MHz);\n",
+            "let bus = board.spi1.claim(sck: 21249999Hz, max: 25MHz);\n",
             "170MHz",
             |t| t,
         )
@@ -265,7 +265,7 @@ fn the_divisor_is_the_least_that_fits_over_every_kernel_and_request() {
         ] {
             let expect = by.iter().position(|d| kernel <= sck * d);
             let r = run(
-                &format!("let bus = board.spi1.take(sck: {sck}Hz, max: 200MHz);\n"),
+                &format!("let bus = board.spi1.claim(sck: {sck}Hz, max: 200MHz);\n"),
                 &format!("{kernel}Hz"),
                 |t| t,
             );
@@ -295,7 +295,7 @@ fn a_kernel_band_is_judged_at_its_fast_end() {
     // 150 to 170 MHz: / 32 gives 4.6875 to 5.3125 MHz; 5 MHz would pass the slow end and not the fast.
     let b = bus_of(
         &run(
-            "let bus = board.spi1.take(sck: 5MHz, max: 10MHz);\n",
+            "let bus = board.spi1.claim(sck: 5MHz, max: 10MHz);\n",
             "150MHz..=170MHz",
             |t| t,
         )
@@ -308,19 +308,19 @@ fn a_kernel_band_is_judged_at_its_fast_end() {
 
 #[test]
 fn sck_above_the_part_max_is_refused_before_rounding_q03512() {
-    let text = refused("let bus = board.spi1.take(sck: 12MHz, max: 10MHz);\n");
+    let text = refused("let bus = board.spi1.claim(sck: 12MHz, max: 10MHz);\n");
     assert!(
         text.contains("Q03512") && text.contains("spi1") && text.contains("max"),
         "{text}"
     );
     // equal is the limit and is accepted
-    assert!(program("let bus = board.spi1.take(sck: 10MHz, max: 10MHz);\n").is_ok());
+    assert!(program("let bus = board.spi1.claim(sck: 10MHz, max: 10MHz);\n").is_ok());
 }
 
 #[test]
 fn no_divider_at_or_below_the_request_is_q07009_naming_the_slowest() {
     // 170 MHz / 256 = 664.0625 kHz is the slowest clock this block gives.
-    let text = refused("let bus = board.spi1.take(sck: 600kHz, max: 10MHz);\n");
+    let text = refused("let bus = board.spi1.claim(sck: 600kHz, max: 10MHz);\n");
     assert!(
         text.contains("Q07009") && text.contains("664062.5") && text.contains("spi1"),
         "{text}"
@@ -329,20 +329,20 @@ fn no_divider_at_or_below_the_request_is_q07009_naming_the_slowest() {
 
 #[test]
 fn a_take_without_sck_is_q07208_and_without_max_is_q07009() {
-    let text = refused("let bus = board.spi1.take(max: 10MHz);\n");
+    let text = refused("let bus = board.spi1.claim(max: 10MHz);\n");
     assert!(text.contains("Q07208") && text.contains("sck"), "{text}");
-    let text = refused("let bus = board.spi1.take(sck: 8MHz);\n");
+    let text = refused("let bus = board.spi1.claim(sck: 8MHz);\n");
     assert!(text.contains("Q07009") && text.contains("max"), "{text}");
 }
 
 #[test]
 fn a_bus_argument_written_twice_or_not_a_frequency_is_refused() {
     for lets in [
-        "let bus = board.spi1.take(sck: 8MHz, sck: 4MHz, max: 10MHz);\n",
-        "let bus = board.spi1.take(sck: 8MHz, max: 10MHz, max: 12MHz);\n",
-        "let bus = board.spi1.take(sck: 8ms, max: 10MHz);\n",
-        "let bus = board.spi1.take(sck: 8.5Hz, max: 10MHz);\n",
-        "let bus = board.spi1.take(sck: 8MHz, max: 10MHz, bit_order: .msb_first);\n",
+        "let bus = board.spi1.claim(sck: 8MHz, sck: 4MHz, max: 10MHz);\n",
+        "let bus = board.spi1.claim(sck: 8MHz, max: 10MHz, max: 12MHz);\n",
+        "let bus = board.spi1.claim(sck: 8ms, max: 10MHz);\n",
+        "let bus = board.spi1.claim(sck: 8.5Hz, max: 10MHz);\n",
+        "let bus = board.spi1.claim(sck: 8MHz, max: 10MHz, bit_order: .msb_first);\n",
     ] {
         let text = refused(lets);
         assert!(
@@ -377,7 +377,7 @@ fn a_block_without_the_sequences_or_the_divide_table_is_q07009() {
     ];
     for (what, cut) in cases {
         let text = text_of(run(
-            "let bus = board.spi1.take(sck: 8MHz, max: 10MHz);\n",
+            "let bus = board.spi1.claim(sck: 8MHz, max: 10MHz);\n",
             "170MHz",
             cut,
         ));

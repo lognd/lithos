@@ -5,7 +5,7 @@
 //! mantissas of one ratio scale `2^-f` of the period, or a name bound to one. Each channel's
 //! mantissa `m` is clamped to `0..=hi` with `hi = floor(max 2^f)` (the bound rounded toward the
 //! inside, N14-Q301), and the compare value is the nearest count of `m / 2^f` of the period with a
-//! tie up, `(m n + 2^(f-1)) >> f` for `n` counts of the take, or the reload plus one for a bound at
+//! tie up, `(m n + 2^(f-1)) >> f` for `n` counts of the claim, or the reload plus one for a bound at
 //! `100%` and `m = 2^f` (rule 6). The three compare registers are stored in channel order and then,
 //! for a `Saturating` parameter, the two face bytes both take 1 when any channel was clamped and
 //! 0 when none was (the face is the state after the last write, rule 11 (b)).
@@ -40,7 +40,7 @@ struct Plan {
     den: i64,
     /// `hi = floor(max den)`.
     hi: i64,
-    /// The counts of the take: the reload, plus one in an edge count.
+    /// The counts of the claim: the reload, plus one in an edge count.
     counts: i64,
     /// `floor(B counts)` for `B = min(max, 100%)` when `B` is below `100%`: the stored compare never
     /// exceeds it (N14-L756). `None` at a bound of `100%`, whose full duty stores the reload plus one.

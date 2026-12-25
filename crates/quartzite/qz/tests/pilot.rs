@@ -133,7 +133,7 @@ fn one_pin_passed_to_two_run_lines_is_q43001() {
     );
     let (exit, out) = check(&ws);
     assert_eq!(exit, 1, "{out}");
-    assert!(out.contains("Q43001 resource_taken_twice"), "{out}");
+    assert!(out.contains("Q43001 claimed_twice"), "{out}");
     assert!(out.contains("board.led"), "{out}");
 }
 

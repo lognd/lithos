@@ -1,4 +1,4 @@
-//! A PWM take on a general-purpose timer (quartzite 5.1a, 16.1; ticket ~AHRM83T) built from source and
+//! A PWM claim on a general-purpose timer (quartzite 5.1a, 16.1; ticket ~AHRM83T) built from source and
 //! run on the emulator. The facts are the g4 fixtures with the timer blocks and the clock gates of
 //! `conformance/quartzite/_fixtures/gp_timer/` laid over them. Chip data there is not verified
 //! against a datasheet.
@@ -133,7 +133,7 @@ fn stored(s: &[(u64, u64)], addr: u64) -> Option<u64> {
 #[test]
 fn a_gp16_edge_take_writes_the_gate_the_rate_and_the_start() {
     let plain = build("").unwrap_or_else(|f| panic!("{f:?}"));
-    let b = build("let t = board.tim3.take(at: 20kHz +/- 1%, count: .edge);")
+    let b = build("let t = board.tim3.claim(at: 20kHz +/- 1%, count: .edge);")
         .unwrap_or_else(|f| panic!("{f:?}"));
     assert!(
         b.taken.iter().any(|(r, ..)| r.as_str() == "tim3"),
@@ -157,7 +157,7 @@ fn a_gp16_edge_take_writes_the_gate_the_rate_and_the_start() {
 
 #[test]
 fn a_gp32_take_reaches_a_rate_with_a_reload_a_16_bit_counter_cannot_hold() {
-    let b = build("let t = board.tim2.take(at: 100Hz +/- 1%, count: .edge);")
+    let b = build("let t = board.tim2.claim(at: 100Hz +/- 1%, count: .edge);")
         .unwrap_or_else(|f| panic!("{f:?}"));
     let after = stores(&b);
     assert_eq!(
@@ -173,20 +173,20 @@ fn a_gp32_take_reaches_a_rate_with_a_reload_a_16_bit_counter_cannot_hold() {
 fn a_gp_take_states_what_the_timer_does_not_have() {
     for (take, what) in [
         (
-            "board.tim3.take(at: 20kHz +/- 1%, count: .edge, break: .outputs_disabled)",
+            "board.tim3.claim(at: 20kHz +/- 1%, count: .edge, break: .outputs_disabled)",
             "break input",
         ),
         (
-            "board.tim3.take(at: 20kHz +/- 1%, count: .edge, repeat: 2)",
+            "board.tim3.claim(at: 20kHz +/- 1%, count: .edge, repeat: 2)",
             "repetition counter",
         ),
         (
-            "board.tim2.take(at: 20kHz +/- 1%, count: .center)",
+            "board.tim2.claim(at: 20kHz +/- 1%, count: .center)",
             "center-aligned count",
         ),
         // One update per period needs a repetition counter holding 1; the block has none.
         (
-            "board.tim3.take(at: 20kHz +/- 1%, count: .center)",
+            "board.tim3.claim(at: 20kHz +/- 1%, count: .center)",
             "repetition counter holding 1",
         ),
     ] {

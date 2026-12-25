@@ -1,14 +1,14 @@
-//! The spi master takes of a program (quartzite 19.1, N14-L478 and its follow-up row). A take with no
+//! The spi master claims of a program (quartzite 19.1, N14-L478 and its follow-up row). A claim with no
 //! argument enables the peripheral clock and nothing else (the ledger row brings the gate in S4). A
 //! take with `sck:` and `max:` also has its bus clocked in S4: `start_spi`, then `spi_cfg` with the
-//! divisor the front chose. Each take has a report line: what was requested, what is achieved and
+//! divisor the front chose. Each claim has a report line: what was requested, what is achieved and
 //! what a reconfigure between two transactions costs.
 
 use quartzite_front::{Items, LetValue, SpiBus};
 
 use crate::rt::SpiIn;
 
-/// The startup input of each SPI take that clocks its bus.
+/// The startup input of each SPI claim that clocks its bus.
 pub(crate) fn ports(items: &Items) -> Vec<SpiIn> {
     items
         .lets
@@ -37,7 +37,7 @@ fn achieved(b: &SpiBus) -> String {
     }
 }
 
-/// One line per take: the peripheral and what is built.
+/// One line per claim: the peripheral and what is built.
 pub(crate) fn report(items: &Items) -> Vec<String> {
     items
         .lets

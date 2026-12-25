@@ -1,5 +1,5 @@
-//! The triggered converter takes of a program (quartzite 5.1a rule 8): what startup writes for each
-//! taken converter, and the report line of each.
+//! The triggered converter claims of a program (quartzite 5.1a rule 8): what startup writes for each
+//! claimed converter, and the report line of each.
 
 use quartzite_front::{AdcMode, AdcTake, FactDb, FieldRef, Items, LetValue, SenseTake};
 use quartzite_lir::Symbol;
@@ -8,7 +8,7 @@ use crate::rt::{AdcArm, AdcIn, internal, unsupported};
 use crate::types::MidFailure;
 
 // frob:accept DUP004 because="takes filters the let list for one take variant; count.rs does the same for another variant, and a generic helper would need a variant projection; drop when frob ~ZQQAAW6 ships"
-/// Every converter take, in source order.
+/// Every converter claim, in source order.
 pub(crate) fn takes(items: &Items) -> impl Iterator<Item = &AdcTake> {
     items.lets.iter().filter_map(|l| match &l.value {
         LetValue::AdcTake(t) => Some(t),
@@ -42,12 +42,12 @@ fn home(facts: &FactDb, block: &Symbol, field: &Symbol) -> Option<Symbol> {
     facts.register_of(block, field).map(|r| r.name.clone())
 }
 
-/// The startup input of each converter take.
+/// The startup input of each converter claim.
 ///
 /// The route's selector fields split by where they live: those in a register of the converter's
 /// block (`EXTSEL`, `EXTEN`) are the arguments of its `start_triggered` sequence, in the order the
 /// route states them; the rest are in the trigger timer's block (`MMS`) and are written before the
-/// converter starts. A continuous take has no route.
+/// converter starts. A continuous claim has no route.
 pub(crate) fn converters(items: &Items, facts: &FactDb) -> Result<Vec<AdcIn>, MidFailure> {
     takes(items)
         .map(|t| {
@@ -132,8 +132,8 @@ struct Group<'a> {
 
 /// The sample-time field of each channel and the sequence of a converter that reads `channels`:
 /// place `i` holds the `i`-th channel read and the length field holds the count less one. A
-/// triggered take of a block with a `results` record runs the injected group (`JSQ<n>`, `JL`);
-/// any other take runs the regular sequence (`SQ<n>`, `L`). The sample time is the take's, written
+/// triggered claim of a block with a `results` record runs the injected group (`JSQ<n>`, `JL`);
+/// any other claim runs the regular sequence (`SQ<n>`, `L`). The sample time is the claim's, written
 /// for every channel the converter reads.
 fn channel_sequence(
     facts: &FactDb,
@@ -192,8 +192,8 @@ macro_rules! seconds {
 }
 
 /// The register a channel read takes its counts from (decision N14-Q290): entry `i` of the
-/// `triggered` list for the `i`-th channel of a triggered take, the `continuous` field for a
-/// free-running take. `None` where the block states no `results` record or the list is shorter.
+/// `triggered` list for the `i`-th channel of a triggered claim, the `continuous` field for a
+/// free-running claim. `None` where the block states no `results` record or the list is shorter.
 pub(crate) fn result_place(
     items: &Items,
     facts: &FactDb,
@@ -222,8 +222,8 @@ pub(crate) fn result_of(items: &Items, facts: &FactDb, sense: &SenseTake) -> Opt
     Some(field.map_or_else(|| reg.to_string(), |f| format!("{reg}.{f}")))
 }
 
-/// One line per converter take: how it starts, the sample time and its field code, and the time
-/// one channel of a take reads is at most `(k + 1) * t_conv - t_sample` old for a sequence of k
+/// One line per converter claim: how it starts, the sample time and its field code, and the time
+/// one channel of a claim reads is at most `(k + 1) * t_conv - t_sample` old for a sequence of k
 /// channels (rule 8).
 pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
     let mut lines: Vec<String> = takes(items)

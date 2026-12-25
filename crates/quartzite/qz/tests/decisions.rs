@@ -105,7 +105,7 @@ fn blinky_still_builds() {
 fn no_supervise_root_is_q37202() {
     let c = blinky();
     assert_eq!(
-        codes(build(&c, &without_line(&c, "supervise ")), "no root"),
+        codes(build(&c, &without_line(&c, "watchdog ")), "no line"),
         ["Q37202"]
     );
 }
@@ -113,10 +113,10 @@ fn no_supervise_root_is_q37202() {
 #[test]
 fn a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303() {
     let c = blinky();
-    let none = edit(&c, "{ leaf blink; }", "{ }");
-    assert_eq!(codes(build(&c, &none), "no leaf"), ["Q37210"]);
-    let twice = edit(&c, "{ leaf blink; }", "{ leaf blink; leaf blink; }");
-    assert_eq!(codes(build(&c, &twice), "leaf twice"), ["Q34303"]);
+    let none = edit(&c, "{ watch blink; }", "{ }");
+    assert_eq!(codes(build(&c, &none), "no watch"), ["Q37210"]);
+    let twice = edit(&c, "{ watch blink; }", "{ watch blink; watch blink; }");
+    assert_eq!(codes(build(&c, &twice), "watch twice"), ["Q34303"]);
 }
 
 #[test]
@@ -208,8 +208,8 @@ fn a_relaxed_std_entry_needs_its_waiver() {
     .replace("waivers: 1 }", "waivers: 2 }");
     let src = src.replacen(
         src.lines()
-            .find(|l| l.starts_with("supervise "))
-            .expect("root"),
+            .find(|l| l.starts_with("watchdog "))
+            .expect("the watchdog line"),
         "",
         1,
     );

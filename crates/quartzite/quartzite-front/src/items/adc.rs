@@ -1,4 +1,4 @@
-//! The ADC take of a top-level `let` (quartzite 5.1a rule 8): the trigger route, the offset and the
+//! The ADC claim of a top-level `let` (quartzite 5.1a rule 8): the trigger route, the offset and the
 //! sample time, each read from the facts of the converter and of the part.
 
 use regolith_diag::Symbol;
@@ -10,7 +10,7 @@ use super::{Kind, R, Rd, Stop};
 use crate::types::{AdcMode, AdcTake, Let, LetValue, PeripheralFact};
 
 // frob:accept DUP002 because="adc, count and pwm takes each read one resource kind; the shared lines are the take lookup, the checks differ; drop when frob ~ZQQAAW6 ships"
-/// The `let` value of `board.<adc>.take(..)`; `None` when `v` is no converter take.
+/// The `let` value of `board.<adc>.claim(..)`; `None` when `v` is no converter claim.
 pub(super) fn read(
     rd: &mut Rd<'_>,
     v: &Val,
@@ -20,7 +20,7 @@ pub(super) fn read(
     let V::Call(segs, args) = &v.v else {
         return Ok(None);
     };
-    if segs.len() != 3 || segs[2] != "take" {
+    if segs.len() != 3 || segs[2] != "claim" {
         return Ok(None);
     }
     let rest = rd.board_path(segs, v.span)?;
@@ -45,15 +45,19 @@ pub(super) fn read(
     let args: Vec<Arg> = args.into_iter().cloned().collect();
     let (mode, sample) = if continuous.is_empty() {
         let [trigger, offset, sample] =
-            named(&args, &["trigger", "offset", "sample_time"], v.span)?[..]
+            named(&args, &["trigger", "offset", "min_sample_time"], v.span)?[..]
         else {
-            return Err(unsup(v.span, "take", "a take reads three named arguments"));
+            return Err(unsup(
+                v.span,
+                "claim",
+                "a claim reads three named arguments",
+            ));
         };
         let (Some(trigger), Some(offset), Some(sample)) = (trigger, offset, sample) else {
             return Err(unsup(
                 v.span,
-                "take",
-                "an ADC take states `trigger:`, `offset:` and `sample_time:`, or `continuous` and `sample_time:`",
+                "claim",
+                "an ADC claim states `trigger:`, `offset:` and `min_sample_time:`, or `continuous` and `min_sample_time:`",
             ));
         };
         let (timer, event, select) = route(rd, &p, &trigger.val, lets, failed)?;
@@ -65,11 +69,11 @@ pub(super) fn read(
         };
         (mode, sample)
     } else {
-        let [Some(sample)] = named(&args, &["sample_time"], v.span)?[..] else {
+        let [Some(sample)] = named(&args, &["min_sample_time"], v.span)?[..] else {
             return Err(unsup(
                 v.span,
-                "take",
-                "a continuous ADC take states `sample_time:` and nothing else",
+                "claim",
+                "a continuous ADC claim states `min_sample_time:` and nothing else",
             ));
         };
         (AdcMode::Continuous, sample)
@@ -173,7 +177,7 @@ fn sample_time(rd: &mut Rd<'_>, p: &PeripheralFact, v: &Val, want: &Exact) -> R<
         "Q43018",
         v.span,
         format!(
-            "`sample_time: {text}` is not a sample time of `{}`; the facet gives {} s at this clock",
+            "`min_sample_time: {text}` is not a sample time of `{}`; the facet gives {} s at this clock",
             p.name,
             options.join(" s, ")
         ),

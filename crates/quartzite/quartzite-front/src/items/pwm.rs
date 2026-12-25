@@ -1,5 +1,5 @@
-//! The PWM takes of the top-level `let` lines: timer, channel and `std.pwm3` (quartzite 5.1a).
-//! Each take is solved here: prescaler, reload, dead-time code and startup compare value.
+//! The PWM claims of the top-level `let` lines: timer, channel and `std.pwm3` (quartzite 5.1a).
+//! Each claim is solved here: prescaler, reload, dead-time code and startup compare value.
 
 use regolith_diag::Symbol;
 use regolith_num::{Exact, NumError};
@@ -22,7 +22,7 @@ pub(super) fn read(
     failed: &[String],
 ) -> R<Option<LetValue>> {
     match &v.v {
-        V::Call(segs, args) if segs.len() == 3 && segs[2] == "take" => {
+        V::Call(segs, args) if segs.len() == 3 && segs[2] == "claim" => {
             let rest = rd.board_path(segs, v.span)?;
             let name = Symbol::new(rest[0].clone());
             match rd.facts.peripheral(&name) {
@@ -77,8 +77,8 @@ pub(super) fn absent(
     absent_in(rd, s, (name, layer, &part), thing, fix)
 }
 
-/// A take of `name` where the part facet has no peripheral row of that name: `Q07009` when `name` is
-/// `<family><digits>` (a `usart2` the part does not declare), else `None` (some other take form).
+/// A claim of `name` where the part facet has no peripheral row of that name: `Q07009` when `name` is
+/// `<family><digits>` (a `usart2` the part does not declare), else `None` (some other claim form).
 pub(super) fn undeclared(
     rd: &mut Rd<'_>,
     s: Span,
@@ -95,7 +95,7 @@ pub(super) fn undeclared(
         name,
         "part facet",
         &format!("peripheral row `{name}`"),
-        "take a peripheral the part facet declares",
+        "claim a peripheral the part facet declares",
     ))
 }
 
@@ -160,7 +160,7 @@ pub(super) fn need_window(rd: &mut Rd<'_>, s: Span, watchdog: &Symbol) -> R<()> 
         s,
         ("window", "block", block.as_str()),
         "a window register",
-        "remove `window`, or name a window watchdog as the root",
+        "remove `window`, or name a window watchdog on the line",
     ))
 }
 
@@ -169,7 +169,7 @@ pub(super) fn twice(rd: &mut Rd<'_>, s: Span, what: String, first: &regolith_dia
     rd.user("Q43001", s, &[("r", what), ("site", site)])
 }
 
-/// `Q43001` when the peripheral `name` is already taken (the span of the first take is `first`).
+/// `Q43001` when the peripheral `name` is already claimed (the span of the first claim is `first`).
 pub(super) fn once(
     rd: &mut Rd<'_>,
     at: Span,
@@ -183,7 +183,7 @@ pub(super) fn once(
     Err(twice(rd, at, format!("`{alias}.{name}`"), first))
 }
 
-/// The named arguments of a take: each name of `names` at most once and no other argument.
+/// The named arguments of a claim: each name of `names` at most once and no other argument.
 pub(super) fn named<'v>(args: &'v [Arg], names: &[&str], at: Span) -> R<Vec<Option<&'v Arg>>> {
     let mut out = vec![None; names.len()];
     for a in args {
@@ -197,7 +197,7 @@ pub(super) fn named<'v>(args: &'v [Arg], names: &[&str], at: Span) -> R<Vec<Opti
                 return Err(unsup(
                     a.name_span.unwrap_or(at),
                     a.name.as_deref().unwrap_or("argument"),
-                    format!("this take reads each of `{}:` once", names.join(":`, `")),
+                    format!("this claim reads each of `{}:` once", names.join(":`, `")),
                 ));
             }
         }
@@ -342,9 +342,9 @@ pub(super) fn kernel_clock(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<Ex
 pub(super) fn kernel_band(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<(Exact, Exact)> {
     let hz = match rd.board.sysclk_hz() {
         Ok(Some(hz)) => hz,
-        Ok(None) => return Err(unsup(s, "take", "PWM on the reset clock is not built")),
+        Ok(None) => return Err(unsup(s, "claim", "PWM on the reset clock is not built")),
         Err(FrontFailure::Defect(FrontDefect::Unsupported(what))) => {
-            return Err(unsup(s, "take", format!("{what} is not built")));
+            return Err(unsup(s, "claim", format!("{what} is not built")));
         }
         Err(FrontFailure::User(ds)) => {
             rd.diags.extend(ds);
@@ -385,7 +385,7 @@ fn word_of<'v>(rd: &Rd<'_>, a: &'v Arg, words: &[&str]) -> R<&'v str> {
     }
 }
 
-/// `board.<tim>.take(at:, count:, repeat:, break:)`.
+/// `board.<tim>.claim(at:, count:, repeat:, break:)`.
 #[allow(clippy::too_many_lines)] // one argument after another, each with its refusal
 fn timer_take(
     rd: &mut Rd<'_>,
@@ -404,13 +404,15 @@ fn timer_take(
     }
     let [at, count, repeat, brk] = named(args, &["at", "count", "repeat", "break"], span)?[..]
     else {
-        return Err(Stop::Defect(FrontDefect::Internal("take arguments".into())));
+        return Err(Stop::Defect(FrontDefect::Internal(
+            "claim arguments".into(),
+        )));
     };
     let (Some(at), Some(count)) = (at, count) else {
         return Err(unsup(
             span,
-            "take",
-            "a timer take states `at:` and `count:`",
+            "claim",
+            "a timer claim states `at:` and `count:`",
         ));
     };
     let center = word_of(rd, count, &["center", "edge"])? == "center";
@@ -504,7 +506,7 @@ fn timer_take(
     })
 }
 
-/// The timer take that the handle `name` holds.
+/// The timer claim that the handle `name` holds.
 pub(super) fn timer_handle(
     rd: &mut Rd<'_>,
     name: &str,
@@ -568,13 +570,13 @@ fn split(rd: &mut Rd<'_>, s: Span, net: &Symbol, other: &Symbol, held: (&Symbol,
         "Q43003",
         s,
         format!(
-            "`{alias}.{net}` is the pair pin of `{alias}.{other}`, taken by {timer}.ch({ch}); \
-             take both with `out:` and `out_n:` of that channel"
+            "`{alias}.{net}` is the pair pin of `{alias}.{other}`, claimed by {timer}.ch({ch}); \
+             claim both with `out:` and `out_n:` of that channel"
         ),
     )
 }
 
-/// The channel take that holds channel `ch` of `timer`.
+/// The channel claim that holds channel `ch` of `timer`.
 fn holder<'l>(lets: &'l [Let], timer: &Symbol, ch: u8) -> Option<(&'l Let, &'l PwmChannel)> {
     lets.iter().find_map(|l| match &l.value {
         LetValue::PwmChannel(c) if c.timer == *timer && c.channel == ch => Some((l, c)),
@@ -714,7 +716,7 @@ fn channel_take(
     lets: &[Let],
 ) -> R<PwmChannel> {
     let Some(p) = rd.facts.peripheral(&take.timer).cloned() else {
-        return Err(Stop::Defect(FrontDefect::Internal("taken timer".into())));
+        return Err(Stop::Defect(FrontDefect::Internal("claimed timer".into())));
     };
     let timer = take.timer.clone();
     let (mut channels, mut pairs) = (0, 0);
@@ -753,10 +755,12 @@ fn channel_take(
     let [out, out_n, dead_time, duty] =
         named(args, &["out", "out_n", "dead_time", "duty"], span)?[..]
     else {
-        return Err(Stop::Defect(FrontDefect::Internal("take arguments".into())));
+        return Err(Stop::Defect(FrontDefect::Internal(
+            "claim arguments".into(),
+        )));
     };
     let Some(out) = out else {
-        return Err(unsup(span, "pwm", "a channel take states `out:`"));
+        return Err(unsup(span, "pwm", "a channel claim states `out:`"));
     };
     if let Some(n) = out_n {
         let at = n.name_span.unwrap_or(n.val.span);
@@ -903,7 +907,7 @@ fn pwm3(rd: &mut Rd<'_>, span: Span, args: &[Arg], lets: &[Let], failed: &[Strin
 }
 
 /// `board.<net>.output(..)`: refused as `Q43003` when the net is the other pin of a pair a
-/// channel holds; an output take is otherwise not built.
+/// channel holds; an output claim is otherwise not built.
 fn output_take(rd: &mut Rd<'_>, segs: &[String], _args: &[Arg], span: Span, lets: &[Let]) -> R<()> {
     let rest = rd.board_path(&segs[..2], span)?;
     let net = Symbol::new(rest[0].clone());

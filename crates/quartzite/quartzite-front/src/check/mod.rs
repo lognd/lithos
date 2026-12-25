@@ -18,7 +18,7 @@ use crate::types::{Ceilings, Checked, File, FrontDefect, FrontFailure, Refusal};
 /// Parse, lower, `resolve_and_type` and read the items of a program.
 ///
 /// # Errors
-/// [`FrontFailure::User`] holds registered codes only (`R10214 spelling_retired`,
+/// [`FrontFailure::User`] holds registered codes only (`R10214 other_language_word`,
 /// `R20201 name_unresolved`, `Q07009 hardware_absent`, `Q07216 decision_startup_identity_missing`,
 /// `R26344 waiver_ceiling_exceeded`, the policy rows of 27.5 and their kin); a form outside the
 /// subset is `FrontDefect::UnsupportedAt` naming it with its file, line and column.

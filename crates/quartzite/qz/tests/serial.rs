@@ -1,4 +1,4 @@
-//! A serial port take (quartzite 19.1, ticket ~WFBPH7Q) built from source and run on the emulator:
+//! A serial port claim (quartzite 19.1, ticket ~WFBPH7Q) built from source and run on the emulator:
 //! startup enables the port's clock, writes the divisor and the frame, enables the port, then moves
 //! the pins to their alternate function. The facts are the g4 fixtures with the serial fixtures of
 //! `conformance/quartzite/_fixtures/serial/` laid over them. Chip data there is not verified
@@ -141,7 +141,7 @@ fn reset_run(b: &Built) -> (Vec<(u64, u64)>, Vec<u64>) {
     (stores, all)
 }
 
-const TAKE: &str = "let console = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);";
+const TAKE: &str = "let console = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);";
 
 #[test]
 fn a_serial_port_is_enabled_framed_and_given_its_pins_by_startup() {
@@ -192,7 +192,7 @@ fn a_serial_port_is_enabled_framed_and_given_its_pins_by_startup() {
 fn a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image() {
     // 20 MHz at a 170 MHz kernel clock: no divisor reaches it within the 2% profile limit.
     let f = build(
-        "let console = board.usart1.take(baud: 20_000_000, frame: .8n1, tx_queue: 8, tx: board.pa9);",
+        "let console = board.usart1.claim(baud: 20_000_000, frame: .8n1, tx_queue: 8, tx: board.pa9);",
     )
     .expect_err("an unreachable baud is refused");
     let ProgramFailure::User(ds) = f else {

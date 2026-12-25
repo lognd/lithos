@@ -86,12 +86,12 @@ pub struct Context {
     pub releases: Vec<Release>,
 }
 
-/// One taken resource (Rule T, 20.0): a row of the runtime ledger.
+/// One claimed resource (Rule T, 20.0): a row of the runtime ledger.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Taken {
     /// The resource, without the board alias.
     pub resource: Symbol,
-    /// Who demanded it: a `runtime` key, a context name or `root`.
+    /// Who demanded it: a `runtime` key, a context name or `watchdog`.
     pub demander: Symbol,
     /// Its MMIO extent `[lo, hi)`; `None` for a vector.
     pub extent: Option<(u64, u64)>,

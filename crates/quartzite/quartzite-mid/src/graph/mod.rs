@@ -1,11 +1,11 @@
 //! Stage 3: the context graph (package WP-M1; quartzite 20.0, 20.4, 29.5.5).
 //!
 //! Contexts in the unit order of 29.5.5 (decision N14-Q249), derived levels (0 the most urgent), the
-//! release table of the tick, the taken resources in ledger order (Rule T, 20.0; order of N14-Q250), the
+//! release table of the tick, the claimed resources in ledger order (Rule T, 20.0; order of N14-Q250), the
 //! `runtime:` line of the build report (20.0 rule 4) and the list of checks this build does not run
 //! (N14-Q252).
 //!
-//! Slice subset: a periodic tick, `run` lines, a `budget_timer` monitor, a supervision root whose kick is
+//! Slice subset: a periodic tick, `run` lines, a `budget_timer` monitor, a `watchdog` line whose kick is
 //! a step of the tick row, `task_level: pended`. Anything else stage 3 would need is
 //! [`MidDefect::Unsupported`] naming it.
 
@@ -19,7 +19,7 @@ use crate::types::{
     Context, ContextKind, MidDefect, MidFailure, Release, Taken, UNCHECKED_SLICE_2,
 };
 
-/// Contexts, levels, taken resources and the release table of one program.
+/// Contexts, levels, claimed resources and the release table of one program.
 #[derive(Debug, Clone)]
 pub struct Graph {
     contexts: Vec<Context>,
@@ -270,7 +270,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     } else {
         format!("runtime: {}", services.join(", "))
     };
-    // The report line of each PWM take follows the `runtime:` line (5.1a rule 1).
+    // The report line of each PWM claim follows the `runtime:` line (5.1a rule 1).
     let ledger_line = std::iter::once(ledger_line)
         .chain(crate::pwm::report(items, facts))
         .chain(crate::pwm::commit_report(items))
@@ -361,7 +361,7 @@ impl Graph {
     pub fn contexts(&self) -> &[Context] {
         &self.contexts
     }
-    /// The taken resources in ledger order (29.5.5, order of the generated startup).
+    /// The claimed resources in ledger order (29.5.5, order of the generated startup).
     // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
     // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources
     pub fn taken(&self) -> &[Taken] {
@@ -404,7 +404,7 @@ fn empty_runtime(items: &Items) -> Runtime {
     Runtime::empty(items.policy.span.clone())
 }
 
-/// `Q43001 resource_taken_twice` (19.1): each `run` argument takes its pin, and a pin has one
+/// `Q43001 claimed_twice` (19.1): each `run` argument takes its pin, and a pin has one
 /// owner, so a second argument naming the same pin is refused.
 fn one_owner(items: &Items, board: &Board) -> Result<(), MidFailure> {
     let mut taken: Vec<(&Symbol, String)> = Vec::new();
@@ -510,8 +510,8 @@ fn policy_word<'i>(items: &'i Items, key: &str) -> Option<&'i str> {
 /// The open decisions of stage 3 (quartzite 16.2, 21.4, 27.5): under `startup.reset_cause:
 /// must_read` (or unset) a program with no top-level `let <x> = board.reset_cause;` is `Q37203
 /// decision_reset_cause_unread`; under `supervision.watchdog: required` (or unset) a program with
-/// an `every` task and no `supervise` root is `Q37202 decision_watchdog_missing`, with a root each
-/// task named by no leaf is `Q37210 unsupervised_context`, and a task named by two leaves is
+/// an `every` task and no `watchdog` line is `Q37202 decision_watchdog_missing`, with a line each
+/// task that no `watch` names is `Q37210 unsupervised_context`, and a task named twice is
 /// `Q34303 wdt_task_listed_twice`. A relaxed entry is a counted waiver checked at stage 1.
 fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
     let mut ds = Vec::new();
@@ -536,7 +536,7 @@ fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
                         Diagnostic::new(code("Q37202"))
                             .arg("task", r.task.as_str())
                             .arg("watchdog", watchdog.clone())
-                            .arg("tick or leaf", "the tick")
+                            .arg("tick or task", "the tick")
                             .arg(
                                 "listed alternatives",
                                 "`supervision.watchdog: optional assumed(because: \"..\", \
@@ -544,9 +544,8 @@ fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
                             )
                             .span(r.span.clone())
                             .note(format!(
-                                "`{}` runs `every` and nothing supervises it; write `supervise \
-                                 root: Watchdog({watchdog}) every <d> {{ leaf {}; }}` \
-                                 (quartzite 21.4)",
+                                "`{}` runs `every` and nothing watches it; write `watchdog \
+                                 {watchdog} every <d> {{ watch {}; }}` (quartzite 21.4)",
                                 r.task, r.task
                             )),
                     );
@@ -559,7 +558,7 @@ fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
                         ds.push(
                             Diagnostic::new(code("Q34303"))
                                 .span(root.span.clone())
-                                .note(format!("`leaf {l};` is written twice; write it once")),
+                                .note(format!("`watch {l};` is written twice; write it once")),
                         );
                     }
                     seen.push(l.as_str());
@@ -576,8 +575,8 @@ fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
                                 .arg("c", r.task.as_str())
                                 .span(r.span.clone())
                                 .note(format!(
-                                    "`{}` runs `every` and no `leaf` of the root names it; add \
-                                     `leaf {};` to the root (quartzite 21.4)",
+                                    "`{}` runs `every` and no `watch` names it; add \
+                                     `watch {};` to the `watchdog` line (quartzite 21.4)",
                                     r.task, r.task
                                 )),
                         );
@@ -593,7 +592,7 @@ fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
     }
 }
 
-/// The watchdog a `supervise root` takes on this part, as the program writes it: the first
+/// The watchdog a `watchdog` line names on this part, as the program writes it: the first
 /// peripheral of the part named as a watchdog, or a description when the part states none.
 fn watchdog_of(facts: &FactDb) -> String {
     ["iwdg", "wdt", "wdog", "wwdg"]
@@ -619,9 +618,9 @@ fn default_candidates(facts: &FactDb, entry: &str) -> Option<String> {
 }
 
 /// The generated panic path resets by the watchdog it stops kicking (29.5.5: the part states no
-/// reset sequence), so with no supervision root it waits forever. Where the monitor can route an
+/// reset sequence), so with no `watchdog` line it waits forever. Where the monitor can route an
 /// overrun to it (a `budget_timer:` and a `run` line), the program is a plain refusal (N14-L429)
-/// naming the `panic:` entry and the root to write, from `check` and `build` alike.
+/// naming the `panic:` entry and the line to write, from `check` and `build` alike.
 fn panic_needs_watchdog(items: &Items, rt: &Runtime) -> Result<(), MidFailure> {
     if items.root.is_some() || rt.budget_timer.is_none() || items.runs.is_empty() {
         return Ok(());
@@ -634,9 +633,9 @@ fn panic_needs_watchdog(items: &Items, rt: &Runtime) -> Result<(), MidFailure> {
         form: "panic".to_owned(),
         span: rt.span.clone(),
         what: format!(
-            "`panic: {word}` with no supervision root: this toolchain resets only by the \
+            "`panic: {word}` with no `watchdog` line: this toolchain resets only by the \
              watchdog, so the panic path an overrun of `budget_timer:` enters would wait forever; \
-             write `supervise root: Watchdog(board.<w>) every <d> {{ leaf <task>; }}`"
+             write `watchdog board.<w> every <d> {{ watch <task>; }}`"
         ),
     })))
 }
@@ -899,7 +898,7 @@ fn extent(facts: &FactDb, p: &Symbol) -> Result<(u64, u64), MidFailure> {
 }
 
 /// The runtime ledger (Rule T, 20.0) in ledger order (29.5.5, N14-Q250): the `runtime` entries in the
-/// key order of 20.4, the program's takes in source order, the root; then each register block the
+/// key order of 20.4, the program's claims in source order, the watchdog; then each register block the
 /// generated code writes for those rows (gates, level, enable and pend fields, the vector base, the
 /// reset cause, the clock floor item's blocks), once, with the demander that first needs it, so that
 /// no generated access lies outside the ledger (`Q84420 runtime_ledger_escape`, not run: `ledger_escape`).
@@ -939,11 +938,11 @@ fn ledger(
             .ok_or_else(|| internal(format!("cache {c} has no caches entry")))?;
         rows.push(row(c, "cache", Some(extent(facts, &f.on.peripheral)?)));
     }
-    // A PWM take holds its timer, and each port of a channel's pins once (5.1a).
+    // A PWM claim holds its timer, and each port of a channel's pins once (5.1a).
     for l in &items.lets {
         let held: Vec<&Symbol> = match &l.value {
             LetValue::PwmTimer(t) => vec![&t.timer],
-            // A converter take holds the converter and, below, the vectors of its events.
+            // A converter claim holds the converter and, below, the vectors of its events.
             LetValue::AdcTake(t) => vec![&t.converter],
             // A counted timer holds the ports of its two input pins.
             LetValue::Count(c) => std::iter::once(&c.timer)
@@ -953,9 +952,9 @@ fn ledger(
             LetValue::Usart(u) => std::iter::once(&u.peripheral)
                 .chain([&u.tx, &u.rx].into_iter().flatten().map(|p| &p.port))
                 .collect(),
-            // A spi take holds its peripheral: its row brings the clock gate in S4.
+            // A spi claim holds its peripheral: its row brings the clock gate in S4.
             LetValue::Spi(s) => vec![&s.peripheral],
-            // An I2C take holds its peripheral: `start_i2c` runs in S4.
+            // An I2C claim holds its peripheral: `start_i2c` runs in S4.
             LetValue::I2c(t) => vec![&t.peripheral],
             LetValue::PwmChannel(c) => std::iter::once(&c.out)
                 .chain(&c.out_n)
@@ -969,7 +968,7 @@ fn ledger(
             }
             rows.push(row(r, l.name.as_str(), Some(extent(facts, r)?)));
         }
-        // A continuous take takes no vector: it raises no event (D10).
+        // A continuous claim takes no vector: it raises no event (D10).
         if let LetValue::AdcTake(t) = &l.value
             && matches!(t.mode, AdcMode::Triggered { .. })
         {
@@ -988,7 +987,7 @@ fn ledger(
             let pin = board
                 .pin(a)
                 .ok_or_else(|| internal(format!("board.{a} has no MCU pin")))?;
-            // the take is the port's register block, once for all its pins
+            // the claim is the port's register block, once for all its pins
             if rows.iter().any(|t| t.resource == pin.port) {
                 continue;
             }
@@ -1002,7 +1001,7 @@ fn ledger(
     if let Some(root) = &items.root {
         rows.push(row(
             &root.watchdog,
-            "root",
+            "watchdog",
             Some(extent(facts, &root.watchdog)?),
         ));
     }

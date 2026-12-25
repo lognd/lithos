@@ -1,4 +1,4 @@
-//! The PWM take cases and the `fn` body cases of the quartzite corpus (quartzite 5.1a, 3.1, 7.1,
+//! The PWM claim cases and the `fn` body cases of the quartzite corpus (quartzite 5.1a, 3.1, 7.1,
 //! 8.1), run on the board of `examples/bldc_esc`: each case fragment follows that firmware's
 //! preamble in a scratch copy of the workspace, and `qz check` refuses the `refuse` side at the
 //! stated place and accepts the other.
@@ -9,7 +9,7 @@ use std::process::Command;
 use quartzite_corpus::repo_root;
 
 const CASES: [&str; 26] = [
-    "Q43001_resource_taken_twice",
+    "Q43001_claimed_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
     "Q43005_linear_value_used_twice__pwm3_channel_twice",
@@ -18,10 +18,10 @@ const CASES: [&str; 26] = [
     "Q43017_dead_time_unrepresentable",
     "R20201_name_unresolved__gate_net_in_no_role",
     "Q43018_sample_time_not_in_facet",
-    "Q43018_sample_time_not_in_facet__continuous_take",
+    "Q43018_sample_time_not_in_facet__continuous_claim",
     "Q03501_pin_role_unavailable__sense_chain_other_converter",
     "Q03501_pin_role_unavailable__sense_chain_other_channel",
-    "Q43001_resource_taken_twice__sense_channel_twice",
+    "Q43001_claimed_twice__sense_channel_twice",
     "Q03301_route_none__adc_trigger_no_route",
     "Q03306_vector_unknown__adc_trigger_event_unknown",
     "Q07009_hardware_absent__timer_without_encoder",
@@ -440,7 +440,7 @@ fn the_fact_cases_refuse_and_accept() {
     clean(&ws);
 }
 
-/// The takes of the shipped firmware's first six `let` lines on tim1 build into an image: the
+/// The claims of the shipped firmware's first six `let` lines on tim1 build into an image: the
 /// timer and its ports are held, and the report states what was solved (5.1a rule 1).
 #[test]
 fn the_shipped_takes_build_and_are_reported() {
@@ -518,7 +518,7 @@ fn the_tim3_count_builds_and_is_reported() {
     clean(&ws);
 }
 
-/// The first `adc1` take of the shipped firmware builds after the timer it triggers from: the
+/// The first `adc1` claim of the shipped firmware builds after the timer it triggers from: the
 /// converter is brought up, calibrated, given its sample time and route, and armed, and the
 /// report states the route and the times (5.1a rule 8).
 #[test]
@@ -582,7 +582,7 @@ fn the_adc1_take_builds_and_is_reported() {
     clean(&ws);
 }
 
-/// The two channels of the triggered `adc1` take are the converter's injected group (D11, quartzite
+/// The two channels of the triggered `adc1` claim are the converter's injected group (D11, quartzite
 /// 12.2): JSQR holds the length, the two channels and the route's selectors, and the regular
 /// sequence register SQR1 (0x30) is written by the free-running `adc2` only, never by `adc1`.
 fn injected_group_is_programmed(ws: &Path) {
@@ -611,7 +611,7 @@ fn injected_group_is_programmed(ws: &Path) {
 }
 
 /// The sample times the facet states for a converter (cuprite `adc.t_sample_options`, in ADC
-/// clock cycles) are the `cycles` of the `sample` record the take reads (N14-Q288).
+/// clock cycles) are the `cycles` of the `sample` record the claim reads (N14-Q288).
 #[test]
 fn the_sample_record_cycles_are_the_facet_sample_options() {
     let root = repo_root().join("examples/bldc_esc/pkgs/lib.st");
@@ -646,7 +646,7 @@ fn an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release() {
         ws.join("firmware/esc.qz"),
         format!(
             "{}{}\ntask probe() {{ }}\nadc1.eos -> run probe() deadline 40us budget 18us;\n\
-             supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% {{ leaf probe; }}\n",
+             watchdog board.iwdg every 250ms startup 1.5s window 50% {{ watch probe; }}\n",
             preamble(&shipped),
             takes.join("\n")
         )
@@ -667,7 +667,7 @@ fn an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release() {
     clean(&ws);
 }
 
-/// The serial take cases (quartzite 19.1, ticket ~WFBPH7Q). The part facet of the ESC workspace
+/// The serial claim cases (quartzite 19.1, ticket ~WFBPH7Q). The part facet of the ESC workspace
 /// gets the serial fixtures laid over it: `usart1` with its gate and kernel clock, the `usart1`
 /// alternate functions of `pa9` and `pa10`, and the `uart` clock of the solved run state. The
 /// chip rows are not verified against a datasheet.
@@ -705,7 +705,7 @@ fn the_serial_take_cases_refuse_and_accept() {
     clean(&ws);
 }
 
-/// The I2C take cases (quartzite 19.1, N14-L471). The ESC workspace gets the I2C timing fixtures
+/// The I2C claim cases (quartzite 19.1, N14-L471). The ESC workspace gets the I2C timing fixtures
 /// laid over its part facet and an `i2c_bus` line in the board's values. The chip rows are
 /// fixtures, not verified against RM0440.
 /// This checkout, by the manifest of this crate: `repo_root` of the corpus crate is fixed at its build.
@@ -810,14 +810,14 @@ fn the_i2c_cases_refuse_and_accept() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// The SPI take cases (quartzite 12.4, 19.1, N14-L494): the ESC workspace gets a gated `spi1` row with
+/// The SPI claim cases (quartzite 12.4, 19.1, N14-L494): the ESC workspace gets a gated `spi1` row with
 /// a kernel clock and the SPI fixtures laid over its part facet. Chip rows are fixtures, not verified
 /// against RM0440.
 const SPI_CASES: [&str; 4] = [
-    "quartzite/Q03512_elec_spi_clock_above_max__spi_take",
+    "quartzite/Q03512_elec_spi_clock_above_max__spi_claim",
     "quartzite/Q07009_hardware_absent__spi_no_divider",
     "quartzite/Q07009_hardware_absent__spi_max_unstated",
-    "quartzite/Q07208_decision_spi_sck_missing__spi_take",
+    "quartzite/Q07208_decision_spi_sck_missing__spi_claim",
 ];
 
 #[test]
@@ -879,7 +879,7 @@ fn the_const_operand_cases_refuse_and_accept() {
     clean(&ws);
 }
 
-/// The page `docs/using_qz.md` names what is built (ticket ~1W044E6): the `qz test` verb, each take that
+/// The page `docs/using_qz.md` names what is built (ticket ~1W044E6): the `qz test` verb, each claim that
 /// lowers and the two boolean forms; a name below is a thing a decision row says is built.
 #[test]
 fn the_using_page_names_what_is_built() {

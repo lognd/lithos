@@ -1,4 +1,4 @@
-//! The serial port takes of a program (quartzite 19.1): what startup writes for each port, and the
+//! The serial port claims of a program (quartzite 19.1): what startup writes for each port, and the
 //! report line of each. The port is initialised only: the transmit queue, the interrupts and every
 //! use of the handle are not built (the transmit path is R4).
 
@@ -6,7 +6,7 @@ use quartzite_front::{Items, LetValue, UartParity, UsartTake};
 
 use crate::rt::UsartIn;
 
-/// Every serial port take, in source order.
+/// Every serial port claim, in source order.
 fn takes(items: &Items) -> Vec<&UsartTake> {
     let mut out = Vec::new();
     for l in &items.lets {
@@ -17,7 +17,7 @@ fn takes(items: &Items) -> Vec<&UsartTake> {
     out
 }
 
-/// The startup input of each serial port take.
+/// The startup input of each serial port claim.
 pub(crate) fn ports(items: &Items) -> Vec<UsartIn> {
     takes(items)
         .into_iter()

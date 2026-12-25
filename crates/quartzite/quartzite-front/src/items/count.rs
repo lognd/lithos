@@ -1,5 +1,5 @@
 //! The encoder count of a top-level `let`: `board.<timer>.count(per_rev: n)` (quartzite 12.1).
-//! The timer's two channels are the board's encoder nets; the take sets the reload to `per_rev - 1`.
+//! The timer's two channels are the board's encoder nets; the claim sets the reload to `per_rev - 1`.
 
 use regolith_diag::Symbol;
 use regolith_syntax::Span;
@@ -13,7 +13,7 @@ use crate::types::{CountTake, Let, LetValue, PwmPin, TimeCap};
 /// The channels of a timer's encoder inputs, `tim3.ch1` and `tim3.ch2`.
 const INPUTS: [u8; 2] = [1, 2];
 
-/// The `let` value of `board.<timer>.count(..)`; `None` when `v` is no count take.
+/// The `let` value of `board.<timer>.count(..)`; `None` when `v` is no count claim.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
     let V::Call(segs, args) = &v.v else {
         return Ok(None);

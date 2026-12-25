@@ -15,7 +15,7 @@ const RUN: [&str; 1] = ["Q10321_spelling_deleted_policy_entry"];
 /// `(case dir, needs)`: the case is written, its emitter is not built or does not yet agree.
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
-const PENDING: [(&str, &str); 50] = [
+const PENDING: [(&str, &str); 49] = [
     // observed: refuse Q10301 at the case position (holds)
     //           accept not built `fn`
     (
@@ -216,12 +216,6 @@ const PENDING: [(&str, &str); 50] = [
     (
         "Q10344_spelling_tf_fs_parameter",
         "emitter ticket unfiled: Q10344",
-    ),
-    // observed: refuse R10201 syntax_unexpected at 13:1
-    //           accept Q37202 decision_watchdog_missing at 12:1
-    (
-        "Q10347_watchdog_block_retired",
-        "emitter ticket unfiled: Q10347",
     ),
     // observed: refuse Q37209 decision_task_deadline_missing at 13:1
     //           accept Q37209 decision_task_deadline_missing at 13:1

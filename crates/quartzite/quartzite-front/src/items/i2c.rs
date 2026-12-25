@@ -1,8 +1,8 @@
-//! The I2C master take of a top-level `let`: `board.<i2c>.take(speed: 400kHz)` (quartzite 19.1,
-//! N14-L471 and its follow-up row). A take without `speed:` is `Q07207`. The speed becomes the
+//! The I2C master claim of a top-level `let`: `board.<i2c>.claim(speed: 400kHz)` (quartzite 19.1,
+//! N14-L471 and its follow-up row). A claim without `speed:` is `Q07207`. The speed becomes the
 //! `TIMINGR` word by a lookup in the chip-data `timingr` table of the peripheral's block, never by
 //! a solver: each row states a (kernel clock, speed) pair, the word, and the rise time, fall time
-//! and filter settings the word was computed for. The take refuses, fail closed:
+//! and filter settings the word was computed for. The claim refuses, fail closed:
 //!
 //! - a (kernel clock, speed) pair no row states: `Q07009 hardware_absent`;
 //! - a board that states no `i2c_bus.<name>` rise or fall time: `Q07009 hardware_absent`;
@@ -21,7 +21,7 @@ use super::usart::take_path;
 use super::{Kind, R, Rd};
 use crate::types::{I2cTake, Let, LetValue, PeripheralFact, TimingFact};
 
-/// The `let` value of `board.<i2c>.take(..)`; `None` when `v` is no I2C take.
+/// The `let` value of `board.<i2c>.claim(..)`; `None` when `v` is no I2C claim.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
     let Some(rest) = take_path(rd, v)? else {
         return Ok(None);
@@ -69,18 +69,18 @@ pub(super) fn whole_hz(x: &Exact) -> Option<u32> {
     (Exact::from_int(n) == *x).then(|| u32::try_from(n).ok())?
 }
 
-/// The checks and the table lookup of an I2C master take of `p`.
+/// The checks and the table lookup of an I2C master claim of `p`.
 #[allow(clippy::too_many_lines)] // one refusal after another, each with its code
 fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<I2cTake> {
     let name = &p.name;
-    // Each argument but `speed:` is a form the spec does not give an I2C master take.
+    // Each argument but `speed:` is a form the spec does not give an I2C master claim.
     if let Some(a) = args.iter().find(|a| a.name.as_deref() != Some("speed")) {
         let arg = a.name.as_deref().unwrap_or("a positional argument");
         return Err(unsup(
             a.name_span.unwrap_or(span),
             arg,
             format!(
-                "`{name}.take(..)`: `{arg}` is not an I2C take argument; an I2C master states `speed:` only (19.1)"
+                "`{name}.claim(..)`: `{arg}` is not an I2C claim argument; an I2C master states `speed:` only (19.1)"
             ),
         ));
     }
@@ -96,7 +96,7 @@ fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<I2cT
         return Err(unsup(
             span,
             "speed",
-            format!("`{name}.take(..)`: `speed:` is written once"),
+            format!("`{name}.claim(..)`: `speed:` is written once"),
         ));
     };
     let asked = rd.qty(&speed.val, Kind::Freq)?;
@@ -105,16 +105,16 @@ fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<I2cT
             .unsupported_val_as(&speed.val, "a whole number of Hz")
             .into());
     };
-    // The block states the sequence and the table, or the take has nothing to lower to.
+    // The block states the sequence and the table, or the claim has nothing to lower to.
     super::pwm::need(rd, span, name, "start_i2c")?;
     // The kernel clock is one point: a band is not a row key (fail closed).
     let (lo, hi) = kernel_band(rd, p, span)?;
     let Some(kernel_hz) = (lo == hi).then(|| whole_hz(&lo)).flatten() else {
         return Err(unsup(
             span,
-            "take",
+            "claim",
             format!(
-                "`{name}.take(speed: ..)`: the kernel clock is a band, not one frequency; a `timingr` row states one"
+                "`{name}.claim(speed: ..)`: the kernel clock is a band, not one frequency; a `timingr` row states one"
             ),
         ));
     };
@@ -144,7 +144,7 @@ fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<I2cT
         ));
     };
     let row = row.clone();
-    // The board states the edge times of its bus, or the take refuses by name (fail closed).
+    // The board states the edge times of its bus, or the claim refuses by name (fail closed).
     let bus = rd.board.i2c_bus(name).cloned();
     let (Some(rise), Some(fall)) = (
         bus.as_ref().and_then(|b| b.rise.clone()),
@@ -160,7 +160,7 @@ fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<I2cT
             span,
             &missing,
             "board netlist",
-            &format!("the {} the take compares with row `{}`", missing, row.name),
+            &format!("the {} the claim compares with row `{}`", missing, row.name),
             &format!(
                 "state `i2c_bus: {{ {name}: {{ rise: <time>, fall: <time> }} }}` in the board netlist"
             ),
@@ -201,7 +201,7 @@ fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<I2cT
             span,
             "speed",
             format!(
-                "`{name}.take(..)`: {speed_hz} Hz is above 1 MHz; no I2C mode rise limit is stated"
+                "`{name}.claim(..)`: {speed_hz} Hz is above 1 MHz; no I2C mode rise limit is stated"
             ),
         ));
     }

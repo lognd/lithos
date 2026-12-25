@@ -136,7 +136,7 @@ fn serial_facts() -> Inputs {
     files
 }
 
-/// Blinky with one usart take line appended, over the serial facts.
+/// Blinky with one usart claim line appended, over the serial facts.
 fn serial_program(take: &str) -> (Got, Inputs) {
     let files = serial_facts();
     let (db, board) = world(&files);
@@ -152,7 +152,7 @@ fn serial_program(take: &str) -> (Got, Inputs) {
 fn serial_cases() -> Vec<Case> {
     let lets = |args: &str| {
         serial_program(&format!(
-            "let console = board.usart1.take({args}, tx: board.pa9, rx: board.pa10);"
+            "let console = board.usart1.claim({args}, tx: board.pa9, rx: board.pa10);"
         ))
     };
     vec![
@@ -162,24 +162,24 @@ fn serial_cases() -> Vec<Case> {
             lets("baud: 10_900_000, frame: .8n1, tx_queue: 64"),
         ),
         case(
-            "a usart take without a frame",
+            "a usart claim without a frame",
             "Q07206",
             lets("baud: 115_200, tx_queue: 64"),
         ),
         case(
-            "a usart take without a tx_queue",
+            "a usart claim without a tx_queue",
             "Q07211",
             lets("baud: 115_200, frame: .8n1"),
         ),
         case(
-            "an i2c take without a speed",
+            "an i2c claim without a speed",
             "Q07207",
-            serial_program("let bus = board.i2c1.take();"),
+            serial_program("let bus = board.i2c1.claim();"),
         ),
     ]
 }
 
-/// Blinky with one i2c take line appended, over the g4 facts with the I2C timing table (fixtures,
+/// Blinky with one i2c claim line appended, over the g4 facts with the I2C timing table (fixtures,
 /// not verified) and a carry that states `bus` as its `i2c_bus`.
 fn i2c_program(take: &str, bus: &str) -> (Got, Inputs) {
     let i2c = |n: &str| read(&format!("conformance/quartzite/_fixtures/i2c/{n}"));
@@ -226,19 +226,19 @@ fn i2c_cases() -> Vec<Case> {
             "an i2c bus slower than the timing row assumes",
             "Q03517",
             i2c_program(
-                "let bus = board.i2c1.take(speed: 400kHz);",
+                "let bus = board.i2c1.claim(speed: 400kHz);",
                 "{ i2c1: { fall: 80ns, rise: 400ns } }",
             ),
         ),
         case(
             "an i2c speed the timing table lacks",
             "Q07009",
-            i2c_program("let bus = board.i2c1.take(speed: 350kHz);", bus),
+            i2c_program("let bus = board.i2c1.claim(speed: 350kHz);", bus),
         ),
     ]
 }
 
-/// Blinky with one spi take line appended, over the g4 facts with the SPI block (fixtures, not
+/// Blinky with one spi claim line appended, over the g4 facts with the SPI block (fixtures, not
 /// verified against a datasheet) and a `spi1` row on a 170 MHz kernel clock.
 fn spi_program(take: &str) -> (Got, Inputs) {
     let spi = |n: &str| read(&format!("conformance/quartzite/_fixtures/spi/{n}"));
@@ -275,32 +275,32 @@ fn spi_cases() -> Vec<Case> {
         case(
             "an spi sck above the part's max",
             "Q03512",
-            spi_program("let bus = board.spi1.take(sck: 12MHz, max: 10MHz);"),
+            spi_program("let bus = board.spi1.claim(sck: 12MHz, max: 10MHz);"),
         ),
         case(
-            "an spi take without an sck",
+            "an spi claim without an sck",
             "Q07208",
-            spi_program("let bus = board.spi1.take(max: 10MHz);"),
+            spi_program("let bus = board.spi1.claim(max: 10MHz);"),
         ),
         case(
             "an spi sck no divider reaches",
             "Q07009",
-            spi_program("let bus = board.spi1.take(sck: 600kHz, max: 10MHz);"),
+            spi_program("let bus = board.spi1.claim(sck: 600kHz, max: 10MHz);"),
         ),
     ]
 }
 
 fn pwm_cases() -> Vec<Case> {
-    const T: &str = "let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n";
+    const T: &str = "let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center);\n";
     let after = |rest: &str| pwm_program(&format!("{T}{rest}\n"));
     vec![
         case(
-            "a timer taken twice",
+            "a timer claimed twice",
             "Q43001",
             after(T.replace("let t", "let u").trim_end()),
         ),
         case(
-            "the pair pins of a channel taken apart",
+            "the pair pins of a channel claimed apart",
             "Q43003",
             after(
                 "let a = t.ch(1).pwm(out: board.g_h);\nlet o = board.g_l.output(initial: false);",
@@ -327,35 +327,41 @@ fn pwm_cases() -> Vec<Case> {
         case(
             "an ADC trigger event the timer does not have",
             "Q03306",
-            after("let a = board.adc1.take(trigger: t.nonsense, offset: 0ns, sample_time: 0.5us);"),
+            after(
+                "let a = board.adc1.claim(trigger: t.nonsense, offset: 0ns, min_sample_time: 0.5us);",
+            ),
         ),
         case(
             "an ADC trigger with no route row",
             "Q03301",
-            after("let a = board.adc1.take(trigger: t.break, offset: 0ns, sample_time: 0.5us);"),
+            after(
+                "let a = board.adc1.claim(trigger: t.break, offset: 0ns, min_sample_time: 0.5us);",
+            ),
         ),
         case(
             "an ADC sample time the facet does not list",
             "Q43018",
-            after("let a = board.adc1.take(trigger: t.update, offset: 0ns, sample_time: 0.3us);"),
+            after(
+                "let a = board.adc1.claim(trigger: t.update, offset: 0ns, min_sample_time: 0.3us);",
+            ),
         ),
         case(
             "a continuous ADC sample time the facet does not list",
             "Q43018",
-            after("let a = board.adc1.take(continuous, sample_time: 0.3us);"),
+            after("let a = board.adc1.claim(continuous, min_sample_time: 0.3us);"),
         ),
         case(
             "a sense chain that ends at another channel",
             "Q03501",
             after(
-                "let a = board.adc1.take(continuous, sample_time: 0.5us);\n\
+                "let a = board.adc1.claim(continuous, min_sample_time: 0.5us);\n\
                  let s = a.ch(2).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);",
             ),
         ),
         case(
             "a rate no divider makes",
             "Q43016",
-            pwm_program("let t = board.tim1.take(at: 20000.1Hz..=20000.2Hz, count: .center);\n"),
+            pwm_program("let t = board.tim1.claim(at: 20000.1Hz..=20000.2Hz, count: .center);\n"),
         ),
         case(
             "a dead time between two ticks",

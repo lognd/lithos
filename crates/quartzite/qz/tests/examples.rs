@@ -288,7 +288,7 @@ fn the_core_clock_is_read_from_the_run_state_rows() {
     let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
     let end = shipped.find("let cause").expect("the first let");
     let program = format!(
-        "{}let cause = board.reset_cause;\nlet tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n",
+        "{}let cause = board.reset_cause;\nlet tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center);\n",
         &shipped[..end]
     );
     std::fs::write(ws.join("firmware/esc.qz"), program).expect("write");
@@ -367,9 +367,9 @@ fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
     let head = &head[head.find('\n').expect("a policy line") + 1..];
     let first = &shipped[..=shipped.find('\n').expect("a first line")];
     let program = format!(
-        "{first}{policy}{head}{}{}supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% {{ leaf regen; }}\n",
+        "{first}{policy}{head}{}{}watchdog board.iwdg every 250ms startup 1.5s window 50% {{ watch regen; }}\n",
         &shipped[at("task regen(")..at("adc1.eos -> run")],
-        &shipped[at("run regen(")..at("supervise root")],
+        &shipped[at("run regen(")..at("watchdog board")],
     );
     std::fs::write(ws.join("firmware/esc.qz"), program).expect("write");
     let manifest = std::fs::read_to_string(ws.join("lithos.toml")).expect("the manifest");
@@ -685,8 +685,8 @@ fn check_reports_every_lowering_refusal_in_one_pass() {
     edit_source(
         &ws,
         "firmware/fc.qz",
-        "leaf status; }",
-        "leaf status; leaf spare; }",
+        "watch status; }",
+        "watch status; watch spare; }",
     );
     let (code, out) = qz_check(&ws);
     assert_eq!(code, Some(3), "{out}");
@@ -1243,7 +1243,7 @@ fn a_pct_u16_state_builds_as_its_decimal_mantissa() {
     clear_dir(&ws);
 }
 
-/// `examples/hello` (README): the serial take builds and nothing is sent, `qz check` and `qz build`
+/// `examples/hello` (README): the serial claim builds and nothing is sent, `qz check` and `qz build`
 /// exit 0 with the image. The program as designed is kept in `gaps/hello.qz.gap` and `qz` does not
 /// read it; nothing here claims a byte reaches the line.
 #[test]
@@ -1264,7 +1264,7 @@ fn the_hello_example_takes_the_port_and_sends_nothing_as_its_readme_states() {
 }
 
 /// The first stops of the real hello program (README "What does not"): with the gap text laid in
-/// place of the take and the task, `qz build` refuses by name at the tuple `let` and then, with
+/// place of the claim and the task, `qz build` refuses by name at the tuple `let` and then, with
 /// `split` removed, at the `Usart<Tx>` parameter. If either starts building, this test is the
 /// prompt to update the README.
 #[test]
@@ -1431,7 +1431,7 @@ fn the_adc_batt_example_checks_and_builds_as_its_readme_states() {
     );
 }
 
-/// `examples/fade` (README): the pwm take and the eight commits, check and build exit 0.
+/// `examples/fade` (README): the pwm claim and the eight commits, check and build exit 0.
 #[test]
 fn the_fade_example_checks_and_builds_as_its_readme_states() {
     first_program_example("fade", "fade", "pwm tim2: 1000 Hz edge");

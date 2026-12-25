@@ -1,5 +1,5 @@
 //! The claim items of quartzite 35 (CANON K34): `unmodelled` sets (top level and task body),
-//! `require`, `progress`, `variant` and the `window` clause of `supervise`, read and carried by
+//! `require`, `progress`, `variant` and the `window` clause of `watchdog`, read and carried by
 //! `check_program` over the blinky program with the claims added.
 
 use std::path::{Path, PathBuf};
@@ -86,7 +86,7 @@ fn check(src: &str) -> Result<Items, FrontFailure> {
 }
 
 fn tail(items: &str) -> String {
-    with("supervise root", &format!("{items}\nsupervise root"))
+    with("watchdog board", &format!("{items}\nwatchdog board"))
 }
 
 fn codes(got: Result<Items, FrontFailure>) -> Vec<String> {

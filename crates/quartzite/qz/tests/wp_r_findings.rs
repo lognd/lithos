@@ -6,7 +6,7 @@
 //! by N14-L429, N14-L427), 10.2 (`members`, `[package]` `name` and `products`; N14-L430), 3.2
 //! Encoding; quartzite 20.0 (the baseline image, S1 to S6), 20.4 (`init:`, `idle:`, `stack:`,
 //! `frames:`; N14-Q265), 20.1 rule 11 (`Q34018 context_resource_not_parameter`); lithos 2.4.6
-//! (`R26003 subject_unresolved`, `R26004 carry_hand_edited`), 3.A (`R10214 spelling_retired`).
+//! (`R26003 subject_unresolved`, `R26004 carry_hand_edited`), 3.A (`R10214 other_language_word`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -446,7 +446,7 @@ fn c2_an_inverted_region_is_refused_without_overflow() {
     assert_no_panic(&r);
 }
 
-/// E8 (W5): `R10214 spelling_retired` printed no new spelling. Its fix-it is the new spelling
+/// E8 (W5): `R10214 other_language_word` printed no new spelling. Its fix-it is the new spelling
 /// of the line as written.
 #[test]
 fn e8_a_retired_spelling_prints_its_new_spelling() {
@@ -459,7 +459,7 @@ fn e8_a_retired_spelling_prints_its_new_spelling() {
     );
     let r = qz(&ws, &["check"]);
     assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["R10214 spelling_retired"], "{r:?}");
+    assert_eq!(heads(&r), vec!["R10214 other_language_word"], "{r:?}");
     assert!(
         r.stdout
             .contains("= fix: tick: periodic(board.tim6, at: 1kHz)"),
@@ -534,7 +534,7 @@ fn e14_a_missing_carry_is_one_diagnostic_with_a_fix() {
 
 /// The `blinky.qz` lines a test removes or rewrites.
 const FPU: &str = "    fpu: save_in_isr(false),\n";
-const ROOT: &str = "supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }";
+const ROOT: &str = "watchdog board.iwdg every 250ms startup 1.5s { watch blink; }";
 const POLICY_WAIVERS: &str = "waivers: 1 }";
 
 /// 20.4: `fpu` is required on every core with an FPU whatever the program computes; the part's
@@ -580,10 +580,10 @@ fn closeout_an_empty_program_is_a_coded_error() {
     assert!(!r.stderr.contains("not built"), "{r:?}");
 }
 
-/// With no supervision root the generated panic path, which resets by the watchdog it stops
+/// With no `watchdog` line the generated panic path, which resets by the watchdog it stops
 /// kicking (29.5.5), waits forever: `panic: reset_system` and a budget timer built an image that
 /// hangs on the first overrun, exit 0. It is a plain refusal from `check` and `build` (N14-L429),
-/// naming `panic:` and the root to write; no file.
+/// naming `panic:` and the line to write; no file.
 #[test]
 fn closeout_a_panic_path_with_no_watchdog_is_refused() {
     let ws = scratch("nowdt");
@@ -606,14 +606,14 @@ fn closeout_a_panic_path_with_no_watchdog_is_refused() {
         assert_eq!(r.exit, 3, "{verb}: {r:?}");
         assert!(r.stderr.contains("qz: not built: "), "{verb}: {r:?}");
         assert!(r.stderr.contains("reset_system"), "{verb}: {r:?}");
-        assert!(r.stderr.contains("supervise root"), "{verb}: {r:?}");
+        assert!(r.stderr.contains("watchdog board.<w>"), "{verb}: {r:?}");
         assert!(!r.stderr.contains("tool defect"), "{verb}: {r:?}");
     }
     assert!(!ws.join(OUT).exists(), "a refused build wrote");
 }
 
-/// The `startup d` window of the root is not checked against `t_boot` (`Q34308` is not run); the
-/// build names `startup_time` among the checks not run whenever the root writes one (29.5.5).
+/// The `startup d` window of the `watchdog` line is not checked against `t_boot` (`Q34308` is not run); the
+/// build names `startup_time` among the checks not run whenever the line writes one (29.5.5).
 #[test]
 fn closeout_an_unchecked_startup_window_is_named() {
     let ws = scratch("startup");

@@ -1,5 +1,5 @@
 //! The `runtime` item (quartzite 20.4, N14-Q187): each value resolved against the fact base
-//! (the row of its key in `std.facts@1`). A retired spelling is `R10214 spelling_retired`
+//! (the row of its key in `std.facts@1`). A retired spelling is `R10214 other_language_word`
 //! (N14-Q251).
 
 use regolith_diag::Symbol;

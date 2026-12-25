@@ -292,7 +292,7 @@ fn first_errors() -> Vec<Edit> {
         e(
             "E12",
             SRC,
-            "{ leaf blink; }",
+            "{ watch blink; }",
             Some("{ }"),
             "Q37210",
             Some((SRC, None)),

@@ -1,5 +1,5 @@
-//! The serial port take of a top-level `let`: `board.<usart>.take(baud:, frame:, tx_queue:, tx:, rx:)`
-//! (quartzite 19.1). The take is solved here: the baud rate divisor from the peripheral's kernel
+//! The serial port claim of a top-level `let`: `board.<usart>.claim(baud:, frame:, tx_queue:, tx:, rx:)`
+//! (quartzite 19.1). The claim is solved here: the baud rate divisor from the peripheral's kernel
 //! clock, the frame bits and the pins. It lowers to the port's init only; the transmit queue, the
 //! interrupts and every use of the handle are not built (the transmit path is R4).
 
@@ -16,7 +16,7 @@ const LIMIT_PCT: u128 = 2;
 /// The smallest baud rate register value at 16x oversampling (RM0440 40.8.4: BRR >= 16).
 const BRR_MIN: u128 = 16;
 
-/// The `let` value of `board.<usart>.take(..)`; `None` when `v` is no serial take.
+/// The `let` value of `board.<usart>.claim(..)`; `None` when `v` is no serial claim.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
     let Some(rest) = take_path(rd, v)? else {
         return Ok(None);
@@ -41,10 +41,10 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     take(rd, &part, v.span, args).map(|t| Some(LetValue::Usart(t)))
 }
 
-/// The path under the board of a `board.<name>.take(..)` call, or `None` for any other value.
+/// The path under the board of a `board.<name>.claim(..)` call, or `None` for any other value.
 pub(super) fn take_path<'v>(rd: &mut Rd<'_>, v: &'v Val) -> R<Option<&'v [String]>> {
     match &v.v {
-        V::Call(segs, _) if segs.len() == 3 && segs[2] == "take" => {
+        V::Call(segs, _) if segs.len() == 3 && segs[2] == "claim" => {
             rd.board_path(segs, v.span).map(Some)
         }
         _ => Ok(None),
@@ -167,13 +167,13 @@ fn hertz(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span) -> R<u128> {
     Ok(u128::try_from(floor(&clock, i64::from(u32::MAX))).unwrap_or(0))
 }
 
-/// `board.<usart>.take(baud:, frame:, tx_queue:, tx:, rx:)`.
+/// `board.<usart>.claim(baud:, frame:, tx_queue:, tx:, rx:)`.
 fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<UsartTake> {
     let name = p.name.clone();
     let [baud, fr, queue, tx, rx] =
         named(args, &["baud", "frame", "tx_queue", "tx", "rx"], span)?[..]
     else {
-        return Err(unsup(span, "take", "unreachable: five names"));
+        return Err(unsup(span, "claim", "unreachable: five names"));
     };
     // Bus parameters are written (19.1): each missing one is its own finding, all of them listed.
     let mut missing = false;
@@ -199,15 +199,15 @@ fn take(rd: &mut Rd<'_>, p: &PeripheralFact, span: Span, args: &[Arg]) -> R<Usar
     let (Some(baud), Some(fr), Some(queue)) = (baud, fr, queue) else {
         return Err(unsup(
             span,
-            "take",
-            "a serial take states `baud:`, `frame:` and `tx_queue:`",
+            "claim",
+            "a serial claim states `baud:`, `frame:` and `tx_queue:`",
         ));
     };
     if tx.is_none() && rx.is_none() {
         return Err(unsup(
             span,
-            "take",
-            "a serial take states `tx:` or `rx:` or both: a port with neither has no pin to drive",
+            "claim",
+            "a serial claim states `tx:` or `rx:` or both: a port with neither has no pin to drive",
         ));
     }
     let count = |rd: &Rd<'_>, a: &Arg, what: &str| -> R<u32> {

@@ -63,7 +63,7 @@ pub struct Board {
 }
 
 /// The edge times of the bus wired to one I2C instance: the optional `i2c_bus.<name>` carry field.
-/// A time the carry does not state is `None`; the I2C take refuses it by name (fail closed).
+/// A time the carry does not state is `None`; the I2C claim refuses it by name (fail closed).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct I2cBus {
     /// The instance, `i2c1`.
@@ -830,7 +830,7 @@ impl Board {
     }
 
     /// The edge times the carry states for the bus of I2C instance `name`; `None` when it states no
-    /// `i2c_bus.<name>` (the I2C take refuses that by name).
+    /// `i2c_bus.<name>` (the I2C claim refuses that by name).
     pub fn i2c_bus(&self, name: &Symbol) -> Option<&I2cBus> {
         self.i2c_bus.iter().find(|b| b.name == *name)
     }

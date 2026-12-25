@@ -711,7 +711,7 @@ pub fn blinky() -> RtInput {
             taken("pendsv", "dispatch"),
             taken("tim7", "budget_timer"),
             taken("gpioa", "ctx.blink"),
-            taken("iwdg", "root"),
+            taken("iwdg", "watchdog"),
         ],
         unused: Some(UnusedMode::Analog),
         pins: vec![PinFact {
@@ -1101,7 +1101,7 @@ fn five_hundred_tick_entries_release_blink_once() {
     assert_eq!(
         kicks,
         [250, 500, 750, 1000],
-        "every d / T_tick entries, leaf young enough"
+        "every d / T_tick entries, watched task young enough"
     );
 }
 
@@ -1138,7 +1138,7 @@ fn a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf() {
         tick(&mut mem);
     }
     assert_eq!(blinks(&dispatch(&mut mem)), 2);
-    // Kicks stop once the leaf's stamp is older than its bound of 1000 ticks.
+    // Kicks stop once the watched task's stamp is older than its bound of 1000 ticks.
     let mut last_kick = 0;
     for n in 1..=2000_u32 {
         if stores(&tick(&mut mem)).contains(&(IWDG_KR, 0xAAAA)) {
@@ -1173,12 +1173,12 @@ fn a_part_with_a_narrow_atomic_width_is_unsupported() {
     );
 }
 
-// ---- PWM takes (5.1a, N14-Q289) ----
+// ---- PWM claims (5.1a, N14-Q289) ----
 
 const TIM1: u64 = 0x4001_2C00;
 
-/// Blinky with one centre-aligned timer take with `break:` and one complementary channel, and the
-/// sequences such a take calls.
+/// Blinky with one centre-aligned timer claim with `break:` and one complementary channel, and the
+/// sequences such a claim calls.
 fn pwm_build() -> RtOut {
     use Access::{Rw, Wo};
     let mut f = g474();
@@ -1378,7 +1378,7 @@ fn an_encoder_count_sets_the_reload_and_starts_before_its_pins_change_function()
     assert!(reload < start && start < pins[0], "{s:?}");
 }
 
-// ---- serial port takes (19.1) ----
+// ---- serial port claims (19.1) ----
 
 const USART1: u64 = 0x4001_3800;
 
@@ -1517,11 +1517,11 @@ fn a_seven_bit_word_is_m1_and_an_odd_parity_frame_sets_ps() {
     );
 }
 
-// ---- converter takes (5.1a rule 8) ----
+// ---- converter claims (5.1a rule 8) ----
 
 const ADC1: u64 = 0x5000_0000;
 
-/// Blinky with one converter take, and the sequences such a take calls.
+/// Blinky with one converter claim, and the sequences such a claim calls.
 fn adc_build() -> RtOut {
     adc_build_with(AdcArm::Triggered {
         start: vec![9, 1],
@@ -1678,7 +1678,7 @@ fn a_continuous_converter_take_is_started_free_running_and_writes_no_route() {
     assert!(smpr < first_cfgr, "the sample time before the start");
 }
 
-/// The channels a take reads are the converter's regular sequence: its length less one, then the
+/// The channels a claim reads are the converter's regular sequence: its length less one, then the
 /// channel of each place, all before the converter starts; each channel has its own sample-time
 /// field (5.1a rule 8).
 #[test]

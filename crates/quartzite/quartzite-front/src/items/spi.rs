@@ -1,13 +1,13 @@
-//! The SPI master take of a top-level `let`: `board.<spi>.take()` and `take(sck: .., max: ..)`
+//! The SPI master claim of a top-level `let`: `board.<spi>.claim()` and `claim(sck: .., max: ..)`
 //! (quartzite 19.1, 12.4, 16.1b; N14-L478 and its follow-up row).
 //!
-//! With no argument the take enables the peripheral clock and yields the clocked handle: the gate in
-//! the part facet's `gate:` field, set in startup S4 like any taken peripheral's, and nothing else.
+//! With no argument the claim enables the peripheral clock and yields the clocked handle: the gate in
+//! the part facet's `gate:` field, set in startup S4 like any claimed peripheral's, and nothing else.
 //!
 //! With `sck:` and `max:` the bus is also clocked. `max:` is the part's limit (12.4 `bus spi { max: }`;
-//! until `.part(..)` is built the take states it, and `.part` will move both). The divisor is the
+//! until `.part(..)` is built the claim states it, and `.part` will move both). The divisor is the
 //! least entry of the block's `divide` table with `kernel / divisor <= sck`, found by exact
-//! comparison and never by nearest: the bus is never faster than asked (R1). The take refuses,
+//! comparison and never by nearest: the bus is never faster than asked (R1). The claim refuses,
 //! fail closed, in this order:
 //!
 //! - an argument but `sck:` and `max:`, or one written twice: not built, by name;
@@ -32,7 +32,7 @@ use super::tree::{Arg, V, Val};
 use super::{Kind, R, Rd};
 use crate::types::{Let, LetValue, PeripheralFact, SpiBus, SpiTake};
 
-/// The `let` value of `board.<spi>.take()`; `None` when `v` is no SPI take.
+/// The `let` value of `board.<spi>.claim()`; `None` when `v` is no SPI claim.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
     let V::Call(segs, args) = &v.v else {
         return Ok(None);
@@ -40,7 +40,7 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     let [_, bus, verb] = &segs[..] else {
         return Ok(None);
     };
-    if verb != "take" || !bus.starts_with("spi") {
+    if verb != "claim" || !bus.starts_with("spi") {
         return Ok(None);
     }
     rd.board_path(segs, v.span)?;
@@ -55,10 +55,10 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     take(rd, &part, v.span, args).map(|t| Some(LetValue::Spi(t)))
 }
 
-/// The checks of a take of `part`: a clock gate to enable and, with arguments, the bus clocking.
+/// The checks of a claim of `part`: a clock gate to enable and, with arguments, the bus clocking.
 fn take(rd: &mut Rd<'_>, part: &PeripheralFact, span: Span, args: &[Arg]) -> R<SpiTake> {
     let name = &part.name;
-    // Each argument but `sck:` and `max:` is a form the spec does not give a take: the rest of the
+    // Each argument but `sck:` and `max:` is a form the spec does not give a claim: the rest of the
     // bus parameters are on `.part(..)`.
     if let Some(a) = args
         .iter()
@@ -69,7 +69,7 @@ fn take(rd: &mut Rd<'_>, part: &PeripheralFact, span: Span, args: &[Arg]) -> R<S
             a.name_span.unwrap_or(span),
             arg,
             format!(
-                "`{name}.take(..)`: `{arg}` is not an SPI take argument; the take states `sck:` and `max:` and the rest of the bus parameters are written on `.part(..)` (19.1)"
+                "`{name}.claim(..)`: `{arg}` is not an SPI claim argument; the claim states `sck:` and `max:` and the rest of the bus parameters are written on `.part(..)` (19.1)"
             ),
         ));
     }
@@ -83,18 +83,18 @@ fn take(rd: &mut Rd<'_>, part: &PeripheralFact, span: Span, args: &[Arg]) -> R<S
             return Err(unsup(
                 span,
                 key,
-                format!("`{name}.take(..)`: `{key}:` is written once"),
+                format!("`{name}.claim(..)`: `{key}:` is written once"),
             ));
         }
     }
-    // The take enables the peripheral clock (19.1): a row with no `gate:` has none to enable.
+    // The claim enables the peripheral clock (19.1): a row with no `gate:` has none to enable.
     if part.gate.is_none() {
         return Err(absent(
             rd,
             span,
             name.as_str(),
             "part facet",
-            "a `gate:` field on the peripheral row (the clock `board.spiN.take()` enables)",
+            "a `gate:` field on the peripheral row (the clock `board.spiN.claim()` enables)",
             "state the clock-enable field of the peripheral in the part facet",
         ));
     }
@@ -118,7 +118,7 @@ fn take(rd: &mut Rd<'_>, part: &PeripheralFact, span: Span, args: &[Arg]) -> R<S
             rd,
             span,
             "max",
-            "take",
+            "claim",
             "the part's `max:` clock the `sck:` is checked against",
             "write `max: <frequency>` from the part's `bus spi { max: .. }` (12.4); an unstated limit is never assumed",
         ));

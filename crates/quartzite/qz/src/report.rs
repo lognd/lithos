@@ -288,7 +288,7 @@ fn print_outcome(o: &RunOutcome, f: Format, p: &mut Printed) -> String {
                 .as_deref()
                 .map(|s| format!(" {s}"))
                 .unwrap_or_default();
-            // The lines after the `runtime:` line are what the takes solved (quartzite 5.1a
+            // The lines after the `runtime:` line are what the claims solved (quartzite 5.1a
             // rule 1), printed as they are.
             for l in o.ledger_line.iter().flat_map(|l| l.lines().skip(1)) {
                 stdout.push_str(l);

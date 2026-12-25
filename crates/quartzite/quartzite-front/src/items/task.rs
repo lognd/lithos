@@ -1,4 +1,4 @@
-//! `task`, `run` and `supervise root` (quartzite 20.1, 21.4), slice subset: parameters of the types
+//! `task`, `run` and `watchdog` (quartzite 20.1, 21.4), slice subset: parameters of the types
 //! of [`param_ty`]; the body is read by `body`.
 
 use regolith_diag::Symbol;
@@ -20,8 +20,9 @@ const PARAM: &str = "a parameter `<name>: <type>`, a type being `Pin[Output]`, `
 /// The run form, for a message.
 const RUN: &str =
     "`run <task>(board.<net> | <let> | &<let>, ..) every <d> [deadline <d>] budget <d>;`";
-/// The supervise form, for a message.
-const ROOT: &str = "`supervise root: Watchdog(board.<w>) every <d> [startup <d>] [window <p>%] { leaf <task>; .. }`";
+/// The watchdog line, for a message.
+const ROOT: &str =
+    "`watchdog board.<w> every <d> [startup <d>] [window <p>%] { watch <task>; .. }`";
 
 /// A `run` line before its task is resolved.
 pub(super) struct RawRun {
@@ -43,7 +44,7 @@ impl RawRun {
     }
 }
 
-/// A `supervise root` before its leaves are resolved.
+/// A `watchdog` line before its watched tasks are resolved.
 pub(super) struct RawRoot {
     watchdog: Symbol,
     every_s: Exact,
@@ -244,7 +245,7 @@ fn at_text(rd: &Rd<'_>, ts: &[Tt<'_>]) -> String {
     Span::new(a.start, z.end).text(rd.src).to_owned()
 }
 
-/// The `<word> <quantity>` clauses after the head of a `run` or `supervise` line.
+/// The `<word> <quantity>` clauses after the head of a `run` or `watchdog` line.
 fn clauses<'t, 'n>(
     rd: &Rd<'_>,
     ts: &'t [Tt<'n>],
@@ -424,27 +425,15 @@ fn read_run_from(
     })
 }
 
-/// `supervise root: Watchdog(board.<w>) every <d> [startup <d>] { leaf <task>; .. }`.
+/// `watchdog board.<w> every <d> [startup <d>] [window <p>%] { watch <task>; .. }`.
 pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot> {
-    let [
-        _,
-        r,
-        colon,
-        wd,
-        Tt::Group(Delim::Paren, wargs, _),
-        rest @ ..,
-        Tt::Block(block),
-    ] = ts
-    else {
+    let [_, b, dot, w, rest @ .., Tt::Block(block)] = ts else {
         return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, ROOT).into());
     };
-    if word(r, rd.src) != Some("root") || !is_punct(colon, rd.src, ":") {
+    if word(b, rd.src).is_none() || !is_punct(dot, rd.src, ".") || word(w, rd.src).is_none() {
         return Err(unsupported_at(&ts[1..], rd.src, ROOT).into());
     }
-    if word(wd, rd.src) != Some("Watchdog") {
-        return Err(unsupported_at(&ts[3..], rd.src, ROOT).into());
-    }
-    let w = value(wargs, rd.src)?;
+    let w = value(&ts[1..4], rd.src)?;
     let watchdog = rd.peripheral(&w);
     let mut every = None;
     let mut startup = None;
@@ -481,14 +470,14 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
     for e in block.entries() {
         let ets = entry_trees(e, rd.src);
         match ets.as_slice() {
-            [l, n] if word(l, rd.src) == Some("leaf") && word(n, rd.src).is_some() => {
+            [l, n] if word(l, rd.src) == Some("watch") && word(n, rd.src).is_some() => {
                 leaves.push((Symbol::new(word(n, rd.src).unwrap_or_default()), n.span()));
             }
             _ => {
                 return Err(unsupported_at(
                     &ets,
                     rd.src,
-                    "a root entry `leaf <task>;` (a `within` bound is not read)",
+                    "an entry `watch <task>;` (a `within` bound is not read)",
                 )
                 .into());
             }
@@ -500,8 +489,8 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
     }
     let Some(every_s) = every else {
         return Err(Unsup::item(
-            "supervise",
-            "a `supervise root` without `every <d>`; this toolchain reads a root with a written \
+            "watchdog",
+            "a `watchdog` line without `every <d>`; this toolchain reads one with a written \
              kick period",
         )
         .into());
@@ -636,7 +625,7 @@ fn object_params(
     }
 }
 
-/// The period of an event run (quartzite 22.2): the converter `handle` must be a triggered take whose
+/// The period of an event run (quartzite 22.2): the converter `handle` must be a triggered claim whose
 /// route is a timer's event, and `event` one of the converter's generators; the period is the timer's
 /// take period, `1 / hz`.
 fn event_period(
@@ -696,7 +685,7 @@ fn event_period(
     })
 }
 
-/// Resolve a root's leaves against the contexts, which `run` lines make (21.4, N14-L436); its
+/// Resolve the watched tasks against the contexts, which `run` lines make (21.4, N14-L436); its
 /// startup window is written, or the kick period.
 pub(super) fn resolve_root(
     rd: &mut Rd<'_>,
@@ -720,7 +709,7 @@ pub(super) fn resolve_root(
                 if let Some(d) = rd.diags.pop() {
                     rd.diags.push(d.note(format!(
                         "task `{l}` has no `run` line, so no context of that name exists to \
-                         report alive; add `run {l}(..) every <period> ..;` or remove the leaf"
+                         report alive; add `run {l}(..) every <period> ..;` or remove its `watch`"
                     )));
                 }
             }

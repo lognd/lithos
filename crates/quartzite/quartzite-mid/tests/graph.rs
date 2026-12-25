@@ -186,10 +186,10 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
         taken("tim7", "budget_timer", None),
         taken("art_i", "cache", Some(flash_if)),
         taken("art_d", "cache", Some(flash_if)),
-        // the program's takes in source order: the port of `board.led` (pa5)
+        // the program's claims in source order: the port of `board.led` (pa5)
         taken("gpioa", "ctx.blink", Some(extent_of(&facts, "gpioa"))),
-        // the root
-        taken("iwdg", "root", Some(extent_of(&facts, "iwdg"))),
+        // the watchdog
+        taken("iwdg", "watchdog", Some(extent_of(&facts, "iwdg"))),
         // the blocks the generated code writes for the rows above, in the order first needed
         taken("rcc", "tick", Some(extent_of(&facts, "rcc"))),
         taken("nvic", "tick", Some(extent_of(&facts, "nvic"))),
@@ -417,11 +417,11 @@ fn judge(d: &Diagnostic, src: &str) -> Vec<String> {
     bad
 }
 
-// Row 126 of slice 3 plan section 7 D (E12): deleting `leaf blink;` is one `Q37210
-// unsupervised_context` at the run line of the task no leaf names, rendered whole.
+// Row 126 of slice 3 plan section 7 D (E12): deleting `watch blink;` is one `Q37210
+// unsupervised_context` at the run line of the task no `watch` names, rendered whole.
 #[test]
 fn a_released_task_no_leaf_names_is_q37210() {
-    let src = blinky_with("{ leaf blink; }", "{ }");
+    let src = blinky_with("{ watch blink; }", "{ }");
     let ds = graph_of(&src).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(codes(&ds), vec![code("Q37210")], "{ds:#?}");
     let bad = judge(&ds[0], &src);
@@ -487,16 +487,16 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             "run blink(board.led) ",
             "run clr(cnt) every 100ms budget 20us;\nrun blink(board.led, cnt) ",
         )
-        .replace("{ leaf blink; }", "{ leaf blink; leaf clr; }");
+        .replace("{ watch blink; }", "{ watch blink; watch clr; }");
         add(
             "a shared object read then written outside one lock (21.1)",
             "Q34134",
             split,
         );
         add(
-            "a leaf twice",
+            "a task watched twice",
             "Q34303",
-            blinky_with("{ leaf blink; }", "{ leaf blink; leaf blink; }"),
+            blinky_with("{ watch blink; }", "{ watch blink; watch blink; }"),
         );
         add(
             "the tick entry deleted (E10)",
@@ -525,13 +525,13 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
                 ),
                 1,
             )
-            .replacen("{ leaf blink; }", "{ leaf blink; leaf tock; }", 1),
+            .replacen("{ watch blink; }", "{ watch blink; watch tock; }", 1),
         );
         add(
-            "no supervise root",
+            "no watchdog line",
             "Q37202",
             blinky_with(
-                "supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }",
+                "watchdog board.iwdg every 250ms startup 1.5s { watch blink; }",
                 "",
             ),
         );
@@ -544,9 +544,9 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             ),
         );
         add(
-            "no leaf names the task (E12)",
+            "no watch names the task (E12)",
             "Q37210",
-            blinky_with("{ leaf blink; }", "{ }"),
+            blinky_with("{ watch blink; }", "{ }"),
         );
         add(
             "one pin passed to two run lines",
@@ -1070,7 +1070,7 @@ fn a_reset_cause_parameter_is_held_and_the_report_says_it_is_not_latched() {
 #[test]
 fn a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name() {
     let src = blink_taking("c: &ResetCause", "&t");
-    let take = "let t = board.tim1.take(at: 1kHz +/- 0.0%, count: .edge);";
+    let take = "let t = board.tim1.claim(at: 1kHz +/- 0.0%, count: .edge);";
     let src = src.replacen(
         "let cause = board.reset_cause;",
         &format!("let cause = board.reset_cause;\n{take}"),

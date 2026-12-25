@@ -137,7 +137,7 @@ fn an_unknown_board_name_is_r20201() {
     for (from, to) in [
         ("run blink(board.led)", "run blink(board.lde)"),
         ("periodic(board.tim6,", "periodic(board.tim66,"),
-        ("Watchdog(board.iwdg)", "Watchdog(board.wdg)"),
+        ("watchdog board.iwdg", "watchdog board.wdg"),
         ("board.spare(3)", "board.spare(9)"),
     ] {
         assert!(src.contains(from), "{from}");
@@ -275,7 +275,7 @@ fn blinky_reads_to_its_typed_items() {
     assert_eq!(r.budget_s, exact(20, 1_000_000));
     assert_eq!(r.span.line, 21);
 
-    // supervise root
+    // the watchdog line
     let root = items.root.as_ref().expect("root");
     assert_eq!(root.watchdog, sym("iwdg"));
     assert_eq!(root.every_s, exact(1, 4));
@@ -284,7 +284,7 @@ fn blinky_reads_to_its_typed_items() {
     assert_eq!(root.span.line, 23);
 }
 
-// N14-Q251: a retired `runtime` spelling is `R10214 spelling_retired`, never read.
+// N14-Q251: a retired `runtime` spelling is `R10214 other_language_word`, never read.
 #[test]
 fn a_retired_runtime_spelling_is_r10214() {
     let src = String::from_utf8(read(BLINKY)).expect("utf-8");
@@ -454,10 +454,10 @@ fn a_read_item_of_a_wrong_shape_or_unit_is_reported_at_its_own_place() {
 #[test]
 fn a_read_item_yields_to_every_other_finding_and_a_name_is_declared_once() {
     let r = refused(
-        blinky_with("const a = 1;\nlet t = board.tim6.take(at: 1kHz);\n"),
-        "a take after a const",
+        blinky_with("const a = 1;\nlet t = board.tim6.claim(at: 1kHz);\n"),
+        "a claim after a const",
     );
-    assert_eq!(r.form, "take", "{r}");
+    assert_eq!(r.form, "claim", "{r}");
     let r = refused(blinky_with("const a = 1;\nconst a = 2;\n"), "twice");
     assert!(r.what.contains("declared twice"), "{r}");
 }

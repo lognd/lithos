@@ -388,7 +388,7 @@ pub struct SequenceFact {
 
 /// One row of a block's `timingr { .. }` table (N14-L471 follow-up): the register word for a
 /// (kernel clock, bus speed) pair, with the edge times and filter settings it was computed for.
-/// The take compares the board's stated edge times with these; nothing is solved.
+/// The claim compares the board's stated edge times with these; nothing is solved.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TimingFact {
     /// The block.
@@ -503,9 +503,9 @@ pub struct SampleFact {
 pub struct ResultFact {
     /// The block.
     pub block: Symbol,
-    /// The result registers of the injected group a triggered take runs, in sequence order.
+    /// The result registers of the injected group a triggered claim runs, in sequence order.
     pub triggered: Vec<Symbol>,
-    /// The register and field a free-running take overwrites.
+    /// The register and field a free-running claim overwrites.
     pub continuous: (Symbol, Symbol),
 }
 
@@ -814,27 +814,27 @@ impl Runtime {
 pub enum LetValue {
     /// `board.reset_cause`.
     ResetCause,
-    /// `board.<tim>.take(..)`, a PWM timer take (quartzite 5.1a).
+    /// `board.<tim>.claim(..)`, a PWM timer claim (quartzite 5.1a).
     PwmTimer(PwmTake),
-    /// `<timer>.ch(n).pwm(..)`, a channel take (quartzite 5.1a).
+    /// `<timer>.ch(n).pwm(..)`, a channel claim (quartzite 5.1a).
     PwmChannel(PwmChannel),
     /// `std.pwm3(..)` (quartzite 5.1a rule 7).
     Pwm3(Pwm3),
-    /// `board.<adc>.take(..)`, a converter take (quartzite 5.1a rule 8).
+    /// `board.<adc>.claim(..)`, a converter claim (quartzite 5.1a rule 8).
     AdcTake(AdcTake),
     /// `<adc>.ch(n).sense(from: board.<chain>, ..)`, a channel read (quartzite 12.1).
     Sense(SenseTake),
     /// `board.<timer>.count(per_rev: n)`, an encoder count (quartzite 12.1).
     Count(CountTake),
-    /// `board.<usart>.take(..)`, a serial port take (quartzite 19.1; init only, R2a).
+    /// `board.<usart>.claim(..)`, a serial port claim (quartzite 19.1; init only, R2a).
     Usart(UsartTake),
-    /// `board.<spi>.take()`, a spi master take: the peripheral clock gate (quartzite 19.1; no bus parameter, R2).
+    /// `board.<spi>.claim()`, a spi master claim: the peripheral clock gate (quartzite 19.1; no bus parameter, R2).
     Spi(SpiTake),
-    /// `board.<i2c>.take(speed: ..)`, an I2C master take (quartzite 19.1; init only).
+    /// `board.<i2c>.claim(speed: ..)`, an I2C master claim (quartzite 19.1; init only).
     I2c(I2cTake),
 }
 
-/// A solved I2C master take: the registers `start_i2c` writes (quartzite 19.1, N14-L471 follow-up).
+/// A solved I2C master claim: the registers `start_i2c` writes (quartzite 19.1, N14-L471 follow-up).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct I2cTake {
     /// The I2C instance.
@@ -857,19 +857,19 @@ pub struct I2cTake {
     pub dnf: u8,
 }
 
-/// A spi master take: the peripheral whose clock the take enables, and with `sck:` and `max:` its
+/// A spi master claim: the peripheral whose clock the claim enables, and with `sck:` and `max:` its
 /// bus clocking (quartzite 19.1, 16.1b).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpiTake {
     /// The SPI instance.
     pub peripheral: Symbol,
-    /// The bus clocking of `take(sck: .., max: ..)`; `None` for the take with no argument, which
+    /// The bus clocking of `claim(sck: .., max: ..)`; `None` for the claim with no argument, which
     /// enables the clock gate and nothing else.
     pub bus: Option<SpiBus>,
 }
 
 // frob:accept DUP002 because="SpiBus is one record of solved bus numbers; its fields match other records only in shape"
-/// The clocking a SPI take solved: the divisor is the least entry of the block's `divide` table
+/// The clocking a SPI claim solved: the divisor is the least entry of the block's `divide` table
 /// with `kernel / divisor <= sck`, so the bus is never faster than requested (N14-L478 follow-up).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpiBus {
@@ -877,7 +877,7 @@ pub struct SpiBus {
     pub requested: Exact,
     /// `max:`, the part's limit, in Hz; `requested` does not exceed it.
     pub max: Exact,
-    /// The divider the take chose (`kernel / div`).
+    /// The divider the claim chose (`kernel / div`).
     pub div: u64,
     /// The value of the divisor field that selects `div`: the index in the `divide` list.
     pub field: u64,
@@ -900,7 +900,7 @@ pub enum UartParity {
     Odd,
 }
 
-/// A solved serial port take: the registers an init writes (quartzite 19.1).
+/// A solved serial port claim: the registers an init writes (quartzite 19.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UsartTake {
     /// The USART instance.
@@ -917,7 +917,7 @@ pub struct UsartTake {
     pub parity: UartParity,
     /// Stop bits of the frame: 1 or 2.
     pub stop_bits: u8,
-    /// `tx_queue:`, the transmit queue length the spec names; the take allocates none (R4).
+    /// `tx_queue:`, the transmit queue length the spec names; the claim allocates none (R4).
     pub tx_queue: u32,
     /// The pin of `tx:`.
     pub tx: Option<PwmPin>,
@@ -955,7 +955,7 @@ pub struct SenseTake {
     pub alias_margin_db: Exact,
 }
 
-/// A solved ADC take: how conversions start and the sample time as a field code.
+/// A solved ADC claim: how conversions start and the sample time as a field code.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AdcTake {
     /// The converter instance.
@@ -970,7 +970,7 @@ pub struct AdcTake {
     pub t_conv_s: Exact,
 }
 
-/// What starts the conversions of a taken converter.
+/// What starts the conversions of a claimed converter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdcMode {
     /// `trigger:` a timer event, `offset:` after it.
@@ -986,7 +986,7 @@ pub enum AdcMode {
     Continuous,
 }
 
-/// A solved PWM timer take.
+/// A solved PWM timer claim.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmTake {
     /// The timer instance.
@@ -1007,7 +1007,7 @@ pub struct PwmTake {
     pub hz: Exact,
 }
 
-/// One pin a channel take drives.
+/// One pin a channel claim drives.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmPin {
     /// The net of the timer pin.
@@ -1020,7 +1020,7 @@ pub struct PwmPin {
     pub af: u8,
 }
 
-/// A solved channel take.
+/// A solved channel claim.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmChannel {
     /// The timer instance.
@@ -1925,7 +1925,7 @@ pub struct Run {
     pub span: Span,
 }
 
-/// `supervise root: Watchdog(<w>) every <d> [startup <d>] { leaf <t>; .. }`.
+/// `watchdog <w> every <d> [startup <d>] { watch <t>; .. }`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Root {
     /// The watchdog, without the board alias.
@@ -1937,7 +1937,7 @@ pub struct Root {
     /// `window p%` as a fraction of one (a kick earlier than that share of `T_hw` resets); `None`
     /// when not written.
     pub window: Option<Exact>,
-    /// The leaves, in source order.
+    /// The watched tasks, in source order.
     pub leaves: Vec<Symbol>,
     /// The item.
     pub span: Span,
@@ -2126,7 +2126,7 @@ pub struct Items {
     pub tasks: Vec<Task>,
     /// `run` lines.
     pub runs: Vec<Run>,
-    /// `supervise root`.
+    /// The `watchdog` line.
     pub root: Option<Root>,
     /// `const` items.
     pub consts: Vec<ConstItem>,

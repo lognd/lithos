@@ -1,7 +1,7 @@
-//! The I2C master take (quartzite 19.1, tickets ~TC5ZHYY and ~CSTMY1B, N14-L471 and its follow-up
+//! The I2C master claim (quartzite 19.1, tickets ~TC5ZHYY and ~CSTMY1B, N14-L471 and its follow-up
 //! row): the speed becomes the `TIMINGR` word by a lookup in the chip-data `timingr` table, never a
 //! solver. Each row states a (kernel clock, speed) pair, the word, and the rise time, fall time and
-//! filter settings it was computed for; the take checks them against the board's `i2c_bus` edge
+//! filter settings it was computed for; the claim checks them against the board's `i2c_bus` edge
 //! times and the mode limit (`Q03517`). A pair no row states, and a board that states no edge time,
 //! refuse (`Q07009`). All table values are fixtures, not verified against RM0440. The facts are the
 //! g4 fixtures with `_fixtures/i2c/` and the serial clock gates laid over them.
@@ -140,9 +140,8 @@ fn i2c(items: &Items) -> I2cTake {
 
 #[test]
 fn a_listed_pair_gives_the_row_word_and_its_assumptions() {
-    let t =
-        i2c(&program("let bus = board.i2c1.take(speed: 400kHz);\n")
-            .unwrap_or_else(|e| panic!("{e:?}")));
+    let t = i2c(&program("let bus = board.i2c1.claim(speed: 400kHz);\n")
+        .unwrap_or_else(|e| panic!("{e:?}")));
     assert_eq!(
         (t.speed_hz, t.kernel_hz, t.timingr, t.row.as_str()),
         (400_000, 170_000_000, 0x2000_0400, "fm_400k")
@@ -166,7 +165,7 @@ fn each_listed_speed_gives_its_own_word() {
         ("1MHz", 0x3000_1000, "{ i2c1: { fall: 80ns, rise: 100ns } }"),
     ] {
         let items = run(
-            &format!("let bus = board.i2c1.take(speed: {speed});\n"),
+            &format!("let bus = board.i2c1.claim(speed: {speed});\n"),
             "170MHz",
             Some(bus),
             |t| t,
@@ -178,13 +177,13 @@ fn each_listed_speed_gives_its_own_word() {
 
 #[test]
 fn an_i2c_take_without_speed_is_q07207() {
-    let text = refused("let bus = board.i2c1.take();\n");
+    let text = refused("let bus = board.i2c1.claim();\n");
     assert!(text.contains("Q07207") && text.contains("i2c1"), "{text}");
 }
 
 #[test]
 fn a_speed_the_table_lacks_is_q07009_listing_the_rows() {
-    let text = refused("let bus = board.i2c1.take(speed: 350kHz);\n");
+    let text = refused("let bus = board.i2c1.claim(speed: 350kHz);\n");
     assert!(
         text.contains("Q07009") && text.contains("350000") && text.contains("timingr"),
         "{text}"
@@ -198,7 +197,7 @@ fn a_speed_the_table_lacks_is_q07009_listing_the_rows() {
 #[test]
 fn a_kernel_clock_the_table_lacks_is_q07009() {
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "160MHz",
         Some(BUS),
         |t| t,
@@ -212,7 +211,7 @@ fn a_kernel_clock_the_table_lacks_is_q07009() {
 #[test]
 fn a_kernel_clock_band_is_refused_not_averaged() {
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "169MHz..=171MHz",
         Some(BUS),
         |t| t,
@@ -226,7 +225,7 @@ fn a_kernel_clock_band_is_refused_not_averaged() {
 #[test]
 fn a_block_with_no_table_is_q07009() {
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         Some(BUS),
         |t| {
@@ -246,7 +245,7 @@ fn a_block_with_no_table_is_q07009() {
 #[test]
 fn a_block_with_no_start_i2c_is_q07009() {
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         Some(BUS),
         |t| {
@@ -265,7 +264,7 @@ fn a_block_with_no_start_i2c_is_q07009() {
 #[test]
 fn a_board_with_no_bus_edge_times_is_q07009_naming_the_field() {
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         None,
         |t| t,
@@ -283,7 +282,7 @@ fn an_unstated_rise_or_fall_is_q07009_naming_it() {
         ("{ i2c1: { rise: 250ns } }", "i2c_bus.i2c1.fall"),
     ] {
         let text = text_of(run(
-            "let bus = board.i2c1.take(speed: 400kHz);\n",
+            "let bus = board.i2c1.claim(speed: 400kHz);\n",
             "170MHz",
             Some(bus),
             |t| t,
@@ -299,7 +298,7 @@ fn an_unstated_rise_or_fall_is_q07009_naming_it() {
 fn a_rise_above_the_row_is_q03517() {
     // The 400 kHz row assumes 300 ns; 301 ns is above it.
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         Some("{ i2c1: { fall: 80ns, rise: 301ns } }"),
         |t| t,
@@ -313,7 +312,7 @@ fn a_rise_above_the_row_is_q03517() {
 #[test]
 fn a_fall_above_the_row_is_q03517() {
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         Some("{ i2c1: { fall: 101ns, rise: 250ns } }"),
         |t| t,
@@ -328,7 +327,7 @@ fn a_fall_above_the_row_is_q03517() {
 fn a_rise_above_the_mode_limit_is_q03517_even_when_the_row_allows_it() {
     // A row that assumes 500 ns at 400 kHz would let 400 ns through; the Fm limit is 300 ns.
     let text = text_of(run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         Some("{ i2c1: { fall: 80ns, rise: 400ns } }"),
         |t| t.replace("rise: 300ns, fall: 100ns", "rise: 500ns, fall: 100ns"),
@@ -342,7 +341,7 @@ fn a_rise_above_the_mode_limit_is_q03517_even_when_the_row_allows_it() {
 #[test]
 fn an_edge_time_equal_to_the_row_is_accepted() {
     let items = run(
-        "let bus = board.i2c1.take(speed: 400kHz);\n",
+        "let bus = board.i2c1.claim(speed: 400kHz);\n",
         "170MHz",
         Some("{ i2c1: { fall: 100ns, rise: 300ns } }"),
         |t| t,
@@ -380,14 +379,14 @@ fn a_malformed_board_bus_time_is_unsupported() {
 #[test]
 fn a_second_take_of_the_bus_is_q43001() {
     let text = refused(
-        "let a = board.i2c1.take(speed: 400kHz);\nlet b = board.i2c1.take(speed: 400kHz);\n",
+        "let a = board.i2c1.claim(speed: 400kHz);\nlet b = board.i2c1.claim(speed: 400kHz);\n",
     );
     assert!(text.contains("Q43001"), "{text}");
 }
 
 #[test]
 fn every_other_i2c_argument_is_refused_by_name() {
-    let text = refused("let bus = board.i2c1.take(speed: 400kHz, sda: board.pa9);\n");
+    let text = refused("let bus = board.i2c1.claim(speed: 400kHz, sda: board.pa9);\n");
     assert!(
         text.contains("UnsupportedAt") && text.contains("sda"),
         "{text}"
@@ -398,7 +397,7 @@ fn every_other_i2c_argument_is_refused_by_name() {
 fn a_take_of_an_undeclared_peripheral_is_q07009_naming_it() {
     for name in ["usart2", "i2c2"] {
         let text = refused(&format!(
-            "let p = board.{name}.take(baud: 9600, frame: .8n1, tx_queue: 8, speed: 400kHz);\n"
+            "let p = board.{name}.claim(baud: 9600, frame: .8n1, tx_queue: 8, speed: 400kHz);\n"
         ));
         assert!(
             text.contains("Q07009") && text.contains(name) && !text.contains("5.1a"),
@@ -409,6 +408,6 @@ fn a_take_of_an_undeclared_peripheral_is_q07009_naming_it() {
 
 #[test]
 fn a_take_of_a_name_no_peripheral_family_owns_is_still_the_generic_refusal() {
-    let text = refused("let p = board.can9.take(speed: 1MHz);\n");
+    let text = refused("let p = board.can9.claim(speed: 1MHz);\n");
     assert!(text.contains("5.1a"), "{text}");
 }

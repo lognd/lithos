@@ -1,4 +1,4 @@
-//! The serial port take (quartzite 19.1, ticket ~WFBPH7Q): the solved divisor and frame, the
+//! The serial port claim (quartzite 19.1, ticket ~WFBPH7Q): the solved divisor and frame, the
 //! pins, and each refusal. The facts are the g4 fixtures with the serial fixtures of
 //! `conformance/quartzite/_fixtures/serial/` laid over them; no file under `conformance/` is written.
 
@@ -120,7 +120,7 @@ fn refused(lets: &str) -> String {
     }
 }
 
-const TAKE: &str = "let console = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);\n";
+const TAKE: &str = "let console = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);\n";
 
 #[test]
 fn a_usart_take_is_solved_from_the_kernel_clock() {
@@ -140,7 +140,7 @@ fn a_usart_take_is_solved_from_the_kernel_clock() {
 fn an_sbus_frame_is_eight_even_two() {
     let u = usart(
         &program(
-            "let u = board.usart1.take(baud: 100_000, frame: .8e2, tx_queue: 8, tx: board.pa9, rx: board.pa10);\n",
+            "let u = board.usart1.claim(baud: 100_000, frame: .8e2, tx_queue: 8, tx: board.pa9, rx: board.pa10);\n",
         )
         .unwrap_or_else(|e| panic!("{e:?}")),
     );
@@ -155,7 +155,7 @@ fn an_sbus_frame_is_eight_even_two() {
 fn a_receive_only_take_names_no_tx() {
     let u = usart(
         &program(
-            "let u = board.usart1.take(baud: 9600, frame: .7o1, tx_queue: 1, rx: board.pa10);\n",
+            "let u = board.usart1.claim(baud: 9600, frame: .7o1, tx_queue: 1, rx: board.pa10);\n",
         )
         .unwrap_or_else(|e| panic!("{e:?}")),
     );
@@ -165,14 +165,14 @@ fn a_receive_only_take_names_no_tx() {
 
 #[test]
 fn a_missing_frame_is_q07206_and_a_missing_queue_is_q07211() {
-    let both = refused("let u = board.usart1.take(baud: 9600, tx: board.pa9);\n");
+    let both = refused("let u = board.usart1.claim(baud: 9600, tx: board.pa9);\n");
     assert!(both.contains("Q07206") && both.contains("Q07211"), "{both}");
-    let frame = refused("let u = board.usart1.take(baud: 9600, tx_queue: 8, tx: board.pa9);\n");
+    let frame = refused("let u = board.usart1.claim(baud: 9600, tx_queue: 8, tx: board.pa9);\n");
     assert!(
         frame.contains("Q07206") && !frame.contains("Q07211"),
         "{frame}"
     );
-    let queue = refused("let u = board.usart1.take(baud: 9600, frame: .8n1, tx: board.pa9);\n");
+    let queue = refused("let u = board.usart1.claim(baud: 9600, frame: .8n1, tx: board.pa9);\n");
     assert!(
         queue.contains("Q07211") && !queue.contains("Q07206"),
         "{queue}"
@@ -183,7 +183,7 @@ fn a_missing_frame_is_q07206_and_a_missing_queue_is_q07211() {
 fn an_unreachable_baud_is_q06101_and_names_the_achievable_rates() {
     // 170 MHz / 10.9 MHz is 15.6: the divisor 15 is below the 16 the block needs, 16 gives 10.625 MHz.
     let text = refused(
-        "let u = board.usart1.take(baud: 10_900_000, frame: .8n1, tx_queue: 8, tx: board.pa9);\n",
+        "let u = board.usart1.claim(baud: 10_900_000, frame: .8n1, tx_queue: 8, tx: board.pa9);\n",
     );
     assert!(text.contains("Q06101"), "{text}");
     assert!(
@@ -191,7 +191,7 @@ fn an_unreachable_baud_is_q06101_and_names_the_achievable_rates() {
         "{text}"
     );
     let none = refused(
-        "let u = board.usart1.take(baud: 20_000_000, frame: .8n1, tx_queue: 8, tx: board.pa9);\n",
+        "let u = board.usart1.claim(baud: 20_000_000, frame: .8n1, tx_queue: 8, tx: board.pa9);\n",
     );
     assert!(none.contains("Q06101") && none.contains("none"), "{none}");
 }
@@ -199,7 +199,7 @@ fn an_unreachable_baud_is_q06101_and_names_the_achievable_rates() {
 #[test]
 fn a_pin_without_the_function_is_q07009() {
     let text = refused(
-        "let u = board.usart1.take(baud: 9600, frame: .8n1, tx_queue: 8, tx: board.pa0);\n",
+        "let u = board.usart1.claim(baud: 9600, frame: .8n1, tx_queue: 8, tx: board.pa0);\n",
     );
     assert!(
         text.contains("Q07009") && text.contains("usart1.tx"),
@@ -211,7 +211,7 @@ fn a_pin_without_the_function_is_q07009() {
 fn frames_outside_the_hardware_are_refused_with_the_frame() {
     for frame in [".9e1", ".6n1", ".8n3", ".8x1", ".8n"] {
         let text = refused(&format!(
-            "let u = board.usart1.take(baud: 9600, frame: {frame}, tx_queue: 8, tx: board.pa9);\n"
+            "let u = board.usart1.claim(baud: 9600, frame: {frame}, tx_queue: 8, tx: board.pa9);\n"
         ));
         assert!(
             text.contains(frame.trim_start_matches('.')) || text.contains("frame"),
@@ -232,7 +232,7 @@ fn a_port_taken_twice_is_q43001() {
 #[test]
 fn a_port_handed_to_a_task_is_refused_naming_the_port() {
     // The transmit path (`tx.print`, the queue and its interrupt) is not built (R4): a task that
-    // takes the handle is refused with a message that says so, and the take alone is accepted.
+    // takes the handle is refused with a message that says so, and the claim alone is accepted.
     let text = refused(&format!(
         "{TAKE}task talk(c: Usart) {{ c.tx.print(\"hello\"); }}\nrun talk(console) every 1s budget 20us;\n"
     ));

@@ -1,6 +1,6 @@
 //! The converter channel reads of a top-level `let`: `<adc>.ch(n).sense(from: board.<chain>, ..)`
 //! (quartzite 12.1). The chain is a sense chain of the board; its `adc` stage fixes the converter
-//! and the channel (decision N14-Q286), so the take only has to agree with it.
+//! and the channel (decision N14-Q286), so the claim only has to agree with it.
 
 use regolith_diag::Symbol;
 
@@ -98,7 +98,7 @@ pub(super) fn read(
     })))
 }
 
-/// The converter take a `sense` reads from, named by its `let`.
+/// The converter claim a `sense` reads from, named by its `let`.
 fn converter_handle(
     rd: &mut Rd<'_>,
     name: &str,

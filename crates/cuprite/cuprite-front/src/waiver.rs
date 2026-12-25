@@ -36,7 +36,7 @@ const REASON_WORDS: &[&str] = &[
     "lever_arm",
     "vds_monitor_unavailable",
     "singular_hessian",
-    "no_supervision_root",
+    "no_watchdog_line",
     "no_node",
     "mode_unmapped",
     "conductance_upper",

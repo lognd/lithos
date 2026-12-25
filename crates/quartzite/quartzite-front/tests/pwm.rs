@@ -1,4 +1,4 @@
-//! The solved values of the PWM takes (quartzite 5.1a rules 1, 4, 6, 7, 9 and 10; decisions
+//! The solved values of the PWM claims (quartzite 5.1a rules 1, 4, 6, 7, 9 and 10; decisions
 //! N14-Q284 to N14-Q289), and the refusals a `let` line raises.
 
 mod common;
@@ -82,7 +82,7 @@ fn channel(items: &Items, name: &str) -> PwmChannel {
     }
 }
 
-const TAKE: &str = "let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);\n";
+const TAKE: &str = "let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);\n";
 
 #[test]
 #[allow(clippy::many_single_char_names)] // the handle and channel names of the program
@@ -122,7 +122,7 @@ fn a_center_aligned_take_and_its_channels_are_solved() {
 #[test]
 fn an_edge_aligned_rate_takes_the_prescaler_the_reload_needs() {
     // 170 MHz / 1 kHz is 170000 counts: the smallest prescaler with an exact reload.
-    let items = program("let t = board.tim1.take(at: 1kHz +/- 0.0%, count: .edge);\n")
+    let items = program("let t = board.tim1.claim(at: 1kHz +/- 0.0%, count: .edge);\n")
         .unwrap_or_else(|e| panic!("{e:?}"));
     let t = timer(&items);
     assert_eq!((t.psc, t.arr, t.rcr), (3, 42_499, 0));
@@ -132,9 +132,9 @@ fn an_edge_aligned_rate_takes_the_prescaler_the_reload_needs() {
 // Task parameters of 12.1, 12.5 and 5.1a: `Sensor<auto>`, `Latest<T>`, `Saturating<T>`, `Pwm` and
 // `&ResetCause`, and `run` arguments that name a top-level `let` (a handle) in place of a board net.
 const HANDLES: &str = "\
-let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ch = t.ch(1).pwm(out: board.g_h, out_n: board.g_l, dead_time: 95ns..=105ns);
-let adc = board.adc1.take(continuous, sample_time: 0.5us);
+let adc = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let cur = adc.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 ";
 
@@ -216,8 +216,8 @@ fn sym(s: &str) -> Symbol {
 // quartzite 22.2: `adc1.eos -> run t(..) deadline d budget b;` is released by the converter's event; its
 // period is the trigger route's, here the tim1 update at 20kHz (ticket ~GQPSGPN).
 const EVENT_LETS: &str = "\
-let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
-let adc1 = board.adc1.take(trigger: t.update, offset: 0ns, sample_time: 0.5us);
+let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let adc1 = board.adc1.claim(trigger: t.update, offset: 0ns, min_sample_time: 0.5us);
 task probe() { }
 ";
 

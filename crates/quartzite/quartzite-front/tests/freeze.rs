@@ -523,7 +523,7 @@ fn the_test_plan_signature_is_the_frozen_one() {
 #[test]
 fn the_serial_port_takes_are_the_frozen_ones() {
     use quartzite_front::{LetValue, UartParity, UsartTake};
-    // IC-QZ bump ~WFBPH7Q (additive): `LetValue::Usart` and its types, a serial port take (19.1).
+    // IC-QZ bump ~WFBPH7Q (additive): `LetValue::Usart` and its types, a serial port claim (19.1).
     let _: fn(UsartTake) -> LetValue = LetValue::Usart;
     let _ = [UartParity::None, UartParity::Even, UartParity::Odd];
     let _ = |u: UsartTake| {
@@ -547,7 +547,7 @@ fn the_serial_port_takes_are_the_frozen_ones() {
 #[test]
 fn the_i2c_take_is_the_frozen_one() {
     use quartzite_front::{I2cBus, I2cTake, LetValue, TimingFact};
-    // IC-QZ bump ~CSTMY1B (additive): `LetValue::I2c`, `I2cTake`, `TimingFact` and `I2cBus`: an I2C master take
+    // IC-QZ bump ~CSTMY1B (additive): `LetValue::I2c`, `I2cTake`, `TimingFact` and `I2cBus`: an I2C master claim
     // by a chip-data `timingr` table row (19.1, N14-L471 follow-up).
     let _: fn(I2cTake) -> LetValue = LetValue::I2c;
     let _ = |t: I2cTake| {
@@ -603,8 +603,8 @@ fn the_i2c_take_is_the_frozen_one() {
 #[test]
 fn the_spi_take_is_the_frozen_one() {
     use quartzite_front::{LetValue, SpiBus, SpiTake};
-    // IC-QZ bump ~HZSHR1W (additive): `LetValue::Spi` and `SpiTake`, a spi master take: the clock gate (19.1).
-    // IC-QZ bump ~AQ7RZCQ (additive): `SpiTake::bus` and `SpiBus`, the bus clocking of `take(sck:, max:)`.
+    // IC-QZ bump ~HZSHR1W (additive): `LetValue::Spi` and `SpiTake`, a spi master claim: the clock gate (19.1).
+    // IC-QZ bump ~AQ7RZCQ (additive): `SpiTake::bus` and `SpiBus`, the bus clocking of `claim(sck:, max:)`.
     let _: fn(SpiTake) -> LetValue = LetValue::Spi;
     let _ = |s: SpiTake| {
         let SpiTake { peripheral: _, bus } = s;

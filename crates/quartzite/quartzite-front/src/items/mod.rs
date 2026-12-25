@@ -2,7 +2,7 @@
 //! here: `check_program` is the one entry.
 //!
 //! The subset is slice 2 plan 3.1: `use`, `policy`, `runtime`, `let`, `task`, `run`,
-//! `supervise`. The files of a program share one scope (decision N14-L443). `const`, `layout`,
+//! `watchdog`. The files of a program share one scope (decision N14-L443). `const`, `layout`,
 //! `shared`, `fn` and `plant` are read for their shape and carried in `Items.unbuilt`; the mid stage
 //! refuses them as not built (N14-L444, ticket ~4JFPNC2). Every other item head, clause, expression or type is
 //! `FrontDefect::UnsupportedAt`: its form, file, line, column and a plain-words sentence (rule 1 of
@@ -488,7 +488,7 @@ pub(crate) struct Reading<'a> {
     policy: Option<Policy>,
     runtime: Option<crate::types::Runtime>,
     lets: Vec<Let>,
-    /// `let` names with a user finding: a take naming one is not reported again.
+    /// `let` names with a user finding: a claim naming one is not reported again.
     failed_lets: Vec<String>,
     tasks: Vec<crate::types::Task>,
     consts: Vec<crate::types::ConstItem>,
@@ -503,7 +503,7 @@ pub(crate) struct Reading<'a> {
     requires: Vec<crate::types::Require>,
     progress: Vec<crate::types::Progress>,
     variants: Vec<crate::types::Variant>,
-    /// Tasks whose body has a user finding: a `run` or `leaf` naming one is not reported again.
+    /// Tasks whose body has a user finding: a `run` or `watch` naming one is not reported again.
     failed_tasks: Vec<String>,
     /// Each with the path and text of its file.
     runs: Vec<((&'a str, &'a str), task::RawRun)>,
@@ -566,7 +566,7 @@ impl<'a> Reading<'a> {
                     "an inner attribute such as `#![profile(bringup)]`; this toolchain builds \
                      no profile, so delete the line and write each decision the profile would \
                      default (quartzite 27.3a): `task.deadline`, `startup.identity` and `waivers` \
-                     in the policy, `let cause = board.reset_cause;`, `supervise root: ..`",
+                     in the policy, `let cause = board.reset_cause;`, `watchdog board.<w> ..`",
                 )),
                 NodeKind::Attr => Some(Unsup::new(
                     "#[",
@@ -577,7 +577,7 @@ impl<'a> Reading<'a> {
                     describe(&Tt::Block(n), rd.src),
                     n.span,
                     "a block outside an item; this toolchain reads `use`, `policy`, `runtime`, \
-                     `let`, `task`, `run`, `supervise`, `unmodelled`, `require`, `progress` and \
+                     `let`, `task`, `run`, `watchdog`, `unmodelled`, `require`, `progress` and \
                      `variant` items",
                 )),
             };
@@ -899,13 +899,13 @@ impl<'a> Reading<'a> {
                 self.runs.push(((rd.path, rd.src), r));
                 Ok(())
             }
-            "supervise" => {
+            "watchdog" => {
                 let r = task::read_root(rd, &ts, n.span)?;
                 if self.root.replace(((rd.path, rd.src), r)).is_some() {
                     return Err(Unsup::new(
-                        "supervise",
+                        "watchdog",
                         n.span,
-                        "a second `supervise` root; a program has one root (quartzite 21.4)",
+                        "a second `watchdog` line; a program has one (quartzite 21.4)",
                     )
                     .into());
                 }
@@ -1017,7 +1017,7 @@ impl<'a> Reading<'a> {
         }
     }
 
-    /// The items, cross-references resolved (`run` and `leaf` to tasks, deadlines by policy).
+    /// The items, cross-references resolved (`run` and `watch` to tasks, deadlines by policy).
     ///
     /// # Errors
     /// The user findings of every file, or a defect.
@@ -1095,7 +1095,7 @@ impl<'a> Reading<'a> {
 }
 
 /// The items a program of this toolchain holds, for a message.
-const ITEMS: &str = "the items `use`, `policy`, `runtime`, `let`, `task`, `run`, `supervise`, \
+const ITEMS: &str = "the items `use`, `policy`, `runtime`, `let`, `task`, `run`, `watchdog`, \
                      `unmodelled`, `require`, `progress` and `variant`";
 
 /// The trees after the first top-level `=`.
@@ -1175,9 +1175,9 @@ fn read_plant(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
 }
 
 /// What a `let` of this toolchain binds, for a message.
-const LET: &str = "`board.reset_cause`, a PWM take, a converter take, a channel read, an encoder count or a serial port take";
+const LET: &str = "`board.reset_cause`, a PWM claim, a converter claim, a channel read, an encoder count or a serial port claim";
 
-/// `let <name> = board.reset_cause;` or a PWM take (quartzite 5.1a).
+/// `let <name> = board.reset_cause;` or a PWM claim (quartzite 5.1a).
 fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[String]) -> R<Let> {
     let (Some(name), true) = (
         ts.get(1).and_then(|t| word(t, rd.src)),
@@ -1224,13 +1224,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
     }
     if let V::Call(segs, _) = &v.v
         && segs.len() > 2
-        && segs.last().is_some_and(|s| s == "take")
+        && segs.last().is_some_and(|s| s == "claim")
     {
         let take = segs.join(".");
         return Err(Unsup::new(
-            "take",
+            "claim",
             v.span,
-            format!("`{take}(..)`: a peripheral take is not built (quartzite 5.1a)"),
+            format!("`{take}(..)`: a peripheral claim is not built (quartzite 5.1a)"),
         )
         .into());
     }
@@ -1272,7 +1272,7 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
     })
 }
 
-/// The take of a serial bus peripheral (USART, SPI, I2C), or `None` when `v` is none of them.
+/// The claim of a serial bus peripheral (USART, SPI, I2C), or `None` when `v` is none of them.
 fn bus_take(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
     if let Some(value) = usart::read(rd, v, lets)? {
         return Ok(Some(value));
