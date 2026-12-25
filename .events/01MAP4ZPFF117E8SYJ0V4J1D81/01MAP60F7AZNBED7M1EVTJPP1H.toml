@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["The report prints for each watched task its bound, max(d, T + D): 1 s for `blink` (500 ms, 500 ms) under a kick of 250 ms. `watch blink within 5ms` on a task of 10 ms is Q34301 and names the longest gap and its path. No example writes a bound."]
+new = ["The report prints for each watched task its bound, max(d, n * T + D), n the limit of its counted errors, else 1: 1 s for `blink` (500 ms, 500 ms) under a kick of 250 ms. `watch blink within 5ms` on a task of 10 ms is Q34301 and names the longest gap and its path. No example writes a bound."]
+moved = [0]
+at = "2026-12-25T08:45:17Z"
+actor = "logandapp"
+rev = 1
