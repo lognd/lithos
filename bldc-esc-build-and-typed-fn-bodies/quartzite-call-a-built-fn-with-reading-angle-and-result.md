@@ -2,13 +2,14 @@
 id = "01M9Y1FJ87VH41V5ARZ5HZX424"
 title = "quartzite: call a built fn with reading, angle and result-field arguments (ESC-4e)"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 5
 parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-15T23:44:23Z"
-updated = "2026-12-25T06:40:36Z"
+updated = "2026-12-25T08:31:22Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "examples/bldc_esc/**", "changelog.d/**"]
 
 [[acceptance]]

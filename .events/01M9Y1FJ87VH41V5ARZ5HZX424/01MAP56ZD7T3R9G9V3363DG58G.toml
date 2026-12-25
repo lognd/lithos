@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: a call never rounds or clamps what the program did not say: a reading takes the type of the parameter, its whole range has to fit (N-Q10)"
+at = "2026-12-25T08:31:22Z"
+actor = "logandapp"
+rev = 1
