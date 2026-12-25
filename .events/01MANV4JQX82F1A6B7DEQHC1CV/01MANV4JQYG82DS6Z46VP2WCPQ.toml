@@ -1,0 +1,21 @@
+kind = "create"
+title = "R5-6 what a module says and v0 does not check: port_bands:<module>, proves:<module>, placed by no board"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+idempotency_key = "designer-r5-6"
+labels = ["designer-r5", "standalone"]
+scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**"]
+acceptance = ["a module with bands on a port adds port_bands:<module> once however often it is placed; a module with a proves clause is read and adds proves:<module>", "a module that no board of its file places prints one line and changes no exit code"]
+body = """
+Rule: 7.3 What a module says and v0 does not check. Today a proves clause stops the run as not built. Red tests: port_bands_named_once_per_module; proves_is_read; module_placed_by_no_board_is_said.
+
+Standalone: Release 5 of the designer: cuprite modules are expanded"""
+at = "2026-12-25T05:35:17Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MANV4GJR8ZMT5SF3X5Z8FR21"
