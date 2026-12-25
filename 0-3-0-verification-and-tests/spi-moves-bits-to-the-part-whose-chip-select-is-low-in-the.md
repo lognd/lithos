@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:28:50Z"
-updated = "2026-12-25T08:44:58Z"
+updated = "2026-12-25T08:45:47Z"
 idempotency_key = "plan-1-0-V-037"
 aliases = ["plan V-037"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/spi.rs", "creates:crates/quartzite/quartzite-world/tests/spi.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4ZA64HR47844EVV9NF48Z"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52902PDVMASDG0YMVB7FG"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WTEX4GHN5J5522M9CAZ5"
 
 [[acceptance]]
 text = "The IMU of quad_fc gives its identity 0x6A at 8 MHz in its own mode; in a wrong clock mode the read gives shifted bits. With two chip selects low at once the test ends with both parts named; BSY and the FIFO levels follow the shift clock."
