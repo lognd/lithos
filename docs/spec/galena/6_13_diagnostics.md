@@ -194,7 +194,7 @@ An `R` or `T` code here keeps its case in the code's letter directory (lithos 11
 |---|---|---|---|---|---|
 | `C53722 dead_time_unproved` | K6b `dead_time` row `<id>` has no `proved` or `refuted(..)` proof (`<what>`) | error, not waivable | kernel ledger join (cuprite-owned code, CANON K3, K6b) | 6.11.1.3 | A19 |
 | `C53724 settle_window_unproved` | K2 `duty_max` row `<id>` has no `proved` or `refuted(..)` proof (`<what>`) | error, not waivable | kernel ledger join (cuprite-owned code, CANON K2, K3) | 6.11.1.2 | A20 |
-| `C53808 panic_path_unproved` | CU-B2 row `<n>` has no `proved` or `refuted(..)` proof (`<what>`, e.g. `no_supervision_root`) | error, not waivable | kernel ledger join (cuprite-owned code, CANON K37) | 6.11.1.2 | A18 |
+| `C53808 panic_path_unproved` | CU-B2 row `<n>` has no `proved` or `refuted(..)` proof (`<what>`, e.g. `no_watchdog_line`) | error, not waivable | kernel ledger join (cuprite-owned code, CANON K37) | 6.11.1.2 | A18 |
 | `R26205 carry_cycle` | carry cycle `<a> -> .. -> <a>` among v carries | error, not waivable | kernel carry graph (CANON K36) | 6.10 | A33 |
 | `R26337 computed_from_missing` | v carry `<id>` written without a `computed_from` field | error, not waivable | kernel carry envelope (CANON K36) | lithos 4.11 | A34 |
 | `R26310 proof_stale` | proof `<id>` was computed against an input its prover did not record (`<x>`); a tool defect | error, not waivable | kernel staleness (CANON K32) | lithos 4.11 | - (A35 withdrawn: kernel `defect` case) |

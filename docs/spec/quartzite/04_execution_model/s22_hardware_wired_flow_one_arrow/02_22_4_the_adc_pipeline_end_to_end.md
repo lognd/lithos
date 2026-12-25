@@ -13,7 +13,7 @@ task dsp(buf: ring<vec<Counts<adc1>, 4>, 64>, out: shared vec<mV<q15>, 4>) {    
 
 the compiler writes: `TIM3` period, `TRGO` mux, the scan sequence with per-channel sampling times (12.2), DMA request enable, the stream with half/full interrupts, half-boundary alignment on a 4-element frame, `Overrun` detection, and the proof that the mean of 32 `int<2..=4093>` is exact in 17 bits.
 
-When the ADC's trigger is a PWM timer event (a sense chain bound to cuprite, whose CANON K2 sample window the K6a commit owner proves), the ADC is taken with `adc.take(trigger: tim1.update, offset:, sample_time:)` (the PWM and ADC takes, s05) and that take is the route: the compiler writes the same trigger mux and sampling time from it, `sample_time` must be one of the part facet's `t_sample_options` (`Q43018 sample_time_not_in_facet`), and a second arrow to the same ADC start is a second consumer of the source (`Q33301 event_source_bound_twice`).
+When the ADC's trigger is a PWM timer event (a sense chain bound to cuprite, whose CANON K2 sample window the K6a commit owner proves), the ADC is claimed with `adc.claim(trigger: tim1.update, offset:, min_sample_time:)` (the PWM and ADC claims, s05) and that claim is the route: the compiler writes the same trigger mux and sampling time from it, `min_sample_time` must be one of the part facet's `t_sample_options` (`Q43018 sample_time_not_in_facet`), and a second arrow to the same ADC start is a second consumer of the source (`Q33301 event_source_bound_twice`).
 
 ## 22.5 Cards
 

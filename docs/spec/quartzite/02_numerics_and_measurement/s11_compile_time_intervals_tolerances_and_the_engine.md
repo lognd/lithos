@@ -14,15 +14,15 @@
 **B11.1 -- the baud divisor that truncates.** abcminiuser/lufa@a71820b2 (2010), Optiboot@87a0cdb5, modm@f00bfa40, arduino/ArduinoCore-avr@5927754a.
 
 C: `#define UBRR_VAL (((F_CPU / 16) / BAUD) - 1)        // 16 MHz / 115200: 7.68 -> 7 -> 125000 baud, 8.5% error`
-Quartzite, naive: `let uart = board.usart1.take(baud: 115_200);` -- `Q06101 clock_baud_unreachable: USART1 at 115_200 baud from 16MHz +/- 50ppm: achievable 125_000 (ubrr=7) or 111_111 (ubrr=8), error 8.5% / 3.5%; limit 2% (profile) (stage 0)`.
-Quartzite, correct: `board.usart1.take(baud: 76_800, frame: .8n1, tx_queue: 64)` (ubrr=12, 76923 baud, +0.16%), or a 14.7456 MHz crystal, which divides 115200 exactly; `(baud: 115_200, double_speed: true)` gives 117647 baud (ubrr=16), +2.1%, still over the 2% limit. The message lists what works.
+Quartzite, naive: `let uart = board.usart1.claim(baud: 115_200);` -- `Q06101 clock_baud_unreachable: USART1 at 115_200 baud from 16MHz +/- 50ppm: achievable 125_000 (ubrr=7) or 111_111 (ubrr=8), error 8.5% / 3.5%; limit 2% (profile) (stage 0)`.
+Quartzite, correct: `board.usart1.claim(baud: 76_800, frame: .8n1, tx_queue: 64)` (ubrr=12, 76923 baud, +0.16%), or a 14.7456 MHz crystal, which divides 115200 exactly; `(baud: 115_200, double_speed: true)` gives 117647 baud (ubrr=16), +2.1%, still over the 2% limit. The message lists what works.
 C, correct (lufa): `#define UBRR_VAL ((((F_CPU / 16) + (BAUD / 2)) / BAUD) - 1)` -- rounds, says nothing about the 3.5%.
 Why: the baud error budget is a profile fact, the crystal tolerance a board fact; the proof is an interval comparison with no runtime.
 
 **B11.2 -- the `static_assert` that cannot fail.** modm-io/modm@1a66ad64 (2016), iNav@958f4a0a.
 
 C++: `static_assert(prescaler > 0, "unsupported bitrate");   // unsigned; always true`
-Quartzite: `let can = board.can1.take(bitrate: 500kbaud, sample_point: 87.5%);` -- when impossible: `Q06106 can_bit_timing_unreachable: CAN1 bit timing: no (prescaler, bs1, bs2) with tq in 1..=16 reaches 500kbaud +/- 0.5% from 42MHz APB1; nearest: 480kbaud`.
+Quartzite: `let can = board.can1.claim(bitrate: 500kbaud, sample_point: 87.5%);` -- when impossible: `Q06106 can_bit_timing_unreachable: CAN1 bit timing: no (prescaler, bs1, bs2) with tq in 1..=16 reaches 500kbaud +/- 0.5% from 42MHz APB1; nearest: 480kbaud`.
 Why: the bit-timing search is a profile algorithm over intervals; the user names the outcome.
 
 **B11.3 -- the PLL base valid for one crystal.** Klipper3d/klipper@5001983d (2025), @28e41806, ArduPilot@ddb991d9, modm@94f55022. 15 rows. [I-47]

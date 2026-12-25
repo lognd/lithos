@@ -18,7 +18,7 @@
 | `Q51012 reg_reset_unknown` | `..reset` on a register whose fact file states no reset value (decision N14-L570) | error | 5 HAIR | 17.1 | row |
 | `Q51101 reg_field_owned_by_group` | field owned by a group written directly | error | 5 HAIR | 17.2 | row |
 | `Q51102 reg_field_not_owned_by_handle` | handle reaches a field it does not own | error | 5 HAIR | 17.1 | row |
-| `Q51103 raw_mmio_owned` | raw access to a block that a fact layer describes and that a context, `runtime`, the supervision root or a `Slots` owns | error, emitted from v1 | 5 HAIR | 17.1 | row |
+| `Q51103 raw_mmio_owned` | raw access to a block that a fact layer describes and that a context, `runtime`, the `watchdog` line or a `Slots` owns | error, emitted from v1 | 5 HAIR | 17.1 | row |
 | `Q51104 flash_write_outside_program` | flash write outside the `Slots` program sequence | error, emitted from v1 | 5 HAIR | 18 | row |
 | `Q51105 w1c_set` | `.set(.f)` on a `w1c` field | error | 5 HAIR | 17.1 | row |
 | `Q51106 write_order_violated` | write out of a group's `write_order` (or an unpaired `via(TEMP)` access) | error | 5 HAIR | 17.1 | row |

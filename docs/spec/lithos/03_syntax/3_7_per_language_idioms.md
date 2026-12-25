@@ -18,19 +18,19 @@ task blink(led: Pin[Output]) {
     led.set(on);
 }
 run blink(board.led) every 500ms budget 20us;      // period and CPU bound, written where the task starts
-supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
+watchdog board.iwdg every 250ms startup 100ms { watch blink; }
 ```
 
 | Idiom | WHY |
 |---|---|
 | `?T`, `T!E`, `?T!E`, `try`, `orelse`, `\|>`, `!>`, `$` | firmware has fallible runtime values; one flat outcome type replaces return codes |
 | `run t(..) every d deadline d budget c frame b;` and `<source> -> handler(..) budget c;` over `shared` storage, `queue<T, n>` and typed ports (quartzite 20, 21) | tasks are scheduled; period, deadline and CPU bound are written where the task is started; priorities are derived, never written |
-| `mode <name> [entry] [safe] case <axis>.<point> { on .ev -> next; }`, `dormant [..]`, `ignore [..]` | quartzite owns `mode`; each `case` clause names the point of one board axis the mode stands for (`case pm.drive` for a cuprite `power_mode`, `case trig_mux.ext` for a program-set mux; 3.6, Case axes). `power pm.<mode>` is the retired spelling of the first |
-| `supervise name: Watchdog(..) every d { leaf .. within d; }`, `on .fault -> restart(max: 3, within: 10s, then: .reset_system)` on a run line (one reaction form, `on <event> -> <action>`, quartzite 21), `alive;` in a task body | the watchdog kick is the derived conclusion of every supervised leaf, never a hand-placed call; `alive;` reports a leaf live only after it validated its inputs (`Q33107 alive_before_validation`) |
+| `mode <name> [entry] [safe] case <axis>.<point> { on .ev -> next; }`, `stops [..]`, `ignore [..]` | quartzite owns `mode`; each `case` clause names the point of one board axis the mode stands for (`case pm.drive` for a cuprite `power_mode`, `case trig_mux.ext` for a program-set mux; 3.6, Case axes). `power pm.<mode>` is the retired spelling of the first |
+| `watchdog .. every d { watch .. within d; }`, `on .fault -> restart(max: 3, within: 10s, then: panic)` on a run line (one reaction form, `on <event> -> <action>`, quartzite 21), `alive;` in a task body | the watchdog kick is the derived conclusion of every watched task, never a hand-placed call; `alive;` reports a task alive only after it validated its inputs (`Q33107 alive_before_validation`) |
 | `driver d speaks P.txn { recovery, errata over silicon_rev }` | the driver layer of a 3.6 proto; checked by BMC against the proto transactions |
 | store modes on `state` (`hyst` for hysteresis, `debounce`, `ema` for an exponential moving average, `filter`, `sat` for saturation) | a Schmitt trigger or a filter is a storage rule, not a hand-written state machine |
 | `within d` wall clock, `budget d` CPU bound, `lock x { }`, `atomic { }` | two bounds and two exclusion scopes need two words |
-| a sensor as a take on a channel (`let vbat = board.adc1.ch(1).sense(ref: .., map: ..);`, quartzite 12.1), `runtime { ..board.runtime, k: v }`, `fn f(..) inside interrupt`, `exit to(..)` | the hardware the generated code may consume is declared, never taken; `runtime` is a record, so a board's defaults are one spread and a program writes only what it changes |
+| a sensor as a claim on a channel (`let vbat = board.adc1.ch(1).sense(ref: .., map: ..);`, quartzite 12.1), `runtime { ..board.runtime, k: v }`, `fn f(..) inside interrupt`, `exit to(..)` | the hardware the generated code may consume is declared, never taken; `runtime` is a record, so a board's defaults are one spread and a program writes only what it changes |
 | `register NAME @ off: Type access = reset <facts>;` in a part profile | the shared register row; the fact words are `std.facts` rows, not grammar (3.6, Clauses, records and fact slots) |
 | `runtime { timing: measured }` | in v0 no core has a static WCET; timing is the A5 release premise of `variant release within(..)`, never a waiver (quartzite 0.1) |
 | `assert expr;` runtime check | the only language that executes; counted as a panic site (galena's `assert` is a checked property, see galena idioms) |

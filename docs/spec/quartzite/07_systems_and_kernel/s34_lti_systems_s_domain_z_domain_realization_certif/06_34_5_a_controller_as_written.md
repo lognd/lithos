@@ -1,6 +1,6 @@
 # 34.5 A controller, as written
 
-A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the takes of `imu` and of the timer channel, and the `use` line are not shown. Also not shown: `const v_supply: V<f32> = 12V` and the bridge. `motor: Pwm` is one channel driving a locked-antiphase H-bridge, so 50% duty is 0 V and the controller's signed voltage converts to a duty as a ratio of two voltages (5.1a): `((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)`. With those items supplied the task builds.
+A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the claims of `imu` and of the timer channel, and the `use` line are not shown. Also not shown: `const v_supply: V<f32> = 12V` and the bridge. `motor: Pwm` is one channel driving a locked-antiphase H-bridge, so 50% duty is 0 V and the controller's signed voltage converts to a duty as a ratio of two voltages (5.1a): `((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)`. With those items supplied the task builds.
 
 ```quartzite
 pure fn pendulum(x: vec<f32, 2, units: [rad, rad/s]>, u: V<f32>) -> vec<f32, 2, units: [rad/s, rad/s/s]> {
@@ -25,7 +25,7 @@ task attitude(imu: Sensor<auto>, motor: Pwm) {
     u = -(k * x);
     motor.duty(((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)) commit at board.tim1.update;      // volts to duty (5.1a); a 1 ms writer into a 20 kHz PWM (T20202 commit_point_missing met, 20.1)
 }
-run attitude(imu, motor_ch) every 1ms deadline 1ms budget 200us on .error -> count(left_region_n);   // motor_ch: the channel take, not shown; attitude is no supervised leaf here, so count needs no limit (20.1)
+run attitude(imu, motor_ch) every 1ms deadline 1ms budget 200us on .error -> count(left_region_n);   // motor_ch: the channel claim, not shown; attitude is not watched here, so count needs no limit (20.1)
 ```
 
 The hand `residual: 0.05[rad/s^2]` above carries no `approximates:`, so there is no model to compute a proved bound against: under `..std.policy` a hand `ss` that feeds `lqr` or `invariant_set` is `Q26309 model_hand_plant_unlinked` unless it is the derived `std.control.linearize(model, at: ..)` (40.2) or carries `approximates: model` (40.6). With `approximates:` the proved bound for this link (`l` = 1/3 m, so `g / l` is the G of 40.2; +/-15 deg) is 0.0876815 rad/s^2 for zero tolerance on `kt, j_m, b, l`, the nominal values of 40.2 and the default `residual_splits` of 64, published rounded up as 0.08769, and the hand 0.05 is then `Q26308 model_hand_residual_below_bound`; a hand 0.09 is accepted for those values. A hand `residual:` is judged against the bound the compiler computes for the tolerances and the `residual_splits` in force, not against the true supremum: with a tolerance on `l` that bound is larger and 0.09 can be `Q26308 model_hand_residual_below_bound`, and with `residual_splits: 1` it is 0.1214, so a hand value must be at least the printed bound.

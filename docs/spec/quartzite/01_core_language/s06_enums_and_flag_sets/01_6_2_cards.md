@@ -47,7 +47,7 @@ Quartzite, naive, and the refusal of each spelling:
 
 Quartzite, correct:
 ```quartzite
-for x in dma.status() { match x { .ht => half(), .tc => full(), .te => fault(.dma_transfer) } }   // order [ht, tc, te]
+for x in dma.status() { match x { .ht => half(), .tc => full(), .te => panic(.dma_transfer) } }   // order [ht, tc, te]
 ```
 or the stream arrow's completion block `{ half -> e1; full -> e2; error -> h; }` (22.2), which never shows the register. `dma.status()` is the channel handle's read of `DMA1.ISR`, masked to the channel's own fields. The iteration order is the profile's `order`, not bit order: on the STM32 DMA the channel's transfer-complete flag sits below its half-transfer flag ([A] STMicroelectronics/cmsis_device_l4@ca0bfa2b `Include/stm32l476xx.h`: `DMA_ISR_TCIF1_Pos` = 1, `DMA_ISR_HTIF1_Pos` = 2), so a bit-order loop would run `full()` before `half()` when both are pending, which is the delayed-handler case embassy@1b36829e describes.
 

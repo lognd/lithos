@@ -33,7 +33,7 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 | 9 | [02_numerics_and_measurement/s09_floats.md](02_numerics_and_measurement/s09_floats.md) | `f32`, reported float error, partial-math domain obligations, the non-finite trust gate |
 | 10 | [02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/](02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/) | three-valued comparison and bands; stateful store modes and the `static` lifecycle |
 | 11 | [02_numerics_and_measurement/s11_compile_time_intervals_tolerances_and_the_engine.md](02_numerics_and_measurement/s11_compile_time_intervals_tolerances_and_the_engine.md) | compile-time intervals, tolerances and the affine engine |
-| 12 | [02_numerics_and_measurement/s12_sensors_and_measurement/](02_numerics_and_measurement/s12_sensors_and_measurement/) | a sensor as a take on a channel, the ADC bound to a cuprite `sense_chain`, parts on a bus (stored configuration, CAN FD, LIN), SPI without mode numbers, sharing a sensor |
+| 12 | [02_numerics_and_measurement/s12_sensors_and_measurement/](02_numerics_and_measurement/s12_sensors_and_measurement/) | a sensor as a claim on a channel, the ADC bound to a cuprite `sense_chain`, parts on a bus (stored configuration, CAN FD, LIN), SPI without mode numbers, sharing a sensor |
 | 13 | [02_numerics_and_measurement/s13_time/](02_numerics_and_measurement/s13_time/) | instants, ticks, deadlines, rate contracts, event-domain sources |
 | 14 | [02_numerics_and_measurement/s14_vectors_matrices_and_groups.md](02_numerics_and_measurement/s14_vectors_matrices_and_groups.md) | vectors, matrices, rotations and Lie groups; the typed kernel table that is the whole linear-algebra optimiser (14.5) |
 
@@ -50,9 +50,9 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 
 | Sec | Path | What it settles |
 | --- | --- | --- |
-| 19 | [04_execution_model/s19_resources_handles_typestate_and_dma/](04_execution_model/s19_resources_handles_typestate_and_dma/) | linear handles, typestate, DMA, takes (including PWM timers, channels and ADC triggers); loaded parts (FPGA, CPLD, IO engines: 19.3); irreversible actuation, arm then fire (19.4) |
+| 19 | [04_execution_model/s19_resources_handles_typestate_and_dma/](04_execution_model/s19_resources_handles_typestate_and_dma/) | linear handles, typestate, DMA, claims (including PWM timers, channels and ADC triggers); loaded parts (FPGA, CPLD, IO engines: 19.3); irreversible actuation, arm then fire (19.4) |
 | 20 | [04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/](04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/) | tasks and the run line, interrupt handlers and vectors, the vector table, the runtime block |
-| 21 | [04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/](04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/) | locks, what is proven, budgets and schedulability, the supervision root, watchdog and heartbeat, data age, interrupt storms |
+| 21 | [04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/](04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/) | locks, what is proven, budgets and schedulability, the `watchdog` line and the heartbeat, data age, interrupt storms |
 | 22 | [04_execution_model/s22_hardware_wired_flow_one_arrow/](04_execution_model/s22_hardware_wired_flow_one_arrow/) | hardware-wired flow: one arrow for routes, streams, vectors and run triggers |
 | 23 | [04_execution_model/s23_errors_optionals_cleanup_panics/](04_execution_model/s23_errors_optionals_cleanup_panics/) | error sets, optionals, cleanup, panics, restart semantics |
 | 24 | [04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md](04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md) | placement, memory spaces, startup, the static stack bound |

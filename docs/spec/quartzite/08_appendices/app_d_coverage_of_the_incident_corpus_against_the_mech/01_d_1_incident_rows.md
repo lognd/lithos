@@ -36,7 +36,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | 25 | use-after-free / double free | Amnesia:33 | linear ownership, no heap (19, 24) | C |
 | 26 | heap fragmentation | Power of 10 | no heap; pools `?T` (24.2) | C |
 | 27 | dangling pointer to stack in DMA | Linux DMA API | `Q43204 dma_buffer_in_stack_frame` DMA buffers never in a frame (19.1, B19.2) | C |
-| 28 | leaked resource on error path | CERT FIO/MEM | linearity `Q43007 linear_value_leaked`, `errdefer` (19) | C |
+| 28 | leaked resource on error path | CERT FIO/MEM | linearity `Q43007 handle_not_given_back`, `errdefer` (19) | C |
 | 29 | null/zero-address deref | CVE-2009-1897 | no null; `?&T` (24.1) | C |
 | 30 | padding leak / aliasing | DCL39-C | layouts, no padding without `#[align]` (4, 24) | C |
 | 31 | DMA cache incoherency | Linux DMA API | `#[place(dma)]`, fences at ownership transfer (B19.5) | C |
@@ -56,7 +56,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | **Hardware configuration** | | | | |
 | 44 | wrong register/bit value | RP2040 errata | layouts from profiles, enums, reserved encodings `Q51008 reg_reserved_encoding` (6, 17) | C |
 | 45 | peripheral used before clock | typestate book | `Spi[Clocked]` `Q33101 handle_unclocked_access` (19) | C |
-| 46 | pin conflict / double ownership | Rust HAL pins | linear pins, `Q43001 resource_taken_twice`, pin-function table `Q03501 pin_role_unavailable` (5, 16) | C |
+| 46 | pin conflict / double ownership | Rust HAL pins | linear pins, `Q43001 claimed_twice`, pin-function table `Q03501 pin_role_unavailable` (5, 16) | C |
 | 47 | clock tree misconfig, wait states | ST RM0090 | `Q06105 clock_flash_wait_states` clock solve incl. flash latency (B11.3) | C |
 | 48 | unsafe pin state at reset | datasheet-level | `initial` mandatory, glitch-free order (B5.3) | C |
 | 49 | missing dead time | motor-drive practice | `ch1_pair(dead_time:)` checked against the gate net (B5.5) | C |
@@ -79,7 +79,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | 63 | schema version mismatch | OTA docs | `version n compat ..`, `migrate` (25) | C |
 | 64 | failed OTA bricks device | ESP-IDF rollback | image slots, boot confirm (25) | C |
 | **Safety and supervision** | | | | |
-| 65 | watchdog fed from the wrong place | Toyota; Ganssle | `leaf` alive bounds of the `supervise` root, manual kick refused (21.4, B21.5) | C |
+| 65 | watchdog fed from the wrong place | Toyota; Ganssle | the alive bounds of the `watchdog` line, manual kick refused (21.4, B21.5) | C |
 | 66 | thermal runaway | Marlin; Klipper | `rails`, heater `requires` a fault-detecting sensor (B12.2) | C |
 | 67 | MINTEMP/MAXTEMP missing | Marlin | `Clipped` outcome must be matched (B12.2) | C |
 | 68 | single-sensor trust | Qantas 72; MPL | redundancy is a declaration the board can `requires`; plausibility is runtime | P |

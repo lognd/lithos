@@ -69,18 +69,18 @@ task console(uart: Usart<Tx>, q: shared queue<u8, 64>, mv: shared mV<u16> +/- au
 }
 
 // ---- wiring --------------------------------------------------------------------
-let uart = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let uart = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 let (tx, rx) = uart.split();
 
 run blink(board.led)                              every 500ms budget 20us;
 run monitor(batt, batt_mv, board.buzzer)          every 1s    budget 3ms   frame 128B;
 run thermo(imu, temp_c)                           every 100ms budget 400us frame 64B
-                                                  on .fault -> restart(max: 3, within: 10s, then: reset_system);
+                                                  on .fault -> restart(max: 3, within: 10s, then: panic);
 run console(tx, rx_q, batt_mv, &cause)            background;
 board.usart1.rxne -> on_rx(rx, rx_q)              budget 2us;
 
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; leaf monitor; leaf thermo within 2s; }
+watchdog board.iwdg every 250ms startup 1.5s { watch blink; watch monitor; watch thermo within 2s; }
 ```
 
-Not in this program and never needed: `volatile`, `cli()/sei()`, `ISR(..)` names, a vector table, `VTOR`, `TRGO` or `DMAMUX` writes, a DMA request number, `UBRR`/`BRR`, `F_CPU`, `CPOL/CPHA`, a float in an ISR, a watchdog kick (the startup kicks during the IMU's settle are generated), a Schmitt state machine, the IMU's page select, reset sequence, 650 ms settle and operating-mode write, the I2C bus-recovery clocks after a warm reset, the USART overrun-flag clear, the ADC sampling time for a 25 kOhm source, a `Default_Handler` that spins, a priority number, a restart counter. What *is* in it that C hides: the runtime's resources (eleven lines, each a `take`, one the timing posture), the policy line, each task's budget and fault policy, the supervision root with each leaf's alive bound, the uncertainty of every stored reading, what happens when the IMU is absent, and which task may be restarted alone and how often. Priorities are derived from the deadlines (handlers from their own deadlines, 20.1: the two `i2c1` driver handlers 22.5 us, `on_rx` and the TX driver 86.8 us, the tick 1 ms, `adc1` 2 ms; tasks `thermo` 100 ms, `blink` 500 ms, `monitor` 1 s; then the restart supervisor and background) and printed in the report.
+Not in this program and never needed: `volatile`, `cli()/sei()`, `ISR(..)` names, a vector table, `VTOR`, `TRGO` or `DMAMUX` writes, a DMA request number, `UBRR`/`BRR`, `F_CPU`, `CPOL/CPHA`, a float in an ISR, a watchdog kick (the startup kicks during the IMU's settle are generated), a Schmitt state machine, the IMU's page select, reset sequence, 650 ms settle and operating-mode write, the I2C bus-recovery clocks after a warm reset, the USART overrun-flag clear, the ADC sampling time for a 25 kOhm source, a `Default_Handler` that spins, a priority number, a restart counter. What *is* in it that C hides: the runtime's resources (eleven lines, each a `claim`, one the timing posture), the policy line, each task's budget and fault policy, the `watchdog` line with the alive bound of each watched task, the uncertainty of every stored reading, what happens when the IMU is absent, and which task may be restarted alone and how often. Priorities are derived from the deadlines (handlers from their own deadlines, 20.1: the two `i2c1` driver handlers 22.5 us, `on_rx` and the TX driver 86.8 us, the tick 1 ms, `adc1` 2 ms; tasks `thermo` 100 ms, `blink` 500 ms, `monitor` 1 s; then the restart supervisor and background) and printed in the report.
 

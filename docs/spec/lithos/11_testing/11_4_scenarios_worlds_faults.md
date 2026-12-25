@@ -37,13 +37,13 @@ names need not agree. A pin with no such world line has no model in the world:
 `T50503 world_model_absent` naming the pin. The run reads the world line; both read sites
 enter `fidelity` as one `(subject, #fit, rate contract)` triple.
 
-**What a world plant models.** A `Plant@1` is the world's model of: the take behind each
+**What a world plant models.** A `Plant@1` is the world's model of: the claim behind each
 `input .. from <unit>.<port>` binding, the ADC channel of each chain in `sense`, and the
-counter timer on the nets of its `encoder` connector. Any other resource the program takes
+counter timer on the nets of its `encoder` connector. Any other resource the program claims
 needs its own model, or the test is `T50503 world_model_absent`. Timers that only tick, the
 watchdog and memory are modelled by the backend, never by the world.
 
-**A world with no model of a taken resource.** A test at `sim` or `twin` whose world has no model of a resource the program takes does not run and is not a pass: `T50503 world_model_absent`; the release entry it would close stays `T50202 level_not_satisfied`.
+**A world with no model of a claimed resource.** A test at `sim` or `twin` whose world has no model of a resource the program claims does not run and is not a pass: `T50503 world_model_absent`; the release entry it would close stays `T50202 level_not_satisfied`.
 
 **Rigs.** A rig and its instruments are declared in a `.scn` file beside `world` and `bind` (a `bind` attaches transducer and actuator models to design objects, 11.4):
 
@@ -114,7 +114,7 @@ In v0 this block is read by `lithos test --mutate nightly` and by `lithos covera
 
 | Language | Obligation entries | Why the compiler knows them |
 |---|---|---|
-| quartzite | every error arm (`orelse`, `try`) and every error-set member a call can return; every fault class routed through the supervision tree ([quartzite s23](../../quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/00_23_errors_optionals_cleanup_panics.md); `.task_error`); every mode edge; every `assume(..)` naming a model or world fact; every proved bound (reports observed maximum and observed/proved ratio); every (part, fault class) pair on every bus ([quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md)) | the error sets, the supervision tree, the mode graph, the netlist and the bound table are in the build report |
+| quartzite | every error arm (`orelse`, `try`) and every error-set member a call can return; every fault class routed through the supervision ([quartzite s23](../../quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/00_23_errors_optionals_cleanup_panics.md); `.task_error`); every mode edge; every `assume(..)` naming a model or world fact; every proved bound (reports observed maximum and observed/proved ratio); every (part, fault class) pair on every bus ([quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md)) | the error sets, the `watchdog` line, the mode graph, the netlist and the bound table are in the build report |
 | galena | one entry per model action, `covered(m.action)` ([galena 6.4](../../galena/6_4_model_and_impl.md), Generated coverage); every `match` arm of every `state` enum; every crossing whose output has a reader with `glitch` and `metastable` (a crossing nothing reads, such as the reset synchronizer of a declared domain that holds no other register, has no entry and is listed `unloaded` in the Crossings section, galena 6.9); every `fifo` `on_full` arm; every `reset_group` with `reset_skew`; every `assumed(domain_crossing)` | the model, the FSM table, the crossing list and the arrow graph are elaborated |
 | cuprite | every external pin with `open` and `short_to`; every pull with `open`; every `power_mode`; every `require .. evidence` row; every testpoint touched by at least one bench step | the netlist, the mode set and `test_access` are total |
 | hematite | every `load_case` in `boundary`; every `check` with a producer evidence row; every fitted parameter (`identify`) with a held-out validation | the `boundary` record and the producer list |

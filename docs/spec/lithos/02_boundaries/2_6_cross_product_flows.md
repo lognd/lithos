@@ -133,7 +133,7 @@ The compiler never runs a producer and behaves identically for locked and unlock
 
 ## Flow 7: panic path and heartbeat (CANON K37)
 
-Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_max`, `t_hb_hold_off`, authored board intents with `source`); the prover of row 1 is the bridge's K6a commit owner; the prover of row 2 is quartzite's supervision root; the heartbeat net is a cuprite net, not a carry; galena's `interface` marks the beat input `role: heartbeat`. In v0 every bridge of a board has the same commit owner (`C53812 mixed_commit_owner_unsupported`).
+Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_max`, `t_hb_hold_off`, authored board intents with `source`); the prover of row 1 is the bridge's K6a commit owner; the prover of row 2 is quartzite's `watchdog` line; the heartbeat net is a cuprite net, not a carry; galena's `interface` marks the beat input `role: heartbeat`. In v0 every bridge of a board has the same commit owner (`C53812 mixed_commit_owner_unsupported`).
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -142,7 +142,7 @@ Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_ma
 | 3 | quartzite (MCU-timer PWM) | cuprite (ledger) | `Proof@1 panic_path` on row 1: panic prologue break, lockup route, or IWDG fallback, each bound against `t_bridge_off_max` | K4, K37 | hp |
 | 4 | galena (RTL PWM) | cuprite (ledger) | `Proof@1 panic_path` on row 1 from the `std.heartbeat_watchdog` trip band; `Proof@1.inputs` names row 2, whose bounds it reads; it reads no proof and no quartzite value (`G70301 safe_off_unproved` on a missing safe-off proof) | K4, K37 | hp |
 | 5 | quartzite (RTL PWM) | cuprite (ledger) | `Proof@1 heartbeat_ceases` on row 2 (`2 * d_hb + hb_jitter <= t_hb_max`; `startup >= t_hb_hold_off`; no beat after panic or lockup) | K4, K37 | hp |
-| 6 | lithos CLI | -- | refuted `C53807 panic_path_slow` or `C53809 heartbeat_contract_unmet` (emitter the prover); absent `C53808 panic_path_unproved` (emitter kernel ledger join; an `unproved:<what>` proof prints `<what>`, e.g. `no_supervision_root`) | K3, K37 | -- |
+| 6 | lithos CLI | -- | refuted `C53807 panic_path_slow` or `C53809 heartbeat_contract_unmet` (emitter the prover); absent `C53808 panic_path_unproved` (emitter kernel ledger join; an `unproved:<what>` proof prints `<what>`, e.g. `no_watchdog_line`) | K3, K37 | -- |
 
 ## Flow 8: ADC sample window and dead time (CANON K2, K6)
 

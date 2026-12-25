@@ -141,7 +141,7 @@ quartzite	sensor	P	head	-	-	-	-	a typed measurement source bound to a board chai
 quartzite	part	P	head	-	-	-	-	a part instance in a profile or sensor header	guessable		quartzite 2.4	v0	named
 quartzite	event	P	head	-	-	-	-	the one-bit edge latch: `event e;` declares it, `signal(e)` sets it, `await e` waits on it (quartzite 21.1, 22); `event(<event_path>)` in a `source` declaration names the board event or pin edge the source watches (20.1)	guessable		quartzite 2.4	v0	named
 quartzite	runtime	P	head	-	-	-	-	the hardware the generated code may consume	guessable		quartzite 2.4	v0	nameless
-quartzite	supervise	P	head	-	-	-	-	the supervision root and its leaves	guessable		quartzite 2.4	v0	named
+quartzite	watchdog	P	head	-	-	-	-	the watchdog and the tasks it watches	guessable	supervise	quartzite 2.4	v0	either
 quartzite	test	P	head	-	-	-	-	the shared test container (lithos 11) in a quartzite file: `test <name> runs [sim] { .. }`	guessable		quartzite 2.4	v0	named
 quartzite	bringup	P	head	-	-	-	-	`bringup`: cuprite, quartzite: the bring-up plan, `bringup { step x; .. }`: the ordered first-power checks of a board (was `ladder`); `ladder` alone now means only the fidelity ladder	guessable	bring_up|ladder	quartzite 2.4	v0	nameless
 quartzite	if	P	control	-	-	-	-	conditional statement and expression; the condition is a `bool` (no truthiness); arms narrow locals	weak		quartzite 2.4	v0	-
@@ -170,29 +170,29 @@ quartzite	assert	P	control	-	-	-	-	`assert`: a check inside a program body; in q
 quartzite	assume	P	control	-	-	-	-	`assume`: statement waiver `assume(slug, because:, expires:)`	guessable		quartzite 2.4	v0	-
 quartzite	panic	P	control	-	-	-	-	`panic(..)`: the program gives up on purpose and leaves through the panic region to the action `runtime { panic: }` names	guessable		quartzite 2.4	v0	-
 quartzite	on_panic	P	control	-	-	-	-	`on_panic`: runtime check (a panic site), waiver, panic	guessable		quartzite 2.4	v0	-
-quartzite	every	C	clause	run|supervise	-	-	-	`run t(..) every <period>`: the release period of a periodic task	weak		quartzite 2.4	v0	-
+quartzite	every	C	clause	run|watchdog	-	-	-	`run t(..) every <period>`: the release period of a periodic task	weak		quartzite 2.4	v0	-
 quartzite	deadline	C	clause	run	-	-	-	`deadline <dur>` on a run line: the latest finish after each release (`task.deadline: period` makes it the period)	weak		quartzite 2.4	v0	-
 quartzite	frame	C	clause	run	-	-	-	`frame <n>` on a task: the static frame size it reserves (24.3); `Q88105 frame_exceeds_declared` when the link needs more	weak		quartzite 2.4	v0	-
 quartzite	background	C	clause	-	-	-	-	`run t(..) background`: the task runs at the lowest dispatcher level, outside the response-time analysis	weak		quartzite 2.4	v0	-
-quartzite	on_fault	C	clause	run	-	-	-	`on_fault <policy>` on a run line or the supervision root: what a context's fault (panic, overrun) does	guessable		quartzite 2.4	v0	-
+quartzite	on_fault	C	clause	run	-	-	-	`on_fault <policy>` on a run line or the `watchdog` line: what a context's fault (panic, overrun) does	guessable		quartzite 2.4	v0	-
 quartzite	on_error	C	clause	run	-	-	-	`on_error <policy>` on a run line: what an error escaping the task body does (`count(errs, max: 5 consecutive, then: ..)`)	guessable		quartzite 2.4	v0	-
 quartzite	on_init_error	C	clause	-	-	-	-	`on_init_error <policy>`: what a failed init of a task's parts does (`degrade` leaves the task unstarted)	guessable		quartzite 2.4	v0	-
 quartzite	restart	C	clause	-	-	-	-	`restart(max: n within d, then: ..)`: re-runs the context's init and restarts it, escalating after `n` restarts in `d`	guessable		quartzite 2.4	v0	-
 quartzite	reset_system	C	clause	run	-	-	-	fault policy: reset the whole chip (the way to make every actuator safe on a fault the system survives)	guessable		quartzite 2.4	v0	-
 quartzite	reset_after	C	clause	-	-	-	-	`panic: reset_after(blackbox)`: record the black box, then reset the system (system-wide)	guessable	dump_reset|record_reset	quartzite 2.4	v0	-
 quartzite	halt	C	clause	-	-	-	-	panic policy: run the panic prologue, then stop until a reset (system-wide; 23.3, 23.5)	guessable		quartzite 2.4	v0	-
-quartzite	safe_state	C	clause	-	-	-	-	escalation that stops the task for good: drops it from the supervision root's leaves, takes the transition into the program's `safe` mode where one is declared (20.6), and writes no actuator (23.3)	weak		quartzite 2.4	v0	-
-quartzite	degrade	C	clause	-	-	-	-	`on_init_error degrade`: leave the task unstarted and its leaf out of the live set, printed in the report	guessable		quartzite 2.4	v0	-
-quartzite	leaf	C	clause	-	-	-	-	`leaf <task>` in a `supervise` root: a context whose liveness feeds the watchdog	weak		quartzite 2.4	v0	-
-quartzite	startup	C	clause	supervise	-	-	-	`startup <dur>` on a `supervise` root: the longer kick window during startup settles	weak		quartzite 2.4	v0	-
-quartzite	window	C	clause	supervise	-	-	-	`window`: a bounded span inside which something must fall; the sentence names which: the watchdog `window p%` on a `supervise` line, the hardware window every kick must land in	weak		quartzite 2.4	v0	-
-quartzite	early_warning	C	clause	-	-	-	-	`early_warning <handler>` on a watchdog root: the handler run on the watchdog's early-warning interrupt	weak		quartzite 2.4	v0	-
-quartzite	heartbeat	C	clause	supervise	-	-	-	`heartbeat <board net> [every <dur>]` on a `supervise` root: the heartbeat net of an RTL bridge the root toggles (CU-B2 row 2, CANON K37)	weak		quartzite 2.4	v0	-
+quartzite	safe_state	C	clause	-	-	-	-	escalation that stops the task for good: no longer watches it, takes the transition into the program's `safe` mode where one is declared (20.6), and writes no actuator (23.3)	weak		quartzite 2.4	v0	-
+quartzite	degrade	C	clause	-	-	-	-	`on_init_error degrade`: leave the task unstarted and out of the live set, printed in the report	guessable		quartzite 2.4	v0	-
+quartzite	watch	C	clause	-	-	-	-	`watch <task>` in the `watchdog` line: a context whose liveness feeds the watchdog	guessable	leaf	quartzite 2.4	v0	-
+quartzite	startup	C	clause	watchdog	-	-	-	`startup <dur>` on the `watchdog` line: the longer kick window during startup settles	weak		quartzite 2.4	v0	-
+quartzite	window	C	clause	watchdog	-	-	-	`window`: a bounded span inside which something must fall; the sentence names which: `window p%` on the `watchdog` line, the hardware window every kick must land in	weak		quartzite 2.4	v0	-
+quartzite	early_warning	C	clause	-	-	-	-	`early_warning <handler>` on the `watchdog` line: the handler run on the watchdog's early-warning interrupt	weak		quartzite 2.4	v0	-
+quartzite	heartbeat	C	clause	watchdog	-	-	-	`heartbeat <board net> [every <dur>]` on the `watchdog` line: the heartbeat net of an RTL bridge that the supervision toggles (CU-B2 row 2, CANON K37)	weak		quartzite 2.4	v0	-
 quartzite	adc	C	clause	sensor	-	-	-	sensor kind: an ADC channel reading (`sensor s: adc board.adc0.ch(4) ref R ..`)	weak		quartzite 2.4	v0	-
 quartzite	capture	C	clause	-	-	-	-	sensor and event source: a timer input-capture channel (`event(board.tim2.capture)`)	weak		quartzite 2.4	v0	-
 quartzite	pulse	C	clause	-	-	-	-	sensor kind: a timed echo pulse (`sensor rng: pulse board.pb4 echo(board.pb5) max 25ms`); `waits`	weak		quartzite 2.4	v0	-
 quartzite	count	C	clause	sensor	-	-	-	sensor kind: a timer bound as a quadrature or pulse counter (`sensor enc: count board.tim3 per_rev 4096`); after `on_storm`, `.count`: the masked line is unmasked one `g_min` later, once no other mask holds it, and the refusal counted; every edge under that mask is dropped with it (21.3)	weak		quartzite 2.4	v0	-
-quartzite	per_rev	C	clause	sensor	-	-	-	`per_rev <n>` on a `count` sensor: counts per revolution; the take sets the reload to `per_rev - 1`	weak		quartzite 2.4	v0	-
+quartzite	per_rev	C	clause	sensor	-	-	-	`per_rev <n>` on a `count` sensor: counts per revolution; the claim sets the reload to `per_rev - 1`	weak		quartzite 2.4	v0	-
 quartzite	on	C	clause	progress|sensor	-	-	-	`on <bus> @ <addr>` in a sensor header: the bus and address a part sensor is reached on	weak		quartzite 2.4	v0	-
 quartzite	ref	C	clause	sensor	-	-	-	`ref <source>` on an `adc` sensor: the reference the counts are measured against (`ref board.vrefint`)	weak		quartzite 2.4	v0	-
 quartzite	rails	C	clause	sensor	-	-	-	`rails <k>` on an `adc` sensor: the number of reference rails in the bound	weak		quartzite 2.4	v0	-
@@ -220,7 +220,7 @@ quartzite	on_nonfinite	C	clause	-	-	-	-	`on_nonfinite to <value>`: what a `stati
 quartzite	track	C	clause	-	-	-	-	`reset_on [..] to track(e)`: sets the state so its output equals `e` at the reset (bumpless transfer)	fail		quartzite 2.4	v0	-
 quartzite	mirrored	C	clause	state	-	-	-	`mirrored(complement)` after a state's type: the value is stored twice and checked on read	fail	shadow|dual	quartzite 2.4	v0	-
 quartzite	ecc	C	clause	state	-	-	-	`ecc`: an error-correcting code: galena's `ecc` encoding (v0.5) and quartzite's `ecc` storage placement, which reads data back through the code (`Q88004 ecc_unsupported` on a part without it; the older spelling `edac` is retired)	fail		quartzite 2.4	v0	-
-quartzite	alive	C	clause	-	-	-	-	statement: the leaf reports alive (`Q33107 alive_before_validation`)	guessable	feed|kick|pet	quartzite 2.4	v0	-
+quartzite	alive	C	clause	-	-	-	-	statement: the watched task reports alive (`Q33107 alive_before_validation`)	guessable	feed|kick|pet	quartzite 2.4	v0	-
 quartzite	commit	C	clause	task member	-	-	-	`commit { .. } at e;` coherent multi-field write (CANON K25)	guessable		quartzite 2.4	v0	-
 quartzite	relax	C	clause	-	-	-	-	a mode-scoped relaxation with a waiver	weak		quartzite 2.4	v0	-
 quartzite	model	C	clause	-	-	-	-	`model <name> side controller { .. }`: the controller model form (v0.5)	guessable		quartzite 2.4	v0.5	-
@@ -237,7 +237,7 @@ quartzite	fine_tick	C	clause	-	-	-	-	`fine_tick: <timer> at <f>`: a second, fine
 quartzite	dispatch	C	clause	-	-	-	-	`dispatch: [<vectors>]`: the software-interrupt vectors the runtime uses for task levels	fail		quartzite 2.4	v0	-
 quartzite	budget_timer	C	clause	-	-	-	-	`budget_timer: <timer>`: the execution-time monitor timer (20.4); `none assumed(..)` waives it	fail		quartzite 2.4	v0	-
 quartzite	stack_guard	C	clause	-	-	-	-	`stack_guard: none assumed(..)`: declines the stack guard floor item with one counted waiver (24.3)	fail		quartzite 2.4	v0	-
-quartzite	measure_timer	C	clause	-	-	-	-	`measure_timer`: the counter of the `timing: measured` steps on a core with no cycle counter; taken in test builds only (20.4)	fail		quartzite 2.4	v0	-
+quartzite	measure_timer	C	clause	-	-	-	-	`measure_timer`: the counter of the `timing: measured` steps on a core with no cycle counter; claimed in test builds only (20.4)	fail		quartzite 2.4	v0	-
 quartzite	stack	C	clause	fn	-	-	-	`stack: <region range>`: the system stack region the stack bound is checked against (24.3)	fail		quartzite 2.4	v0	-
 quartzite	frames	C	clause	-	-	-	-	`frames: <region>`: where task frames and the 64-bit time count live	fail		quartzite 2.4	v0	-
 quartzite	vectors	C	clause	-	-	-	-	`vectors: <image region>`: where a relocated vector table is placed	fail		quartzite 2.4	v0	-
@@ -276,7 +276,7 @@ quartzite	mode	C	clause	sensor	-	-	-	`mode <name> [entry] [safe] [power pm.<p>] 
 quartzite	entry	C	clause	mode	-	-	-	`mode <name> entry`: the mode entered at state S5; exactly one per program (`Q34425 mode_entry_count`)	weak		quartzite 2.4	v0	-
 quartzite	safe	C	clause	mode	-	-	-	`mode <name> safe`: the mode an escalation `then: safe_state` enters; at most one	weak		quartzite 2.4	v0	-
 quartzite	power	C	clause	mode	-	-	-	`power pm.<p>` on a mode: the board power mode it is checked against (needed for `budget.duty` and energy claims)	weak		quartzite 2.4	v0	-
-quartzite	dormant	C	clause	-	-	-	-	`dormant`: in a program mode, the list of contexts (never a `background` task or a handler whose source has no `enables` field) not released in that mode, each keeping its handles at their last value: `dormant [current];` (20.6)	weak		quartzite 2.4	v0	-
+quartzite	stops	C	clause	-	-	-	-	`stops`: in a program mode, the list of contexts (never a `background` task or a handler whose source has no `enables` field) not released in that mode, each keeping its handles at their last value: `stops [current];` (20.6)	guessable	dormant	quartzite 2.4	v0	-
 quartzite	ignore	C	clause	-	-	-	-	`ignore [<events>];` in a mode: events the mode declares it does not react to	weak		quartzite 2.4	v0	-
 quartzite	speaks	C	clause	-	-	-	-	a driver's proto relation	weak	implements	quartzite 2.4	v0	-
 quartzite	to	std	value	-	-	-	-	`.to(..)`: the std conversion method (to a type, `to(z, .zoh, ts: ..)` a discretization)	guessable	cast|convert	quartzite 2.4	v0	-
@@ -1091,11 +1091,11 @@ galena	action	K	head	-	-	statements	-	a model action `action a when g { .. }`; e
 galena	invariant	K	head	-	-	-	-	a model invariant `invariant n: P;`	guessable		galena 6.4	v0	named
 galena	relax	K	head	-	-	-	-	a multicycle path claim `relax 2cycles when g for path a -> b;`	weak	multicycle	galena 6.7	v0	either
 galena	wave	K	head	-	-	-	-	a named wave literal `wave w = "..";` in a proto cycle layer or a test	guessable		galena 6.5	v0	named
-quartzite	mode	P	head	-	-	statements	-	declares a program mode: its entry, safe state, power mode and dormant contexts	weak		quartzite 20.6	v0	named
+quartzite	mode	P	head	-	-	statements	-	declares a program mode: its entry, safe state, power mode and the contexts it stops	weak		quartzite 20.6	v0	named
 quartzite	region	P	head	-	-	record	-	declares a memory region of the part with its address range, attributes and placement classes	guessable		quartzite 24.1a	v0	named
 quartzite	addrspace	P	head	-	-	record	-	declares an address space of a Harvard or banked part: word size, pointer type, access	weak		quartzite 24.1	v0	named
 quartzite	extern	P	head	-	-	statements	-	opens a foreign-C block under an authored contract, or an extern region owned outside the program	guessable		quartzite 41.10a	v0	either
-quartzite	unused	P	head	-	-	-	-	states the configuration of every pin the program does not take	guessable		quartzite 16.2	v0	either
+quartzite	unused	P	head	-	-	-	-	states the configuration of every pin the program does not use	guessable		quartzite 16.2	v0	either
 quartzite	peripheral	P	head	-	-	statements	-	declares an IP-block instance in a profile: base address, registers and groups	guessable		quartzite 17.2	v0	named
 quartzite	suite	P	head	-	-	record	-	declares a test suite with its mutation or bit-exact settings	guessable		quartzite 28.1	v0	named
 quartzite	latent	P	head	-	-	-	-	declares a latent (unobserved) scenario input with its process model	weak		quartzite 36.8	v0	named
@@ -1123,7 +1123,7 @@ quartzite	remask	C	clause	-	-	-	-	`remask <d>` on a `condition` member of a leve
 quartzite	off	C	clause	-	-	-	-	`remask off assumed(..)`: the written choice that a masked `condition` member is never re-enabled (22.3)	weak		quartzite 2.4	v0	-
 quartzite	max	C	clause	-	-	-	-	`max: n` in `restart(max: n within d, ..)` and `count(errs, max: n consecutive, ..)`: the number of restarts or errored releases at which the `then:` action runs	weak		quartzite 2.4	v0	-
 quartzite	consecutive	C	clause	run	-	-	-	after `max: n` in `count(..)`: the errored releases are counted in a row, so a release that succeeds starts the count again	weak		quartzite 2.4	v0	-
-quartzite	then	C	clause	-	-	-	-	`then: <action>` in `restart(..)` and `count(..)`: the escalation that runs when the `max:` count is reached (`then: reset_system`, `then: safe_state`)	weak		quartzite 2.4	v0	-
+quartzite	then	C	clause	-	-	-	-	`then: <action>` in `restart(..)` and `count(..)`: the escalation that runs when the `max:` count is reached (`then: panic`, `then: safe_state`)	weak		quartzite 2.4	v0	-
 quartzite	as	C	clause	channel	-	-	-	`as` gives what stands before it a name or a type: `as <name>` names an arrow or stream so claims and the report can refer to it (22.2), and `REG as T` in a channel is the type the register value is read as (12.3)	weak		quartzite 2.4	v0	-
 quartzite	paced_by	C	clause	-	-	-	-	`paced_by <gen>` on a stream arrow: the generator that paces a stream whose sink raises no request (22)	weak		quartzite 2.4	v0	-
 quartzite	align	C	clause	-	-	-	-	`align(k)` on a stream arrow into a `ring`: the alignment `k` of its transfers (22)	weak		quartzite 2.4	v0	-
@@ -1131,7 +1131,7 @@ quartzite	converges	C	clause	-	-	-	-	`converges <contract>` on an `anytime fn`: 
 quartzite	residual	C	clause	-	-	-	-	`residual <lambda>` on an `anytime fn`: a pure function from the solver state to a non-negative quantity, required when there is no `converges` clause (15.6); in a `calibrate { }` block, the band left after calibration (12.1)	weak		quartzite 2.4	v0	-
 quartzite	per	C	clause	-	-	-	-	`per step` in a `converges` contract: the contract's gain is counted for each solver step (`converges bits(k) per step`, 15.6)	weak		quartzite 2.4	v0	-
 quartzite	handles	C	clause	-	-	-	-	`handles(E)`: the written statement that this code handles erratum `E` of the part profile; an erratum nothing handles is `Q07001 erratum_unhandled` (16.1)	weak		quartzite 2.4	v0	-
-quartzite	alive_on_error	C	clause	run	-	-	-	`alive_on_error .yes | .no` on the run line of a supervised leaf whose errors are ignored or counted: whether an errored release still reports alive to the supervision root (21.4)	weak		quartzite 2.4	v0	-
+quartzite	alive_on_error	C	clause	run	-	-	-	`alive_on_error .yes | .no` on the run line of a watched task whose errors are ignored or counted: whether an errored release still counts as alive for the watchdog (21.4)	weak		quartzite 2.4	v0	-
 quartzite	core	C	clause	-	-	-	-	`core <name>` on a run line: the core the context runs on, for a part whose facet states more than one core (v1; 31.1.31)	weak		quartzite 2.4	v1	-
 quartzite	speed	C	clause	-	-	-	-	`domain speed` on a `source`: an event source whose arrivals follow shaft speed; its inter-arrival band is derived from `max_rate` (20.1)	weak		quartzite 2.4	v0	-
 quartzite	on_storm	C	clause	source	-	-	-	`on_storm .mask_for(d) | .count | .escalate` on a `source`: what happens to an arrival ahead of the schedule its declared `max_rate` allows; the vector's entry refuses it and masks the line (the arrival check, 21.3); no default: an external-edge source without it is `Q34712 storm_unhandled`	weak		quartzite 2.4	v0	-
@@ -1190,7 +1190,7 @@ quartzite	fixed	C	clause	-	-	-	-	`fixed <name> @ <off>: <Layout> = from link(<ge
 quartzite	net	C	clause	-	-	-	-	`net <name>: <drive> { <pins> }` in a board description: one electrical net with its drive kind and the pins on it (`net spi_sck: push_pull edge 0ns..=5ns { u2.pa5 as spi1.sck, u5.clk }`, 5)	weak		quartzite 2.4	v0	-
 quartzite	pin	C	clause	sensor	-	-	-	`pin`: to fix a version or hash so it cannot drift: the `[toolchain]` pin, a dependency pin, `lithos lock`	weak		quartzite 2.4	v0	-
 quartzite	rail	C	clause	-	-	-	-	`rail <name>: <enable> settle <d>;`: a switched supply rail, a linear resource with typestate `Rail[Off | Rising | On]` (16.2)	weak		quartzite 2.4	v0	-
-quartzite	bus	C	clause	supervise member	-	-	-	names the bus of a part or of a level-source member in a fault record and in a supervision line; the `.qzp` head `bus` declares one (12.3)	weak		quartzite 2.4	v0	-
+quartzite	bus	C	clause	watchdog member	-	-	-	names the bus of a part or of a level-source member in a fault record and in a supervision line; the `.qzp` head `bus` declares one (12.3)	weak		quartzite 2.4	v0	-
 quartzite	clock	C	clause	-	-	-	-	`clock`: clock: a signal that ticks at a fixed rate and paces logic; cycle: one tick of it; clock domain: all logic paced by one clock; a signal passing between two domains goes through a crossing primitive	weak		quartzite 2.4	v0	-
 quartzite	supply	C	clause	-	-	-	-	`supply <name> = <band>` in a board description: a supply and its voltage band (`supply vcc = 3.0..3.6V`), the band ADC claims read (12.1)	weak		quartzite 2.4	v0	-
 quartzite	vector	C	clause	-	-	-	-	`vector`: one hardware interrupt entry; the vector table maps each to its handler; not `vec` (quartzite 20.2)	weak		quartzite 2.4	v0	-
@@ -1269,7 +1269,7 @@ quartzite	wo	C	clause	register	1	-	-	register field access after the field type:
 quartzite	volatile	C	clause	part member	1	-	-	a part's configuration is lost on the part's own reset (`config volatile;`), so startup rewrites it (quartzite 12.3)	guessable		quartzite 12.3	v0	-
 quartzite	needs_interrupts_masked	C	clause	sequence	-	-	-	a sequence variant: the steps run with interrupts masked (quartzite 18)	guessable		quartzite 18	v0	-
 kernel	reaches	K	callee	-	1	-	-	test predicate: the run enters the named mode or exit (`expect launched: reaches(launch) within 3 resets;`, lithos 11.2)	guessable		lithos 11.2	v0	-
-quartzite	uses	C	clause	extern	1	-	-	the peripherals, DMA channels and core timers a foreign object touches; each is taken by the program (41.10a)	guessable	touches	quartzite 41.10a	v0.5	-
+quartzite	uses	C	clause	extern	1	-	-	the peripherals, DMA channels and core timers a foreign object touches; each is claimed by the program (41.10a)	guessable	touches	quartzite 41.10a	v0.5	-
 quartzite	calls	C	clause	extern	1	-	-	the `export "C"` functions a foreign function may call back (41.10a)	guessable	callbacks	quartzite 41.10a	v0.5	-
 quartzite	mpu	C	clause	runtime	1	-	-	program refinements of part regions on an MPU: `mpu: [name: region[..] { uncached }]` (24.1a)	guessable		quartzite 24.1a	v0	-
 quartzite	tail	std	value	dispatch	-	-	-	`dispatch: tail`: tasks run in the releasing handler's tail on a `task_level: tail` core (20.0)	weak		quartzite 20.0	v0	-
@@ -1319,7 +1319,7 @@ galena	lower	C	lead	-	-	-	-	starts the lowering of a plant to a solver	guessable
 galena	always	C	lead	-	-	-	-	starts a property that holds at every cycle	guessable		galena 6.5	v0	-
 cuprite	todo	C	lead	-	-	-	-	marks an unwritten body (`todo;`)	guessable		cuprite 7.2	v0	-
 cuprite	why	C	lead	-	-	-	-	states the reason of a rule (`why "..";`)	guessable		cuprite 7.5	v0	-
-quartzite	leaf	C	lead	-	-	-	-	a supervised leaf and its deadline (`leaf t within d;`)	guessable		quartzite 21.4	v0	-
+quartzite	watch	C	lead	-	-	-	-	a watched task and its deadline (`watch t within d;`)	guessable	leaf	quartzite 21.4	v0	-
 quartzite	alive	C	lead	-	-	-	-	reports the task live after it validated its inputs (`alive;`)	guessable		quartzite 21.4	v0	-
 quartzite	on_nonfinite	C	lead	-	-	-	-	what a lifecycle state does on a non-finite value	guessable		quartzite 25.5	v0	-
 quartzite	wait	C	lead	-	-	-	-	waits a stated time inside an init sequence (`wait d;`)	guessable		quartzite 20	v0	-

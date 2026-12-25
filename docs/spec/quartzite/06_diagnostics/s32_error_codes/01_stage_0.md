@@ -62,7 +62,7 @@
 | `Q07010 reset_value_invalid` | a register reset value in a fact file that is wider than the register, signed, or a second `=` on one row (one per row; decision N14-L570) | error | 0 fact DB | 16.1, 17.1 | row |
 | `Q07011 fact_bool_spelling` | a boolean fact of a chip or part file written `yes` or `no`; write `true` or `false` | error | 0 fact DB | 16.1 | row |
 | `Q07101 fact_pin_polarity_missing` | pin <pin> has no polarity; bind it `as gpio.<dir>` on its net member in the board netlist (cuprite), adding `active_low` where it is asserted low | error | 0 fact DB | 5.1 | row |
-| `Q07102 fact_pin_initial_missing` | `Output` <pin> has no `initial`; take it with `.output(initial: ..)`, or write `safe(off: low \| high)` on its net in the board netlist with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 5.1 | row |
+| `Q07102 fact_pin_initial_missing` | `Output` <pin> has no `initial`; claim it with `.output(initial: ..)`, or write `safe(off: low \| high)` on its net in the board netlist with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 5.1 | row |
 | `Q07103 fact_pin_safe_missing` | actuator pin <pin> (an `Output` or PWM channel handle's, 23.3) has no safe state: its net has no `safe` clause, written or derived; add `safe(off: low \| high)` after its net's `}` in the board netlist, with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 23.3 | row |
 | `Q07104 fact_unused_pin_policy_missing` | board lists unused pins and the program states no policy; write the policy entry `pins.unused: pull_down \| analog` | error | 0 fact DB | 16.2 | row |
 | `Q07105 fact_effect_latency_missing` | effect after missing on a posted bus | error | 0 fact DB | 17.1 | row |
@@ -73,7 +73,7 @@
 | `Q07111 fact_rx_timeout_source_missing` | threshold receive FIFO without a receiver-timeout source | error | 0 fact DB | 20.1 | row |
 | `Q07112 fact_dma_abort_unbounded` | DMA block with no bounded abort sequence (profile) | error | 0 fact DB | 17.1 | row |
 | `Q07113 fact_noreturn_assumption_missing` | noreturn primitive whose sequence has no noreturn assumed(because:) profile fact on the target | error | 0 fact DB | 3.0 | row |
-| `Q07114 pin_netlist_mismatch` | `take` names a pin the `board_netlist` does not wire to that peripheral function (names the pin, the function and the net) | error | 0 fact DB | 5.1a | row |
+| `Q07114 pin_netlist_mismatch` | `claim` names a pin the `board_netlist` does not wire to that peripheral function (names the pin, the function and the net) | error | 0 fact DB | 5.1a | row |
 | `Q07115 fact_cache_line_missing` | missing fact: cache line size of cache `<cache>` of `<part>` (needed to sync `<item>`); add `line: n` to `cache <cache> { .. }` in `<part>.qzf` | error | 0 fact DB | 24.1a | row |
 | `Q07116 fact_cycle_counter_missing` | missing fact: `cycle_counter` of `<arch>`; add `cycle_counter: dwt` or `none` to `<arch>.qzp` | error | 0 fact DB | 28.4 | row |
 | `Q07117 fact_wake_latency_missing` | missing fact: `wake` of mode `<m>` on `<part>`; add `wake: lo..=hi` to the mode row | error | 0 fact DB | 21.1 | row |
@@ -86,12 +86,12 @@
 | `Q07125 security_state_not_fixed` | `<part>` has a security extension enabled by option `<key>` and its regions are stated for the disabled state; write `fuses { <key>: off }` | error | 0 fact DB | 31.2.32 | row |
 | `Q07202 decision_adc_bandwidth_missing` | adc bandwidth undecided | error | 0 fact DB | 12.1 | row |
 | `Q07203 decision_input_bounce_missing` | input bounce undecided | error | 0 fact DB | 10.2 | row |
-| `Q07206 decision_uart_frame_missing` | USART take without frame: | error | 0 fact DB | 19.1 | row |
-| `Q07207 decision_i2c_speed_missing` | I2C take without speed: | error | 0 fact DB | 19.1 | row |
+| `Q07206 decision_uart_frame_missing` | USART claim without frame: | error | 0 fact DB | 19.1 | row |
+| `Q07207 decision_i2c_speed_missing` | I2C claim without speed: | error | 0 fact DB | 19.1 | row |
 | `Q07208 decision_spi_sck_missing` | SPI part line without sck frequency | error | 0 fact DB | 12.4, 19.1 | row |
 | `Q07209 decision_spi_bit_order_missing` | SPI part with several legal bit orders and none written | error | 0 fact DB | 12.4, 19.1 | row |
 | `Q07210 decision_spi_word_missing` | SPI part with several legal word sizes and none written | error | 0 fact DB | 12.4, 19.1 | row |
-| `Q07211 decision_tx_queue_missing` | USART take without tx_queue: | error | 0 fact DB | 19.1 | row |
+| `Q07211 decision_tx_queue_missing` | USART claim without tx_queue: | error | 0 fact DB | 19.1 | row |
 | `Q07214 decision_search_objective_missing` | profile search with several legal solutions and no stated objective | error | 0 fact DB | 29 | row |
 | `Q07215 decision_adc_alias_margin_missing` | alias check with no alias_margin clause while policy.adc.alias_margin is unset | error | 0 fact DB | 12.2, 27.5 | row |
 | `Q07216 decision_startup_identity_missing` | startup identity undecided, or `check` over a board with `identity: none` or no `identity:` line; write `policy { startup.identity: check }` where the board states a `strap` or `otp` identity, else `startup.identity: unchecked assumed(because: "..", expires: "..")` | error | 0 fact DB | 16.2 | row |

@@ -94,7 +94,7 @@ The first files of the other two products: [hematite 15.0](../../hematite/HEMATI
 | a board another team owns | a board with ports and `todo;` | `contract` | cuprite 7.2 |
 | a firmware task | leave the task and its `run` line out (quartzite has no `todo` body), and write each row it will prove with `proved_by quartzite:<program>.<task>`: the task unit is absent, so the row is `unproved: no_prover(..)` and reports | open obligation (report) | quartzite s20.1, lithos 4.6 |
 | a firmware budget | `budget auto` | `sketch` | quartzite s27.1 |
-| firmware setup decisions (the `runtime` record, sensor and take arguments) | under `#![profile(bringup)]` leave them out: the board profile's values are used; or `runtime { ..board.runtime }` | `sketch`; `--release` wants them written, and `lithos fix --decide` writes them (decision N14-L361, lithos 10.1) | quartzite s20.4, s27.5 |
+| firmware setup decisions (the `runtime` record, sensor and claim arguments) | under `#![profile(bringup)]` leave them out: the board profile's values are used; or `runtime { ..board.runtime }` | `sketch`; `--release` wants them written, and `lithos fix --decide` writes them (decision N14-L361, lithos 10.1) | quartzite s20.4, s27.5 |
 | any guessed number | `8[W/(m^2*K)] assumed(placeholder, because: "napkin", expires: "2027-03-01")` | `sketch` | lithos 4.6 |
 | a prover not written yet | write the row with `proved_by` naming the unit that will prove it; it prints as an open obligation while that unit is not in the workspace, or while the test result it needs has not run | report in `check`, refused at release; an error once the unit exists and returns no proof | lithos 4.6, 10.1 |
 

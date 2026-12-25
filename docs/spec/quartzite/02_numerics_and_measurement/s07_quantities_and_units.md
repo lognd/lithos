@@ -59,9 +59,9 @@ C:
 ```c
 RCC->CFGR |= RCC_CFGR_ADCPRE_DIV2;       // 36 MHz at 72 MHz PCLK2; limit 14
 ```
-Quartzite, naive: `let adc = board.adc1.take(continuous, sample_time: 1.5us, clock: 36MHz..=36MHz);` -- `Q06104 clock_peripheral_limit_exceeded: ADC1 clock PCLK2/2 = 36MHz +/- 50ppm exceeds limit 14MHz (stage 0)`.
+Quartzite, naive: `let adc = board.adc1.claim(continuous, min_sample_time: 1.5us, clock: 36MHz..=36MHz);` -- `Q06104 clock_peripheral_limit_exceeded: ADC1 clock PCLK2/2 = 36MHz +/- 50ppm exceeds limit 14MHz (stage 0)`.
 
-Quartzite, correct: `let adc = board.adc1.take(continuous, sample_time: 1.5us);` -- prescaler chosen from the clock tree; or `board.adc1.take(continuous, sample_time: 1.5us, clock: ..=12MHz)`.
+Quartzite, correct: `let adc = board.adc1.claim(continuous, min_sample_time: 1.5us);` -- prescaler chosen from the clock tree; or `board.adc1.claim(continuous, min_sample_time: 1.5us, clock: ..=12MHz)`.
 
 C, correct (PX4): a `#if` ladder over `STM32_PCLK2_FREQUENCY / 2, / 4, ...` with `#error` at the end.
 

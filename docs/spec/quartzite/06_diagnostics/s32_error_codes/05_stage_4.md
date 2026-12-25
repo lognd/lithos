@@ -1,18 +1,18 @@
 # 32. Error codes -- stage 4
 
-**Stage 4.** Layer: stage 4, QMIR (linearity, typestate, takes, DMA buffers, refinement, release relation, secrets, kernel objects). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
+**Stage 4.** Layer: stage 4, QMIR (linearity, typestate, claims, DMA buffers, refinement, release relation, secrets, kernel objects). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |
 |---|---|---|---|---|---|
 | `Q40001 tier_obligation_not_in_tier` | proof obligation outside tier (e.g. refinement) | error | 4 QMIR | 0.5, 3.1 | row |
 | `Q41201 snapshot_incoherent_refinement` | refinement across members of an incoherent snapshot group | error | 4 QMIR | 17.2 | row |
-| `Q43001 resource_taken_twice` | <r> taken twice (first take at <site>); use the first handle, or `release` it before the second take | error | 4 QMIR | 19.1 | row |
-| `Q43002 resource_consumed_by_runtime` | resource owned by the `runtime` or by the supervision root taken by the program | error | 4 QMIR | 20.3, 20.4 | row |
-| `Q43003 resource_complementary_pair_split` | complementary pair taken separately | error | 4 QMIR | 5.1 | row |
+| `Q43001 claimed_twice` | <r> claimed twice (first claim at <site>); use the first handle, or `release` it before the second claim | error | 4 QMIR | 19.1 | row |
+| `Q43002 resource_consumed_by_runtime` | resource owned by the `runtime` or by the `watchdog` line claimed by the program | error | 4 QMIR | 20.3, 20.4 | row |
+| `Q43003 resource_complementary_pair_split` | complementary pair claimed separately | error | 4 QMIR | 5.1 | row |
 | `Q43004 sensor_shared_by_two_contexts` | one sensor wanted by two contexts | error | 4 QMIR | 12.1 | row |
 | `Q43005 linear_value_used_twice` | linear value used more than once | error | 4 QMIR | 19.1 | row |
 | `Q43006 static_lent_twice` | second borrower of a lent static | error | 4 QMIR | 20.1 | row |
-| `Q43007 linear_value_leaked` | linear value not consumed on a path | error | 4 QMIR | 19.1 | row |
+| `Q43007 handle_not_given_back` | linear value not consumed on a path | error | 4 QMIR | 19.1 | row |
 | `Q43008 linear_value_live_across_try` | linear value live across try without errdefer | error | 4 QMIR | 19.1, 23.2 | row |
 | `Q43009 linear_value_live_across_wait` | linear value live across a wait without errdefer | error | 4 QMIR | 19.1 | row |
 | `Q43010 linear_handle_live_at_exit` | linear handle not released at exit to a bootloader | error | 4 QMIR | 16.2 | row |
@@ -20,11 +20,11 @@
 | `Q43012 state_unassigned_in_init` | linear `static` item not assigned on every path of its `init` | error | 4 QMIR | 10.2 | row |
 | `Q43013 lend_unreachable` | lend of a buffer outside a DMA-reachable region, or in an `incoherent` region with no cache-maintenance operation | error | 4 QMIR | 19.1 | row |
 | `Q43014 retained_without_type` | item under `#[place(retained)]` whose type is not `Retained<T>`, or a `Retained<T>` outside that place | error | 4 QMIR | 25.2 | row |
-| `Q43015 dead_time_missing` | PWM channel take with `out_n:` and no `dead_time:` | error | 4 QMIR | 5.1, 19.1 | B |
+| `Q43015 dead_time_missing` | PWM channel claim with `out_n:` and no `dead_time:` | error | 4 QMIR | 5.1, 19.1 | B |
 | `Q43016 pwm_rate_unrepresentable` | no representable PWM frequency of timer `<t>` inside `at: <interval>` | error | 4 QMIR | 19.1 | B |
 | `Q43017 dead_time_unrepresentable` | no representable dead time inside `dead_time: <interval>` | error | 4 QMIR | 19.1 | B |
-| `Q43018 sample_time_not_in_facet` | ADC take `sample_time:` not one of the facet's `t_sample_options` | error | 4 QMIR | 12, 19.1 | B |
-| `Q43019 one_shot_taken_as_output` | `Output` or PWM take of a net that closes the `fire` or `arm` element of a `std.one_shot` instance | error | 4 QMIR | 19.4 | row |
+| `Q43018 sample_time_not_in_facet` | ADC claim `min_sample_time:` not one of the facet's `t_sample_options` | error | 4 QMIR | 12, 19.1 | B |
+| `Q43019 one_shot_as_output` | `Output` or PWM claim of a net that closes the `fire` or `arm` element of a `std.one_shot` instance | error | 4 QMIR | 19.4 | row |
 | `Q43020 one_shot_paths_not_independent` | the arm and fire nets of one `OneShot` are written by one register store, or a context other than its holder reaches one | error | 4 QMIR | 19.4 | row |
 | `Q43101 handle_op_wrong_typestate` | operation not admitted by the handle typestate | error | 4 QMIR | 19.1 | row |
 | `Q43102 part_used_before_init` | part used before its init completes | error | 4 QMIR | 12.3 | row |

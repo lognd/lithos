@@ -2,7 +2,7 @@ Up: [3. One syntax](README.md) | Prev: [3.8 Decisions applied](3_8_decisions_app
 
 # 3.A Retired spellings
 
-One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460). A row that names no code of its own is `R10214 spelling_retired` with the row as its argument and the "use" cell as its fix-it (decision N14-L358); a front end with no edition switch reports it as an error at stage 1 and does not go on to read the retired form (decision N14-Q251).
+One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460). A row that names no code of its own is `R10214 other_language_word` with the row as its argument and the "use" cell as its fix-it (decision N14-L358); a front end with no edition switch reports it as an error at stage 1 and does not go on to read the retired form (decision N14-Q251).
 
 ## Family-wide
 
@@ -127,17 +127,23 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `const assert graph.noflow(a, b);`, any `graph.*` query | `require no_flow: (select a in arrows where a.from == x and a.to == y).empty();` | one query form (3.6) |
 | `const K = derived ..` | `const k = derived ..` | snake_case values |
 | `derived/<lang>/..<ext>` | `derived/quartzite/<path>.<name>.lart` | carry path |
-| `checkpoint;` | `alive;` (`Q33107 alive_before_validation`) | the leaf reports alive |
+| `checkpoint;` | `alive;` (`Q33107 alive_before_validation`) | the watched task reports alive |
 | `edac` | `ecc` (`Q88004 ecc_unsupported`) | one word for error correction |
 | `runtime { timing: measured assumed(timing_measured, ..) }` | `runtime { timing: measured }`; WCET is the A5 term of the release relation, not a waiver | quartzite 0.1 |
-| `on_error { restart }` block handler | the run-line clause `on_error restart(max: n within d, then: reset_system \| safe_state)` (quartzite 20.1, 23.3); liveness is the `supervise` root (quartzite 21.4) | one place for a task's escaping error, one root for liveness |
-| `watchdog w { kick every 250ms }`, a hand-placed `kick()` | `supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { .. }`; the kick is derived | the kick is a conclusion, never a call |
+| `on_error { restart }` block handler | the run-line clause `on_error restart(max: n within d, then: panic \| safe_state)` (quartzite 20.1, 23.3); liveness is the `watchdog` line (quartzite 21.4) | one place for a task's escaping error, one line for liveness |
+| `watchdog w { kick every 250ms }`, a hand-placed `kick()` | `watchdog board.iwdg every 250ms startup 1.5s window 50% { .. }`; the kick is derived | the kick is a conclusion, never a call |
 | `stream.on_full: ..` policy key | `transfer.on_full: ..` | the key belongs to the proto transfer |
 | the test step `inject` with a bracketed fault list | `fault i2c: nack(transaction: 2);` (`T20105 fault_unlabelled`) | one fault step |
 | the register-map conformance call | `diff_registers(board.regmaps)` | `conforms` keeps its word |
 | one checking word for a layout field, a boot-slot step and a signature call | `verify` (layout field, quartzite 25), `verify_signature` (the update step and the signature call) | one word, one job |
-| `hb` derived heartbeat context | `root.heartbeat` | a path under the root |
-| unit ids `esc.ctl`, `esc.regen_handler`, `esc_f.sv`, `ctl.pwm`, `esc_f.ctl` | `esc.current`, `esc.regen`, `esc_f.root` / `esc_f.regen`, `esc.current.pwm`, `esc_f.bus` | example ids |
+| `hb` derived heartbeat context | `watchdog.heartbeat` | a path under the `watchdog` line |
+| `supervise root: Watchdog(board.iwdg) .. { leaf t; }` | `watchdog board.iwdg .. { watch t; }` | nov14: N14-M276; one line, no tree |
+| `.take(..)` on a path of the board (`board.usart1.take(..)`) | `.claim(..)` | nov14: N14-M276; a second one is refused |
+| the statement `fault(.name)` | `panic(.name)` | nov14: N14-M276; every task stops |
+| `dormant [..]` in a mode | `stops [..]` | nov14: N14-M276 |
+| `sample_time:` in the claim of a converter | `min_sample_time:` | nov14: N14-M276 |
+| `reset_system` as the action of a reaction (`on .error -> ..`, `then: ..`) | `panic` | nov14: N14-M276; it stays in `runtime { panic: .. }` |
+| unit ids `esc.ctl`, `esc.regen_handler`, `esc_f.sv`, `ctl.pwm`, `esc_f.ctl` | `esc.current`, `esc.regen`, `esc_f.watchdog` / `esc_f.regen`, `esc.current.pwm`, `esc_f.bus` | example ids |
 | `sensor n: adc <ch> ref R rails k .. { divider = e; map = f; }` | `let n = <ch>.sense(ref: R, rails: k, .., divider: e, map: f);` | r3: N14-Q188 |
 | `sensor n: adc <ch> from <chain> [oversample n via hw] ..;` | `let n = <ch>.sense(from: <chain>, oversample: n, via: .hw, ..);` | r3: N14-Q188 |
 | `sensor n: part p on <bus> @ a reset via(..) mode .m ready via pin;` | `let n = <bus>.part(p, at: a, reset: via(..), mode: .m, ready: .pin);` | r3: N14-Q188 |

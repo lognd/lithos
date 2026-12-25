@@ -80,7 +80,7 @@ use cuprite:sensor_board@b.board_netlist as board;
 policy { ..std.policy }
 let batt = board.adc1.ch(1).sense(ref: board.vrefint, divider: board.batt_div.ratio,      // pa0 is bound `as adc1.in1` on the board
                map: |counts| (counts * ref / divider).div(4096, .round, to: mV<u16>));
-let uart = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let uart = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 let (tx, rx) = uart.split();
 task report(batt: Sensor<mV<u16> +/- auto>, out: Usart<Tx>) {
     let v = batt.read() within 2ms orelse return;     // (mV<u16> +/- e)!Timeout: a late conversion skips this report
@@ -89,7 +89,7 @@ task report(batt: Sensor<mV<u16> +/- auto>, out: Usart<Tx>) {
 run report(batt, tx) every 1s budget 3ms;
 ```
 
-- A sensor is a take on a channel (12.1): `board.adc1.ch(1).sense(..)` returns a `Sensor`. Which pin is channel 1 is the board's line `u2.pa0 as adc1.in1`.
+- A sensor is a claim on a channel (12.1): `board.adc1.ch(1).sense(..)` returns a `Sensor`. Which pin is channel 1 is the board's line `u2.pa0 as adc1.in1`.
 - `ref:` is the ADC reference and `divider:` the resistor ratio, both read from the board, never typed as numbers (rule 6). `map:` turns counts into a unit; its one rounding is named (`.round`).
 - `T!E` is "a `T` or an error of `E`"; `orelse return` handles the error by ending this release. `+/- auto` is the reading's error bound, computed by the compiler and printed.
 - Under `bringup` three arguments are defaulted and listed in the report: `rails: 0` (no clipping detection), `noise:` (the ADC profile's figure) and `bandwidth:` (no alias check). A release build wants them written (12.1, 12.2).
@@ -108,7 +108,7 @@ The LED pin must be a timer output. Copy the board directory the same way, name 
 use cuprite:first_fade@a.board_netlist as board;
 policy { ..std.policy }
 const steps: [8]pct<u16> = [0%, 2%, 5%, 12%, 25%, 45%, 70%, 100%];
-let led = board.led.pwm(at: 1kHz +/- 1%, duty: 0%);   // a take written at the pin: the timer is found from the board (5.1a rule 9)
+let led = board.led.pwm(at: 1kHz +/- 1%, duty: 0%);   // a claim written at the pin: the timer is found from the board (5.1a rule 9)
 task fade(l: Pwm) {
     static i: int<0..=7> = 0;
     l.duty(steps[i]) commit at l.update;              // a duty write names when it lands: the timer's next update (20.1)
@@ -118,13 +118,13 @@ run fade(led) every 100ms budget 20us;
 ```
 
 - Which pins can do PWM is the board's binding plus the part facet (`Q03501 pin_role_unavailable` otherwise).
-- A fixed brightness needs no task: `duty: 25%` on the take and no code runs after startup.
+- A fixed brightness needs no task: `duty: 25%` on the claim and no code runs after startup.
 - `int<0..=7>` is an integer with its range in the type; `steps[i]` needs no bounds check because `i` cannot leave `0..=7` (3.1).
 - `pct<u16>` literals are written `25%`; a bare `0.25` is `R25218 bare_int_to_port`.
 
 ## What bringup left out
 
-Words in the release form: a `supervise` line names the watchdog and the tasks that must report alive (`leaf` marks one); a waiver is a counted, dated `assumed(..)` that lets a check pass with a stated reason; `startup identity` is the check that this image is on this board revision; `shared` is state two contexts touch; `commit at` names when a write lands. [GLOSSARY](../../GLOSSARY.md) has each.
+Words in the release form: a `watchdog` line names the watchdog and the tasks that must report alive (`watch` names one); a waiver is a counted, dated `assumed(..)` that lets a check pass with a stated reason; `startup identity` is the check that this image is on this board revision; `shared` is state two contexts touch; `commit at` names when a write lands. [GLOSSARY](../../GLOSSARY.md) has each.
 
 `#![profile(bringup)]` builds without the lines below and lists each under `bringup:` in the report (27.3a). A release build refuses the profile (`Q10002 bringup_at_release`); `lithos fix --decide` writes every line with the value the build used. Blink, release form:
 
@@ -137,7 +137,7 @@ runtime { ..board.runtime }
 let cause = board.reset_cause;
 task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
+watchdog board.iwdg every 250ms startup 100ms { watch blink; }
 ```
 
 | Line | What it decides | Without it, outside bringup |
@@ -147,10 +147,10 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 | `waivers: 1` | the ceiling on counted waivers; every `assumed(..)` is one (27.4) | the waiver is refused. The root manifest must allow it too: `[policy] waivers = 1` or more in `lithos.toml`, else `M00128 policy_exceeds_workspace` ([lithos 10.2](../../lithos/10_tools/10_2_magnetite.md)) |
 | `runtime { ..board.runtime }` | what the generated runtime may consume: tick timer, dispatch vectors, budget timer, stack, startup init, idle, panic policy (20.4). The spread takes the record the part profile ships; G.0c in Appendix G writes every entry out | `Q34401 runtime_entry_missing`, one per entry |
 | `let cause = board.reset_cause;` | the reset cause is read, not ignored (16.2) | `Q37203 decision_reset_cause_unread` |
-| `supervise root: ..` | the watchdog, and which tasks must report alive; the kick is generated (21.4) | `Q37202 decision_watchdog_missing` |
+| `watchdog board.iwdg ..` | the watchdog, and which tasks must report alive; the kick is generated (21.4) | `Q37202 decision_watchdog_missing` |
 | `pins.unused: pull_down` (policy) | what unconnected MCU pins are set to (16.2); not needed here, the board says `unused u2: analog;` | `Q07104 fact_unused_pin_policy_missing` |
 
-`every 250ms` on the `supervise` line is the watchdog kick period and `startup 100ms` is the time the watchdog allows from reset to the first kick (21.4).
+`every 250ms` on the `watchdog` line is the watchdog kick period and `startup 100ms` is the time the watchdog allows from reset to the first kick (21.4).
 
 Never defaulted, in any profile: a `budget` on every `run` line and handler arrow, units, the rounding of a `map:`, `commit at` on a duty write, and every type, effect, lock and placement rule.
 
@@ -158,7 +158,7 @@ Never defaulted, in any profile: a `budget` on every `run` line and handler arro
 
 | Arduino | Quartzite | Section |
 | --- | --- | --- |
-| `setup()` | top-level takes and `run` lines; startup is generated | 19.1, 24.2 |
+| `setup()` | top-level claims and `run` lines; startup is generated | 19.1, 24.2 |
 | `loop()` | none. `run t(..) every d;` for periodic work; a `background` task with `loop { await ..; }` for reactive work | 20.1 |
 | `delay(500)` | none: there is no busy wait. The period is on the `run` line; `led.pulse(100ms)` holds an output for a time | 20.1, 5.1 |
 | `millis()` | `now()`, an `Instant`; differences are durations with units | 13.1 |
@@ -169,13 +169,13 @@ Never defaulted, in any profile: a `budget` on every `run` line and handler arro
 | `attachInterrupt(2, f, FALLING)` | `board.btn.falling -> f(..) every >= 10ms budget 2us;` | 20.2, 22 |
 | `volatile` and `noInterrupts()` | `shared x: T = v;` and `lock x { .. }`; the mask level is derived | 21.1 |
 | a `static` local | `static` | 10.2 |
-| `analogRead(A0)` | a `sense` take, then `s.read()`: a value with a unit and an error bound, or an error | 12.1 |
+| `analogRead(A0)` | a `sense` claim, then `s.read()`: a value with a unit and an error bound, or an error | 12.1 |
 | `analogWrite(9, 128)` | `board.led.pwm(at: 1kHz +/- 1%, duty: 50%)`; later `l.duty(d) commit at l.update;` | 5.1a |
-| `Serial.begin(115200)` | `board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, ..)` | 19.1 |
+| `Serial.begin(115200)` | `board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, ..)` | 19.1 |
 | `Serial.println(x)` | `tx.print("{x}\n")`, from a task | 19.1 |
 | `Wire` and a sensor library | `board.i2c1.part(bno055, at: 0x28, ..)`, then `imu.gyro.read()`; needs the part's profile | 12.3 |
 | `EEPROM.put` | a `store` record with `verify` | 25 |
-| `wdt_reset()` | none: `supervise root` derives the kick from the tasks that report alive | 21.4 |
+| `wdt_reset()` | none: the `watchdog` line derives the kick from the tasks that report alive | 21.4 |
 | `#define F_CPU`, register names | never typed: the part profile and the board carry them (rule 6) | 16.1 |
 
 ## Quick reference
@@ -203,11 +203,11 @@ Constructs a first program meets:
 | `e orelse v`, `e orelse return`, `try e` | handle; propagate | 15.5 |
 | `f() within 2ms` | a wall-clock deadline that yields `Timeout` | 21.1 |
 | `x.to(T, .round)`, `.sat`, `.check` | named rounding and range conversion; no `as` | 8.1 |
-| `board.<adc>.ch(n).sense(..)`, `board.<bus>.part(..)` | sensor takes | 12.1 |
-| `board.<uart>.take(..)`, `uart.split()`, `tx.print(..)` | a UART | 19.1 |
+| `board.<adc>.ch(n).sense(..)`, `board.<bus>.part(..)` | sensor claims | 12.1 |
+| `board.<uart>.claim(..)`, `uart.split()`, `tx.print(..)` | a UART | 19.1 |
 | `board.<pin>.pwm(at: f, duty: d)`, `l.duty(d) commit at l.update;` | PWM | 5.1a |
-| `on .fault -> restart(max: 3, within: 10s, then: reset_system)` | a reaction, after the thing it happens to | 23.3 |
-| `supervise root: Watchdog(board.iwdg) every d startup d { leaf t; }` | the watchdog | 21.4 |
+| `on .fault -> restart(max: 3, within: 10s, then: panic)` | a reaction, after the thing it happens to | 23.3 |
+| `watchdog board.iwdg every d startup d { watch t; }` | the watchdog | 21.4 |
 | `x assumed(because: "..", expires: "..")` | a counted waiver | 27.4 |
 | `require name: <claim>;` | a compile-time claim | lithos 3.6 |
 
@@ -220,16 +220,16 @@ Codes a first program meets (each message carries its fix):
 | `Q34706 task_on_error_missing` | a task can fail and its run line has no `on .error` |
 | `Q25802 fallible_used_as_plain` | a `T!E` used as a `T`; add `orelse` or `try` |
 | `Q34018 context_resource_not_parameter` | a task names `board.x` or a `shared` directly; pass it as a parameter |
-| `Q43001 resource_taken_twice`, `Q43005 linear_value_used_twice` | one pin, timer or handle used by two owners |
+| `Q43001 claimed_twice`, `Q43005 linear_value_used_twice` | one pin, timer or handle used by two owners |
 | `R25610 stateful_mode_on_var` | a store mode on a `var`; write `static` |
 | `Q25613 store_mode_feed_spelling` | `=` into a `hyst` (or `.feed` into a `debounce`) |
 | `Q07203 decision_input_bounce_missing`, `Q25608 debounce_below_bounce` | no bounce bound for a switch; a debounce shorter than it |
 | `Q27211 decision_hyst_trip_tolerance_missing` | a `hyst` on a bounded reading with no `trip_within:` |
 | `T20202 commit_point_missing` | a duty write with no `commit at` |
 | `Q25303 sensor_map_rounding_missing` | a `map:` with no named rounding |
-| `Q07202 decision_adc_bandwidth_missing` | a `sense` take with no `bandwidth:` (defaulted under bringup) |
+| `Q07202 decision_adc_bandwidth_missing` | a `sense` claim with no `bandwidth:` (defaulted under bringup) |
 | `Q07101 fact_pin_polarity_missing`, `Q07102 fact_pin_initial_missing`, `Q07103 fact_pin_safe_missing` | the board lacks a pin fact the program relies on |
-| `Q03501 pin_role_unavailable` | the pin cannot do what the take asks |
+| `Q03501 pin_role_unavailable` | the pin cannot do what the claim asks |
 | `Q34001 effect_waits_in_interrupt` | a handler waits (a `print`, a bus read) |
 | `Q34501 rta_deadline_miss` | the schedule does not fit; the message prints the three largest terms and their source (21.3) |
 | `Q25209 condition_not_bool`, `R25218 bare_int_to_port` | an integer where a `bool` or a quantity is wanted |

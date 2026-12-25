@@ -18,7 +18,7 @@
 | `Q33103 reg_gated_clock_not_held` | register gated_by a clock the handle lacks | error | 3 context graph | 17.1, 19.1 | row |
 | `Q33104 clock_change_live_handle` | clock change with a live dependent handle | error | 3 context graph | 19.1 | row |
 | `Q33105 power_transition_live_handle` | power transition with a live dependent handle | error | 3 context graph | 19.1, 31 | row |
-| `Q33106 heartbeat_unrooted` | heartbeat net `<net>` written outside the supervision root | error | 3 context graph | 21.4 | B |
+| `Q33106 heartbeat_outside_watchdog` | heartbeat net `<net>` written outside the `watchdog` line | error | 3 context graph | 21.4 | B |
 | `Q33107 alive_before_validation` | `alive` reachable on a path where the input payload was rejected | error | 3 context graph | 21.4 | A |
 | `Q33108 kick_period_unreachable` | no hardware timeout `T_hw` in the watchdog band satisfies both the kick period `d` plus kick jitter and the `window p%` bound | error | 3 context graph | 21.4 | row |
 | `Q33109 sleep_loses_live_storage` | `<item>` is in `<region>`, which mode `<m>` does not retain, and is live across `<site>`; write `#[place(retained)]` or sleep in a mode that retains `<region>` | error | 3 context graph | 21.1, 24.1a | row |
@@ -136,18 +136,18 @@
 | `Q34243 wait_cycle_timeouts_only` | wait cycle broken only by within timeouts, no token and no waiver | error | 3 context graph | 21.1 | row |
 | `Q34244 settle_drop_on_sustained_source` | during_settle .drop on a level or reader-sustained trigger | error | 3 context graph | 12.3 | row |
 | `Q34245 loop_bound_hit_unhandled` | bounded loop in a deadline task whose bound-hit exit is neither handled nor waived | error | 3 context graph | 21.3 | B |
-| `Q34247 wait_waker_dormant_for_good` | untimed wait whose every remaining waker context can be stopped by a mode that releases the waiter | error | 3 context graph | 21.1 | row |
+| `Q34247 waker_stopped_by_mode` | untimed wait whose every remaining waker context can be stopped by a mode that releases the waiter | error | 3 context graph | 21.1 | row |
 | `Q34301 wdt_window_below_alive_gap` | alive bound shorter than the gap between alive reports in some mode | error | 3 context graph | 21.4 | row |
 | `Q34302 wdt_window_below_restart_gap` | alive bound shorter than the gap across a restart | error | 3 context graph | 21.4, 23.3 | row |
-| `Q34303 wdt_task_listed_twice` | context named by two leaves | error | 3 context graph | 21.4 | row |
+| `Q34303 wdt_task_listed_twice` | context named by two `watch` entries | error | 3 context graph | 21.4 | row |
 | `Q34304 wdt_manual_kick` | manual watchdog kick | error | 3 context graph | 21.4 | row |
 | `Q34305 wdt_kick_from_handler` | watchdog kick from a handler | error | 3 context graph | 21.4 | row |
 | `Q34306 wdt_task_sleeps_past_window` | listed task sleeps past d in a mode where the watchdog runs | error | 3 context graph | 21.4 | row |
-| `Q34307 wdt_unstoppable_undeclared` | `<wdt>` can be running at reset (`<option bytes \| entry state>`) and cannot be stopped; name it in `supervise root: Watchdog(<wdt>) ..` | error | 3 context graph | 21.4 | row |
+| `Q34307 wdt_unstoppable_undeclared` | `<wdt>` can be running at reset (`<option bytes \| entry state>`) and cannot be stopped; name it in `watchdog <wdt> ..` | error | 3 context graph | 21.4 | row |
 | `Q34308 wdt_startup_exceeds_window` | startup time exceeds the watchdog startup window | error | 3 context graph | 21.4 | row |
 | `Q34309 wdt_kick_window_early` | watchdog kick could land early by clock tolerance | error | 3 context graph | 21.4 | row |
-| `Q34310 wdt_window_no_max_interarrival` | written alive bound (`leaf t within d`) on a task with no derived maximum inter-arrival | error | 3 context graph | 21.4 | row |
-| `Q34311 wdt_event_task_window_missing` | `on e` leaf without a written alive bound | error | 3 context graph | 21.4 | row |
+| `Q34310 wdt_window_no_max_interarrival` | written alive bound (`watch t within d`) on a task with no derived maximum inter-arrival | error | 3 context graph | 21.4 | row |
+| `Q34311 wdt_event_task_window_missing` | watched `on e` task without a written alive bound | error | 3 context graph | 21.4 | row |
 | `Q34312 wdt_event_window_below_deferral_gap` | listed on e task written window below its post-deferral gap | error | 3 context graph | 21.4 | row |
 | `Q34313 wdt_window_below_errored_gap` | alive bound below (n + 1) * T + J + R under `alive: false` | error | 3 context graph | 21.4 | row |
 | `Q34401 runtime_entry_missing` | `<construct>` in `<context>` needs `<entry>` (service `<n>` `<name>`: `<what it takes>`; candidates `<resources>`; or `<listed alternatives>`) | error | 3 context graph | 20.4 | row |
@@ -166,17 +166,17 @@
 | `Q34425 mode_entry_count` | `<n>` modes are marked `entry` (or `safe`); exactly one `entry` and at most one `safe`; remove the word from `<list>` | error | 3 context graph | 20.6 | row |
 | `Q34426 mode_power_missing` | mode `<m>` binds no power mode (`case pm.<p>`) and the program writes `budget.duty` or an `energy` claim; add `case pm.<p>` (for the implicit mode `run`: declare the modes) | error | 3 context graph | 20.6 | row |
 | `Q34427 tick_timer_not_compare` | `<timer>` has no compare channel; armed needs one (candidates `<list>`), or write periodic | error | 3 context graph | 20.4 | row |
-| `Q34428 stall_read_faults` | `<context>` reads `<item>` in `<region>`, which faults while `<site>` programs it; place it in a region the site does not stall (`<candidates>`), or list it in `dormant [..]` of the modes that run `<site>` (20.6; not offered for a `background` context, a handler whose source has no `enables` field, or, in the `safe` mode, a holder of a bridge channel, CANON K37 (d)), or put the site in `atomic { }` | error | 3 context graph | 21.3, 24.1a | row |
+| `Q34428 stall_read_faults` | `<context>` reads `<item>` in `<region>`, which faults while `<site>` programs it; place it in a region the site does not stall (`<candidates>`), or list it in `stops [..]` of the modes that run `<site>` (20.6; not offered for a `background` context, a handler whose source has no `enables` field, or, in the `safe` mode, a holder of a bridge channel, CANON K37 (d)), or put the site in `atomic { }` | error | 3 context graph | 21.3, 24.1a | row |
 | `Q34429 runtime_cache_required` | `<cache>` cannot be disabled on `<part>` (`can_disable: false`); list it in `runtime { cache: }` | error | 3 context graph | 20.4 | row |
-| `Q34430 stall_starves_dma` | stream `<stream>` reads or writes `<item>` in `<region>`, which `<site>` stalls for `<d>`; place the buffer in a region the site does not stall, or make its arrow `dormant` in the modes that run `<site>` (20.6) | error | 3 context graph | 21.3, 24.1a | row |
+| `Q34430 stall_starves_dma` | stream `<stream>` reads or writes `<item>` in `<region>`, which `<site>` stalls for `<d>`; place the buffer in a region the site does not stall, or write its arrow in `stops [..]` of the modes that run `<site>` (20.6) | error | 3 context graph | 21.3, 24.1a | row |
 | `Q34431 time_source_capability_missing` | `<object>` publishes no `<capability>`; `<policy>` needs one (candidates `<list>`), or write `<a policy the object supports>` | error | 3 context graph | 20.4 | row |
 | `Q34432 tick_policy_cannot_release` | `<construct>` in `<context>` needs a tick with a vector; `tick:` is `<polled or busy>`; write `periodic` or `armed` on `<candidates>` (`periodic` alone for an arrival check, 21.3), or, for a task, run `<context>` as `background` | error, emitted from v0.5 | 3 context graph | 20.4 | row |
 | `Q34433 polled_count_wrap_unobserved` | the longest gap between reads of `<counter>` during `<wait>` is `<g>`, not below its wrap period `<w>`; write a slower `at`, or shorten `<the longest segment>` | error, emitted from v0.5 | 3 context graph | 20.4 | row |
 | `Q34434 monotonic_clock_unavailable` | `now()` needs the ordered 64-bit clock; `<tick>` is `<n>` bits with no vector; write `periodic` or `armed`, or compare `Instant` values with `before` and `after` | error, emitted from v0.5 | 3 context graph | 13.1, 20.4 | row |
-| `Q34435 dormant_background` | `<context>` is released in every mode (a `background` task, or a handler whose source has no `enables` field, 17.1); delete it from `dormant [..]` in mode `<m>` | error | 3 context graph | 20.6 | row |
+| `Q34435 mode_stops_background` | `<context>` is released in every mode (a `background` task, or a handler whose source has no `enables` field, 17.1); delete it from `stops [..]` in mode `<m>` | error | 3 context graph | 20.6 | row |
 | `Q34436 mode_case_duplicate` | a second `case` of one axis on mode `<m>`, or a `case` of a claimed (not program-set) axis on a mode other than `entry` | error | 3 context graph | 20.6 | row |
 | `Q34437 mode_case_missing` | the program binds `.program` axis `<a>` and mode `<m>` names no point of it | error | 3 context graph | 20.6 | row |
-| `Q34438 handle_live_in_foreign_case` | `<handle>` on `<bus>` is live in mode `<m>`, whose point `<axis>.<point>` gives the bus to `<part>`; make its holder dormant there and release the handle | error | 3 context graph | 20.6 | row |
+| `Q34438 handle_live_in_foreign_case` | `<handle>` on `<bus>` is live in mode `<m>`, whose point `<axis>.<point>` gives the bus to `<part>`; write its holder in `stops [..]` there and release the handle | error | 3 context graph | 20.6 | row |
 | `Q34501 rta_deadline_miss` | response time plus release jitter exceeds the deadline (declared budgets); the message prints `R + J`, the three largest terms of the last iterate and the source of each (`program`, `profile <package>` with its grade, `bus`), and says so when the row fits on program numbers alone (N14-Q198) | error | 3 context graph | 21.3 | row |
 | `Q34502 rta_deadline_miss_under_constraint` | deadline missed because of a written priority constraint | error | 3 context graph | 20.1, 21.3 | row |
 | `Q34503 hold_wall_clock_exceeds_within` | hold wall-clock bound exceeds its within d | error | 3 context graph | 21.1, 21.3 | row |
@@ -215,8 +215,8 @@
 | `Q34704 mask_source_on_non_level_task` | mask_source on a task not released by a level source | error | 3 context graph | 22.3 | row |
 | `Q34705 every_body_never_ends` | every body never reaches its end | error | 3 context graph | 20.1 | row |
 | `Q34706 task_on_error_missing` | fallible task without on .error | error | 3 context graph | 20.1, 23 | row |
-| `Q34707 handler_error_escapes` | `inside interrupt` fn with an escaping error | error | 3 context graph | 20.2, 23 | row |
-| `Q34708 on_error_consecutive_limit_missing` | leaf task whose on .error -> ignore/count has no consecutive: n limit | error | 3 context graph | 20.1 | row |
+| `Q34707 error_escapes` | `inside interrupt` fn with an escaping error | error | 3 context graph | 20.2, 23 | row |
+| `Q34708 on_error_consecutive_limit_missing` | watched task whose on .error -> ignore/count has no consecutive: n limit | error | 3 context graph | 20.1 | row |
 | `Q34709 on_error_count_store_mode_not_sat` | on .error -> count(c) counter with a store mode other than sat | error | 3 context graph | 20.1 | row |
 | `Q34710 on_error_count_store_mode_missing` | on .error -> count(c) counter with no store mode | error | 3 context graph | 20.1 | row |
 | `Q34711 restart_without_isolation` | isolation .mpu on a part with no MPU; delete the clause (an unfenced restart rests on the ownership proof, 23.3) | error, emitted from v0.5 | 3 context graph | 23.3 | row |
@@ -244,15 +244,15 @@
 | `Q34819 angle_exceeds_mark_pitch` | `at angle a` on a source with no gap and `a` not below `360deg / marks` | error | 3 context graph | 20.1 | row |
 | `Q37101 fact_abort_sequence_missing` | in-flight IP operation without an abort sequence (surviving fault) | error | 3 context graph | 23.3 | row |
 | `Q37201 decision_task_budget_missing` | task budget undecided | error | 3 context graph | 20.1, 27.5 | row |
-| `Q37202 decision_watchdog_missing` | `<task>` is an `every` or `on e` task, or a vector whose source has a stated period (21.4), and the program has no supervision root; write `supervise root: ..` (takes `<watchdog>`; the kick rides `<tick or leaf>`), or `<listed alternatives>` | error | 3 context graph | 21.4 | B |
+| `Q37202 decision_watchdog_missing` | `<task>` is an `every` or `on e` task, or a vector whose source has a stated period (21.4), and the program has no `watchdog` line; write `watchdog <watchdog> .. { watch ..; }` (the kick rides `<tick or task>`), or `<listed alternatives>` | error | 3 context graph | 21.4 | B |
 | `Q37203 decision_reset_cause_unread` | reset cause never decided; write `let cause = board.reset_cause;` (pass `&cause` to a context that prints or logs it) | error | 3 context graph | 16.2 | row |
 | `Q37204 decision_fault_restart_escalate_missing` | bare on .fault -> restart without escalation | error | 3 context graph | 20.1, 23.3 | row |
 | `Q37205 decision_error_restart_escalate_missing` | bare on .error -> restart without escalation | error | 3 context graph | 20.1, 23.3 | row |
 | `Q37206 decision_on_init_error_missing` | on .init_error undecided | error | 3 context graph | 12.3 | row |
 | `Q37207 decision_remask_missing` | remask undecided on a level source with a condition member | error | 3 context graph | 22.3 | row |
-| `Q37208 decision_alive_on_error_missing` | leaf task with non-empty E under on .error -> ignore/count without `alive: true \| false` in the action | error | 3 context graph | 20.1, 21.4 | row |
+| `Q37208 decision_alive_on_error_missing` | watched task with non-empty E under on .error -> ignore/count without `alive: true \| false` in the action | error | 3 context graph | 20.1, 21.4 | row |
 | `Q37209 decision_task_deadline_missing` | periodic run line without deadline while policy.task.deadline is unset | error | 3 context graph | 20.1, 27.5 | row |
-| `Q37210 unsupervised_context` | task `<c>` (an `every` or `on e` task), or a vector `<c>` whose source has a period the program states and whose handler releases no supervised task, is named by no `leaf` of the program's `supervise` tree under `supervision.watchdog: required`; a handler is a leaf only by its arrow's `as name` (21.4) (a program with no tree is `Q37202 decision_watchdog_missing`) | error | 3 context graph | 21.4 | row |
+| `Q37210 unsupervised_context` | task `<c>` (an `every` or `on e` task), or a vector `<c>` whose source has a period the program states and whose handler releases no watched task, is named by no `watch` of the program's `watchdog` line under `supervision.watchdog: required`; a handler is watched only by its arrow's `as name` (21.4) (a program without the line is `Q37202 decision_watchdog_missing`) | error | 3 context graph | 21.4 | row |
 | `Q37212 decision_level_retries_missing` | level source while policy.input.level_retries is unset | error | 3 context graph | 22.3, 27.5 | row |
 | `Q37213 decision_remask_bus_retries_missing` | level source with a remask member while policy.input.remask_bus_retries is unset | error | 3 context graph | 22.3, 27.5 | row |
 | `Q37214 decision_during_settle_missing` | on e reader of a part with an async settle without during_settle .drop \| .defer | error | 3 context graph | 12.3 | row |
@@ -260,10 +260,10 @@
 | `Q37216 decision_cross_core_spin_bound_missing` | cross-core lock without a written spin bound on cores > 1 | error | 3 context graph | 21.3 | row |
 | `Q37220 duty_not_total` | energy-ledger mode duties omit a firmware mode or do not sum to 100% | error | 3 context graph | 27.1 | row |
 | `Q37222 tick_policy_missing` | `tick` states no time policy; write `periodic` or `armed` | error | 3 context graph | 20.4 | row |
-| `Q37223 mode_without_live_leaf` | mode `<m>`'s `dormant [..]` names every leaf and the program has a supervision root; name a leaf that runs in `<m>` | error | 3 context graph | 20.6, 21.4 | row |
+| `Q37223 mode_without_watched_task` | mode `<m>`'s `stops [..]` names every watched context; leave one out that runs in `<m>` | error | 3 context graph | 20.6, 21.4 | row |
 | `Q37224 decision_unreferenced_part_missing` | `<part>` is on `<bus>`, which the program uses, and is named nowhere; write the policy entry `parts.unused: hold_reset`, `init`, or `leave assumed(..)` | error | 3 context graph | 16.2 | row |
 | `Q37225 loaded_part_not_loaded` | the board states `loaded_by: host(<this mcu>)` for `<part>` and no path of the program loads it before its first use | error | 3 context graph | 19.3 | row |
-| `Q37226 decision_unloaded_missing` | take of a loaded part with a `done` signal and no `on .unloaded` reaction | error | 3 context graph | 19.3 | row |
+| `Q37226 decision_unloaded_missing` | claim of a loaded part with a `done` signal and no `on .unloaded` reaction | error | 3 context graph | 19.3 | row |
 | `Q38001 recursion_in_firmware` | recursion in the firmware profile | error | 3 context graph | 24.2 | row |
 | `Q38002 dynamic_stack_in_firmware` | dynamic stack or alloca in the firmware profile | error | 3 context graph | 24.2 | row |
 | `Q38003 hidden_alloc` | `<item>` reserves RAM that no declaration sizes; write `<spelling>` | error | 3 context graph | 24.3, 27.4a | row |

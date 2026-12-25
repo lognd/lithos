@@ -78,5 +78,5 @@ C, correct: a measured worst-case hold time, written in a review note.
 
 Why: the spin is outside the RTA (A11); writing its bound puts the assumption at the lock where a reviewer sees it and makes the budget pay for it.
 
-Conformance cases and bug-class cards for the codes this section emits (`Q34712 storm_unhandled`, `Q34245 loop_bound_hit_unhandled`, `Q33106 heartbeat_unrooted`, `Q33107 alive_before_validation`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, and the rest of the quartzite code table) are in [cards/CARDS.md](../../../cards/CARDS.md).
+Conformance cases and bug-class cards for the codes this section emits (`Q34712 storm_unhandled`, `Q34245 loop_bound_hit_unhandled`, `Q33106 heartbeat_outside_watchdog`, `Q33107 alive_before_validation`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, and the rest of the quartzite code table) are in [cards/CARDS.md](../../../cards/CARDS.md).
 

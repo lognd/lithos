@@ -349,6 +349,6 @@ A `.view` file is a sidecar beside each source file: a derived gutter regenerate
 | `lithos diff --with <case \| bench_result>` | analysis (toolchain 0.3) | compare against a named case or a measured `bench_result` serial |
 | `lithos vary <source> <range>` | analysis (toolchain 0.3) | re-evaluate dependent rows with one source moved, without editing it |
 
-`why` takes a row, a view cell or an observable; `why <obs> at <point>` asks for one point of the subject's case space: a time in galena (`why p.out_a at 14cycles`), a case or state in fluorite (`why plate.die.t.hi at full`). Per-compiler show verbs (`qz show hw`, `qz show supervise`, `qz show modes`) are projections of the same records `lithos view` renders, never a second source ([lithos 10](../10_tools/README.md)).
+`why` takes a row, a view cell or an observable; `why <obs> at <point>` asks for one point of the subject's case space: a time in galena (`why p.out_a at 14cycles`), a case or state in fluorite (`why plate.die.t.hi at full`). Per-compiler show verbs (`qz show hw`, `qz show watchdog`, `qz show modes`) are projections of the same records `lithos view` renders, never a second source ([lithos 10](../10_tools/README.md)).
 
 Up: [3. One syntax](README.md) | Prev: [3.5 The type spine](3_5_type_spine.md) | Next: [3.7 Per-language idioms](3_7_per_language_idioms.md)

@@ -85,20 +85,20 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `part` | P | a part instance in a profile or sensor header | collision with cuprite and hematite `part` |
 | `event` | P | the one-bit edge latch: `event e;` declares it, `signal(e)` sets it, `await e` waits on it (quartzite 21.1, 22) | guessable |
 | `runtime` | P | the hardware the generated code may consume | guessable |
-| `supervise` | P | the supervision root and its leaves | guessable |
+| `watchdog` | P | the watchdog and the tasks it watches | guessable |
 | `test`, `bringup` | P | tests and the bring-up plan (`bringup { step x; }`); `step` is class C inside `bringup { }` | renamed from `ladder`, `rung` (poll B026, B027); near-miss `ladder`, `rung`, `bring_up` |
 | `if else match loop for while break continue return yield await try orelse defer errdefer exit unsafe` | P | control | guessable to programmers; `orelse`, `errdefer` glossary lines; `yield` (anytime solver cut point), `exit` (`exit to(..)` image jump), `with` (record update) misleading to programmers; glossary lines |
 | `lock`, `hold`, `atomic`, `with`, `within` | P | exclusion scopes, the record update, the wall-clock bound | `hold` collision with fluorite `hold:` and rate-contract `hold` |
 | `undefined` | P | initializer of a plain-bit `var` written before read | guessable |
 | `assert`, `assume`, `panic`, `on_panic` | P | runtime check (a panic site), waiver, panic | guessable |
 | `every`, `deadline`, `frame`, `background` | C | run-line period, deadline, static frame size, background context | `frame` weak (static bytes for locals that live across an `await`, not a stack frame); glossary line; collision with hematite frame |
-| `on_fault`, `on_error`, `on_init_error`, `restart`, `reset_system`, `reset_after`, `halt`, `safe_state`, `degrade` | C | fault policy on a run line or supervision root | guessable; `safe_state` weak (it writes no actuator); glossary line |
-| `leaf`, `startup`, `window`, `early_warning`, `heartbeat` | C | supervision clauses | `leaf` weak; glossary line |
+| `on_fault`, `on_error`, `on_init_error`, `restart`, `reset_system`, `reset_after`, `halt`, `safe_state`, `degrade` | C | fault policy on a run line or on the `watchdog` line | guessable; `safe_state` weak (it writes no actuator); glossary line |
+| `watch`, `startup`, `window`, `early_warning`, `heartbeat` | C | clauses of the `watchdog` line | `startup` weak; glossary line |
 | `adc`, `capture`, `pulse`, `count`, `per_rev`, `on`, `ref`, `rails`, `oversample`, `noise`, `bandwidth`, `dc`, `map`, `divider`, `calibrate`, `reset`, `via`, `echo`, `edge`, `through` | C | sensor header clauses | collision: `ref` is also the cuprite `temp_assumed` reference (`ref .pad`) and the fluorite reference node; `adc`, `ref`, `dc`, `rails`, `divider`, `bandwidth` are electronics words; glossary lines; `rails` weak (reserved end counts) |
 | `sat`, `trap` | C | store-mode slot words | `sat` weak (saturate); glossary line |
 | `reinit_on_fault`, `age` | C | declaration clauses | guessable |
 | `lifecycle`, `init`, `reset_on`, `carry_over`, `on_nonfinite`, `track`, `mirrored`, `ecc` | C | `static` lifecycle and storage qualifiers | `ecc` fail alone; glossary line |
-| `alive` | C | statement: the leaf reports alive (`Q33107 alive_before_validation`) | guessable |
+| `alive` | C | statement: the watched task reports alive (`Q33107 alive_before_validation`) | guessable |
 | `commit` | C | `commit { .. } at e;` coherent multi-field write (CANON K25) | guessable |
 | `relax` | C | a mode-scoped relaxation with a waiver | weak; glossary line |
 | `model`, `impl`, `interface`, `invariant`, `valid`, `modes` | C | model form (v0.5) | guessable |
@@ -108,7 +108,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | profile (`.qzp`) words: `board entry peripheral bus addrspace erratum fuses image net pin rail clock supply vector ..` | C | profile declarations (quartzite 2.4, 62 words) | domain words; quartzite 16 defines each |
 | `spawn`, `cancel` | C | systems profile (v1) | guessable |
 | kernel profile words: `extern export lockclass lockfree percpu rcu_read nmi deferred thread module class inside by effects` | C | kernel profile and memory model (v1) | domain words; quartzite 41 |
-| `mode`, `entry`, `safe`, `power`, `dormant`, `ignore` | C | program modes and their transitions | `safe` weak; glossary line |
+| `mode`, `entry`, `safe`, `power`, `stops`, `ignore` | C | program modes and their transitions | `safe` weak; glossary line |
 | `speaks` | C | a driver's proto relation | weak; glossary line |
 | `.to`, `.round`, `.sat`, `.wrap`, `.check`, `.exact`, `.zoh`, `.tustin` | std | conversion and discretization method words (std names, not keywords) | guessable to engineers |
 | `param`, `source`, `derived`, `release`, `type`, `thread`, `plant` | P | item heads used in quartzite s19, s20, s22, s41 and lithos 4.9, 4.12, 14.5 (a parameter, an event source, a derived declaration, a release block, a type alias, a stream, a thread (v1), a plant model) (position: head; registered nov14, decision N14-S3) | guessable |
@@ -322,7 +322,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `addrspace` | P | head | declares an address space of a Harvard or banked part: word size, pointer type, access | weak | quartzite 24.1 |
 | quartzite | `alias_margin` | C | clause | the required margin between a sensor chain bandwidth and its Nyquist frequency (`alias_margin 20dB`) | guessable | quartzite 12.2 |
 | quartzite | `align` | C | clause | `align(k)` on a stream arrow into a `ring`: the alignment `k` of its transfers (22) | weak | quartzite 2.4 |
-| quartzite | `alive_on_error` | C | clause | `alive_on_error .yes \| .no` on the run line of a supervised leaf whose errors are ignored or counted: whether an errored release still reports alive to the supervision root (21.4) | weak | quartzite 2.4 |
+| quartzite | `alive_on_error` | C | clause | `alive_on_error .yes \| .no` on the run line of a watched task whose errors are ignored or counted: whether an errored release still counts as alive for the watchdog (21.4) | weak | quartzite 2.4 |
 | quartzite | `alongside` | C | clause | `alongside x` on a run line: the same level as context `x` (one dispatcher vector; first in, first out and non-preemptive among them) | weak | quartzite 2.4 |
 | quartzite | `arms` | C | clause | `arms [<handle>, ..]` on a mode: the one-shot handles a context released in that mode may arm (N14-Q190) | weak | quartzite 19.4 |
 | quartzite | `around` | C | clause | `effect around(<sequence>)` on a register: the sequence wraps every access, for a hazard a trailing barrier cannot fix (17.1) | weak | quartzite 2.4 |
@@ -460,13 +460,13 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `symbol` | C | clause | the C symbol a foreign function or data symbol links to when it differs from its snake_case name, or the C type a `#[layout(c)]` record mirrors (41.10a) | guessable | quartzite 41.10a |
 | quartzite | `tail` | std | value | `dispatch: tail`: tasks run in the releasing handler's tail on a `task_level: tail` core (20.0) | weak | quartzite 20.0 |
 | quartzite | `takes_effect` | C | clause | `takes_effect(.on_update via(R.F) \| .immediate)` on a timer field: when a written value starts to apply (13) | weak | quartzite 2.4 |
-| quartzite | `then` | C | clause | `then: <action>` in `restart(..)` and `count(..)`: the escalation that runs when the `max:` count is reached (`then: reset_system`, `then: safe_state`) | weak | quartzite 2.4 |
+| quartzite | `then` | C | clause | `then: <action>` in `restart(..)` and `count(..)`: the escalation that runs when the `max:` count is reached (`then: panic`, `then: safe_state`) | weak | quartzite 2.4 |
 | quartzite | `triggers` | C | clause | `triggers(on_read: R)` on a part register: reading `R` starts the next measurement, and the generated `read()` orders its accesses by it (17.1) | weak | quartzite 2.4 |
 | quartzite | `ulp` | C | clause | the units-in-the-last-place tolerance of a bit-exact suite (`b2b within 4 ulp`) | guessable | quartzite 28.1 |
 | quartzite | `unless` | C | clause | the exception condition of a profile fact (`program_stall { .. } unless(other_space \| other_bank)`) | guessable | quartzite 24.1 |
 | quartzite | `until` | C | clause | the stopping condition of an anytime solver call (`until err <= 1e-4`) | guessable | quartzite 15.6 |
-| quartzite | `unused` | P | head | states the configuration of every pin the program does not take | guessable | quartzite 16.2 |
-| quartzite | `uses` | C | clause | the peripherals, DMA channels and core timers a foreign object touches; each is taken by the program (41.10a) | guessable | quartzite 41.10a |
+| quartzite | `unused` | P | head | states the configuration of every pin the program does not use | guessable | quartzite 16.2 |
+| quartzite | `uses` | C | clause | the peripherals, DMA channels and core timers a foreign object touches; each is claimed by the program (41.10a) | guessable | quartzite 41.10a |
 | quartzite | `vector` | C | clause | `vector`: one hardware interrupt entry; the vector table maps each to its handler; not `vec` (quartzite 20.2) | weak | quartzite 2.4 |
 | quartzite | `version` | C | clause | the layout version of a stored region (`version 1`) | guessable | quartzite 25.1 |
 | quartzite | `volatile` | C | clause | a part's configuration is lost on the part's own reset (`config volatile;`), so startup rewrites it (quartzite 12.3) | guessable | quartzite 12.3 |
@@ -669,25 +669,25 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `deadline` | `deadline <dur>` on a run line: the latest finish after each release (`task.deadline: period` makes it the period) |
 | quartzite | `frame` | `frame <n>` on a task: the static frame size it reserves (24.3); `Q88105 frame_exceeds_declared` when the link needs more |
 | quartzite | `background` | `run t(..) background`: the task runs at the lowest dispatcher level, outside the response-time analysis |
-| quartzite | `on_fault` | `on_fault <policy>` on a run line or the supervision root: what a context's fault (panic, overrun) does |
+| quartzite | `on_fault` | `on_fault <policy>` on a run line or the `watchdog` line: what a context's fault (panic, overrun) does |
 | quartzite | `on_error` | `on_error <policy>` on a run line: what an error escaping the task body does (`count(errs, max: 5 consecutive, then: ..)`) |
 | quartzite | `on_init_error` | `on_init_error <policy>`: what a failed init of a task's parts does (`degrade` leaves the task unstarted) |
 | quartzite | `restart` | `restart(max: n within d, then: ..)`: re-runs the context's init and restarts it, escalating after `n` restarts in `d` |
 | quartzite | `reset_system` | fault policy: reset the whole chip (the way to make every actuator safe on a fault the system survives) |
 | quartzite | `reset_after` | `panic: reset_after(blackbox)`: record the black box, then reset the system (system-wide) |
 | quartzite | `halt` | panic policy: run the panic prologue, then stop until a reset (system-wide; 23.3, 23.5) |
-| quartzite | `safe_state` | escalation that stops the task for good: drops it from the supervision root's leaves, takes the transition into the program's `safe` mode where one is declared (20.6), and writes no actuator (23.3) |
-| quartzite | `degrade` | `on_init_error degrade`: leave the task unstarted and its leaf out of the live set, printed in the report |
-| quartzite | `leaf` | [clause] `leaf <task>` in a `supervise` root: a context whose liveness feeds the watchdog; [lead] a supervised leaf and its deadline (`leaf t within d;`) |
-| quartzite | `startup` | `startup <dur>` on a `supervise` root: the longer kick window during startup settles |
-| quartzite | `window` | `window`: a bounded span inside which something must fall; the sentence names which: the watchdog `window p%` on a `supervise` line, the hardware window every kick must land in |
-| quartzite | `early_warning` | `early_warning <handler>` on a watchdog root: the handler run on the watchdog's early-warning interrupt |
-| quartzite | `heartbeat` | `heartbeat <board net> [every <dur>]` on a `supervise` root: the heartbeat net of an RTL bridge the root toggles (CU-B2 row 2, CANON K37) |
+| quartzite | `safe_state` | escalation that stops the task for good: no longer watches it, takes the transition into the program's `safe` mode where one is declared (20.6), and writes no actuator (23.3) |
+| quartzite | `degrade` | `on_init_error degrade`: leave the task unstarted and out of the live set, printed in the report |
+| quartzite | `watch` | [clause] `watch <task>` in the `watchdog` line: a context whose liveness feeds the watchdog; [lead] a watched task and its deadline (`watch t within d;`) |
+| quartzite | `startup` | `startup <dur>` on the `watchdog` line: the longer kick window during startup settles |
+| quartzite | `window` | `window`: a bounded span inside which something must fall; the sentence names which: `window p%` on the `watchdog` line, the hardware window every kick must land in |
+| quartzite | `early_warning` | `early_warning <handler>` on the `watchdog` line: the handler run on the watchdog's early-warning interrupt |
+| quartzite | `heartbeat` | `heartbeat <board net> [every <dur>]` on the `watchdog` line: the heartbeat net of an RTL bridge that the supervision toggles (CU-B2 row 2, CANON K37) |
 | quartzite | `adc` | sensor kind: an ADC channel reading (`sensor s: adc board.adc0.ch(4) ref R ..`) |
 | quartzite | `capture` | sensor and event source: a timer input-capture channel (`event(board.tim2.capture)`) |
 | quartzite | `pulse` | sensor kind: a timed echo pulse (`sensor rng: pulse board.pb4 echo(board.pb5) max 25ms`); `waits` |
 | quartzite | `count` | sensor kind: a timer bound as a quadrature or pulse counter (`sensor enc: count board.tim3 per_rev 4096`); after `on_storm`, `.count`: the masked line is unmasked one `g_min` later, once no other mask holds it, and the refusal counted; every edge under that mask is dropped with it (21.3) |
-| quartzite | `per_rev` | `per_rev <n>` on a `count` sensor: counts per revolution; the take sets the reload to `per_rev - 1` |
+| quartzite | `per_rev` | `per_rev <n>` on a `count` sensor: counts per revolution; the claim sets the reload to `per_rev - 1` |
 | quartzite | `on` | [clause] `on <bus> @ <addr>` in a sensor header: the bus and address a part sensor is reached on; [lead] starts a mode's transition item (`on .ev -> next;`, 20.6) |
 | quartzite | `ref` | `ref <source>` on an `adc` sensor: the reference the counts are measured against (`ref board.vrefint`) |
 | quartzite | `rails` | `rails <k>` on an `adc` sensor: the number of reference rails in the bound |
@@ -728,7 +728,7 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `fine_tick` | `fine_tick: <timer> at <f>`: a second, finer runtime tick for short `within` and `after` delays |
 | quartzite | `dispatch` | `dispatch: [<vectors>]`: the software-interrupt vectors the runtime uses for task levels |
 | quartzite | `budget_timer` | `budget_timer: <timer>`: the execution-time monitor timer (20.4); `none assumed(..)` waives it |
-| quartzite | `measure_timer` | `measure_timer`: the counter of the `timing: measured` steps on a core with no cycle counter; taken in test builds only (20.4) |
+| quartzite | `measure_timer` | `measure_timer`: the counter of the `timing: measured` steps on a core with no cycle counter; claimed in test builds only (20.4) |
 | quartzite | `stack` | `stack: <region range>`: the system stack region the stack bound is checked against (24.3) |
 | quartzite | `frames` | `frames: <region>`: where task frames and the 64-bit time count live |
 | quartzite | `vectors` | `vectors: <image region>`: where a relocated vector table is placed |
@@ -762,11 +762,11 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `against` | names the reference a run or check is compared against (an image, a model, a region) |
 | quartzite | `spawn` | `spawn`: start a thread (systems profile only, v1) |
 | quartzite | `cancel` | `t.cancel()`: stops a pending transfer or task and returns its linear parts |
-| quartzite | `mode` | [clause] `mode <name> [entry] [safe] [power pm.<p>] { .. }`: a firmware operating mode; [head] declares a program mode: its entry, safe state, power mode and dormant contexts; [head] in a part profile, one row of the sleep table: what a sleep mode keeps running and what wakes it (`mode stop2 { resumes(clock: msi), wake: 5us..=12us, .. }`, 21.1) |
+| quartzite | `mode` | [clause] `mode <name> [entry] [safe] [power pm.<p>] { .. }`: a firmware operating mode; [head] declares a program mode: its entry, safe state, power mode and the contexts it stops; [head] in a part profile, one row of the sleep table: what a sleep mode keeps running and what wakes it (`mode stop2 { resumes(clock: msi), wake: 5us..=12us, .. }`, 21.1) |
 | quartzite | `entry` | `mode <name> entry`: the mode entered at state S5; exactly one per program (`Q34425 mode_entry_count`) |
 | quartzite | `safe` | `mode <name> safe`: the mode an escalation `then: safe_state` enters; at most one |
 | quartzite | `power` | `power pm.<p>` on a mode: the board power mode it is checked against (needed for `budget.duty` and energy claims) |
-| quartzite | `dormant` | `dormant`: in a program mode, the list of contexts (never a `background` task or a handler whose source has no `enables` field) not released in that mode, each keeping its handles at their last value: `dormant [current];` (20.6) |
+| quartzite | `stops` | `stops`: in a program mode, the list of contexts (never a `background` task or a handler whose source has no `enables` field) not released in that mode, each keeping its handles at their last value: `stops [current];` (20.6) |
 | quartzite | `ignore` | `ignore [<events>];` in a mode: events the mode declares it does not react to |
 | quartzite | `to` | [value] `.to(..)`: the std conversion method (to a type, `to(z, .zoh, ts: ..)` a discretization); [clause] the value a reset restores (`reset_on [..] to init`) |
 | quartzite | `round` | `.round`: round-to-nearest mode of `.div(.., .round, to: T)` |
@@ -1355,7 +1355,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `event` | quartzite: the one-bit edge latch: `event e;` declares it, `signal(e)` sets it, `await e` waits on it (quartzite 21.1, 22); `event(<event_path>)` in a `source` declaration names the board event or pin edge the source watches (20.1); galena: `out event<d>` port: a one-cycle strobe |
 | `fn` | quartzite: a function declaration (`fn name(params) -> T!E { .. }`); its kind word (`pure`, `anytime`, `interrupt`, `syscall`) goes before it; galena: a combinational function (`fn clarke(..) -> ..`), elaborated into logic at each call; no state |
 | `group` | quartzite: a register group: a field spread over several registers, read and written as one (17); galena: `group <name>` on regmap fields: the fields commit together and cross as one `handshake` payload, never as independent synchronizers (CANON K25) |
-| `heartbeat` | quartzite: `heartbeat <board net> [every <dur>]` on a `supervise` root: the heartbeat net of an RTL bridge the root toggles (CU-B2 row 2, CANON K37); cuprite: `Obligation@1` row: `require heartbeat: beats(board.<net>, interval: .., hold_off: ..)`, the supervision beat on a heartbeat net (CANON K37) |
+| `heartbeat` | quartzite: `heartbeat <board net> [every <dur>]` on the `watchdog` line: the heartbeat net of an RTL bridge that the supervision toggles (CU-B2 row 2, CANON K37); cuprite: `Obligation@1` row: `require heartbeat: beats(board.<net>, interval: .., hold_off: ..)`, the supervision beat on a heartbeat net (CANON K37) |
 | `heat` | hematite: `heat` in a mate's `paths`: heat paths may cross the mate; fluorite: exchanger field: `heat: wall -> out` or `out -> wall`, the direction heat crosses the wall port |
 | `i` | galena: `i<w>`: a two's complement signed integer of `w` bits (`i<0>` is unrepresentable); cuprite: port electrical field: the continuous current band |
 | `identity` | quartzite: `identity` of a part or board: the readable fact (an id register, strap pins, an OTP word) that startup compares with the `use` line under `startup.identity: check` (16.2); cuprite: board identity: `identity: strap([<pin>, ..], levels: [..]) \| otp(<part>, <field>, <value>) \| none(because: "..");` (cuprite 7.3, Board identity and net roles) |
@@ -1407,12 +1407,12 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `type` | quartzite: `type`: what kind of value a name holds (a whole number, a true-or-false, a voltage) and so which operations apply to it; galena: `type`: what kind of value a name holds (a whole number, a true-or-false, a voltage) and so which operations apply to it |
 | `u` | galena: `u<w>`: an unsigned integer of `w` bits; hematite: instrument field: the measurement uncertainty, which widens every reading it closes |
 | `until` | quartzite: the stopping condition of an anytime solver call (`until err <= 1e-4`); galena: `until`: the binary temporal operator of a property (`a until b`: `a` holds at every cycle before `b` first holds); in the `implies` group, so it neither chains nor mixes with `implies` (lithos 3.2) |
-| `unused` | quartzite: states the configuration of every pin the program does not take; cuprite: pin disposition |
+| `unused` | quartzite: states the configuration of every pin the program does not use; cuprite: pin disposition |
 | `valid` | quartzite: `valid <box>;` in a model or plant: the operating envelope box the analysis intersects with (intent); cuprite: `valid { .. }`: the box a plant claims to represent; leaving it ends a run `failed(outside_valid)` (`C53903 plant_valid_missing`); hematite: material record key: `valid: { temp: a..=b }`, the temperature range the properties hold over (`R25901 outside_validity_domain`); fluorite: medium field: the `{ temp, p }` box the properties hold over; a fit leaving it is refused |
 | `via` | quartzite: `via(<method>)`: the mechanism of a reset, an oversample (`via hw`) or an entry (`entry: via(standby_wake)`); galena: how a clock is derived from its source (`via pll`); fluorite: `dp: <bound> via <path>`: names the path when two points are joined by two paths |
 | `view` | hematite: `view <kind>(<subject>);`: asks for a derived geometry view (`section`, `limits`, `characteristics`, `diff`, ..); fluorite: view factor of a radiating surface |
 | `w1c` | quartzite: register field access: write 1 to clear (`bool w1c`); galena: regmap access word: software clears a bit by writing 1 to it (interrupt and fault flags) |
-| `window` | quartzite: `window`: a bounded span inside which something must fall; the sentence names which: the watchdog `window p%` on a `supervise` line, the hardware window every kick must land in; cuprite: the sample window of a zero-current calibration (`window >= 64 samples`) |
+| `window` | quartzite: `window`: a bounded span inside which something must fall; the sentence names which: `window p%` on the `watchdog` line, the hardware window every kick must land in; cuprite: the sample window of a zero-current calibration (`window >= 64 samples`) |
 | `wo` | quartzite: register field access after the field type: write-only (`SYS_TRIGGER: SysTrigger wo`); galena: regmap access word: the field is write-only to software (reads return nothing) |
 | `wrap` | quartzite: the retired `wrap` store mode; wrapping is the type `wrapping uN`; galena: store mode: the stored value wraps on overflow |
 | `yield` | quartzite: `yield`: starts a statement that hands control back to the scheduler, with an optional value (`yield;`, `yield y;`); cuprite: `yield`: the share of built units that meet a limit, as in semiconductor yield; not a scheduler yield; `yield(expr) >= p at rss(k sigma)`: evaluated on the first-order gaussian model, graded `estimated` (posture `statistical(k sigma)`) |

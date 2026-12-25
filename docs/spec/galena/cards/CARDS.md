@@ -402,7 +402,7 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
 ```
-- Fixtures: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
+- Fixtures: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.watchdog.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
 - Expected: `G70306 enable_field_missing`, layer galena stage 7 (safe-off, CANON K37), emitter `galena`, at `src/main.gln:6:113`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
@@ -605,7 +605,7 @@ allow = []
 ```
 
 ### A18. `C53808 panic_path_unproved`
-- Bug class: A fabric-only bridge controller with no supervision root released.
+- Bug class: A fabric-only bridge controller that no `watchdog` line guards is released.
 - Evidence: (no mined commit; rule from 6.11.1.2 and CANON K37).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
@@ -614,8 +614,8 @@ module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `{
 }
 // lithos release esc_f
 ```
-- Fixtures: cuprite board with no MCU pin on a heartbeat net (row 2 not due); the accept board has one (row 2 due); both carry the CU-B2 rows of A12 (row 2 in `accept/` only), and `accept/carries/carries.toml` holds the row-2 `proofs` record of A12, and in `refuse/` `gates` is bound to no gate net of the board (as A19's refuse), so 6.11's module check prints no `G70301 safe_off_unproved` there and the refuse run prints `C53808 panic_path_unproved` alone, galena recording `unproved: no_supervision_root` for the unit row 1's `proved_by` names (`galena:bridge`).
-- Expected: `C53808 panic_path_unproved`, layer kernel ledger join; galena records `unproved: no_supervision_root`, emitter `kernel(ledger_join)`, at `src/main.gln:1:8`.
+- Fixtures: cuprite board with no MCU pin on a heartbeat net (row 2 not due); the accept board has one (row 2 due); both carry the CU-B2 rows of A12 (row 2 in `accept/` only), and `accept/carries/carries.toml` holds the row-2 `proofs` record of A12, and in `refuse/` `gates` is bound to no gate net of the board (as A19's refuse), so 6.11's module check prints no `G70301 safe_off_unproved` there and the refuse run prints `C53808 panic_path_unproved` alone, galena recording `unproved: no_watchdog_line` for the unit row 1's `proved_by` names (`galena:bridge`).
+- Expected: `C53808 panic_path_unproved`, layer kernel ledger join; galena records `unproved: no_watchdog_line`, emitter `kernel(ledger_join)`, at `src/main.gln:1:8`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
@@ -641,7 +641,7 @@ stage = 5
 emitter_stage = 7
 [[refuse]]
 at = "src/main.gln:1:8"
-message_contains = ["no_supervision_root", "hard_fault"]
+message_contains = ["no_watchdog_line", "hard_fault"]
 witness = {}
 [accept]
 allow = []

@@ -9,7 +9,7 @@ task attitude(imu: Sensor<auto>, q: shared rot3<f32, repr: quat>) {
     let dw = (w * period).to(so3<f32>, .round);                // `period` is the run line's `every` (20.1)
     lock q { q = (q + dw).renormalize(); }                     // rot3 + so3: right-plus
 }
-run attitude(imu, att_q) every 10ms budget 400us frame 256B on .fault -> restart(max: 3, within: 10s, then: reset_system);
+run attitude(imu, att_q) every 10ms budget 400us frame 256B on .fault -> restart(max: 3, within: 10s, then: panic);
 ```
 
 `imu` then has two readers and becomes one task reading both channels or a `std.publish` row (12.5). Under the store rules the store into `q` accumulates `dw`'s bound every release; without an inductive error bound across releases the engine reports `unknown`, which is why this half is v0.5.

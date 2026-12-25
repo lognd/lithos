@@ -6,11 +6,11 @@ C:
 ```c
 for (;;) { if (read_sensor(&v) == 0) use(v); else errs++; wdt_kick(); vTaskDelay(100); }   // kicks whether or not anything worked
 ```
-Quartzite, naive: `run monitor(..) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: reset_system);` with `monitor` named by a `leaf` of the `supervise` root -- `Q37208 decision_alive_on_error_missing: monitor is a leaf and can fail with Timeout; write alive: true or alive: false in the on .error action (stage 3)`.
+Quartzite, naive: `run monitor(..) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: panic);` with `monitor` named by a `watch` of the `watchdog` line -- `Q37208 decision_alive_on_error_missing: monitor is a watched task and can fail with Timeout; write alive: true or alive: false in the on .error action (stage 3)`.
 
 Quartzite, correct:
 ```quartzite
-run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: reset_system, alive: false);      // the alive bound covers (5 + 1) * 1s + J + R, checked (21.4)
+run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: panic, alive: false);      // the alive bound covers (5 + 1) * 1s + J + R, checked (21.4)
 ```
 C, correct: kick only on a successful iteration, with a separate failure counter that escalates.
 

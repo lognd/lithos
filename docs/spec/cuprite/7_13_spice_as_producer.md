@@ -41,7 +41,7 @@ cuprite authors `Plant<s> side plant` for electrical and electromechanical drive
 plant drive_a: Plant<s> side plant {
   interface O = [i_abc, v_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];  // observables claims may reference; `class: fault | protection` tag per CANON K10
   input  u: duty_abc from quartzite:esc.current.pwm;       // controller side; a port binding, not a carry (CANON K4 footnote)
-  input  b: chopper_gate from quartzite:esc.current.brake; // brake_a's gate pair (chopper below; H14 chopper_edge); a port binding, not a carry; the `brake` take handle is addressed under esc.current, the commit owner of tim1, whichever task writes it (quartzite App G)
+  input  b: chopper_gate from quartzite:esc.current.brake; // brake_a's gate pair (chopper below; H14 chopper_edge); a port binding, not a carry; the `brake` claim handle is addressed under esc.current, the commit owner of tim1, whichever task writes it (quartzite App G)
   input  e: supply_event at board.vin;                      // the 7.4 supply_event set of port vin
   compose rotor = hematite:arm.rotor.dynamics#fit=2;        // CANON K1 dynamics subject, pinned (hematite 15.6)
   compose load  = fluorite:chiller_loop.p1.dynamics#fit=0;  // CANON K64 pump dynamics subject, pinned (fluorite 8.1: the pump the motor drives)

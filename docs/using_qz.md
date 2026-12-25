@@ -23,7 +23,7 @@ Longer definitions are in the [glossary](spec/GLOSSARY.md).
 - task, `run`, budget: a task is a unit of firmware; a `run` line gives it a period and a written time budget (`run blink(board.led) every 500ms budget 20us;`).
 - kernel clock, `timingr`: the clock that feeds a peripheral, and the part's table of i2c timing words, one row per (kernel clock, speed) pair.
 - alternate function: the pin setting that connects a pin to a peripheral signal.
-- supervision root: the `supervise root: Watchdog(..) every .. startup .. { leaf ..; }` line of `examples/blinky/blinky/blinky.qz`, which names the tasks a watchdog keeps alive.
+- watchdog line: the `watchdog .. every .. startup .. { watch ..; }` line of `examples/blinky/blinky/blinky.qz`, which names the tasks the watchdog watches.
 - carry: a typed file one tool writes and another reads; the board's netlist is a carry, written as a `.lart` file.
 - erc: the electrical rule check of cuprite; `E<n>` numbers its rules.
 - workspace: the directory tree whose `lithos.toml` has a `[workspace]` table; a member is a directory it lists.
@@ -204,7 +204,7 @@ reserved and there is no program yet, so not every code named on this page has a
 | narrowing a `u32` or an `int<a..=b>` without a mode | `conformance/lithos/R25001_narrowing_without_mode__u32_into_u16`, `__u32_to_i32`, `__int_range_state`, `__sat_add_keeps_left_type` |
 | `a and b or c` | `conformance/lithos/R10205_precedence_undefined_between_groups` |
 | a read then a write of a shared object | `conformance/quartzite/Q34134_shared_rmw_split` |
-| baud, spi clock, bus rise time, pct scales | `conformance/quartzite/Q06101_clock_baud_unreachable`, `Q03512_elec_spi_clock_above_max__spi_take`, `Q03517_elec_bus_rise_time`, `Q25505_fixed_scales_mixed` |
+| baud, spi clock, bus rise time, pct scales | `conformance/quartzite/Q06101_clock_baud_unreachable`, `Q03512_elec_spi_clock_above_max__spi_claim`, `Q03517_elec_bus_rise_time`, `Q25505_fixed_scales_mixed` |
 | an unknown or repeated argument | `conformance/lithos/M00104_argument_unresolved` |
 
 `crates/quartzite/qz/tests/pwm_cases.rs` runs the R25301, R25001, Q34134, Q06101, Q03512, Q03517 and Q25505 cases above and checks that this page
@@ -216,27 +216,27 @@ by `examples.rs::an_apogee_fc_variant_with_a_unit_const_operand_is_refused`; tha
 ## The subset that builds
 
 The toolchain builds what the example needs and a little around it: tasks that take an `Output`,
-`bool` state, periodic `run` lines with a written budget, a runtime block, one supervision root.
+`bool` state, periodic `run` lines with a written budget, a runtime block, one `watchdog` line.
 It has no profile, so the `#![profile(..)]` line that opens the programs of
 [First programs](spec/quartzite/00_front/01_first_programs.md) is refused.
 
-Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses
+Peripheral claims that lower, each from the part facet and the clock rows, and what each refuses
 by name. The decision column is where the rule is recorded.
 
 | Take | What it reads and writes | Refused as | Decision |
 |---|---|---|---|
-| `board.usart<n>.take(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud whose error exceeds 2% (this build has no profile to change the limit): `Q06101 clock_baud_unreachable`; `.9e1` is refused as `qz: not built:` (exit 3): too wide | |
-| `board.i2c<n>.take(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 decision_i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
-| `board.spi<n>.take()` | no argument: enables the clock and writes nothing else (`spi <name>: clock gate only`) | any other argument is refused naming it | [N14-L494](spec/DECISIONS.md#n14-l494) |
-| `board.spi<n>.take(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the take never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
-| `board.tim<n>.take(..)` | a PWM take | what it does not build, by name as `qz: not built:`: PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges, channels of two timers | |
+| `board.usart<n>.claim(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud whose error exceeds 2% (this build has no profile to change the limit): `Q06101 clock_baud_unreachable`; `.9e1` is refused as `qz: not built:` (exit 3): too wide | |
+| `board.i2c<n>.claim(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 decision_i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
+| `board.spi<n>.claim()` | no argument: enables the clock and writes nothing else (`spi <name>: clock gate only`) | any other argument is refused naming it | [N14-L494](spec/DECISIONS.md#n14-l494) |
+| `board.spi<n>.claim(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the claim never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
+| `board.tim<n>.claim(..)` | a PWM claim | what it does not build, by name as `qz: not built:`: PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges, channels of two timers | |
 | any peripheral | | a peripheral the part facet has no row for: `Q07009 hardware_absent` | |
 
-`board.tim<n>.take(at: <rate> +/- <tolerance>, count: .edge | .center, ..)` and `board.adc<n>.take(
-trigger: <timer>.update, offset: .., sample_time: ..)` (or `continuous, sample_time: ..`) are
+`board.tim<n>.claim(at: <rate> +/- <tolerance>, count: .edge | .center, ..)` and `board.adc<n>.claim(
+trigger: <timer>.update, offset: .., min_sample_time: ..)` (or `continuous, min_sample_time: ..`) are
 built too; see `examples/bldc_esc/firmware/esc.qz` and `examples/apogee_fc/firmware/apogee.qz`
-for working lines. No example uses an i2c or spi take; the cases under
-`conformance/quartzite/Q03512_elec_spi_clock_above_max__spi_take/` and `Q03517_elec_bus_rise_time/`
+for working lines. No example uses an i2c or spi claim; the cases under
+`conformance/quartzite/Q03512_elec_spi_clock_above_max__spi_claim/` and `Q03517_elec_bus_rise_time/`
 (`accept/src/main.qz`) are the smallest working ones.
 
 The chip rows in the fixtures are not verified against RM0440, the STM32G4 reference manual.

@@ -45,5 +45,5 @@
 | `Q49105` | percpu_borrow_escapes | 41.6, 41.8 |
 | `Q49201` | intrusive_released_while_linked | 41.6, 41.8 |
 
-Reused unchanged: `Q25802 fallible_used_as_plain`, `Q34007 effect_sleeps_in_lock` (sleeps in a lock), `Q34101 shared_access_outside_lock`, `Q43005 linear_value_used_twice`, `Q43007 linear_value_leaked`, `Q44101 shared_refinement_outside_lock`, `Q45801 fallible_unconsumed`, `Q29002 pool_exhaustion_unhandled`, `Q49001 sys_mmu_maintenance_unproved`, and the stage gates.
+Reused unchanged: `Q25802 fallible_used_as_plain`, `Q34007 effect_sleeps_in_lock` (sleeps in a lock), `Q34101 shared_access_outside_lock`, `Q43005 linear_value_used_twice`, `Q43007 handle_not_given_back`, `Q44101 shared_refinement_outside_lock`, `Q45801 fallible_unconsumed`, `Q29002 pool_exhaustion_unhandled`, `Q49001 sys_mmu_maintenance_unproved`, and the stage gates.
 

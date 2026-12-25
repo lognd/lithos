@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
-| `Q20302 spelling_kelvin_as_delta` | retired (decision N14-L707): no trigger remains, plain `K` in a difference slot is the spelling (2.3, N14-L365) and a glued `ddegC` is `R10214 spelling_retired`; the row leaves this page in the commit that moves the CODES row to the retired table | error | 2 THIR | 2.6, 7 | row |
+| `Q20302 spelling_kelvin_as_delta` | retired (decision N14-L707): no trigger remains, plain `K` in a difference slot is the spelling (2.3, N14-L365) and a glued `ddegC` is `R10214 other_language_word`; the row leaves this page in the commit that moves the CODES row to the retired table | error | 2 THIR | 2.6, 7 | row |
 | `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
 | `Q20304 spelling_set_bits_update` | layout field update x.set_bits(k: v) | error | 2 THIR | 2.6, 15.4 | row |
 | `Q20305 spelling_flag_has` | f.has(.a) on flags | error | 2 THIR | 2.6, 6.1 | row |
@@ -196,13 +196,13 @@
 | `Q27206 decision_debounce_rounding_missing` | debounce duration not a whole number of store periods and no rounding written | error | 2 THIR | 10.2 | row |
 | `Q27207 decision_oversample_path_missing` | oversample n on a part with a hardware oversampler and no via: .hw \| .mean | error | 2 THIR | 12.2 | row |
 | `Q27208 decision_sensor_ready_path_missing` | part channel with both a ready pin and a ready status and no `ready:` | error | 2 THIR | 12.3 | row |
-| `Q27209 decision_part_mode_missing` | part with a mode register and no `mode:` on its take | error | 2 THIR | 12.3 | row |
+| `Q27209 decision_part_mode_missing` | part with a mode register and no `mode:` on its claim | error | 2 THIR | 12.3 | row |
 | `Q27210 decision_store_strategy_missing` | persistent layout with two legal store strategies and none written | error | 2 THIR | 25 | row |
 | `Q27211 decision_hyst_trip_tolerance_missing` | hyst storing a bounded value without trip_within | error | 2 THIR | 10.2 | row |
-| `Q27212 part_mode_not_legal` | part take names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
+| `Q27212 part_mode_not_legal` | part claim names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
 | `Q27213 decision_cal_invalid_missing` | calibration `<r>` states no `on .invalid`; write `on .invalid -> <mode>`, or `on .invalid -> defaults assumed(because: "..", expires: "..")` | error | 2 THIR | 25.1 | row |
 | `Q27214 cal_field_unsourced` | calibration field `<f>` has no source; write `from measure(<step>, map: .., neutral: <v>)` or `from external("<who>")` | report (error under `--release`) | 2 THIR | 25.1 | row |
-| `Q27215 decision_nvm_policy_missing` | take of a part with `persist` configuration fields and no `nvm:` argument; write `nvm: verify` or `nvm: program(max: n)` | error | 2 THIR | 12.3 | row |
+| `Q27215 decision_nvm_policy_missing` | claim of a part with `persist` configuration fields and no `nvm:` argument; write `nvm: verify` or `nvm: program(max: n)` | error | 2 THIR | 12.3 | row |
 | `Q27302 setting_range_missing` | stored tunable field with no `where` range | error | 2 THIR | 25 | row |
 | `Q27303 claim_cal_dependent` | claim `<c>` holds for only part of the declared interval of calibration field `<f>` | error | 2 THIR | 25 | B |
 | `Q28001 pointer_cross_space_assign` | cross-space pointer assignment | error | 2 THIR | 24.1 | row |

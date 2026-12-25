@@ -46,7 +46,7 @@ policy {
 }
 ```
 
-`adc.alias_margin` is a program value (12.2): the required margin `m` is written on the sensor (`alias_margin: m`) or once in the policy (`adc.alias_margin: 20dB`); the attenuation it is checked against is derived from the chain's `bw` and the trigger rate of the sensor's ADC take (12; `C53706 sense_fact_restated` if firmware authors a chain fact); with neither written it is `Q07215 decision_adc_alias_margin_missing`.
+`adc.alias_margin` is a program value (12.2): the required margin `m` is written on the sensor (`alias_margin: m`) or once in the policy (`adc.alias_margin: 20dB`); the attenuation it is checked against is derived from the chain's `bw` and the trigger rate of the sensor's ADC claim (12; `C53706 sense_fact_restated` if firmware authors a chain fact); with neither written it is `Q07215 decision_adc_alias_margin_missing`.
 
 The report counts sites per entry ("47 sensors used policy.adc.rails = 3"). A `policy { }` block that is empty is the strict mode: every opinion is written at its site. The one-line `..std.policy` is the ergonomic mode. There is no mode where an opinion applies and nobody wrote it anywhere.
 

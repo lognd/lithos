@@ -47,7 +47,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | the timer commit event and the controller dead-time register when PWM is an MCU timer (the K6a commit owner) | quartzite | `Register@1` `board.<bridge>.t_dead_ctl`, `board.t_after_valley` (value, to cuprite) | K2, K6 |
 | the ADC sample-time register of an MCU ADC chain with a window row | quartzite (ADC owner) | `Register@1` `board.<chain>.t_sample` (value, to cuprite) | K2 |
 | gate-driver register settings when the SPI master is an MCU block | quartzite | `regset.<part>` (`RegisterSet@1`, value, to cuprite) | K4, K8 |
-| supervision root and heartbeat toggling (`root.heartbeat`) | quartzite | `Proof@1 heartbeat_ceases` on CU-B2 row 2 | K37 |
+| the `watchdog` line and heartbeat toggling (`watchdog.heartbeat`) | quartzite | `Proof@1 heartbeat_ceases` on CU-B2 row 2 | K37 |
 | lowering of a program to its target (op sequence, rounding, `fp_env`, build profile) | quartzite (emitting compiler) | `LoweringManifest@1` (value, `computed_from: []`); its digest enters `fidelity` | K1, K8, K19 |
 | control gains, Lyapunov matrices, roots, filter coefficients a firmware const reads | the reading const (quartzite); producer feldspar | `gains.*`, `lyapunov`, `roots`, `filter_coeffs` (value, subject = the reading const) | |
 

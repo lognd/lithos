@@ -54,7 +54,6 @@
 | `Q10342 spelling_top_level_state` | `state` at top level; move it into the task or handler body, or declare `shared` | error | 1 CST/AST | 2.6, 19.1 | row |
 | `Q10343 spelling_modify_with_sugar` | reg.modify with { k: v } | error | 1 CST/AST | 2.6, 15.4 | row |
 | `Q10344 spelling_tf_fs_parameter` | `tf<z, fs>` instead of `tf<z, ts>` | error | 1 CST/AST | 2.6, 34.1 | row |
-| `Q10347 watchdog_block_retired` | retired `watchdog .. check_in [..]` block (fix-it writes the `supervise` tree): any item headed `watchdog` whose body has a `check_in` entry, `watchdog board.iwdg every 250ms { check_in [blink, ctrl]; }` | error | 1 CST/AST | 21.4, 2.6 | row |
 | `Q10349 graph_query_retired` | retired `graph.*` intrinsic (fix-it writes the equivalent `select`) | error | 1 CST/AST | 35.1, 2.6 | row |
 | `Q10350 numeric_priority` | integer in a priority position (`priority: 3`, `#[priority(..)]`) | error | 1 CST/AST | 20.1 | row |
 | `Q15801 try_and_orelse_same_value` | try and orelse on one value | error | 1 CST/AST | 15.5 | row |

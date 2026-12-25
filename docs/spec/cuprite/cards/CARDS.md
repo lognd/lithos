@@ -5405,7 +5405,7 @@ board t rev a {
 refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .edge, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .edge, repeat: 1, break: .outputs_disabled);
 ```
 
 accept/src/board.cup:
@@ -5430,7 +5430,7 @@ board t rev a {
 accept/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 ```
 
 ### C53702 regen_latency (quartzite)
@@ -5541,7 +5541,7 @@ board t rev a {
 refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 20ns..=30ns);
 ```
 
@@ -5569,7 +5569,7 @@ board t rev a {
 accept/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
 ```
 
@@ -5892,7 +5892,7 @@ refuse/src/t.qz:
 use cuprite:t@a.board_netlist as board;
 use cuprite:t@a.power_modes as pm;
 event stop;
-let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
+let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
 run idle_log(ia) every 1ms budget 20us;
@@ -5923,12 +5923,12 @@ accept/src/t.qz:
 use cuprite:t@a.board_netlist as board;
 use cuprite:t@a.power_modes as pm;
 event stop;
-let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
+let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
 run idle_log(ia) every 1ms budget 20us;
 mode run_d entry case pm.drive { on .stop -> idle_m; }
-mode idle_m case pm.coast { dormant [idle_log]; }
+mode idle_m case pm.coast { stops [idle_log]; }
 ```
 
 ### C53710 driver_setting_restated (quartzite)
@@ -6528,7 +6528,7 @@ board t rev a {
 
 ### C53720 driver_bringup_sequence (quartzite)
 
-Rule: ENABLE goes high only after the supply is shown above UVLO rise, then `t_wake`, configuration with read-back, calibration, `drive`. The program takes no timer, so its generated panic path lowers ENABLE with no input shown low (`C53721 sleep_with_inputs_high`, allowed in both runs).
+Rule: ENABLE goes high only after the supply is shown above UVLO rise, then `t_wake`, configuration with read-back, calibration, `drive`. The program claims no timer, so its generated panic path lowers ENABLE with no input shown low (`C53721 sleep_with_inputs_high`, allowed in both runs).
 
 ```toml
 # case: conformance/quartzite/C53720_driver_bringup_sequence/
@@ -6649,7 +6649,7 @@ use cuprite:t@a as board;
 let en = board.drv_en;
 task brake_bridge(en: Pin[Output], pwm: Saturating<Pwm3>) { en.set(false); pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
 run brake_bridge(en, pwm) every 10ms budget 20us;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns, duty: 50%);
 let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns, duty: 50%);
 let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns, duty: 50%);
@@ -6691,7 +6691,7 @@ use cuprite:t@a as board;
 let en = board.drv_en;
 task brake_bridge(pwm: Saturating<Pwm3>) { pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
 run brake_bridge(pwm) every 10ms budget 20us;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns, duty: 50%);
 let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns, duty: 50%);
 let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns, duty: 50%);
@@ -7469,7 +7469,7 @@ board t rev a {
 
 ### C53807 panic_path_slow (quartzite)
 
-Rule: Same row, MCU-timer commit owner: a timer taken without the outputs-disabled break state cannot meet the bound through the generated prologue.
+Rule: Same row, MCU-timer commit owner: a timer claimed without the outputs-disabled break state cannot meet the bound through the generated prologue.
 
 ```toml
 # case: conformance/quartzite/C53807_panic_path_slow__cuprite/
@@ -7505,7 +7505,7 @@ board t rev a {
 refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .idle_levels);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .idle_levels);
 ```
 
 accept/src/board.cup:
@@ -7527,7 +7527,7 @@ board t rev a {
 accept/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 ```
 
 ### C53808 panic_path_unproved (cuprite)
@@ -7659,7 +7659,7 @@ board t rev a {
     ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
     require hard_fault: off(br) within 8ms source "SOA" proved_by galena:foc;
-    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
+    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.watchdog;
 }
 ```
 
@@ -7710,7 +7710,7 @@ board t rev a {
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga.b0_2, r_hb.p1 }
-    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
+    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.watchdog;
 }
 ```
 
@@ -7733,7 +7733,7 @@ board t rev a {
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
-    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
+    require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.watchdog;
 }
 ```
 

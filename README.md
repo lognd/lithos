@@ -39,12 +39,12 @@ use cuprite:sensor_board@b.board_netlist as board;
 task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
 run blink(board.led)                              every 500ms budget 20us;
 
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }
+watchdog board.iwdg every 250ms startup 1.5s { watch blink; }
 ```
 
 Reading it: `use ..` imports the board's netlist (`@b` is the board revision); `Output` is a pin
 the board declares as an output; `run .. every 500ms budget 20us` runs the task each 500 ms with
-a 20 us execution budget; `supervise` ties the task to the watchdog (`leaf blink`): `every 250ms` is
+a 20 us execution budget; `watchdog` names the task it watches (`watch blink`): `every 250ms` is
 the watchdog kick period and `startup 1.5s` is the time the watchdog allows from reset to the first
 kick (quartzite 21.4).
 
@@ -55,7 +55,7 @@ R25201 dimensionless_literal: `500` has no unit where `a duration` is expected. 
   --> blinky/blinky.qz:21:57
 ```
 
-Delete the `supervise` line, so that nothing restarts the chip if `blink` hangs, and it reports
+Delete the `watchdog` line, so that nothing restarts the chip if `blink` hangs, and it reports
 `Q37202 decision_watchdog_missing` and says which line to write.
 
 ## Quickstart
@@ -123,14 +123,14 @@ the repository, edit `blinky/blinky.qz`, and run `cup check` then `qz check`. Th
 specification's [First programs](docs/spec/quartzite/00_front/01_first_programs.md) page are
 refused as `not built` (`#![profile]` is not built): delete the `#![profile]` line and write each
 decision the profile would default (the policy line, `let cause`, a `runtime` block, a
-`supervise` line), as `blinky.qz` does. The smallest edit that works: change `every 500ms` to
+`watchdog` line), as `blinky.qz` does. The smallest edit that works: change `every 500ms` to
 `every 200ms` and rerun. A new board needs its own `.cup` (about 125 lines for blinky's); copy
 `board/sensor_board.cup` the same way. The workspaces under [examples/](examples) are the
 templates for what builds today; `examples/hello` builds but prints nothing, and keeps the program
 that does not build yet as a `.gap` record (its README lists what is not built).
 
 Mistakes and what they report: `every 500` is `R25201 dimensionless_literal`; deleting the
-`supervise` line is `Q37202 decision_watchdog_missing`; `led.set(1)` is `R25301 kind_mismatch`
+`watchdog` line is `Q37202 decision_watchdog_missing`; `led.set(1)` is `R25301 kind_mismatch`
 (the `= note:` line says a number was written where a bool is expected).
 
 ## What works today

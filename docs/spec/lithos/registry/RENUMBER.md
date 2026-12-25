@@ -548,6 +548,16 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | C51901 | rung_unobservable -> step_unobservable | cuprite | v0 | nov14 slug rename, number unchanged (decision N14-S7) |
 | C53601 | ladder_order_conflict -> bringup_order_conflict | cuprite | v0 | nov14 slug rename, number unchanged (decision N14-S7) |
 | G60301 | rdw_across_domains -> read_during_write_across_domains | galena | v0 | nov14 slug rename, number unchanged (decision N14-S7) |
+| R10214 | spelling_retired -> other_language_word | regolith | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q33106 | heartbeat_unrooted -> heartbeat_outside_watchdog | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q34247 | wait_waker_dormant_for_good -> waker_stopped_by_mode | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q34435 | dormant_background -> mode_stops_background | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q34707 | handler_error_escapes -> error_escapes | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q37223 | mode_without_live_leaf -> mode_without_watched_task | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q43001 | resource_taken_twice -> claimed_twice | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q43007 | linear_value_leaked -> handle_not_given_back | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q43019 | one_shot_taken_as_output -> one_shot_as_output | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
+| Q10347 | watchdog_block_retired | quartzite | v0 | retired, no successor: the block never shipped and `watchdog` heads the line of 21.4 (decision N14-M276) |
 
 ## Dropped, reserved, vacant and free
 
@@ -609,4 +619,4 @@ K30 rule 7 (one fix rule per code) applied to galena codes that carried a closed
 
 ## Not codes (unchanged from v22)
 
-`std.heartbeat_watchdog`, `std.spi_adc`, `std.pwm3`, `std.Enable`, `wd.t_trip`, `reset_on`, `hold_off`, `t_hb_hold_off`, `named_carries`, `fidelity`, `t_pd`, `t_pd_margin_ratio`, `Interface@1`, `DriverConfig@1`, `LoweringManifest@1`, `root.heartbeat`, `board.<bridge>.t_dead_ctl`, `board.t_after_valley`, `<subject>.fit`, `derived(dead_time)`, `pin_roles`, `t_acq`, `t_conv`, `.center`, `.outputs_disabled`, `.idle_levels`, `pct<u16>`, the `Obligation@1` keywords `part_temp` and `pump_share`, the `bounds` keys `heat`, `ambient`, `ref`, `theta_jp`, `limit`, the `Conductances@1` fields, the backend spellings `host(<producer>)`, `measured(<instrument set>)`, `cfd(<pack>)`, `fea(<pack>)`, `moc(<pack>)`; witness notes `carrier_mismatch`, `bound_mismatch`, `locked_input`, `iwdg_option_bytes`, `no_supervision_root`, `missing_fact`; spec item ids (`CU-B5`, `H14`, `E25`, `K37`); decision ids (`Q798`).
+`std.heartbeat_watchdog`, `std.spi_adc`, `std.pwm3`, `std.Enable`, `wd.t_trip`, `reset_on`, `hold_off`, `t_hb_hold_off`, `named_carries`, `fidelity`, `t_pd`, `t_pd_margin_ratio`, `Interface@1`, `DriverConfig@1`, `LoweringManifest@1`, `watchdog.heartbeat`, `board.<bridge>.t_dead_ctl`, `board.t_after_valley`, `<subject>.fit`, `derived(dead_time)`, `pin_roles`, `t_acq`, `t_conv`, `.center`, `.outputs_disabled`, `.idle_levels`, `pct<u16>`, the `Obligation@1` keywords `part_temp` and `pump_share`, the `bounds` keys `heat`, `ambient`, `ref`, `theta_jp`, `limit`, the `Conductances@1` fields, the backend spellings `host(<producer>)`, `measured(<instrument set>)`, `cfd(<pack>)`, `fea(<pack>)`, `moc(<pack>)`; witness notes `carrier_mismatch`, `bound_mismatch`, `locked_input`, `iwdg_option_bytes`, `no_supervision_root`, `missing_fact`; spec item ids (`CU-B5`, `H14`, `E25`, `K37`); decision ids (`Q798`).

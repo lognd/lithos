@@ -188,7 +188,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 
 ### T22 quartzite middle (`quartzite-mid`)
 - Consumes: T21, IC-LTI, IC-NET, IC-SCHED, IC-QUERY, IC-LEDGER. Produces: stages 3-6, `Proof@1` records. Tier 0.1. Starts after: the column of 14.3.2.
-- Read: [s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md) (PWM and ADC takes), [s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md), [s13](../../quartzite/02_numerics_and_measurement/s13_time/00_13_time.md), [04 execution model](../../quartzite/04_execution_model/README.md) (s19-s26), [s30](../../quartzite/05_build_policy_and_semantics/s30_semantic_model.md), [s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md), [s35](../../quartzite/07_systems_and_kernel/s35_the_architecture_model_claims_over_the_context_g.md), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md), [s40](../../quartzite/07_systems_and_kernel/s40_derived_linearization/00_intro.md); [CANON K2, K6, K9, K10, K16, K25, K29, K37](../registry/CANON.md).
+- Read: [s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md) (PWM and ADC claims), [s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md), [s13](../../quartzite/02_numerics_and_measurement/s13_time/00_13_time.md), [04 execution model](../../quartzite/04_execution_model/README.md) (s19-s26), [s30](../../quartzite/05_build_policy_and_semantics/s30_semantic_model.md), [s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md), [s35](../../quartzite/07_systems_and_kernel/s35_the_architecture_model_claims_over_the_context_g.md), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md), [s40](../../quartzite/07_systems_and_kernel/s40_derived_linearization/00_intro.md); [CANON K2, K6, K9, K10, K16, K25, K29, K37](../registry/CANON.md).
 - Done when: every `conformance/quartzite/` case of stages 3-6 passes; the quartzite role cases pass (quartzite as K6a commit owner or prover: `C53701 settle_window`, `C53702 regen_latency`, `C53703 dead_time_short`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `F50607 speed_sync_refuted`, `T20202 commit_point_missing`); slice outputs 1 and 2 print their proof lines.
 
 ### T23 quartzite back end and build (`quartzite-lir`, `-obj`, `-mc`, `-native`, `-link`, `-rt`, `-flash`, `-emit`)
@@ -336,7 +336,7 @@ A family is owned by the task that implements it; "read" tasks consume it. Infor
 | CANON K28 std.control, K48 std.mech | T37 (spec), T23 (impl) |
 | CANON K38-K47 hematite rows | T27, T35 |
 | CANON K60-K72 fluorite rows | T28, T36 |
-| quartzite [00_front](../../quartzite/00_front/README.md), s01-s18 | T21 (s05 takes, s12 sensors, s13 time: T22) |
+| quartzite [00_front](../../quartzite/00_front/README.md), s01-s18 | T21 (s05 claims, s12 sensors, s13 time: T22) |
 | quartzite s19-s26, s30, s34, s35, s39, s40, s41 | T22 (s24, s39: with T23) |
 | quartzite s27, s29 stages 7-9 | T23 |
 | quartzite s28, s36.8 | T24 |

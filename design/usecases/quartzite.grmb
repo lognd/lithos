@@ -107,7 +107,7 @@ step firmware_engineer.runs_qz_pin : { ok, argument_unresolved };
 /// `qz profile import` and `qz profile conform` (quartzite 16.1): bring a vendor part profile in and check it.
 step firmware_engineer.runs_qz_profile : { ok, profile_nonconforming } idempotent;
 
-/// `qz show hw <block>`, `qz show supervise`, `qz show modes`: the derived records the gutter is built from, for one block.
+/// `qz show hw <block>`, `qz show watchdog`, `qz show modes`: the derived records the gutter is built from, for one block.
 step firmware_engineer.runs_qz_show : { ok, argument_unresolved } idempotent;
 
 /// `qz test --bringup`: prints the bring-up plan of one program, step by step (not a bench run).
