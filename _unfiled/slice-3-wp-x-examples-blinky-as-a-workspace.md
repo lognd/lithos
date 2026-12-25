@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-13T16:00:21Z"
-updated = "2026-12-13T16:04:46Z"
+updated = "2026-12-25T06:38:06Z"
 scope = ["examples/blinky/**"]
 
 [[acceptance]]
