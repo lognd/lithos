@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2026-12-25T07:34:12Z"
+updated = "2026-12-25T07:34:16Z"
 idempotency_key = "designer-r3-3"
 labels = ["designer-r3", "standalone"]
 scope = ["docs/spec/**", "conformance/**", "examples/**", "crates/**"]
@@ -28,7 +28,7 @@ bound = true
 
 [[acceptance]]
 text = "the spec gates, the grammar gate and the crate tests pass, and no file of the four trees holds sq<, uq< or fixed< with a number behind the comma, the undecided places aside"
-bound = false
+bound = true
 +++
 
 One change, because the columns of expect.toml move with the types. The undecided places are the ranged form (R3-02, held): they stay as written. The designer ran it on f55f17793: every hunk fits once, all gates pass, grammar gate 3,765 of 3,765. Red test: none, the gates and the crate tests.
