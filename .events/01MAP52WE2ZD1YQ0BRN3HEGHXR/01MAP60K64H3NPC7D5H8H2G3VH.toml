@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-world/src/st/rtc.rs", "crates/quartzite/quartzite-world/tests/rtc.rs"]
+new = ["crates/quartzite/quartzite-world/src/st/lptim.rs", "crates/quartzite/quartzite-world/tests/lptim.rs"]
+at = "2026-12-25T08:45:21Z"
+actor = "logandapp"
+rev = 1

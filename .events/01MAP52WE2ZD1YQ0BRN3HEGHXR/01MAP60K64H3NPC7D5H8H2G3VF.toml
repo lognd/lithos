@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["An alarm set 10 s ahead fires after 10 s within one period of the 32.768 kHz crystal of the board, across the end of February in a leap year and in another year. A read of the shadow registers before their sync flag gives the old time."]
+new = ["LPTIM1 on the slow inner oscillator with a reload of 31 raises its line every 32 clocks, at a frequency that the harness chooses in 29.5 to 34 kHz; it counts on while the core clock stands; a reload that is written before the last one has arrived is lost, as on the part, and its flag says when it has arrived."]
+moved = [0]
+at = "2026-12-25T08:45:21Z"
+actor = "logandapp"
+rev = 1

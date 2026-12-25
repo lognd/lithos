@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "The calendar clock raises its alarm at the right second, also across the end of a month"
+new = "The low-power timer counts on in stop mode and raises its line at the right count"
+at = "2026-12-25T08:45:21Z"
+actor = "logandapp"
+rev = 1

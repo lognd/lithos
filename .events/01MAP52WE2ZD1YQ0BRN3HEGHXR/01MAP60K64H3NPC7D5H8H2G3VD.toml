@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: Buses, storage and sleep exist on the simulated board.
+
+Rules: 13; 21.6.
+
+Red test: quartzite-world::rtc::an_alarm_fires_across_the_end_of_a_month.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The registers are BCD and behind a write key; time and date must be read in this order, since reading the time freezes the date. The block runs from the backup domain and survives a reset."""
+new = """
+Part of: Buses, storage and sleep exist on the simulated board.
+
+Rules: 12.1; 20.6.
+
+Red test: quartzite-world::rtc::an_alarm_fires_across_the_end_of_a_month.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The counter runs on a clock of its own: two reads in a row may differ, the driver reads until two agree, and the model has to show a torn read once in a while. The calendar block is not in 1.0 (H-Q9)."""
+at = "2026-12-25T08:45:21Z"
+actor = "logandapp"
+rev = 1
