@@ -2,7 +2,8 @@
 id = "01MANA95RK0F3N1WFVMV9K842J"
 title = "Q10301 none member refused in item and expression forms; Q07011 at the value"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
