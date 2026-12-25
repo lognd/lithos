@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
 reporter = "logandapp"
 created = "2026-12-25T08:27:38Z"
-updated = "2026-12-25T08:27:38Z"
+updated = "2026-12-25T08:44:54Z"
 idempotency_key = "plan-1-0-V-008"
 aliases = ["plan V-008"]
 labels = ["1.0", "area-v"]
 scope = [".github/workflows/ci.yml", "crates/quartzite/qz/tests/examples.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
