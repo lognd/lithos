@@ -1,0 +1,12 @@
+kind = "create"
+title = "Quartzite slices 1-3 and toolchain"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-qz-slices-and-toolchain"
+labels = ["organizing-epic"]
+body = "Organizing epic: Quartzite slices 1-3 and toolchain."
+at = "2026-12-25T06:31:03Z"
+actor = "logandapp"
+rev = 1
