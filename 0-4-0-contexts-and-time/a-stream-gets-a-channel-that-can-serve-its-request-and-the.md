@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP541P43S5A2CZKSNPX66J7"
 reporter = "logandapp"
 created = "2026-12-25T08:29:50Z"
-updated = "2026-12-25T08:45:11Z"
+updated = "2026-12-25T08:46:07Z"
 idempotency_key = "plan-1-0-C-032"
 aliases = ["plan C-032"]
 labels = ["1.0", "area-c"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qu
 [[links]]
 kind = "blocked-by"
 target = "01MAP5424MMXTMW19GQDFT1GZD"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XAMAW46WYE76895AM0ZC"
 
 [[acceptance]]
 text = "The report of pico_adc has a line with stream, channel and request number. With one stream more than the part has channels the build is Q03305 at the last stream, with the holder of each channel."
