@@ -2,7 +2,8 @@
 id = "01MANVGM6GYTVBSM267P8MJS9G"
 title = "R7-1 grammar, parser, formatter: catch stands wherever orelse stands, the 19th reserved word (row R7-01, 3 cases)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
