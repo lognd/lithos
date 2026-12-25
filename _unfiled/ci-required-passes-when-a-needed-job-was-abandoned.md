@@ -5,9 +5,10 @@ type = "bug"
 category = "done"
 outcome = "done"
 priority = "high"
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-14T17:04:59Z"
-updated = "2026-12-14T17:10:16Z"
+updated = "2026-12-25T06:38:39Z"
 scope = [".github/workflows/ci.yml"]
 
 [[acceptance]]
