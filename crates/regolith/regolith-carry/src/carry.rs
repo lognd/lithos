@@ -472,6 +472,9 @@ pub(crate) fn scope_ok(t: &str) -> bool {
                 c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'_' | b'-' | b'.')
             }))
 }
+/// A header line: its line number, key and text.
+type HeaderLine = (usize, String, String);
+
 /// The lines of a carry file body, after the layout rules: UTF-8, `lart 1`, one final LF, no
 /// blank line, CR, TAB or trailing space.
 fn layout_lines(bytes: &[u8]) -> Result<Vec<&str>, AcceptError> {
@@ -507,10 +510,10 @@ fn layout_lines(bytes: &[u8]) -> Result<Vec<&str>, AcceptError> {
 }
 
 /// The `key: text` header lines with their line numbers, and the index of the line after them.
-fn header_lines(lines: &[&str]) -> Result<(Vec<(usize, String, String)>, usize), AcceptError> {
+fn header_lines(lines: &[&str]) -> Result<(Vec<HeaderLine>, usize), AcceptError> {
     use Refusal as R;
     let mut i = 1;
-    let mut raw: Vec<(usize, String, String)> = Vec::new();
+    let mut raw: Vec<HeaderLine> = Vec::new();
     while i < lines.len() && !lines[i].starts_with("---") {
         let n = i + 1;
         let Some((k, v)) = lines[i].split_once(": ") else {
@@ -538,7 +541,7 @@ fn header_lines(lines: &[&str]) -> Result<(Vec<(usize, String, String)>, usize),
 }
 
 /// The header order rules: the fixed fields in order, free fields only after `self_hash` of a gate.
-fn check_header_order(raw: &[(usize, String, String)], gate: bool) -> Result<(), AcceptError> {
+fn check_header_order(raw: &[HeaderLine], gate: bool) -> Result<(), AcceptError> {
     use Refusal as R;
     let mut last: Option<usize> = None;
     let mut seen_free: Vec<&str> = Vec::new();
@@ -569,7 +572,7 @@ fn check_header_order(raw: &[(usize, String, String)], gate: bool) -> Result<(),
 
 /// The role matrix (2.4.2): the header fields a role requires and allows.
 fn check_role_matrix(
-    raw: &[(usize, String, String)],
+    raw: &[HeaderLine],
     row: &KindRow,
     role: &str,
     kind: &str,
