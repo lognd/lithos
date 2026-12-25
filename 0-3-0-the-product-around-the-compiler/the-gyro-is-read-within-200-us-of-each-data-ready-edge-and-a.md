@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:03Z"
-updated = "2026-12-25T08:45:01Z"
+updated = "2026-12-25T08:45:53Z"
 idempotency_key = "plan-1-0-D-122"
 aliases = ["plan D-122"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/quad_parts.rs"]
@@ -41,6 +41,10 @@ target = "01MAP52JJVJACV0AJNX9NZMVDV"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52MY4AS218N2F5MQ76SWH"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X0D1GXD63QNE19NW8KWX"
 
 [[acceptance]]
 text = "An edge on imu_int starts one burst over SPI. Rates and accelerations reach the rate loop with the signs of a table of six positions of the board. A failed burst, or 5 ms without an edge, leads to `failsafe` and never to an old value."
