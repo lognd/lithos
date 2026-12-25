@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP50XMHZJ690ARCEJF0NVG3"
 reporter = "logandapp"
 created = "2026-12-25T08:28:10Z"
-updated = "2026-12-25T08:28:10Z"
+updated = "2026-12-25T08:44:55Z"
 idempotency_key = "plan-1-0-D-044"
 aliases = ["plan D-044"]
 labels = ["1.0", "area-d", "creates:crates/lithos/lithos-cli/src/console.rs", "creates:crates/lithos/lithos-cli/tests/console_verb.rs"]
 scope = ["crates/lithos/lithos-cli/src/console.rs", "crates/lithos/lithos-cli/tests/console_verb.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
