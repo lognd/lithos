@@ -9,7 +9,7 @@ points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:04Z"
-updated = "2026-12-25T13:25:24Z"
+updated = "2026-12-25T13:25:27Z"
 idempotency_key = "designer-r7-3"
 labels = ["designer-r7", "standalone"]
 scope = ["docs/spec/**", "conformance/**", "examples/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**"]
@@ -32,7 +32,7 @@ bound = true
 
 [[acceptance]]
 text = "examples/bldc_esc builds to the bytes of its golden, and every crate test passes"
-bound = false
+bound = true
 +++
 
 Rule: row R7-04. A place that came to main after f55f177 and that the script cannot decide is printed: read it and put it into BY_HAND with the reason. The records (DECISIONS.md, DEFECTS files) stay. The front end takes either word until R7-4. By hand: items/tree.rs (the words after a value), items/rich.rs (the list of forms, two messages). Red test: catch_return_is_read in tests/handles.rs.
