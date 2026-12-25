@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-25T12:00:22Z"
+digest = "871fb62560591b1c553d541621762f752b2ff49caf7ea1c30da689cdc8134ea2"
+exit_code = 0
+head = "e40fd302aa571120a13224c6c900be6bc8750244"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0c7a7bbe-7676-442e-b6d4-ae3727e5891d with nextest profile: default
+    Starting 1 test across 222 binaries (2062 tests skipped)
+        PASS [   2.408s] regolith-syntax::corpus conformance_sources_parse
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.410s] 1 test run: 1 passed, 2062 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "conformance_sources_parse"
+size = 546
+status = "measured"
+test_count = 1
+tests_digest = "3464a4a69bb16af1fe7aebee7fc4e5ddfabc1cfe0387fb74b448dd4cf38b132e"
+at = "2026-12-25T12:00:22Z"
+actor = "logandapp"
+rev = 1
