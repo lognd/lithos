@@ -30,6 +30,10 @@ target = "01MAP53VTHP45QNEYXSHXPR4E2"
 kind = "blocked-by"
 target = "01MAP5X7TP219H3AY8MGF15G1V"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X84H30Y3DY8QRK5HVD7T"
+
 [[acceptance]]
 text = "A 1 written to PINB5 toggles the pin, a 1 in PORT with DDR 0 turns the pull-up on, and a read sees the pin one clock later. INT0 and INT1 raise their own vectors on the edge that EICRA names, also from two edges that come close together: one interrupt."
 bound = false
