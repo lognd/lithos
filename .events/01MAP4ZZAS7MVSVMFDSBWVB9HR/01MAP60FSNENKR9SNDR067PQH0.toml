@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: The runtime of a Cortex-M4F keeps every release and stops at a late one.
+
+Rules: 20.2; 21.3.
+
+Red test: quartzite-mid::runtime.rs::a_late_release_enters_the_panic_path.
+
+Rulings: C-Q2 (docs/spec/quartzite/1.0/RULINGS.md).
+
+One release count and one served count exist for each task (rt/units.rs); add the tick count at the release. A new release while the old one is open is late as well. The panic path sets safe levels and resets."""
+new = """
+Part of: The runtime of a Cortex-M4F keeps every release and stops at a late one.
+
+Rules: 20.2; 21.3.
+
+Red test: quartzite-mid::runtime.rs::a_late_release_enters_the_panic_path.
+
+Rulings: C-Q2 (docs/spec/quartzite/1.0/RULINGS.md).
+
+One release count and one served count exist for each task (rt/units.rs); add the tick count at the release. A new release while the old one is open is late as well. The panic path sets safe levels and resets. A task whose run line counts errors goes on instead: the tick counts one error when it finds the release late and one for each further period (~H0VYXR5 (C-015)). The judge is ref/run_line.py."""
+at = "2026-12-25T08:45:18Z"
+actor = "logandapp"
+rev = 1
