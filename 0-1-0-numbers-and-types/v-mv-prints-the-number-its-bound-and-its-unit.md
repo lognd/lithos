@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP4Z7WEFRGT0HZ5J31HK596"
 reporter = "logandapp"
 created = "2026-12-25T08:27:12Z"
-updated = "2026-12-25T08:27:12Z"
+updated = "2026-12-25T08:44:50Z"
 idempotency_key = "plan-1-0-N-077"
 aliases = ["plan N-077"]
 labels = ["1.0", "area-n", "creates:crates/quartzite/quartzite-mid/src/body/format.rs", "creates:crates/quartzite/quartzite-mid/tests/format.rs"]
 scope = ["examples/adc_batt/adc_batt/adc_batt.qz", "crates/quartzite/quartzite-mid/src/body/format.rs", "crates/quartzite/quartzite-mid/tests/format.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
