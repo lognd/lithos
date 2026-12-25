@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP52FEPFF0CRX6MF32T3GWQ"
 reporter = "logandapp"
 created = "2026-12-25T08:29:13Z"
-updated = "2026-12-25T08:29:13Z"
+updated = "2026-12-25T08:45:03Z"
 idempotency_key = "plan-1-0-U-072"
 aliases = ["plan U-072"]
 labels = ["1.0", "area-u"]
 scope = ["crates/cuprite/cuprite-board/src/pull_rise.rs", "crates/cuprite/cuprite-board/tests/pull_rise.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "examples/grow_node/board/grow_node.cup", "crates/quartzite/quartzite-front/src/board/mod.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[acceptance]]
 text = "cup writes `i2c_bus.i2c1.rise` for each bus; on grow_node 4.7 kohm, five parts of 10 pF and 40 pF of trace give at most 362 ns: qz refuses 400 kHz (300 ns) with C51002 and takes 100 kHz; with 2.2 kohm 400 kHz passes; a bus net without a `parasitic` line is an open row that names the net."
