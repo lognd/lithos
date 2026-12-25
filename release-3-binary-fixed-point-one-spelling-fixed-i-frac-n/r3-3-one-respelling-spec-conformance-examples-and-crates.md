@@ -2,14 +2,14 @@
 id = "01MANRGQ66708KYTSVZK3WK6KS"
 title = "R3-3 one respelling: spec, conformance, examples and crates, with the row N14-M240"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2026-12-25T07:13:11Z"
+updated = "2026-12-25T07:14:57Z"
 idempotency_key = "designer-r3-3"
 labels = ["designer-r3", "standalone"]
 scope = ["docs/spec/**", "conformance/**", "examples/**", "crates/**"]
