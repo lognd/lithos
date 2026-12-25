@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53ZS1ZK01ZF76WCW0ZMRP"
 reporter = "logandapp"
 created = "2026-12-25T08:30:03Z"
-updated = "2026-12-25T08:45:34Z"
+updated = "2026-12-25T08:46:14Z"
 idempotency_key = "plan-1-0-E-118"
 aliases = ["plan E-118"]
 labels = ["1.0", "area-e"]
@@ -33,6 +33,10 @@ target = "01MAP53Z6FHQMS1ZYW5KKN6ZNJ"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53ZFX0RNBK1SF4AY2VJPP"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X91YV2Z91SRXABV7B6CM"
 
 [[acceptance]]
 text = "With interrupts off the panic path of uno_button writes the safe levels into PORTB, PORTC and PORTD as three constants, switches the compare outputs of the timers off, writes the record and starts the watchdog at 16 ms, in this order."
