@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP52387CME3BH0T18KQ3AZ6"
 reporter = "logandapp"
 created = "2026-12-25T08:28:57Z"
-updated = "2026-12-25T08:44:59Z"
+updated = "2026-12-25T08:45:49Z"
 idempotency_key = "plan-1-0-F-036"
 aliases = ["plan F-036"]
 labels = ["1.0", "area-f"]
@@ -17,6 +17,10 @@ scope = ["docs/spec/lithos/03_syntax/grammar.ebnf.md", "tools/grammar/peg.py", "
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZKNWF6AAAD8P5R4W60V8"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WSTXH4Z6C9GR2H0316F7"
 
 [[acceptance]]
 text = "Each item of a `.qzp` and `.qzf` file has one production; a register row without an access word, a field without a width and a sequence step without its `;` are refused by both engines; every fact file of the repository parses."
