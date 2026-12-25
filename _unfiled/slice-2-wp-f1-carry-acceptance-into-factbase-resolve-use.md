@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-13T11:24:46Z"
-updated = "2026-12-13T12:20:44Z"
+updated = "2026-12-25T06:37:06Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/board.rs"]
 scope = ["crates/regolith/regolith-tir/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/tests/board.rs", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-front/tests/freeze.rs", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "Cargo.lock", "docs/spec/DECISIONS.md"]
 
