@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:05Z"
-updated = "2026-12-25T08:45:01Z"
+updated = "2026-12-25T08:45:54Z"
 idempotency_key = "plan-1-0-D-141"
 aliases = ["plan D-141"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/grow_parts.rs"]
@@ -29,6 +29,10 @@ target = "01MAP52K5ECVZW3VWHQ9VNDGXR"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52MMCMR1GWHXJPS8E10ST"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X29SP1A2K4TRFT62H81J"
 
 [[acceptance]]
 text = "The thermistor gives a temperature in degC with its bound, and a PID sets the duty of the heater. Above 80 degC, or with an open or shorted probe, the duty is 0 from the next release on until a reset. A table test covers the probe from -20 to 120 degC."
