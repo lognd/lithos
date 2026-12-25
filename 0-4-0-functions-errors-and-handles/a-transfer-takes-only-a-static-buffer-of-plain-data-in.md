@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53ZS1ZK01ZF76WCW0ZMRP"
 reporter = "logandapp"
 created = "2026-12-25T08:29:44Z"
-updated = "2026-12-25T08:45:08Z"
+updated = "2026-12-25T08:46:04Z"
 idempotency_key = "plan-1-0-E-066"
 aliases = ["plan E-066"]
 labels = ["1.0", "area-e"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qu
 [[links]]
 kind = "blocked-by"
 target = "01MAP520XQQ3GRZ2RH0BM74W1W"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XAMAW46WYE76895AM0ZC"
 
 [[acceptance]]
 text = "`ch.start(to: buf, ..)` is Q43204 when the call passes a `var` of a task, Q43201 for an array of `bool`, and Q43202 for a static in a region that the channel does not reach, with one that fits as the edit; the three cases are full."
