@@ -4,10 +4,12 @@ title = "Q10301 none member refused in item and expression forms; Q07011 at the 
 type = "task"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-25T00:40:42Z"
-updated = "2026-12-25T00:40:42Z"
-labels = ["standalone"]
+updated = "2026-12-25T00:40:47Z"
+labels = ["standalone", "creates:crates/quartzite/quartzite-front"]
+scope = ["crates/quartzite/quartzite-front"]
 
 [[acceptance]]
 text = "all three Q10301 forms refused; Q07011 reported at the value"
