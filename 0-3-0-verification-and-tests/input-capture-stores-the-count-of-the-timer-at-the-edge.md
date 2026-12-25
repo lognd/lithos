@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:29:21Z"
-updated = "2026-12-25T08:45:15Z"
+updated = "2026-12-25T08:45:16Z"
 idempotency_key = "plan-1-0-V-042"
 aliases = ["plan V-042"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/timer.rs", "creates:crates/quartzite/quartzite-world/tests/tim_capture.rs"]
 scope = ["crates/quartzite/quartzite-world/src/st/timer.rs", "crates/quartzite/quartzite-world/tests/tim_capture.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4ZHCWGRJ9BENJ65GNDS2T"
 
 [[acceptance]]
 text = "A fan of 1200 rpm with two pulses a turn gives captures in grow_node that lie 25 ms apart within one count, also when the counter wraps between two edges. A second edge before the read sets the overcapture flag."
