@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-obj", "docs"]
+new = ["crates/quartzite/quartzite-obj", "docs", "crates/lithos/lithos-io/src/lib.rs", "crates/lithos/lithos-io/tests/io.rs", "crates/quartzite/quartzite-corpus/src/lib.rs", "crates/quartzite/quartzite-front/src/facts/build.rs", "crates/quartzite/quartzite-front/src/facts/mod.rs", "crates/quartzite/quartzite-front/src/items/runtime.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/facts.rs", "crates/quartzite/quartzite-lir/tests/cfg.rs", "crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qz/tests/cli.rs", "crates/quartzite/qz/tests/examples.rs", "crates/regolith/regolith-carry/src/carry.rs", "crates/regolith/regolith-syntax/src/check.rs", "crates/regolith/regolith-syntax/src/expr.rs", "crates/regolith/regolith-syntax/src/semantic.rs"]
+at = "2026-12-25T01:32:44Z"
+actor = "logandapp"
+rev = 1
