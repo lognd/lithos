@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T09:09:56Z"
+digest = "0638a11f9519e853ba3b5b43ae777ece7bb3e5dba9ff4be1e4dcd342b6effad6"
+exit_code = 0
+head = "723091b6da3b364dcc604f417be03e4a6ad207be"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 81cfa435-7564-4910-966f-c15d57515276 with nextest profile: default
+    Starting 1 test across 222 binaries (2048 tests skipped)
+        PASS [   0.021s] quartzite-mid::lock_exits the_verifier_refuses_a_ret_with_the_mask_raised_naming_the_block
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.025s] 1 test run: 1 passed, 2048 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_verifier_refuses_a_ret"
+size = 587
+status = "measured"
+test_count = 1
+tests_digest = "89052a387cd26816ecd8ee22cfa127e7cfaf84d9f2c757c3ad068330163ab73a"
+at = "2026-12-25T09:09:56Z"
+actor = "logandapp"
+rev = 1
