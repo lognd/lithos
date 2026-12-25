@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP5505M3YX66THCNHZ7VADQ"
 reporter = "logandapp"
 created = "2026-12-25T08:30:46Z"
-updated = "2026-12-25T08:45:15Z"
+updated = "2026-12-25T08:46:16Z"
 idempotency_key = "plan-1-0-F-060"
 aliases = ["plan F-060"]
 labels = ["1.0", "area-f"]
@@ -45,6 +45,10 @@ target = "01MAP55G7AYYJAAV4HX2JCR7WZ"
 [[links]]
 kind = "blocked-by"
 target = "01MAP55QD34K78ZV9AYPXSHDGA"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XFS38TMT7GPM4HSZRNGG"
 
 [[acceptance]]
 text = "The 13 programs, all cases of 1.0 and one million programs with one token changed end with exit 0, 1 or 2; the variant for an unsupported form is deleted from the front; the page of 10.1 has two outcomes without a code."
