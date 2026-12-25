@@ -2,7 +2,7 @@
 id = "01MANVGVCF76BE642FAR3CW9PK"
 title = "R7-2 text: which word stands where, the messages that advise a handler, Q20324 (rows R7-02 to R7-04, 30 cases)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
