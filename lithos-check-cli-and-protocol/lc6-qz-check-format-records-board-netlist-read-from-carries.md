@@ -2,13 +2,14 @@
 id = "01MA67Q5Q92RHS1E76WKG40E01"
 title = "LC6: qz check --format records; board_netlist read from --carries first"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 3
 parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-19T04:07:19Z"
-updated = "2026-12-25T06:46:56Z"
+updated = "2026-12-25T08:31:18Z"
 idempotency_key = "plan-2026-12-19-LC6"
 scope = ["crates/quartzite/qz/src/**", "crates/quartzite/qz/tests/**"]
 
