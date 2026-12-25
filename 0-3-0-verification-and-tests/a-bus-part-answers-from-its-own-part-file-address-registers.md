@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:28:48Z"
-updated = "2026-12-25T08:44:58Z"
+updated = "2026-12-25T08:45:46Z"
 idempotency_key = "plan-1-0-V-036"
 aliases = ["plan V-036"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/bus_part.rs", "creates:crates/quartzite/quartzite-world/tests/bus_part.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-world/src/bus_part.rs", "crates/quartzite/q
 [[links]]
 kind = "blocked-by"
 target = "01MAP524Y93M63B028NE55AA11"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WX0JQQ6N2809REQHW4AA"
 
 [[acceptance]]
 text = "The barometer of quad_fc answers at 0x76 with the identity and reset values of its file, sets data-ready after its conversion time and NACKs another address. An access that the file does not describe ends the test with the register named."
