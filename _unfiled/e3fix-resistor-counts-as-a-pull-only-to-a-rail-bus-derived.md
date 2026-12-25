@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-23T05:13:09Z"
-updated = "2026-12-23T05:48:19Z"
+updated = "2026-12-25T06:48:00Z"
 labels = ["creates:crates/cuprite/cuprite-board/**", "creates:conformance/cuprite/**", "creates:changelog.d/**"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/**", "changelog.d/**"]
 
