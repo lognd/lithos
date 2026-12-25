@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-12T22:51:14Z"
-updated = "2026-12-12T22:51:49Z"
+updated = "2026-12-25T06:33:33Z"
 scope = ["docs/spec/lithos/02_boundaries/2_6_cross_product_flows.md"]
 
 [[acceptance]]
