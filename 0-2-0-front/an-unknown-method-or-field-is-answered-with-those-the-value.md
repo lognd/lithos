@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP50MPGH63RHD98ZD5T1BZJ"
 reporter = "logandapp"
 created = "2026-12-25T08:28:17Z"
-updated = "2026-12-25T08:44:56Z"
+updated = "2026-12-25T08:45:44Z"
 idempotency_key = "plan-1-0-F-093"
 aliases = ["plan F-093"]
 labels = ["1.0", "area-f"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z1361KQ44HX3YY6F814T"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WECRGRM1WTHZGHH5CWW9"
 
 [[acceptance]]
 text = "`led.sett(on)` says that a `Pin[Output]` has no `sett` and names `set`; `v.vale` on a reading, `rf.idd` on a layout and `cfg.kpp` on a configuration name the members there are. The place is the member, not the statement."
