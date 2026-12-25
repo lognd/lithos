@@ -6,9 +6,10 @@ category = "done"
 outcome = "wont-fix"
 priority = "medium"
 points = 1
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-18T23:19:59Z"
-updated = "2026-12-18T23:24:08Z"
+updated = "2026-12-25T06:46:30Z"
 scope = ["crates/cuprite/cuprite-front/src/board.rs"]
 
 [[acceptance]]
