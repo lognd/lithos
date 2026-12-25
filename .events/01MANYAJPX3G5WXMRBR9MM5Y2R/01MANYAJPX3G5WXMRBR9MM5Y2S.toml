@@ -1,0 +1,12 @@
+kind = "create"
+title = "Examples, guides and newbie audits"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-examples-and-onboarding"
+labels = ["organizing-epic"]
+body = "Organizing epic: Examples, guides and newbie audits."
+at = "2026-12-25T06:31:00Z"
+actor = "logandapp"
+rev = 1
