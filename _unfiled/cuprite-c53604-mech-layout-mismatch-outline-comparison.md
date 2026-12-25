@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-16T02:56:09Z"
-updated = "2026-12-16T03:18:08Z"
+updated = "2026-12-25T06:40:53Z"
 scope = ["crates/cuprite/cuprite-interchange/**", "crates/cuprite/cuprite-board/src/layout.rs", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cup/src/check.rs", "crates/cuprite/cup/tests/cli.rs", "conformance/cuprite/C53604_mech_layout_mismatch/**", "docs/notes/CUPRITE_AGENT_NOTES_2026-12-15.md", "docs/notes/DECISION_ROWS_cuprite_round6.md", "changelog.d/**", "crates/cuprite/cuprite-board/src/lib.rs"]
 
 [[acceptance]]
