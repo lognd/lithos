@@ -6,10 +6,12 @@ access volatile load data 0x40021008 32 0xffffffff
 access mmio1 store data 0x40021008 32 0xffffff8f
 access volatile load data 0x40021058 32 0xfffffff4
 access mmio1 store data 0x40021058 32 0xfffffff4
-access volatile load data 0x40007080 32 0xffffffff
-access mmio1 store data 0x40007080 32 0xfffffeff
+access volatile load data 0x40021058 32 0xffffffff
+access volatile load data 0x40007080 32 0xfffffff4
+access mmio1 store data 0x40007080 32 0xfffffef4
+access volatile load data 0x40021048 32 0xffffffff
+access mmio1 store data 0x40021048 32 0xffffffff
 access volatile load data 0x40021048 32 0xfffffff4
-access mmio1 store data 0x40021048 32 0xfffffff4
 access volatile load data 0x40022000 32 0xffffffff
 access mmio1 store data 0x40022000 32 0xfffffff4
 access volatile load data 0x40022000 32 0xfffffff4
