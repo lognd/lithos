@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-19T13:31:45Z"
-updated = "2026-12-19T14:00:22Z"
+updated = "2026-12-25T06:47:50Z"
 scope = ["crates/quartzite/qz/tests/**", "examples/hello_blink/**", "changelog.d/*"]
 
 [[acceptance]]
