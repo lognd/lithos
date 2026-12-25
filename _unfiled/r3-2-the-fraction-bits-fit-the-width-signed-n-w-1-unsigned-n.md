@@ -2,13 +2,13 @@
 id = "01MANRGPYV8P72QWSN84QW1NFS"
 title = "R3-2 the fraction bits fit the width: signed n <= W - 1, unsigned n <= W"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-25T04:49:29Z"
-updated = "2026-12-25T05:33:37Z"
+updated = "2026-12-25T05:33:38Z"
 idempotency_key = "designer-r3-2"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**"]
