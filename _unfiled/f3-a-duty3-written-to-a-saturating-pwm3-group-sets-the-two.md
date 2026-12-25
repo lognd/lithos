@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-16T03:19:58Z"
-updated = "2026-12-16T03:42:15Z"
+updated = "2026-12-25T06:40:56Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"]
 
 [[acceptance]]
