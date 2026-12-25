@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "high"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-13T14:56:26Z"
-updated = "2026-12-13T15:14:13Z"
+updated = "2026-12-25T06:37:58Z"
 labels = ["creates:crates/quartzite/qz/tests/decisions.rs"]
 scope = ["crates/quartzite/quartzite-mid/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-front/tests/items.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/qz/src/**", "crates/quartzite/qz/tests/decisions.rs", "crates/quartzite/qz/tests/source.rs"]
 
