@@ -8,7 +8,7 @@ points = 1
 parent = "01MAP4YRS8PHQYZXK6C5TFFD6S"
 reporter = "logandapp"
 created = "2026-12-25T08:27:46Z"
-updated = "2026-12-25T08:27:46Z"
+updated = "2026-12-25T08:45:18Z"
 idempotency_key = "plan-1-0-L-025"
 aliases = ["plan L-025"]
 labels = ["1.0", "area-l", "creates:docs/spec/quartzite/1.0/**"]
@@ -27,4 +27,4 @@ Rules: 1.0.
 
 Red test: the gates of the specification.
 
-Written from the plan of area H.
+Rulings H-Q5, H-Q14.
