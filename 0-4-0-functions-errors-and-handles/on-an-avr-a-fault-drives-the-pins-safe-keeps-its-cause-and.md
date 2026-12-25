@@ -46,6 +46,10 @@ target = "01MAP5X84H30Y3DY8QRK5HVD7T"
 kind = "blocked-by"
 target = "01MAP5X91YV2Z91SRXABV7B6CM"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X9P9K4F7RCCR3MR5TSC2"
+
 [[acceptance]]
 text = "With interrupts off the panic path of uno_button writes the safe levels into PORTB, PORTC and PORTD as three constants, switches the compare outputs of the timers off, writes the record and starts the watchdog at 16 ms, in this order."
 bound = false
