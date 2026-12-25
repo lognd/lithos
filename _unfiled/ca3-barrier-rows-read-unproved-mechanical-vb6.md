@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-18T20:12:39Z"
-updated = "2026-12-19T01:55:36Z"
+updated = "2026-12-25T06:45:34Z"
 labels = ["creates:conformance/cuprite/reports/barrier_unproved_mechanical*/**", "creates:changelog.d/**"]
 scope = ["docs/spec/cuprite/7_7_reference_layer.md", "conformance/cuprite/reports/barrier_unproved_mechanical*/**", "changelog.d/**"]
 
