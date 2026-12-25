@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T03:44:29Z"
-updated = "2026-12-25T03:44:35Z"
+updated = "2026-12-25T04:03:19Z"
 labels = ["standalone"]
 scope = ["crates/quartzite"]
 
 [[acceptance]]
 text = "a qz program using error.none (expression or match pattern) is refused with Q10301 spelling_outcome_none_member at the none"
-bound = false
+bound = true
 +++
 
 Standalone: dispatcher serial lane
