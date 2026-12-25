@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-23T23:39:03Z"
-updated = "2026-12-24T01:27:26Z"
+updated = "2026-12-25T06:48:39Z"
 scope = ["quartzite", "conformance/cuprite/**", "conformance/lithos/**", "conformance/quartzite/**", "crates/lithos/**", "crates/quartzite/**", "crates/regolith/**", "design/caps/**", "docs/spec/**", "examples/**", "tools/grammar/**", "README.md"]
 
 [[acceptance]]
