@@ -38,6 +38,10 @@ target = "01MAP5X8E8ZJV29246D7AGRR95"
 kind = "blocked-by"
 target = "01MAP5X9CFHQ52QP2G5AYMWCYY"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XA07TNTC0803RB3S12C9"
+
 [[acceptance]]
 text = "The panic path of pico_adc takes the PWM pins from the timer and drives them safe, writes a record without fault status words and resets the part with its pads."
 bound = false
