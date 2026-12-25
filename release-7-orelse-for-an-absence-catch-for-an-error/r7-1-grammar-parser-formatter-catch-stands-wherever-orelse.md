@@ -9,7 +9,7 @@ points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:41:52Z"
-updated = "2026-12-25T11:35:47Z"
+updated = "2026-12-25T11:36:49Z"
 idempotency_key = "designer-r7-1"
 labels = ["designer-r7", "standalone", "creates:conformance/lithos/R10102_reserved_word_as_name__catch/**", "creates:conformance/lithos/R10201_syntax_unexpected__catch_binding/**", "creates:conformance/lithos/R10201_syntax_unexpected__second_handler/**"]
 scope = ["docs/spec/lithos/03_syntax/**", "docs/spec/lithos/registry/CANON.md", "docs/spec/lithos/registry/keywords.tsv", "docs/spec/lithos/01_overview/1_5_words_met_early.md", "docs/spec/lithos/04_regolith/**", "docs/spec/lithos/13_compiler/**", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/**", "docs/spec/GLOSSARY.md", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "tools/grammar/cst_checks.py", "tools/grammar/step6.py", "tools/grammar/check_grammar.py", "conformance/lithos/R10102_reserved_word_as_name/card.md", "crates/regolith/regolith-syntax/**", "conformance/lithos/R10102_reserved_word_as_name__catch/**", "conformance/lithos/R10201_syntax_unexpected__catch_binding/**", "conformance/lithos/R10201_syntax_unexpected__second_handler/**"]
@@ -20,7 +20,7 @@ bound = false
 
 [[acceptance]]
 text = "catch stands beside orelse in KW, CONTINUE_WORDS, NOT_OPERAND and binop of regolith-syntax, and the semantic hash has a node catch (CANON K7); no recorded hash changes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the cases R10102_reserved_word_as_name__catch, R10201_syntax_unexpected__catch_binding and __second_handler pass on both sides, at the position that expect.toml names"
