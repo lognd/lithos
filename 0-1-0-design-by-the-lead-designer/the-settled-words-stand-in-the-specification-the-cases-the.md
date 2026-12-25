@@ -9,7 +9,7 @@ points = 5
 parent = "01MAP4YRS8PHQYZXK6C5TFFD6S"
 reporter = "logandapp"
 created = "2026-12-25T08:26:56Z"
-updated = "2026-12-25T10:45:51Z"
+updated = "2026-12-25T11:01:14Z"
 idempotency_key = "plan-1-0-L-009"
 aliases = ["plan L-009"]
 labels = ["1.0", "area-l"]
@@ -25,7 +25,7 @@ target = "01MANRGQMB7BRCR30M9BKPM9EC"
 
 [[acceptance]]
 text = "`board.usart1.claim(..)`, `panic(.name)`, `watchdog board.iwdg every d startup d { watch t; }` and `stops [..]` are what page, cases, examples and compiler read; the old words are answered with the new ones; the script changes nothing on a second run; the ten examples keep the bytes of their images, and all gates pass."
-bound = false
+bound = true
 +++
 
 Rules: RULINGS, words.
