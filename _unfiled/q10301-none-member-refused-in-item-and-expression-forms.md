@@ -1,0 +1,17 @@
++++
+id = "01MANA95RK0F3N1WFVMV9K842J"
+title = "Q10301 none member refused in item and expression forms; Q07011 at the value"
+type = "task"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-25T00:40:42Z"
+updated = "2026-12-25T00:40:42Z"
+labels = ["standalone"]
+
+[[acceptance]]
+text = "all three Q10301 forms refused; Q07011 reported at the value"
+bound = false
++++
+
+Standalone: designer-directed serial lane task

@@ -1,0 +1,11 @@
+kind = "create"
+title = "Q10301 none member refused in item and expression forms; Q07011 at the value"
+type = "task"
+category = "todo"
+priority = "medium"
+labels = ["standalone"]
+acceptance = ["all three Q10301 forms refused; Q07011 reported at the value"]
+body = "Standalone: designer-directed serial lane task"
+at = "2026-12-25T00:40:42Z"
+actor = "logandapp"
+rev = 1
