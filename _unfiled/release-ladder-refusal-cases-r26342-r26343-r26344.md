@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-18T14:58:58Z"
-updated = "2026-12-24T20:48:03Z"
+updated = "2026-12-25T06:44:47Z"
 scope = ["conformance/lithos/R26342_gating_debt_exceeded/**", "conformance/lithos/R26343_residual_open_at_release/**", "conformance/lithos/R26344_waiver_ceiling_exceeded/**"]
 
 [[acceptance]]
