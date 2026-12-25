@@ -9,7 +9,7 @@ points = 2
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:29Z"
-updated = "2026-12-25T06:33:12Z"
+updated = "2026-12-25T06:33:41Z"
 idempotency_key = "designer-r3-2"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "fixed<int<a..=b>, frac: n> keeps the check of today on n (0..=31)"
-bound = false
+bound = true
 +++
 
 Today scale_digits takes 0..=31 for any width. Answers (c) and (f) of message 0019. Red test: fraction_bits_fit_the_width.
