@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:23Z"
-updated = "2026-12-25T08:44:53Z"
+updated = "2026-12-25T08:45:40Z"
 idempotency_key = "plan-1-0-U-074"
 aliases = ["plan U-074"]
 labels = ["1.0", "area-u", "creates:crates/cuprite/cuprite-board/src/adc_source.rs"]
@@ -17,6 +17,10 @@ scope = ["conformance/cuprite/C53708*/**", "crates/cuprite/cuprite-board/tests/c
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z670VC56WTJNCEZSQQGG"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WKNYN6P3C5W93VEP40FG"
 
 [[acceptance]]
 text = "adc_batt passes with its 100 nF (80 nF against the 41 nF that 12 bits and 5 pF need) when it converts at most once in 20.7 ms, and is C53708 as written, because it converts without pause; without the capacitor 500 kohm needs 25.3 us of sample time and 0.5 us is refused; both cases of C53708 run."
