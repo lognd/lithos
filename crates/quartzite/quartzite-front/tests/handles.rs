@@ -162,6 +162,38 @@ fn a_get_used_as_a_plain_value_is_q25802() {
     assert_eq!(codes(with_body("let r = twice(l.get(), 1);")), ["Q25802"]);
 }
 
+/// The text of the findings, to read the advice that a message gives.
+fn finding_text(got: Result<Items, FrontFailure>) -> String {
+    match got {
+        Err(FrontFailure::User(ds)) => format!("{ds:?}"),
+        other => panic!("want findings, got {other:?}"),
+    }
+}
+
+/// `catch return` stands where `orelse return` stands (15.5, Release 7): the front end reads the
+/// word on a reading and on a `get()`; it takes either word until the check of Q20324 lands.
+#[test]
+fn catch_return_is_read() {
+    reaches_the_items(with_body(
+        "let a = s.read() catch return; let b = l.get() orelse return; let r = [a, b];",
+    ));
+    reaches_the_items(with_body(
+        "let a = s.read() catch return; let b = twice(a, 1);",
+    ));
+}
+
+/// A reading advises `catch return` and a `get()` advises `orelse return` (Q25802).
+#[test]
+fn q25802_advises_the_word_of_the_operand() {
+    let reading = finding_text(with_body("let r = twice(s.read(), 1);"));
+    assert!(reading.contains("Q25802"), "{reading}");
+    assert!(reading.contains("add `catch return`"), "{reading}");
+    assert!(!reading.contains("orelse return"), "{reading}");
+    let get = finding_text(with_body("let r = twice(l.get(), 1);"));
+    assert!(get.contains("add `orelse return`"), "{get}");
+    assert!(!get.contains("catch return"), "{get}");
+}
+
 #[test]
 fn a_call_with_the_wrong_count_of_arguments_is_r25301() {
     assert_eq!(codes(with_body("let r = twice(1);")), ["R25301"]);
