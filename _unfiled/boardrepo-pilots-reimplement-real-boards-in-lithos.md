@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAK2F0X25YBEVK9KQA7AY"
 reporter = "logandapp"
 created = "2026-12-12T21:51:19Z"
-updated = "2026-12-12T22:57:05Z"
+updated = "2026-12-25T06:32:16Z"
 labels = ["no-story"]
 scope = ["board_study/**", "design/model.grmb", "tools/arch_to_grmb.py", "frob.toml", "design/caps/**"]
 
