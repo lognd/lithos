@@ -1,0 +1,113 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T13:25:17Z"
+digest = "bd9c48833c9b8dec691f4aec62a2b2f76cf1ea2059326f04a98414eec905da5d"
+exit_code = 0
+head = "41db807d4423f638688a454905d143fba211fafe"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 72851be5-8375-415a-a2ab-624ffd81bbac with nextest profile: default
+    Starting 89 tests across 9 binaries
+        PASS [   0.014s] lithos-conformance::corpus the_q25830_cases_pair_a_nested_type_with_the_flat_one
+        PASS [   0.021s] lithos-conformance::corpus the_q25818_cases_pair_orelse_on_a_joined_value_with_a_match
+        PASS [   0.042s] lithos-conformance::differential a_build_that_no_longer_matches_the_golden_fails
+        PASS [   0.043s] lithos-conformance::differential a_check_or_build_that_does_not_exit_zero_fails
+        PASS [   0.047s] lithos-conformance::corpus the_q25829_cases_pair_a_hand_on_with_try
+        PASS [   0.048s] lithos-conformance::differential a_build_that_writes_no_image_fails
+        PASS [   0.055s] lithos-conformance::corpus the_g70301_split_cases_carry_their_code
+        PASS [   0.059s] lithos-conformance::corpus the_q25808_to_q25810_cases_follow_the_one_spelling
+        PASS [   0.031s] lithos-conformance::differential a_golden_file_is_exact
+        PASS [   0.065s] lithos-conformance::differential a_difference_between_a_and_b_fails_as_erasure_violated
+        PASS [   0.082s] lithos-conformance::corpus the_d11_d15_stub_cases_are_present
+        PASS [   0.039s] lithos-conformance::differential a_missing_golden_fails_closed_before_anything_runs
+        PASS [   0.040s] lithos-conformance::differential a_non_elf_image_is_refused
+        PASS [   0.036s] lithos-conformance::differential a_segment_past_the_end_of_the_file_is_refused
+        PASS [   0.099s] lithos-conformance::corpus the_d30_d36_cases_are_present_and_lint
+        PASS [   0.056s] lithos-conformance::differential a_member_with_no_golden_line_and_a_bad_golden_file_fail
+        PASS [   0.041s] lithos-conformance::differential a_stub_differential_case_is_uncased_and_edit_e_is_not_run
+        PASS [   0.029s] lithos-conformance::differential a_truncated_header_is_refused
+        PASS [   0.029s] lithos-conformance::differential an_elf_without_loadable_bytes_is_refused
+        PASS [   0.038s] lithos-conformance::differential a_stub_lithos_check_fails_the_case
+        PASS [   0.042s] lithos-conformance::differential edit_e_is_not_run
+        PASS [   0.131s] lithos-conformance::corpus the_d16_d23_full_cases_carry_both_sources
+        PASS [   0.037s] lithos-conformance::differential plan_for_case_checks_then_builds_each_quartzite_member
+        PASS [   0.037s] lithos-conformance::differential only_the_loadable_bytes_are_compared
+        PASS [   0.045s] lithos-conformance::differential plan_for_case_names_a_variant_image
+        PASS [   0.056s] lithos-conformance::differential equal_images_matching_the_golden_pass
+        PASS [   0.040s] lithos-conformance::differential plan_for_case_refuses_what_it_does_not_compare
+        PASS [   0.036s] lithos-conformance::differential sha256_matches_the_standard_vectors
+        PASS [   0.053s] lithos-conformance::differential run_case_runs_lithos_check_then_qz_build_per_quartzite_member
+        PASS [   0.033s] lithos-conformance::differential the_rename_case_plans_the_firmware_build_and_the_noclaims_case_is_not_run
+        PASS [   0.045s] lithos-conformance::differential the_noclaims_case_removes_inline_claim_rows_and_keeps_the_exceptions
+        PASS [   0.033s] lithos-conformance::judge a_further_refuse_entry_is_matched_by_its_own_code
+        PASS [   0.046s] lithos-conformance::differential the_rename_case_renames_every_alias_a_declares_and_nothing_else
+        PASS [   0.035s] lithos-conformance::judge a_missing_message_substring_fails
+        PASS [   0.164s] lithos-conformance::differential a_fake_image_does_not_match_the_g1_golden
+        PASS [   0.036s] lithos-conformance::judge a_missing_refusal_fails
+        PASS [   0.037s] lithos-conformance::judge a_stream_line_that_is_not_v1_json_is_an_error
+        PASS [   0.063s] lithos-conformance::differential the_g1_cases_have_both_workspaces_and_a_golden
+        PASS [   0.026s] lithos-conformance::judge a_witness_mismatch_or_absence_fails
+        PASS [   0.030s] lithos-conformance::judge a_wrong_span_fails
+        PASS [   0.028s] lithos-conformance::judge also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run
+        PASS [   0.029s] lithos-conformance::judge another_error_in_the_refuse_run_fails
+        PASS [   0.030s] lithos-conformance::judge exit_classes_follow_the_highest_class_in_the_stream
+        PASS [   0.033s] lithos-conformance::judge level_off_is_ignored
+        PASS [   0.035s] lithos-conformance::judge the_accept_run_must_not_emit_the_code_and_only_allowed_others
+        PASS [   0.037s] lithos-conformance::judge the_code_must_appear_exactly_once
+        PASS [   0.038s] lithos-conformance::judge the_emitter_and_slug_must_match
+        PASS [   0.040s] lithos-conformance::judge the_expected_refusal_and_a_clean_accept_pass
+        PASS [   0.042s] lithos-conformance::judge the_refuse_exit_follows_the_exit_class
+        PASS [   0.041s] lithos-conformance::runner outcome_labels_are_the_printed_words
+        PASS [   0.067s] lithos-conformance::runner a_scratch_directory_is_removed_when_dropped
+        PASS [   0.066s] lithos-conformance::runner a_stub_is_uncased_and_never_run
+        PASS [   0.072s] lithos-conformance::runner a_short_carry_fixture_form_is_not_run_until_expansion_exists
+        PASS [   0.086s] lithos-conformance::runner a_kind_the_runner_does_not_implement_is_not_run_never_passed
+        PASS [   0.068s] lithos-conformance::runner an_invalid_stanza_is_reported_and_not_run
+        PASS [   0.224s] lithos-conformance::differential a_stub_lithos_check_fails_closed_on_the_g1_cases
+        PASS [   0.098s] lithos-conformance::runner a_conforming_product_passes_and_is_invoked_as_the_spec_says
+        PASS [   0.098s] lithos-conformance::runner a_failing_build_line_fails_the_case_before_any_run
+        PASS [   0.013s] lithos-conformance::stanza a_defect_case_needs_inject_and_slice_and_differential_need_run
+        PASS [   0.093s] lithos-conformance::runner a_nonconforming_product_fails_with_reasons
+        PASS [   0.074s] lithos-conformance::runner case_discovery_skips_underscore_directories_and_sorts
+        PASS [   0.015s] lithos-conformance::stanza a_diagnostic_case_needs_its_code
+        PASS [   0.033s] lithos-conformance::runner the_build_line_runs_first_in_the_scratch_case_root
+        PASS [   0.017s] lithos-conformance::stanza a_differential_stub_needs_no_run_yet
+        PASS [   0.029s] lithos-conformance::runner unparsable_output_fails_the_case
+        PASS [   0.019s] lithos-conformance::stanza a_full_diagnostic_case_needs_refuse_and_accept
+        PASS [   0.024s] lithos-conformance::stanza a_key_outside_the_schema_table_fails
+        PASS [   0.337s] lithos-conformance::corpus every_case_stanza_parses_and_lints
+        PASS [   0.040s] lithos-conformance::stanza a_malformed_code_fails
+        PASS [   0.040s] lithos-conformance::stanza a_report_case_carries_no_primary_code
+        PASS [   0.042s] lithos-conformance::stanza a_slice_case_carries_no_primary_code
+        PASS [   0.045s] lithos-conformance::stanza a_stage_that_is_not_the_first_digit_fails
+        PASS [   0.047s] lithos-conformance::stanza a_stub_needs_neither_and_may_carry_stub_keys
+        PASS [   0.050s] lithos-conformance::stanza an_unknown_top_level_verb_fails
+        PASS [   0.050s] lithos-conformance::stanza at_must_be_path_line_col_one_based
+        PASS [   0.054s] lithos-conformance::stanza emitters_are_checked_against_the_closed_list
+        PASS [   0.057s] lithos-conformance::stanza entry_one_takes_code_from_the_top_level_and_later_entries_name_theirs
+        PASS [   0.057s] lithos-conformance::stanza schema_other_than_1_is_refused
+        PASS [   0.056s] lithos-conformance::stanza stub_only_keys_fail_on_a_full_case
+        PASS [   0.044s] lithos-conformance::stanza the_q25508_stanza_of_14_1_7_parses_and_lints_clean
+        PASS [   0.047s] lithos-conformance::stanza the_runner_stanza_of_t50405_parses_and_lints_clean
+        PASS [   0.047s] lithos-conformance::state_spelling the_scan_sees_the_old_spelling
+        PASS [   0.049s] lithos-conformance::static_spelling the_scan_sees_the_old_spelling
+        PASS [   0.153s] lithos-conformance::static_spelling spec_storage_is_static
+        PASS [   0.169s] lithos-conformance::static_spelling crate_and_tool_storage_is_static
+        PASS [   0.339s] lithos-conformance::state_spelling crate_tests_states_stand_in_square_brackets
+        PASS [   0.446s] lithos-conformance::state_spelling spec_states_stand_in_square_brackets
+        PASS [   1.043s] lithos-conformance::static_spelling corpus_and_examples_storage_is_static
+        PASS [   1.244s] lithos-conformance::state_spelling corpus_and_examples_states_stand_in_square_brackets
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.586s] 89 tests run: 89 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance"
+size = 9124
+status = "measured"
+test_count = 88
+tests_digest = "be6831903aa50e342c30ce24429ffc9879b5300c83ab489be1048f9694334ba4"
+at = "2026-12-25T13:25:17Z"
+actor = "logandapp"
+rev = 1
