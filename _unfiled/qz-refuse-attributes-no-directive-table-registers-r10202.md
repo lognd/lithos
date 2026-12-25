@@ -5,9 +5,10 @@ type = "bug"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-14T19:04:19Z"
-updated = "2026-12-14T19:09:44Z"
+updated = "2026-12-25T06:38:48Z"
 scope = ["crates/regolith/regolith-syntax/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
