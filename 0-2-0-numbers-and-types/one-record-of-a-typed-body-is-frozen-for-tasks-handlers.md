@@ -8,11 +8,15 @@ points = 3
 parent = "01MAP50HCDMMF7DDJH2P5WYPEB"
 reporter = "logandapp"
 created = "2026-12-25T08:27:51Z"
-updated = "2026-12-25T08:44:55Z"
+updated = "2026-12-25T08:45:43Z"
 idempotency_key = "plan-1-0-N-010"
 aliases = ["plan N-010"]
 labels = ["1.0", "area-n"]
 scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WECRGRM1WTHZGHH5CWW9"
 
 [[acceptance]]
 text = "types.rs holds one `Body` with places, numbers (rational range, step, kind, bound), expressions and statements, and the freeze tests of front and mid pin it; the test prints the body of examples/blinky and compares it with a checked text."
