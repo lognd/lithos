@@ -205,10 +205,28 @@ impl RunOutcome {
 // frob:tests crates/quartzite/qz/tests/report.rs::the_exit_is_the_highest_class_raised
 // frob:tests crates/quartzite/qz/tests/report.rs::a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic
 // frob:tests crates/quartzite/qz/tests/report.rs::a_written_image_always_prints_the_unchecked_list
-#[allow(clippy::too_many_lines)] // one pass over the outcome: diagnostics, defects, summary
 pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
+    let mut p = print_diagnostics(o, f, r);
+    let stderr = print_outcome(o, f, &mut p);
+    Rendered {
+        stdout: p.stdout.into_bytes(),
+        stderr: stderr.into_bytes(),
+        exit: p.exit,
+    }
+}
+
+/// What the diagnostic pass leaves for the rest of the outcome.
+struct Printed {
+    stdout: String,
+    defect: Option<Defect>,
+    errors: u64,
+    reports: u64,
+    exit: ExitClass,
+}
+
+/// Prints each diagnostic and counts them; an unregistered code becomes the run's defect.
+fn print_diagnostics(o: &RunOutcome, f: Format, r: &Registry) -> Printed {
     let mut stdout = String::new();
-    let mut stderr = String::new();
     let mut defect = o.defect.clone();
     let (mut errors, mut reports) = (0u64, 0u64);
     let mut exit = ExitClass::Success;
@@ -237,7 +255,21 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
             }
         }
     }
-    for d in defect.iter().chain(&o.more_defects) {
+    Printed {
+        stdout,
+        defect,
+        errors,
+        reports,
+        exit,
+    }
+}
+
+/// Prints the defects, waivers, io line, summary and not-checked block; returns stderr.
+fn print_outcome(o: &RunOutcome, f: Format, p: &mut Printed) -> String {
+    let mut stderr = String::new();
+    let (stdout, errors, reports) = (&mut p.stdout, p.errors, p.reports);
+    let mut exit = p.exit;
+    for d in p.defect.iter().chain(&o.more_defects) {
         exit = exit.max(ExitClass::ToolDefect);
         push_defect(&mut stderr, d);
     }
@@ -267,7 +299,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 stdout.push('\n');
             }
             let tail = format!("{}{sel}: {errors} error, {reports} report", o.verb);
-            push_summary(&mut stdout, &tail, exit.code());
+            push_summary(stdout, &tail, exit.code());
         }
         Format::Json => {
             let sel = o.selector.as_deref().map_or("null".to_owned(), json_str);
@@ -292,13 +324,9 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     if !o.written.is_empty() {
         push_release_block(&mut stderr, o);
     }
-    Rendered {
-        stdout: stdout.into_bytes(),
-        stderr: stderr.into_bytes(),
-        exit,
-    }
+    p.exit = exit;
+    stderr
 }
-
 /// The artifacts of a build, workspace-relative path and bytes, under
 /// `derived/quartzite/<program>/`: `<stem>.elf`, `<stem>.lir`, `<stem>.annotation.json` (N14-L422).
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
