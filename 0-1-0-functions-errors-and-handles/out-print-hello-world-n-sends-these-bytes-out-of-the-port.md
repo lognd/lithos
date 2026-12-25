@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2026-12-25T08:27:20Z"
-updated = "2026-12-25T08:44:53Z"
+updated = "2026-12-25T08:45:40Z"
 idempotency_key = "plan-1-0-E-063"
 aliases = ["plan E-063"]
 labels = ["1.0", "area-e"]
@@ -25,6 +25,10 @@ target = "01MAP4ZHP98MH58MK961B0N23P"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZHZ57J8YQ3APFB9QRKZD"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 
 [[acceptance]]
 text = "examples/hello holds the program of its gaps file; the interpreter and the emulator see exactly the bytes of expect_tx_bytes.txt in the transmit register; `print` on a `Usart<Rx>` is Q43101 (its stub is full)."
