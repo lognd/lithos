@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-24T21:56:41Z"
-updated = "2026-12-24T22:12:34Z"
+updated = "2026-12-25T06:49:26Z"
 labels = ["standalone", "creates:crates/quartzite/quartzite-emit"]
 scope = ["crates/quartzite/quartzite-emit"]
 
