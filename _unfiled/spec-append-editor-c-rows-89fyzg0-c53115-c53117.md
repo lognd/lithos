@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-12T23:11:43Z"
-updated = "2026-12-12T23:12:25Z"
+updated = "2026-12-25T06:33:51Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "crates/regolith/regolith-diag/tests/registry.rs"]
 
 [[acceptance]]
