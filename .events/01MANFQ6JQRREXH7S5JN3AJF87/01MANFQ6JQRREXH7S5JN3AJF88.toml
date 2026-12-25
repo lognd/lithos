@@ -1,0 +1,10 @@
+kind = "create"
+title = "dedupe DUP002 in quartzite-lir, quartzite-obj, stage9 tests"
+type = "chore"
+category = "todo"
+priority = "medium"
+labels = ["standalone"]
+body = "Standalone: refactor chore"
+at = "2026-12-25T02:15:45Z"
+actor = "logandapp"
+rev = 1
