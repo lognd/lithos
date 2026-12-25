@@ -4,10 +4,11 @@ title = "qz: refuse error.none expression and match pattern with Q10301 spelling
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T03:44:29Z"
-updated = "2026-12-25T03:44:33Z"
+updated = "2026-12-25T03:44:35Z"
 labels = ["standalone"]
 scope = ["crates/quartzite"]
 
