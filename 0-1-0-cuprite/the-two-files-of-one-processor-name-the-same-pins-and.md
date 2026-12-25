@@ -8,7 +8,7 @@ points = 1
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:49Z"
-updated = "2026-12-25T08:44:55Z"
+updated = "2026-12-25T08:45:43Z"
 idempotency_key = "plan-1-0-U-193"
 aliases = ["plan U-193"]
 labels = ["1.0", "area-u", "creates:crates/quartzite/qz/tests/part_files_agree.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/qz/tests/part_files_agree.rs"]
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z3QGNWN3597CJ7FNTQG9"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WHV6VPRRCT9KD4RYCP9X"
 
 [[acceptance]]
 text = "A test reads facets.cupp and the .qzf file of each processor in the examples and lists every pin and every alternate function that stands in only one of them; the list is empty for the G474; a function misspelt in one file fails the test."
