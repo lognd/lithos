@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4Z7WEFRGT0HZ5J31HK596"
 reporter = "logandapp"
 created = "2026-12-25T08:27:12Z"
-updated = "2026-12-25T08:44:50Z"
+updated = "2026-12-25T08:45:37Z"
 idempotency_key = "plan-1-0-N-077"
 aliases = ["plan N-077"]
 labels = ["1.0", "area-n", "creates:crates/quartzite/quartzite-mid/src/body/format.rs", "creates:crates/quartzite/quartzite-mid/tests/format.rs"]
@@ -17,6 +17,10 @@ scope = ["examples/adc_batt/adc_batt/adc_batt.qz", "crates/quartzite/quartzite-m
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z8HWY4GX6CW53DRE0WXS"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 
 [[acceptance]]
 text = "adc_batt sends the line `batt 3812 +/- 74 mV`, with the two numbers of the count that the test sets, over the emulated UART; `{n}`, `{x:.2V}` and `{v:mV}` give the text of the reference printer for 10,000 random values, and `{v:mA}` is R25301."
