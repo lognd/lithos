@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-18T14:44:34Z"
-updated = "2026-12-18T15:46:20Z"
+updated = "2026-12-25T06:44:44Z"
 labels = ["spec"]
 scope = ["docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/cuprite/7_18_diagnostics.md", "changelog.d/01MA4SS9X74Q54BRHPTXGDP4NQ.changed.md"]
 
