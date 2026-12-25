@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: The bring-up of a board is a list of steps, and each run leaves a record.
+
+Rules: 28.4.
+
+Red test: qz::bench::three_more_boards_have_a_record.
+
+Rulings: V-Q5 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Needs a person with an Arduino Uno, the winder and a Pico. A wrong answer of the hardware is a bug of a model or a driver: file it and give the model the behaviour that was seen."""
+new = """
+Part of: The bring-up of a board is a list of steps, and each run leaves a record.
+
+Rules: 28.4.
+
+Red test: qz::bench::three_more_boards_have_a_record.
+
+Rulings: V-Q5 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Needs a person with an Arduino Uno, the winder and a Pico. A wrong answer of the hardware is a bug of a model or a driver: file it and give the model the behaviour that was seen. Try the halt of ~MJY3BTQ (B-112) on the Pico too: its watchdog has pause bits of its own (~C2NYTW9 (H-096))."""
+at = "2026-12-25T08:45:34Z"
+actor = "logandapp"
+rev = 1

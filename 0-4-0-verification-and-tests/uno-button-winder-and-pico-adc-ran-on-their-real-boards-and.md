@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:30:01Z"
-updated = "2026-12-25T08:30:01Z"
+updated = "2026-12-25T08:45:34Z"
 idempotency_key = "plan-1-0-V-107"
 aliases = ["plan V-107"]
 labels = ["1.0", "area-v", "creates:examples/uno_button/bench/**", "creates:examples/winder/bench/**", "creates:examples/pico_adc/bench/**"]
@@ -47,4 +47,4 @@ Red test: qz::bench::three_more_boards_have_a_record.
 
 Rulings: V-Q5 (docs/spec/quartzite/1.0/RULINGS.md).
 
-Needs a person with an Arduino Uno, the winder and a Pico. A wrong answer of the hardware is a bug of a model or a driver: file it and give the model the behaviour that was seen.
+Needs a person with an Arduino Uno, the winder and a Pico. A wrong answer of the hardware is a bug of a model or a driver: file it and give the model the behaviour that was seen. Try the halt of ~MJY3BTQ (B-112) on the Pico too: its watchdog has pause bits of its own (~C2NYTW9 (H-096)).
