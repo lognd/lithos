@@ -5,9 +5,10 @@ type = "chore"
 category = "done"
 outcome = "wont-fix"
 priority = "medium"
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-18T13:14:41Z"
-updated = "2026-12-18T13:40:25Z"
+updated = "2026-12-25T06:44:27Z"
 scope = ["crates/quartzite/quartzite-front/tests/diag.rs", "changelog.d/**"]
 
 [[acceptance]]
