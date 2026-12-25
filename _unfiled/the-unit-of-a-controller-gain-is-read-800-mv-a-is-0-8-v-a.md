@@ -2,7 +2,8 @@
 id = "01MAP1ZKJ0H7SQ9RP0J48TM813"
 title = "The unit of a controller gain is read: 800[mV/A] is 0.8[V/A], and a gain of the wrong kind is refused"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
