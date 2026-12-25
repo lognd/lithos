@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-16T18:31:21Z"
-updated = "2026-12-16T19:38:42Z"
+updated = "2026-12-25T06:41:28Z"
 labels = ["creates:conformance/cuprite/reports/**"]
 scope = ["conformance/cuprite/reports/**", "docs/spec/cuprite/7_5_erc_obligations.md", "crates/cuprite/cuprite-board/src/transfer.rs", "crates/cuprite/cuprite-board/src/generic.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/src/chain.rs", "crates/cuprite/cuprite-board/tests/chain.rs", "crates/cuprite/cup/src/check.rs", "crates/cuprite/cup/tests/cli.rs", "docs/spec/DECISIONS.md"]
 
