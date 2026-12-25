@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["grow_node sleeps in stop 1 with the core halted and the calendar running on. Alarm, button and CAN frame each wake it after the time in the part file, on the 16 MHz clock: a program that does not restore its clock prints at a wrong baud rate and its test fails."]
+new = ["grow_node sleeps in stop 1 with the core halted and the low-power timer running on. Timer, button and a byte on the RS-485 port each wake it after the time in the part file, on the 16 MHz clock: a program that does not restore its clock prints at a wrong baud rate and its test fails."]
+moved = [0]
+at = "2026-12-25T08:45:24Z"
+actor = "logandapp"
+rev = 1

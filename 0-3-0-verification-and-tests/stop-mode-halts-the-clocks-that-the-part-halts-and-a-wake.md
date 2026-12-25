@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:29:13Z"
-updated = "2026-12-25T08:45:04Z"
+updated = "2026-12-25T08:45:24Z"
 idempotency_key = "plan-1-0-V-044"
 aliases = ["plan V-044"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/g4/sleep.rs", "creates:crates/quartzite/quartzite-world/tests/g4_sleep.rs"]
@@ -31,7 +31,7 @@ kind = "blocked-by"
 target = "01MAP52WE2ZD1YQ0BRN3HEGHXR"
 
 [[acceptance]]
-text = "grow_node sleeps in stop 1 with the core halted and the calendar running on. Alarm, button and CAN frame each wake it after the time in the part file, on the 16 MHz clock: a program that does not restore its clock prints at a wrong baud rate and its test fails."
+text = "grow_node sleeps in stop 1 with the core halted and the low-power timer running on. Timer, button and a byte on the RS-485 port each wake it after the time in the part file, on the 16 MHz clock: a program that does not restore its clock prints at a wrong baud rate and its test fails."
 bound = false
 +++
 
