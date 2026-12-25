@@ -104,14 +104,19 @@ impl Gen<'_> {
     }
 
     /// Set a peripheral's gate by the clock block's `enable(r, field)` (N14-Q253).
+    ///
+    /// The store is followed by one load of the gate register: RM0440 chapter 7 asks for two clocks
+    /// between a gate and the first access of the block, and the read back is the usual way.
     fn gate(&self, gate: &FieldRef) -> Result<Vec<Mmio>, MidFailure> {
-        self.seq(
+        let mut ops = self.seq(
             "enable",
             &[
                 Arg::Periph(gate.peripheral.clone()),
                 Arg::Field(gate.clone()),
             ],
-        )
+        )?;
+        ops.push(mmio::field_read(self.facts, gate)?);
+        Ok(ops)
     }
 
     fn unit(&self, name: &str, context: &str, data: Vec<LirData>, fns: Vec<Built>) -> LirUnit {
