@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-24T22:22:00Z"
-updated = "2026-12-24T22:47:28Z"
+updated = "2026-12-25T06:49:28Z"
 labels = ["standalone"]
 scope = ["crates/lithos/magnetite/tests/freeze.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs", "crates/quartzite/qz/tests/freeze.rs", "crates/regolith/regolith-tir/tests/freeze.rs"]
 
