@@ -8,14 +8,14 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-25T04:49:29Z"
-updated = "2026-12-25T04:49:45Z"
+updated = "2026-12-25T05:05:14Z"
 idempotency_key = "designer-r3-1"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**"]
 
 [[acceptance]]
 text = "fixed<i16, frac: 11> gives the type that fixed<i16, 11> gives today, in a parameter, a result, a static, a let, a layout field and a .to(..) target; fixed<int<0..=8192>, frac: 13> likewise"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the text TYPES of items/body.rs names the labelled form; dec: is read as before"
