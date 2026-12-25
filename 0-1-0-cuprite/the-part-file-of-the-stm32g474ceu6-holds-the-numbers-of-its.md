@@ -8,15 +8,11 @@ points = 5
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:04Z"
-updated = "2026-12-25T08:27:04Z"
+updated = "2026-12-25T08:44:49Z"
 idempotency_key = "plan-1-0-U-191"
 aliases = ["plan U-191"]
 labels = ["1.0", "area-u", "creates:crates/cuprite/cuprite-front/tests/real_parts.rs"]
 scope = ["examples/blinky/pkgs/lib.st/facets.cupp", "examples/button/pkgs/lib.st/facets.cupp", "examples/hello/pkgs/lib.st/facets.cupp", "examples/hello_blink/pkgs/lib.st/facets.cupp", "examples/fade/pkgs/lib.st/facets.cupp", "examples/adc_batt/pkgs/lib.st/facets.cupp", "crates/cuprite/cuprite-front/tests/real_parts.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
