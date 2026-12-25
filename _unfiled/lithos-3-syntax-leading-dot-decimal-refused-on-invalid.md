@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-18T20:50:07Z"
-updated = "2026-12-24T19:25:42Z"
+updated = "2026-12-25T06:45:56Z"
 labels = ["creates:changelog.d/01MA5EPMY1JJP6N5DQ35H0M7BR.changed.md"]
 scope = ["docs/spec/lithos/03_syntax/3_2_lexical_grammar.md", "docs/spec/lithos/03_syntax/keywords.md", "docs/spec/lithos/registry/keywords.tsv", "changelog.d/01MA5EPMY1JJP6N5DQ35H0M7BR.changed.md"]
 
