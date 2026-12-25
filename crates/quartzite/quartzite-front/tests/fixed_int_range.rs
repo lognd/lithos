@@ -614,3 +614,107 @@ fn frac_label_is_refused_when_malformed() {
         assert!(got.is_err(), "{t}: {got:?}");
     }
 }
+
+// ---------------------------------------------------------------- the fraction fits the width (R3-2)
+
+/// 1-based line and column of byte offset `at` in `src`, as a printed span counts them (columns in
+/// characters).
+fn line_col(src: &str, at: usize) -> (usize, usize) {
+    let head = &src[..at];
+    let line = head.matches('\n').count() + 1;
+    let col = head.rsplit('\n').next().map_or(0, |l| l.chars().count()) + 1;
+    (line, col)
+}
+
+/// The findings of a task that holds `static s: <ty> = 0;` as one text, with the place of `ty`.
+fn static_findings(ty: &str) -> (Vec<String>, (usize, usize)) {
+    let task = format!(
+        "task blink(led: Pin[Output]) {{ static s: {ty} = 0; static on: bool = false; led.set(on); }}"
+    );
+    let src = String::from_utf8(read(BLINKY))
+        .expect("utf-8")
+        .replace(BLINK_TASK, &task);
+    let at = src.find(&format!(": {ty} = 0;")).expect("the type") + 2;
+    let place = line_col(&src, at);
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    let got = check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items);
+    match got {
+        Err(FrontFailure::User(ds)) => (ds.iter().map(|d| format!("{d:?}")).collect(), place),
+        Ok(_) => (Vec::new(), place),
+        other => panic!("{ty}: {other:?}"),
+    }
+}
+
+/// `(written, fits)`: the edge of every width, both spellings.
+const FITS: [(&str, bool); 18] = [
+    ("fixed<i16, frac: 15>", true),
+    ("fixed<i16, frac: 16>", false),
+    ("fixed<u16, frac: 16>", true),
+    ("fixed<u16, frac: 17>", false),
+    ("fixed<i32, frac: 31>", true),
+    ("fixed<i32, frac: 32>", false),
+    ("fixed<i8, frac: 7>", true),
+    ("fixed<i8, frac: 8>", false),
+    ("fixed<u8, frac: 8>", true),
+    ("fixed<u8, frac: 9>", false),
+    ("fixed<i16, 15>", true),
+    ("fixed<i16, 16>", false),
+    ("fixed<u16, 16>", true),
+    ("fixed<u16, 17>", false),
+    ("fixed<int<0..=8192>, frac: 31>", true),
+    ("fixed<int<0..=8192>, frac: 32>", false),
+    ("fixed<int<0..=8192>, 31>", true),
+    ("fixed<int<0..=8192>, 32>", false),
+];
+
+#[test]
+fn fraction_bits_fit_the_width() {
+    for (ty, fits) in FITS {
+        // a task static: R10201 at the start of the type where it does not fit
+        let (found, place) = static_findings(ty);
+        // a fn parameter and result
+        let src = format!("fn f(x: {ty}) -> {ty} {{ return x; }}");
+        let r = run(&src, "f");
+        if fits {
+            assert!(found.is_empty(), "{ty}: {found:?}");
+            assert!(r.summary.is_some(), "{ty}: {:?}", r.diags);
+        } else {
+            let (line, col) = place;
+            assert_eq!(found.len(), 1, "{ty}: {found:?}");
+            assert!(found[0].contains("R10201"), "{ty}: {found:?}");
+            assert!(
+                found[0].contains(&format!("line: {line}"))
+                    && found[0].contains(&format!("col: {col}")),
+                "{ty}: want {place:?} in {found:?}"
+            );
+            assert!(r.summary.is_none(), "{ty}");
+        }
+    }
+}
+
+#[test]
+fn a_fraction_that_does_not_fit_is_r10201_in_every_position() {
+    for ty in [
+        "fixed<i16, frac: 16>",
+        "fixed<u16, frac: 17>",
+        "fixed<i32, 32>",
+    ] {
+        // a fn signature: the finding is the signature's, not an unsupported form
+        let src = format!("fn f(x: A<{ty}>) -> A<{ty}> {{ return x; }}");
+        let items = with_task(&format!("{BLINK_TASK}\n{src}"));
+        assert_eq!(codes(items), ["R10201"], "{ty}");
+        // a layout field
+        let items = with_task(&format!("{BLINK_TASK}\nlayout L {{ a: {ty} }}"));
+        assert_eq!(codes(items), ["R10201"], "{ty}");
+        // a task let and a `.to(..)` target
+        let items = with_task(&format!(
+            "task blink(led: Pin[Output]) {{ static x: fixed<i16, 13> = 0; static on: bool = false; \
+             let r: {ty} = x.to({ty}, .round, .sat); led.set(on); }}"
+        ));
+        assert!(codes(items).iter().all(|c| c == "R10201"), "{ty}");
+    }
+}
