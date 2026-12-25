@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:29:54Z"
-updated = "2026-12-25T08:45:12Z"
+updated = "2026-12-25T08:46:10Z"
 idempotency_key = "plan-1-0-V-062"
 aliases = ["plan V-062"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/rp2040/uart.rs", "creates:crates/quartzite/quartzite-world/src/rp2040/pwm.rs", "creates:crates/quartzite/quartzite-world/tests/rp2040_serial.rs"]
@@ -25,6 +25,10 @@ target = "01MAP4ZHCWGRJ9BENJ65GNDS2T"
 [[links]]
 kind = "blocked-by"
 target = "01MAP545G2VBCT4H04XBWBMY3R"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XBW19D6VK3PXKC2NYTW9"
 
 [[acceptance]]
 text = "pico_adc prints its line at 115200 baud with the divider 67 and 52/64, and the terminal reads it. A slice with wrap 12499 gives 10 kHz from 125 MHz, and a new level shows from the next wrap on."
