@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:29:45Z"
-updated = "2026-12-25T08:45:08Z"
+updated = "2026-12-25T08:46:04Z"
 idempotency_key = "plan-1-0-V-058"
 aliases = ["plan V-058"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/avr/parts.rs", "creates:crates/quartzite/quartzite-world/tests/avr_32u4.rs"]
@@ -21,6 +21,10 @@ target = "01MAP53Y14MP75VN4REDAP0HYA"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53YAKPK345169WYJAZGQG"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X9P9K4F7RCCR3MR5TSC2"
 
 [[acceptance]]
 text = "winder starts on the model of the ATmega32U4 and prints its prompt on USART1. The vectors that fire are those of its own table, and a pin that only the ATmega328P has does not exist on it."
