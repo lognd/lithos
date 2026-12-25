@@ -34,6 +34,10 @@ target = "01MAP5XAMAW46WYE76895AM0ZC"
 kind = "blocked-by"
 target = "01MAP5XBJ87S7BNBNR99SVMN65"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XC5VBNBH7M6BGZGT9A92"
+
 [[acceptance]]
 text = "At 500 000 samples a second pico_adc fills two buffers in turn, and a ramp on the pin shows no lost and no doubled sample over 100 ms. With the chain taken out the queue overflows and its flag is set."
 bound = false
