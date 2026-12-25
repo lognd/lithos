@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-12T22:12:56Z"
-updated = "2026-12-12T22:35:09Z"
+updated = "2026-12-25T06:32:28Z"
 labels = ["creates:docs/spec_review/YY6NME3/**"]
 scope = ["docs/spec/quartzite/**", "docs/spec_review/YY6NME3/**", "docs/README.md"]
 
