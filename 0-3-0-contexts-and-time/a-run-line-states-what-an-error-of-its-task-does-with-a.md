@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:29:27Z"
-updated = "2026-12-25T08:45:25Z"
+updated = "2026-12-25T08:45:59Z"
 idempotency_key = "plan-1-0-C-015"
 aliases = ["plan C-015"]
 labels = ["1.0", "area-c"]
@@ -29,6 +29,10 @@ target = "01MAP4YVM3MVRD1KRSZX6K3BZV"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4YYMKNZPBC9B4FGA8XMD5"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZKYWTRPSSS31TWN1ACPZ"
 
 [[links]]
 kind = "blocked-by"
