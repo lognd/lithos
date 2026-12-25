@@ -26,6 +26,10 @@ target = "01MAP52ADYK19Q9VB2BZJTSSR6"
 kind = "blocked-by"
 target = "01MAP5WV3Q49RYJZW7VTGEEW8B"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WVR5RM79WK4SHWM20FGK"
+
 [[acceptance]]
 text = "`board.btn.falling -> on_edge() every >= 5ms budget 2us;` is accepted; without a spacing, written or stated by the part that drives the net, it is Q34712. After an entry the line is masked and the tick opens it again no earlier than 5 ms later. A source that loses data by the mask, a receive register, is Q34810."
 bound = false
