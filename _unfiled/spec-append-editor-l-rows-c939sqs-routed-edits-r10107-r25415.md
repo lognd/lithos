@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-12T22:55:40Z"
-updated = "2026-12-12T22:58:25Z"
+updated = "2026-12-25T06:33:39Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/04_regolith/**", "docs/spec/lithos/registry/**", "docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md", "docs/spec/lithos/03_syntax/**", "docs/spec/lithos/13_compiler/13_11_diagnostics.md", "crates/regolith/regolith-diag/tests/registry.rs", ".gitattributes"]
 
 [[acceptance]]
