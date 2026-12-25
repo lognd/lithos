@@ -1,0 +1,33 @@
+kind = "create"
+title = "The calendar clock raises its alarm at the right second, also across the end of a month"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+parent = "01MAP524GHWP5C96ZBWYCJKSDX"
+idempotency_key = "plan-1-0-V-043"
+aliases = ["plan V-043"]
+labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/rtc.rs", "creates:crates/quartzite/quartzite-world/tests/rtc.rs"]
+scope = ["crates/quartzite/quartzite-world/src/st/rtc.rs", "crates/quartzite/quartzite-world/tests/rtc.rs"]
+acceptance = ["An alarm set 10 s ahead fires after 10 s within one period of the 32.768 kHz crystal of the board, across the end of February in a leap year and in another year. A read of the shadow registers before their sync flag gives the old time."]
+body = """
+Part of: Buses, storage and sleep exist on the simulated board.
+
+Rules: 13; 21.6.
+
+Red test: quartzite-world::rtc::an_alarm_fires_across_the_end_of_a_month.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The registers are BCD and behind a write key; time and date must be read in this order, since reading the time freezes the date. The block runs from the backup domain and survives a reset."""
+at = "2026-12-25T08:29:08Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4YRGCE4EFCCC8807TC6Z7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4Z9XE0W1RKXNS4GKQZ2DR"
