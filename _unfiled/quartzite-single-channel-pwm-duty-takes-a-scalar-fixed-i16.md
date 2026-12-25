@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAHZWM1WPVVD9M84ZCQGM"
 reporter = "logandapp"
 created = "2026-12-17T16:36:51Z"
-updated = "2026-12-17T16:48:23Z"
+updated = "2026-12-25T06:42:41Z"
 labels = ["creates:docs/spec/DECISIONS.md", "creates:conformance/lithos/R25001_narrowing_without_mode__scalar_duty_single_channel/**", "creates:crates/quartzite/qz/tests/**"]
 scope = ["crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/quad_fc/**", "changelog.d/**", "docs/spec/DECISIONS.md", "conformance/lithos/R25001_narrowing_without_mode__scalar_duty_single_channel/**", "crates/quartzite/qz/tests/**"]
 
