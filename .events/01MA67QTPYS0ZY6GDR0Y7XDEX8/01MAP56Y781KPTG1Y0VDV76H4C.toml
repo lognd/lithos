@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: the cases of records between tools leave 1.0"
+at = "2026-12-25T08:31:21Z"
+actor = "logandapp"
+rev = 1

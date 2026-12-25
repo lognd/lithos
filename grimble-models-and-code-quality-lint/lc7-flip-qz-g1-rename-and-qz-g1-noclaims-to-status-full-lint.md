@@ -2,13 +2,14 @@
 id = "01MA67QTPYS0ZY6GDR0Y7XDEX8"
 title = "LC7: flip qz_g1_rename and qz_g1_noclaims to status full (lint 7 -> 5)"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 2
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-19T04:07:40Z"
-updated = "2026-12-25T06:47:06Z"
+updated = "2026-12-25T08:31:21Z"
 idempotency_key = "plan-2026-12-19-LC7"
 scope = ["conformance/lithos/differential/qz_g1_rename/**", "conformance/lithos/differential/qz_g1_noclaims/**"]
 
