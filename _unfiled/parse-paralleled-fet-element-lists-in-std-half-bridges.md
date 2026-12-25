@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-18T15:09:01Z"
-updated = "2026-12-19T00:50:45Z"
+updated = "2026-12-25T06:44:49Z"
 labels = ["creates:crates/cuprite/cuprite-front/tests/inst_elements.rs"]
 scope = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/tests/inst_elements.rs", "crates/cuprite/cuprite-board/tests/netlist.rs"]
 
