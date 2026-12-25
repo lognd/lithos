@@ -28,6 +28,10 @@ target = "01MAP4ZD6BW08GC8RG8QRK37ZK"
 
 [[links]]
 kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
+
+[[links]]
+kind = "blocked-by"
 target = "01MAP5WKC5KPPCQ46VXEE2C7AS"
 
 [[acceptance]]
