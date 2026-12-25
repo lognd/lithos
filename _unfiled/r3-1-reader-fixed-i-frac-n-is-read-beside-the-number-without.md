@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-25T04:49:29Z"
-updated = "2026-12-25T05:05:14Z"
+updated = "2026-12-25T05:07:16Z"
 idempotency_key = "designer-r3-1"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**"]
@@ -19,7 +19,7 @@ bound = true
 
 [[acceptance]]
 text = "the text TYPES of items/body.rs names the labelled form; dec: is read as before"
-bound = false
+bound = true
 +++
 
 Code: ty_of_text, scale_digits, fixed_int_read and TYPES in items/body.rs. Both spellings are read until R3-4. Red test: frac_label_is_the_same_type.
