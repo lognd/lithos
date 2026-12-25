@@ -34,6 +34,10 @@ target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 kind = "blocked-by"
 target = "01MAP5WKC5KPPCQ46VXEE2C7AS"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WM9RYRZVCDS1JWCEPXJ1"
+
 [[acceptance]]
 text = "At 3.7 V on the battery net the program sends one line each second whose band holds 3700 mV, in the form `batt 3712 +/- 74 mV`. The value that is read and thrown away today is gone."
 bound = false
