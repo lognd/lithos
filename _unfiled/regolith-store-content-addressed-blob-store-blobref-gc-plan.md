@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-12T23:17:19Z"
-updated = "2026-12-12T23:22:58Z"
+updated = "2026-12-25T06:34:02Z"
 scope = ["crates/regolith/regolith-store/**", "Cargo.lock", "design/model.grmb"]
 
 [[acceptance]]
