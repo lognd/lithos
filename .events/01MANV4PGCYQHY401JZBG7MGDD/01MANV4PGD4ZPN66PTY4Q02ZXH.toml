@@ -1,0 +1,21 @@
+kind = "create"
+title = "R5-9 two rules on nets: parasitic lines that name one net add, an open_drain net of one pin owes no pull"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "designer-r5-9"
+labels = ["designer-r5", "standalone"]
+scope = ["crates/cuprite/cuprite-board/**"]
+acceptance = ["C51002_bus_rise_time_slow__two_pieces_of_copper and C50302_pull_path_count__one_pin leave NOT_RUN and pass on both sides"]
+body = """
+Rules: 7.3 Objects (parasitic), 7.5 E3. No module in it. pull_rise.rs reads the first parasitic line of a net and no other today, so a second line hides capacitance. Red tests: the two cases.
+
+Standalone: Release 5 of the designer: cuprite modules are expanded"""
+at = "2026-12-25T05:35:21Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MANV4DC6EEQ8DH3Z8R5NNEBY"
