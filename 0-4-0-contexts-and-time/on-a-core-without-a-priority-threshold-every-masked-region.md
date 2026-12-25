@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP541P43S5A2CZKSNPX66J7"
 reporter = "logandapp"
 created = "2026-12-25T08:29:49Z"
-updated = "2026-12-25T08:45:10Z"
+updated = "2026-12-25T08:46:06Z"
 idempotency_key = "plan-1-0-C-131"
 aliases = ["plan C-131"]
 labels = ["1.0", "area-c"]
@@ -21,6 +21,10 @@ target = "01MAP4ZG8S32VGD4ZSS1HV858E"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5413GA997CZXC45STT43X"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X8E8ZJV29246D7AGRR95"
 
 [[acceptance]]
 text = "With `masking: global` a region saves PRIMASK, masks, and restores what it found, so an inner region does not open the outer one. The table counts each region against every row above it."
