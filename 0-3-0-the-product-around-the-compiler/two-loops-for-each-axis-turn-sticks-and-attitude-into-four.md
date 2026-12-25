@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:09Z"
-updated = "2026-12-25T08:45:02Z"
+updated = "2026-12-25T08:45:56Z"
 idempotency_key = "plan-1-0-D-125"
 aliases = ["plan D-125"]
 labels = ["1.0", "area-d"]
@@ -25,6 +25,10 @@ target = "01MAP52R3WNQPW4XYCPNA8GG0K"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52T4HW0V8RVQNW45X4V9H"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X29SP1A2K4TRFT62H81J"
 
 [[acceptance]]
 text = "An angle loop gives a rate, a rate loop with a D term gives a share of thrust, a mixer gives each motor its command. A table has 200 inputs with the four outputs. When one motor would leave its range the yaw share gives way first, and the integrators of a limited axis hold."
