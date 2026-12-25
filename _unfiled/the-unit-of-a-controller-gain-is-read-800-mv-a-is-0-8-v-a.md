@@ -8,10 +8,10 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-25T07:34:55Z"
-updated = "2026-12-25T07:53:37Z"
+updated = "2026-12-25T08:44:19Z"
 idempotency_key = "designer-bug-gain-unit"
-labels = ["quartzite", "1.0", "standalone"]
-scope = ["crates/quartzite/quartzite-front/src/items/constval.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-mid/Cargo.toml", "Cargo.lock", "crates/quartzite/quartzite-front/src/types.rs"]
+labels = ["quartzite", "1.0", "standalone", "creates:design/model.grmb"]
+scope = ["crates/quartzite/quartzite-front/src/items/constval.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-mid/Cargo.toml", "Cargo.lock", "crates/quartzite/quartzite-front/src/types.rs", "design/model.grmb"]
 
 [[acceptance]]
 text = "bldc_esc with kp: 800[mV/A], ki: 1200000[mV/(A*s)] and limits: -12000mV..=12000mV has the bytes of the example as it stands"

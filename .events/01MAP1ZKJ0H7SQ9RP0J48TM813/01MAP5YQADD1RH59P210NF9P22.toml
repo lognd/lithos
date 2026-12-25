@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["quartzite", "1.0", "standalone"]
+new = ["quartzite", "1.0", "standalone", "creates:design/model.grmb"]
+at = "2026-12-25T08:44:19Z"
+actor = "logandapp"
+rev = 1
