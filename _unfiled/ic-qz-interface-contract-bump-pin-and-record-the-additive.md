@@ -6,9 +6,10 @@ category = "done"
 outcome = "wont-fix"
 priority = "medium"
 points = 3
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-18T01:27:05Z"
-updated = "2026-12-18T01:30:10Z"
+updated = "2026-12-25T06:43:23Z"
 scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
 
 [[acceptance]]
