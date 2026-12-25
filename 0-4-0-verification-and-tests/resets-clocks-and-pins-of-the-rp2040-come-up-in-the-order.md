@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:29:50Z"
-updated = "2026-12-25T08:45:10Z"
+updated = "2026-12-25T08:46:06Z"
 idempotency_key = "plan-1-0-V-059"
 aliases = ["plan V-059"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/rp2040/clocks.rs", "creates:crates/quartzite/quartzite-world/src/rp2040/pins.rs", "creates:crates/quartzite/quartzite-world/tests/rp2040_clocks.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4ZA64HR47844EVV9NF48Z"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53YM0PWSEYD7FF76TA0S5"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X9CFHQ52QP2G5AYMWCYY"
 
 [[acceptance]]
 text = "The startup of pico_adc releases each block from reset and waits for its done bit; a block that is used while in reset ends the test with its name. Crystal and PLL lock after their time, the core runs at 125 MHz, and SIO sets a pin in one cycle."
