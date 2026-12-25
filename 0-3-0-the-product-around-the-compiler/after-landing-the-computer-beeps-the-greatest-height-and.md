@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:28Z"
-updated = "2026-12-25T08:29:28Z"
+updated = "2026-12-25T08:45:06Z"
 idempotency_key = "plan-1-0-D-135"
 aliases = ["plan D-135"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/apogee_parts.rs"]
 scope = ["examples/apogee_fc/firmware/**", "crates/quartzite/qz/tests/apogee_parts.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
