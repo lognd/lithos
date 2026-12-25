@@ -1,0 +1,13 @@
+kind = "create"
+title = "gates: MDL000 migration of remaining models (597 findings)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
+labels = ["gates"]
+acceptance = ["the gate reports 0 MDL000 findings (597 at filing) across the remaining models"]
+body = "Split note: later split per crate."
+at = "2026-12-25T07:00:34Z"
+actor = "logandapp"
+rev = 1
