@@ -1,0 +1,12 @@
+kind = "create"
+title = "Galena, hematite and fluorite"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-galena-hematite-fluorite"
+labels = ["organizing-epic"]
+body = "Organizing epic: Galena, hematite and fluorite."
+at = "2026-12-25T06:30:58Z"
+actor = "logandapp"
+rev = 1
