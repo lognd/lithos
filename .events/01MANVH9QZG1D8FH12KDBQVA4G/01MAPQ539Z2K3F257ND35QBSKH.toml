@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/quartzite/_pending/Q25818_*/**", "conformance/quartzite/Q25818_*/**"]
+new = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/quartzite/_pending/Q25818_*/**", "conformance/quartzite/Q25818_*/**", "changelog.d/01MAQ0R74DBQVA4G0000000001.changed.md"]
+at = "2026-12-25T13:44:54Z"
+actor = "logandapp"
+rev = 1
