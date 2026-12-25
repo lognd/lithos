@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAGJJYZH1G1E3HJ7D7DYQ"
 reporter = "logandapp"
 created = "2026-12-15T17:26:01Z"
-updated = "2026-12-15T17:51:20Z"
+updated = "2026-12-25T06:40:08Z"
 scope = ["docs/spec/**", "conformance/galena/**", "design/galena_requirements.grmb", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/*ZDBBA96*"]
 
 [[acceptance]]
