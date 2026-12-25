@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53ZS1ZK01ZF76WCW0ZMRP"
 reporter = "logandapp"
 created = "2026-12-25T08:30:04Z"
-updated = "2026-12-25T08:45:34Z"
+updated = "2026-12-25T08:46:15Z"
 idempotency_key = "plan-1-0-E-119"
 aliases = ["plan E-119"]
 labels = ["1.0", "area-e"]
@@ -29,6 +29,10 @@ target = "01MAP5413GA997CZXC45STT43X"
 [[links]]
 kind = "blocked-by"
 target = "01MAP544A9VF8PYEVXE52RBEY7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X8E8ZJV29246D7AGRR95"
 
 [[acceptance]]
 text = "The panic path of pico_adc takes the PWM pins from the timer and drives them safe, writes a record without fault status words and resets the part with its pads."
