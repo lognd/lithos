@@ -2,7 +2,7 @@
 id = "01MANMSP90M718ZMFMKQV37BNJ"
 title = "qz: refuse error.none expression and match pattern with Q10301 spelling_outcome_none_member in stage 1"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
