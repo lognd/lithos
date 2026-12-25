@@ -507,3 +507,48 @@ fn spelling_pending_are_well_formed() {
         );
     }
 }
+
+/// A program whose item is `item`, checked beside the shipped firmware head: the output, and the
+/// `line:col` of the first byte of `needle` in it.
+fn none_program(tag: &str, item: &str, needle: &str) -> (Option<i32>, String, String) {
+    let ws = workspace(tag);
+    set_prelude(&ws, item);
+    let shipped = read(&repo_root().join("examples/bldc_esc/firmware/esc.qz"));
+    let head = head_of(&shipped, item);
+    let (status, out) = check(&ws, &format!("{head}{item}"));
+    clean(&ws);
+    let line = item.lines().position(|l| l.contains(needle)).expect("line");
+    let col = item
+        .lines()
+        .nth(line)
+        .and_then(|l| l.find(needle))
+        .expect("col");
+    let place = format!(
+        "--> firmware/esc.qz:{}:{}\n",
+        line + head.lines().count() + 1,
+        col + 1
+    );
+    (status, out, place)
+}
+
+fn assert_none_refused(tag: &str, item: &str, needle: &str) {
+    let (status, out, place) = none_program(tag, item, needle);
+    assert_ne!(status, Some(0), "{out}");
+    assert!(out.contains("Q10301 spelling_outcome_none_member"), "{out}");
+    assert!(out.contains(&place), "want {place}\n{out}");
+    assert!(!out.contains("no such member"), "{out}");
+}
+
+/// `error.none` in a fn body is `Q10301 spelling_outcome_none_member` at stage 1.
+#[test]
+fn error_none_expression_in_a_fn_body_is_q10301() {
+    let item = "error LookupError = Missing;\nfn find(k: u8) -> ?u8!Missing {\n    if k == 0 { return error.none; }\n    k\n}\n";
+    assert_none_refused("expr", item, "none;");
+}
+
+/// `error.none =>` as a match pattern is `Q10301 spelling_outcome_none_member` at stage 1.
+#[test]
+fn error_none_match_pattern_is_q10301() {
+    let item = "error LookupError = Missing;\nfn find(k: u8) -> u8 {\n    match lookup(k) { error.none => 0, ok(v) => v, _ => 1 }\n}\n";
+    assert_none_refused("pattern", item, "none =>");
+}
