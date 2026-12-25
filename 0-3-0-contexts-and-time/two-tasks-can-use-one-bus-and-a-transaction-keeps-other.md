@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:28:57Z"
-updated = "2026-12-25T08:44:59Z"
+updated = "2026-12-25T08:45:50Z"
 idempotency_key = "plan-1-0-C-049"
 aliases = ["plan C-049"]
 labels = ["1.0", "area-c", "creates:crates/quartzite/quartzite-mid/tests/waits.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qu
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z1CN1N10WHK3P5578J0Z"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WTSREHTRXTH1FPVT98DQ"
 
 [[acceptance]]
 text = "Two tasks of different levels read two parts on i2c1. While a transaction runs, no task at or below the ceiling of the bus runs, handlers and higher tasks do, and the ceiling falls at its end, its error or its limit."
