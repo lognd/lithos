@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAGJJYZH1G1E3HJ7D7DYQ"
 reporter = "logandapp"
 created = "2026-12-18T04:24:10Z"
-updated = "2026-12-18T05:24:09Z"
+updated = "2026-12-25T06:43:40Z"
 labels = ["creates:docs/notes/GALENA_FOLLOWUP_GAPS.md", "creates:docs/spec_review/GALENA_FOLLOWUP_GAPS.md"]
 scope = ["crates/quartzite/quartzite-mid/src/body/model.rs", "crates/quartzite/quartzite-mid/tests/helpers.rs", "docs/notes/GALENA_FOLLOWUP_GAPS.md", "docs/spec_review/GALENA_FOLLOWUP_GAPS.md"]
 
