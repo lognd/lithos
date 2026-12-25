@@ -1,0 +1,1 @@
+Every handler in the spec, the corpus, the examples and the crate tests now takes the word of its operand, orelse for an absence and catch for an error, and the quartzite front end reads catch return and advises the matching word in Q25802 fallible_used_as_plain.
