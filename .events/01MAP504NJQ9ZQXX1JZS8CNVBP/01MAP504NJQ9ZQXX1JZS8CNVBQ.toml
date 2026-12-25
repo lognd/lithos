@@ -1,0 +1,55 @@
+kind = "create"
+title = "The tests of the six M1 examples run in CI, and one that is not executed fails the job"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
+idempotency_key = "plan-1-0-V-008"
+aliases = ["plan V-008"]
+labels = ["1.0", "area-v"]
+scope = [".github/workflows/ci.yml", "crates/quartzite/qz/tests/examples.rs"]
+acceptance = ["CI checks, builds and tests a copy of each example with `cup` and `qz` of the same commit. The job is red when `not executed` is not 0 for blinky, hello_blink, hello, fade, button or adc_batt; the four larger ones stand in a list of exceptions that may only get shorter."]
+body = """
+Part of: `qz test` executes the tests of the first six programs.
+
+Rules: 28.3.
+
+Red test: qz::examples::every_m1_example_executes_its_tests.
+
+qz/tests/examples.rs builds the examples already and names bldc_esc, quad_fc, apogee_fc and grow_node apart."""
+at = "2026-12-25T08:27:38Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4YRGCE4EFCCC8807TC6Z7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZCXRTB8C5JH47RMAN7S1"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZEARBDVWGBGT00ZFYMF3"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZFQ9FRT2B5NAM47Q0M87"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZHCWGRJ9BENJ65GNDS2T"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZJ81GRYKHS5N6P9X64CE"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZVPATWMVCCW1YW5MB94Z"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZX2KF9G2E001FB3V1BHP"
