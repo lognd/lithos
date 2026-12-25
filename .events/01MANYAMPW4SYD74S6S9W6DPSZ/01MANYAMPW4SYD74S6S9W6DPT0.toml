@@ -1,0 +1,12 @@
+kind = "create"
+title = "Quartzite releases 2-4: grammar and outcomes"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-qz-release-2-4-grammar"
+labels = ["organizing-epic"]
+body = "Organizing epic: Quartzite releases 2-4: grammar and outcomes."
+at = "2026-12-25T06:31:02Z"
+actor = "logandapp"
+rev = 1
