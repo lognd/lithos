@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-18T20:31:04Z"
-updated = "2026-12-24T19:25:42Z"
+updated = "2026-12-25T06:45:38Z"
 labels = ["creates:conformance/lithos/R00810_signature_invalid__*/**", "creates:conformance/lithos/R00815_measured_unsigned/**", "creates:conformance/lithos/R00815_measured_unsigned__*/**", "creates:changelog.d/01MA5DKR2XGQ95NW1X22GJGTHZ.changed.md"]
 scope = ["docs/spec/lithos/04_regolith/4_8_carries.md", "conformance/lithos/R00810_signature_invalid/**", "conformance/lithos/R00810_signature_invalid__*/**", "conformance/lithos/R00815_measured_unsigned/**", "conformance/lithos/R00815_measured_unsigned__*/**", "changelog.d/01MA5DKR2XGQ95NW1X22GJGTHZ.changed.md"]
 
