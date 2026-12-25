@@ -1,0 +1,8 @@
+kind = "create"
+object = "milestone"
+version = "1.0.0"
+goal = "The freeze"
+criteria = ["every code of 1.0 has a full case that runs on both sides", "13 reference programs pass the release gate from a clean clone", "one million programs for each guarantee break none", "grammar, words and codes are frozen, and no text is answered with not built"]
+at = "2026-12-25T08:30:07Z"
+actor = "logandapp"
+rev = 1
