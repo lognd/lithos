@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-17T07:58:46Z"
-updated = "2026-12-17T08:27:41Z"
+updated = "2026-12-25T06:42:09Z"
 scope = ["crates/quartzite/**", "conformance/lithos/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
