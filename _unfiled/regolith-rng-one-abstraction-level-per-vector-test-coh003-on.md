@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-18T21:51:28Z"
-updated = "2026-12-18T22:50:02Z"
+updated = "2026-12-25T06:46:16Z"
 scope = ["crates/regolith/regolith-rng/src/lib.rs"]
 
 [[acceptance]]
