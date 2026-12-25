@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53SSM299MZRNT5BVZ2XW6"
 reporter = "logandapp"
 created = "2026-12-25T08:29:43Z"
-updated = "2026-12-25T08:45:08Z"
+updated = "2026-12-25T08:46:03Z"
 idempotency_key = "plan-1-0-B-083"
 aliases = ["plan B-083"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-emu/src/nvic.rs", "creates:crates/quartzite/quartzite-emu/tests/v6m.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4Z3E6MHA5C1G9TH6D9H9Y"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z71CSQHK1WAXQ5R210BG"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X8E8ZJV29246D7AGRR95"
 
 [[acceptance]]
 text = "An instruction that ARMv6-M does not have, and a word at an odd address, are faults. Four levels, PRIMASK and SysTick work as on the part, times come from its architecture file, and two small programs for thumbv6m run with the trace of the interpreter."
