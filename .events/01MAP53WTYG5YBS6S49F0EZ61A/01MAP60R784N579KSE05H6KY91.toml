@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["A 1 written to PINB5 toggles the pin, a 1 in PORT with DDR 0 turns the pull-up on, and a read sees the pin one clock later. INT0 and the pin-change groups of the ATmega328P raise their own vectors."]
+new = ["A 1 written to PINB5 toggles the pin, a 1 in PORT with DDR 0 turns the pull-up on, and a read sees the pin one clock later. INT0 and INT1 raise their own vectors on the edge that EICRA names, also from two edges that come close together: one interrupt."]
+moved = [0]
+at = "2026-12-25T08:45:26Z"
+actor = "logandapp"
+rev = 1

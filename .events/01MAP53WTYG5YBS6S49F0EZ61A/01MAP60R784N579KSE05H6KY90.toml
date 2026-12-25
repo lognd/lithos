@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: uno_button, winder and pico_adc run on models of their own processors.
+
+Rules: 5.1; 22.2.
+
+Red test: quartzite-world::avr_ports::a_one_written_to_pin_toggles_the_output.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The registers appear twice, as I/O address and as data address with an offset of 0x20; the emulator should give one address space to the models. All pins of a pin-change group share one vector and one flag."""
+new = """
+Part of: uno_button, winder and pico_adc run on models of their own processors.
+
+Rules: 5.1; 22.2.
+
+Red test: quartzite-world::avr_ports::a_one_written_to_pin_toggles_the_output.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The registers appear twice, as I/O address and as data address with an offset of 0x20; the emulator should give one address space to the models. The pin-change groups are not in 1.0: Uno and winder use INTn (H-Q9)."""
+at = "2026-12-25T08:45:26Z"
+actor = "logandapp"
+rev = 1
