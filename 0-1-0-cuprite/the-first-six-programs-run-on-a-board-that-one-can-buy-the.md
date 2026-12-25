@@ -8,7 +8,7 @@ points = 5
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:10Z"
-updated = "2026-12-25T08:27:10Z"
+updated = "2026-12-25T08:45:37Z"
 idempotency_key = "plan-1-0-U-212"
 aliases = ["plan U-212"]
 labels = ["1.0", "area-u"]
@@ -21,6 +21,10 @@ target = "01MAP4Z548PNTQRRJM21HPR6CW"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z6RQ24ZKJWA6948V18ET"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WKC5KPPCQ46VXEE2C7AS"
 
 [[acceptance]]
 text = "nucleo_g474re.cup describes the LED on pa5 (tim2.ch1), the button on pc13, the serial line to the debugger on pa2 and pa3 (usart2), a header with an analog input on pa0, the 3.3 V supply and the debug pins, each net with the sheet of the published schematic. blinky, button, hello, hello_blink, fade and adc_batt check and build on this one file, and the five copies of the 130 line board text are gone. The image of hello_blink blinks the LED on the bench."
