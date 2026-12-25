@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2026-12-25T08:27:26Z"
-updated = "2026-12-25T08:45:18Z"
+updated = "2026-12-25T08:45:40Z"
 idempotency_key = "plan-1-0-E-115"
 aliases = ["plan E-115"]
 labels = ["1.0", "area-e"]
@@ -21,6 +21,10 @@ target = "01MAP4Z8V4EM6R31E0W886QMG2"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZB8ZRVTMNVKV24D4PMV2"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4ZKYWTRPSSS31TWN1ACPZ"
 
 [[acceptance]]
 text = "Whoever enters the panic path hands over a kind and a number. The path writes them into `noinit` with a mark, the hash of the image and a sum; the record survives the reset, and the memory of a cold start is not taken for one."
