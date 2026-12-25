@@ -2,7 +2,8 @@
 id = "01MANCXM9SAWGW3RP1C91CJ8EF"
 title = "frob check: small findings (ERR002 obj json, COV001, PATH002, LOG001, DEAD001, DUP001, DRIFT001, LARGE001)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
