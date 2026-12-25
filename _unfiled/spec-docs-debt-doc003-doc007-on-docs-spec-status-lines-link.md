@@ -5,9 +5,10 @@ type = "chore"
 category = "todo"
 priority = "medium"
 points = 3
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-12T22:38:33Z"
-updated = "2026-12-13T14:17:18Z"
+updated = "2026-12-25T06:33:08Z"
 scope = ["docs/spec/**"]
 
 [[links]]
