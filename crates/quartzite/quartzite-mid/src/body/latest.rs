@@ -4,7 +4,7 @@
 //! it: no lock, no masked region, and the access is neither invented, removed nor fused. The
 //! object always holds its initial value, so `orelse return` is never taken and is removed.
 
-use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp, Value};
+use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, Terminator, UnaryOp, Value};
 use regolith_diag::{Diagnostic, Span};
 use regolith_num::Exact;
 
@@ -278,12 +278,14 @@ impl FnBuilder<'_> {
         };
         let at = source(span);
         let prev = self.def(LirTy::I32, Op::MaskRaise(value), &at);
+        self.open.push(prev);
         let (first, first_at, n0) = (
             self.cur,
             self.blocks[self.cur].instrs.len(),
             self.blocks.len(),
         );
         self.stmts(body, env, task)?;
+        self.open.pop();
         let estimate = self.region_estimate(&l.cost, (first, first_at), n0);
         self.effect(Op::MaskRestore(prev), &at);
         if let (Estimate::Cycles(lo, hi), Some(b), Some(hz)) =
@@ -314,6 +316,18 @@ impl FnBuilder<'_> {
             cost: l.cost.clone(),
         });
         Ok(())
+    }
+
+    /// An exit of the body, `ret`: every masked region open here is restored first, innermost
+    /// first (a `return` in a `lock` must not leave `BASEPRI` raised), then the block ends and
+    /// the code after the exit goes to a block nothing enters. The one place an exit leaves a
+    /// region: a later `orelse return`, `catch return`, `break` or `try` exit calls it too.
+    pub(super) fn ret_from_regions(&mut self, at: &SpanPos) {
+        for prev in self.open.clone().into_iter().rev() {
+            self.effect(Op::MaskRestore(prev), at);
+        }
+        self.end(Terminator::Ret(None), at);
+        self.cur = self.new_block();
     }
 
     /// The estimate of the lines emitted since the raise: `first` is the block and the line the

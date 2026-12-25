@@ -548,6 +548,7 @@ impl<'u> UnitCheck<'u> {
         }
         self.slot_escape(f, &facts);
         self.mask_state(f, &facts);
+        self.mask_paths(f, &facts);
         facts
     }
 
@@ -1037,6 +1038,59 @@ impl<'u> UnitCheck<'u> {
                     Some(instr_ref(f, bi, b.instrs.len())),
                     "mask state used by a terminator",
                 );
+            }
+        }
+    }
+
+    /// LV15: no path from a `mask_raise` reaches a `ret` or a `trap` without the `mask_restore` of
+    /// it (a `return` inside a masked region must leave the mask as it found it). The depth of
+    /// open raises is joined by the greatest over the paths into a block (fail closed); the
+    /// refusal names the block of the exit.
+    fn mask_paths(&mut self, f: &LirFn, ff: &FnFacts) {
+        if !f
+            .blocks
+            .iter()
+            .any(|b| b.instrs.iter().any(|i| matches!(i.op, Op::MaskRaise(_))))
+        {
+            return;
+        }
+        let n = f.blocks.len();
+        let mut entry: Vec<Option<u8>> = vec![None; n];
+        entry[0] = Some(0);
+        let mut work = vec![0usize];
+        while let Some(bi) = work.pop() {
+            let mut depth = entry[bi].unwrap_or(0);
+            for i in &f.blocks[bi].instrs {
+                match i.op {
+                    Op::MaskRaise(_) => depth = depth.saturating_add(1),
+                    Op::MaskRestore(_) => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+            }
+            let exit = match &f.blocks[bi].term {
+                Terminator::Ret(_) => Some("ret"),
+                Terminator::Trap(_) => Some("trap"),
+                _ => None,
+            };
+            if let Some(kind) = exit {
+                if depth > 0 && ff.cfg.reachable[bi] {
+                    let b = &f.blocks[bi];
+                    self.refuse(
+                        LirRule::LV15,
+                        Some(instr_ref(f, bi, b.instrs.len())),
+                        format!(
+                            "@{}: b{} ends in {kind} with a mask_raise not restored on a path to it",
+                            f.sym, b.id
+                        ),
+                    );
+                }
+                continue;
+            }
+            for &s in &ff.cfg.succ[bi] {
+                if entry[s].is_none_or(|d| d < depth) {
+                    entry[s] = Some(depth);
+                    work.push(s);
+                }
             }
         }
     }

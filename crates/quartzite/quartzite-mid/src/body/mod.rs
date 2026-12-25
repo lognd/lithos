@@ -378,6 +378,9 @@ struct FnBuilder<'a> {
     next: u32,
     /// The masked regions of the body (N14-L468), in source order.
     regions: Vec<LockRegion>,
+    /// The masked regions open at the current point, outermost first: the value each `mask_raise`
+    /// read, which an exit of the body must restore (innermost first) before its `ret`.
+    open: Vec<Value>,
 }
 
 /// The `LIR` type of a body value: `i8` for a `bool`, `i32` for a number.
@@ -413,6 +416,7 @@ impl<'a> FnBuilder<'a> {
             blocks_data: Vec::new(),
             next: 0,
             regions: Vec::new(),
+            open: Vec::new(),
         }
     }
 }
@@ -1132,8 +1136,7 @@ impl FnBuilder<'_> {
                 } => self.bind(name, value, env, task, &source(span))?,
                 Stmt::Return { span } => {
                     // the code after a `return;` is unreachable: it goes to a block nothing enters
-                    self.end(Terminator::Ret(None), &source(span));
-                    self.cur = self.new_block();
+                    self.ret_from_regions(&source(span));
                 }
                 Stmt::BoardPath { path, .. } => {
                     return Err(internal(format!(

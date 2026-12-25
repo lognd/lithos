@@ -287,7 +287,7 @@ fn the_verifier_accepts_the_lowered_units() {
 fn the_verifier_refuses_a_ret_with_the_mask_raised_naming_the_block() {
     let mut u = lower(vec![lock(if_return())]);
     // the `return` arm is the first block that restores and returns: drop its restore
-    let f = &mut u.fns[0];
+    let f = body_fn(&mut u);
     let (bi, id) = f
         .blocks
         .iter()
@@ -323,7 +323,7 @@ fn the_verifier_refuses_a_ret_with_the_mask_raised_naming_the_block() {
 #[test]
 fn the_verifier_refuses_a_unit_whose_restore_is_missing() {
     let mut u = lower(vec![lock(vec![write(0, 20), write(1, 40)])]);
-    for b in &mut u.fns[0].blocks {
+    for b in &mut body_fn(&mut u).blocks {
         b.instrs.retain(|i| !matches!(i.op, Op::MaskRestore(_)));
     }
     let refused = verify_unit(&u);
@@ -333,6 +333,18 @@ fn the_verifier_refuses_a_unit_whose_restore_is_missing() {
             .any(|r| format!("{:?}", r.rule) == "LV15" && r.detail.contains("ret")),
         "{refused:?}"
     );
+}
+
+/// The function that holds the masked region.
+fn body_fn(u: &mut LirUnit) -> &mut quartzite_lir::LirFn {
+    u.fns
+        .iter_mut()
+        .find(|f| {
+            f.blocks
+                .iter()
+                .any(|b| b.instrs.iter().any(|i| matches!(i.op, Op::MaskRaise(_))))
+        })
+        .expect("a function with a masked region")
 }
 
 fn run(u: LirUnit) -> quartzite_lir::LirTrace {
