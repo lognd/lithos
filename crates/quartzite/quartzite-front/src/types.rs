@@ -787,6 +787,28 @@ pub struct Runtime {
     pub span: Span,
 }
 
+impl Runtime {
+    /// A record with no entry written, for the item at `span`.
+    #[must_use]
+    pub fn empty(span: Span) -> Self {
+        Self {
+            tick: None,
+            dispatch: Vec::new(),
+            budget_timer: None,
+            stack: None,
+            frames: None,
+            init: Vec::new(),
+            vectors: None,
+            cache: None,
+            idle: None,
+            fpu: None,
+            panic: None,
+            timing: None,
+            span,
+        }
+    }
+}
+
 /// What a top-level `let` binds, slice subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LetValue {

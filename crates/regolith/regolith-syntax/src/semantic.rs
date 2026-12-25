@@ -21,7 +21,7 @@ use regolith_units::{Base, UnitTable};
 
 use crate::cst::{Delim, Node, NodeKind};
 use crate::diag::Level;
-use crate::expr::{Expr, ExprParser, Item, OpGroup, items};
+use crate::expr::{Expr, ExprParser, Item, OpGroup, entry_items, items};
 use crate::keywords::{KeywordTable, Product};
 use crate::lexer::TokenKind;
 use crate::pos::Span;
@@ -84,10 +84,7 @@ pub fn semantic_sexp(
     if let Some(e) = entries.next() {
         return err(e.span, "more than one entry");
     }
-    let mut its: Vec<Item<'_>> = items(entry)
-        .into_iter()
-        .filter(|i| !matches!(i, Item::Node(n) if matches!(n.kind, NodeKind::Attr | NodeKind::InnerAttr)))
-        .collect();
+    let mut its: Vec<Item<'_>> = entry_items(entry);
     if let Some(Item::Tok(t)) = its.last()
         && t.kind == TokenKind::Punct
         && matches!(t.text(src), ";" | ",")

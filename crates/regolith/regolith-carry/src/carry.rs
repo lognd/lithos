@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use regolith_hash::Sha256;
 
 use crate::error::{AcceptError, Refusal};
-use crate::kinds::{KindRegistry, KindRole};
+use crate::kinds::{KindRegistry, KindRole, KindRow};
 use crate::value::{Value, is_key, parse_top};
 use crate::{ProfileVersion, hashes};
 
@@ -472,18 +472,9 @@ pub(crate) fn scope_ok(t: &str) -> bool {
                 c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'_' | b'-' | b'.')
             }))
 }
-
-/// Read and accept a carry file: layout, header order and role matrix, kind, origin fields,
-/// status, claim mode, producer pin, profile, platform scope, records and leaves, body size.
-///
-/// # Errors
-/// The first refusal, `R00801`..`R00813` or `R26002 registry_mismatch`, with its line.
-#[allow(clippy::too_many_lines)]
-pub fn parse(
-    bytes: &[u8],
-    registry: &KindRegistry,
-    profiles: &[ProfileVersion],
-) -> Result<Carry, AcceptError> {
+/// The lines of a carry file body, after the layout rules: UTF-8, `lart 1`, one final LF, no
+/// blank line, CR, TAB or trailing space.
+fn layout_lines(bytes: &[u8]) -> Result<Vec<&str>, AcceptError> {
     use Refusal as R;
     let Ok(text) = std::str::from_utf8(bytes) else {
         return Err(err(R::RecordOrderInvalid, 0, "not UTF-8"));
@@ -512,8 +503,12 @@ pub fn parse(
             return Err(err(R::RecordOrderInvalid, n, "trailing space"));
         }
     }
+    Ok(lines)
+}
 
-    // Header lines.
+/// The `key: text` header lines with their line numbers, and the index of the line after them.
+fn header_lines(lines: &[&str]) -> Result<(Vec<(usize, String, String)>, usize), AcceptError> {
+    use Refusal as R;
     let mut i = 1;
     let mut raw: Vec<(usize, String, String)> = Vec::new();
     while i < lines.len() && !lines[i].starts_with("---") {
@@ -539,14 +534,15 @@ pub fn parse(
         raw.push((n, k.to_owned(), v.to_owned()));
         i += 1;
     }
-    let role_text = raw
-        .iter()
-        .find(|(_, k, _)| k == "role")
-        .map(|(_, _, v)| v.clone());
-    let gate = role_text.as_deref() == Some("gate");
+    Ok((raw, i))
+}
+
+/// The header order rules: the fixed fields in order, free fields only after `self_hash` of a gate.
+fn check_header_order(raw: &[(usize, String, String)], gate: bool) -> Result<(), AcceptError> {
+    use Refusal as R;
     let mut last: Option<usize> = None;
     let mut seen_free: Vec<&str> = Vec::new();
-    for (n, k, _) in &raw {
+    for (n, k, _) in raw {
         if let Some(ix) = order_index(k) {
             if !seen_free.is_empty() || last.is_some_and(|l| ix <= l) {
                 return Err(err(
@@ -568,45 +564,19 @@ pub fn parse(
             seen_free.push(k);
         }
     }
-    let get = |key: &str| {
-        raw.iter()
-            .find(|(_, k, _)| k == key)
-            .map(|(n, _, v)| (*n, v.as_str()))
-    };
-    let line_of = |key: &str| get(key).map_or(0, |(n, _)| n);
+    Ok(())
+}
 
-    let Some((kn, kind)) = get("kind") else {
-        return Err(err(R::HeaderOrderInvalid, 2, "no `kind` line"));
-    };
-    let row = registry.lookup(kind).map_err(|mut e| {
-        e.line = kn;
-        e
-    })?;
-    let Some(role) = role_text.as_deref() else {
-        return Err(err(R::HeaderOrderInvalid, 0, "no `role` line"));
-    };
-    if !matches!(role, "value" | "intent" | "proof" | "gate") {
-        return Err(err(
-            R::HeaderOrderInvalid,
-            line_of("role"),
-            format!("role {role:?}"),
-        ));
-    }
-    let expect_role = match row.role() {
-        KindRole::Value | KindRole::Ledger => "value",
-        KindRole::Intent => "intent",
-        KindRole::Proof => "proof",
-        KindRole::Gate => "gate",
-    };
-    if role != expect_role {
-        return Err(err(
-            R::RegistryMismatch,
-            line_of("role"),
-            format!("{kind} is registered with role {expect_role}, stored {role}"),
-        ));
-    }
-
-    // The role matrix (2.4.2).
+/// The role matrix (2.4.2): the header fields a role requires and allows.
+fn check_role_matrix(
+    raw: &[(usize, String, String)],
+    row: &KindRow,
+    role: &str,
+    kind: &str,
+    gate: bool,
+) -> Result<(), AcceptError> {
+    use Refusal as R;
+    let get = |key: &str| raw.iter().find(|(_, k, _)| k == key);
     let (required, allowed): (Vec<&str>, Vec<&str>) = if gate {
         (
             vec!["kind", "subject", "role", "request_hash", "self_hash"],
@@ -659,7 +629,7 @@ pub fn parse(
             ));
         }
     }
-    for (n, k, _) in &raw {
+    for (n, k, _) in raw {
         if order_index(k).is_some()
             && !required.contains(&k.as_str())
             && !allowed.contains(&k.as_str())
@@ -671,6 +641,71 @@ pub fn parse(
             ));
         }
     }
+    Ok(())
+}
+
+/// Read and accept a carry file: layout, header order and role matrix, kind, origin fields,
+/// status, claim mode, producer pin, profile, platform scope, records and leaves, body size.
+///
+/// # Errors
+/// The first refusal, `R00801`..`R00813` or `R26002 registry_mismatch`, with its line.
+#[allow(clippy::too_many_lines)]
+pub fn parse(
+    bytes: &[u8],
+    registry: &KindRegistry,
+    profiles: &[ProfileVersion],
+) -> Result<Carry, AcceptError> {
+    use Refusal as R;
+    let lines = layout_lines(bytes)?;
+
+    // Header lines.
+    let (raw, mut i) = header_lines(&lines)?;
+    let role_text = raw
+        .iter()
+        .find(|(_, k, _)| k == "role")
+        .map(|(_, _, v)| v.clone());
+    let gate = role_text.as_deref() == Some("gate");
+    check_header_order(&raw, gate)?;
+    let get = |key: &str| {
+        raw.iter()
+            .find(|(_, k, _)| k == key)
+            .map(|(n, _, v)| (*n, v.as_str()))
+    };
+    let line_of = |key: &str| get(key).map_or(0, |(n, _)| n);
+
+    let Some((kn, kind)) = get("kind") else {
+        return Err(err(R::HeaderOrderInvalid, 2, "no `kind` line"));
+    };
+    let row = registry.lookup(kind).map_err(|mut e| {
+        e.line = kn;
+        e
+    })?;
+    let Some(role) = role_text.as_deref() else {
+        return Err(err(R::HeaderOrderInvalid, 0, "no `role` line"));
+    };
+    if !matches!(role, "value" | "intent" | "proof" | "gate") {
+        return Err(err(
+            R::HeaderOrderInvalid,
+            line_of("role"),
+            format!("role {role:?}"),
+        ));
+    }
+    let expect_role = match row.role() {
+        KindRole::Value | KindRole::Ledger => "value",
+        KindRole::Intent => "intent",
+        KindRole::Proof => "proof",
+        KindRole::Gate => "gate",
+    };
+    if role != expect_role {
+        return Err(err(
+            R::RegistryMismatch,
+            line_of("role"),
+            format!("{kind} is registered with role {expect_role}, stored {role}"),
+        ));
+    }
+
+    // The role matrix (2.4.2).
+    check_role_matrix(&raw, row, role, kind, gate)?;
 
     // Field values.
     for k in ["request_hash", "hash", "self_hash"] {

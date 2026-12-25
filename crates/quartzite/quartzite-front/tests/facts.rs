@@ -816,6 +816,7 @@ fn the_g4_facet_states_its_identity_facts() {
     );
     assert_eq!(db.silicon_rev(), [s("a"), s("z"), s("b"), s("y")]);
     assert_eq!(db.gpio_reset_mode(), Some(&s("analog")));
+    assert_eq!(db.mpu_regions(), Some(8));
     assert_eq!(
         db.input_settle(),
         Some(&Exact::ratio(1, 1_000_000).expect("1 us"))
@@ -950,4 +951,21 @@ fn yes_and_no_on_a_boolean_fact_are_refused_with_the_spelling_code() {
             Ok(_) => panic!("{old}: accepted, `yes` and `no` are not boolean facts"),
         }
     }
+}
+
+/// A sequence whose step falls outside `SeqStep` is not answered, and says why.
+#[test]
+fn a_sequence_outside_the_step_forms_is_refused_with_its_reason() {
+    let src = "block: ODD;\nregister KR @ 0x00: Kr { KEY: u16 wo, _: u16 };\n\
+               sequence kick(w) { steps { w.KR.KEY = 0xAAAA; } }\n\
+               sequence odd(w) { steps { w.KR.KEY = w.KR.KEY - 2; } }\n";
+    let mut files = read(&blinky_fact_paths());
+    files.push(("odd.qzp".to_owned(), src.as_bytes().to_vec()));
+    let db = compile(&files).expect("it compiles");
+    let (b, ok, odd) = (s("ODD"), s("kick"), s("odd"));
+    assert!(db.sequence(&b, &ok).is_some());
+    assert_eq!(db.sequence_refusal(&b, &ok), None);
+    assert!(db.sequence(&b, &odd).is_none());
+    let why = db.sequence_refusal(&b, &odd).expect("a reason");
+    assert_eq!(why, "step operator `-`");
 }

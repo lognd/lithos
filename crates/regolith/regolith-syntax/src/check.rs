@@ -13,7 +13,7 @@ use regolith_units::UnitTable;
 
 use crate::cst::{Delim, Node, NodeKind};
 use crate::diag::Diagnostic;
-use crate::expr::{Item, check_items, items};
+use crate::expr::{Item, check_items, entry_items, items};
 use crate::keywords::{KeywordTable, Position, Product};
 use crate::lexer::{KW, Token, TokenKind};
 use crate::pos::Span;
@@ -552,10 +552,7 @@ impl Ctx<'_> {
     /// The refusal productions tried at an entry start: `refuse_reserved` (R10102),
     /// `refuse_foreign` (R10204) and `refuse_head` (R10212 or R10201).
     fn entry_start(&mut self, entry: &Node) {
-        let its: Vec<Item<'_>> = items(entry)
-            .into_iter()
-            .filter(|i| !matches!(i, Item::Node(n) if matches!(n.kind, NodeKind::Attr | NodeKind::InnerAttr)))
-            .collect();
+        let its: Vec<Item<'_>> = entry_items(entry);
         let (Some(Item::Tok(t0)), Some(Item::Tok(t1))) =
             (its.first().copied(), its.get(1).copied())
         else {

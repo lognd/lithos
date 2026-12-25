@@ -1746,21 +1746,7 @@ fn clock(name: &str, v: &V, ctx: &str) -> R<ClockPlan> {
 #[allow(clippy::too_many_lines)] // one arm per `runtime` key of 20.4
 fn runtime(p: &Parsed, at: u32, val: &V, arch: &ArchFacts) -> R<Runtime> {
     let ctx = "runtime_default";
-    let mut rt = Runtime {
-        tick: None,
-        dispatch: Vec::new(),
-        budget_timer: None,
-        stack: None,
-        frames: None,
-        init: Vec::new(),
-        vectors: None,
-        cache: None,
-        idle: None,
-        fpu: None,
-        panic: None,
-        timing: None,
-        span: p.span(at),
-    };
+    let mut rt = Runtime::empty(p.span(at));
     for it in items(val, ctx)? {
         let (k, v) = keyed(it, ctx)?;
         let bad = || unsupported(format!("runtime_default `{k}`: `{}`", render(v)));

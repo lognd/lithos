@@ -226,6 +226,21 @@ fn run_cache_parts(rel: &Path) -> Result<Vec<String>, IoError> {
     plain_parts(rel, &[".lithos", "run"], why)
 }
 
+/// The `/` the error text carries between components, whatever the host separator is.
+const WIRE_SEP: &str = "/";
+
+/// `rel` as the error text carries it: components joined by [`WIRE_SEP`], a root as a leading one.
+fn wire_form(rel: &Path) -> String {
+    let parts: Vec<String> = rel
+        .components()
+        .map(|c| match c {
+            Component::RootDir => String::new(),
+            other => other.as_os_str().to_string_lossy().into_owned(),
+        })
+        .collect();
+    parts.join(WIRE_SEP)
+}
+
 /// The components of `rel` when it is plain and names a file under `under`.
 fn plain_parts(rel: &Path, under: &[&str], outside: &str) -> Result<Vec<String>, IoError> {
     let shown: Vec<String> = rel
@@ -233,7 +248,7 @@ fn plain_parts(rel: &Path, under: &[&str], outside: &str) -> Result<Vec<String>,
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();
     let refuse = |why: &str| IoError::Refused {
-        rel: rel.to_string_lossy().replace('\\', "/"),
+        rel: wire_form(rel),
         why: why.to_owned(),
     };
     if rel.components().any(|c| !matches!(c, Component::Normal(_))) {

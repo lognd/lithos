@@ -524,6 +524,11 @@ pub fn read_toml(path: &Path) -> Result<Table, String> {
     toml::from_str::<Table>(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+/// The `units/<name>.lir` of a unit, relative to its case directory (host separators).
+fn unit_file(name: &str) -> PathBuf {
+    Path::new("units").join(format!("{name}.lir"))
+}
+
 /// The `units/*.lir` of a case directory as (unit name, bytes), in `build.toml` `unit_order`.
 ///
 /// # Errors
@@ -547,8 +552,9 @@ pub fn read_units(case_dir: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
     for stem in &on_disk {
         if !build.unit_order.contains(stem) {
             return Err(format!(
-                "{}: units/{stem}.lir is in no unit_order",
-                case_dir.display()
+                "{}: {} is in no unit_order",
+                case_dir.display(),
+                unit_file(stem).display()
             ));
         }
     }
@@ -562,8 +568,9 @@ pub fn read_units(case_dir: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
         }
         if !on_disk.contains(name) {
             return Err(format!(
-                "{}: unit `{name}` of unit_order has no units/{name}.lir",
-                case_dir.display()
+                "{}: unit `{name}` of unit_order has no {}",
+                case_dir.display(),
+                unit_file(name).display()
             ));
         }
         let bytes = read_file(&dir.join(format!("{name}.lir")))?;

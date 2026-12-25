@@ -20,21 +20,16 @@ fn fresh(name: &str) -> PathBuf {
     root
 }
 
-/// Every file under `dir`, workspace-relative with `/`, sorted.
-fn files(root: &Path) -> Vec<String> {
-    fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
+/// Every file under `dir`, workspace-relative, sorted (paths compare component-wise).
+fn files(root: &Path) -> Vec<PathBuf> {
+    fn walk(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) {
         let Ok(rd) = fs::read_dir(dir) else { return };
         for e in rd {
             let p = e.unwrap().path();
             if p.is_dir() {
                 walk(root, &p, out);
             } else {
-                let rel = p.strip_prefix(root).unwrap();
-                let parts: Vec<String> = rel
-                    .components()
-                    .map(|c| c.as_os_str().to_string_lossy().into_owned())
-                    .collect();
-                out.push(parts.join("/"));
+                out.push(p.strip_prefix(root).unwrap().to_path_buf());
             }
         }
     }
@@ -55,7 +50,11 @@ fn one_writer_atomic_rename() {
     assert_eq!(b.sha256, sha256(first));
     assert_eq!(b.bytes, first.len() as u64);
     assert_eq!(fs::read(root.join(IMAGE)).unwrap(), first);
-    assert_eq!(files(&root), [IMAGE], "no temp file left beside it");
+    assert_eq!(
+        files(&root),
+        [Path::new(IMAGE)],
+        "no temp file left beside it"
+    );
 
     let second = b"a second, longer image that replaces the first".as_slice();
     let b = w
@@ -78,7 +77,7 @@ fn one_writer_atomic_rename() {
     let lir = "derived/quartzite/blinky/@default.lir";
     let b = w.write_artifact(Path::new(lir), b"").expect("written");
     assert_eq!((b.sha256, b.bytes), (sha256(b""), 0));
-    assert_eq!(files(&root), [IMAGE, lir]);
+    assert_eq!(files(&root), [Path::new(IMAGE), Path::new(lir)]);
 }
 
 // Row 104 (IC-IO: `derived/` only; `Refused` is a caller defect and writes nothing).

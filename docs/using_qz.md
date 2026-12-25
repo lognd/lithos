@@ -67,7 +67,8 @@ Write a flag's value as the next argument: `--format json`, not `--format=json`.
 exit 1, except after `qz test`: a flag it does not know there is refused as `not built`, exit 3
 (this build; it is not `M00104 argument_unresolved`).
 `--format records` is also `not built`, exit 3; `--format xml` is `M00104 argument_unresolved`, exit 1,
-and `qz --version` takes no verb and no flag (`M00104 argument_unresolved`).
+and `qz --version` takes no verb and no `--deny-unchecked` (`M00104 argument_unresolved`); `--format` and
+`--workspace` are accepted beside it and change nothing.
 `--release` is `M00113 toolchain_mismatch`, exit 5 (a `build=none` qz equals no `[toolchain]` pin,
 so it refuses every release build; [N14-L425](spec/DECISIONS.md#n14-l425)).
 `qz test` reads the test items and executes none yet. It does, in order:

@@ -30,11 +30,16 @@ pub(crate) fn boolean(b: bool) -> CanonValue {
     s(if b { "true" } else { "false" })
 }
 
+/// One lowercase hex digit of the low four bits (infallible; no `fmt::Result` to drop).
+fn nibble(v: u8) -> char {
+    char::from(b"0123456789abcdef"[usize::from(v & 0x0f)])
+}
+
 pub(crate) fn hex(bytes: &[u8]) -> CanonValue {
-    use std::fmt::Write;
     let mut out = String::with_capacity(bytes.len() * 2);
     for b in bytes {
-        let _ = write!(out, "{b:02x}");
+        out.push(nibble(b >> 4));
+        out.push(nibble(b & 0x0f));
     }
     s(out)
 }

@@ -9,13 +9,12 @@
 //! Gaps against IC-QZ, kept out of the frozen types and reported, not hidden:
 //! - a `sequence` whose steps fall outside `SeqStep` (a register read, `&`, `|`, `~`, `*`, a
 //!   parameter written as a whole target, a clause) is not answered by [`FactDb::sequence`]; the
-//!   reason is kept and read by `FactDb::sequence_refusal` inside this crate;
+//!   reason is kept and read by [`FactDb::sequence_refusal`];
 //! - the IC-QZ bump ~QN4FGE8 made public what was crate-private here: the whole `apply` list of
 //!   `clock_solved` and a sequence's `settle` (N14-Q253), a block's `divide` (N14-Q254, through
 //!   [`FactDb::divide`]), the read-modify-write and field-parameter steps, and the part identity
 //!   the facet states in its `part:` entry (N14-Q256, [`FactDb::part`] and [`FactDb::is_for`]);
-//! - `pins`, `gpio_reset_mode` and `mpu_regions` have no public query; the board binding reads
-//!   them through the crate-private ones below.
+//! - `pins` has no public query; the board binding reads it through the crate-private one below.
 
 mod build;
 mod syntax;
@@ -355,8 +354,8 @@ impl FactDb {
     }
 
     /// `mpu_regions:` of the part.
-    #[allow(dead_code)] // read by a later package (the stack guard)
-    pub(crate) fn mpu_regions(&self) -> Option<u32> {
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    pub fn mpu_regions(&self) -> Option<u32> {
         self.mpu_regions
     }
 
@@ -375,8 +374,8 @@ impl FactDb {
     }
 
     /// Why a sequence a block states is not answered by [`FactDb::sequence`].
-    #[allow(dead_code)] // read by the packages that call sequences
-    pub(crate) fn sequence_refusal(&self, block: &Symbol, name: &Symbol) -> Option<&str> {
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::a_sequence_outside_the_step_forms_is_refused_with_its_reason
+    pub fn sequence_refusal(&self, block: &Symbol, name: &Symbol) -> Option<&str> {
         self.refused
             .iter()
             .find(|r| r.block == *block && r.name == *name)

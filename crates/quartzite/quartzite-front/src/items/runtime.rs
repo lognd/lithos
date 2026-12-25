@@ -21,21 +21,7 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Runtime> {
         )
         .into());
     };
-    let mut rt = Runtime {
-        tick: None,
-        dispatch: Vec::new(),
-        budget_timer: None,
-        stack: None,
-        frames: None,
-        init: Vec::new(),
-        vectors: None,
-        cache: None,
-        idle: None,
-        fpu: None,
-        panic: None,
-        timing: None,
-        span: rd.span(span),
-    };
+    let mut rt = Runtime::empty(rd.span(span));
     let mut seen: Vec<String> = Vec::new();
     let mut user = false;
     for (i, e) in block.entries().enumerate() {

@@ -44,6 +44,14 @@ impl Item<'_> {
     }
 }
 
+/// The items of an entry without its attributes: what an entry's grammar reads.
+pub(crate) fn entry_items(entry: &Node) -> Vec<Item<'_>> {
+    items(entry)
+        .into_iter()
+        .filter(|i| !matches!(i, Item::Node(n) if matches!(n.kind, NodeKind::Attr | NodeKind::InnerAttr)))
+        .collect()
+}
+
 /// The significant children of `node` (trivia dropped; attributes kept as nodes).
 pub(crate) fn items(node: &Node) -> Vec<Item<'_>> {
     node.children
@@ -790,10 +798,7 @@ pub fn parse_expression(src: &str, product: Option<Product>) -> (Option<Expr>, V
     let Some(entry) = parsed.cst.entries().next() else {
         return (None, diags);
     };
-    let its: Vec<Item<'_>> = items(entry)
-        .into_iter()
-        .filter(|i| !matches!(i, Item::Node(n) if matches!(n.kind, NodeKind::Attr | NodeKind::InnerAttr)))
-        .collect();
+    let its: Vec<Item<'_>> = entry_items(entry);
     let mut p = ExprParser {
         src,
         items: &its,

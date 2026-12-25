@@ -83,19 +83,15 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-/// Every file under `root`, by `/`-separated relative path, with its bytes.
-fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
-    fn walk(root: &Path, dir: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
+/// Every file under `root`, by relative path (compared component-wise), with its bytes.
+fn tree(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    fn walk(root: &Path, dir: &Path, out: &mut BTreeMap<PathBuf, Vec<u8>>) {
         for e in std::fs::read_dir(dir).expect("a directory") {
             let p = e.expect("an entry").path();
             if p.is_dir() {
                 walk(root, &p, out);
             } else {
-                let rel = p
-                    .strip_prefix(root)
-                    .expect("under the root")
-                    .to_string_lossy()
-                    .replace('\\', "/");
+                let rel = p.strip_prefix(root).expect("under the root").to_path_buf();
                 out.insert(rel, std::fs::read(&p).expect("readable"));
             }
         }
@@ -485,11 +481,11 @@ fn qz_build_on_the_example_writes_the_image_of_row_49() {
             );
         }
     }
-    let written: Vec<String> = tree(&ws)
+    let written: Vec<PathBuf> = tree(&ws)
         .into_keys()
         .filter(|p| p.starts_with("derived/quartzite/"))
         .collect();
-    let mut names: Vec<String> = want.iter().map(|(p, _)| p.clone()).collect();
+    let mut names: Vec<PathBuf> = want.iter().map(|(p, _)| PathBuf::from(p)).collect();
     names.sort();
     assert_eq!(written, names, "exactly the three files of N14-L422");
     // Row 114 at the command line: the unchecked block, with the tests not compiled named.
@@ -515,7 +511,7 @@ fn a_second_build_writes_equal_bytes() {
     assert!(tree(&ws) == first, "the second build changed a byte");
     let other = scratch("twice_other");
     assert_eq!(qz(&other, &["build"]).exit, 0);
-    let pick = |t: BTreeMap<String, Vec<u8>>| -> BTreeMap<String, Vec<u8>> {
+    let pick = |t: BTreeMap<PathBuf, Vec<u8>>| -> BTreeMap<PathBuf, Vec<u8>> {
         t.into_iter().filter(|(p, _)| p.starts_with(OUT)).collect()
     };
     assert!(
@@ -650,10 +646,10 @@ fn a_refused_build_writes_nothing_and_leaves_the_earlier_image() {
     assert!(!r.stderr.contains("not a release input"), "{r:?}");
     let after = tree(&ws);
     for (p, b) in &before {
-        if p == SRC {
+        if p.as_path() == Path::new(SRC) {
             continue;
         }
-        assert!(after.get(p) == Some(b), "{p} changed");
+        assert!(after.get(p) == Some(b), "{} changed", p.display());
     }
     assert_eq!(before.len(), after.len(), "a file was added or removed");
 }
@@ -762,7 +758,7 @@ fn a_build_from_a_member_directory_and_with_workspace_find_the_same_root() {
     );
     assert_eq!(rb.exit, 0, "{rb:?}");
     assert_eq!(ra.stdout, rb.stdout, "stdout");
-    let pick = |t: BTreeMap<String, Vec<u8>>| -> BTreeMap<String, Vec<u8>> {
+    let pick = |t: BTreeMap<PathBuf, Vec<u8>>| -> BTreeMap<PathBuf, Vec<u8>> {
         t.into_iter().filter(|(p, _)| p.starts_with(OUT)).collect()
     };
     let (ta, tb) = (pick(tree(&a)), pick(tree(&b)));

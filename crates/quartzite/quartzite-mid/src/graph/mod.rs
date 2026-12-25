@@ -401,21 +401,7 @@ fn base_name(s: &Symbol) -> &str {
 }
 
 fn empty_runtime(items: &Items) -> Runtime {
-    Runtime {
-        tick: None,
-        dispatch: Vec::new(),
-        budget_timer: None,
-        stack: None,
-        frames: None,
-        init: Vec::new(),
-        vectors: None,
-        cache: None,
-        idle: None,
-        fpu: None,
-        panic: None,
-        timing: None,
-        span: items.policy.span.clone(),
-    }
+    Runtime::empty(items.policy.span.clone())
 }
 
 /// `Q43001 resource_taken_twice` (19.1): each `run` argument takes its pin, and a pin has one

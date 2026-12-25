@@ -20,14 +20,14 @@ fn entries(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Every `lithos.toml` under `dir`, relative to `root`, with `/` separators.
-fn manifests(root: &Path, dir: &Path, out: &mut Vec<String>) {
+/// Every `lithos.toml` under `dir`, relative to `root`.
+fn manifests(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) {
     for p in entries(dir) {
         if p.is_dir() {
             manifests(root, &p, out);
         } else if p.ends_with("lithos.toml") {
             let rel = p.strip_prefix(root).expect("under root");
-            out.push(rel.to_string_lossy().replace('\\', "/"));
+            out.push(rel.to_path_buf());
         }
     }
 }
@@ -39,10 +39,10 @@ fn an_example_has_one_root_manifest_and_one_per_package() {
         let mut found = Vec::new();
         manifests(&project, &project, &mut found);
         found.sort();
-        let mut want = vec!["lithos.toml".to_owned()];
+        let mut want = vec![PathBuf::from("lithos.toml")];
         for pkg in entries(&project.join("pkgs")) {
             let name = pkg.file_name().expect("a name").to_string_lossy();
-            want.push(format!("pkgs/{name}/lithos.toml"));
+            want.push(Path::new("pkgs").join(&*name).join("lithos.toml"));
         }
         want.sort();
         assert_eq!(found, want, "{}", project.display());
