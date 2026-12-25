@@ -22,6 +22,10 @@ target = "01MAP4Z9XE0W1RKXNS4GKQZ2DR"
 kind = "blocked-by"
 target = "01MAP5WYHHK1TR60FDZJNS4YFE"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X0QA2YW8AFGZ3ZSN1X9P"
+
 [[acceptance]]
 text = "An erase of the page beside the running code stalls the core as the bank rule of the part says. A power cut in the middle of a write leaves that double word with an ECC error at the next read, and the store of grow_node still gives the older record."
 bound = false
