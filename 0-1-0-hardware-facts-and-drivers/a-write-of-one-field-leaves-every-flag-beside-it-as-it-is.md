@@ -2,7 +2,8 @@
 id = "01MAP5WF1BF1EYZC2P8SPC12QV"
 title = "A write of one field leaves every flag beside it as it is"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
