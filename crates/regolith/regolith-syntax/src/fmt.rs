@@ -129,7 +129,7 @@ fn canon_state_brackets(
             match t.kind {
                 TokenKind::Whitespace => spaces.push(k),
                 TokenKind::Word => sig.push(k),
-                TokenKind::Punct if ["->", "|", ","].contains(&text(t)) => sig.push(k),
+                TokenKind::Punct if ["->", "|", ","].contains(&t.text(src)) => sig.push(k),
                 TokenKind::Punct if text(t) == "]" => {
                     closed = true;
                     break;
