@@ -1,0 +1,29 @@
+kind = "create"
+title = "`f32` has a range and no infinity, and it is read wherever a number is read"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+parent = "01MAP51WXGT9TWZSSZBZ5SEQF4"
+idempotency_key = "plan-1-0-N-055"
+aliases = ["plan N-055"]
+labels = ["1.0", "area-n", "creates:crates/quartzite/quartzite-front/src/typer/float.rs", "creates:crates/quartzite/quartzite-front/tests/float.rs"]
+scope = ["crates/quartzite/quartzite-front/src/typer/float.rs", "crates/quartzite/quartzite-front/tests/float.rs"]
+acceptance = ["`const k: f32 = 0.98;`, `static x: f32 = 0;`, `x * k + y`, comparisons and a function with `f32` parameters are typed with ranges that hold every value of a random run; on a part without a floating point unit the word `f32` is refused."]
+body = """
+Part of: `f32` is a number like the others on a part with a floating point unit.
+
+Rules: 9.1; 2.3.
+
+Red test: quartzite-front::float::a_float_range_holds_every_value.
+
+Rulings: N-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Ranges are rationals rounded outward after each operation. The record of the typed body has a step for exact numbers only: an `f32` has none."""
+at = "2026-12-25T08:28:45Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP50PXKFNVM6WSR01VPXE3D"
