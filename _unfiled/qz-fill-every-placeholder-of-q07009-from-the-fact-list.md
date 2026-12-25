@@ -5,9 +5,10 @@ type = "bug"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-14T19:37:22Z"
-updated = "2026-12-14T19:39:00Z"
+updated = "2026-12-25T06:38:53Z"
 scope = ["crates/quartzite/qz/**", "changelog.d/**"]
 
 [[acceptance]]
