@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51W6VEX5QG0YYA52HZMSG"
 reporter = "logandapp"
 created = "2026-12-25T08:28:45Z"
-updated = "2026-12-25T08:44:57Z"
+updated = "2026-12-25T08:45:46Z"
 idempotency_key = "plan-1-0-B-047"
 aliases = ["plan B-047"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-emu/tests/float.rs"]
@@ -25,6 +25,10 @@ target = "01MAP522YFAFCDHFYXP8ZME682"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5247YYH3N8T5PG1226FH1"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WH7EB1FDC707A6RFM58E"
 
 [[acceptance]]
 text = "The architecture file states the unit; `f32` on a part without one is refused, and a program without `f32` switches nothing on. With `fpu: save_in_isr(true)` a task keeps its floats when a handler with floats interrupts it at any instruction; the larger frame enters the stack bound."
