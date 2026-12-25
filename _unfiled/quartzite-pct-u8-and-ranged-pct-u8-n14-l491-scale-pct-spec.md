@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAHZWM1WPVVD9M84ZCQGM"
 reporter = "logandapp"
 created = "2026-12-18T03:07:26Z"
-updated = "2026-12-18T04:21:13Z"
+updated = "2026-12-25T06:43:32Z"
 labels = ["creates:docs/spec/DECISIONS.md", "creates:docs/spec/CODES.md", "creates:docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "changelog.d/**", "conformance/quartzite/Q2551*/**", "conformance/quartzite/Q25505*/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"]
 
