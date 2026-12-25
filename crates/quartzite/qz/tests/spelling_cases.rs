@@ -20,7 +20,7 @@ const PENDING: [(&str, &str); 50] = [
     //           accept not built `fn`
     (
         "Q10301_spelling_outcome_none_member",
-        "accept side: a fn with an outcome return is not built",
+        "emitter ticket unfiled: Q10301 accept side (fn items are not built)",
     ),
     // observed: refuse R10207 operator_whitespace_asymmetric at 12:34
     //           accept not built `first`
