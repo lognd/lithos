@@ -26,6 +26,10 @@ target = "01MAP52902PDVMASDG0YMVB7FG"
 kind = "blocked-by"
 target = "01MAP5WTEX4GHN5J5522M9CAZ5"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WVE97WVXGF5GHYV9YHZT"
+
 [[acceptance]]
 text = "The IMU of quad_fc gives its identity 0x6A at 8 MHz in its own mode; in a wrong clock mode the read gives shifted bits. With two chip selects low at once the test ends with both parts named; BSY and the FIFO levels follow the shift clock."
 bound = false
