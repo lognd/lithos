@@ -544,3 +544,73 @@ fn the_case_accepts_with_a_range_word_and_refuses_without() {
         ("src/main.qz", Some(24), Some(9))
     );
 }
+
+// ---------------------------------------------------------------- the `frac:` label (R3-1)
+
+/// `fixed<repr, f>` and `fixed<repr, frac: f>`: the two spellings of one type.
+const SPELLINGS: [(&str, &str); 2] = [
+    ("fixed<i16, 11>", "fixed<i16, frac: 11>"),
+    ("fixed<int<0..=8192>, 13>", "fixed<int<0..=8192>, frac: 13>"),
+];
+
+#[test]
+fn frac_label_is_the_same_type() {
+    for (plain, labelled) in SPELLINGS {
+        // a fn parameter and result
+        assert!(identity(labelled).is_some(), "{labelled}");
+        assert_eq!(identity(labelled), identity(plain), "{labelled}");
+        // a fn let and a fn `.to(..)` target
+        let fn_src = |t: &str| {
+            let src = format!(
+                "fn f(x: fixed<i16, 13>) -> {t} {{ let y: {t} = x.to({t}, .round, .sat); return y; }}"
+            );
+            let r = run(&src, "f");
+            r.summary
+                .map(|s| (s.fields[0].lo, s.fields[0].hi, s.fields[0].scale))
+        };
+        assert_eq!(fn_src(labelled), fn_src(plain), "{labelled}");
+        // a task: a static, a let and a `.to(..)` target
+        let task = |t: &str| {
+            with_task(&format!(
+                "task blink(led: Pin[Output]) {{ static x: fixed<i16, 13> = 0; static s: {t} = 0; \
+                 static on: bool = false; let r: {t} = x.to({t}, .round, .sat); s = r; led.set(on); }}"
+            ))
+            .map(|i| (i.tasks[0].states[1].ty, i.tasks[0].locals[0].ty, i.tasks[0].body.clone()))
+        };
+        let got = task(labelled).unwrap_or_else(|e| panic!("{labelled}: {e:?}"));
+        assert_eq!(got.0, task(plain).expect("plain").0, "{labelled}");
+        assert_eq!(got.1, got.0, "{labelled}");
+        // a layout field
+        let layout = |t: &str| {
+            with_task(&format!("{BLINK_TASK}\nlayout L {{ a: {t}, b: {t} }}")).map(|i| {
+                i.layouts[0]
+                    .fields
+                    .iter()
+                    .map(|f| f.ty.clone())
+                    .collect::<Vec<_>>()
+            })
+        };
+        let lay = layout(labelled).unwrap_or_else(|e| panic!("{labelled}: {e:?}"));
+        assert_eq!(lay, layout(plain).expect("plain"), "{labelled}");
+    }
+}
+
+#[test]
+fn frac_label_is_refused_when_malformed() {
+    for t in [
+        "fixed<i16, frac: >",
+        "fixed<i16, frac 11>",
+        "fixed<i16, frac: -1>",
+        "fixed<i16, frac: 32>",
+        "fixed<i16, frac: frac: 11>",
+        "fixed<i16, dec: 11>",
+        "fixed<i16, Frac: 11>",
+    ] {
+        let src = format!("fn f(x: {t}) -> {t} {{ return x; }}");
+        assert!(run(&src, "f").summary.is_none(), "{t}");
+        let got = with_task(&format!(
+            "task blink(led: Pin[Output]) {{ static s: {t} = 0; static on: bool = false; led.set(on); }}"
+        ));
+        assert!(got.is_err(), "{t}: {got:?}");
+    }
+}
