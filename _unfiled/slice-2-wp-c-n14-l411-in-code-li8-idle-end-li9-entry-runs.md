@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-13T10:48:55Z"
-updated = "2026-12-13T11:16:47Z"
+updated = "2026-12-25T06:36:44Z"
 labels = ["creates:conformance/quartzite/_toolchain/e2e/then_counter/**"]
 scope = ["crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-rt/**", "crates/quartzite/quartzite-emu/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/quartzite-native/tests/conform.rs", "crates/quartzite/qz/tests/build.rs", "conformance/quartzite/_toolchain/interp/**", "conformance/quartzite/_toolchain/README.md", "changelog.d/**", "conformance/quartzite/_toolchain/e2e/then_counter/**"]
 
