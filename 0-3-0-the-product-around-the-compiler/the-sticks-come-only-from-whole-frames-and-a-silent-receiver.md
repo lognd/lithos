@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:09Z"
-updated = "2026-12-25T08:45:02Z"
+updated = "2026-12-25T08:45:55Z"
 idempotency_key = "plan-1-0-D-124"
 aliases = ["plan D-124"]
 labels = ["1.0", "area-d", "creates:tools/quad_reference.py"]
@@ -29,6 +29,10 @@ target = "01MAP52RP5ZRKKPS0FAZV98GFN"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52SHKQC2F9JZHX90ASC2N"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X3AHH7SYMM337FAS6GFX"
 
 [[acceptance]]
 text = "A stored stream of 1000 frames with flipped bits, cut frames and shifted starts gives the sticks of each whole frame and of no broken one, and counts the broken ones. 100 ms after the last whole frame `sticks.get()` gives none."
