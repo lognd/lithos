@@ -1,0 +1,8 @@
+kind = "create"
+object = "milestone"
+version = "0.4.0"
+goal = "Other processors: uno_button, winder, pico_adc"
+criteria = ["the three programs run on the simulated board and on a real one", "each has a bench record"]
+at = "2026-12-25T08:29:38Z"
+actor = "logandapp"
+rev = 1
