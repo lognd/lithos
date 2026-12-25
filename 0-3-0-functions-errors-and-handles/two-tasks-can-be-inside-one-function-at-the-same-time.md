@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP51VGNRW3F8A5T6GH75QWH"
 reporter = "logandapp"
 created = "2026-12-25T08:29:31Z"
-updated = "2026-12-25T08:45:06Z"
+updated = "2026-12-25T08:46:00Z"
 idempotency_key = "plan-1-0-E-018"
 aliases = ["plan E-018"]
 labels = ["1.0", "area-e"]
@@ -25,6 +25,10 @@ target = "01MAP50NCRFSMW2MXVNCD82JSF"
 [[links]]
 kind = "blocked-by"
 target = "01MAP51ZEZAR3GT3EWTJBDA0MV"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X5GMPFT78J7WR7CKXWVT"
 
 [[acceptance]]
 text = "A function f that calls g is built; when a second run of f starts at any instruction of the first one, both give the values of the table."
