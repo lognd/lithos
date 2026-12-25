@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:29:41Z"
-updated = "2026-12-25T08:45:26Z"
+updated = "2026-12-25T08:46:01Z"
 idempotency_key = "plan-1-0-V-055"
 aliases = ["plan V-055"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/avr/ports.rs", "creates:crates/quartzite/quartzite-world/tests/avr_ports.rs"]
@@ -25,6 +25,10 @@ target = "01MAP53TGQ6501EETS3C286J76"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53VTHP45QNEYXSHXPR4E2"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X7TP219H3AY8MGF15G1V"
 
 [[acceptance]]
 text = "A 1 written to PINB5 toggles the pin, a 1 in PORT with DDR 0 turns the pull-up on, and a read sees the pin one clock later. INT0 and INT1 raise their own vectors on the edge that EICRA names, also from two edges that come close together: one interrupt."
