@@ -9,11 +9,11 @@ points = 5
 parent = "01MAP4YRS8PHQYZXK6C5TFFD6S"
 reporter = "logandapp"
 created = "2026-12-25T08:26:56Z"
-updated = "2026-12-25T10:43:44Z"
+updated = "2026-12-25T10:45:51Z"
 idempotency_key = "plan-1-0-L-009"
 aliases = ["plan L-009"]
 labels = ["1.0", "area-l"]
-scope = ["docs/spec/**", "conformance/**", "examples/**", "tools/**", "crates/quartzite/**", "crates/regolith/regolith-syntax/**", "crates/regolith/regolith-diag/**", "docs/using_qz.md"]
+scope = ["docs/spec/**", "conformance/**", "examples/**", "tools/**", "crates/quartzite/**", "crates/regolith/regolith-syntax/**", "crates/regolith/regolith-diag/**", "docs/using_qz.md", "crates/cuprite/cuprite-front/src/waiver.rs", "design/usecases/quartzite.grmb", "README.md"]
 
 [[links]]
 kind = "blocked-by"

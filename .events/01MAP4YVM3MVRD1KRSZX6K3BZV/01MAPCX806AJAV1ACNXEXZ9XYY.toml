@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/**", "conformance/**", "examples/**", "tools/**", "crates/quartzite/**", "crates/regolith/regolith-syntax/**", "crates/regolith/regolith-diag/**", "docs/using_qz.md"]
+new = ["docs/spec/**", "conformance/**", "examples/**", "tools/**", "crates/quartzite/**", "crates/regolith/regolith-syntax/**", "crates/regolith/regolith-diag/**", "docs/using_qz.md", "crates/cuprite/cuprite-front/src/waiver.rs", "design/usecases/quartzite.grmb", "README.md"]
+at = "2026-12-25T10:45:51Z"
+actor = "logandapp"
+rev = 1
