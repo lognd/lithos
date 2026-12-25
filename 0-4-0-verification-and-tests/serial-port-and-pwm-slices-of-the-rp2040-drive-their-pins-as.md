@@ -30,6 +30,10 @@ target = "01MAP545G2VBCT4H04XBWBMY3R"
 kind = "blocked-by"
 target = "01MAP5XBW19D6VK3PXKC2NYTW9"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XCFS184X1Z081TTAZ92Q"
+
 [[acceptance]]
 text = "pico_adc prints its line at 115200 baud with the divider 67 and 52/64, and the terminal reads it. A slice with wrap 12499 gives 10 kHz from 125 MHz, and a new level shows from the next wrap on."
 bound = false
