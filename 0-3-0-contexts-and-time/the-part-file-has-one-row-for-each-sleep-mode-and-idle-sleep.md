@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:28:51Z"
-updated = "2026-12-25T08:28:51Z"
+updated = "2026-12-25T08:44:58Z"
 idempotency_key = "plan-1-0-C-121"
 aliases = ["plan C-121"]
 labels = ["1.0", "area-c"]
 scope = ["crates/quartzite/quartzite-front/src/items/runtime.rs", "crates/quartzite/quartzite-front/src/facts/**", "crates/quartzite/quartzite-front/src/types.rs", "conformance/quartzite/Q07117_*/**", "crates/quartzite/quartzite-front/tests/items.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[acceptance]]
 text = "`idle: sleep(stop2)` is read; the row says which clocks and peripherals run, what wakes the core, the wake time and whether the watchdog runs. A row without a wake time is Q07117, an unknown mode name is refused with the list."
