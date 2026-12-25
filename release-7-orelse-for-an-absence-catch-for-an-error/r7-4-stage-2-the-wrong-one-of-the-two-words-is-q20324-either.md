@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:12Z"
-updated = "2026-12-25T14:21:21Z"
+updated = "2026-12-25T14:21:30Z"
 idempotency_key = "designer-r7-4"
 labels = ["designer-r7", "standalone", "creates:conformance/quartzite/Q25818_*/**"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/quartzite/_pending/Q25818_*/**", "conformance/quartzite/Q25818_*/**", "changelog.d/01MAQ0R74DBQVA4G0000000001.changed.md"]
@@ -36,7 +36,7 @@ bound = true
 
 [[acceptance]]
 text = "an operand whose type the front end does not know stops as not built and is never passed over"
-bound = false
+bound = true
 +++
 
 Rule: rows R7-02 and R4-10. The operand is a none, an error or both: the declared type of a call (ret_syntax, outcome.rs), read() of a Sensor, get() of a Latest, pop, peek and push of a queue; a chain adds what its steps add (15.3); within d adds an error, on a call, on await and on a block. RichTy::Read and RichTy::Get already tell the first two apart, so Q20324_*__sensor_read and __latest_get can be first (notes/trial_crates.patch does only those two; with it every crate test passes that passes on main). After the finding the value goes on as with the right word: else the lines that use it print not built and hide the finding. Red tests: the cases.
