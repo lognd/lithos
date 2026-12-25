@@ -30,6 +30,10 @@ target = "01MAP52EAHGKHW3TKFC0PZ0V4R"
 kind = "blocked-by"
 target = "01MAP5WY7FGC5B4WG2EMG7VAZ6"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X1P3ZJ7G5ZHSJR9FDP7Y"
+
 [[acceptance]]
 text = "A program with its tick on lptim1 and `idle: sleep(stop2)` sleeps when nothing is ready. A wake-up under a raised mask first restores the clock tree and then lets the handler run; an interrupt between the test for work and the sleep instruction is not slept over. The wake time stands in the jitter of each row."
 bound = false
