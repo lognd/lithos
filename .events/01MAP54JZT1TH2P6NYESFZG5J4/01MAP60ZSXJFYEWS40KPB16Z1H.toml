@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_rp2040_panic_path_resets_with_a_record.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+ARMv6-M has no CFSR and no BASEPRI. NOT VERIFIED: which blocks the reset request of the core resets on the RP2040. Read the data sheet before you choose it over the trigger bit of the watchdog."""
+new = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_rp2040_panic_path_resets_with_a_record.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+ARMv6-M has no CFSR and no BASEPRI. NOT VERIFIED: which blocks the reset request of the core resets on the RP2040. Read the data sheet before you choose it over the trigger bit of the watchdog. The judge is ref/panic_path.py. SYSRESETREQ of an RP2040 may reset the core alone: the part file names the reset that also resets the pads."""
+at = "2026-12-25T08:45:34Z"
+actor = "logandapp"
+rev = 1

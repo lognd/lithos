@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP53ZS1ZK01ZF76WCW0ZMRP"
 reporter = "logandapp"
 created = "2026-12-25T08:30:04Z"
-updated = "2026-12-25T08:45:14Z"
+updated = "2026-12-25T08:45:34Z"
 idempotency_key = "plan-1-0-E-119"
 aliases = ["plan E-119"]
 labels = ["1.0", "area-e"]
@@ -43,4 +43,4 @@ Red test: quartzite-mid::runtime::the_rp2040_panic_path_resets_with_a_record.
 
 Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
 
-ARMv6-M has no CFSR and no BASEPRI. NOT VERIFIED: which blocks the reset request of the core resets on the RP2040. Read the data sheet before you choose it over the trigger bit of the watchdog.
+ARMv6-M has no CFSR and no BASEPRI. NOT VERIFIED: which blocks the reset request of the core resets on the RP2040. Read the data sheet before you choose it over the trigger bit of the watchdog. The judge is ref/panic_path.py. SYSRESETREQ of an RP2040 may reset the core alone: the part file names the reset that also resets the pads.
