@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-18T20:48:10Z"
-updated = "2026-12-24T20:40:47Z"
+updated = "2026-12-25T06:45:47Z"
 scope = ["docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/02_23_2_panics_the_finite_set.md", "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/03_23_3_policy.md", "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/05_23_5_panic_path_to_the_power_stage.md", "docs/spec/quartzite/08_appendices/app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md", "docs/spec/quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/01_39_2_guarantees.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/07_stage_6.md"]
 
 [[acceptance]]
