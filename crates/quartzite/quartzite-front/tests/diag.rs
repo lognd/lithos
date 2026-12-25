@@ -385,6 +385,17 @@ fn blinky() -> String {
     String::from_utf8(read(BLINKY)).expect("UTF-8")
 }
 
+/// Blinky whose task takes a `Latest<u8>` and reads it with `catch return` (Q20324).
+fn catch_on_a_get() -> (Got, Inputs) {
+    program(
+        &blinky_with(
+            "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
+            "task blink(led: Pin[Output], l: Latest<u8>) { let v = l.get() catch return; led.set(true); }",
+        )
+        .replace("run blink(board.led) ", "run blink(board.led, board.led) "),
+    )
+}
+
 /// Blinky with `from` replaced by `to` once; `from` must be there.
 fn blinky_with(from: &str, to: &str) -> String {
     let s = blinky();
@@ -660,13 +671,7 @@ fn item_cases() -> Vec<Case> {
         case(
             "`catch` on a `get()`, which can be absent and not fail",
             "Q20324",
-            program(
-                &blinky_with(
-                    "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
-                    "task blink(led: Pin[Output], l: Latest<u8>) { let v = l.get() catch return; led.set(true); }",
-                )
-                .replace("run blink(board.led) ", "run blink(board.led, board.led) "),
-            ),
+            catch_on_a_get(),
         ),
         case(
             "an assignment to a shared parameter outside a lock",
