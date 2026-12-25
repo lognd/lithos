@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAGJJYZH1G1E3HJ7D7DYQ"
 reporter = "logandapp"
 created = "2026-12-18T20:50:06Z"
-updated = "2026-12-24T19:25:42Z"
+updated = "2026-12-25T06:45:52Z"
 labels = ["creates:changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
 scope = ["docs/spec/lithos/10_tools/10_1_lithos_cli.md", "docs/spec/lithos/10_tools/10_2_magnetite.md", "changelog.d/01MA5EPKTPX7V652SBET3HSXS2.changed.md"]
 
