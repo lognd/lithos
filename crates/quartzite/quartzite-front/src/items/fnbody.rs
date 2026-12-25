@@ -298,7 +298,12 @@ fn leaf(t: &str) -> Option<Leaf> {
         // `fixed<int<lo..=hi>, f>` (8.1) is read by the one reader of `body.rs`, so a spelling is read
         // or refused alike in a task and in a `fn`
         let (lo, hi, f) = if let Some((lo, hi)) = int_range(w.trim()) {
-            (lo, hi, i32::from(super::body::scale_digits(f)?))
+            let f = super::body::scale_digits(f)?;
+            let (blo, bhi) = (i64::try_from(lo).ok()?, i64::try_from(hi).ok()?);
+            if !super::body::frac_fits(blo, bhi, f) {
+                return None;
+            }
+            (lo, hi, i32::from(f))
         } else {
             let (lo, hi, f) = super::body::fixed_int_read(w, f)?;
             (i128::from(lo), i128::from(hi), i32::from(f))

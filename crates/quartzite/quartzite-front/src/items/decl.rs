@@ -192,6 +192,9 @@ pub(super) fn read_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<DeclTy> {
             format!("`{text}` is a unit, not a type: write `{text}<repr>` with a representation, for example `{text}<fixed<i16, 11>>`"),
         ));
     }
+    if let Some(stop) = super::body::misfit_stop(rd, first.span(), text) {
+        return Err(stop);
+    }
     parse_ty(text).ok_or_else(|| {
         Unsup::new(
             word(first, rd.src).unwrap_or(text),
@@ -424,6 +427,18 @@ fn read_ty_text(
     base: u32,
     refused: &mut Option<Finding>,
 ) -> Option<(DeclTy, Option<TypeSyntax>)> {
+    if let Some(fix) = super::body::fraction_misfit(ty) {
+        let from =
+            ty.as_ptr() as usize - text.as_ptr() as usize + (ty.len() - ty.trim_start().len());
+        let at = base + u32::try_from(from).ok()?;
+        *refused = Some(Finding {
+            code: "R10201",
+            slug: "syntax_unexpected",
+            span: Span::new(at, at + 1),
+            fixit: Some(fix),
+        });
+        return None;
+    }
     if !ty.contains(['?', '!']) && !ty.contains("..") {
         return Some((parse_ty(ty)?, None));
     }

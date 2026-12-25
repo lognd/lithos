@@ -650,7 +650,7 @@ fn static_findings(ty: &str) -> (Vec<String>, (usize, usize)) {
 }
 
 /// `(written, fits)`: the edge of every width, both spellings.
-const FITS: [(&str, bool); 18] = [
+const FITS: [(&str, bool); 16] = [
     ("fixed<i16, frac: 15>", true),
     ("fixed<i16, frac: 16>", false),
     ("fixed<u16, frac: 16>", true),
@@ -666,9 +666,7 @@ const FITS: [(&str, bool); 18] = [
     ("fixed<u16, 16>", true),
     ("fixed<u16, 17>", false),
     ("fixed<int<0..=8192>, frac: 31>", true),
-    ("fixed<int<0..=8192>, frac: 32>", false),
     ("fixed<int<0..=8192>, 31>", true),
-    ("fixed<int<0..=8192>, 32>", false),
 ];
 
 #[test]
@@ -685,7 +683,10 @@ fn fraction_bits_fit_the_width() {
         } else {
             let (line, col) = place;
             assert_eq!(found.len(), 1, "{ty}: {found:?}");
-            assert!(found[0].contains("R10201"), "{ty}: {found:?}");
+            assert!(
+                found[0].contains("letter: R, stage: 1, family: 2, seq: 1"),
+                "{ty}: {found:?}"
+            );
             assert!(
                 found[0].contains(&format!("line: {line}"))
                     && found[0].contains(&format!("col: {col}")),

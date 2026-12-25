@@ -150,6 +150,9 @@ fn param_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
         }
         [k, rest @ ..] if word(k, rd.src) == Some("shared") && !rest.is_empty() => {
             let text = at_text(rd, rest);
+            if let Some(stop) = body::misfit_stop(rd, k.span(), &text) {
+                return Err(stop);
+            }
             match body::ty_of_text(&text) {
                 Some(_) => Ok(ParamTy::Shared(Symbol::new(
                     text.chars()

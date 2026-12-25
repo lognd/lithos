@@ -209,16 +209,7 @@ fn index(i: usize) -> R<u32> {
 /// `bool`, an integer or `fixed<iN, f>` from its text, spaces dropped.
 pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    let int = |s: &str| -> Option<(i64, i64)> {
-        Some(match s {
-            "i8" => (-128, 127),
-            "i16" => (-32768, 32767),
-            "i32" => (I32_LO, I32_HI),
-            "u8" => (0, 255),
-            "u16" => (0, 65535),
-            _ => return None,
-        })
-    };
+    let int = int_bounds;
     if t == "bool" {
         return Some(Ty::Bool);
     }
@@ -245,7 +236,10 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     let inner = t.strip_prefix("fixed<")?.strip_suffix('>')?;
     let (repr, f) = inner.split_once(',')?;
     let (lo, hi, frac) = match int(repr) {
-        Some((lo, hi)) => (lo, hi, scale_digits(f)?),
+        Some((lo, hi)) => {
+            let f = scale_digits(f)?;
+            frac_fits(lo, hi, f).then_some((lo, hi, f))?
+        }
         None => fixed_int_read(repr, f)?,
     };
     Some(Ty::Num(Num {
@@ -254,6 +248,59 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
         frac,
         dec: 0,
     }))
+}
+
+/// The interval of the integer type `s` (`i8 i16 i32 u8 u16`), the repr of a `fixed<.., f>`.
+fn int_bounds(s: &str) -> Option<(i64, i64)> {
+    Some(match s {
+        "i8" => (-128, 127),
+        "i16" => (-32768, 32767),
+        "i32" => (I32_LO, I32_HI),
+        "u8" => (0, 255),
+        "u16" => (0, 65535),
+        _ => return None,
+    })
+}
+
+/// The fraction bits `f` fit the width of the stored integer `lo..=hi` of `iN` or `uN`: a signed
+/// integer holds at most `N - 1`, an unsigned one `N` (a scale of `2^-f` below the sign bit).
+pub(super) fn frac_fits(lo: i64, hi: i64, f: u8) -> bool {
+    let bits = (i128::from(hi) - i128::from(lo) + 1).ilog2();
+    u32::from(f) <= bits - u32::from(lo < 0)
+}
+
+/// The widest type that fits, `fixed<i16, frac: 15>`, when `text` holds a `fixed<iN, f>` or
+/// `fixed<uN, f>` whose scale is a valid number but does not fit the width.
+pub(super) fn fraction_misfit(text: &str) -> Option<String> {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let mut rest = t.as_str();
+    while let Some(i) = rest.find("fixed<") {
+        rest = &rest[i + "fixed<".len()..];
+        let Some((repr, tail)) = rest.split_once(',') else {
+            continue;
+        };
+        let (Some((lo, hi)), Some(f)) = (
+            int_bounds(repr),
+            wide_scale(tail.split('>').next().unwrap_or("")),
+        ) else {
+            continue;
+        };
+        if !frac_fits(lo, hi, f) {
+            let most = (i128::from(hi) - i128::from(lo) + 1).ilog2() - u32::from(lo < 0);
+            return Some(format!("fixed<{repr}, frac: {most}>"));
+        }
+    }
+    None
+}
+
+/// `R10201 syntax_unexpected` at the start of a type (`at`) whose fraction does not fit its width.
+pub(super) fn misfit_stop(rd: &mut Rd<'_>, at: Span, text: &str) -> Option<Stop> {
+    let fix = fraction_misfit(text)?;
+    Some(rd.user_note(
+        "R10201",
+        at,
+        format!("the fraction of `{text}` does not fit its width: a signed integer holds at most N - 1 fraction bits, an unsigned one N; write at most `{fix}`"),
+    ))
 }
 
 /// The scale `f` of a `fixed<.., f>` or `fixed<.., frac: f>`: digits only (no sign, no point), `0..=31`;
@@ -315,7 +362,7 @@ fn int_range(text: &str) -> Option<Num> {
 }
 
 /// The type written in `ts`, or a refusal naming it.
-fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
+fn read_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
         return Err(Unsup::item(
             "type",
@@ -332,6 +379,9 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     }
     if let Some(n) = int_range(text) {
         return Ok(Ty::Num(n));
+    }
+    if let Some(stop) = misfit_stop(rd, first.span(), text) {
+        return Err(stop);
     }
     ty_of_text(text).ok_or_else(|| {
         let form = word(first, rd.src).unwrap_or(text);
@@ -1665,6 +1715,11 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
             .map(Ty::Num)
             .or_else(|| ty_of_text(&text))
     };
+    if target.is_none()
+        && let Some(stop) = misfit_stop(rd, first.val.span, &text)
+    {
+        return Err(stop);
+    }
     let Some(Ty::Num(to)) = target else {
         return Err(Unsup::new(
             text.clone(),
@@ -2448,4 +2503,13 @@ fn lit_quotient(rd: &mut Rd<'_>, num: Lit, den: Lit, op: DivOp, at: Span) -> R<O
         }
     };
     Ok(Opd::Lit(Lit::whole(m)))
+}
+
+/// A scale as written, `n` or `frac:n`, digits only, any size up to 255 (a misfit check, not a type).
+fn wide_scale(f: &str) -> Option<u8> {
+    let f = f.trim();
+    let f = f.strip_prefix("frac:").map_or(f, str::trim_start);
+    f.bytes()
+        .all(|b| b.is_ascii_digit())
+        .then(|| f.parse().ok())?
 }
