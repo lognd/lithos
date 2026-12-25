@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/quartzite/quartzite-emit/tests/**", "crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-obj/**"]
+at = "2026-12-25T02:15:53Z"
+actor = "logandapp"
+rev = 1

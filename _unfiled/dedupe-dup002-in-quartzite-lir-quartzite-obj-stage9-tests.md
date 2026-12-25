@@ -8,8 +8,9 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T02:15:45Z"
-updated = "2026-12-25T02:15:48Z"
+updated = "2026-12-25T02:15:53Z"
 labels = ["standalone"]
+scope = ["crates/quartzite/quartzite-emit/tests/**", "crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-obj/**"]
 +++
 
 Standalone: refactor chore
