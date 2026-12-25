@@ -7,9 +7,10 @@ outcome = "done"
 priority = "critical"
 class = "expedite"
 points = 1
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-17T20:41:46Z"
-updated = "2026-12-17T21:48:13Z"
+updated = "2026-12-25T06:43:03Z"
 scope = ["docs/spec/CODES.md", "docs/spec/registry/**", "conformance/quartzite/Q25513_duty_out_of_range*/**", "crates/quartzite/qz/tests/pwm_cases.rs", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
