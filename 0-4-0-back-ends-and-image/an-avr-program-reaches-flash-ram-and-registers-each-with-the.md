@@ -30,6 +30,10 @@ target = "01MAP5X84H30Y3DY8QRK5HVD7T"
 kind = "blocked-by"
 target = "01MAP5X91YV2Z91SRXABV7B6CM"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X9P9K4F7RCCR3MR5TSC2"
+
 [[acceptance]]
 text = "A table in flash is read by `lpm` and takes no RAM; a register in reach of `in` and `out` is read and written by them, and one bit in reach of `sbi` is set by it. A 16-bit register is written high byte first and read low byte first, without an interrupt in between."
 bound = false
