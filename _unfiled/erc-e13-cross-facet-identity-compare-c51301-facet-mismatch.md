@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-18T08:10:01Z"
-updated = "2026-12-18T11:51:02Z"
+updated = "2026-12-25T06:44:07Z"
 scope = ["crates/cuprite/cuprite-board/src/facet_consistency.rs", "crates/cuprite/cuprite-board/tests/facet_consistency.rs", "conformance/cuprite/C51301*/**", "conformance/cuprite/_fixtures/pkgs/lib.fx/**", "docs/notes/ERC_E13_E14_GAPS.md", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs"]
 
 [[acceptance]]
