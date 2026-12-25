@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T11:02:24Z"
+digest = "2007d869b436a94128d6274b8375a7977b060687ce9695f19545501768657c1c"
+exit_code = 0
+head = "c8aca4a4b6292c1c6ee26598c5cf8fdfe4d43a60"
+inline = """
+.\r
+----------------------------------------------------------------------\r
+Ran 1 test in 0.695s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/tests/test_settled_words.py"
+size = 103
+status = "measured"
+at = "2026-12-25T11:02:24Z"
+actor = "logandapp"
+rev = 1
