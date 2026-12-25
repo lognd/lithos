@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP541P43S5A2CZKSNPX66J7"
 reporter = "logandapp"
 created = "2026-12-25T08:29:47Z"
-updated = "2026-12-25T08:45:09Z"
+updated = "2026-12-25T08:46:05Z"
 idempotency_key = "plan-1-0-C-141"
 aliases = ["plan C-141"]
 labels = ["1.0", "area-c"]
@@ -21,6 +21,10 @@ target = "01MAP53X42G34AJN4BCGV8PVHS"
 [[links]]
 kind = "blocked-by"
 target = "01MAP53ZFX0RNBK1SF4AY2VJPP"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X7GVG6KQHPS9738X43GG"
 
 [[acceptance]]
 text = "On an ATmega328P the tick count, release counts and stamps are read by lower code inside a region that masks interrupts and restores the status register. A tick at any instruction of such a read gives the old or the new count, never a mixture. A `shared u16` of the program is read and written the same way."
