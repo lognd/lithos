@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:17Z"
-updated = "2026-12-25T08:45:04Z"
+updated = "2026-12-25T08:45:58Z"
 idempotency_key = "plan-1-0-D-134"
 aliases = ["plan D-134"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/apogee_parts.rs"]
@@ -37,6 +37,10 @@ target = "01MAP52XWNEX8XQKMNJYBDQM7Q"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52ZA5C6H0GWWP29W1WRWV"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X4WFPWEJZQS04PGVV8J4"
 
 [[acceptance]]
 text = "Records of 32 bytes with time, height, speed, phase and check sum go to the SPI flash; those of the two seconds before launch come from a ring in RAM. A power cut at any record loses at most that one. The flash is erased before launch, never in flight."
