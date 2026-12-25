@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2026-12-25T08:27:22Z"
-updated = "2026-12-25T08:27:22Z"
+updated = "2026-12-25T08:45:17Z"
 idempotency_key = "plan-1-0-E-111"
 aliases = ["plan E-111"]
 labels = ["1.0", "area-e"]
@@ -31,4 +31,4 @@ Red test: quartzite-mid::runtime::the_panic_path_drives_a_timer_pin_to_its_safe_
 
 Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
 
-Defect 50. In the image of `fade` the path is an empty loop and the LED keeps its duty. `fn panic` in rt/units.rs sees only nets of run arguments; PwmPin has no safe level (board/mod.rs reads `safe(off:)`). Level first, then mode.
+Defect 50. In the image of `fade` the path is an empty loop and the LED keeps its duty. `fn panic` in rt/units.rs sees only nets of run arguments; PwmPin has no safe level (board/mod.rs reads `safe(off:)`). Level first, then mode. The judge is ref/panic_path.py with its vectors (page 14).

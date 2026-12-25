@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3; 23.5.
+
+Red test: quartzite-mid::runtime::the_panic_path_drives_a_timer_pin_to_its_safe_level.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Defect 50. In the image of `fade` the path is an empty loop and the LED keeps its duty. `fn panic` in rt/units.rs sees only nets of run arguments; PwmPin has no safe level (board/mod.rs reads `safe(off:)`). Level first, then mode."""
+new = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3; 23.5.
+
+Red test: quartzite-mid::runtime::the_panic_path_drives_a_timer_pin_to_its_safe_level.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Defect 50. In the image of `fade` the path is an empty loop and the LED keeps its duty. `fn panic` in rt/units.rs sees only nets of run arguments; PwmPin has no safe level (board/mod.rs reads `safe(off:)`). Level first, then mode. The judge is ref/panic_path.py with its vectors (page 14)."""
+at = "2026-12-25T08:45:17Z"
+actor = "logandapp"
+rev = 1
