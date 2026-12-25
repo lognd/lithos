@@ -1,0 +1,6 @@
+error StoreError = Missing;
+fn load(k: u8) -> u8!StoreError;
+fn first(k: u8) -> u8 {
+    let v = match load(k) { ok(x) => x, error(e) => 0 };
+    return v;
+}

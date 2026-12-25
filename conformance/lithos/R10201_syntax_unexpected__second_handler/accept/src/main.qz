@@ -1,0 +1,7 @@
+error StoreError = Missing;
+fn slot(k: u8) -> ?u8;
+fn load(k: u8) -> u8!StoreError;
+fn first(k: u8) -> u8 {
+    let v = slot(k) orelse (load(k) catch 0);
+    return v;
+}

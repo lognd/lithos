@@ -1,0 +1,6 @@
+error StoreError = Missing;
+fn load(k: u8) -> u8!StoreError;
+fn first(k: u8) -> u8 {
+    let v = load(k) catch |e| { 0 };
+    return v;
+}

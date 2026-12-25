@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10102_reserved_word_as_name__catch/
+schema = 1
+code = "R10102"
+slug = "reserved_word_as_name"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:7"
+message_contains = ["name position"]
+witness = {}
+[accept]
+allow = []

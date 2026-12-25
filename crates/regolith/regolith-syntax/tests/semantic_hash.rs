@@ -277,3 +277,18 @@ fn vector_sources_invariant_under_gap_rewrites() {
     }
     assert!(n > 90);
 }
+
+/// `catch` is a handler like `orelse` (row R7-01) and has a node of its own in the K7 Tag table:
+/// the same children under another tag, so the two words never share a hash.
+#[test]
+fn catch_has_a_node_of_its_own() {
+    assert_eq!(
+        sx("a catch b").unwrap(),
+        "(catch (path \"quartzite:esc.current.a\") (path \"quartzite:esc.current.b\"))"
+    );
+    assert_eq!(
+        sx("a orelse b").unwrap(),
+        "(orelse (path \"quartzite:esc.current.a\") (path \"quartzite:esc.current.b\"))"
+    );
+    assert_ne!(hash("a catch b"), hash("a orelse b"));
+}

@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10201_syntax_unexpected__second_handler/
+schema = 1
+code = "R10201"
+slug = "syntax_unexpected"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:5:36"
+message_contains = ["grammar does not allow"]
+witness = {}
+[accept]
+allow = []
