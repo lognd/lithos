@@ -14,10 +14,6 @@ aliases = ["plan V-045"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/dac.rs", "creates:crates/quartzite/quartzite-world/tests/dac.rs"]
 scope = ["crates/quartzite/quartzite-world/src/st/dac.rs", "crates/quartzite/quartzite-world/tests/dac.rs"]
 
-[[links]]
-kind = "blocked-by"
-target = "01MAP4ZA64HR47844EVV9NF48Z"
-
 [[acceptance]]
 text = "The light dimmer of grow_node shows half of the reference on net `led_ctl` for half scale, within one count. A write of the holding register shows after one clock without a trigger, and only at the trigger with one."
 bound = false
