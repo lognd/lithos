@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-19T02:22:05Z"
-updated = "2026-12-19T01:55:36Z"
+updated = "2026-12-25T06:46:43Z"
 labels = ["expedite_reason=qnv3y2v_overdue"]
 scope = ["docs/using_lithos.md", "docs/using_cup.md", "examples/hello/README.md"]
 
