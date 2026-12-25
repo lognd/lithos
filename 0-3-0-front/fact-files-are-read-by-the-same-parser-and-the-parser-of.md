@@ -26,6 +26,10 @@ target = "01MAP52HN815RDTJNZ6TA5FDH7"
 kind = "blocked-by"
 target = "01MAP5WSTXH4Z6C9GR2H0316F7"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WT4P7ZB3QDPFNHJSJTPE"
+
 [[acceptance]]
 text = "Every `.qzp` and `.qzf` file of the examples and of conformance gives the same fact base as before (its printed form is compared); a fact word misspelt in a register row is R10212 at that word."
 bound = false
