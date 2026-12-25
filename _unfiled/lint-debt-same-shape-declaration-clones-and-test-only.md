@@ -6,9 +6,10 @@ category = "done"
 outcome = "wont-fix"
 priority = "medium"
 points = 3
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-15T04:07:50Z"
-updated = "2026-12-15T04:21:25Z"
+updated = "2026-12-25T06:39:32Z"
 labels = ["debt"]
 scope = ["crates/**"]
 +++
