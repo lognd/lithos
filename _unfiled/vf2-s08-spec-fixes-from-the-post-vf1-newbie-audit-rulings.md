@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-19T12:18:09Z"
-updated = "2026-12-19T12:45:56Z"
+updated = "2026-12-25T06:47:45Z"
 scope = ["docs/spec/**", "conformance/quartzite/**", "changelog.d/01MA73SX85JQ552J5ZB7KF1HB1.*"]
 
 [[acceptance]]
