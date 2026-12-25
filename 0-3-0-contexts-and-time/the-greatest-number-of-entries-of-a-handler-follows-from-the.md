@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:29:30Z"
-updated = "2026-12-25T08:45:06Z"
+updated = "2026-12-25T08:46:00Z"
 idempotency_key = "plan-1-0-C-083"
 aliases = ["plan C-083"]
 labels = ["1.0", "area-c"]
@@ -21,6 +21,10 @@ target = "01MAP4YVM3MVRD1KRSZX6K3BZV"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5270KARRM0X0HG9N0AEV2"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WECRGRM1WTHZGHH5CWW9"
 
 [[acceptance]]
 text = "A receive handler at 115,200 baud 8N1 has the spacing 86.8 us in the table, the one of a CAN controller the time of its shortest frame, a timer claimed with a range of rates the shortest period of that range. Nobody writes a rate for a source whose claim states it."
