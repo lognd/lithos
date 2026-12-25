@@ -8,15 +8,11 @@ points = 1
 parent = "01MAP54PN6FZ7MF286AK2N937H"
 reporter = "logandapp"
 created = "2026-12-25T08:30:49Z"
-updated = "2026-12-25T08:30:49Z"
+updated = "2026-12-25T08:45:15Z"
 idempotency_key = "plan-1-0-D-034"
 aliases = ["plan D-034"]
 labels = ["1.0", "area-d", "creates:packages/boards/**", "creates:docs/tutorial/**"]
 scope = ["examples/blinky/**", "README.md", "packages/boards/**", "docs/tutorial/**"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
