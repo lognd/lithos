@@ -2,7 +2,7 @@
 id = "01MANFQ6JQRREXH7S5JN3AJF87"
 title = "dedupe DUP002 in quartzite-lir, quartzite-obj, stage9 tests"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
