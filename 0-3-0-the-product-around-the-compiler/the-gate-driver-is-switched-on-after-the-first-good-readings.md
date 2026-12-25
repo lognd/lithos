@@ -8,15 +8,11 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:01Z"
-updated = "2026-12-25T08:29:01Z"
+updated = "2026-12-25T08:45:00Z"
 idempotency_key = "plan-1-0-D-113"
 aliases = ["plan D-113"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/esc_starts.rs"]
 scope = ["examples/bldc_esc/firmware/**", "crates/quartzite/qz/tests/esc_starts.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
