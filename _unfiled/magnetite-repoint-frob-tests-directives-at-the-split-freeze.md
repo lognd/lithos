@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-24T22:49:58Z"
-updated = "2026-12-24T23:06:29Z"
+updated = "2026-12-25T06:49:30Z"
 labels = ["standalone", "creates:crates/lithos/magnetite/src/lib.rs"]
 scope = ["crates/lithos/magnetite/src/lib.rs"]
 
