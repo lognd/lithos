@@ -281,7 +281,7 @@ pub(super) fn fraction_misfit(text: &str) -> Option<String> {
         };
         let (Some((lo, hi)), Some(f)) = (
             int_bounds(repr),
-            wide_scale(tail.split('>').next().unwrap_or("")),
+            scale_upto(255, tail.split('>').next().unwrap_or("")),
         ) else {
             continue;
         };
@@ -306,10 +306,15 @@ pub(super) fn misfit_stop(rd: &mut Rd<'_>, at: Span, text: &str) -> Option<Stop>
 /// The scale `f` of a `fixed<.., f>` or `fixed<.., frac: f>`: digits only (no sign, no point), `0..=31`;
 /// the label `frac:` is the same scale.
 pub(super) fn scale_digits(f: &str) -> Option<u8> {
+    scale_upto(31, f)
+}
+
+/// A scale as written, `n` or `frac:n`, digits only, at most `max`.
+fn scale_upto(max: u8, f: &str) -> Option<u8> {
     let f = f.trim();
     let f = f.strip_prefix("frac:").map_or(f, str::trim_start);
     let digits = f.bytes().all(|b| b.is_ascii_digit());
-    digits.then(|| f.parse().ok())?.filter(|f| *f <= 31)
+    digits.then(|| f.parse().ok())?.filter(|f| *f <= max)
 }
 
 /// `fixed<int<lo..=hi>, f>` from the text of its repr and of its `f`: the mantissa interval and the
@@ -2503,13 +2508,4 @@ fn lit_quotient(rd: &mut Rd<'_>, num: Lit, den: Lit, op: DivOp, at: Span) -> R<O
         }
     };
     Ok(Opd::Lit(Lit::whole(m)))
-}
-
-/// A scale as written, `n` or `frac:n`, digits only, any size up to 255 (a misfit check, not a type).
-fn wide_scale(f: &str) -> Option<u8> {
-    let f = f.trim();
-    let f = f.strip_prefix("frac:").map_or(f, str::trim_start);
-    f.bytes()
-        .all(|b| b.is_ascii_digit())
-        .then(|| f.parse().ok())?
 }
