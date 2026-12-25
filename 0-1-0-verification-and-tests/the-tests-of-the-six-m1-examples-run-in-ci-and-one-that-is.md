@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
 reporter = "logandapp"
 created = "2026-12-25T08:27:38Z"
-updated = "2026-12-25T08:44:54Z"
+updated = "2026-12-25T08:45:42Z"
 idempotency_key = "plan-1-0-V-008"
 aliases = ["plan V-008"]
 labels = ["1.0", "area-v"]
@@ -41,6 +41,10 @@ target = "01MAP4ZVPATWMVCCW1YW5MB94Z"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZX2KF9G2E001FB3V1BHP"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WGXAEFBB4FTVS275XT9B"
 
 [[acceptance]]
 text = "CI checks, builds and tests a copy of each example with `cup` and `qz` of the same commit. The job is red when `not executed` is not 0 for blinky, hello_blink, hello, fade, button or adc_batt; the four larger ones stand in a list of exceptions that may only get shorter."
