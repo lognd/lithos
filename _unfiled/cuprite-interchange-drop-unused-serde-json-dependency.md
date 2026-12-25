@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-16T01:14:30Z"
-updated = "2026-12-16T01:29:58Z"
+updated = "2026-12-25T06:40:44Z"
 labels = ["creates:changelog.d/*"]
 scope = ["crates/cuprite/cuprite-interchange/Cargo.toml", "Cargo.lock", "changelog.d/*"]
 
