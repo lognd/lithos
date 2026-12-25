@@ -4,10 +4,11 @@ title = "Q10301 none member refused in item and expression forms; Q07011 at the 
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T00:40:42Z"
-updated = "2026-12-25T00:40:47Z"
+updated = "2026-12-25T00:40:48Z"
 labels = ["standalone", "creates:crates/quartzite/quartzite-front"]
 scope = ["crates/quartzite/quartzite-front"]
 
