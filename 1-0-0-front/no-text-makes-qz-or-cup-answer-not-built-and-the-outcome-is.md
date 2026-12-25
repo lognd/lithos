@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP5505M3YX66THCNHZ7VADQ"
 reporter = "logandapp"
 created = "2026-12-25T08:30:46Z"
-updated = "2026-12-25T08:30:46Z"
+updated = "2026-12-25T08:45:15Z"
 idempotency_key = "plan-1-0-F-060"
 aliases = ["plan F-060"]
 labels = ["1.0", "area-f"]
 scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/qz/src/report.rs", "docs/spec/lithos/10_tools/10_1_lithos_cli.md"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
