@@ -15,7 +15,7 @@ const RUN: [&str; 1] = ["Q10321_spelling_deleted_policy_entry"];
 /// `(case dir, needs)`: the case is written, its emitter is not built or does not yet agree.
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
-const PENDING: [(&str, &str); 49] = [
+const PENDING: [(&str, &str); 65] = [
     // observed: refuse Q10301 at the case position (holds)
     //           accept not built `fn`
     (
@@ -300,6 +300,70 @@ const PENDING: [(&str, &str); 49] = [
     (
         "Q20316_spelling_tf_uppercase_type",
         "emitter ticket unfiled: Q20316",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__await_within",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__block",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__block_optional",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__call_within",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__catch_on_optional",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__chain",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__chain_optional",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__continue",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__continue_optional",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__latest_get",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__queue_push",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__return",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__return_optional",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__sensor_read",
+        "emitter ticket unfiled: Q20324",
+    ),
+    (
+        "Q20324_spelling_orelse_or_catch__within_block",
+        "emitter ticket unfiled: Q20324",
     ),
 ];
 
