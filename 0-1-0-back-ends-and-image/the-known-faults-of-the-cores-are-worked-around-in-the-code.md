@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP4YTYH0FAGNFJDT09QEHW0"
 reporter = "logandapp"
 created = "2026-12-25T08:27:41Z"
-updated = "2026-12-25T08:44:55Z"
+updated = "2026-12-25T08:45:43Z"
 idempotency_key = "plan-1-0-B-024"
 aliases = ["plan B-024"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-native/tests/errata.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-native/src/thumb.rs", "crates/quartzite/qua
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZG8S32VGD4ZSS1HV858E"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WH7EB1FDC707A6RFM58E"
 
 [[acceptance]]
 text = "A table lists each published fault of the Cortex-M4 of the G474 and of the Cortex-M0+ and AVR cores of the other parts that concerns instructions or exceptions, with `cannot happen` and the reason, or what we emit. Each handler on the Cortex-M4 ends with `dsb`, and the image check asks for it."
