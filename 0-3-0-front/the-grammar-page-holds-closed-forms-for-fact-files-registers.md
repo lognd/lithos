@@ -22,6 +22,10 @@ target = "01MAP4ZKNWF6AAAD8P5R4W60V8"
 kind = "blocked-by"
 target = "01MAP5WSTXH4Z6C9GR2H0316F7"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WT4P7ZB3QDPFNHJSJTPE"
+
 [[acceptance]]
 text = "Each item of a `.qzp` and `.qzf` file has one production; a register row without an access word, a field without a width and a sequence step without its `;` are refused by both engines; every fact file of the repository parses."
 bound = false
