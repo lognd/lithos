@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 created = "2026-12-18T20:57:28Z"
-updated = "2026-12-24T19:25:42Z"
+updated = "2026-12-25T06:46:03Z"
 labels = ["creates:conformance/quartzite/Q68201_panic_site_over_budget__*/**", "creates:conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 scope = ["conformance/quartzite/Q68201_panic_site_over_budget__*/**", "conformance/quartzite/Q22201_storage_layout_migration_missing__*/**"]
 
