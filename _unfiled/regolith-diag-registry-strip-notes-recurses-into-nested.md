@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-19T10:02:58Z"
-updated = "2026-12-19T10:26:18Z"
+updated = "2026-12-25T06:47:36Z"
 scope = ["crates/regolith/regolith-diag/**"]
 
 [[acceptance]]
