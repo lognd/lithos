@@ -35,16 +35,16 @@ any datasheet.
 ## What the firmware has (quartzite, firmware/grow.qz)
 
 Built and lowered: a 1 kHz tick on tim6, tim1 (1 kHz, step pulse on ch1, heater duty on ch2), tim8 (50 Hz, servo on
-ch1), an ADC take on adc1 triggered by tim8 with three sense chains (soil, 12 V input, heater NTC divider), the encoder
+ch1), an ADC claim on adc1 triggered by tim8 with three sense chains (soil, 12 V input, heater NTC divider), the encoder
 count on tim3, a `control` task released by `adc1.eos` (heater runaway interlock and thermostat band, a PID value
-that is computed but not applied, pump on a soil threshold), a `shade_ctl` task, and a watchdog supervision root.
+that is computed but not applied, pump on a soil threshold), a `shade_ctl` task, and a `watchdog` line.
 The heater temperature is the NTC divider voltage (no temperature unit exists in the toolchain).
 
 ## Not checked or not lowered
 
 Not built (written in firmware/not_built/*.draft, which qz does not read; each .draft file names the refusal it got in its own header):
 - I3C. The spec has no I3C form at all; I2C is what the board uses.
-- I2C bus take and the sensor `part(..)` takes, the part profiles they need, and so every sensor and the EEPROM.
+- I2C bus claim and the sensor `part(..)` claims, the part profiles they need, and so every sensor and the EEPROM.
 - UART (RS-485 Modbus-style link), FDCAN node, DAC dimmer, SPI display, the SPI stepper driver, the fan PWM on tim2
   (a general-purpose timer cannot be taken), the tachometer capture, the RTC.
 - The PID value does not drive the heater: it cannot reach a single channel; the heater runs a fixed

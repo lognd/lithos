@@ -1,6 +1,6 @@
 // NOT BUILT, NOT CHECKED. The button program of quartzite first programs 2, kept as text because this toolchain
 // cannot build it. `qz` does not read this file. It is the release form of the program: the profile line is deleted
-// and each decision it would default is written (the runtime, `let cause`, the waiver, `supervise`), as in examples/blinky.
+// and each decision it would default is written (the runtime, `let cause`, the waiver, `watchdog`), as in examples/blinky.
 //
 // First refusal, with the file saved as button/button.qz (no code: an uncoded `not built` line, exit 3):
 //   qz: not built: button/button.qz:2:208: `..=` is not built by this toolchain: `..=` here; this toolchain reads a value: a path, a call, `[..]`, a number, a quantity or a string
@@ -36,4 +36,4 @@ task button(btn: Input, led: Output) {
     if pressed and not was { on = not on; led.set(on); }
 }
 run button(board.btn, board.led) every 5ms budget 10us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf button; }
+watchdog board.iwdg every 250ms startup 1.5s { watch button; }

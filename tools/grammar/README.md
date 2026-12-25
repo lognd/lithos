@@ -13,7 +13,7 @@ and an older copy were not imported). Python standard library only, run as
 | `check_grammar.py <spec> [--corpus <conformance>] [--report T] [--baseline T] [--quiet]` | closure, every tagged fence, 192 seed cases, CST checks, step 6, baseline ratchet | patched (below) |
 | `peg.py` | grammar loader, closure check, packrat matcher, refusal selection, tree matcher | byte copy |
 | `cst_checks.py` | CST checks 1, 3, 5, 6, 9, 10, 13, the galena `params` part of 7, `Q10339` | patched (below) |
-| `step6.py` | Refusals step 6 marker predicates (17 rows) | byte copy |
+| `step6.py` | Refusals step 6 marker predicates (16 rows) | patched (below) |
 | `check_keywords.py <spec>` | registry words vs parsed blocks, meanings, homonyms | stack-size patch only |
 | `gen_keywords.py <spec> --check`, `gen_keywords_tsv.py <spec> --check` | keywords.md generated block; tsv bootstrap | byte copy. WITHOUT `--check` `gen_keywords.py` REWRITES docs/spec keywords.md: always pass `--check` |
 | `keywords_allow.tsv`, `baseline.tsv` | allow list; empty baseline (header only) | byte copy |
@@ -37,6 +37,8 @@ Patches to the copies (diff against the source is exactly these):
    `NOT_EMITTED` (decision N14-L442) lists the lexical codes held only by `regolith-syntax`, whose corpus
    refuse files must parse here; `cst_checks.py` raises `Q10339 spelling_bang_noreturn` and leaves `220R`,
    `4k7` in a quartzite file to `Q20308`, `Q20315` (N14-Q182).
+6. Decision N14-M276: `watchdog` heads an item again, so `step6.py` has no predicate for the retired `Q10347`;
+   the seeds that tested a comment in front of it use `Q10311`.
 
 Source sha256 (of the originals):
 

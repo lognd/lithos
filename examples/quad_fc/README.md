@@ -64,7 +64,7 @@ not a release input: N checks not run
   2.5 ms after the store, as the `commit` lines say.
 - `guard` every 10 ms: reads the battery sense chain and writes `mode = 2` (failsafe) under `lock`
   when the divided pin voltage is below 3300 mV.
-- `status` every 500 ms: toggles an LED. A `supervise` tree over the three tasks on `board.iwdg`.
+- `status` every 500 ms: toggles an LED. A `watchdog` line over the three tasks on `board.iwdg`.
 - `att`, `sp`: shared setpoint and attitude records; no writer is built (see below).
 
 ## Not built (see `firmware/gaps/sensors_and_links.qz.txt` for each line and its diagnostic)
@@ -92,7 +92,7 @@ not a release input: N checks not run
 ```
 lithos.toml                           the only workspace manifest
 board/quad_fc.cup                     the board (cuprite)
-firmware/fc.qz                        runtime, takes, tasks, supervision
+firmware/fc.qz                        runtime, claims, tasks, watchdog
 firmware/prelude.qz                   constants, layouts, shared state, mixers
 firmware/tests/battery_failsafe.qz    the intended low-battery test (not run)
 firmware/gaps/*.qz.txt                the intended code the build does not lower, with diagnostics

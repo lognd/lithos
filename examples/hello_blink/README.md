@@ -57,5 +57,5 @@ must be refused as `C50301 driver_contention`. `cup check` lists `test` among th
 `refinement/README.md` lists the drafts of `blink.qz`: step 1 starts with a generous `budget 100us` and a slow
 watchdog; step 2 tightens the budget; the live file tightens the watchdog. It also lists the ways to break the
 example on purpose (a misspelt pin, a deleted budget, a second driver) with the output each gives. Supervision
-cannot be omitted at any step: a program with an `every` task and no `supervise` root is refused as
+cannot be omitted at any step: a program with an `every` task and no `watchdog` line is refused as
 `Q37202 decision_watchdog_missing`.

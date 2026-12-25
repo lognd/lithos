@@ -1,11 +1,11 @@
 // I2C sensors: temperature and humidity (0x44), CO2 (0x62), light (0x10), configuration EEPROM (0x50).
-// refused: `board.i2c1.take(..)`: a peripheral take is not built (quartzite 5.1a)                      -- exit 3
-// refused: `board.i2c1.part(..)`: this toolchain reads `board.reset_cause`, a PWM take, a converter
-//          take, a channel read or an encoder count here                                              -- exit 3
+// refused: `board.i2c1.claim(..)`: a peripheral claim is not built (quartzite 5.1a)                      -- exit 3
+// refused: `board.i2c1.part(..)`: this toolchain reads `board.reset_cause`, a PWM claim, a converter
+//          claim, a channel read or an encoder count here                                              -- exit 3
 // Each part needs a part profile (.qzp, spec 12.3) authored from its datasheet; none is written, so the
 // registers, the settle times and the init order of these parts are not stated anywhere in this example.
-let i2c = board.i2c1.take(speed: 400kHz);
+let i2c = board.i2c1.claim(speed: 400kHz);
 let th = board.i2c1.part(temp_rh_i2c, at: 0x44, rail: v3v3) on .init_error -> degrade;
 let co2 = board.i2c1.part(co2_i2c, at: 0x62, rail: v3v3);
 let lux = board.i2c1.part(light_i2c, at: 0x10, rail: v3v3);
-// I3C: there is no I3C take, part or bus form in the spec at all.
+// I3C: there is no I3C claim, part or bus form in the spec at all.

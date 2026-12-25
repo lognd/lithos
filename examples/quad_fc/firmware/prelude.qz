@@ -3,7 +3,7 @@
 const rate_cfg: PidCfg<A<fixed<i16, frac: 11>>, V<fixed<i16, frac: 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
 layout Att { roll: A<fixed<i16, frac: 11>>, pitch: A<fixed<i16, frac: 11>> }   // 32 bits: a 48-bit layout is refused (decision N14-Q248)
 shared att: Att = Att(roll: 0A, pitch: 0A);   // estimator output; no writer is built (see README, gaps)
-shared sp: Att = Att(roll: 0A, pitch: 0A);    // pilot setpoint; no writer is built (the RC receiver take is not built)
+shared sp: Att = Att(roll: 0A, pitch: 0A);    // pilot setpoint; no writer is built (the RC receiver claim is not built)
 shared mode: i32 = 0;                         // arming state: 0 disarmed, 1 armed, 2 failsafe (enum is not built)
 fn mix4(ur: V<fixed<i16, frac: 11>>, up: V<fixed<i16, frac: 11>>) -> fixed<i16, frac: 13> {   // motor 4 of the x-frame: a scalar duty, one channel
     return (1/2 + (0V - ur - up) / 24V).to(fixed<i16, frac: 13>, .round, .sat);

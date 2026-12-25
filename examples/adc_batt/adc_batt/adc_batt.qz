@@ -17,10 +17,10 @@ runtime {
 }
 let cause = board.reset_cause;
 
-// The battery divider is the board's `sense_chain batt_chain` (net `batt_div`, pa0 bound `as adc1.in1`). The sensor take names the
+// The battery divider is the board's `sense_chain batt_chain` (net `batt_div`, pa0 bound `as adc1.in1`). The sensor claim names the
 // net, a bandwidth and an alias margin; the divider ratio is the board's toleranced fact (1% resistors), so
 // it stays an interval and no division is written here.
-let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
+let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let batt = adc1.ch(1).sense(from: board.batt_chain, bandwidth: 5Hz, alias_margin: 20dB);
 
 task report(batt: Sensor<auto>) {
@@ -28,4 +28,4 @@ task report(batt: Sensor<auto>) {
 }
 run report(batt) every 1s budget 100us;
 
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf report; }
+watchdog board.iwdg every 250ms startup 1.5s { watch report; }

@@ -9,9 +9,9 @@ runtime {
 }
 let cause = board.reset_cause;
 
-let tim1 = board.tim1.take(at: 1kHz +/- 1%, count: .edge, break: .outputs_disabled);
-let tim8 = board.tim8.take(at: 50Hz +/- 1%, count: .edge, break: .outputs_disabled);
-let adc1 = board.adc1.take(trigger: tim8.update, offset: 0ns, sample_time: 0.5us);
+let tim1 = board.tim1.claim(at: 1kHz +/- 1%, count: .edge, break: .outputs_disabled);
+let tim8 = board.tim8.claim(at: 50Hz +/- 1%, count: .edge, break: .outputs_disabled);
+let adc1 = board.adc1.claim(trigger: tim8.update, offset: 0ns, min_sample_time: 0.5us);
 let soil = adc1.ch(6).sense(from: board.soil, bandwidth: 5Hz, alias_margin: 20dB);
 let v_in = adc1.ch(1).sense(from: board.v_in, bandwidth: 5Hz, alias_margin: 20dB);
 let t_heater = adc1.ch(7).sense(from: board.t_heater, bandwidth: 5Hz, alias_margin: 20dB);
@@ -32,4 +32,4 @@ task shade_ctl(shade: Pwm) {
 }
 adc1.eos -> run control(t_heater, soil, setpoint, heat, board.pump_gate) deadline 10ms budget 200us;   // released by the sequence tim8.update triggered: 50 Hz, no tick (22.2)
 run shade_ctl(shade) every 100ms deadline 100ms budget 50us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf control; leaf shade_ctl; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch control; watch shade_ctl; }

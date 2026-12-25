@@ -112,7 +112,6 @@ def q10315(t, p):
                 k -= 1
         return bool(rx.match(t, stmt_start(t, max(k, 0))))
     return False
-def q10347(t, p): return word_at(t, p) == 'watchdog' and starts_item(t, p)
 def q10301(t, p):
     if word_at(t, p) != 'none': return False
     tb, s = tok_before(t, p)
@@ -131,7 +130,7 @@ def q10333(t, p): return word_at(t, p) == 'remask' and next_word(t, p) == 'never
 def q10350(t, p): return word_at(t, p) == 'priority' and re.compile(r'priority\s*:\s*-?\s*\d').match(t, p) is not None
 IMPL = {'Q10311': q10311, 'Q10302': q10302, 'Q10317': q10317, 'Q10316': q10316, 'Q10208': q10208, 'Q10209': q10209,
         'Q10308': q10308, 'Q10328': q10328, 'Q10324': q10324, 'Q10339': q10339, 'Q10318': q10318, 'Q10329': q10329,
-        'Q10315': q10315, 'Q10347': q10347, 'Q10301': q10301, 'Q10333': q10333, 'Q10350': q10350}
+        'Q10315': q10315, 'Q10301': q10301, 'Q10333': q10333, 'Q10350': q10350}
 def check(rs):
     codes = [r[0] for r in rs]
     return ['step-6 row with no predicate: ' + c for c in codes if c not in IMPL] + \

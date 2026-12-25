@@ -6,7 +6,7 @@ programs, built as a workspace.
 ```
 lithos.toml                     the only workspace manifest
 board/first_fade.cup            the board: the led net on u2.pa5 as tim2.ch1
-fade/fade.qz                    the firmware: take tim2 at 1 kHz, one pwm channel, a task that steps the duty every 100 ms
+fade/fade.qz                    the firmware: claim tim2 at 1 kHz, one pwm channel, a task that steps the duty every 100 ms
 fade/tests/fade_steps.qz        a simulation test (not run)
 pkgs/                           vendored packages, with the edits below
 ```
@@ -36,7 +36,7 @@ These rows are fixture values, not verified against a data sheet.
 
 ## What is checked today
 
-- `qz check` accepts the take, the channel and the eight commits (it prints `pwm tim2: 1000 Hz edge ...` and a
+- `qz check` accepts the claim, the channel and the eight commits (it prints `pwm tim2: 1000 Hz edge ...` and a
   `commit fade:` line); `build` writes the ELF.
 - A duty must be a literal or a call: a state variable or an array index as the duty is refused (not built), so the
   steps are an `if` ladder over a counter.

@@ -9,13 +9,13 @@ runtime {
     panic: reset_after(blackbox), timing: measured,
 }
 let cause = board.reset_cause;
-let tim1 = board.tim1.take(at: 400Hz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // ESC pulse rate; DShot is not expressible (gaps/escs.txt)
+let tim1 = board.tim1.claim(at: 400Hz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // ESC pulse rate; DShot is not expressible (gaps/escs.txt)
 let m1 = tim1.ch(1).pwm(out: board.esc1);
 let m2 = tim1.ch(2).pwm(out: board.esc2);
 let m3 = tim1.ch(3).pwm(out: board.esc3);
 let m4 = tim1.ch(4).pwm(out: board.esc4);   // motor 4 is a single channel: it takes a scalar duty (mix4), not a Duty3
 let pwm = std.pwm3(m1, m2, m3, max: 95%);   // std.pwm3 is the only group, so the control loop drives three motors
-let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
+let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let vb = adc1.ch(1).sense(from: board.v_batt, bandwidth: 10Hz, alias_margin: 20dB);   // battery voltage through the board divider chain
 task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>, m4: Pwm) {
     static st_r: PidState<V<fixed<i16, frac: 11>>> = .zero;
@@ -35,4 +35,4 @@ task status(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on
 run rate_loop(att, sp, pwm, m4) every 1ms deadline 1ms budget 200us;
 run guard(vb, mode) every 10ms deadline 10ms budget 50us;
 run status(board.led0) every 500ms deadline 500ms budget 20us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf rate_loop; leaf guard; leaf status; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch rate_loop; watch guard; watch status; }

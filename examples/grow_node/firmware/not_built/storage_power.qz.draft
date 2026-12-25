@@ -1,7 +1,7 @@
 // Versioned configuration record on the EEPROM, locks, modes, identity and fault records, sleep and wake.
 // refused: `layout Settings: le version 1 store two_slot { .. }` -- `:` is not built by this toolchain (layout <name> { .. } only)
 // refused: items `lock`, `calibration`, `event`, `mode` -- "this toolchain reads the items use, policy, runtime, let, task, run,
-//          supervise, unmodelled, require, progress and variant"
+//          watchdog, unmodelled, require, progress and variant"
 // refused: `sleep(..)` statement; `std.publish(..)`; `int<..>` as a `static` type.
 layout Settings: le version 1 store two_slot { t_air: int<0..=400>, rh_max: int<0..=100>, node_id: int<1..=247> }
 lock cfg_lock spin <= 40us;

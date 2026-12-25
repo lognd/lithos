@@ -8,9 +8,9 @@ runtime {
     panic: reset_after(blackbox), timing: measured,
 }
 let cause = board.reset_cause;
-let tim1 = board.tim1.take(at: 50Hz +/- 0.5%, count: .edge, repeat: 1);
+let tim1 = board.tim1.claim(at: 50Hz +/- 0.5%, count: .edge, repeat: 1);
 let servo = tim1.ch(1).pwm(out: board.servo_pwm);
-let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 500ns);
+let adc1 = board.adc1.claim(trigger: tim1.update, offset: 0ns, min_sample_time: 500ns);
 let v_batt = adc1.ch(1).sense(from: board.v_batt, bandwidth: 20Hz, alias_margin: 20dB);
 let cont_a = adc1.ch(2).sense(from: board.cont_a, bandwidth: 50Hz, alias_margin: 20dB);
 let cont_b = adc1.ch(6).sense(from: board.cont_b, bandwidth: 50Hz, alias_margin: 20dB);
@@ -20,7 +20,7 @@ task monitor(v: Sensor<auto>, ca: Sensor<auto>, cb: Sensor<auto>, cause: &ResetC
     let b = cb.read() orelse return;
 }
 adc1.eos -> run monitor(v_batt, cont_a, cont_b, &cause) deadline 5ms budget 100us;
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; leaf flight; }
+watchdog board.iwdg every 250ms startup 1.5s window 50% { watch monitor; watch flight; }
 task flight(f: Latest<Fix>) {
     static ticks: u16 = 0;                                   // flight ticks since boot; the phase logic is in gaps/flight_machine.qz.gap
     let x = f.get() orelse return;

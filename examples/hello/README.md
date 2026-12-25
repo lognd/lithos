@@ -38,7 +38,7 @@ about 0.02 percent off the 115200 asked.
 
 ## What works
 
-- `board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10)` is checked
+- `board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10)` is checked
   and lowered: clock gate, the divisor (115176 baud given, within the 2 percent limit), frame, enables and
   the pin functions are in the image.
 

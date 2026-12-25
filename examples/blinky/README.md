@@ -42,7 +42,7 @@ The `runtime { .. }` block of `blinky/blinky.qz` says what the generated runtime
   `0x7000` to `0x7fff`, the upper end excluded (the same spelling as intervals, lithos 3.4;
   the placement rule is quartzite s24).
 
-`startup 1.5s` on the `supervise` line is the time the watchdog allows from reset to the first
+`startup 1.5s` on the `watchdog` line is the time the watchdog allows from reset to the first
 kick (quartzite 21.4).
 
 ## What is checked today

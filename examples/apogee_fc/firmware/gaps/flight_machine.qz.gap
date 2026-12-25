@@ -13,6 +13,6 @@ run flight(fix) every 1ms deadline 1ms budget 200us;
 // The pyro and bus parts the design needs (spec forms; each refused by qz):
 //   let sq_a = board.pyro_a.one_shot();                    // quartzite 19.4
 //   let baro_a = board.i2c1.part(bmp390, at: 0x76, ..);    // quartzite 12.3
-//   let uart = board.usart2.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa2, rx: board.pa3);
+//   let uart = board.usart2.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa2, rx: board.pa3);
 //   event launch; event apogee; mode pad entry case pm.run { on .launch -> flight; }
 //   mode flight case pm.run { arms [sq_a, sq_b]; on .landed -> pad; }

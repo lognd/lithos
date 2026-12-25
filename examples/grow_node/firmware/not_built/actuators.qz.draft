@@ -1,10 +1,10 @@
 // Fan PWM with tachometer capture, DAC grow-light dimmer, stepper vent over SPI + step/dir, SPI display.
-// refused: `board.tim2.take(..)`: a peripheral take is not built (quartzite 5.1a)  -- exit 3 (tim2 is a general-purpose timer)
-// refused: `.capture(..)` and `board.dac1.take()` and `board.spi1.part(..)`, `board.spi2.part(..)` as in sensors.qz.draft.
-let tim2 = board.tim2.take(at: 25kHz +/- 1%, count: .edge);
+// refused: `board.tim2.claim(..)`: a peripheral claim is not built (quartzite 5.1a)  -- exit 3 (tim2 is a general-purpose timer)
+// refused: `.capture(..)` and `board.dac1.claim()` and `board.spi1.part(..)`, `board.spi2.part(..)` as in sensors.qz.draft.
+let tim2 = board.tim2.claim(at: 25kHz +/- 1%, count: .edge);
 let fan = tim2.ch(1).pwm(out: board.fan_pwm);
 let tach = tim2.ch(2).capture(on: board.fan_tach, edge: .rising);          // spec 12.1 capture form
-let led_dac = board.dac1.take();
+let led_dac = board.dac1.claim();
 let disp = board.spi1.part(disp_st7735, cs: board.disp_cs, sck: 8MHz);
 let stepper = board.spi2.part(stepper_drv_spi, cs: board.step_cs, sck: 1MHz);
 board.btn.falling -> on_btn(board.pump_gate) every >= 10ms budget 2us;    // refused: item `board` is not built (only adc1.eos -> run is built)

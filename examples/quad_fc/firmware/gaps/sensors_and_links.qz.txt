@@ -3,37 +3,37 @@
 // The extension is .txt on purpose: qz reads *.qz and these lines would stop the build.
 
 // -- IMU over SPI1 (gyro, accel, data-ready on pc4)
-// qz: not built: `board` is not built by this toolchain: the value `board.spi1.part(..)`; this toolchain reads `board.reset_cause`, a PWM take, a converter take, a channel read or an encoder count here
+// qz: not built: `board` is not built by this toolchain: the value `board.spi1.part(..)`; this toolchain reads `board.reset_cause`, a PWM claim, a converter claim, a channel read or an encoder count here
 let imu = board.spi1.part(imu_spi, cs: board.pa4, sck: 8MHz, reset: via(register: pwr_mgmt.reset), mode: .gyro_accel_low_noise, ready: .pin) on .init_error -> degrade;
-// the part profile is pkgs/lib.fc/imu_spi.qzp (parsed by the workspace; not exercised by a take)
+// the part profile is pkgs/lib.fc/imu_spi.qzp (parsed by the workspace; not exercised by a claim)
 
 // -- barometer and magnetometer on I2C1
-// qz: not built: `take` is not built by this toolchain: `board.i2c1.take(..)`: a peripheral take is not built (quartzite 5.1a)
-let i2c = board.i2c1.take(speed: 400kHz);
+// qz: not built: `claim` is not built by this toolchain: `board.i2c1.claim(..)`: a peripheral claim is not built (quartzite 5.1a)
+let i2c = board.i2c1.claim(speed: 400kHz);
 let baro = board.i2c1.part(baro_i2c, at: 0x76, rail: v3v3);
 let mag = board.i2c1.part(mag_i2c, at: 0x1E, rail: v3v3);
 
 // -- GPS, telemetry radio, RC receiver on USART2, USART3, USART1
-// qz: not built: `take` is not built by this toolchain: `board.usart2.take(..)`: a peripheral take is not built (quartzite 5.1a)
-let gps = board.usart2.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa2, rx: board.pa3);
-let tlm = board.usart3.take(baud: 57_600, frame: .8n1, tx_queue: 128, tx: board.pb10, rx: board.pb11);
-let rc  = board.usart1.take(baud: 100_000, frame: .8e2, tx_queue: 8, tx: board.pa9, rx: board.pa10);   // SBUS: 100 kbaud, 8E2, inverted; no inversion knob found in the spec
+// qz: not built: `claim` is not built by this toolchain: `board.usart2.claim(..)`: a peripheral claim is not built (quartzite 5.1a)
+let gps = board.usart2.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa2, rx: board.pa3);
+let tlm = board.usart3.claim(baud: 57_600, frame: .8n1, tx_queue: 128, tx: board.pb10, rx: board.pb11);
+let rc  = board.usart1.claim(baud: 100_000, frame: .8e2, tx_queue: 8, tx: board.pa9, rx: board.pa10);   // SBUS: 100 kbaud, 8E2, inverted; no inversion knob found in the spec
 
 // -- CAN
-// qz: not built: `take` is not built by this toolchain: `board.fdcan1.take(..)`: a peripheral take is not built (quartzite 5.1a)
-let can = board.fdcan1.take(bitrate: 500kbaud, sample_point: 87.5%);
+// qz: not built: `claim` is not built by this toolchain: `board.fdcan1.claim(..)`: a peripheral claim is not built (quartzite 5.1a)
+let can = board.fdcan1.claim(bitrate: 500kbaud, sample_point: 87.5%);
 
 // -- RC PWM capture (backup receiver path)
 // qz: not built: `board` is not built by this toolchain: the value `board.tim3.capture(on: board.rc_pwm, edge: .rising)`
 let rc_pw = board.tim3.capture(on: board.rc_pwm, edge: .rising, map: |ticks| ticks);   // a `|ticks|` closure also fails: `|` is not built
 
 // -- blackbox flash on SPI2
-let log = board.spi2.part(nor_flash_spi, cs: board.pb12, sck: 20MHz);   // same diagnostic as the IMU part take
+let log = board.spi2.part(nor_flash_spi, cs: board.pb12, sck: 20MHz);   // same diagnostic as the IMU part claim
 
 // -- data-ready interrupt, UART receive interrupt
-// qz: not built: `board` is not built by this toolchain: the item `board`; this toolchain reads the items `use`, `policy`, `runtime`, `let`, `task`, `run`, `supervise`, `unmodelled`, `require`, `progress` and `variant`
+// qz: not built: `board` is not built by this toolchain: the item `board`; this toolchain reads the items `use`, `policy`, `runtime`, `let`, `task`, `run`, `watchdog`, `unmodelled`, `require`, `progress` and `variant`
 board.usart1.rxne -> on_rx(rx, rx_q) budget 2us;
-// an event run on the continuous adc1 take gives: Q03301 route_none: ... `adc1` is a continuous take; an event run needs a triggered converter
+// an event run on the continuous adc1 claim gives: Q03301 route_none: ... `adc1` is a continuous claim; an event run needs a triggered converter
 
 // -- arming state machine and failsafe (enum, hysteresis, restart policy, timed reads)
 // qz: not built: `enum` is not built by this toolchain: the item `enum`
@@ -47,5 +47,5 @@ let v = vb.read() within 2ms orelse return;
 // `return` outside `orelse return` is not built
 
 // -- ESC protocol
-// DShot, a bidirectional DShot, or PWM-over-DMA bursts have no spelling in the spec; the take above is a 400 Hz center-aligned PWM carrier.
+// DShot, a bidirectional DShot, or PWM-over-DMA bursts have no spelling in the spec; the claim above is a 400 Hz center-aligned PWM carrier.
 // std.pwm3 is the only PWM group; a fourth motor cannot join the saturating group, so it is a single `Pwm` channel written a scalar duty (`mix4`).

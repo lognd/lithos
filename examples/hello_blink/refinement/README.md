@@ -14,7 +14,7 @@ Things measured while writing these steps, so you do not have to rediscover them
 
 - A `budget 1ms` is not built: `qz build` answers `a limit of this toolchain build` (`budget of ctx.blink beyond the
   counter of tim7`) and exits 3. `budget 200us` and below build, so step 1 uses 100us.
-- A program with an `every` task and no `supervise` root is refused: `Q37202 decision_watchdog_missing`. Supervision
+- A program with an `every` task and no `watchdog` line is refused: `Q37202 decision_watchdog_missing`. Supervision
   therefore cannot be left out of step 1; it is made slow instead.
 
 ## Try breaking it

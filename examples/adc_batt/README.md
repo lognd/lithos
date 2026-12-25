@@ -6,7 +6,7 @@ This is the second program of the quartzite first programs, built as a workspace
 ```
 lithos.toml                     the only workspace manifest
 board/adc_batt.cup              the board: blinky's board plus a sense_chain (divider, then adc1 channel 1 on u2.pa0)
-adc_batt/adc_batt.qz            the firmware: take the ADC, take the sensor from the chain, read it every 1 s
+adc_batt/adc_batt.qz            the firmware: claim the ADC, claim the sensor from the chain, read it every 1 s
 pkgs/                           vendored packages, unchanged from blinky
 ```
 
@@ -28,7 +28,7 @@ under `derived/quartzite/adc_batt/` (not committed).
 
 - The firmware names `board.batt_chain`, the `sense_chain` of the board; a bare net name is not in scope
   (`R20201 name_unresolved`).
-- The ADC take, the sensor bandwidth and the alias margin are computed and printed by `qz check`.
+- The ADC claim, the sensor bandwidth and the alias margin are computed and printed by `qz check`.
 
 ## What is not checked today
 

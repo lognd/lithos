@@ -41,10 +41,10 @@ not a release input: N checks not run
 ```
 lithos.toml                  workspace manifest
 board/apogee_fc.cup          the board (cuprite): parts, ports, nets, rails, power modes, sense chains, pyro one-shots
-firmware/apogee.qz           the program: ADC monitor, flight tick, supervise tree, carried claims
+firmware/apogee.qz           the program: ADC monitor, flight tick, watchdog line, carried claims
 firmware/prelude.qz          constants, the `Fix` layout and the shared word
 firmware/tests/pad_wait.qz   a simulation test (written, not built)
-firmware/gaps/*.gap          the flight-state machine and the bus takes as designed; qz does not read them
+firmware/gaps/*.gap          the flight-state machine and the bus claims as designed; qz does not read them
 pkgs/lib.avionics            part facets written for this board (fixtures)
 pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the other examples, lib.st extended
 ```
@@ -78,8 +78,8 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
   requirements, so no pyro-safety claim of the board is discharged. Do not read the absence of a note as proof.
 - `qz build`: N checks are not run; the build is not a release input. `layout` is carried, not lowered.
 - Not built by `qz` (each refused with `not built`): the OneShot handle (`board.pyro_a.one_shot()`), the
-  I2C, SPI and USART takes and `part` profiles, `mode` and `event`, `test`, comparisons of plain
-  integers, `fn` results, a continuous multi-channel ADC take, ADC channels above 9. So the pyro
+  I2C, SPI and USART claims and `part` profiles, `mode` and `event`, `test`, comparisons of plain
+  integers, `fn` results, a continuous multi-channel ADC claim, ADC channels above 9. So the pyro
   fire and arm sequence, the six-phase state machine, the Mach lockout, the sensor fusion, logging,
   telemetry, the buzzer and brown-out handling are NOT in the image. The flight-state machine as designed is in
   `firmware/gaps/flight_machine.qz.gap`, unchecked.

@@ -20,9 +20,9 @@ let cause = board.reset_cause;
 // The serial port is taken and initialised (clock gate, divisor, frame, pin functions). Nothing is sent:
 // the transmit path is not built, so the task below is empty. The program as the design means it is in
 // gaps/hello.qz.gap, which `qz` does not read.
-let uart = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
+let uart = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 
 task greet() { }
 run greet() every 1s budget 200us;
 
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf greet; }
+watchdog board.iwdg every 250ms startup 1.5s { watch greet; }

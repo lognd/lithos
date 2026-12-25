@@ -3,7 +3,7 @@ block: ADC_V2;
 // FIXTURE VALUES (cuprite 7.3b). A placeholder block: the G474 facet names peripheral adc1 of this block (it is in
 // the cuprite fixture), and 16.1b gives one file per block the facet names. source: ST RM0440 chapter 21 register
 // map, from memory and not checked against the document, except CR.ADEN, which ~1GCJYXK checked against RM0440 Rev 9.
-// Only the registers and fields the sequences and the take write are stated.
+// Only the registers and fields the sequences and the claim write are stated.
 register ISR @ 0x00: Isr { ADRDY: bool w1c, EOSMP: bool w1c, EOC: bool w1c, EOS: bool w1c, OVR: bool w1c, JEOC: bool w1c, JEOS: bool w1c, _: u25 };   // not verified: RM0440 21.7.1 ADC_ISR (JEOC bit 5, JEOS bit 6)
 register IER @ 0x04: Ier { ADRDYIE: bool rw, EOSMPIE: bool rw, EOCIE: bool rw, EOSIE: bool rw, OVRIE: bool rw, JEOCIE: bool rw, JEOSIE: bool rw, _: u25 };   // not verified: RM0440 21.7.2 ADC_IER (JEOCIE bit 5, JEOSIE bit 6)
 register CR @ 0x08: Cr { ADEN: bool rw, ADDIS: bool rw, ADSTART: bool rw, JADSTART: bool rw, ADSTP: bool rw, JADSTP: bool rw, _: u22, ADVREGEN: bool rw, DEEPPWD: bool rw, ADCALDIF: bool rw, ADCAL: bool rw };   // verified 21.7.3 ADC_CR, offset 0x08, ADEN bit 0; not verified: the other fields (ADVREGEN 28, DEEPPWD 29, ADCALDIF 30, ADCAL 31)
@@ -16,7 +16,7 @@ register JDR1 @ 0x80: Jdr1 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 
 register JDR2 @ 0x84: Jdr2 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR2
 register JDR3 @ 0x88: Jdr3 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR3
 register JDR4 @ 0x8C: Jdr4 { JDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.18 ADC_JDR4
-generators { eos: { flag: ISR.JEOS, enable: IER.JEOSIE, edge: rising } }   // not verified: RM0440 21.4.5 (end of the injected sequence; a triggered take runs the injected group, quartzite 12.2, decision N14-Q290)
+generators { eos: { flag: ISR.JEOS, enable: IER.JEOSIE, edge: rising } }   // not verified: RM0440 21.4.5 (end of the injected sequence; a triggered claim runs the injected group, quartzite 12.2, decision N14-Q290)
 results { triggered: [JDR1, JDR2, JDR3, JDR4], continuous: DR.RDATA }   // not verified: RM0440 21.7.18 (injected data registers JDR1 to JDR4 hold the channels of the injected sequence in order; DR holds the last regular conversion)
 sample { field: SMPR1.SMP1, cycles: [2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5] }   // not verified: RM0440 21.7.6 SMP[2:0] codes 0 to 7; one entry per code, the same codes for every channel field SMP0 to SMP9
 convert: { cycles: 12.5 };   // not verified: RM0440 RM0440 chapter 21 (12.5 ADC clock cycles for a 12-bit result); sample plus convert is `t_conv`
