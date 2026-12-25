@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:24Z"
-updated = "2026-12-25T08:27:24Z"
+updated = "2026-12-25T08:44:53Z"
 idempotency_key = "plan-1-0-F-121"
 aliases = ["plan F-121"]
 labels = ["1.0", "area-f"]
 scope = ["crates/quartzite/quartzite-front/src/items/policy.rs", "crates/quartzite/quartzite-front/src/items/tree.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/items.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[acceptance]]
 text = "The button program (its gaps file) gets past line 2 and the checked policy holds the bound 0 s to 10 ms; `input.bounce: ..=10` is refused for its unit, `input.bounce: 10ms` for its form, and `input.bounce: ..=10ms` without a use of the bound is no error."
