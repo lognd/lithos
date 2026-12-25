@@ -8,7 +8,7 @@ points = 1
 parent = "01MAP5289A5J92GB7J3G03N8YF"
 reporter = "logandapp"
 created = "2026-12-25T08:29:35Z"
-updated = "2026-12-25T08:29:35Z"
+updated = "2026-12-25T08:45:25Z"
 idempotency_key = "plan-1-0-L-026"
 aliases = ["plan L-026"]
 labels = ["1.0", "area-l", "creates:docs/spec/quartzite/1.0/**"]
@@ -27,4 +27,4 @@ Rules: 1.0.
 
 Red test: the gates of the specification.
 
-Written from the plan of area H.
+Rulings H-Q3, H-Q4, H-Q6, H-Q8, H-Q9, H-Q12, H-Q13. With ref/i2c.py: controller, handler and task with one error at each step.

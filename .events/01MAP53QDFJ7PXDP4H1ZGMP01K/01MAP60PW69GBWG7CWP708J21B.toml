@@ -1,0 +1,17 @@
+kind = "field"
+field = "body"
+old = """
+Rules: 1.0.
+
+Red test: the gates of the specification.
+
+Written from the plan of area H."""
+new = """
+Rules: 1.0.
+
+Red test: the gates of the specification.
+
+Rulings H-Q3, H-Q4, H-Q6, H-Q8, H-Q9, H-Q12, H-Q13. With ref/i2c.py: controller, handler and task with one error at each step."""
+at = "2026-12-25T08:45:25Z"
+actor = "logandapp"
+rev = 1
