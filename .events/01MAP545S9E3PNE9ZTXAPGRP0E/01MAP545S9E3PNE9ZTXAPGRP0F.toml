@@ -1,0 +1,33 @@
+kind = "create"
+title = "A stream gets a channel that can serve its request, and the build names it"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+parent = "01MAP541P43S5A2CZKSNPX66J7"
+idempotency_key = "plan-1-0-C-032"
+aliases = ["plan C-032"]
+labels = ["1.0", "area-c"]
+scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/quartzite-mid/src/rt/**", "conformance/quartzite/Q03305_*/**", "crates/quartzite/quartzite-mid/tests/graph.rs"]
+acceptance = ["The report of pico_adc has a line with stream, channel and request number. With one stream more than the part has channels the build is Q03305 at the last stream, with the holder of each channel."]
+body = """
+Part of: A stream moves a data register into a ring without the core.
+
+Rules: 22.2.
+
+Red test: conformance/quartzite/Q03305_dma_streams_exhausted.
+
+Codes: Q03305.
+
+First free channel in the order of the file, so that two builds give one image. A stream with half and full on a controller without a half flag takes two channels."""
+at = "2026-12-25T08:29:50Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP4YRGCE4EFCCC8807TC6Z7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5424MMXTMW19GQDFT1GZD"
