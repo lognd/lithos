@@ -2,7 +2,7 @@
 id = "01MAN7Z99881EYHBWX7VQB4GZ4"
 title = "qz and quartzite-lir: stop discarding fallible results (ERR002); a lost stderr write exits 2"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
