@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP50XMHZJ690ARCEJF0NVG3"
 reporter = "logandapp"
 created = "2026-12-25T08:28:10Z"
-updated = "2026-12-25T08:44:55Z"
+updated = "2026-12-25T08:45:44Z"
 idempotency_key = "plan-1-0-D-044"
 aliases = ["plan D-044"]
 labels = ["1.0", "area-d", "creates:crates/lithos/lithos-cli/src/console.rs", "creates:crates/lithos/lithos-cli/tests/console_verb.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/lithos/lithos-cli/src/console.rs", "crates/lithos/lithos-cli/te
 [[links]]
 kind = "blocked-by"
 target = "01MAP50ZF4Y3CGVG4NAG07H522"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WQGZEMBTH6197DJTX4GD"
 
 [[acceptance]]
 text = "It opens the port at the speed that the serial claim of the program states and prints each line with the time since the start. A typed line goes out at Enter. Ctrl-C ends it with 0, an unplugged board with 1 and a sentence."
