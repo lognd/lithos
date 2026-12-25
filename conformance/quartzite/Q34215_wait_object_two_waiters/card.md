@@ -6,8 +6,8 @@ Rule: two contexts that can wait on one event, queue or await c object (21.1). L
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 event ready;
-task a(e: event) { await e within 1ms orelse return; }
-task b(e: event) { await e within 1ms orelse return; }
+task a(e: event) { await e within 1ms catch return; }
+task b(e: event) { await e within 1ms catch return; }
 task kick(e: event) { e.signal(); }
 run a(ready) every 10ms deadline 10ms budget 5us;
 run b(ready) every 10ms deadline 10ms budget 5us;

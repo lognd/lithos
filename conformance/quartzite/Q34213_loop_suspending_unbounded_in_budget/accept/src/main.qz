@@ -1,6 +1,6 @@
 event tick_ev;
 task poll(e: event) {
-    loop bound 8 assumed(benign, because: "conformance fixture: eight waits fit the period") { await e within 1ms orelse break; }
+    loop bound 8 assumed(benign, because: "conformance fixture: eight waits fit the period") { await e within 1ms catch break; }
 }
 run poll(tick_ev) every 10ms deadline 10ms budget 20us;
 task kick(e: event) { e.signal(); }

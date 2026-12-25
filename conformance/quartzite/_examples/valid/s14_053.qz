@@ -1,2 +1,2 @@
 P = ((I - K * H) * P).sym();                                                            // or the Joseph form:
-P = ((I - K * H) * P * (I - K * H).T + K * R * K.T).to_spd() orelse { reset_filter(); return; };   // both terms are congruences, so the sum is sym (14.1); to_spd is the value check
+P = ((I - K * H) * P * (I - K * H).T + K * R * K.T).to_spd() catch { reset_filter(); return; };    // both terms are congruences, so the sum is sym (14.1); to_spd is the value check

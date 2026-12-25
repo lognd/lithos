@@ -44,7 +44,7 @@ Why: a one-bit latch loses signals by construction; whether that is a "latest on
 
 C: two tasks each wait 10 ms for the other's flag, time out, retry; both run forever and neither ever succeeds.
 
-Quartzite, naive: `a: (await gb within 10ms) orelse continue; ga.signal();` and the mirror in `b` -- `Q34243 wait_cycle_timeouts_only: wait cycle broken only by timeouts: a -> gb -> b -> ga -> a; its members may never succeed; signal one member in init, or write assumed(because: .., expires: ..) on one wait (stage 3)`.
+Quartzite, naive: `a: (await gb within 10ms) catch continue; ga.signal();` and the mirror in `b` -- `Q34243 wait_cycle_timeouts_only: wait cycle broken only by timeouts: a -> gb -> b -> ga -> a; its members may never succeed; signal one member in init, or write assumed(because: .., expires: ..) on one wait (stage 3)`.
 
 Quartzite, correct:
 ```quartzite
@@ -58,9 +58,9 @@ Why: every wait in the cycle is bounded, so nothing blocks, and nothing progress
 
 C: `if (read(&v) < 0) continue;   // in a task body with no loop: does not compile in C; in a macro-expanded loop it silently skips the rest`
 
-Quartzite, naive: `let v = imu.gyro.read() orelse continue;` at the top of a periodic body -- `Q34242 continue_outside_loop: continue outside a loop in thermo: write catch return to give up this release (stage 3)`.
+Quartzite, naive: `let v = imu.gyro.read() catch continue;` at the top of a periodic body -- `Q34242 continue_outside_loop: continue outside a loop in thermo: write catch return to give up this release (stage 3)`.
 
-Quartzite, correct: `let v = imu.gyro.read() orelse return;`
+Quartzite, correct: `let v = imu.gyro.read() catch return;`
 
 Why: a compiler that silently substituted `return` would run a program the author did not write. A machine-applicable fix-it costs the same keystrokes once.
 

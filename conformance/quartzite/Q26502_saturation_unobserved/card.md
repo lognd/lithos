@@ -11,7 +11,7 @@ Naive quartzite (`refuse/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static integ: V<fixed<i16, frac: 11>> = 0V;
-    let e = id_ref - (ia.read() orelse return);
+    let e = id_ref - (ia.read() catch return);
     integ = integ + ki_ts * e;                  // integrates while pwm saturates
     pwm.duty(svm(kp * e + integ)) commit at tim1.update;
 }
@@ -24,7 +24,7 @@ Correct quartzite (`accept/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
-    let e = id_ref - (ia.read() orelse return);
+    let e = id_ref - (ia.read() catch return);
     let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2Hz)
     pwm.duty(svm(v)) commit at tim1.update;
 }

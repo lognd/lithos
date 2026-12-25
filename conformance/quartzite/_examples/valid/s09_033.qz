@@ -1,2 +1,2 @@
-let z = probe.measure() orelse { probe_failed(); return; };     // f32!ProbeFailed
+let z = probe.measure() catch { probe_failed(); return; };      // f32!ProbeFailed
 mesh[i] = z;                                                     // a NaN cannot get here

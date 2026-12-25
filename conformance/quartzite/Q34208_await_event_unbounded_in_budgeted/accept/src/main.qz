@@ -1,6 +1,6 @@
 event ready;
 task waiter(e: event) {
-    await e within 500us orelse return;
+    await e within 500us catch return;
 }
 run waiter(ready) every 1ms deadline 1ms budget 20us;
 task kick(e: event) { e.signal(); }

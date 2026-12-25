@@ -6,7 +6,7 @@ With the chain above and
 
 ```quartzite
 task dsp(buf: ring<vec<Counts<adc1>, 4>, 64>, out: shared vec<mV<q15>, 4>) {    // released once per pack_half (20.1)
-    let h = buf.take_half() orelse { buf.reset(); return; };
+    let h = buf.take_half() catch { buf.reset(); return; };
     out.write(pack.map(h.mean()));
 }
 ```

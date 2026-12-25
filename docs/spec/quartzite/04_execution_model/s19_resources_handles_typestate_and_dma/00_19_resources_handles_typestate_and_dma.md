@@ -42,8 +42,8 @@ let sq1 = board.pyro_a.one_shot();   // the std.one_shot instance carries its fi
 mode pad entry case pm.run { on .launch -> flight; }
 mode flight case pm.run { arms [sq1]; on .landed -> pad; }
 task deploy(sq: OneShot) {
-    let armed = sq.arm(hold: 10s) within 50ms orelse return error.NotArmed;         // Armed!(Open | Short | Timeout | Spent): arm driven, continuity read
-    await fire_cmd within 10s orelse { armed.disarm(); return error.NoCommand; };   // a second, independent decision
+    let armed = sq.arm(hold: 10s) within 50ms catch return error.NotArmed;          // Armed!(Open | Short | Timeout | Spent): arm driven, continuity read
+    await fire_cmd within 10s catch { armed.disarm(); return error.NoCommand; };    // a second, independent decision
     armed.fire(for: 50ms);                                                          // consumes the token; sq is Spent
 }
 apogee -> run deploy(sq1) budget 200us on .error -> panic;

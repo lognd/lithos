@@ -81,7 +81,7 @@ Quartzite, naive: same -- `Q25708 matrix_structure_word_missing: store mat<f32,6
 Quartzite, correct:
 ```quartzite
 P = ((I - K * H) * P).sym();                                                            // or the Joseph form:
-P = ((I - K * H) * P * (I - K * H).T + K * R * K.T).to_spd() orelse { reset_filter(); return; };   // both terms are congruences, so the sum is sym (14.1); to_spd is the value check
+P = ((I - K * H) * P * (I - K * H).T + K * R * K.T).to_spd() catch { reset_filter(); return; };    // both terms are congruences, so the sum is sym (14.1); to_spd is the value check
 ```
 C, correct: `P = A*P*A' + K*R*K'; P = 0.5*(P + P');`
 Why: `spd` is what the next `cholesky` requires; the store demands a word that says how the property is kept; loss of PD is a typed outcome with a recovery path, not a NaN three thousand iterations later.

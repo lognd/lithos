@@ -1,7 +1,7 @@
 task offboard(cmd: Latest<SetpointMsg>) {
     static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
-    let t = m.thrust.to(f32, .check) orelse return;
+    let t = m.thrust.to(f32, .check) catch return;
     thrust_ref = t;
     alive;
 }

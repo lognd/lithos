@@ -193,13 +193,13 @@ task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<Dq
     static st_q: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
     let rf = r.get() orelse return;
-    let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
+    let i = clarke_park(ia.read() catch return, ib.read() catch return, theta);
     let vd = std.control.pid(rf.id - i.d, cfg_d, &st_d, pwm.sat);         // aw: back_calc(kb) (CANON K28); the error input is Q +/- auto (34.0)
     let vq = std.control.pid(rf.iq - i.q, cfg_q, &st_q, pwm.sat);
     pwm.duty(svm(inv_park([vd, vq], theta))) commit at tim1.update;       // T20202 commit_point_missing met; owner quartzite (CANON K6a); one grouped write
 }
 task regen(vbus: Sensor<auto>, brake: Pwm) {
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
     unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }   // cuprite 7.19 cites quartzite:esc.regen.terms.detect
     if v.hi > 31.2V { brake.duty(100%) commit at tim1.update; } else if v.lo < 30.5V { brake.duty(0%) commit at tim1.update; }             // H14 action; .hi: clamp when the bus may be above (10.1); trip on .hi at the row's `when` level 31.2V, release on .lo below 30.5V, above the 30V supply top (.lo never exceeds the true bus; cuprite 7.5 H14 guard rule, 12.7); the 125us bound: period 20 + deadline 20 + commit wait 50 + v_bus chain delay 31.8 + conversion age 1.1 = 122.9us (12.7)
 }
@@ -242,9 +242,9 @@ task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
     if c.arm { regs.gains.write(kp: c.kp, ki: c.ki); regs.theta_off := c.theta_off; regs.enable := .enabled; }   // re-arm (17.2a, 23.5): every reset and every trip return enable to .disabled; the trip also returns gains and theta_off to their reset value 0 (galena 6.11 regmap, `reset_on wd.trip`), so they are rewritten before enable, the order galena 6.11.3 step 2 states (theta_off is the electrical zero from re-alignment; refs are rewritten every release above, duty_lim resets to its 0.88 clamp, brake_duty is task regen's)
 }
 task regen(vbus: Sensor<auto>) {
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
     unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }
-    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, frac: 16>, .floor) within 10us orelse panic(.brake_link); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, frac: 16>, .floor) within 10us orelse panic(.brake_link); }             // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, frac: 16> (galena fixed<u16, frac: 16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
+    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, frac: 16>, .floor) within 10us catch panic(.brake_link); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, frac: 16>, .floor) within 10us catch panic(.brake_link); }               // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, frac: 16> (galena fixed<u16, frac: 16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
 }
 run bus(cmd) every 1ms deadline 1ms budget 100us;
 run regen(vbus) every 20us deadline 20us budget 4us;                // the transaction is a `waits` suspension (S_i <= 6.1us, 21.3), charged in R_i, not in the budget
@@ -261,7 +261,7 @@ calibration eps_cal at flash.cal version 1 compat backward checksum crc32 switch
     assist_gain: f32 in 0..=3.0 from external("eol_tuning"), max_rate: nm_per_s<f32> in 1[N*m/s]..=50[N*m/s] from external("eol_tuning") }
 task assist(tq: Sensor<auto>) {
     static torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m] on [mode.run.entry, mode.safe_hold.entry, .nonfinite] -> init;
-    let t = tq.read().to(f32, .check) orelse return error.TorqueSensor;   // Q25508 nonfinite_into_state gate
+    let t = tq.read().to(f32, .check) catch return error.TorqueSensor;    // Q25508 nonfinite_into_state gate
     let raw = eps_cal.assist_gain * t;
     torque_cmd = std.control.limiter(raw, max: -8[N*m]..=8[N*m], rate: eps_cal.max_rate);
 }

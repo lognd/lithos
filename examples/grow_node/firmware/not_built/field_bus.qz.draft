@@ -5,6 +5,6 @@
 let rs485 = board.usart2.claim(baud: 19_200, frame: .8n1, tx_queue: 64, tx: board.rs_tx, rx: board.rs_rx);
 let can = board.fdcan1.claim(bitrate: 250kbaud, sample_point: 87.5%);   // `kbaud` is also an unknown unit symbol (R25313 unit_unknown)
 task modbus(link: Uart, out: Pin[Output]) {              // 16 bit CRC frame, DE held on the rs_de net while the driver transmits
-    let f = link.read_frame(timeout: 3.5ms) orelse return;
+    let f = link.read_frame(timeout: 3.5ms) catch return;
 }
 task node(bus: Can) { }

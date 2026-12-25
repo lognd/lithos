@@ -1,6 +1,6 @@
 #[place(dma)] static fifo_buf: [32]Frame = undefined;            // first written by the DMA (2.1)
 task imu_fifo(imu: Sensor<auto>, buf: &mut [32]Frame) {
-    let frames = imu.fifo.read(into: buf) orelse { imu.fifo.reset(); return; };   // []Frame!(BusError | Nack | Overrun)
+    let frames = imu.fifo.read(into: buf) catch { imu.fifo.reset(); return; };    // []Frame!(BusError | Nack | Overrun)
     // .. use the frames
 }
 run imu_fifo(imu, &mut fifo_buf) every 10ms deadline 10ms budget 300us;      // the buffer is a parameter (rule 11)

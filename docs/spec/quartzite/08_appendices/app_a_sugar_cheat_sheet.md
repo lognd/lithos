@@ -31,7 +31,7 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | duration to ticks | `d.to(Ticks<C>, .ceil)` or `within d { }` | `(d + T - 1) / T` |
 | constructor / register write / partial update | `Ctrl(mode: .pwm, en: true)`, `ucsr0c.write(..reset, ucsz: .bits8)`, `cfg.modify(f: v)` | `UCSR0C = 0x06`, builder closures |
 | periodic task with resources | `task t(s: Sensor<mV>, x: shared u16) { }` + `run t(batt, n) every 10ms deadline 10ms budget 1ms;` | timer ISR, flag, globals, `volatile`, a priority number |
-| timeout | `let v = f() within 2s orelse ..;` | manual deadline |
+| timeout | `let v = f() within 2s catch ..;` | manual deadline |
 | CPU bound on a locked or masked body | `lock q budget 5us { .. }`, `atomic budget 2us { .. }` (`within` is wall clock only) | `lock q within 5us` |
 | one sensor, many readers | `shared v: mV<u16> +/- auto = 0mV;` + `run std.publish(batt, v, wait: 2ms) every 100ms deadline 100ms budget 50us;` | `mux`, a reader per task |
 | a function that does not return | `fn die(c: PanicCause) -> noreturn { panic(c) }` (checked: every path ends in a `noreturn` expression, 3.0) | `__attribute__((noreturn))` trusted, `-> never` |
@@ -52,15 +52,15 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | ADC with fault detection | `let s = board.adc1.ch(4).sense(.., rails: 3);` (`Q25606 sensor_rails_below_noise` for a declared noise of 2 counts or more, 12.2) + `match s.read() { ok(v) => .., error.Clipped(..) => .. }`; on a board with a cuprite sense chain, `let s = board.adc1.ch(4).sense(from: board.batt_chain);` reads the rails, gain and noise from the chain (12.1) | `if (raw >= 1020)`; restating a chain fact in firmware (`C53706 sense_fact_restated`) |
 | a second master takes a bus | `mode fpga_boot case board.phase.config { stops [logger]; }` (20.6) | pins set high-Z by hand and a comment |
 | MCU loads an FPGA | `const bit: []u8 at flash = from galena:top.impl_result.bitstream;` + `fpga.load(bit) within 200ms` (19.3) | a bit-banged loader and a magic delay |
-| fire a squib once | `let a = sq.arm(hold: 10s) within 50ms orelse ..; await fire_cmd ..; a.fire(for: 50ms);` (19.4) | two GPIO writes in one function |
+| fire a squib once | `let a = sq.arm(hold: 10s) within 50ms catch ..; await fire_cmd ..; a.fire(for: 50ms);` (19.4) | two GPIO writes in one function |
 | I2C / SPI part | `let imu = board.i2c1.part(bno055, at: 0x28, reset: via(..));` + `imu.gyro.read()` | register addresses, casts, mode numbers |
 | interrupt on a vector / pin | `board.usart1.rxne -> h(rx, q) budget 2us;`, `board.btn.falling -> h(..) budget 2us every >= 10ms;` (a pin edge is rate-bounded, 22.3) | `ISR(USART1_RX_vect)`, EXTICR writes |
-| timer-triggered ADC into a ring, consumed | `board.tim2.update -> board.adc0.scan(..) -> buf: ring<..> -> { half -> e; };` / `buf.take_half() orelse { .. }` | `TRGO`/`DMAMUX` writes, `HAL_ADC_Start_DMA` + callbacks |
+| timer-triggered ADC into a ring, consumed | `board.tim2.update -> board.adc0.scan(..) -> buf: ring<..> -> { half -> e; };` / `buf.take_half() catch { .. }` | `TRGO`/`DMAMUX` writes, `HAL_ADC_Start_DMA` + callbacks |
 | fallible chain / optional chain (one flat outcome, `?U!E`, 15.3) | `try x !> $.parse(Hdr) !> check($, max) \|> body_of` / `cfg !> $.wifi !> $.ssid orelse d` | three `if (.. < 0) return`, nested null checks |
-| iterative solver | `sqrt_cordic(x) for 12 steps`, `solve(q) within 300us orelse ..` (with `step budget d` on the solver under `timing: measured`, 15.6) | `while (err > tol) step();` |
+| iterative solver | `sqrt_cordic(x) for 12 steps`, `solve(q) within 300us catch ..` (with `step budget d` on the solver under `timing: measured`, 15.6) | `while (err > tol) step();` |
 | rotation step / covariance / solve | `R = R + omega * dt;` / `P = (..).sym();` / `try A.cholesky(); L.solve(b)` | `R += dR`, `0.5*(P+P')`, `inverse(A) * b` |
 | transfer function / discretize / certify | `const h_lp = 1 / (1 + s*tau);` / `h_lp.to(z, .tustin(prewarp: f), ts: 1ms)` / `require stable: cl.stable();` | hand-derived difference equation, MATLAB `c2d` pasted as numbers |
-| config load / untrusted input | `eeprom.parse(Settings) orelse Settings.defaults()` / `x.parse(int<0..=max>)` | `eeprom_read_block` + checks, `assert` |
+| config load / untrusted input | `eeprom.parse(Settings) catch Settings.defaults()` / `x.parse(int<0..=max>)` | `eeprom_read_block` + checks, `assert` |
 | watchdog | `watchdog board.wdt every 250ms startup 1s window 50% { watch t1; watch t2 within 2s; }` (21.4; the kick is derived) | `wdt_reset()` in the loop, a kick in a timer ISR (`Q34305 wdt_kick_from_handler`) |
 | liveness of a free-running task | `alive;` after the validation arm of its input (21.4) | a heartbeat refreshed by every received message (`Q33107 alive_before_validation`) |
 | what the runtime may use | `runtime { tick: periodic(board.tim6, at: 1kHz), .. }` | a HAL that takes TIMER0 silently |
@@ -84,7 +84,7 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | controller state across modes | `task current(..) { static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init; .. }` (10.2; named outside the body as `current.st_d`) | an integrator that keeps the last mode's value (`Q26501 state_lifecycle_incomplete`) |
 | a PID with anti-windup | `std.control.pid(id_ref - i.d, cfg_d, &st_d, pwm.sat)` with `aw: back_calc(kb)` in the `PidCfg` (34.0) | `i += ki * e * dt` under a clamped output (`Q26502 saturation_unobserved`) |
 | a rate or torque limiter | `std.control.rate_limit(raw, up:, down:)`, `std.control.limiter(raw, max:, rate:, override:)`, each the whole right-hand side of a plain `=` to a whole `static` (10.2) | a hand-rolled slew limiter per loop |
-| an IEEE float entering controller state | `let t = m.thrust.to(f32, .check) orelse return;` before the `static` update (9) | a bus float copied into a filter state (`Q25508 nonfinite_into_state`) |
+| an IEEE float entering controller state | `let t = m.thrust.to(f32, .check) catch return;` before the `static` update (9) | a bus float copied into a filter state (`Q25508 nonfinite_into_state`) |
 | a range check that NaN cannot pass | `match` with an explicit `nan` arm (9) | `not (x in lo..=hi)` on `f32 \| nan` (`Q25509 nan_passes_range`) |
 | a clamp | `clamp(x, lo, hi)` with `lo <= hi` proved (9) | `constrain(x, -max, max)` with `max` unchecked (`Q25409 clamp_bounds_unproved`) |
 | a heartbeat to a fabric watchdog | `watchdog board.iwdg every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { .. }` (21.4) | a pin toggled from a timer ISR; a heartbeat outside the `watchdog` line (`Q33106 heartbeat_outside_watchdog`) |

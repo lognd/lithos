@@ -673,7 +673,7 @@ fn item_cases() -> Vec<Case> {
             "R25406",
             program(&blinky_with(
                 "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
-                "task blink(led: Pin[Output], s: Sensor<auto>) { let v = s.read() orelse return; if v > 3V { led.set(true); } }",
+                "task blink(led: Pin[Output], s: Sensor<auto>) { let v = s.read() catch return; if v > 3V { led.set(true); } }",
             )),
         ),
         case(

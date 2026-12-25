@@ -1,6 +1,6 @@
 event btn_ev;
 shared m: u8 = 0;
 task press(e: event, mm: shared u8) {
-    hold mm within 2ms { await e within 1ms orelse return; }
+    hold mm within 2ms { await e within 1ms catch return; }
 }
 run press(btn_ev, m) every 10ms deadline 10ms budget 10us;

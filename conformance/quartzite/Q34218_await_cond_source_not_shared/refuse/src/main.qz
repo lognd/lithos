@@ -2,7 +2,7 @@ shared level: u8 = 0;
 task waiter(l: shared u8) {
     var limit: u8 = 1;
     limit +|= 1;
-    await l.read() > limit within 1ms orelse return;
+    await l.read() > limit within 1ms catch return;
 }
 run waiter(level) background;
 task setter(l: shared u8) { l.write(3); }

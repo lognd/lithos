@@ -14,7 +14,7 @@ mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
-    let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
+    let v = std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
@@ -29,7 +29,7 @@ mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
-    let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
+    let v = std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;

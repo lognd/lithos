@@ -1,7 +1,7 @@
 event ready;
 event ready_b;
-task a(e: event) { await e within 1ms orelse return; }
-task b(e: event) { await e within 1ms orelse return; }
+task a(e: event) { await e within 1ms catch return; }
+task b(e: event) { await e within 1ms catch return; }
 task kick(e: event, f: event) { e.signal(); f.signal(); }
 run a(ready) every 10ms deadline 10ms budget 5us;
 run b(ready_b) every 10ms deadline 10ms budget 5us;

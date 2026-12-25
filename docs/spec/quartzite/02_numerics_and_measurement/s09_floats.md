@@ -31,7 +31,7 @@
 C: `if (measured_z == NAN) { probe_failed(); }`
 Quartzite, naive: `if measured_z == nan { }` -- `R25506 float_equality: float '==' (stage 2)`; and `measured_z: f32` has no NaN class, so the failure is a typed outcome at the probe:
 ```quartzite
-let z = probe.measure() orelse { probe_failed(); return; };     // f32!ProbeFailed
+let z = probe.measure() catch { probe_failed(); return; };      // f32!ProbeFailed
 mesh[i] = z;                                                     // a NaN cannot get here
 ```
 C, correct: `if (isnan(measured_z)) { probe_failed(); }`

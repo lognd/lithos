@@ -41,10 +41,10 @@ enum Mode { disarmed, armed, failsafe }
 // qz: not built: `bool` ... this toolchain reads `bool`, `i8 i16 i32 u8 u16` or `fixed<iN, frac: f>`   (a `bool hyst(..)` store)
 static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
 // qz: not built: `within` is not built by this toolchain
-let v = vb.read() within 2ms orelse return;
+let v = vb.read() within 2ms catch return;
 // run line clauses read are `every`, `deadline`, `budget` only: `priority`, `frame`, `background`, `on .fault -> restart(..)` are not built
 // shared read: `c.read()` on a `shared i32` parameter is not built; only `.write` under `lock`
-// `return` outside `orelse return` is not built
+// `return` outside `orelse return` and `catch return` is not built
 
 // -- ESC protocol
 // DShot, a bidirectional DShot, or PWM-over-DMA bursts have no spelling in the spec; the claim above is a 400 Hz center-aligned PWM carrier.

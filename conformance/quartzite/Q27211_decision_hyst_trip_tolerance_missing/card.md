@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task guard(ia: Sensor<auto>) {
     static hi: bool hyst(on: lo > 20A, off: hi < 15A) = false;
-    let r = ia.read() orelse return;
+    let r = ia.read() catch return;
     hi.feed(r);
 }
 run guard(ia) every 1ms deadline 1ms budget 10us;

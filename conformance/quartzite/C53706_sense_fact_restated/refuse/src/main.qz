@@ -1,3 +1,3 @@
 let vbus = board.adc2.ch(3).sense(from: board.v_bus, range: 0V..=60V, bandwidth: 5kHz, alias_margin: 20dB);
-task mon(vbus: Sensor<auto>) { let v = vbus.read() orelse return; }
+task mon(vbus: Sensor<auto>) { let v = vbus.read() catch return; }
 run mon(vbus) every 20us deadline 20us budget 4us;

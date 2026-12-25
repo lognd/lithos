@@ -1,4 +1,4 @@
 fn irq_control(irq: Untrusted<u16>) -> void!UsageError inside syscall {
-    let irq = irq.parse(int<0..=nvic.max_irq>) orelse return error.UsageError;
+    let irq = irq.parse(int<0..=nvic.max_irq>) catch return error.UsageError;
     nvic.iser[irq / 32].set(irq % 32);
 }

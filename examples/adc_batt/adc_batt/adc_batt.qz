@@ -24,7 +24,7 @@ let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let batt = adc1.ch(1).sense(from: board.batt_chain, bandwidth: 5Hz, alias_margin: 20dB);
 
 task report(batt: Sensor<auto>) {
-    let v = batt.read() orelse return;
+    let v = batt.read() catch return;
 }
 run report(batt) every 1s budget 100us;
 

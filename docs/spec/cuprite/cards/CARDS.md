@@ -5894,7 +5894,7 @@ use cuprite:t@a.power_modes as pm;
 event stop;
 let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
-task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
+task idle_log(ia: Sensor<auto>) { let x = ia.read() catch return; }
 run idle_log(ia) every 1ms budget 20us;
 mode run_d entry case pm.drive { on .stop -> idle_m; }
 mode idle_m case pm.coast { }
@@ -5925,7 +5925,7 @@ use cuprite:t@a.power_modes as pm;
 event stop;
 let adc1 = board.adc1.claim(continuous, min_sample_time: 0.5us);
 let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
-task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
+task idle_log(ia: Sensor<auto>) { let x = ia.read() catch return; }
 run idle_log(ia) every 1ms budget 20us;
 mode run_d entry case pm.drive { on .stop -> idle_m; }
 mode idle_m case pm.coast { stops [idle_log]; }

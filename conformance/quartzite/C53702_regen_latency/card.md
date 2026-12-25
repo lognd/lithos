@@ -13,7 +13,7 @@ let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns
 let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
     static vbus_f: V<f32> = 0V;
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
     vbus_f = vbus_f + 0.02 * (v - vbus_f);
 if vbus_f > 31.2V { brake.duty(100%) commit at tim1.update; }
 }
@@ -28,7 +28,7 @@ let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
 if v.hi > 31.2V { brake.duty(100%) commit at tim1.update; } else if v.lo < 30.5V { brake.duty(0%) commit at tim1.update; }   // trip on .hi at the row's `when` level, release on .lo above the 30V supply top (guard rule, cuprite 7.5 H14; 12.7); a filter only for telemetry
 }
 run regen(vbus, brake) every 20us deadline 20us budget 4us;

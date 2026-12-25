@@ -96,7 +96,7 @@ test bringup for board {
     step uart report board.usart1 needs [blink] { tx.print("hello\n"); }
     step conform report probe.blackbox needs [panic_path] { diff_registers(board.regmaps); }
     step adc report board.usart1 needs [uart] expect mv in bench.vbat +/- batt.err.wc {
-        let mv = batt.read() within 2ms orelse { tx.print("batt bad timeout\n"); return; };
+        let mv = batt.read() within 2ms catch { tx.print("batt bad timeout\n"); return; };
         tx.print("batt {mv:mV}\n");
     }
 }

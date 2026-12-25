@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 event ready;
-fn on_edge(e: event) inside interrupt { await e within 1ms orelse return; }
+fn on_edge(e: event) inside interrupt { await e within 1ms catch return; }
 rx_edge -> on_edge(ready) budget 2us;
 ```
 Fix (`accept/`): do not wait in the handler: signal the event and wait in a task (15.7 card B15.1).

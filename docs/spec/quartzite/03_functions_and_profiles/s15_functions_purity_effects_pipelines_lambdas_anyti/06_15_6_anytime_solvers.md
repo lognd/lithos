@@ -15,7 +15,7 @@ let r1 = sqrt_cordic(x) for 12 steps;          // f32 with static .ferr = 2^-12 
 let r2 = sqrt_cordic(x) within 40us;           // steps = floor((40us - overhead) / (step budget + its cover + q)) at compile time; steps = 0 is Q25404 anytime_zero_steps
 let r3 = sqrt_cordic(x) until err <= 1e-4;     // steps from the contract; Q25405 anytime_target_unreachable if those steps do not fit the calling context's budget (Rules, Time)
 let a4 = newton_ik(q0, target) for 20 steps;   // no converges clause: Approx<T>!Diverged
-let r4 = a4 orelse return;
+let r4 = a4 catch return;
 ```
 
 Rules:

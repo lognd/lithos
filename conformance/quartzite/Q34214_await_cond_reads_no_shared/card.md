@@ -8,7 +8,7 @@ Refusing source (`refuse/src/main.qz`):
 task waiter() {
     var n: u8 = 0;
     n +|= 3;
-    await n > 2 within 1ms orelse return;
+    await n > 2 within 1ms catch return;
 }
 run waiter() background;
 ```

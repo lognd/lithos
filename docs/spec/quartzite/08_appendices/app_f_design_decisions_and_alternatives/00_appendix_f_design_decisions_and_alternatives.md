@@ -34,7 +34,7 @@ Each entry states the rule the specification adopts and the alternative that was
 ## F.2 Timing and liveness
 
 - **C1 is total by construction** (21.1): an untimed wait is accepted only when its waker is in the closed class. Alternative: a dependence analysis, which accepts fewer refusals of live programs (4.8 fewer per hundred in the model) but admits programs that block (96 of 20,000 accepted programs in the model).
-- **A free-running source's handler may keep its wake action behind the source's own hardware outcomes** (`on_rx`'s `orelse return`); a started source's handler acts on every exit. Alternative: require the action on every path (section 1's `console` would need `within`).
+- **A free-running source's handler may keep its wake action behind the source's own hardware outcomes** (`on_rx`'s `catch return`); a started source's handler acts on every exit. Alternative: require the action on every path (section 1's `console` would need `within`).
 - **The token ring stays in the closed class.** Alternative: refuse request/response without `within`.
 - **A count one hop from a rate-enforced source needs the one waiver.** Alternative: no check, with the dropped edges listed in 39.4.
 - **An explicit `panic` or `unreachable` before a wake action disqualifies it;** an implicit panic site is reported, not excluded.

@@ -1,7 +1,7 @@
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static integ: V<fixed<i16, frac: 11>> = 0V;
-    let e = id_ref - (ia.read() orelse return);
+    let e = id_ref - (ia.read() catch return);
     integ = integ + ki_ts * e;                  // integrates while pwm saturates
     pwm.duty(svm(kp * e + integ)) commit at tim1.update;
 }

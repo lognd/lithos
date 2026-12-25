@@ -8,7 +8,7 @@ Refusing source (`refuse/src/main.qz`):
 event ready;
 shared count: u8 = 0;
 task drain(e: event, c: shared u8) {
-    atomic budget 2us { await e within 1ms orelse return; }
+    atomic budget 2us { await e within 1ms catch return; }
     lock c budget 5us { c +|= 1; }
 }
 run drain(ready, count) background;

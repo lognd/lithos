@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 event tick_ev;
 task poll(e: event) {
-    loop { await e within 1ms orelse break; }
+    loop { await e within 1ms catch break; }
 }
 run poll(tick_ev) every 10ms deadline 10ms budget 20us;
 task kick(e: event) { e.signal(); }

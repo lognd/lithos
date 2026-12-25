@@ -38,7 +38,7 @@ Quartzite, naive: `let mv = adc.read(4) * 4585 / 1000 + 17;` -- `Q25212 adc_coun
 Quartzite, correct:
 ```quartzite
 let batt = board.adc0.ch(4).sense(ref: board.vdda, rails: 3, noise: 2count, bandwidth: .dc assumed(because: "battery", expires: "2027-06-30"), divider: board.batt_div.ratio, map: |counts| (counts * ref / divider).div(1024, .round, to: mV<u16>));   // r1, r2 and vdda tolerances with their ~ norm(3sigma) are board facts
-match (batt.read() orelse return).cmp(3300mV) { .below => low_battery(), _ => {} }
+match (batt.read() catch return).cmp(3300mV) { .below => low_battery(), _ => {} }
 // report: batt threshold 3300 mV = 1024 counts, conservative band 989..1061 counts (+/- 118 mV);
 //         statistical: .stat(3sigma) 23.2 counts (+/- 74.7 mV); .sens vref -20.5, r2 +7.7, r1 -7.7 counts
 ```

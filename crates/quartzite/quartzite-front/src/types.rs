@@ -1801,7 +1801,7 @@ pub enum Rich {
         /// The `Latest` parameter.
         param: u32,
     },
-    /// `<v> orelse return`: the error or `none` ends this release.
+    /// `<v> orelse return`, `<v> catch return`: the `none` or the error ends this release.
     OrReturn(Box<Rich>),
     /// `<v>.wind(<k>)`: the `k`-fold cover of an angle, `k` a named `const` (B14.4).
     Wind {

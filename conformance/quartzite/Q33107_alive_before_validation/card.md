@@ -14,7 +14,7 @@ task offboard(cmd: Latest<SetpointMsg>) {     // SetpointMsg.thrust: ieee f32 fr
     static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
     alive;
-    let t = m.thrust.to(f32, .check) orelse return;
+    let t = m.thrust.to(f32, .check) catch return;
     thrust_ref = t;
 }
 run offboard(sp_cmd) every 20ms deadline 20ms budget 200us;
@@ -27,7 +27,7 @@ Correct quartzite (`accept/src/main.qz`):
 task offboard(cmd: Latest<SetpointMsg>) {
     static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
-    let t = m.thrust.to(f32, .check) orelse return;
+    let t = m.thrust.to(f32, .check) catch return;
     thrust_ref = t;
     alive;
 }

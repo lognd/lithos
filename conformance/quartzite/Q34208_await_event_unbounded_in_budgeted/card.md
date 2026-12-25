@@ -13,7 +13,7 @@ run waiter(ready) every 1ms deadline 1ms budget 20us;
 task kick(e: event) { e.signal(); }
 run kick(ready) every 10ms deadline 10ms budget 5us;
 ```
-Fix (`accept/`): bound the wait: `await e within 500us orelse return;`.
+Fix (`accept/`): bound the wait: `await e within 500us catch return;`.
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 

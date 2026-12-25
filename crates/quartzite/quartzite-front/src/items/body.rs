@@ -112,7 +112,7 @@ pub(super) struct Cx<'a> {
     visible: Vec<u32>,
     /// The handle values bound by `let`, in scope (see `rich`).
     pub(super) binds: Vec<(Symbol, RichTy)>,
-    /// The names among `binds` that hold a reading (`let v = s.read() orelse return;`): a value
+    /// The names among `binds` that hold a reading (`let v = s.read() catch return;`): a value
     /// with an error bound, compared by its ends and never as a `bool` (10.1).
     pub(super) readings: Vec<Symbol>,
     /// The `unmodelled` sets written at the top of the body (quartzite 35): read and carried,

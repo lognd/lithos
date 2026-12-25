@@ -1,7 +1,7 @@
 task terrain() {
     #[place(retained)]
     static last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
-    let s = last_alt.read() orelse return;
+    let s = last_alt.read() catch return;
     if now() - s.t.rebase(now().epoch) < 5s { use_alt(s.value); }
 }
 run terrain() every 100ms deadline 100ms budget 1ms;

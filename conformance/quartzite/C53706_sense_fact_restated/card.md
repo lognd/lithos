@@ -4,7 +4,7 @@ Rule: a sensor bound `from board.<chain>` that authors a field the cuprite `sens
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let vbus = board.adc2.ch(3).sense(from: board.v_bus, range: 0V..=60V, bandwidth: 5kHz, alias_margin: 20dB);
-task mon(vbus: Sensor<auto>) { let v = vbus.read() orelse return; }
+task mon(vbus: Sensor<auto>) { let v = vbus.read() catch return; }
 run mon(vbus) every 20us deadline 20us budget 4us;
 ```
 Fix (`accept/`): delete `range 0V..=60V`; the range is read from the chain.

@@ -13,7 +13,7 @@ Rust: `let reg = &NVIC.iser[irq as usize / 32];   // irq from the client`
 Quartzite:
 ```quartzite
 fn irq_control(irq: Untrusted<u16>) -> void!UsageError inside syscall {
-    let irq = irq.parse(int<0..=nvic.max_irq>) orelse return error.UsageError;
+    let irq = irq.parse(int<0..=nvic.max_irq>) catch return error.UsageError;
     nvic.iser[irq / 32].set(irq % 32);
 }
 ```

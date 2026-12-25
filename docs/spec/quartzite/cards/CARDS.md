@@ -28,7 +28,7 @@ Naive quartzite (`refuse/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static integ: V<fixed<i16, frac: 11>> = 0V;
-    let e = id_ref - (ia.read() orelse return);
+    let e = id_ref - (ia.read() catch return);
     integ = integ + ki_ts * e;                  // integrates while pwm saturates
     pwm.duty(svm(kp * e + integ)) commit at tim1.update;
 }
@@ -41,7 +41,7 @@ Correct quartzite (`accept/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
-    let e = id_ref - (ia.read() orelse return);
+    let e = id_ref - (ia.read() catch return);
     let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2Hz)
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -87,7 +87,7 @@ mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
-    let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
+    let v = std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
@@ -102,7 +102,7 @@ mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
-    let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
+    let v = std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
@@ -152,7 +152,7 @@ Correct quartzite (`accept/src/main.qz`):
 task setpoint(cmd: Latest<QuatMsg>) {
     static q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
-    let a = m.att.to(rot3<f32, repr: quat>, .check) orelse return;   // the trust-boundary gate (5 item 3)
+    let a = m.att.to(rot3<f32, repr: quat>, .check) catch return;    // the trust-boundary gate (5 item 3)
     q_ref = slerp(q_ref, a, 0.125);
 }
 run setpoint(q_cmd) every 4ms deadline 4ms budget 200us;
@@ -348,7 +348,7 @@ Naive quartzite (`refuse/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
-    let s = svm(std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat));
+    let s = svm(std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat));
     ph_a.duty(s[0]) commit at tim1.update;
     ph_b.duty(s[1]) commit at tim1.update;
     ph_c.duty(s[2]) commit at tim1.update;
@@ -362,7 +362,7 @@ Correct quartzite (`accept/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
-    let s = svm(std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat));
+    let s = svm(std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat));
     pwm.duty(s) commit at tim1.update;
 }
 run current(ia) every 50us deadline 40us budget 18us;
@@ -456,7 +456,7 @@ Naive quartzite (`refuse/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 95%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
-    let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
+    let v = std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
@@ -468,7 +468,7 @@ Correct quartzite (`accept/src/main.qz`):
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     static st_d: PidState<V<fixed<i16, frac: 11>>> = .zero;
-    let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
+    let v = std.control.pid(id_ref - (ia.read() catch return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
@@ -511,7 +511,7 @@ let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns
 let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
     static vbus_f: V<f32> = 0V;
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
     vbus_f = vbus_f + 0.02 * (v - vbus_f);
 if vbus_f > 31.2V { brake.duty(100%) commit at tim1.update; }
 }
@@ -526,7 +526,7 @@ let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
 if v.hi > 31.2V { brake.duty(100%) commit at tim1.update; } else if v.lo < 30.5V { brake.duty(0%) commit at tim1.update; }   // trip on .hi at the row's `when` level, release on .lo above the 30V supply top (guard rule, cuprite 7.5 H14; 12.7); a filter only for telemetry
 }
 run regen(vbus, brake) every 20us deadline 20us budget 4us;
@@ -612,7 +612,7 @@ Naive quartzite (`refuse/src/main.qz`):
 task terrain() {
     #[place(retained)]
     static last_alt: Retained<Stamped<m>> = .empty;     // Stamped<T> { value: T, t: Instant<tick> }
-    let s = last_alt.read() orelse return;
+    let s = last_alt.read() catch return;
     if now() - s.t.rebase(now().epoch) < 5s { use_alt(s.value); }
 }
 run terrain() every 100ms deadline 100ms budget 1ms;
@@ -624,7 +624,7 @@ Correct quartzite (`accept/src/main.qz`):
 task terrain() {
     #[place(retained)]
     static last_alt: Retained<Stamped<m>> = .empty;
-    let s = last_alt.read() orelse return;
+    let s = last_alt.read() catch return;
     if s.t.epoch == now().epoch and now() - s.t < 5s { use_alt(s.value); }
 }
 run terrain() every 100ms deadline 100ms budget 1ms;
@@ -719,7 +719,7 @@ task offboard(cmd: Latest<SetpointMsg>) {     // SetpointMsg.thrust: ieee f32 fr
     static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
     alive;
-    let t = m.thrust.to(f32, .check) orelse return;
+    let t = m.thrust.to(f32, .check) catch return;
     thrust_ref = t;
 }
 run offboard(sp_cmd) every 20ms deadline 20ms budget 200us;
@@ -732,7 +732,7 @@ Correct quartzite (`accept/src/main.qz`):
 task offboard(cmd: Latest<SetpointMsg>) {
     static thrust_ref: f32 = 0.0;
     let m = cmd.get() orelse return;
-    let t = m.thrust.to(f32, .check) orelse return;
+    let t = m.thrust.to(f32, .check) catch return;
     thrust_ref = t;
     alive;
 }
@@ -824,7 +824,7 @@ Rule: a sensor bound `from board.<chain>` that authors a field the cuprite `sens
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let vbus = board.adc2.ch(3).sense(from: board.v_bus, range: 0V..=60V, bandwidth: 5kHz, alias_margin: 20dB);
-task mon(vbus: Sensor<auto>) { let v = vbus.read() orelse return; }
+task mon(vbus: Sensor<auto>) { let v = vbus.read() catch return; }
 run mon(vbus) every 20us deadline 20us budget 4us;
 ```
 Fix (`accept/`): delete `range 0V..=60V`; the range is read from the chain.

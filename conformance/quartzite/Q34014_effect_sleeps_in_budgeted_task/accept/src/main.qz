@@ -1,6 +1,6 @@
 shared flag: bool = false;
 task waiter(f: shared bool) {
-    await f.read() within 500us orelse return;
+    await f.read() within 500us catch return;
 }
 run waiter(flag) every 1ms deadline 1ms budget 20us;
 task setter(f: shared bool) { f.write(true); }

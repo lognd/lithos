@@ -1,6 +1,6 @@
 event ready;
 shared count: u8 = 0;
 task drain(e: event, c: shared u8) {
-    lock c budget 5us { await e within 1ms orelse return; c +|= 1; }
+    lock c budget 5us { await e within 1ms catch return; c +|= 1; }
 }
 run drain(ready, count) background;

@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 error ReadError = Timeout;
 fn read(raw: u8) -> u8!Timeout { if raw == 0 { return error.Timeout; } raw }
-fn get(raw: u8) -> u8 { raw |> read orelse 0 }
+fn get(raw: u8) -> u8 { raw |> read catch 0 }
 ```
 Expected: `Q25803 chain_plain_mark_adds_member` at `src/main.qz:3:29`.
 

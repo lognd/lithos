@@ -20,8 +20,8 @@ let step_pulse = tim1.ch(1).pwm(out: board.step_pulse);
 let heat = tim1.ch(2).pwm(out: board.heat_gate);   // time-proportioning at tim1's 1 kHz period
 task control(t: Sensor<auto>, soil: Sensor<auto>, sp: Latest<Setpoint>, heat: Saturating<Pwm>, pump: Pin[Output]) {
     static st: PidState<V<fixed<i16, frac: 11>>> = .zero;
-    let tc = t.read() orelse return;
-    let ms = soil.read() orelse return;
+    let tc = t.read() catch return;
+    let ms = soil.read() catch return;
     let s = sp.get() orelse return;
     let u = std.control.pid(s.v_set - tc, heat_cfg, &st, heat.sat);
     if tc.lo < 0.5V { heat.duty(0%) commit at tim1.update; } else if tc.lo > 1.25V { heat.duty(100%) commit at tim1.update; } else if tc.hi < 1.25V { heat.duty(0%) commit at tim1.update; }   // runaway interlock: below the trip voltage the duty is forced to 0; then a thermostat band at the (fixed) set voltage. The PID value u is computed and cannot be written to a single channel

@@ -83,7 +83,7 @@ let batt = board.adc1.ch(1).sense(ref: board.vrefint, divider: board.batt_div.ra
 let uart = board.usart1.claim(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10);
 let (tx, rx) = uart.split();
 task report(batt: Sensor<mV<u16> +/- auto>, out: Usart<Tx>) {
-    let v = batt.read() within 2ms orelse return;     // (mV<u16> +/- e)!Timeout: a late conversion skips this report
+    let v = batt.read() within 2ms catch return;      // (mV<u16> +/- e)!Timeout: a late conversion skips this report
     out.print("batt {v:mV}\n");                       // prints the value and its bound: 3812 +/- 74 mV
 }
 run report(batt, tx) every 1s budget 3ms;
@@ -91,7 +91,7 @@ run report(batt, tx) every 1s budget 3ms;
 
 - A sensor is a claim on a channel (12.1): `board.adc1.ch(1).sense(..)` returns a `Sensor`. Which pin is channel 1 is the board's line `u2.pa0 as adc1.in1`.
 - `ref:` is the ADC reference and `divider:` the resistor ratio, both read from the board, never typed as numbers (rule 6). `map:` turns counts into a unit; its one rounding is named (`.round`).
-- `T!E` is "a `T` or an error of `E`"; `orelse return` handles the error by ending this release. `+/- auto` is the reading's error bound, computed by the compiler and printed.
+- `T!E` is "a `T` or an error of `E`"; `catch return` handles the error by ending this release. `+/- auto` is the reading's error bound, computed by the compiler and printed.
 - Under `bringup` three arguments are defaulted and listed in the report: `rails: 0` (no clipping detection), `noise:` (the ADC profile's figure) and `bandwidth:` (no alias check). A release build wants them written (12.1, 12.2).
 - `print` is called from a task. It waits while the transmit queue is full, so it is refused in a handler.
 

@@ -94,7 +94,7 @@ fn refused(got: Result<Items, FrontFailure>) -> String {
 #[test]
 fn a_read_a_get_orelse_and_a_list_are_typed() {
     let items = match program(
-        "let theta = s.read() orelse return; let v = l.get() orelse return; let r = [theta, v];",
+        "let theta = s.read() catch return; let v = l.get() orelse return; let r = [theta, v];",
         "",
     ) {
         Ok(i) => i,
@@ -153,7 +153,7 @@ fn reaches_the_items(got: Result<Items, FrontFailure>) {
 fn wind_by_a_const_and_a_call_of_a_later_fn_pass_the_body_checks() {
     reaches_the_items(with_body(
         "let theta = s.read().wind(turns); let v = l.get() orelse return; \
-         let r = twice(s.read() orelse return, 1); let w = twice(v, r);",
+         let r = twice(s.read() catch return, 1); let w = twice(v, r);",
     ));
 }
 
@@ -186,7 +186,7 @@ fn catch_return_is_read() {
 #[test]
 fn q25802_advises_the_word_of_the_operand() {
     let reading = finding_text(with_body("let r = twice(s.read(), 1);"));
-    assert!(reading.contains("Q25802"), "{reading}");
+    assert!(reading.contains("T ! Err"), "{reading}");
     assert!(reading.contains("add `catch return`"), "{reading}");
     assert!(!reading.contains("orelse return"), "{reading}");
     let get = finding_text(with_body("let r = twice(l.get(), 1);"));
@@ -219,7 +219,7 @@ fn read_on_a_latest_and_orelse_on_a_plain_value_are_refused_by_name() {
     assert!(refused(with_body("let r = s.get();")).contains("get"));
     assert!(
         refused(with_body(
-            "let a = s.read() orelse return; let b = a orelse return;"
+            "let a = s.read() catch return; let b = a orelse return;"
         ))
         .contains("orelse")
     );
@@ -231,7 +231,7 @@ fn pid_program(call: &str) -> Result<Items, FrontFailure> {
     let task = format!(
         "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
          static st: PidState<V<fixed<i16, frac: 11>>> = .zero; \
-         let i = s.read() orelse return; let e = 1; {call} led.set(true); }}"
+         let i = s.read() catch return; let e = 1; {call} led.set(true); }}"
     );
     let src = src.replace(BLINK_TASK, &task).replace(
         "run blink(board.led) ",
@@ -279,7 +279,7 @@ fn a_pid_call_with_the_wrong_count_a_missing_state_or_an_unknown_std_name_is_ref
 fn a_reading_compares_by_its_ends_with_a_quantity_and_the_branch_is_typed() {
     // quartzite 10.1, 12.1: `.hi` and `.lo` are plain values, so the comparison is a `bool`.
     let items = program(
-        "let v = s.read() orelse return; \
+        "let v = s.read() catch return; \
          if v.hi > 31.2V { on = true; } else if v.lo < 30.5V { on = false; }",
         "",
     );
@@ -309,21 +309,21 @@ fn a_reading_compares_by_its_ends_with_a_quantity_and_the_branch_is_typed() {
 fn a_reading_used_as_a_bool_is_r25406_and_a_bad_end_or_unit_is_refused() {
     assert_eq!(
         codes(program(
-            "let v = s.read() orelse return; if v > 3V { on = true; }",
+            "let v = s.read() catch return; if v > 3V { on = true; }",
             ""
         )),
         ["R25406"]
     );
     assert_eq!(
         codes(program(
-            "let v = s.read() orelse return; if v.mid > 3V { on = true; }",
+            "let v = s.read() catch return; if v.mid > 3V { on = true; }",
             ""
         )),
         ["R25301"]
     );
     assert_eq!(
         codes(program(
-            "let v = s.read() orelse return; if v.hi > 3furlong { on = true; }",
+            "let v = s.read() catch return; if v.hi > 3furlong { on = true; }",
             ""
         )),
         ["R25313"]
@@ -340,7 +340,7 @@ fn pid_with_cfg(e: &str) -> Result<Items, FrontFailure> {
     let task = format!(
         "task blink(led: Pin[Output], s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
          static st: PidState<V<fixed<i16, frac: 11>>> = .zero; \
-         let a = s.read() orelse return; let b = s.read() orelse return; \
+         let a = s.read() catch return; let b = s.read() catch return; \
          let v = std.control.pid({e}, cfg, &st, p.sat); led.set(true); }} {PID_CFG}"
     );
     let src = src.replace(BLINK_TASK, &task).replace(
@@ -561,7 +561,7 @@ fn return_ends_a_release_and_takes_no_value() {
 fn a_named_const_and_a_field_are_operands_of_a_comparison() {
     // N14-L472: the operand is kept by name; the lowering resolves a `const` and a field.
     let items = program(
-        "let v = l.get() orelse return; let h = s.read() orelse return; \
+        "let v = l.get() orelse return; let h = s.read() catch return; \
          if h.hi < v_trip { return; } if v.vel >= limit { return; }",
         "const v_trip = 1.2V; const limit = 100;",
     )

@@ -15,9 +15,9 @@ let v_batt = adc1.ch(1).sense(from: board.v_batt, bandwidth: 20Hz, alias_margin:
 let cont_a = adc1.ch(2).sense(from: board.cont_a, bandwidth: 50Hz, alias_margin: 20dB);
 let cont_b = adc1.ch(6).sense(from: board.cont_b, bandwidth: 50Hz, alias_margin: 20dB);
 task monitor(v: Sensor<auto>, ca: Sensor<auto>, cb: Sensor<auto>, cause: &ResetCause) {
-    let vb = v.read() orelse return;
-    let a = ca.read() orelse return;
-    let b = cb.read() orelse return;
+    let vb = v.read() catch return;
+    let a = ca.read() catch return;
+    let b = cb.read() catch return;
 }
 adc1.eos -> run monitor(v_batt, cont_a, cont_b, &cause) deadline 5ms budget 100us;
 watchdog board.iwdg every 250ms startup 1.5s window 50% { watch monitor; watch flight; }

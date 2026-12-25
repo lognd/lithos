@@ -82,7 +82,7 @@ Why: no naive version exists; C bitfields have no Quartzite spelling, and aliasi
 
 C: `struct ip_hdr *h = (struct ip_hdr *)buf; if (h->len > remaining) ..`
 Quartzite, naive: `let h = buf as IpHdr;` -- `as` does not exist; `unsafe transmute` is counted and refused on a restricted type (`Q25007 transmute_to_restricted`). It is spelled `unsafe transmute<T>(x)`, an expression that reinterprets the bits of `x` as `T`, of the same width; `T` is restricted when it holds a field a parse would check (`int<a..=b>`, `nonzero`, an enum), so `unsafe transmute<IpHdr>(buf)` is refused and `try buf.parse(IpHdr)` is the fix (decision N14-Q168).
-Quartzite, correct: `let h = buf.parse(IpHdr) orelse return error.BadHeader;` (`try` and `orelse` on one value is `Q15801 try_and_orelse_same_value`) -- byte order, alignment and `where` constraints are applied by the parse; `h.len` is already native and already bounded by the `where` clause.
+Quartzite, correct: `let h = buf.parse(IpHdr) catch return error.BadHeader;` (`try` and `catch` on one value is `Q15801 try_and_orelse_same_value`) -- byte order, alignment and `where` constraints are applied by the parse; `h.len` is already native and already bounded by the `where` clause.
 C, correct: field-by-field `memcpy` plus `ntohs` plus a length check.
 Why: one line against five; the parse is generated from the layout the datasheet or RFC states, and the "validate then re-read" TOCTOU of B26.1 is unwritable because the parsed value is a copy.
 

@@ -1,4 +1,4 @@
 source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 event ready;
-fn on_edge(e: event) inside interrupt { await e within 1ms orelse return; }
+fn on_edge(e: event) inside interrupt { await e within 1ms catch return; }
 rx_edge -> on_edge(ready) budget 2us;

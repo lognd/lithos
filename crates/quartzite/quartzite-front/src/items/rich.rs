@@ -1,6 +1,6 @@
 //! The values a task body builds from its handles and from calls (lithos 12.1, 12.5, B14.4;
-//! quartzite 15.5): `s.read()`, `l.get()`, `<v> orelse return`, `<v>.wind(<k>)`, a call of a program
-//! `fn` and the names and lists that carry them to one.
+//! quartzite 15.5): `s.read()`, `l.get()`, `<v> orelse return`, `<v> catch return`, `<v>.wind(<k>)`,
+//! a call of a program `fn` and the names and lists that carry them to one.
 //!
 //! These are not numbers of the interval typer: a reading has the error bound of its sense chain,
 //! which the board decides, so the front types only the form here. A name that a later file
@@ -16,7 +16,7 @@ use crate::types::{
 };
 
 /// The forms, for a message.
-const RICH: &str = "a `<sensor>.read()`, a `<latest>.get()`, `<v> orelse return`, `<v>.wind(<const>)`, \
+const RICH: &str = "a `<sensor>.read()`, a `<latest>.get()`, `<v> orelse return`, `<v> catch return`, `<v>.wind(<const>)`, \
                     a call of a program `fn`, a bound name or a list of them";
 
 /// A name a later file may declare, to be checked when every file is read.
@@ -42,7 +42,7 @@ pub(crate) enum Check {
 /// Whether `v` is a value of this module rather than an expression of the interval typer.
 pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
     match &v.v {
-        V::OrReturn(_) | V::Ref(_) | V::List(_) => true,
+        V::OrReturn(..) | V::Ref(_) | V::List(_) => true,
         V::Method(_, name, _) => name == "wind",
         V::Binary(_, _, l, r) => is_rich(cx, l) || is_rich(cx, r),
         V::Path(segs) => match segs.as_slice() {
@@ -75,7 +75,7 @@ pub(super) fn condition(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<Rich> {
     }
 }
 
-/// A reading: `<sensor>.read() orelse return`, or a name bound to one.
+/// A reading: `<sensor>.read() catch return`, or a name bound to one.
 fn is_reading(cx: &Cx<'_>, r: &Rich) -> bool {
     match r {
         Rich::OrReturn(inner) => matches!(**inner, Rich::Read { .. }),
@@ -314,12 +314,12 @@ fn plain(rd: &mut Rd<'_>, ty: RichTy, at: Span) -> R<()> {
             "Q25802",
             at,
             format!(
-                "`{}` is {} here; add `orelse return` to handle it",
+                "`{}` is {} to handle it",
                 at.text(rd.src),
                 if ty == RichTy::Get {
-                    "a `?T`"
+                    "a `?T` here; add `orelse return`"
                 } else {
-                    "a `T ! Err`"
+                    "a `T ! Err` here; add `catch return`"
                 }
             ),
         )),
@@ -446,14 +446,14 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
             }
             _ => Err(rd.unsupported_val_as(v, RICH).into()),
         },
-        V::OrReturn(inner) => {
+        V::OrReturn(inner, handler) => {
             let (r, ty) = value(cx, rd, inner)?;
             if ty == RichTy::Value {
                 return Err(Unsup::new(
-                    "orelse",
+                    handler,
                     inner.span,
                     format!(
-                        "`orelse return` after `{}`, which cannot fail; this toolchain reads it \
+                        "`{handler} return` after `{}`, which cannot fail; this toolchain reads it \
                          after a `read()` or a `get()`",
                         inner.span.text(rd.src)
                     ),

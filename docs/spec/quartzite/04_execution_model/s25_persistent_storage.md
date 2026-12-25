@@ -40,7 +40,7 @@ calibration motor_cal at flash.cal_page version 1 compat backward checksum crc32
 
 C: `eeprom_read_block(&cfg, 0, sizeof cfg); memcpy(dst, eeprom + 1, eeprom[0]); apply(cfg.backlash);`
 Quartzite, naive: `let cfg = eeprom.read(Settings);` -- `R25006 restricted_unchecked`: `Settings is restricted (field cutoff: int<1..=500>); raw storage must be parsed (stage 2)`.
-Quartzite, correct: `let cfg = eeprom.parse(Settings) orelse Settings.defaults(); apply(cfg.backlash);`
+Quartzite, correct: `let cfg = eeprom.parse(Settings) catch Settings.defaults(); apply(cfg.backlash);`
 Why: four separate shipped fixes are one rule; the parse is generated from the layout.
 
 **B25.2 -- the counter that wore out the EEPROM.** [I-62] littlefs design notes on wear; *(mined keywords: EEPROM, wear, write count, endurance.)*

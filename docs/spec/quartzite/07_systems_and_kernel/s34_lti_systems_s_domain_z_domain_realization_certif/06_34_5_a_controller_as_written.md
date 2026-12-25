@@ -20,7 +20,7 @@ shared left_region_n: u16 sat = 0;
 task attitude(imu: Sensor<auto>, motor: Pwm) {
     static x: vec<f32, 2, units: [rad, rad/s]> kalman(plant, Q: diag([0.0001, 0.01]), R: from_sensor) = .zero;   // runtime covariance (10.2): no compile-time solve
     var u: V<fixed<i16, frac: 11>> sat(-12V..=12V) = 0V;                             // spans -16..16 V; stateless mode: per-release var is fine
-    x.feed(imu.read() orelse return);                                          // a kalman store is fed a measurement (10.2)
+    x.feed(imu.read() catch return);                                           // a kalman store is fed a measurement (10.2)
     if not region.contains(x) { motor.duty(50%) commit at board.tim1.update; return error.LeftRegion; }      // a typed outcome; invariance is the theorem
     u = -(k * x);
     motor.duty(((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)) commit at board.tim1.update;      // volts to duty (5.1a); a 1 ms writer into a 20 kHz PWM (T20202 commit_point_missing met, 20.1)

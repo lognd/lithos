@@ -1,6 +1,6 @@
 shared level: u8 = 0;
 task waiter(l: shared u8) {
-    await l.read() > 2 within 1ms orelse return;
+    await l.read() > 2 within 1ms catch return;
 }
 run waiter(level) background;
 task setter(l: shared u8) { l.write(3); }

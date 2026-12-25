@@ -10,7 +10,7 @@ anytime fn refine(x: f32) -> f32 step budget 3us
     var y = x;
     loop { yield y; y = y * 0.5; }
 }
-task solve(x: Latest<f32>) { let v = x.get() orelse return; let r = refine(v) within 1us orelse return; }
+task solve(x: Latest<f32>) { let v = x.get() orelse return; let r = refine(v) within 1us catch return; }
 run solve(x_in) every 10ms budget 100us;
 ```
 Expected: `Q25404 anytime_zero_steps` at `src/main.qz:6:79`.

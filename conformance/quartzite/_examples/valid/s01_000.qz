@@ -37,19 +37,19 @@ task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on)
 
 task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Pin[Output]) {
     static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
-    let r = batt.read() within 2ms orelse return;                // (mV<u16> +/- e)!(Timeout | Clipped)
+    let r = batt.read() within 2ms catch return;                 // (mV<u16> +/- e)!(Timeout | Clipped)
     mv.write(r);                                                  // lock + store; the bound is in the type
     low.feed(r);                                                  // a hyst store takes a sample of another type: feed, not = (10.2)
     if low { buzzer.pulse(100ms); }
 }
 
 task thermo(imu: Sensor<auto>, t: shared degC<i8> +/- auto) {
-    let r = imu.temp.read() orelse return;                        // (degC<i8> +/- e)!(BusError | Nack)
+    let r = imu.temp.read() catch return;                         // (degC<i8> +/- e)!(BusError | Nack)
     t.write(r);
 }
 
 fn on_rx(uart: Usart<Rx>, q: shared queue<u8, 64>) inside interrupt {
-    let r = uart.rxd.take() orelse return;                        // Rx!(Framing | Noise): this USART's profile says ORE keeps_data (20.2: std layout, fields byte, lost)
+    let r = uart.rxd.take() catch return;                         // Rx!(Framing | Noise): this USART's profile says ORE keeps_data (20.2: std layout, fields byte, lost)
     _ = r.lost;                                                   // must-use; console input, a lost keystroke is retyped
     lock q { q.push(r.byte) orelse q.push_overwrite(r.byte); }
 }

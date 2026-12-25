@@ -13,7 +13,7 @@ run waiter(flag) every 1ms deadline 1ms budget 20us;
 task setter(f: shared bool) { f.write(true); }
 run setter(flag) every 10ms deadline 10ms budget 5us;
 ```
-Fix (`accept/`): suspend instead: `await f.read() within 500us orelse return;` (the fix the message names, 21.1).
+Fix (`accept/`): suspend instead: `await f.read() within 500us catch return;` (the fix the message names, 21.1).
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 

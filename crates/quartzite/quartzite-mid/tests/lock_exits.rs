@@ -5,8 +5,8 @@
 //!
 //! The task is `task blink(led: Pin[Output], n: shared u8) { lock n budget 5us { .. return; .. } }`
 //! in the forms `return;`, `.. orelse return;` (`let rf = r.get() orelse return;`), alone and
-//! inside an `if`. A `catch return` has no form in the front end yet: the shared exit helper
-//! (`FnBuilder::ret_from_regions`) is the one place such a form must call.
+//! inside an `if`. A `catch return` is read by the front end like that form, and calls the
+//! same shared exit helper (`FnBuilder::ret_from_regions`).
 
 use std::collections::{BTreeMap, BTreeSet};
 

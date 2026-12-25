@@ -11,4 +11,4 @@ fn get(raw: u8) -> u8 { read(raw) }
 ```
 Expected: `Q25802 fallible_used_as_plain` at `src/main.qz:3:25`.
 
-Fix (`accept/`): handle it, `orelse 0`.
+Fix (`accept/`): handle it, `catch 0`.

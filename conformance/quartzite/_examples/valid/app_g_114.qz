@@ -3,7 +3,7 @@ calibration eps_cal at flash.cal version 1 compat backward checksum crc32 switch
     assist_gain: f32 in 0..=3.0 from external("eol_tuning"), max_rate: nm_per_s<f32> in 1[N*m/s]..=50[N*m/s] from external("eol_tuning") }
 task assist(tq: Sensor<auto>) {
     static torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m] on [mode.run.entry, mode.safe_hold.entry, .nonfinite] -> init;
-    let t = tq.read().to(f32, .check) orelse return error.TorqueSensor;   // Q25508 nonfinite_into_state gate
+    let t = tq.read().to(f32, .check) catch return error.TorqueSensor;    // Q25508 nonfinite_into_state gate
     let raw = eps_cal.assist_gain * t;
     torque_cmd = std.control.limiter(raw, max: -8[N*m]..=8[N*m], rate: eps_cal.max_rate);
 }

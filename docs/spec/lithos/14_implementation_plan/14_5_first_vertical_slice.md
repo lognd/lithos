@@ -123,13 +123,13 @@ task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<Dq
     static st_q: PidState<V<fixed<i16, frac: 11>>> = .zero;
     let theta = enc.read().wind(pole_pairs);                              // B14.4: electrical angle
     let rf = r.get() orelse return;
-    let i = clarke_park(ia.read() orelse return, ib.read() orelse return, theta);
+    let i = clarke_park(ia.read() catch return, ib.read() catch return, theta);
     let vd = std.control.pid(rf.id - i.d, cfg_d, &st_d, pwm.sat);         // aw: back_calc(kb) (CANON K28); the error input is Q +/- auto (34.0)
     let vq = std.control.pid(rf.iq - i.q, cfg_q, &st_q, pwm.sat);
     pwm.duty(svm(inv_park([vd, vq], theta))) commit at tim1.update;       // T20202 commit_point_missing met; owner quartzite (CANON K6a); one grouped write
 }
 task regen(vbus: Sensor<auto>, brake: Pwm) {
-    let v = vbus.read() orelse return;
+    let v = vbus.read() catch return;
     unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }   // cuprite 7.19 cites quartzite:esc.regen.terms.detect
     if v.hi > 31.2V { brake.duty(100%) commit at tim1.update; } else if v.lo < 30.5V { brake.duty(0%) commit at tim1.update; }   // H14 action, guard rule (cuprite 7.5 H14): set on .hi at the row's when level 31.2V (10.1), release on .lo below 30.5V, above the 30V supply top (12.7); the 125us bound: period 20 + deadline 20 + commit wait 50 + v_bus chain delay 31.8 + conversion age 1.1 = 122.9us (12.7)
 }
@@ -500,7 +500,7 @@ let cause = board.reset_cause;                        // bound at top level: mee
 task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Pin[Output], load: Pin[Output]) {
     static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
     static failed_reads: u16 = 0;
-    let r = batt.read() within 2ms orelse { failed_reads +|= 1; return; };
+    let r = batt.read() within 2ms catch { failed_reads +|= 1; return; };
     mv.write(r);
     low.feed(r);
     load.set(not low);                                 // the discharge stops below 3.1V

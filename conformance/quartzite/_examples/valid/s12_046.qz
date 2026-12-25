@@ -1,2 +1,2 @@
-let r = batt.read() orelse return;
+let r = batt.read() catch return;
 match r.cmp(3300mV) { .below => low_battery(), _ => {} }

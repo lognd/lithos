@@ -1188,8 +1188,8 @@ impl FnBuilder<'_> {
         Ok(())
     }
 
-    /// `let <name> = <sensor>.read() orelse return;`: one load of the block's result register, with
-    /// no wait and no timeout in a context a conversion releases (N14-Q290), so `orelse` is removed.
+    /// `let <name> = <sensor>.read() catch return;`: one load of the block's result register, with
+    /// no wait and no timeout in a context a conversion releases (N14-Q290), so `catch` is removed.
     fn bind(
         &mut self,
         name: &Symbol,

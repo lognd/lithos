@@ -28,7 +28,7 @@ task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>, m4: Pwm
     m4.duty(mix4(ur, up)) commit at tim1.update;
 }
 task guard(vb: Sensor<auto>, md: shared i32) {
-    let v = vb.read() orelse return;
+    let v = vb.read() catch return;
     if v.hi < 3300mV { lock md { md.write(2); } }   // low battery: mode 2 (failsafe); the threshold is on the divided pin voltage
 }
 task status(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }

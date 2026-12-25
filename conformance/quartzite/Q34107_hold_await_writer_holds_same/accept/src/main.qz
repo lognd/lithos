@@ -1,7 +1,7 @@
 shared cfg: u8 = 0;
 shared flag: bool = false;
 task reader(c: shared u8, f: shared bool) {
-    hold c within 2ms { await f.read() within 1ms orelse return; }
+    hold c within 2ms { await f.read() within 1ms catch return; }
 }
 run reader(cfg, flag) every 10ms deadline 10ms budget 10us;
 task writer(c: shared u8, f: shared bool) {
