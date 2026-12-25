@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-18T03:40:38Z"
-updated = "2026-12-18T04:02:01Z"
+updated = "2026-12-25T06:43:39Z"
 labels = ["creates:docs/using_cup.md", "creates:docs/using_lithos.md"]
 scope = ["README.md", "examples/*/README.md", "examples/grow_node/firmware/**", "changelog.d/**", "docs/README.md", "docs/build.md", "docs/using_qz.md", "docs/using_cup.md", "docs/using_lithos.md"]
 
