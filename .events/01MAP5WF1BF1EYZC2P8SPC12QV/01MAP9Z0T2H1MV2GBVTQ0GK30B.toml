@@ -1,0 +1,43 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T09:54:04Z"
+digest = "fcb8be8b92eead8ae5f53bc73951ae67850075c5712fd0ed31dde2646a2e6149"
+exit_code = 0
+head = "6a78a92d44044bd7a3896bcf99ef601b8d30dad9"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.45s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 757dbf09-c227-45dd-82e8-c13dc27a1ddb with nextest profile: default
+    Starting 2 tests across 222 binaries (2057 tests skipped)
+        PASS [   0.018s] quartzite-mid::runtime a_field_write_keeps_the_flags_beside_it
+        PASS [   0.021s] quartzite-mid::units runtime::a_field_write_keeps_the_flags_beside_it
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.024s] 2 tests run: 2 passed, 2057 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_field_write_keeps_the_flags_beside_it"
+size = 1976
+status = "measured"
+test_count = 2
+tests_digest = "b54ee55886fe15453404990ae37203ee98c553842d7e0cd1239abd696cb5968d"
+at = "2026-12-25T09:54:04Z"
+actor = "logandapp"
+rev = 1
