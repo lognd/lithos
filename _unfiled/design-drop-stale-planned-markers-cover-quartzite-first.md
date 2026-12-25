@@ -5,8 +5,9 @@ type = "chore"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-14T22:31:15Z"
-updated = "2026-12-14T22:38:00Z"
+updated = "2026-12-25T06:38:55Z"
 scope = ["design/**", "tools/verify_links.py"]
 +++
