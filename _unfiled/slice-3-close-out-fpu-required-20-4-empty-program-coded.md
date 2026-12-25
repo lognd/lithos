@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "high"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-13T18:35:41Z"
-updated = "2026-12-13T19:03:32Z"
+updated = "2026-12-25T06:38:29Z"
 scope = ["crates/**", "docs/notes/**", "docs/spec/**", "changelog.d/**", "COMMS/**", "conformance/**", "Cargo.lock"]
 
 [[acceptance]]
