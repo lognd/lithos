@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["cup writes `i2c_bus.i2c1.rise` for each bus; on grow_node 4.7 kohm, five parts of 10 pF and 40 pF of trace give at most 362 ns: qz refuses 400 kHz (300 ns) with C51002 and takes 100 kHz; with 2.2 kohm 400 kHz passes; a bus net without a `parasitic` line is an open row that names the net."]
+new = ["cup writes `i2c_bus.i2c1.rise` for each bus; on grow_node 4.7 kohm, five parts of 10 pF and 40 pF of trace give at most 362 ns: qz refuses 400 kHz (300 ns) with Q03517 and takes 100 kHz; with 2.2 kohm 400 kHz passes; a bus net without a `parasitic` line is an open row that names the net; the case of C51002 is gone."]
+moved = [0]
+at = "2026-12-25T08:45:24Z"
+actor = "logandapp"
+rev = 1
