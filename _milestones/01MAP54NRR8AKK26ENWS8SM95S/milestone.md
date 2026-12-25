@@ -3,6 +3,7 @@ id = "01MAP54NRR8AKK26ENWS8SM95S"
 version = "1.0.0"
 goal = "The freeze"
 state = "open"
+epics = ["01MAP54NY8RXDCESJA2G9MFVQZ"]
 created = "2026-12-25T08:30:07Z"
 updated = "2026-12-25T08:30:07Z"
 
