@@ -6,10 +6,11 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYANJG098B6KT9951KT5QJ"
 reporter = "logandapp"
 assignee = "agent"
 created = "2026-12-18T01:30:09Z"
-updated = "2026-12-18T01:51:20Z"
+updated = "2026-12-25T06:43:25Z"
 labels = ["quartzite", "creates:docs/spec/DECISIONS.md"]
 scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs", "docs/spec/DECISIONS.md"]
 
