@@ -373,6 +373,7 @@ pub(crate) fn boolean_of(s: &str) -> Result<bool, String> {
     }
 }
 
+// frob:accept DUP004 because="a string-to-enum table beside end_of; the match arms differ in spelling and target type, and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
 pub(crate) fn data_kind_of(s: &str) -> Result<DataKind, String> {
     Ok(match s {
         "rodata" => DataKind::Rodata,
