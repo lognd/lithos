@@ -1,0 +1,15 @@
+module chan() {
+  port din: Signal.in { transient: none(because: "board-internal, case fixture") }
+  part c: fx_in;
+  net d_in: push_pull { din.sig, c.i }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out;
+  inst ch = chan();
+  net d: push_pull { u1.o, ch.din }
+}

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50104_member_not_a_line/
+schema = 1
+code = "C50104"
+slug = "member_not_a_line"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:28"
+message_contains = ["ch.din", "sig"]
+witness = {}
+[accept]
+allow = []
