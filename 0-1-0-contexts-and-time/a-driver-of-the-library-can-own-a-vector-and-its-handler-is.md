@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YY7K3WZQSGJBCCN2R10N"
 reporter = "logandapp"
 created = "2026-12-25T08:27:00Z"
-updated = "2026-12-25T08:44:49Z"
+updated = "2026-12-25T08:45:36Z"
 idempotency_key = "plan-1-0-C-021"
 aliases = ["plan C-021"]
 labels = ["1.0", "area-c"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qu
 [[links]]
 kind = "blocked-by"
 target = "01MAP4YYMKNZPBC9B4FGA8XMD5"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 
 [[acceptance]]
 text = "In hello the vector of usart1 enters the transmit handler of the driver. The context list names it with its source, its level, its owner `usart1` and a least spacing of one byte time (86.8 us at 115,200 baud, 8N1)."
