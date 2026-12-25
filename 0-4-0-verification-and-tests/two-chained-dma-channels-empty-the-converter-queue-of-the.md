@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP53WCNDN8FS6NG84KPPNHB"
 reporter = "logandapp"
 created = "2026-12-25T08:29:53Z"
-updated = "2026-12-25T08:45:11Z"
+updated = "2026-12-25T08:46:08Z"
 idempotency_key = "plan-1-0-V-061"
 aliases = ["plan V-061"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/rp2040/adc.rs", "creates:crates/quartzite/quartzite-world/src/rp2040/dma.rs", "creates:crates/quartzite/quartzite-world/tests/rp2040_adc.rs"]
@@ -25,6 +25,10 @@ target = "01MAP52G63CM156PQTKD62SR87"
 [[links]]
 kind = "blocked-by"
 target = "01MAP545G2VBCT4H04XBWBMY3R"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XAMAW46WYE76895AM0ZC"
 
 [[acceptance]]
 text = "At 500 000 samples a second pico_adc fills two buffers in turn, and a ramp on the pin shows no lost and no doubled sample over 100 ms. With the chain taken out the queue overflows and its flag is set."
