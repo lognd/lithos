@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:12Z"
-updated = "2026-12-25T13:44:54Z"
+updated = "2026-12-25T14:19:52Z"
 idempotency_key = "designer-r7-4"
 labels = ["designer-r7", "standalone", "creates:conformance/quartzite/Q25818_*/**"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/quartzite/_pending/Q25818_*/**", "conformance/quartzite/Q25818_*/**", "changelog.d/01MAQ0R74DBQVA4G0000000001.changed.md"]
@@ -20,7 +20,7 @@ target = "01MANVH21QDDTK16Y4QZS1H9GF"
 
 [[acceptance]]
 text = "the 16 cases Q20324_* are refused at the word with the text of 15.5, and the edit of the finding turns refuse/ into accept/ in each of them"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the 4 cases Q25818_* stand under conformance/quartzite, out of _pending, and are refused at the word; the test of corpus.rs reads them there"
