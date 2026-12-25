@@ -2,13 +2,13 @@
 id = "01MAP1ZKJ0H7SQ9RP0J48TM813"
 title = "The unit of a controller gain is read: 800[mV/A] is 0.8[V/A], and a gain of the wrong kind is refused"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-25T07:34:55Z"
-updated = "2026-12-25T14:06:01Z"
+updated = "2026-12-25T14:38:15Z"
 idempotency_key = "designer-bug-gain-unit"
 labels = ["quartzite", "1.0", "standalone", "creates:design/model.grmb"]
 scope = ["crates/quartzite/quartzite-front/src/items/constval.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-mid/Cargo.toml", "Cargo.lock", "crates/quartzite/quartzite-front/src/types.rs", "design/model.grmb"]
