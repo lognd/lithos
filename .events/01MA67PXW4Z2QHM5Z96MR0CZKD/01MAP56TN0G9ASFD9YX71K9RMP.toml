@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: facts go one way from board to program, so `lithos check` runs cup and then qz and needs no records between them (V-Q3, U-Q2)"
+at = "2026-12-25T08:31:17Z"
+actor = "logandapp"
+rev = 1

@@ -2,13 +2,14 @@
 id = "01MA67PXW4Z2QHM5Z96MR0CZKD"
 title = "LC3: lithos-protocol records types and fail-closed stream reader"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 3
 parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-19T04:07:11Z"
-updated = "2026-12-25T06:46:52Z"
+updated = "2026-12-25T08:31:17Z"
 idempotency_key = "plan-2026-12-19-LC3"
 scope = ["crates/lithos/lithos-protocol/src/**", "crates/lithos/lithos-protocol/tests/**", "crates/regolith/regolith-records/**"]
 
