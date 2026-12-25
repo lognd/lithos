@@ -3,8 +3,9 @@ id = "01MAP4YQXPHJ0B90PEP182FY9A"
 version = "0.1.0"
 goal = "The six first programs: blinky, button, hello, hello_blink, fade, adc_batt"
 state = "open"
+epics = ["01MAP4YR39PH0NQDEDX4N1TP3R"]
 created = "2026-12-25T08:26:52Z"
-updated = "2026-12-25T08:26:52Z"
+updated = "2026-12-25T08:26:53Z"
 
 [[criteria]]
 text = "the six programs build from a clean clone on one board file, their tests run on the simulated board and pass"
