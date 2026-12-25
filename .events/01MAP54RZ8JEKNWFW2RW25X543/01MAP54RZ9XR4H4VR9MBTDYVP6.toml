@@ -1,0 +1,12 @@
+kind = "create"
+title = "1.0.0: Functions, errors and handles"
+type = "epic"
+category = "todo"
+priority = "medium"
+idempotency_key = "plan-1-0-1.0.0-E"
+aliases = ["plan 1.0.0-E"]
+labels = ["1.0"]
+body = 'Everything of the area "Functions, errors and handles" that version 1.0.0 needs. The version: The freeze.'
+at = "2026-12-25T08:30:10Z"
+actor = "logandapp"
+rev = 1
