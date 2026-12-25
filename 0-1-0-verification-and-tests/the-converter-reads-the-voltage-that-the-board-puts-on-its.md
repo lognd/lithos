@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4Z2F7XNMA8WYV9W5M74S4"
 reporter = "logandapp"
 created = "2026-12-25T08:27:16Z"
-updated = "2026-12-25T08:44:51Z"
+updated = "2026-12-25T08:45:38Z"
 idempotency_key = "plan-1-0-V-018"
 aliases = ["plan V-018"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/adc.rs", "creates:crates/quartzite/quartzite-world/src/chain.rs", "creates:crates/quartzite/quartzite-world/tests/adc.rs", "creates:examples/adc_batt/adc_batt/tests/**"]
@@ -25,6 +25,10 @@ target = "01MAP4ZCXRTB8C5JH47RMAN7S1"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZEARBDVWGBGT00ZFYMF3"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WFN5KFQ3TKMQ0P4TMMYN"
 
 [[acceptance]]
 text = "With `drive board.vbat: 3.7Vdc` the program adc_batt prints a band that holds 3700 mV. In the crate test the band holds the truth with both divider resistors at each end of their tolerance; end flag, overrun and conversion time follow the manual."
