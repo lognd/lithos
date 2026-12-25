@@ -1,0 +1,12 @@
+kind = "create"
+title = "lithos check CLI and protocol"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-lithos-cli-and-protocol"
+labels = ["organizing-epic"]
+body = "Organizing epic: lithos check CLI and protocol."
+at = "2026-12-25T06:30:58Z"
+actor = "logandapp"
+rev = 1
