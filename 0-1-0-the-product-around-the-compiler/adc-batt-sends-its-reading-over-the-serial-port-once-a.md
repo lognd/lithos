@@ -8,7 +8,7 @@ points = 1
 parent = "01MAP4YZQRG105457K6G3TQHJ9"
 reporter = "logandapp"
 created = "2026-12-25T08:27:15Z"
-updated = "2026-12-25T08:44:51Z"
+updated = "2026-12-25T08:45:38Z"
 idempotency_key = "plan-1-0-D-103"
 aliases = ["plan D-103"]
 labels = ["1.0", "area-d"]
@@ -25,6 +25,10 @@ target = "01MAP4ZBJ7YNHXRTVRB3029R9P"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZD6BW08GC8RG8QRK37ZK"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WKC5KPPCQ46VXEE2C7AS"
 
 [[acceptance]]
 text = "At 3.7 V on the battery net the program sends one line each second whose band holds 3700 mV, in the form `batt 3712 +/- 74 mV`. The value that is read and thrown away today is gone."
