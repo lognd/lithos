@@ -1,0 +1,12 @@
+kind = "create"
+title = "Regolith crates and grammar tooling"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-regolith-crates"
+labels = ["organizing-epic"]
+body = "Organizing epic: Regolith crates and grammar tooling."
+at = "2026-12-25T06:31:03Z"
+actor = "logandapp"
+rev = 1
