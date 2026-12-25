@@ -3,9 +3,9 @@ id = "01MAP54NRR8AKK26ENWS8SM95S"
 version = "1.0.0"
 goal = "The freeze"
 state = "open"
-epics = ["01MAP54NY8RXDCESJA2G9MFVQZ"]
+epics = ["01MAP54NY8RXDCESJA2G9MFVQZ", "01MAP54PN6FZ7MF286AK2N937H"]
 created = "2026-12-25T08:30:07Z"
-updated = "2026-12-25T08:30:07Z"
+updated = "2026-12-25T08:30:08Z"
 
 [[criteria]]
 text = "every code of 1.0 has a full case that runs on both sides"
