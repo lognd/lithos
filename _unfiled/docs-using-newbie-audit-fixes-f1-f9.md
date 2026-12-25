@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-18T20:55:07Z"
-updated = "2026-12-24T20:44:41Z"
+updated = "2026-12-25T06:46:01Z"
 scope = ["docs/using_*.md", "docs/build.md", "examples/hello/README.md"]
 
 [[acceptance]]
