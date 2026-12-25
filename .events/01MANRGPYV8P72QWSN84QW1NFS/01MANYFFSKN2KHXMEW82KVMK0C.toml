@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T06:33:12Z"
+digest = "ef8f96a6fd859b8dc244504f6bd3405638db2dbc32a6c77556cd39c8206e52db"
+exit_code = 0
+head = "0454726f87ec69e5a989fea7230bb93d72c930f7"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.71s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8501ce47-317b-477e-9c05-2c6564c9df9e with nextest profile: default
+    Starting 1 test across 221 binaries (2042 tests skipped)
+        PASS [   0.366s] quartzite-front::fixed_int_range fraction_bits_fit_the_width
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.371s] 1 test run: 1 passed, 2042 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "fraction_bits_fit_the_width"
+size = 1877
+status = "measured"
+test_count = 1
+tests_digest = "04843d39e64c71ee0b7e98773d0de5b5bdc2edff04c25a18080cb39d7dee574f"
+at = "2026-12-25T06:33:12Z"
+actor = "logandapp"
+rev = 1

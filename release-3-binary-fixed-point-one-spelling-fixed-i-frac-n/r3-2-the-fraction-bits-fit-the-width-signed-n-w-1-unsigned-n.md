@@ -9,7 +9,7 @@ points = 2
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:29Z"
-updated = "2026-12-25T06:27:38Z"
+updated = "2026-12-25T06:33:12Z"
 idempotency_key = "designer-r3-2"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**"]
@@ -20,7 +20,7 @@ target = "01MANRGPQ6QDR7J8GNHAE5YV6T"
 
 [[acceptance]]
 text = "fixed<i16, frac: 16> is R10201 syntax_unexpected at the start of the type, raised where the type is formed; fixed<i16, frac: 15>, fixed<u16, frac: 16> and fixed<i32, frac: 31> pass"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "fixed<int<a..=b>, frac: n> keeps the check of today on n (0..=31)"
