@@ -8,15 +8,11 @@ points = 2
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:30Z"
-updated = "2026-12-25T08:27:30Z"
+updated = "2026-12-25T08:44:54Z"
 idempotency_key = "plan-1-0-U-132"
 aliases = ["plan U-132"]
 labels = ["1.0", "area-u"]
 scope = ["crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "crates/quartzite/quartzite-front/src/board/mod.rs"]
-
-[[links]]
-kind = "blocked-by"
-target = "01MAP4YRGCE4EFCCC8807TC6Z7"
 
 [[links]]
 kind = "blocked-by"
