@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:28:56Z"
-updated = "2026-12-25T08:45:48Z"
+updated = "2026-12-25T08:45:49Z"
 idempotency_key = "plan-1-0-C-025"
 aliases = ["plan C-025"]
 labels = ["1.0", "area-c"]
@@ -29,6 +29,10 @@ target = "01MAP5WV3Q49RYJZW7VTGEEW8B"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5WVR5RM79WK4SHWM20FGK"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WZF7N94Y8FTP7Z7SVEDT"
 
 [[acceptance]]
 text = "`board.btn.falling -> on_edge() every >= 5ms budget 2us;` is accepted; without a spacing, written or stated by the part that drives the net, it is Q34712. After an entry the line is masked and the tick opens it again no earlier than 5 ms later. A source that loses data by the mask, a receive register, is Q34810."
