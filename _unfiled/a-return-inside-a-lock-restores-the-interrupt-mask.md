@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2026-12-25T08:31:11Z"
-updated = "2026-12-25T09:10:11Z"
+updated = "2026-12-25T09:12:42Z"
 idempotency_key = "designer-bug-lock-return"
 labels = ["1.0", "standalone", "creates:crates/quartzite/quartzite-mid/tests/lock_exits.rs"]
 scope = ["crates/quartzite/quartzite-mid/src/body/**", "crates/quartzite/quartzite-lir/src/verify.rs", "crates/quartzite/quartzite-mid/tests/lock_exits.rs"]
@@ -19,7 +19,7 @@ bound = true
 
 [[acceptance]]
 text = "The verifier refuses a unit in which one path from mask_raise reaches ret or trap without mask_restore, and names the block."
-bound = false
+bound = true
 +++
 
 Reported on Dec 25. Program: examples/blinky with a lock whose body returns early. The images of the ten examples do not change: none of them leaves a lock early.
