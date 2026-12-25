@@ -2,7 +2,8 @@
 id = "01MAP00PAY32W0DT4MCRJVZ5NW"
 title = "conformance: add cuprite C50104_member_not_a_line case (refuse and accept)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
