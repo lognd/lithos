@@ -508,6 +508,12 @@ fn layout_lines(bytes: &[u8]) -> Result<Vec<&str>, AcceptError> {
     }
     Ok(lines)
 }
+/// The line number of the header line `key`, 0 when absent.
+fn header_line_no(raw: &[HeaderLine], key: &str) -> usize {
+    raw.iter()
+        .find(|(_, k, _)| k == key)
+        .map_or(0, |(n, _, _)| *n)
+}
 
 /// The `key: text` header lines with their line numbers, and the index of the line after them.
 fn header_lines(lines: &[&str]) -> Result<(Vec<HeaderLine>, usize), AcceptError> {
@@ -674,7 +680,6 @@ pub fn parse(
             .find(|(_, k, _)| k == key)
             .map(|(n, _, v)| (*n, v.as_str()))
     };
-    let line_of = |key: &str| get(key).map_or(0, |(n, _)| n);
 
     let Some((kn, kind)) = get("kind") else {
         return Err(err(R::HeaderOrderInvalid, 2, "no `kind` line"));
@@ -689,7 +694,7 @@ pub fn parse(
     if !matches!(role, "value" | "intent" | "proof" | "gate") {
         return Err(err(
             R::HeaderOrderInvalid,
-            line_of("role"),
+            header_line_no(&raw, "role"),
             format!("role {role:?}"),
         ));
     }
@@ -702,7 +707,7 @@ pub fn parse(
     if role != expect_role {
         return Err(err(
             R::RegistryMismatch,
-            line_of("role"),
+            header_line_no(&raw, "role"),
             format!("{kind} is registered with role {expect_role}, stored {role}"),
         ));
     }
@@ -742,7 +747,7 @@ pub fn parse(
             if get(k).is_some() && need != Some(k) {
                 return Err(err(
                     R::HeaderOrderInvalid,
-                    line_of(k),
+                    header_line_no(&raw, k),
                     format!("`{k}` with origin {origin}"),
                 ));
             }
@@ -928,7 +933,7 @@ pub fn parse(
                 if carry.custody().is_none_or(|c| c.get("signed_by").is_none()) {
                     return Err(err(
                         R::OriginFieldsMissing,
-                        line_of("origin"),
+                        header_line_no(&raw, "origin"),
                         "origin measured without a ---custody section naming signed_by",
                     ));
                 }
@@ -943,7 +948,7 @@ pub fn parse(
                 if !has_source {
                     return Err(err(
                         R::OriginFieldsMissing,
-                        line_of("origin"),
+                        header_line_no(&raw, "origin"),
                         "origin authored without any `source`",
                     ));
                 }

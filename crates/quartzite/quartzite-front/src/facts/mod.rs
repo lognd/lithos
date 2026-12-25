@@ -212,6 +212,7 @@ impl FactDb {
         })
     }
     /// The `results` record of a converter block (decision N14-Q290).
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     pub fn results(&self, block: &Symbol) -> Option<&ResultFact> {
         self.results.iter().find(|r| r.block == *block)
     }
@@ -221,6 +222,7 @@ impl FactDb {
     }
     /// A region of the part.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     pub fn region(&self, name: &Symbol) -> Option<&RegionFact> {
         self.regions.iter().find(|r| r.name == *name)
     }
