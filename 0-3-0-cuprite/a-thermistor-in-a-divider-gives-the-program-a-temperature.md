@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP52FEPFF0CRX6MF32T3GWQ"
 reporter = "logandapp"
 created = "2026-12-25T08:29:00Z"
-updated = "2026-12-25T08:44:59Z"
+updated = "2026-12-25T08:45:50Z"
 idempotency_key = "plan-1-0-U-076"
 aliases = ["plan U-076"]
 labels = ["1.0", "area-u"]
@@ -17,6 +17,10 @@ scope = ["crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-bo
 [[links]]
 kind = "blocked-by"
 target = "01MAP52EX1PKXJXE9B3T1D5HDC"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X123VXDKJXZWVR8WN4D9"
 
 [[acceptance]]
 text = "The table of the data sheet stands in the part file; the netlist of grow_node carries for `t_heater` one row for each temperature of the table with the range of the ratio, where it says one half at every temperature today; `r:` on a part of class thermistor is refused; a reading outside the table is an outcome, not a temperature."
