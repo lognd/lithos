@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-12T21:48:16Z"
-updated = "2026-12-12T22:41:27Z"
+updated = "2026-12-25T06:32:10Z"
 labels = ["no-story", "creates:tools/**"]
 scope = ["tools/**"]
 
