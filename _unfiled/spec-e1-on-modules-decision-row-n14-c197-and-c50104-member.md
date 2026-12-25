@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-25T04:32:07Z"
-updated = "2026-12-25T04:43:42Z"
+updated = "2026-12-25T06:49:43Z"
 labels = ["standalone"]
 scope = ["docs/spec"]
 
