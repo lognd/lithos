@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-13T07:00:58Z"
-updated = "2026-12-13T07:20:51Z"
+updated = "2026-12-25T06:36:24Z"
 labels = ["creates:docs/notes/test_plan_v0.md"]
 scope = ["design/**", "docs/notes/**", "docs/notes/test_plan_v0.md"]
 
