@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 1
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-13T12:53:40Z"
-updated = "2026-12-13T12:59:39Z"
+updated = "2026-12-25T06:37:30Z"
 labels = ["creates:crates/regolith/regolith-uncertain/tests/expr.rs"]
 scope = ["changelog.d/**", "crates/regolith/regolith-uncertain/tests/expr.rs"]
 
