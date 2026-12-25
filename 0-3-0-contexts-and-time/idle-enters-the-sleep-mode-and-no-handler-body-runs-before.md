@@ -8,7 +8,7 @@ points = 5
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:29:01Z"
-updated = "2026-12-25T08:45:00Z"
+updated = "2026-12-25T08:45:51Z"
 idempotency_key = "plan-1-0-C-123"
 aliases = ["plan C-123"]
 labels = ["1.0", "area-c", "creates:crates/quartzite/quartzite-mid/tests/sleep.rs"]
@@ -25,6 +25,10 @@ target = "01MAP4ZG8S32VGD4ZSS1HV858E"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52EAHGKHW3TKFC0PZ0V4R"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WY7FGC5B4WG2EMG7VAZ6"
 
 [[acceptance]]
 text = "A program with its tick on lptim1 and `idle: sleep(stop2)` sleeps when nothing is ready. A wake-up under a raised mask first restores the clock tree and then lets the handler run; an interrupt between the test for work and the sleep instruction is not slept over. The wake time stands in the jitter of each row."
