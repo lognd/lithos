@@ -2,13 +2,14 @@
 id = "01MAP54K9DTEDX90MX0GZX5YC4"
 title = "A field that must be read is named once in the body that takes the value, or the body is refused"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 2
 parent = "01MAP54AGG0744GVZ6DQHK7RNY"
 reporter = "logandapp"
 created = "2026-12-25T08:30:04Z"
-updated = "2026-12-25T08:45:16Z"
+updated = "2026-12-25T08:45:35Z"
 idempotency_key = "plan-1-0-F-144"
 aliases = ["plan F-144"]
 labels = ["1.0", "area-f"]
