@@ -1,0 +1,12 @@
+kind = "create"
+title = "Release 3: binary fixed point, one spelling fixed<I, frac: n>"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "designer-epic-r3"
+labels = ["designer-epic"]
+body = "Rows N14-M240; R25224 fixed_point_spelling. Tickets R3-1..R3-5."
+at = "2026-12-25T06:27:36Z"
+actor = "logandapp"
+rev = 1
