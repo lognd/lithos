@@ -1,0 +1,72 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T12:58:05Z"
+digest = "63524fb0e1406f48517a463c488851aeb1c27f182699d280f1f98239d0636bcc"
+exit_code = 0
+head = "82661e66149829323357386c0814f4b56f520d34"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+   Compiling lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-rng v0.1.0 (<worktree>\crates\regolith\regolith-rng)
+   Compiling regolith-time v0.1.0 (<worktree>\crates\regolith\regolith-time)
+   Compiling regolith-sym v0.1.0 (<worktree>\crates\regolith\regolith-sym)
+   Compiling regolith-lti v0.1.0 (<worktree>\crates\regolith\regolith-lti)
+   Compiling regolith-network v0.1.0 (<worktree>\crates\regolith\regolith-network)
+   Compiling regolith-checkers v0.1.0 (<worktree>\crates\regolith\regolith-checkers)
+   Compiling regolith-query v0.1.0 (<worktree>\crates\regolith\regolith-query)
+   Compiling regolith-obligation v0.1.0 (<worktree>\crates\regolith\regolith-obligation)
+   Compiling regolith-sched v0.1.0 (<worktree>\crates\regolith\regolith-sched)
+   Compiling cuprite-obligations v0.1.0 (<worktree>\crates\cuprite\cuprite-obligations)
+   Compiling regolith-records v0.1.0 (<worktree>\crates\regolith\regolith-records)
+   Compiling regolith-scenario v0.1.0 (<worktree>\crates\regolith\regolith-scenario)
+   Compiling regolith-proto v0.1.0 (<worktree>\crates\regolith\regolith-proto)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling lithos-sim v0.1.0 (<worktree>\crates\sim\lithos-sim)
+   Compiling feldspar-stats v0.1.0 (<worktree>\crates\feldspar\feldspar-stats)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 34s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ec9d68e1-e012-4a6c-b70c-0d9623094cb9 with nextest profile: default
+    Starting 1 test across 222 binaries (2062 tests skipped)
+        PASS [   0.028s] qz::spelling_cases spelling_pending_are_well_formed
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.032s] 1 test run: 1 passed, 2062 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "spelling_pending_are_well_formed"
+size = 4220
+status = "measured"
+test_count = 1
+tests_digest = "d8d8c2cf9417f992eb8806064eaf97635456fdb709af9ff60ab8475a50f8c0a1"
+at = "2026-12-25T12:59:49Z"
+actor = "logandapp"
+rev = 1
