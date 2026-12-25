@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-19T14:40:33Z"
-updated = "2026-12-19T14:59:04Z"
+updated = "2026-12-25T06:47:54Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/lithos/registry/**", "conformance/cuprite/**", "changelog.d/*"]
 
 [[acceptance]]
