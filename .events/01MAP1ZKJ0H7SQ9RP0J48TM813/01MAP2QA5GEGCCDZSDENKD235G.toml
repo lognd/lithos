@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-front/src/items/constval.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-mid/Cargo.toml", "Cargo.lock"]
+new = ["crates/quartzite/quartzite-front/src/items/constval.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/src/body/pid.rs", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-mid/Cargo.toml", "Cargo.lock", "crates/quartzite/quartzite-front/src/types.rs"]
+at = "2026-12-25T07:47:50Z"
+actor = "logandapp"
+rev = 1
