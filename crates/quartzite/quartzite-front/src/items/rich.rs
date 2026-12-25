@@ -326,6 +326,47 @@ fn plain(rd: &mut Rd<'_>, ty: RichTy, at: Span) -> R<()> {
     }
 }
 
+/// `<operand> orelse return` or `<operand> catch return`: the word must fit the operand (Q20324).
+fn or_return(
+    cx: &Cx<'_>,
+    rd: &mut Rd<'_>,
+    inner: &Val,
+    handler: &str,
+    at: regolith_syntax::Span,
+) -> R<(Rich, RichTy)> {
+    let (r, ty) = value(cx, rd, inner)?;
+    let operand = inner.span.text(rd.src);
+    let wrong = match (ty, handler) {
+        (RichTy::Read, "orelse") => Some(format!(
+            "`{operand}` can fail, and the word for a failure is `catch`; `orelse` is for \
+             a value that is absent"
+        )),
+        (RichTy::Get, "catch") => Some(format!(
+            "`{operand}` can be absent, and the word for that is `orelse`; `catch` is for \
+             a failure"
+        )),
+        _ => None,
+    };
+    if let Some(note) = wrong {
+        // The finding stands; the value goes on as with the right word.
+        let at = rd.span(at);
+        rd.diag_at("Q20324", at, note);
+    }
+    if ty == RichTy::Value {
+        return Err(Unsup::new(
+            handler,
+            inner.span,
+            format!(
+                "`{handler} return` after `{}`, which cannot fail; this toolchain reads it \
+                 after a `read()` or a `get()`",
+                inner.span.text(rd.src)
+            ),
+        )
+        .into());
+    }
+    Ok((Rich::OrReturn(Box::new(r)), RichTy::Value))
+}
+
 /// `<l> <op> <r>` over plain values.
 fn arithmetic(cx: &Cx<'_>, rd: &mut Rd<'_>, op: &str, lhs: &Val, rhs: &Val) -> R<(Rich, RichTy)> {
     let (left, lt) = value(cx, rd, lhs)?;
@@ -446,39 +487,7 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
             }
             _ => Err(rd.unsupported_val_as(v, RICH).into()),
         },
-        V::OrReturn(inner, handler, at) => {
-            let (r, ty) = value(cx, rd, inner)?;
-            let operand = inner.span.text(rd.src);
-            let wrong = match (ty, handler.as_str()) {
-                (RichTy::Read, "orelse") => Some(format!(
-                    "`{operand}` can fail, and the word for a failure is `catch`; `orelse` is for \
-                     a value that is absent"
-                )),
-                (RichTy::Get, "catch") => Some(format!(
-                    "`{operand}` can be absent, and the word for that is `orelse`; `catch` is for \
-                     a failure"
-                )),
-                _ => None,
-            };
-            if let Some(note) = wrong {
-                // The finding stands; the value goes on as with the right word.
-                let at = rd.span(*at);
-                rd.diag_at("Q20324", at, note);
-            }
-            if ty == RichTy::Value {
-                return Err(Unsup::new(
-                    handler,
-                    inner.span,
-                    format!(
-                        "`{handler} return` after `{}`, which cannot fail; this toolchain reads it \
-                         after a `read()` or a `get()`",
-                        inner.span.text(rd.src)
-                    ),
-                )
-                .into());
-            }
-            Ok((Rich::OrReturn(Box::new(r)), RichTy::Value))
-        }
+        V::OrReturn(inner, handler, at) => or_return(cx, rd, inner, handler, *at),
         V::Method(base, name, Some(args)) if name == "wind" => {
             let (r, ty) = value(cx, rd, base)?;
             if ty == RichTy::Get {
