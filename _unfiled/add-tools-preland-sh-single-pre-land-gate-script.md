@@ -7,9 +7,10 @@ outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-19T08:21:50Z"
-updated = "2026-12-19T08:37:20Z"
+updated = "2026-12-25T06:47:27Z"
 scope = ["tools/preland.sh", "tools/tests/preland_red.sh", "tools/tests/test_preland_matches_ci.py", "tools/README.md", "docs/build.md", "changelog.d/**"]
 
 [[acceptance]]
