@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-15T15:13:55Z"
-updated = "2026-12-15T15:42:02Z"
+updated = "2026-12-25T06:39:55Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
