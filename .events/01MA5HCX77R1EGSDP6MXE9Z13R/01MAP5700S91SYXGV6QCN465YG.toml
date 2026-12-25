@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: the grammar page of 1.0 has closed productions; what a stored layout can do is settled with the store"
+at = "2026-12-25T08:31:22Z"
+actor = "logandapp"
+rev = 1
