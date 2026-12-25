@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-15T17:56:37Z"
-updated = "2026-12-15T19:00:24Z"
+updated = "2026-12-25T06:40:12Z"
 scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-front/src/items/fnbody.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/rat.rs", "crates/quartzite/quartzite-front/src/lib.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/diag.rs", "crates/quartzite/quartzite-front/tests/fn_numerics.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/qz/tests/examples.rs", "docs/spec/DECISIONS.md", "examples/bldc_esc/firmware/prelude.qz", "crates/regolith/regolith-profile/src/iv.rs"]
 
 [[acceptance]]
