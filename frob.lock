@@ -1466,11 +1466,11 @@ doc = "64cbbbf271ab4ccd3737b0e568b0d3599e34982197643d5ff84951f7dc3d4248"
 attr = "718899588405411efa60286b437630977fcff638f489bfec46b8daf5f9f7bdb7"
 contract = "95d94450691e6680475665ef09238ba076b8f7143ba83bc4e463cf5659ccf54b"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-19T05:51:16.3831358Z"
+acked_at = "2026-12-25T01:32:46.0740029Z"
 
 [[symbol.targets]]
 ref = "docs/using_qz.md#verbs-and-flags"
-digest = "2d2e2818cb0d33ff5674c39dbaa1a508aeac2f79361a83ee9d216dea809afab5"
+digest = "30da34c1a53303694df3b3d6440d4c1581cdf421e55d219ec6f3062bf6bcb893"
 
 [[symbol]]
 identity = "crates/quartzite/qz/src/lib.rs::run"
