@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-16T16:36:57Z"
-updated = "2026-12-16T17:17:45Z"
+updated = "2026-12-25T06:41:17Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
