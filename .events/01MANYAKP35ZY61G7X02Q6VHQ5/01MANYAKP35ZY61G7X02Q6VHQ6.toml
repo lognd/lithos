@@ -1,0 +1,12 @@
+kind = "create"
+title = "BLDC ESC build and typed fn bodies"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-esc-build-and-fn-bodies"
+labels = ["organizing-epic"]
+body = "Organizing epic: BLDC ESC build and typed fn bodies."
+at = "2026-12-25T06:31:01Z"
+actor = "logandapp"
+rev = 1
