@@ -2,7 +2,8 @@
 id = "01MANRGQ66708KYTSVZK3WK6KS"
 title = "R3-3 one respelling: spec, conformance, examples and crates, with the row N14-M240"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
