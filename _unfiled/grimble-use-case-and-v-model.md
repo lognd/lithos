@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T22:42:44Z"
+updated = "2026-12-25T06:31:23Z"
 labels = ["no-story"]
 scope = ["design/usecases/**", "design/requirements.grmb", "grimble.toml"]
 
