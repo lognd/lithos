@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-15T14:06:43Z"
-updated = "2026-12-15T14:34:18Z"
+updated = "2026-12-25T06:39:52Z"
 scope = ["crates/cuprite/**", "examples/bldc_esc/pkgs/**", "examples/blinky/pkgs/lib.st/**", "conformance/quartzite/_fixtures/g4/**", "conformance/cuprite/_fixtures/pkgs/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "docs/spec_review/**", "changelog.d/**", "conformance/quartzite/_fixtures/**", "examples/blinky/pkgs/lib.ti/**"]
 
 [[acceptance]]
