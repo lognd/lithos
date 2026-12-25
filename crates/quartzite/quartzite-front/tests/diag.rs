@@ -668,11 +668,7 @@ fn item_cases() -> Vec<Case> {
                 "task blink(led: Pin[Output], l: Latest<u8>) { let v = twice(l.get(), 1); led.set(true); }",
             )),
         ),
-        case(
-            "`catch` on a `get()`, which can be absent and not fail",
-            "Q20324",
-            catch_on_a_get(),
-        ),
+        case("`catch` on a `get()`", "Q20324", catch_on_a_get()),
         case(
             "an assignment to a shared parameter outside a lock",
             "Q34101",
