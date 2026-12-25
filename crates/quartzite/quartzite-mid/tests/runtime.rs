@@ -2089,3 +2089,114 @@ fn a_spi_master_is_started_then_configured_with_the_divisor_field_and_enabled_la
         "{s:x?}"
     );
 }
+
+// ---- a write of one field keeps the flags beside it (quartzite 17.1, ticket ~SPC12QV) ----
+
+/// The stores and the loads of one register, as `(stores, loads)`, from a reset run whose
+/// `start_spi` writes `steps` on `spi1`, a block with flag registers (all ones read back).
+fn flag_run(steps: Vec<RtStep>) -> (Vec<(u64, u64)>, Vec<u64>) {
+    use Access::{Rw, W0c, W1c, Wo};
+    use quartzite_mid::rt::SpiIn;
+    let mut f = g474();
+    f.p("spi1", "SPI_V2", SPI1, |_| {});
+    f.reg(
+        "SPI_V2",
+        "CR1",
+        0x00,
+        &[("MSTR", 2, 1, Rw), ("BR", 3, 3, Rw), ("SPE", 6, 1, Rw)],
+    );
+    f.reg(
+        "SPI_V2",
+        "ISR",
+        0x10,
+        &[("EOS", 3, 1, W1c), ("JEOS", 6, 1, W1c)],
+    );
+    f.reg(
+        "SPI_V2",
+        "SR0",
+        0x14,
+        &[("UIF", 0, 1, W0c), ("CC1IF", 1, 1, W0c)],
+    );
+    f.reg(
+        "SPI_V2",
+        "SR1",
+        0x18,
+        &[("UIF", 0, 1, W0c), ("CC1IF", 1, 1, W1c)],
+    );
+    f.reg(
+        "SPI_V2",
+        "CC",
+        0x1c,
+        &[("EN", 0, 1, Rw), ("TIF", 1, 1, W1c), ("OVR", 2, 1, W0c)],
+    );
+    f.reg(
+        "SPI_V2",
+        "KR",
+        0x20,
+        &[("KEY", 0, 8, Wo), ("BUSY", 8, 1, W1c)],
+    );
+    f.seq("SPI_V2", "start_spi", &["s"], steps);
+    f.seq("SPI_V2", "spi_cfg", &["s", "div"], Vec::new());
+    let mut input = blinky();
+    input.spi = vec![SpiIn {
+        peripheral: sym("spi1"),
+        div: 4,
+    }];
+    let out = quartzite_mid::rt::generate(&input, &f).expect("the runtime generates");
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    let loads = t
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access {
+                store: false, addr, ..
+            } => Some(*addr),
+            _ => None,
+        })
+        .collect();
+    (
+        stores(&t)
+            .into_iter()
+            .filter(|x| (SPI1..SPI1 + 0x100).contains(&x.0))
+            .collect(),
+        loads,
+    )
+}
+
+#[test]
+fn a_field_write_keeps_the_flags_beside_it() {
+    // A w1c flag is written alone: ISR.JEOS stores 0x40 and nothing else.
+    let (s, l) = flag_run(vec![w(0, "ISR", Some("JEOS"), yes())]);
+    assert_eq!(s, vec![(SPI1 + 0x10, 0x40)], "{s:x?}");
+    assert!(
+        !l.contains(&(SPI1 + 0x10)),
+        "a flag register is not read: {l:x?}"
+    );
+    // A w0c flag: ones everywhere but its bit, and a w0c sibling is written 1 as well.
+    let (s, _) = flag_run(vec![w(0, "SR0", Some("UIF"), no())]);
+    assert_eq!(s, vec![(SPI1 + 0x14, 0xffff_fffe)], "{s:x?}");
+    // A w1c sibling of a w0c flag is written 0, not 1.
+    let (s, _) = flag_run(vec![w(0, "SR1", Some("UIF"), no())]);
+    assert_eq!(s, vec![(SPI1 + 0x18, 0xffff_fffc)], "{s:x?}");
+    // An rw field beside flags: read back, its own bit set, w1c at 0, w0c at 1, reserved kept.
+    let (s, l) = flag_run(vec![w(0, "CC", Some("EN"), yes())]);
+    assert_eq!(s, vec![(SPI1 + 0x1c, 0xffff_fffd)], "{s:x?}");
+    assert!(l.contains(&(SPI1 + 0x1c)), "the rw field is read: {l:x?}");
+    // A register with a wo field is not read before the store.
+    let (s, l) = flag_run(vec![w(0, "KR", Some("KEY"), int(0x5a))]);
+    assert_eq!(s, vec![(SPI1 + 0x20, 0x5a)], "{s:x?}");
+    assert!(
+        !l.contains(&(SPI1 + 0x20)),
+        "a wo register is not read: {l:x?}"
+    );
+}
