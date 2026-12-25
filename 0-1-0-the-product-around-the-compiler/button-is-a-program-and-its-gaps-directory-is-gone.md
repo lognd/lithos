@@ -8,7 +8,7 @@ points = 1
 parent = "01MAP4YZQRG105457K6G3TQHJ9"
 reporter = "logandapp"
 created = "2026-12-25T08:27:29Z"
-updated = "2026-12-25T08:44:53Z"
+updated = "2026-12-25T08:45:41Z"
 idempotency_key = "plan-1-0-D-102"
 aliases = ["plan D-102"]
 labels = ["1.0", "area-d"]
@@ -29,6 +29,10 @@ target = "01MAP4ZQ9KXCWMCRFZF5S7TAG0"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4ZTJY3A0RTYC1ERRW7WJY"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WGXAEFBB4FTVS275XT9B"
 
 [[acceptance]]
 text = "examples/button/button/button.qz is the text of the gap file in the forms of 1.0. It checks and builds, one press toggles the LED once in the emulator, and the directory `gaps` no longer exists."
