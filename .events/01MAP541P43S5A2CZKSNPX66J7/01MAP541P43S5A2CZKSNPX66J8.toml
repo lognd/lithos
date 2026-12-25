@@ -1,0 +1,12 @@
+kind = "create"
+title = "0.4.0: Contexts and time"
+type = "epic"
+category = "todo"
+priority = "medium"
+idempotency_key = "plan-1-0-0.4.0-C"
+aliases = ["plan 0.4.0-C"]
+labels = ["1.0"]
+body = 'Everything of the area "Contexts and time" that version 0.4.0 needs. The version: Other processors: uno_button, winder, pico_adc.'
+at = "2026-12-25T08:29:46Z"
+actor = "logandapp"
+rev = 1
