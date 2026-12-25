@@ -5,9 +5,10 @@ type = "chore"
 category = "todo"
 priority = "medium"
 points = 1
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-15T04:38:57Z"
-updated = "2026-12-15T04:38:57Z"
+updated = "2026-12-25T06:39:33Z"
 labels = ["debt"]
 scope = ["frob-baseline.toml"]
 +++
