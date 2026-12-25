@@ -3,6 +3,7 @@ id = "01MAP53SM3XS47BCSWJFBVZRXQ"
 version = "0.4.0"
 goal = "Other processors: uno_button, winder, pico_adc"
 state = "open"
+epics = ["01MAP53SSM299MZRNT5BVZ2XW6"]
 created = "2026-12-25T08:29:38Z"
 updated = "2026-12-25T08:29:38Z"
 
