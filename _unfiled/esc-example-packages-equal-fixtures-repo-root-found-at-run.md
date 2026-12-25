@@ -7,9 +7,10 @@ outcome = "done"
 priority = "high"
 class = "expedite"
 points = 3
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-19T07:28:00Z"
-updated = "2026-12-19T08:11:54Z"
+updated = "2026-12-25T06:47:26Z"
 scope = ["examples/bldc_esc/pkgs/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/_fixtures/bldc_esc/**"]
 
 [[acceptance]]
