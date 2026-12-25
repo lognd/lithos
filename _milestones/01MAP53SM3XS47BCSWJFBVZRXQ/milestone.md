@@ -3,9 +3,9 @@ id = "01MAP53SM3XS47BCSWJFBVZRXQ"
 version = "0.4.0"
 goal = "Other processors: uno_button, winder, pico_adc"
 state = "open"
-epics = ["01MAP53SSM299MZRNT5BVZ2XW6", "01MAP53TSKQ9WMW8M1Q6JD0R0P"]
+epics = ["01MAP53SSM299MZRNT5BVZ2XW6", "01MAP53TSKQ9WMW8M1Q6JD0R0P", "01MAP53WCNDN8FS6NG84KPPNHB"]
 created = "2026-12-25T08:29:38Z"
-updated = "2026-12-25T08:29:39Z"
+updated = "2026-12-25T08:29:41Z"
 
 [[criteria]]
 text = "the three programs run on the simulated board and on a real one"
