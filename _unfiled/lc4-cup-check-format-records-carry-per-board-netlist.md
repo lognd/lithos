@@ -5,9 +5,10 @@ type = "task"
 category = "todo"
 priority = "medium"
 points = 3
+parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-19T04:07:19Z"
-updated = "2026-12-19T04:07:19Z"
+updated = "2026-12-25T06:46:54Z"
 idempotency_key = "plan-2026-12-19-LC4"
 scope = ["crates/cuprite/cup/src/**", "crates/cuprite/cup/tests/**"]
 
