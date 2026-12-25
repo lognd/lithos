@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-25T14:21:16Z"
+digest = "fec32bd6cccbdbe50f299c8f7f9e7f1f62fe04ebf02f42b0c1ecf50610b65476"
+exit_code = 0
+head = "96bd2a84e063522cc1484a16bafbd317d30070b3"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c1870f78-cd5a-4a9f-ac71-a65cec698d15 with nextest profile: default
+    Starting 1 test across 222 binaries (2067 tests skipped)
+        PASS [   0.017s] lithos-conformance::corpus the_q25818_cases_pair_a_handler_on_a_joined_value_with_a_match
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.021s] 1 test run: 1 passed, 2067 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_q25818_cases_pair_a_handler"
+size = 586
+status = "measured"
+test_count = 1
+tests_digest = "4f50935690a407d8d9551af08162f72c9e17e77ed2e5438dafe5866b2403a93c"
+at = "2026-12-25T14:21:16Z"
+actor = "logandapp"
+rev = 1
