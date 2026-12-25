@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-12T22:48:39Z"
-updated = "2026-12-12T22:55:21Z"
+updated = "2026-12-25T06:33:27Z"
 idempotency_key = "corpus-5evadv4-follow-1"
 scope = ["conformance/**", "examples/**"]
 
