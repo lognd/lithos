@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-14T17:56:40Z"
-updated = "2026-12-14T18:11:54Z"
+updated = "2026-12-25T06:38:43Z"
 scope = [".github/workflows/**", "docs/spec/**", "docs/build.md", "frob.toml", "grimble.toml"]
 
 [[acceptance]]
