@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAK2F0X25YBEVK9KQA7AY"
 reporter = "logandapp"
 created = "2026-12-12T23:19:44Z"
-updated = "2026-12-12T23:49:06Z"
+updated = "2026-12-25T06:34:11Z"
 labels = ["creates:changelog.d/**"]
 scope = ["board_study/**", "conformance/cuprite/_fixtures/**", "changelog.d/**"]
 
