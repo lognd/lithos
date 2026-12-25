@@ -145,6 +145,7 @@ Physical nets are not K4 rows: `adc_trigger` (MCU timer -> RTL ADC; there is no 
 | `range` | `op` (`..=` or `..`), lo, hi | an absent end is `nil` |
 | `within` | value, range | `deadline` |
 | `orelse` | value, alternative | `expr` |
+| `catch` | value, alternative | `expr` |
 | `try`, `await` | operand | `propagate` |
 | `member` | value, `name` | `.MEMBER` on a value that is not part of a resolved path |
 | `call` | callee, then each argument | `call_args`; a named argument is `narg` |

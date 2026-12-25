@@ -426,7 +426,7 @@ impl<'a> Norm<'a> {
                 let lhs = self.lower(lhs, its)?;
                 let rhs = self.lower(rhs, its)?;
                 Ok(match (group, t) {
-                    (OpGroup::Orelse, _) => Sexp::node("orelse", vec![lhs, rhs]),
+                    (OpGroup::Orelse, _) => Sexp::node(t, vec![lhs, rhs]),
                     (OpGroup::Within, _) => Sexp::node("within", vec![lhs, rhs]),
                     (OpGroup::Range, _) => Sexp::node("range", vec![op(t), lhs, rhs]),
                     (OpGroup::Band, "+/-") => Sexp::node("tol", vec![lhs, rhs]),

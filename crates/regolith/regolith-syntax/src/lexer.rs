@@ -82,7 +82,7 @@ const PUNCTS: &[&str] = &[
 /// The words that are never names (grammar.ebnf.md `KW`).
 pub(crate) const KW: &[&str] = &[
     "and", "or", "not", "in", "before", "after", "implies", "true", "false", "none", "auto", "use",
-    "let", "const", "orelse", "try", "else", "within",
+    "let", "const", "orelse", "catch", "try", "else", "within",
 ];
 
 const fn is_word_start(b: u8) -> bool {

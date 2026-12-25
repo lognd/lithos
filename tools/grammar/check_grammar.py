@@ -24,7 +24,7 @@ def opt(name, default=None):
 UNITS = opt('--units', 'strict'); QUIET = '--quiet' in A
 TAGS = {'quartzite': 'quartzite', 'qzp': 'qzp', 'galena': 'galena', 'cuprite': 'cuprite', 'hematite': 'hematite', 'fluorite': 'fluorite'}
 PRODUCTS = ['quartzite', 'galena', 'cuprite', 'hematite', 'fluorite']
-INTERP = re.compile(r'\{(?!(?:and|or|not|in|before|after|implies|true|false|none|auto|use|let|const|orelse|try|else|within)[.:}])[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+)*'
+INTERP = re.compile(r'\{(?!(?:and|or|not|in|before|after|implies|true|false|none|auto|use|let|const|orelse|catch|try|else|within)[.:}])[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+)*'
                     r'(?::(?:\.[0-9]+(?:[A-Za-z%][A-Za-z0-9_%]*|\[\(*(?:[A-Za-z%][A-Za-z0-9_%]*|1)(?:\^-?[0-9]+|\^\([0-9]+/[0-9]+\))?\)*(?:[*/]\(*(?:[A-Za-z%][A-Za-z0-9_%]*|1)(?:\^-?[0-9]+|\^\([0-9]+/[0-9]+\))?\)*)*\])?|[A-Za-z%][A-Za-z0-9_%]*|\[\(*(?:[A-Za-z%][A-Za-z0-9_%]*|1)(?:\^-?[0-9]+|\^\([0-9]+/[0-9]+\))?\)*(?:[*/]\(*(?:[A-Za-z%][A-Za-z0-9_%]*|1)(?:\^-?[0-9]+|\^\([0-9]+/[0-9]+\))?\)*)*\]))?\}')   # lithos 3.2 Strings: `{name}`, `{name:spec}`, spec `.k`, a unit or both; no G word (GRAM14-V-02, GRAM15-V-01, -V-04)
 
 def lex_error(t):
@@ -292,7 +292,14 @@ def main():
              ('quartzite', 'shared cmd: ?DriveCmd = none;', None), ('quartzite', 'let n = count;', None), ('quartzite', 'let on_now = level == true;', None),
              ('hematite', 'assembly a { let wall = step + 2mm; }', None), ('fluorite', 'system s { let v_max = velocity * 2; }', None),
              ('quartzite', 'fn f() { cfg = cfg with { gain: 2, n: $.n + 1 }; }', None), ('quartzite', 'producer fn gains(p: Plant) -> PidCfg { p.cfg() }', None),
-             ('quartzite', 'no_trap fn f() { }', None), ('quartzite', 'task t() { (await done within 1ms) orelse return; }', None), ('quartzite', 'fn f(await: u8) -> u8 { await + 1 }', None),
+             ('quartzite', 'no_trap fn f() { }', None), ('quartzite', 'task t() { (await done within 1ms) orelse return; }', None),
+             # Release 7: `catch` stands where `orelse` stands; one handler in an expression, and it binds no name
+             ('quartzite', 'task t() { (await done within 1ms) catch return; }', None), ('quartzite', 'fn f() -> u8 { let v = load(3) catch 0; return v; }', None),
+             ('quartzite', 'fn f() -> u8 { return load(3) catch { misses += 1; 0 }; }', None), ('quartzite', 'fn f() { within 2s { g(); } catch { h(); } }', None),
+             ('quartzite', 'fn f() { for i in 0..4 { let v = load(i) within 1ms catch continue; use_it(v); } }', None), ('quartzite', 'const limit: u8 = count catch 0;', None),
+             ('quartzite', 'fn f() { let v = slot(3) orelse (load(3) catch 0); }', None), ('quartzite', 'fn f() { let v = slot(3) orelse load(3) catch 0; }', 'R10201'),
+             ('quartzite', 'fn f() { let v = load(3) catch |e| { 0 }; }', 'R10201'), ('quartzite', 'fn f() -> u8 { return a() orelse b() catch 0; }', 'R10201'),
+             ('quartzite', 'const catch = 1;', 'R10102'), ('quartzite', 'let s = "{catch}";', 'R10101'), ('quartzite', 'fn f(await: u8) -> u8 { await + 1 }', None),
              ('quartzite', 'shared batt_mv: mV<u16> +/- auto = 0mV age ..=1.5s;', None), ('quartzite', 'fn f() { let a = buf[..n]; }', None),
              ('quartzite', 'fn f() { match fl { {.ht} => half(), {.ovf, ..} => g(), _ => {} } }', None),
              ('quartzite', 'fn f() { commit { a.duty(1), b.duty(2) } at tim1.update; }', None), ('quartzite', 'fn f() { within 2s { g(); } after 50ms { h(); } }', None),
@@ -368,11 +375,12 @@ def main():
                  ('quartzite', 'fn f() { if y > 200 { y = 200; } }', None), ('quartzite', 'fn f() { unsafe { level: 1, } }', 'R10201'),
                  ('quartzite', 'fn f() { lock x { x +|= 1 } }', 'R10201'), ('quartzite', 'extern region x { base: 0x9000_0000, }', None),
                  ('cuprite', 'module ldo_ref(c_out: Capacitance) proves [ripple, budget] over { v_in: 3.0Vdc..=5.5Vdc, i_load: 0mA..=150mA } { derating: none; }', None),
-                 ('quartzite', 'fn f(in: u8) { }', 'R10102'), ('galena', 'module m(use: bool) on d { }', 'R10102'), ('quartzite', 'let x = f(in: 1);', None),
+                 ('quartzite', 'fn f(in: u8) { }', 'R10102'), ('galena', 'module m(use: bool) on d { }', 'R10102'), ('quartzite', 'fn f(catch: u8) { }', 'R10102'), ('quartzite', 'let x = f(in: 1);', None),
                  ('quartzite', 'x -> run t budget 2us;', 'R10201'), ('qzp', 'mode stop2 { resumes(clock: msi), wake: 5us..=12us }', None),
                  # check 13: a form of another product only
                  ('fluorite', 'system s { while true { } }', 'R10201'), ('fluorite', 'system s { return 5; }', 'R10201'), ('cuprite', 'board b rev a { loop { break; } }', 'R10201'),
-                 ('hematite', 'assembly a { let x = $; }', 'R10201'), ('hematite', 'part p#(n: pos): Solid { }', 'R10201'),
+                 ('hematite', 'assembly a { let x = $; }', 'R10201'), ('hematite', 'assembly a { let gap = wall catch 2mm; }', 'R10201'),
+                 ('hematite', 'assembly a { let gap = wall orelse 2mm; }', 'R10201'), ('galena', 'module m(a: u<8>, y: out u<8>) on d { y = ram.data catch 0; }', None), ('hematite', 'part p#(n: pos): Solid { }', 'R10201'),
                  ('galena', 'module m(a: bool, y: out bool) on d { while a { y = a; } }', 'R10201'), ('galena', 'module m(a: bool, y: out bool) on d { if a { y = a; } }', None),
                  # round 5 (D6 kernel, GRAM5-V-01): the query is a kernel form; lambdas are quartzite and galena
                  ('hematite', 'assembly a { let n = (select p in parts where p.kind == fastener); }', None), ('galena', 'const fn f(n: u8) -> u8 { let g = |x| x + 1; g(n) }', None),

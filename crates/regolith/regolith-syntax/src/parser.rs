@@ -3,7 +3,7 @@
 //!
 //! An entry is the token trees up to its separator: `;` or `,` (consumed), a `}` that closes
 //! the enclosing block, or EOF. A `{ }` block ends the entry unless a separator or a
-//! continuation follows it (`else`, `orelse`, `at`, `source`, `assumed`, `with`, `and`, `or`,
+//! continuation follows it (`else`, `orelse`, `catch`, `at`, `source`, `assumed`, `with`, `and`, `or`,
 //! `implies`, `until`, a binary operator, or a `.` glued to the `}`). Brackets are balanced
 //! groups; a `{ }` inside a group is a block. Every token, trivia included, is kept.
 
@@ -57,7 +57,7 @@ pub(crate) fn parse_generic(src: &str, product: Option<Product>, table: &Keyword
 
 /// Words that continue an entry after a closing `}`.
 const CONTINUE_WORDS: &[&str] = &[
-    "else", "orelse", "at", "source", "assumed", "with", "and", "or", "implies", "until",
+    "else", "orelse", "catch", "at", "source", "assumed", "with", "and", "or", "implies", "until",
 ];
 
 /// Binary operators (grammar.ebnf.md `binop`, `assign_op`) that continue an entry after `}`.

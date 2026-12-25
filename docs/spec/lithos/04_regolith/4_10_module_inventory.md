@@ -179,7 +179,7 @@ Responsibility: the one lexer (the lexical table of 3.2, Encoding; decimal liter
 
 ```rust
 // owned by T08 (IC-LEX, IC-CST)
-pub enum WordClass { ItemHead, ClauseWord { introducer: Symbol }, Reserved /* the 14 G words and orelse try else within */ }
+pub enum WordClass { ItemHead, ClauseWord { introducer: Symbol }, Reserved /* the 14 G words and orelse catch try else within */ }
 pub struct WordRow { word: Symbol, class: WordClass, product: Option<ProductLetter> /* None: a kernel word */ }
 pub fn merge_words(core: &str, fragments: &[(ProductLetter, &str)]) -> Result<Vec<WordRow>, RegistrationError>;   // called by build.rs over data/keywords/; a collision without a homonym row (3.2) is Err, so a build failure
 pub fn words() -> &'static [WordRow];                             // the merged table of this kernel build

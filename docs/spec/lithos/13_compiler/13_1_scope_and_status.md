@@ -20,7 +20,7 @@ A product binary links them and becomes the front end for its one extension. It 
 | Registered item | Where it lives | Checked by |
 |---|---|---|
 | product letter and file extension | `impl FrontEnd` | a second product with the same letter or extension is a build failure |
-| keyword table with word classes (R item heads, C clause words) and body grammars | the product's rows of `registry/keywords.tsv` (data); the body grammars in `impl FrontEnd` | a product keyword that collides with one of the 14 G words or the four expression words, or with another product's item head, is a build failure of the `regolith-syntax` table merge; a shared keyword is a kernel keyword by definition |
+| keyword table with word classes (R item heads, C clause words) and body grammars | the product's rows of `registry/keywords.tsv` (data); the body grammars in `impl FrontEnd` | a product keyword that collides with one of the 14 G words or the five expression words, or with another product's item head, is a build failure of the `regolith-syntax` table merge; a shared keyword is a kernel keyword by definition |
 | kind and unit rows | a `units.toml` fragment under the product crate's `data/` | merged into the one `regolith::units` table (CANON K22); products add rows, never rules |
 | check-kind rows (`CheckKind`: `max_posture`, `hard_limit`) | the product's registry data | read by the claim IR (13.7) |
 | relation restrictions | the product's K34 restriction table | read by `regolith-obligation` |

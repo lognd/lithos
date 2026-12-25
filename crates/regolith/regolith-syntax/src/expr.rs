@@ -67,7 +67,7 @@ pub(crate) fn items(node: &Node) -> Vec<Item<'_>> {
 /// The operator groups of rule X7.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum OpGroup {
-    /// `orelse`.
+    /// `orelse`, `catch`.
     Orelse,
     /// `within` (deadline or containment).
     Within,
@@ -163,8 +163,8 @@ const MUL_PUNCTS: &[&str] = &[
 const BIT_PUNCTS: &[&str] = &["&", "|", "^", "<<", ">>"];
 /// Words that are never a primary (grammar.ebnf.md `KW` less the literal words).
 const NOT_OPERAND: &[&str] = &[
-    "and", "or", "in", "before", "after", "implies", "use", "let", "const", "orelse", "else",
-    "within",
+    "and", "or", "in", "before", "after", "implies", "use", "let", "const", "orelse", "catch",
+    "else", "within",
 ];
 const TEMPORAL: &[&str] = &["always", "never", "eventually", "next"];
 /// Control, jump and binding words: a word after one of them is its operand, not a juxtaposed atom.
@@ -270,7 +270,7 @@ impl<'a> ExprParser<'a, '_> {
                 }
             }
             TokenKind::Word => match s {
-                "orelse" => Some(OpGroup::Orelse),
+                "orelse" | "catch" => Some(OpGroup::Orelse),
                 "within" => Some(OpGroup::Within),
                 "and" => Some(OpGroup::And),
                 "or" => Some(OpGroup::Or),
@@ -299,6 +299,14 @@ impl<'a> ExprParser<'a, '_> {
             }
             let op = self.span(i);
             let op_text = op.text(self.src);
+            // `a orelse b catch c`: an expression has one handler (grammar `expr`)
+            if g == OpGroup::Orelse && matches!(&lhs, Expr::Binary(OpGroup::Orelse, ..)) {
+                self.diag(
+                    "R10201",
+                    op,
+                    format!("a second handler, `{op_text}`, in one expression; put a handler that has a handler of its own in parentheses"),
+                );
+            }
             // `count -1`, `facing +z`, `residual |y| ..`: a clause word and its argument (a
             // signed literal, an axis word, a lambda), not a binary operator
             if matches!(op_text, "-" | "+" | "|")
@@ -581,6 +589,18 @@ impl<'a> ExprParser<'a, '_> {
         }
         let head = Span::new(self.span(i).start, self.span(close).end);
         self.pos = close + 1;
+        // `catch |e| { .. }`: the body of a lambda is an expression (grammar `lambda`)
+        if matches!(self.items.get(self.pos), Some(Item::Node(n)) if n.kind == NodeKind::Block) {
+            let at = Span::new(self.span(self.pos).start, self.span(self.pos).start + 1);
+            self.diag(
+                "R10201",
+                at,
+                format!(
+                    "a block after `{}`; the body of a lambda is an expression",
+                    head.text(self.src)
+                ),
+            );
+        }
         match self.expr(0) {
             Some(body) => Some(Expr::Lambda(head, Box::new(body))),
             None => Some(Expr::Atom(head)),

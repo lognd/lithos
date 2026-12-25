@@ -215,3 +215,22 @@ fn state_bracket_keeps_what_is_not_the_same_single_state() {
         assert_eq!(q(src), src, "{src}");
     }
 }
+
+/// `catch` is laid out as `orelse` is (row R7-01): after a closing brace, before a block, at the
+/// start of a continued line.
+#[test]
+fn catch_is_laid_out_as_orelse() {
+    for src in [
+        "fn f() {\nlet v = g() orelse {\nreturn;\n};\nlet w = g()\norelse 0;\n}\nfn h() { let x = w() orelse { 1 }\norelse 2; }\n",
+        "fn f() {\nlet v = g() catch {\nreturn;\n};\nlet w = g()\ncatch 0;\n}\n",
+    ] {
+        let out = q(src);
+        assert_eq!(q(&out), out, "idempotent: {src:?}");
+    }
+    let with = |word: &str| {
+        q(&format!(
+            "fn f() {{\nlet v = g() {word} {{\nreturn;\n}};\n  let w = g()\n {word} 0;\nif g() {{ 1 }} {word} {{ 2 }}\n}}\n"
+        ))
+    };
+    assert_eq!(with("catch"), with("orelse").replace("orelse", "catch"));
+}

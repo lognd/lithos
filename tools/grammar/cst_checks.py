@@ -15,7 +15,7 @@ TYPE_HEADS = {'layout', 'enum', 'flags', 'error', 'unit', 'type', 'struct', 'uni
 HEADWORD = re.compile(r'(?:\s|//[^\n]*)*([A-Za-z][A-Za-z0-9_]*)')
 HEAD2WORD = re.compile(r'(?:\s|//[^\n]*)*([A-Za-z][A-Za-z0-9_]*)[ \t]+([A-Za-z][A-Za-z0-9_]*)')
 HEADSTR = re.compile(r'(?:\s|//[^\n]*)*[A-Za-z][A-Za-z0-9_]*\s*"[^"\n]*"\s*([A-Za-z][A-Za-z0-9_]*)')
-KW18 = set('and or not in before after implies true false none auto use let const orelse try else within'.split())
+RESERVED = set('and or not in before after implies true false none auto use let const orelse catch try else within'.split())
 def item_heads(node, src, heads):
     """the head of an item: its <HEAD2> entry when it starts with one (`interrupt fn`; `heads` holds the two-word entries),
     else its one head word; `export "C" fn` adds the head written after the string (grammar rule head_word)"""
@@ -65,8 +65,9 @@ GRANTS = {   # grammar.ebnf.md, Restrictions by product, "Forms by product": for
     'while': ('quartzite',), 'loop': ('quartzite',), 'within': ('quartzite',), 'after': ('quartzite',),
     'return': ('quartzite',), 'break': ('quartzite',), 'continue': ('quartzite',),
     'a lambda': ('quartzite', 'galena'), '$': ('quartzite',), 'try': ('quartzite',), 'await': ('quartzite',),
-    'with': ('quartzite',), 'a set pattern': ('quartzite',), 'commit': ('quartzite',), 'migrate': ('quartzite',), 'orelse': ('quartzite', 'galena'),
+    'with': ('quartzite',), 'a set pattern': ('quartzite',), 'commit': ('quartzite',), 'migrate': ('quartzite',), 'orelse': ('quartzite', 'galena'), 'catch': ('quartzite', 'galena'),
     '#( )': ('galena',), ':=': ('quartzite', 'galena'), 'a compound assignment': ('quartzite', 'galena'), 'an assignment': ('quartzite', 'galena', 'cuprite'), 'a state bracket': ('quartzite',)}
+HANDLER = re.compile(r'(?:\s|//[^\n]*)*(orelse|catch)\b')   # the word between an operand and its handler
 def restricted_forms(root, src, product):
     out = []
     def first_word(n):
@@ -87,7 +88,7 @@ def restricted_forms(root, src, product):
         elif n.name == 'assign_op':
             op = src[n.start:n.end].strip(); f = 'an assignment' if op == '=' else (':=' if op == ':=' else 'a compound assignment')
         elif n.name == 'propagate' and first_word(n) in ('try', 'await'): f = first_word(n)
-        elif n.name == 'expr' and len([k for k in n.kids if k.name in ('propagate', 'brace')]) > 1: f = 'orelse'
+        elif n.name == 'expr' and len([k for k in n.kids if k.name in ('propagate', 'brace')]) > 1: f = HANDLER.match(src, n.kids[0].end).group(1)
         elif n.name == 'primary' and src[n.start:n.end].strip() == '$': f = '$'
         elif n.name == 'postfix' and n.kids and re.match(r'(?:\s|//[^\n]*)*with\b', src[n.kids[0].end:n.end]): f = 'with'
         if f in GRANTS and product not in GRANTS[f]:
@@ -188,14 +189,14 @@ def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code
                               f'`{ktxt[:30]}` is a {"row" if want == ";" else "record entry"} and ends with `{want}`, not `{got}`.'))
             elif got == '' and want == ';' and not ktxt.endswith('}'):
                 found.append(('R10211 terminator_mismatch', kd[0].end, f'`{ktxt[:30]}` is a row and ends with `;`, the last row included.'))
-    # 5a. a parameter of a `params = declare` head is never one of the 18 reserved words (R10102)
+    # 5a. a parameter of a `params = declare` head is never one of the 19 reserved words (R10102)
     for it in root.find('item'):
         if not (set(item_heads(it, src, heads)) & declare_heads): continue
         nmd = [k for k in it.kids if k.name == 'named']
         for lst in [k for k in (nmd[0].kids if nmd else []) if k.name in ('params', 'elab')]:
             for pa in [k for k in lst.kids if k.name in ('param', 'elab_arg')]:
                 mw = re.compile(r'(?:\s|//[^\n]*)*([A-Za-z_][A-Za-z0-9_]*)\s*:').match(src, pa.start)
-                if mw and mw.group(1) in KW18:
+                if mw and mw.group(1) in RESERVED:
                     found.append(('R10102 reserved_word_as_name', mw.start(1), f'`{mw.group(1)}` is a reserved word and cannot name a parameter. Rename it `{mw.group(1)}_`.'))
     # 5b. L2 on an arrow node: `e -> run t() budget c;`
     for nd in root.find('node'):

@@ -68,7 +68,7 @@ def stmt_start(t, p):
     i = p
     while i > 0 and t[i - 1] not in ';{}': i -= 1
     return _ws_fwd(t, i)
-BINOPS = set('+-*/%<>=&|^') | {'and', 'or', 'implies', 'orelse', 'until'}
+BINOPS = set('+-*/%<>=&|^') | {'and', 'or', 'implies', 'orelse', 'catch', 'until'}
 def q10311(t, p):
     if word_at(t, p) not in ('route', 'stream', 'vector') or not starts_item(t, p): return False
     e = t.find(';', p); return '->' in t[p:e if e >= 0 else len(t)]

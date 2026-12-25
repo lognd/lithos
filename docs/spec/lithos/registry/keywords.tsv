@@ -152,10 +152,11 @@ quartzite	for	P	control	-	-	-	-	loop over an interval or an array, its bound der
 quartzite	while	P	control	-	-	-	-	loop while a `bool` holds; in a budgeted context over a monotone counter or written `while cond bound n`	weak		quartzite 2.4	v0	-
 quartzite	break	P	control	-	-	-	-	leaves the innermost loop; the interval after it is the engine's join over every exit	weak		quartzite 2.4	v0	-
 quartzite	continue	P	control	-	-	-	-	starts the next iteration of the innermost loop; outside a loop it is `Q34242 continue_outside_loop`	weak		quartzite 2.4	v0	-
-quartzite	return	P	control	-	-	-	-	leaves the function with a value (or `void`); also an `orelse return` arm	weak		quartzite 2.4	v0	-
+quartzite	return	P	control	-	-	-	-	leaves the function with a value (or `void`); also stands after `orelse` or `catch`	weak		quartzite 2.4	v0	-
 quartzite	await	P	control	-	-	-	-	`await`: pause this task until a value arrives or time passes; other contexts run meanwhile	weak		quartzite 2.4	v0	-
 quartzite	try	P	control	-	-	-	-	propagates the error of the whole chain to its right to the caller (`try buf !> $.parse(Hdr)`); only in a function with an error set	weak		quartzite 2.4	v0	-
-quartzite	orelse	P	control	-	-	-	-	`orelse`: `e orelse x` runs `x` when `e` is absent or an error; `x` is a value, a block or a jump such as `return`	weak		quartzite 2.4	v0	-
+quartzite	orelse	P	control	-	-	-	-	`orelse`: `e orelse x` runs `x` when `e` is absent (`?T`); `x` is a value, a block or a jump such as `return`	weak		quartzite 2.4	v0	-
+quartzite	catch	P	control	-	-	-	-	`catch`: `e catch x` runs `x` when `e` failed (`T!E`); `x` is a value, a block or a jump such as `return`; it binds no name, a `match` does	weak		quartzite 2.4	v0	-
 quartzite	defer	P	control	-	-	-	-	`defer { .. }`: a cleanup body run on every exit from the scope	weak		quartzite 2.4	v0	-
 quartzite	errdefer	P	control	-	-	-	-	`errdefer { .. }`: a cleanup body run on error return and on cancellation only	weak		quartzite 2.4	v0	-
 quartzite	exit	P	control	-	-	-	-	`module exit(r: R) { }`: the unload declaration of a kernel module (41.11); `exit` is the fixed second word of that declaration and an ordinary name elsewhere	weak		quartzite 2.4	v0	-
