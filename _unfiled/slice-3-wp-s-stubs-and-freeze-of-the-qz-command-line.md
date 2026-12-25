@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAKP35ZY61G7X02Q6VHQ5"
 reporter = "logandapp"
 created = "2026-12-13T15:57:55Z"
-updated = "2026-12-13T16:13:41Z"
+updated = "2026-12-25T06:38:04Z"
 scope = ["crates/lithos/magnetite/**", "crates/lithos/lithos-io/**", "crates/quartzite/qz/src/**", "crates/quartzite/qz/Cargo.toml", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-mid/src/**", "Cargo.*", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
