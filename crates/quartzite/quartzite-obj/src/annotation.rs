@@ -124,7 +124,7 @@ pub struct AnnLine {
 /// Canonical JSON (`"v": "1"`, `"record": "Annotation"`; 29.5.7).
 #[allow(clippy::too_many_lines)] // one block per array of the record
 pub fn annotation_to_json(a: &Annotation) -> Vec<u8> {
-    use crate::json::{arr, end_str, n, obj, provenance_str, s, span_str, sym, window_kind_str};
+    use crate::json::{arr, n, obj, provenance_str, s, span_str, sym};
     let v = obj([
         ("v", Some(s("1"))),
         ("record", Some(s("Annotation"))),
@@ -147,10 +147,10 @@ pub fn annotation_to_json(a: &Annotation) -> Vec<u8> {
             Some(arr(&a.blocks, |x| {
                 obj([
                     ("fn", Some(sym(&x.func))),
-                    ("kind", Some(s(ann_kind_str(x.kind)))),
+                    ("kind", Some(s(x.kind.to_string()))),
                     ("addr", Some(n(x.addr))),
                     ("size", Some(n(x.size))),
-                    ("end", x.end.map(|e| s(end_str(e)))),
+                    ("end", x.end.map(|e| s(e.to_string()))),
                     (
                         "bound",
                         x.bound.map(|b| match b {
@@ -175,7 +175,7 @@ pub fn annotation_to_json(a: &Annotation) -> Vec<u8> {
             Some(arr(&a.windows, |x| {
                 obj([
                     ("id", Some(n(x.id))),
-                    ("kind", Some(s(window_kind_str(x.kind)))),
+                    ("kind", Some(s(x.kind.to_string()))),
                     ("addr_lo", Some(n(x.addr_lo))),
                     ("addr_hi", Some(n(x.addr_hi))),
                 ])
@@ -200,15 +200,6 @@ pub fn annotation_to_json(a: &Annotation) -> Vec<u8> {
     regolith_hash::canonical_json(&v)
 }
 
-fn ann_kind_str(k: AnnRowKind) -> &'static str {
-    match k {
-        AnnRowKind::Block => "block",
-        AnnRowKind::Pool => "pool",
-        AnnRowKind::Pad => "pad",
-        AnnRowKind::Veneer => "veneer",
-    }
-}
-
 /// Read a record written by [`annotation_to_json`].
 ///
 /// # Errors
@@ -216,119 +207,73 @@ fn ann_kind_str(k: AnnRowKind) -> &'static str {
 #[allow(clippy::too_many_lines)] // one block per array of the record
 pub fn annotation_from_json(bytes: &[u8]) -> Result<Annotation, String> {
     use crate::json::{
-        Fields, as_str, dec_u32, dec_u64, end_of, header, parse, provenance_of, span_of,
-        window_kind_of,
+        Fields, as_str, dec_u32, dec_u64, from_name, header, parse, provenance_of, span_of,
     };
     let mut f = Fields::of(parse(bytes)?, "Annotation")?;
     header(&mut f, "Annotation")?;
     let image = Sha256::from_hex(&f.str("image")?).map_err(|e| e.to_string())?;
-    let functions = f
-        .arr("functions")?
-        .into_iter()
-        .map(|v| {
-            let mut g = Fields::of(v, "functions[]")?;
-            let r = AnnFn {
-                symbol: g.sym("symbol")?,
-                addr: g.u64("addr")?,
-                size: g.u64("size")?,
-                frame_bytes: g.u64("frame_bytes")?,
-                context: g.opt_str("context")?.map(Symbol::new),
-                provenance: provenance_of(&g.str("provenance")?)?,
-            };
-            g.done()?;
-            Ok(r)
+    let functions = f.rows("functions", "functions[]", |g| {
+        Ok(AnnFn {
+            symbol: g.sym("symbol")?,
+            addr: g.u64("addr")?,
+            size: g.u64("size")?,
+            frame_bytes: g.u64("frame_bytes")?,
+            context: g.opt_str("context")?.map(Symbol::new),
+            provenance: provenance_of(&g.str("provenance")?)?,
         })
-        .collect::<Result<Vec<_>, String>>()?;
-    let blocks = f
-        .arr("blocks")?
-        .into_iter()
-        .map(|v| {
-            let mut g = Fields::of(v, "blocks[]")?;
-            let r = AnnBlock {
-                func: g.sym("fn")?,
-                kind: match g.str("kind")?.as_str() {
-                    "block" => AnnRowKind::Block,
-                    "pool" => AnnRowKind::Pool,
-                    "pad" => AnnRowKind::Pad,
-                    "veneer" => AnnRowKind::Veneer,
-                    k => return Err(format!("`{k}` is no blocks kind")),
-                },
-                addr: g.u64("addr")?,
-                size: g.u64("size")?,
-                end: g.opt_str("end")?.map(|e| end_of(&e)).transpose()?,
-                bound: g
-                    .opt_str("bound")?
-                    .map(|b| {
-                        if b == "unbounded" {
-                            Ok(AnnBound::Unbounded)
-                        } else {
-                            dec_u64(&b).map(AnnBound::Count)
-                        }
-                    })
-                    .transpose()?,
-            };
-            g.done()?;
-            Ok(r)
+    })?;
+    let blocks = f.rows("blocks", "blocks[]", |g| {
+        Ok(AnnBlock {
+            func: g.sym("fn")?,
+            kind: from_name::<AnnRowKind>(&g.str("kind")?, "blocks kind")?,
+            addr: g.u64("addr")?,
+            size: g.u64("size")?,
+            end: g
+                .opt_str("end")?
+                .map(|e| from_name::<BlockEnd>(&e, "block end"))
+                .transpose()?,
+            bound: g
+                .opt_str("bound")?
+                .map(|b| {
+                    if b == "unbounded" {
+                        Ok(AnnBound::Unbounded)
+                    } else {
+                        dec_u64(&b).map(AnnBound::Count)
+                    }
+                })
+                .transpose()?,
         })
-        .collect::<Result<Vec<_>, String>>()?;
-    let calls = f
-        .arr("calls")?
-        .into_iter()
-        .map(|v| {
-            let mut g = Fields::of(v, "calls[]")?;
-            let r = AnnCall {
-                addr: g.u64("addr")?,
-                targets: g
-                    .arr("targets")?
-                    .into_iter()
-                    .map(|t| as_str(t).map(Symbol::new))
-                    .collect::<Result<_, _>>()?,
-            };
-            g.done()?;
-            Ok(r)
+    })?;
+    let calls = f.rows("calls", "calls[]", |g| {
+        Ok(AnnCall {
+            addr: g.u64("addr")?,
+            targets: g
+                .arr("targets")?
+                .into_iter()
+                .map(|t| as_str(t).map(Symbol::new))
+                .collect::<Result<_, _>>()?,
         })
-        .collect::<Result<Vec<_>, String>>()?;
-    let windows = f
-        .arr("windows")?
-        .into_iter()
-        .map(|v| {
-            let mut g = Fields::of(v, "windows[]")?;
-            let r = AnnWindow {
-                id: dec_u32(&g.str("id")?)?,
-                kind: window_kind_of(&g.str("kind")?)?,
-                addr_lo: g.u64("addr_lo")?,
-                addr_hi: g.u64("addr_hi")?,
-            };
-            g.done()?;
-            Ok(r)
+    })?;
+    let windows = f.rows("windows", "windows[]", |g| {
+        Ok(AnnWindow {
+            id: dec_u32(&g.str("id")?)?,
+            kind: from_name::<WindowKind>(&g.str("kind")?, "window kind")?,
+            addr_lo: g.u64("addr_lo")?,
+            addr_hi: g.u64("addr_hi")?,
         })
-        .collect::<Result<Vec<_>, String>>()?;
-    let contracts = f
-        .arr("contracts")?
-        .into_iter()
-        .map(|v| {
-            let mut g = Fields::of(v, "contracts[]")?;
-            let r = AnnContract {
-                addr: g.u64("addr")?,
-                row: g.sym("row")?,
-            };
-            g.done()?;
-            Ok(r)
+    })?;
+    let contracts = f.rows("contracts", "contracts[]", |g| {
+        Ok(AnnContract {
+            addr: g.u64("addr")?,
+            row: g.sym("row")?,
         })
-        .collect::<Result<Vec<_>, String>>()?;
-    let lines = f
-        .arr("lines")?
-        .into_iter()
-        .map(|v| {
-            let mut g = Fields::of(v, "lines[]")?;
-            let r = AnnLine {
-                addr: g.u64("addr")?,
-                span: span_of(&g.str("span")?)?,
-            };
-            g.done()?;
-            Ok(r)
+    })?;
+    let lines = f.rows("lines", "lines[]", |g| {
+        Ok(AnnLine {
+            addr: g.u64("addr")?,
+            span: span_of(&g.str("span")?)?,
         })
-        .collect::<Result<Vec<_>, String>>()?;
+    })?;
     f.done()?;
     let a = Annotation {
         image,

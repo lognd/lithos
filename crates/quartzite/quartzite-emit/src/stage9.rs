@@ -504,19 +504,14 @@ enum Eff {
 fn eff_of(i: &McInstr) -> Eff {
     let op = |n: &str| i.operands.get(&Symbol::new(n)).copied();
     let reg = |n: &str| op(n).and_then(|v| u8::try_from(v).ok());
+    let imm = |n: &str| op(n).and_then(|v| u32::try_from(v).ok());
+    let reg_imm = |r: &str, m: &str| reg(r).zip(imm(m));
     match i.row.as_str() {
-        "movs_i8" => match (reg("rd"), op("imm8").and_then(|v| u32::try_from(v).ok())) {
-            (Some(rd), Some(imm)) => Eff::MovImm { rd, imm },
-            _ => Eff::Other,
-        },
+        "movs_i8" => reg_imm("rd", "imm8").map_or(Eff::Other, |(rd, imm)| Eff::MovImm { rd, imm }),
         "ldr_pc" => reg("rt").map_or(Eff::Other, |rt| Eff::Pool { rt }),
         "ldr_i5" | "ldrb_i5" => {
             let bytes: u8 = if i.row.as_str() == "ldr_i5" { 4 } else { 1 };
-            match (
-                reg("rt"),
-                reg("rn"),
-                op("imm5").and_then(|v| u32::try_from(v).ok()),
-            ) {
+            match (reg("rt"), reg("rn"), imm("imm5")) {
                 (Some(rt), Some(rn), Some(off)) => Eff::Load {
                     rt,
                     rn,
@@ -529,14 +524,10 @@ fn eff_of(i: &McInstr) -> Eff {
         "pop" => op("regs").map_or(Eff::Other, |m| Eff::PopSp {
             mask: u16::try_from(m & 0xff).unwrap_or(0),
         }),
-        "str_sp" => match (reg("rt"), op("imm8").and_then(|v| u32::try_from(v).ok())) {
-            (Some(rt), Some(slot)) => Eff::SpStore { rt, slot },
-            _ => Eff::SpMove,
-        },
-        "ldr_sp" => match (reg("rt"), op("imm8").and_then(|v| u32::try_from(v).ok())) {
-            (Some(rt), Some(slot)) => Eff::SpLoad { rt, slot },
-            _ => Eff::Other,
-        },
+        "str_sp" => {
+            reg_imm("rt", "imm8").map_or(Eff::SpMove, |(rt, slot)| Eff::SpStore { rt, slot })
+        }
+        "ldr_sp" => reg_imm("rt", "imm8").map_or(Eff::Other, |(rt, slot)| Eff::SpLoad { rt, slot }),
         "add_sp_i7" | "sub_sp_i7" | "push" => Eff::SpMove,
         "str_i5" | "strb_i5" | "cmp_i8" | "cmp_r" | "nop" | "wfi" | "cpsid_i" | "cpsie_i"
         | "msr" | "b" | "b_cond" | "udf" => Eff::Keep,
@@ -1102,13 +1093,22 @@ pub fn verify_image(
     verify_image_with(elf, ann, table, None)
 }
 
+/// AN7: the image bytes hash to `Annotation.image`.
+fn check_image_hash(elf: &[u8], ann: &Annotation) -> Result<(), Vec<VerifyDefect>> {
+    if sha256(elf) == ann.image {
+        return Ok(());
+    }
+    Err(vec![VerifyDefect::AN7 {
+        why: An7::HashMismatch,
+    }])
+}
+
 /// Stage 9 (AN2 to AN7, and AN8 to AN11 when `facts` are given, N14-L523).
 ///
 /// # Errors
 /// Every [`VerifyDefect`] found, in the order of 29.5.3 (AN2 by address, AN3 by address, AN4 by
 /// function address, AN6 by function address then cause, AN8, AN9, AN10, AN11, each by address); or
 /// the one AN7 defect.
-#[allow(clippy::too_many_lines)] // one pass over the rules in the order of 29.5.3
 pub fn verify_image_with(
     elf: &[u8],
     ann: &Annotation,
@@ -1116,11 +1116,7 @@ pub fn verify_image_with(
     facts: Option<&ImageFacts>,
 ) -> Result<VerifiedImage, Vec<VerifyDefect>> {
     // AN7 first; nothing else runs after it fails.
-    if sha256(elf) != ann.image {
-        return Err(vec![VerifyDefect::AN7 {
-            why: An7::HashMismatch,
-        }]);
-    }
+    check_image_hash(elf, ann)?;
     let Some(img) = parse_elf(elf, table) else {
         return Err(vec![VerifyDefect::AN7 { why: An7::NotElf }]);
     };
@@ -1129,72 +1125,13 @@ pub fn verify_image_with(
 
     // AN2.
     let runs = unprovenanced(&img, &rows);
-    for &(lo, hi) in &runs {
-        for f in &ann.functions {
-            if f.addr < hi && lo < f.addr.saturating_add(f.size) {
-                bad_fns.insert(&f.symbol);
-            }
-        }
-    }
+    mark_an2_fns(ann, &runs, &mut bad_fns);
 
     // AN3: decode every `block` and `veneer` row.
-    let mut an3: BTreeMap<u64, An3> = BTreeMap::new();
-    let mut decoded: BTreeMap<(&Symbol, u64), Vec<Ins>> = BTreeMap::new();
-    for row in &ann.blocks {
-        match row.kind {
-            AnnRowKind::Pool | AnnRowKind::Pad => continue,
-            // No veneer shape exists in slice 1 (LK5 waits for stage S3): nothing to verify it by.
-            AnnRowKind::Veneer => {
-                an3.entry(row.addr).or_insert(An3::Undecodable);
-                bad_fns.insert(&row.func);
-                continue;
-            }
-            AnnRowKind::Block => {}
-        }
-        let slots = decode_row(&img, table, row);
-        let n = slots.len();
-        let mut ins = Vec::new();
-        for (j, s) in slots.iter().enumerate() {
-            let why = match s {
-                Slot::Bad(_) => Some(An3::Undecodable),
-                Slot::Ok(i) => {
-                    ins.push(*i);
-                    an3_of(&rows, row, i, j + 1 == n)
-                }
-            };
-            if let Some(why) = why {
-                an3.entry(slot_addr(s)).or_insert(why);
-                bad_fns.insert(&row.func);
-            }
-        }
-        decoded.insert((&row.func, row.addr), ins);
-    }
-    // A first-party function is entered at a block start of its own.
-    for f in &ann.functions {
-        if f.provenance == Provenance::FirstParty && !rows.block_start(&f.symbol, f.addr) {
-            an3.entry(f.addr).or_insert(An3::TargetNotAStart);
-            bad_fns.insert(&f.symbol);
-        }
-    }
+    let (an3, decoded) = decode_blocks(&img, table, ann, &rows, &mut bad_fns);
 
     // AN4 and AN6, for a first-party function with no AN2 or AN3 defect.
-    let mut fns: Vec<&AnnFn> = ann
-        .functions
-        .iter()
-        .filter(|f| f.provenance == Provenance::FirstParty && !bad_fns.contains(&f.symbol))
-        .collect();
-    fns.sort_by_key(|f| f.addr);
-    let mut an4 = Vec::new();
-    let mut an6 = Vec::new();
-    let mut shape_bad: BTreeSet<&Symbol> = BTreeSet::new();
-    for f in fns {
-        let (frame, shape) = graph_defects(ann, f, &decoded);
-        an4.extend(frame);
-        if !shape.is_empty() {
-            shape_bad.insert(&f.symbol);
-        }
-        an6.extend(shape);
-    }
+    let (an4, an6, shape_bad) = frame_and_shape(ann, &bad_fns, &decoded);
 
     let mut out: Vec<VerifyDefect> = runs
         .iter()
@@ -1222,17 +1159,110 @@ pub fn verify_image_with(
         checks = n;
     }
     if out.is_empty() {
-        let indirect: BTreeSet<u64> = decoded
-            .values()
-            .flatten()
-            .filter(|i| i.flow == (Flow::Call { target: None }))
-            .map(|i| i.addr)
-            .collect();
         Ok(VerifiedImage {
-            trusted_rows: trusted_rows(ann, &indirect),
+            trusted_rows: trusted_rows(ann, &indirect_calls(&decoded)),
             checks,
         })
     } else {
         Err(out)
     }
+}
+
+/// Functions overlapping an unprovenanced run (AN2) are bad.
+fn mark_an2_fns<'a>(ann: &'a Annotation, runs: &[(u64, u64)], bad_fns: &mut BTreeSet<&'a Symbol>) {
+    for &(lo, hi) in runs {
+        for f in &ann.functions {
+            if f.addr < hi && lo < f.addr.saturating_add(f.size) {
+                bad_fns.insert(&f.symbol);
+            }
+        }
+    }
+}
+
+/// Decoded instructions per `(function, block address)`.
+type BlockIns<'a> = BTreeMap<(&'a Symbol, u64), Vec<Ins>>;
+
+/// AN3 over every `block` and `veneer` row; the decoded blocks come back for the later rules.
+fn decode_blocks<'a>(
+    img: &Image<'_>,
+    table: &McTable,
+    ann: &'a Annotation,
+    rows: &Rows<'_>,
+    bad_fns: &mut BTreeSet<&'a Symbol>,
+) -> (BTreeMap<u64, An3>, BlockIns<'a>) {
+    let mut an3: BTreeMap<u64, An3> = BTreeMap::new();
+    let mut decoded: BlockIns<'a> = BTreeMap::new();
+    for row in &ann.blocks {
+        match row.kind {
+            AnnRowKind::Pool | AnnRowKind::Pad => continue,
+            // No veneer shape exists in slice 1 (LK5 waits for stage S3): nothing to verify it by.
+            AnnRowKind::Veneer => {
+                an3.entry(row.addr).or_insert(An3::Undecodable);
+                bad_fns.insert(&row.func);
+                continue;
+            }
+            AnnRowKind::Block => {}
+        }
+        let slots = decode_row(img, table, row);
+        let n = slots.len();
+        let mut ins = Vec::new();
+        for (j, s) in slots.iter().enumerate() {
+            let why = match s {
+                Slot::Bad(_) => Some(An3::Undecodable),
+                Slot::Ok(i) => {
+                    ins.push(*i);
+                    an3_of(rows, row, i, j + 1 == n)
+                }
+            };
+            if let Some(why) = why {
+                an3.entry(slot_addr(s)).or_insert(why);
+                bad_fns.insert(&row.func);
+            }
+        }
+        decoded.insert((&row.func, row.addr), ins);
+    }
+    // A first-party function is entered at a block start of its own.
+    for f in &ann.functions {
+        if f.provenance == Provenance::FirstParty && !rows.block_start(&f.symbol, f.addr) {
+            an3.entry(f.addr).or_insert(An3::TargetNotAStart);
+            bad_fns.insert(&f.symbol);
+        }
+    }
+    (an3, decoded)
+}
+
+/// AN4 (frame) and AN6 (shape) defects, plus the functions with an AN6 defect.
+fn frame_and_shape<'a>(
+    ann: &'a Annotation,
+    bad_fns: &BTreeSet<&Symbol>,
+    decoded: &BlockIns<'_>,
+) -> (Vec<VerifyDefect>, Vec<VerifyDefect>, BTreeSet<&'a Symbol>) {
+    let mut fns: Vec<&AnnFn> = ann
+        .functions
+        .iter()
+        .filter(|f| f.provenance == Provenance::FirstParty && !bad_fns.contains(&f.symbol))
+        .collect();
+    fns.sort_by_key(|f| f.addr);
+    let mut an4 = Vec::new();
+    let mut an6 = Vec::new();
+    let mut shape_bad: BTreeSet<&Symbol> = BTreeSet::new();
+    for f in fns {
+        let (frame, shape) = graph_defects(ann, f, decoded);
+        an4.extend(frame);
+        if !shape.is_empty() {
+            shape_bad.insert(&f.symbol);
+        }
+        an6.extend(shape);
+    }
+    (an4, an6, shape_bad)
+}
+
+/// Addresses of calls whose target is not known.
+fn indirect_calls(decoded: &BlockIns<'_>) -> BTreeSet<u64> {
+    decoded
+        .values()
+        .flatten()
+        .filter(|i| i.flow == (Flow::Call { target: None }))
+        .map(|i| i.addr)
+        .collect()
 }

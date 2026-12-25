@@ -11,6 +11,7 @@ mod cfg;
 pub use cfg::{operands, terminator_operands};
 mod engine;
 pub mod interp;
+pub mod names;
 pub mod text;
 pub mod unit;
 pub mod verify;
@@ -20,6 +21,7 @@ pub use interp::{
     LirMemory, LirTrace, LirValue, RamMode, ScriptWorld, SectionKind, TraceEnd, TraceEvent,
     interpret, interpret_in, print_trace,
 };
+pub use names::Named;
 pub use regolith_diag::Symbol;
 pub use text::{parse_unit, print_unit};
 pub use unit::{

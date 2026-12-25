@@ -4,10 +4,10 @@
 
 use std::collections::BTreeMap;
 
-use quartzite_lir::{BoundKind, DataKind, SectionKind, SpanPos, Symbol, WindowKind};
+use quartzite_lir::{BoundKind, DataKind, Named, SpanPos, Symbol};
 use regolith_hash::{CanonValue, Sha256};
 
-use crate::obj::{BlockEnd, Provenance};
+use crate::obj::Provenance;
 
 pub(crate) type Map = BTreeMap<String, CanonValue>;
 
@@ -57,24 +57,9 @@ pub(crate) fn obj<const K: usize>(fields: [(&str, Option<CanonValue>); K]) -> Ca
     )
 }
 
-pub(crate) fn data_kind_str(k: DataKind) -> &'static str {
-    match k {
-        DataKind::Rodata => "rodata",
-        DataKind::Data => "data",
-        DataKind::Bss => "bss",
-        DataKind::Noinit => "noinit",
-    }
-}
-
-pub(crate) fn section_kind_str(k: SectionKind) -> &'static str {
-    match k {
-        SectionKind::Vectors => "vectors",
-        SectionKind::Code => "code",
-        SectionKind::Rodata => "rodata",
-        SectionKind::Data => "data",
-        SectionKind::Bss => "bss",
-        SectionKind::Noinit => "noinit",
-    }
+/// The enum value spelled `s`, else "`s` is no `what`".
+pub(crate) fn from_name<T: Named>(s: &str, what: &str) -> Result<T, String> {
+    T::from_name(s).ok_or_else(|| format!("`{s}` is no {what}"))
 }
 
 pub(crate) fn bound_str(b: &BoundKind) -> String {
@@ -82,7 +67,7 @@ pub(crate) fn bound_str(b: &BoundKind) -> String {
         BoundKind::Count(c) => c.to_string(),
         BoundKind::Unbounded => "unbounded".to_owned(),
         BoundKind::Extent { region, kind, step } => {
-            format!("extent({region}.{}, {step})", data_kind_str(*kind))
+            format!("extent({region}.{}, {step})", *kind)
         }
     }
 }
@@ -98,22 +83,6 @@ pub(crate) fn provenance_str(p: &Provenance) -> String {
     match p {
         Provenance::FirstParty => "first_party".to_owned(),
         Provenance::Foreign { block, sha256 } => format!("foreign({block}, {})", sha256.to_hex()),
-    }
-}
-
-pub(crate) fn end_str(e: BlockEnd) -> &'static str {
-    match e {
-        BlockEnd::Fall => "fall",
-        BlockEnd::Branch => "branch",
-        BlockEnd::Ret => "ret",
-        BlockEnd::Trap => "trap",
-    }
-}
-
-pub(crate) fn window_kind_str(k: WindowKind) -> &'static str {
-    match k {
-        WindowKind::Sequence => "sequence",
-        WindowKind::ConstTime => "const_time",
     }
 }
 
@@ -310,6 +279,24 @@ impl Fields {
         }
     }
 
+    /// Read every row of the array `k`, each as its own record labelled `what`.
+    pub(crate) fn rows<T>(
+        &mut self,
+        k: &str,
+        what: &'static str,
+        read: impl Fn(&mut Fields) -> Result<T, String>,
+    ) -> Result<Vec<T>, String> {
+        self.arr(k)?
+            .into_iter()
+            .map(|v| {
+                let mut g = Fields::of(v, what)?;
+                let r = read(&mut g)?;
+                g.done()?;
+                Ok(r)
+            })
+            .collect()
+    }
+
     pub(crate) fn done(self) -> Result<(), String> {
         match self.m.keys().next() {
             Some(k) => Err(format!("{}: unknown key `{k}`", self.what)),
@@ -373,29 +360,6 @@ pub(crate) fn boolean_of(s: &str) -> Result<bool, String> {
     }
 }
 
-// frob:accept DUP004 because="a string-to-enum table beside end_of; the match arms differ in spelling and target type, and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
-pub(crate) fn data_kind_of(s: &str) -> Result<DataKind, String> {
-    Ok(match s {
-        "rodata" => DataKind::Rodata,
-        "data" => DataKind::Data,
-        "bss" => DataKind::Bss,
-        "noinit" => DataKind::Noinit,
-        _ => return Err(format!("`{s}` is no data kind")),
-    })
-}
-
-pub(crate) fn section_kind_of(s: &str) -> Result<SectionKind, String> {
-    Ok(match s {
-        "vectors" => SectionKind::Vectors,
-        "code" => SectionKind::Code,
-        "rodata" => SectionKind::Rodata,
-        "data" => SectionKind::Data,
-        "bss" => SectionKind::Bss,
-        "noinit" => SectionKind::Noinit,
-        _ => return Err(format!("`{s}` is no section kind")),
-    })
-}
-
 pub(crate) fn bound_of(s: &str) -> Result<BoundKind, String> {
     if s == "unbounded" {
         return Ok(BoundKind::Unbounded);
@@ -409,7 +373,7 @@ pub(crate) fn bound_of(s: &str) -> Result<BoundKind, String> {
             .ok_or_else(|| format!("`{s}` is no extent bound"))?;
         return Ok(BoundKind::Extent {
             region: Symbol::new(region),
-            kind: data_kind_of(kind)?,
+            kind: from_name::<DataKind>(kind, "data kind")?,
             step: dec_u64(step)?,
         });
     }
@@ -448,24 +412,6 @@ pub(crate) fn provenance_of(s: &str) -> Result<Provenance, String> {
     Ok(Provenance::Foreign {
         block: Symbol::new(block),
         sha256: Sha256::from_hex(h).map_err(|e| e.to_string())?,
-    })
-}
-
-pub(crate) fn end_of(s: &str) -> Result<BlockEnd, String> {
-    Ok(match s {
-        "fall" => BlockEnd::Fall,
-        "branch" => BlockEnd::Branch,
-        "ret" => BlockEnd::Ret,
-        "trap" => BlockEnd::Trap,
-        _ => return Err(format!("`{s}` is no block end")),
-    })
-}
-
-pub(crate) fn window_kind_of(s: &str) -> Result<WindowKind, String> {
-    Ok(match s {
-        "sequence" => WindowKind::Sequence,
-        "const_time" => WindowKind::ConstTime,
-        _ => return Err(format!("`{s}` is no window kind")),
     })
 }
 

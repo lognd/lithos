@@ -6,6 +6,7 @@
 
 use regolith_diag::Symbol;
 
+use crate::names::Named;
 use crate::unit::{
     ArithOp, Block, BlockLine, BoundKind, BoundRow, DataKind, DivOp, FcmpPred, FloatBinOp,
     IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirSpace, LirTy, LirUnit, MemClass, Op, Param,
@@ -74,7 +75,7 @@ pub fn print_unit(unit: &LirUnit) -> Vec<u8> {
                 "data @{} {} {} {}{vectors} align {} = {}",
                 d.sym,
                 d.space,
-                kind_text(d.kind),
+                d.kind,
                 place_text(&d.place),
                 d.align,
                 init.join(", ")
@@ -89,7 +90,7 @@ pub fn print_unit(unit: &LirUnit) -> Vec<u8> {
             BoundKind::Count(n) => n.to_string(),
             BoundKind::Unbounded => "unbounded".to_owned(),
             BoundKind::Extent { region, kind, step } => {
-                format!("extent {region}.{} {step}", kind_text(*kind))
+                format!("extent {region}.{kind} {step}")
             }
         };
         emit_line(
@@ -129,28 +130,6 @@ pub fn print_unit(unit: &LirUnit) -> Vec<u8> {
     o.into_bytes()
 }
 
-/// The text of a type.
-pub(crate) fn ty_text(t: LirTy) -> &'static str {
-    match t {
-        LirTy::I1 => "i1",
-        LirTy::I8 => "i8",
-        LirTy::I16 => "i16",
-        LirTy::I32 => "i32",
-        LirTy::I64 => "i64",
-        LirTy::F32 => "f32",
-        LirTy::F64 => "f64",
-    }
-}
-
-fn kind_text(k: DataKind) -> &'static str {
-    match k {
-        DataKind::Rodata => "rodata",
-        DataKind::Data => "data",
-        DataKind::Bss => "bss",
-        DataKind::Noinit => "noinit",
-    }
-}
-
 fn place_text(p: &Place) -> &str {
     match p {
         Place::Default => "default",
@@ -184,7 +163,7 @@ fn init_text(i: &Init) -> String {
 
 fn params_text(ps: &[crate::unit::Param]) -> String {
     ps.iter()
-        .map(|p| format!("v{}: {}", p.value.0, ty_text(p.ty)))
+        .map(|p| format!("v{}: {}", p.value.0, p.ty))
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -201,7 +180,9 @@ fn target_text(t: &Target) -> String {
 }
 
 fn print_fn(o: &mut String, f: &LirFn) {
-    let result = f.result.map_or("void", ty_text);
+    let result = f
+        .result
+        .map_or_else(|| "void".to_owned(), |t| t.to_string());
     let noreturn = if f.noreturn { " noreturn" } else { "" };
     let place = f
         .place
@@ -254,7 +235,7 @@ fn term_text(t: &Terminator) -> String {
 fn instr_text(i: &Instr) -> String {
     let op = op_text(&i.op, i.result.map(|p| p.ty));
     match i.result {
-        Some(p) => format!("v{}: {} = {op}", p.value.0, ty_text(p.ty)),
+        Some(p) => format!("v{}: {} = {op}", p.value.0, p.ty),
         None => op,
     }
 }
@@ -272,102 +253,6 @@ fn site_text(site: Option<u32>) -> String {
     site.map(|n| format!(" site #{n}")).unwrap_or_default()
 }
 
-pub(crate) fn arith_name(op: ArithOp) -> &'static str {
-    match op {
-        ArithOp::Add => "add",
-        ArithOp::Sub => "sub",
-        ArithOp::Mul => "mul",
-    }
-}
-
-fn mode_name(m: IntMode) -> &'static str {
-    match m {
-        IntMode::Wrap => "wrap",
-        IntMode::SatS => "sat_s",
-        IntMode::SatU => "sat_u",
-        IntMode::TrapS => "trap_s",
-        IntMode::TrapU => "trap_u",
-    }
-}
-
-fn div_name(op: DivOp) -> &'static str {
-    match op {
-        DivOp::Udiv => "udiv",
-        DivOp::Urem => "urem",
-        DivOp::Sdiv => "sdiv",
-        DivOp::Srem => "srem",
-    }
-}
-
-fn bits_name(op: ShiftBitOp) -> &'static str {
-    match op {
-        ShiftBitOp::And => "and",
-        ShiftBitOp::Or => "or",
-        ShiftBitOp::Xor => "xor",
-        ShiftBitOp::Shl => "shl",
-        ShiftBitOp::Lshr => "lshr",
-        ShiftBitOp::Ashr => "ashr",
-    }
-}
-
-fn icmp_name(p: IcmpPred) -> &'static str {
-    match p {
-        IcmpPred::Eq => "eq",
-        IcmpPred::Ne => "ne",
-        IcmpPred::Ult => "ult",
-        IcmpPred::Ule => "ule",
-        IcmpPred::Slt => "slt",
-        IcmpPred::Sle => "sle",
-    }
-}
-
-fn fcmp_name(p: FcmpPred) -> &'static str {
-    match p {
-        FcmpPred::Oeq => "oeq",
-        FcmpPred::One => "one",
-        FcmpPred::Olt => "olt",
-        FcmpPred::Ole => "ole",
-        FcmpPred::Uno => "uno",
-    }
-}
-
-fn float_name(op: FloatBinOp) -> &'static str {
-    match op {
-        FloatBinOp::Fadd => "fadd",
-        FloatBinOp::Fsub => "fsub",
-        FloatBinOp::Fmul => "fmul",
-        FloatBinOp::Fdiv => "fdiv",
-    }
-}
-
-fn unary_name(op: UnaryOp) -> &'static str {
-    match op {
-        UnaryOp::Not => "not",
-        UnaryOp::Fneg => "fneg",
-        UnaryOp::Fabs => "fabs",
-        UnaryOp::Fsqrt => "fsqrt",
-        UnaryOp::Zext => "zext",
-        UnaryOp::Sext => "sext",
-        UnaryOp::Trunc => "trunc",
-        UnaryOp::Fcvt => "fcvt",
-        UnaryOp::Bitcast => "bitcast",
-        UnaryOp::ItofS => "itof.s",
-        UnaryOp::ItofU => "itof.u",
-        UnaryOp::FtoiSatS => "ftoi.sat_s",
-        UnaryOp::FtoiSatU => "ftoi.sat_u",
-        UnaryOp::FtoiTrapS => "ftoi.trap_s",
-        UnaryOp::FtoiTrapU => "ftoi.trap_u",
-    }
-}
-
-fn class_name(c: MemClass) -> &'static str {
-    match c {
-        MemClass::Plain => "plain",
-        MemClass::Volatile => "volatile",
-        MemClass::Mmio1 => "mmio1",
-    }
-}
-
 fn op_text(op: &Op, ty: Option<LirTy>) -> String {
     match op {
         Op::Iconst(n) => format!("iconst {n}"),
@@ -380,39 +265,27 @@ fn op_text(op: &Op, ty: Option<LirTy>) -> String {
             a,
             b,
             site,
-        } => format!(
-            "{}.{} v{}, v{}{}",
-            arith_name(*op),
-            mode_name(*mode),
-            a.0,
-            b.0,
-            site_text(*site)
-        ),
+        } => format!("{}.{} v{}, v{}{}", *op, *mode, a.0, b.0, site_text(*site)),
         Op::Div { op, a, b, site } => {
-            format!("{}.trap v{}, v{} site #{site}", div_name(*op), a.0, b.0)
+            format!("{}.trap v{}, v{} site #{site}", *op, a.0, b.0)
         }
-        Op::Bits { op, a, b } => format!("{} v{}, v{}", bits_name(*op), a.0, b.0),
-        Op::Icmp { pred, a, b } => format!("icmp.{} v{}, v{}", icmp_name(*pred), a.0, b.0),
-        Op::Fcmp { pred, a, b } => format!("fcmp.{} v{}, v{}", fcmp_name(*pred), a.0, b.0),
-        Op::Float { op, a, b } => format!("{} v{}, v{}", float_name(*op), a.0, b.0),
+        Op::Bits { op, a, b } => format!("{} v{}, v{}", *op, a.0, b.0),
+        Op::Icmp { pred, a, b } => format!("icmp.{} v{}, v{}", *pred, a.0, b.0),
+        Op::Fcmp { pred, a, b } => format!("fcmp.{} v{}, v{}", *pred, a.0, b.0),
+        Op::Float { op, a, b } => format!("{} v{}, v{}", *op, a.0, b.0),
         Op::Unary { op, a, site } => {
-            format!("{} v{}{}", unary_name(*op), a.0, site_text(*site))
+            format!("{} v{}{}", *op, a.0, site_text(*site))
         }
         Op::Select { cond, a, b } => format!("select v{}, v{}, v{}", cond.0, a.0, b.0),
         Op::Load { space, class, addr } => {
-            format!("load {space} {} v{}", class_name(*class), addr.0)
+            format!("load {space} {} v{}", *class, addr.0)
         }
         Op::Store {
             space,
             class,
             addr,
             value,
-        } => format!(
-            "store {space} {} v{}, v{}",
-            class_name(*class),
-            addr.0,
-            value.0
-        ),
+        } => format!("store {space} {} v{}, v{}", *class, addr.0, value.0),
         Op::Call { callee, args } => format!("call @{callee}({})", values_text(args)),
         Op::CallSet {
             targets,
@@ -484,6 +357,11 @@ impl<'a> Cur<'a> {
         } else {
             false
         }
+    }
+
+    /// Consume the first spelling of `T` that starts the rest, giving its value.
+    fn eat_in<T: Named>(&mut self) -> Option<T> {
+        T::ALL.iter().copied().find(|v| self.eat(&v.to_string()))
     }
 
     fn lit(&mut self, lit: &str) -> PResult<()> {
@@ -564,20 +442,8 @@ impl<'a> Cur<'a> {
     }
 
     fn ty(&mut self) -> PResult<LirTy> {
-        for (t, ty) in [
-            ("i16", LirTy::I16),
-            ("i1", LirTy::I1),
-            ("i8", LirTy::I8),
-            ("i32", LirTy::I32),
-            ("i64", LirTy::I64),
-            ("f32", LirTy::F32),
-            ("f64", LirTy::F64),
-        ] {
-            if self.eat(t) {
-                return Ok(ty);
-            }
-        }
-        bad(format!("expected a type at `{}`", self.rest()))
+        self.eat_in::<LirTy>()
+            .map_or_else(|| bad(format!("expected a type at `{}`", self.rest())), Ok)
     }
 
     fn param(&mut self) -> PResult<Param> {
@@ -607,17 +473,8 @@ impl<'a> Cur<'a> {
     }
 
     fn kind(&mut self) -> PResult<DataKind> {
-        for (t, k) in [
-            ("rodata", DataKind::Rodata),
-            ("data", DataKind::Data),
-            ("bss", DataKind::Bss),
-            ("noinit", DataKind::Noinit),
-        ] {
-            if self.eat(t) {
-                return Ok(k);
-            }
-        }
-        bad(format!("expected a kind at `{}`", self.rest()))
+        self.eat_in::<DataKind>()
+            .map_or_else(|| bad(format!("expected a kind at `{}`", self.rest())), Ok)
     }
 
     fn place(&mut self) -> PResult<Place> {
@@ -1058,15 +915,8 @@ fn two(c: &mut Cur<'_>) -> PResult<(Value, Value)> {
 }
 
 fn class(c: &mut Cur<'_>) -> PResult<MemClass> {
-    if c.eat("plain") {
-        Ok(MemClass::Plain)
-    } else if c.eat("volatile") {
-        Ok(MemClass::Volatile)
-    } else if c.eat("mmio1") {
-        Ok(MemClass::Mmio1)
-    } else {
-        bad("access class")
-    }
+    c.eat_in::<MemClass>()
+        .map_or_else(|| bad("access class"), Ok)
 }
 
 #[allow(clippy::too_many_lines)] // one arm per operation word of the grammar
@@ -1169,24 +1019,11 @@ fn op(c: &mut Cur<'_>) -> PResult<Op> {
 }
 
 /// The operations whose word is one of a family (`add.wrap`, `icmp.eq`, `zext`, ..).
-#[allow(clippy::too_many_lines)] // one arm per operation word of the grammar
 fn dotted_op(c: &mut Cur<'_>, word: &str) -> PResult<Op> {
     if let Some((base, suffix)) = word.split_once('.') {
-        let arith = match base {
-            "add" => Some(ArithOp::Add),
-            "sub" => Some(ArithOp::Sub),
-            "mul" => Some(ArithOp::Mul),
-            _ => None,
-        };
-        if let Some(op) = arith {
-            let mode = match suffix {
-                "wrap" => IntMode::Wrap,
-                "sat_s" => IntMode::SatS,
-                "sat_u" => IntMode::SatU,
-                "trap_s" => IntMode::TrapS,
-                "trap_u" => IntMode::TrapU,
-                _ => return bad(format!("mode `{suffix}`")),
-            };
+        if let Some(op) = ArithOp::from_name(base) {
+            let mode =
+                IntMode::from_name(suffix).map_or_else(|| bad(format!("mode `{suffix}`")), Ok)?;
             let (a, b) = two(c)?;
             let site = if matches!(mode, IntMode::TrapS | IntMode::TrapU) {
                 Some(c.site()?)
@@ -1201,86 +1038,33 @@ fn dotted_op(c: &mut Cur<'_>, word: &str) -> PResult<Op> {
                 site,
             });
         }
-        let div = match (base, suffix) {
-            ("udiv", "trap") => Some(DivOp::Udiv),
-            ("urem", "trap") => Some(DivOp::Urem),
-            ("sdiv", "trap") => Some(DivOp::Sdiv),
-            ("srem", "trap") => Some(DivOp::Srem),
-            _ => None,
-        };
-        if let Some(op) = div {
+        if let Some(op) = DivOp::from_name(base).filter(|_| suffix == "trap") {
             let (a, b) = two(c)?;
             let site = c.site()?;
             return Ok(Op::Div { op, a, b, site });
         }
         if base == "icmp" {
-            let pred = match suffix {
-                "eq" => IcmpPred::Eq,
-                "ne" => IcmpPred::Ne,
-                "ult" => IcmpPred::Ult,
-                "ule" => IcmpPred::Ule,
-                "slt" => IcmpPred::Slt,
-                "sle" => IcmpPred::Sle,
-                _ => return bad(format!("icmp `{suffix}`")),
-            };
+            let pred =
+                IcmpPred::from_name(suffix).map_or_else(|| bad(format!("icmp `{suffix}`")), Ok)?;
             let (a, b) = two(c)?;
             return Ok(Op::Icmp { pred, a, b });
         }
         if base == "fcmp" {
-            let pred = match suffix {
-                "oeq" => FcmpPred::Oeq,
-                "one" => FcmpPred::One,
-                "olt" => FcmpPred::Olt,
-                "ole" => FcmpPred::Ole,
-                "uno" => FcmpPred::Uno,
-                _ => return bad(format!("fcmp `{suffix}`")),
-            };
+            let pred =
+                FcmpPred::from_name(suffix).map_or_else(|| bad(format!("fcmp `{suffix}`")), Ok)?;
             let (a, b) = two(c)?;
             return Ok(Op::Fcmp { pred, a, b });
         }
     }
-    let bits = match word {
-        "and" => Some(ShiftBitOp::And),
-        "or" => Some(ShiftBitOp::Or),
-        "xor" => Some(ShiftBitOp::Xor),
-        "shl" => Some(ShiftBitOp::Shl),
-        "lshr" => Some(ShiftBitOp::Lshr),
-        "ashr" => Some(ShiftBitOp::Ashr),
-        _ => None,
-    };
-    if let Some(op) = bits {
+    if let Some(op) = ShiftBitOp::from_name(word) {
         let (a, b) = two(c)?;
         return Ok(Op::Bits { op, a, b });
     }
-    let float = match word {
-        "fadd" => Some(FloatBinOp::Fadd),
-        "fsub" => Some(FloatBinOp::Fsub),
-        "fmul" => Some(FloatBinOp::Fmul),
-        "fdiv" => Some(FloatBinOp::Fdiv),
-        _ => None,
-    };
-    if let Some(op) = float {
+    if let Some(op) = FloatBinOp::from_name(word) {
         let (a, b) = two(c)?;
         return Ok(Op::Float { op, a, b });
     }
-    let unary = match word {
-        "not" => UnaryOp::Not,
-        "fneg" => UnaryOp::Fneg,
-        "fabs" => UnaryOp::Fabs,
-        "fsqrt" => UnaryOp::Fsqrt,
-        "zext" => UnaryOp::Zext,
-        "sext" => UnaryOp::Sext,
-        "trunc" => UnaryOp::Trunc,
-        "fcvt" => UnaryOp::Fcvt,
-        "bitcast" => UnaryOp::Bitcast,
-        "itof.s" => UnaryOp::ItofS,
-        "itof.u" => UnaryOp::ItofU,
-        "ftoi.sat_s" => UnaryOp::FtoiSatS,
-        "ftoi.sat_u" => UnaryOp::FtoiSatU,
-        "ftoi.trap_s" => UnaryOp::FtoiTrapS,
-        "ftoi.trap_u" => UnaryOp::FtoiTrapU,
-        _ => return bad(format!("operation `{word}`")),
-    };
+    let unary = UnaryOp::from_name(word).map_or_else(|| bad(format!("operation `{word}`")), Ok)?;
     c.lit(" ")?;
     let a = c.value()?;
     let site = if matches!(unary, UnaryOp::FtoiTrapS | UnaryOp::FtoiTrapU) {
