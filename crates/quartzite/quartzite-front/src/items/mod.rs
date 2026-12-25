@@ -794,7 +794,7 @@ impl<'a> Reading<'a> {
                 }
                 Err(crate::outcome::TypeError::Refused(f)) => {
                     let why = format!("{}: write `{}`", f.slug, f.fixit.as_deref().unwrap_or(""));
-                    Err(rd.user_note(f.code, f.span, why).into())
+                    Err(rd.user_note(f.code, f.span, why))
                 }
                 Err(_) => {
                     Err(unsupported_at(&ts, rd.src, "`error <Name> = <member> | ..;`").into())
