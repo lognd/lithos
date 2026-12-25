@@ -1,0 +1,12 @@
+kind = "create"
+title = "0.3.0: Hardware facts and drivers"
+type = "epic"
+category = "todo"
+priority = "medium"
+idempotency_key = "plan-1-0-0.3.0-H"
+aliases = ["plan 0.3.0-H"]
+labels = ["1.0"]
+body = 'Everything of the area "Hardware facts and drivers" that version 0.3.0 needs. The version: Flight and field: quad_fc, apogee_fc, grow_node.'
+at = "2026-12-25T08:43:16Z"
+actor = "logandapp"
+rev = 1
