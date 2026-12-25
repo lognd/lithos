@@ -1,0 +1,34 @@
++++
+id = "01MANRGQDCAH9CF5C60FKZX4NF"
+title = "R3-4 the old spellings are refused: R25224 fixed_point_spelling, R25223 fixed_width_over_64"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-25T04:49:30Z"
+updated = "2026-12-25T04:49:30Z"
+idempotency_key = "designer-r3-4"
+labels = ["designer-r3", "standalone", "creates:conformance/lithos/R25224_*/**"]
+scope = ["crates/quartzite/quartzite-front/**", "docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "conformance/lithos/R25223_*/**", "conformance/lithos/R25224_*/**"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MANRGQ66708KYTSVZK3WK6KS"
+
+[[acceptance]]
+text = "cases 1, 2, 3, 7 and 8 of 0018_notes/CASES.md stand under conformance and pass on both sides, with the positions given there"
+bound = false
+
+[[acceptance]]
+text = "the message prints what each reading is and asks which is meant; it offers no edit, and lithos fmt changes nothing"
+bound = false
+
+[[acceptance]]
+text = "sq and uq with three arguments (a range) are not refused by the new code"
+bound = false
++++
+
+Cases 4 to 6 are galena and wait for its front end. Red tests: the five cases.
+
+Standalone: Release 3 of the designer (messages 0018, 0019): binary fixed point has one spelling
