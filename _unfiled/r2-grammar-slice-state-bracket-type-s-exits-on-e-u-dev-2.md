@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-23T17:08:06Z"
-updated = "2026-12-23T18:03:54Z"
+updated = "2026-12-25T06:48:26Z"
 scope = ["crates/regolith/regolith-syntax/**", "docs/spec/lithos/03_syntax/**", "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/**", "docs/spec/DECISIONS.md", "tools/grammar/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
