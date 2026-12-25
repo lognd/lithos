@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP542T5PC0JJ6Y4SKVEE4TY"
 reporter = "logandapp"
 created = "2026-12-25T08:29:57Z"
-updated = "2026-12-25T08:45:13Z"
+updated = "2026-12-25T08:46:11Z"
 idempotency_key = "plan-1-0-D-156"
 aliases = ["plan D-156"]
 labels = ["1.0", "area-d", "creates:examples/pico_adc/**", "creates:crates/quartzite/qz/tests/three_programs.rs"]
@@ -61,6 +61,10 @@ target = "01MAP549B1Q7DW1SJ86WBGS7C2"
 [[links]]
 kind = "blocked-by"
 target = "01MAP549MFKEVRZWJZWDXGESWC"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XBJ87S7BNBNR99SVMN65"
 
 [[acceptance]]
 text = "Two chained DMA channels fill the two halves of a ring with 10,000 samples a second for each input. A task takes mean, least and greatest of each half and sends the last ones once a second on gpio0; the LED is as bright as the first input is high. With a counter in place of the converter no sample of 60 s is lost or doubled."
