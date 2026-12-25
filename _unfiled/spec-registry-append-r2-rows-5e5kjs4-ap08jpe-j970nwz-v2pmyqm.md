@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-13T01:38:25Z"
-updated = "2026-12-13T01:51:15Z"
+updated = "2026-12-25T06:35:23Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "docs/spec/hematite/HEMATITE_SPEC_part2.md", "docs/notes/**", "docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/cards/CARDS.md"]
 
 [[acceptance]]
