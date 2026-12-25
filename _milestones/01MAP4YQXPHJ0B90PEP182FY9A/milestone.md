@@ -1,0 +1,20 @@
++++
+id = "01MAP4YQXPHJ0B90PEP182FY9A"
+version = "0.1.0"
+goal = "The six first programs: blinky, button, hello, hello_blink, fade, adc_batt"
+state = "open"
+created = "2026-12-25T08:26:52Z"
+updated = "2026-12-25T08:26:52Z"
+
+[[criteria]]
+text = "the six programs build from a clean clone on one board file, their tests run on the simulated board and pass"
+bound = false
+
+[[criteria]]
+text = "the board checks with no open row that no waiver names"
+bound = false
+
+[[criteria]]
+text = "hello_blink has a bench record of a real board"
+bound = false
++++

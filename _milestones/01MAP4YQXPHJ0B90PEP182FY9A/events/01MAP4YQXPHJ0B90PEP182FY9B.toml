@@ -1,0 +1,8 @@
+kind = "create"
+object = "milestone"
+version = "0.1.0"
+goal = "The six first programs: blinky, button, hello, hello_blink, fade, adc_batt"
+criteria = ["the six programs build from a clean clone on one board file, their tests run on the simulated board and pass", "the board checks with no open row that no waiver names", "hello_blink has a bench record of a real board"]
+at = "2026-12-25T08:26:52Z"
+actor = "logandapp"
+rev = 1
