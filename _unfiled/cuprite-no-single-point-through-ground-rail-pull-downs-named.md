@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-16T19:45:48Z"
-updated = "2026-12-16T20:10:43Z"
+updated = "2026-12-25T06:41:34Z"
 scope = ["crates/cuprite/cuprite-board/src/conduct.rs", "crates/cuprite/cuprite-board/src/one_shot.rs", "crates/cuprite/cuprite-board/src/one_shot_solve.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/one_shot.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "conformance/cuprite/C53816_one_shot_unsafe*/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/DECISIONS.md", "conformance/cuprite/_fixtures/pkgs/lib.pyro/**", "crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-board/src/lib.rs", "changelog.d/*7N6NS6N*", "changelog.d/01MA067E6KXENFNXWMX7N6NS6N.*", "crates/cuprite/cuprite-board/tests/data/**"]
 
 [[acceptance]]
