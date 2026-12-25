@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "not part of 1.0, decided in the 1.0 plan: there is no `init`; `lithos new` makes a project (D-Q5)"
+at = "2026-12-25T08:31:19Z"
+actor = "logandapp"
+rev = 1

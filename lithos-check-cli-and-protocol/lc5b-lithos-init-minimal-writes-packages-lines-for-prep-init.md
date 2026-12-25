@@ -2,13 +2,14 @@
 id = "01MA67QCAM5MBXGQVH23YVS9KA"
 title = "LC5b: lithos init minimal (writes [packages] lines) for prep = init"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 2
 parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-19T04:07:26Z"
-updated = "2026-12-25T06:47:03Z"
+updated = "2026-12-25T08:31:19Z"
 idempotency_key = "plan-2026-12-19-LC5b"
 scope = ["crates/lithos/lithos-cli/src/init.rs", "crates/lithos/magnetite/**"]
 
