@@ -475,7 +475,7 @@ fn tail_of(firmware: &str, src: &str) -> String {
             .filter_map(|l| l["run ".len()..].split('(').next())
             .collect();
         if !tasks.is_empty() {
-            let watch: String = tasks.iter().map(|t| format!(" watch {t};")).collect();
+            let watch: String = tasks.iter().flat_map(|t| [" watch ", t, ";"]).collect();
             return format!(
                 "watchdog board.iwdg every 250ms startup 1.5s window 50% {{{watch} }}\n"
             );
@@ -675,7 +675,9 @@ fn swap_word(line: usize, from: &str, to: &str) -> (String, usize) {
                 .find(from)
                 .unwrap_or_else(|| panic!("`{from}` not on line {line}"));
             col = at + 1;
-            out.push_str(&format!("{}{to}{}", &l[..at], &l[at + from.len()..]));
+            out.push_str(&l[..at]);
+            out.push_str(to);
+            out.push_str(&l[at + from.len()..]);
         } else {
             out.push_str(l);
         }
