@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-13T02:29:09Z"
-updated = "2026-12-13T02:42:55Z"
+updated = "2026-12-25T06:35:36Z"
 scope = ["design/caps/repo_support.grmb", "design/model.grmb", "design/requirements.grmb", "design/usecases/lithos.grmb", "tools/arch_to_grmb.py", "tools/tests/test_arch_to_grmb.py"]
 
 [[acceptance]]
