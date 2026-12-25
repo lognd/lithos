@@ -2,7 +2,7 @@
 id = "01MANQGX4EMN03C3XCY4BH6KFG"
 title = "spec: E1 on modules decision row N14-C197 and C50104 member_not_a_line"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
