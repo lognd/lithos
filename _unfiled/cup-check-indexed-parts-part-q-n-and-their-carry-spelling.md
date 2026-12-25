@@ -5,9 +5,10 @@ type = "task"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-14T23:43:21Z"
-updated = "2026-12-15T00:00:46Z"
+updated = "2026-12-25T06:39:10Z"
 scope = ["crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "crates/cuprite/cuprite-front/src/board.rs", "crates/regolith/regolith-carry/src/value.rs", "crates/regolith/regolith-carry/tests/api.rs", "docs/spec/DECISIONS.md", "docs/spec/lithos/registry/CANON.md"]
 
 [[acceptance]]
