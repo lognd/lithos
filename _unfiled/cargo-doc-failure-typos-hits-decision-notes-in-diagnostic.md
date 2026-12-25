@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 3
+parent = "01MANYAPEKS2B92BHXZ2KESZ3P"
 reporter = "logandapp"
 created = "2026-12-13T09:41:09Z"
-updated = "2026-12-13T09:51:05Z"
+updated = "2026-12-25T06:36:34Z"
 scope = ["crates/**", "typos.toml", "frob-baseline.toml"]
 
 [[acceptance]]
