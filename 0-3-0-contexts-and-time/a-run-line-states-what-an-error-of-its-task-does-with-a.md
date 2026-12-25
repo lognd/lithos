@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:29:27Z"
-updated = "2026-12-25T08:29:27Z"
+updated = "2026-12-25T08:45:25Z"
 idempotency_key = "plan-1-0-C-015"
 aliases = ["plan C-015"]
 labels = ["1.0", "area-c"]
@@ -53,4 +53,4 @@ Codes: Q34706 Q34708 Q34710.
 
 Rulings: C-Q3 (docs/spec/quartzite/1.0/RULINGS.md).
 
-The cases write `alive: true` and `alive;`, which 1.0 does not have for a task with a period: respell them here. The number of errors in a row is a word of the runtime, not the counter of the program.
+The cases write `alive: true` and `alive;`, which 1.0 does not have for a task with a period: respell them here. The number of errors in a row is a word of the runtime, not the counter of the program. The judge is ref/run_line.py with its vectors (page 14); on a run line the end is written `then: panic`.

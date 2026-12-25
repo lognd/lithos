@@ -1,0 +1,29 @@
+kind = "field"
+field = "body"
+old = """
+Part of: Run lines are read in full and each context has one record.
+
+Rules: 20.1; 23.1.
+
+Red test: conformance/quartzite/Q34706_task_on_error_missing.
+
+Codes: Q34706 Q34708 Q34710.
+
+Rulings: C-Q3 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The cases write `alive: true` and `alive;`, which 1.0 does not have for a task with a period: respell them here. The number of errors in a row is a word of the runtime, not the counter of the program."""
+new = """
+Part of: Run lines are read in full and each context has one record.
+
+Rules: 20.1; 23.1.
+
+Red test: conformance/quartzite/Q34706_task_on_error_missing.
+
+Codes: Q34706 Q34708 Q34710.
+
+Rulings: C-Q3 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The cases write `alive: true` and `alive;`, which 1.0 does not have for a task with a period: respell them here. The number of errors in a row is a word of the runtime, not the counter of the program. The judge is ref/run_line.py with its vectors (page 14); on a run line the end is written `then: panic`."""
+at = "2026-12-25T08:45:25Z"
+actor = "logandapp"
+rev = 1
