@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YTYH0FAGNFJDT09QEHW0"
 reporter = "logandapp"
 created = "2026-12-25T08:27:08Z"
-updated = "2026-12-25T08:44:50Z"
+updated = "2026-12-25T08:45:36Z"
 idempotency_key = "plan-1-0-B-072"
 aliases = ["plan B-072"]
 labels = ["1.0", "area-b", "creates:crates/quartzite/quartzite-emu/tests/time.rs"]
@@ -21,6 +21,10 @@ target = "01MAP4Z2WFY3JZMBQWNXJPJDBR"
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z3E6MHA5C1G9TH6D9H9Y"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WH7EB1FDC707A6RFM58E"
 
 [[acceptance]]
 text = "A loop of 100 turns and the entry and return of an interrupt take the cycles that the rows of the architecture file give, at the lower or the upper end as the caller asks. `wfi` jumps to the next event: a second of hello_blink runs no more instructions than its 1,000 ticks have."
