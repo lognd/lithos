@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-12T22:01:05Z"
-updated = "2026-12-12T22:11:56Z"
+updated = "2026-12-25T06:32:19Z"
 scope = ["docs/spec/**"]
 
 [[acceptance]]
