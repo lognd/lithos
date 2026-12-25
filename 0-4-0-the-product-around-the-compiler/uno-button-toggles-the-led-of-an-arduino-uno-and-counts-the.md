@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP542T5PC0JJ6Y4SKVEE4TY"
 reporter = "logandapp"
 created = "2026-12-25T08:29:57Z"
-updated = "2026-12-25T08:45:33Z"
+updated = "2026-12-25T08:46:12Z"
 idempotency_key = "plan-1-0-D-151"
 aliases = ["plan D-151"]
 labels = ["1.0", "area-d", "creates:examples/uno_button/**", "creates:crates/quartzite/qz/tests/three_programs.rs"]
@@ -61,6 +61,10 @@ target = "01MAP54A787AEMZ1E45C8T2RRW"
 [[links]]
 kind = "blocked-by"
 target = "01MAP54B95KYN1JY160Z20G43G"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XDEBQ6DW9ZXGGTDKMTSG"
 
 [[acceptance]]
 text = "A button from pin 2 to ground toggles the LED on pin 13 once for each press and sends `press 12` at 57600 baud. The task has the text of examples/button plus the count. The image fits in 4 KB of flash and 256 bytes of RAM."
