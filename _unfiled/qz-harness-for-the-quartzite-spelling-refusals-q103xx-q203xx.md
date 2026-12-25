@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-18T17:49:56Z"
-updated = "2026-12-24T19:25:42Z"
+updated = "2026-12-25T06:45:04Z"
 labels = ["creates:crates/quartzite/qz/tests/spelling_cases.rs"]
 scope = ["crates/quartzite/qz/tests/spelling_cases.rs"]
 
