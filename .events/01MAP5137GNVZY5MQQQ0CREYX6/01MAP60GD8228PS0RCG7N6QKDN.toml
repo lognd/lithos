@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["esc_a has a 3.3 V supply of its own, a package that has the pin for tim1.ch4n, gates that stay low without supply, a port for the supply of the encoder, and no line that 1.0 does not read (`progress`, `drive_limit`, `part_temp`, `duty_max`); `cup check` prints `open: 0` and the program builds on it."]
+new = ["esc_a has a 3.3 V supply of its own, a package that has the pin for tim1.ch4n, the fault line of the gate driver on pb12 `as tim1.bkin active_low`, gates that stay low without supply, a port for the supply of the encoder, and no line that 1.0 does not read (`progress`, `drive_limit`, `part_temp`, `duty_max`); `cup check` prints `open: 0` and the program builds on it."]
+moved = [0]
+at = "2026-12-25T08:45:18Z"
+actor = "logandapp"
+rev = 1

@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50S4WP16V81319S4K203Q"
 reporter = "logandapp"
 created = "2026-12-25T08:28:09Z"
-updated = "2026-12-25T08:28:09Z"
+updated = "2026-12-25T08:45:18Z"
 idempotency_key = "plan-1-0-U-214"
 aliases = ["plan U-214"]
 labels = ["1.0", "area-u", "creates:crates/cuprite/cup/tests/examples.rs"]
@@ -55,7 +55,7 @@ kind = "blocked-by"
 target = "01MAP511CY76NHM7XNWVZPQ424"
 
 [[acceptance]]
-text = "esc_a has a 3.3 V supply of its own, a package that has the pin for tim1.ch4n, gates that stay low without supply, a port for the supply of the encoder, and no line that 1.0 does not read (`progress`, `drive_limit`, `part_temp`, `duty_max`); `cup check` prints `open: 0` and the program builds on it."
+text = "esc_a has a 3.3 V supply of its own, a package that has the pin for tim1.ch4n, the fault line of the gate driver on pb12 `as tim1.bkin active_low`, gates that stay low without supply, a port for the supply of the encoder, and no line that 1.0 does not read (`progress`, `drive_limit`, `part_temp`, `duty_max`); `cup check` prints `open: 0` and the program builds on it."
 bound = false
 +++
 
