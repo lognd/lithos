@@ -34,6 +34,10 @@ target = "01MAP52K5ECVZW3VWHQ9VNDGXR"
 kind = "blocked-by"
 target = "01MAP5X0D1GXD63QNE19NW8KWX"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X202WW460AGXGVFG5GXA"
+
 [[acceptance]]
 text = "A function takes pressure and acceleration at 100 Hz and gives height in metres and speed in metres a second. On a computed flight with the noise of both parts it stays within 5 m and 3 m/s after burnout. A pressure pulse of 500 Pa for 0.2 s near the speed of sound moves the height by less than 10 m."
 bound = false
