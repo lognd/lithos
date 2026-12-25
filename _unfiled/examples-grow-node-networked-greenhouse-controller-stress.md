@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-16T17:38:18Z"
-updated = "2026-12-16T18:13:25Z"
+updated = "2026-12-25T06:41:20Z"
 labels = ["creates:examples/grow_node/**"]
 scope = ["examples/grow_node/**"]
 
