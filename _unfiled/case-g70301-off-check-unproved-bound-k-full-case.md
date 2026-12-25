@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAGY7404HZ50B42FNR0SC"
 reporter = "logandapp"
 created = "2026-12-18T21:53:18Z"
-updated = "2026-12-24T20:48:03Z"
+updated = "2026-12-25T06:46:18Z"
 labels = ["conformance", "galena", "creates:conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 scope = ["conformance/galena/G70301_safe_off_unproved__off_check_unproved/**"]
 
