@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 2
+parent = "01MANYAJB7YH9ZP964FEN2BM20"
 reporter = "logandapp"
 created = "2026-12-18T20:10:59Z"
-updated = "2026-12-19T01:55:36Z"
+updated = "2026-12-25T06:45:32Z"
 labels = ["creates:conformance/cuprite/C53401_interrupting_rating__*/**", "creates:conformance/cuprite/C53404_coordination_overlap__*/**"]
 scope = ["docs/spec/cuprite/7_9_facility_power.md", "changelog.d/*", "conformance/cuprite/C53401_interrupting_rating__*/**", "conformance/cuprite/C53404_coordination_overlap__*/**"]
 
