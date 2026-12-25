@@ -9,7 +9,7 @@ points = 3
 parent = "01MAP4YR39PH0NQDEDX4N1TP3R"
 reporter = "logandapp"
 created = "2026-12-25T08:43:06Z"
-updated = "2026-12-25T09:21:33Z"
+updated = "2026-12-25T09:31:05Z"
 idempotency_key = "plan-1-0-H-013"
 aliases = ["plan H-013"]
 labels = ["1.0", "area-h"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/quartzite-mid/src/rt/mmio.rs", "crates/quartzite/quar
 
 [[acceptance]]
 text = "`a.ISR.JEOS = true` on the converter stores 0x40 and nothing else; `t.SR.UIF = false` on a timer stores ones everywhere but in bit 0; a field beside a write-one-to-clear flag is stored with that flag at 0; a register with a `wo` field is not read before the store."
-bound = false
+bound = true
 +++
 
 Part of: A fact file has one form for each fact, says where it comes from, and is checked before a driver reads it.
