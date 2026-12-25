@@ -5,9 +5,10 @@ type = "chore"
 category = "todo"
 priority = "medium"
 points = 1
+parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-16T08:04:19Z"
-updated = "2026-12-16T08:04:20Z"
+updated = "2026-12-25T06:41:10Z"
 scope = ["docs/spec/DECISIONS.md", "changelog.d"]
 
 [[acceptance]]
