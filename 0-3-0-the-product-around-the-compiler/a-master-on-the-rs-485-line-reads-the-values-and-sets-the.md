@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP5279NRC4VSTWBZ22C0AXW"
 reporter = "logandapp"
 created = "2026-12-25T08:29:07Z"
-updated = "2026-12-25T08:45:02Z"
+updated = "2026-12-25T08:45:54Z"
 idempotency_key = "plan-1-0-D-143"
 aliases = ["plan D-143"]
 labels = ["1.0", "area-d", "creates:crates/quartzite/qz/tests/grow_parts.rs", "creates:tools/modbus_reference.py"]
@@ -21,6 +21,10 @@ target = "01MAP52RP5ZRKKPS0FAZV98GFN"
 [[links]]
 kind = "blocked-by"
 target = "01MAP52SHKQC2F9JZHX90ASC2N"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X3AHH7SYMM337FAS6GFX"
 
 [[acceptance]]
 text = "Modbus RTU with the functions 3 and 6 for eight registers. A thousand stored requests, among them wrong check sums, other addresses and cut frames, are answered byte for byte as a reference program does, or not at all. The line driver is on only while an answer goes out."
