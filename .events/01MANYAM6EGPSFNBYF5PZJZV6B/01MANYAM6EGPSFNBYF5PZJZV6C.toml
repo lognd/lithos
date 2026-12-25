@@ -1,0 +1,12 @@
+kind = "create"
+title = "Grimble models and code quality lint"
+type = "epic"
+category = "todo"
+priority = "medium"
+points = 1
+idempotency_key = "organize-grimble-models-and-code-quality"
+labels = ["organizing-epic"]
+body = "Organizing epic: Grimble models and code quality lint."
+at = "2026-12-25T06:31:01Z"
+actor = "logandapp"
+rev = 1
