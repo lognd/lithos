@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP542T5PC0JJ6Y4SKVEE4TY"
 reporter = "logandapp"
 created = "2026-12-25T08:29:48Z"
-updated = "2026-12-25T08:46:05Z"
+updated = "2026-12-25T08:46:06Z"
 idempotency_key = "plan-1-0-D-152"
 aliases = ["plan D-152"]
 labels = ["1.0", "area-d", "creates:examples/winder/**", "creates:crates/quartzite/qz/tests/three_programs.rs"]
@@ -49,6 +49,10 @@ target = "01MAP540T5F05EJ3V0Y46NZN5T"
 [[links]]
 kind = "blocked-by"
 target = "01MAP5X8R3RZGTB683C2Y6GMN7"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5XB89Q8F0007GAJAPTHE9"
 
 [[acceptance]]
 text = "For 1 to 5000 turns the steps follow a ramp with the stated acceleration and top speed, and the encoder counts the asked turns within one at the stop. When steps and encoder differ by a quarter turn the drive stops and says at which turn."
