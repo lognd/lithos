@@ -8,13 +8,13 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T00:00:21Z"
-updated = "2026-12-25T00:00:24Z"
+updated = "2026-12-25T00:09:26Z"
 labels = ["standalone"]
 scope = ["crates/quartzite/qz", "crates/quartzite/quartzite-lir"]
 
 [[acceptance]]
 text = "frob check reports no ERR002 in crates qz and quartzite-lir; a qz build whose stderr cannot be written exits >= 2 (test a_build_whose_stderr_cannot_be_written_exits_2_or_more)"
-bound = false
+bound = true
 +++
 
 Standalone: check-finding cleanup, no epic

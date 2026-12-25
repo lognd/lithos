@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-25T00:09:26Z"
+digest = "6f2998a8ea2eaa479f248ccd8ae0353eefd7003721b9b223ad5833a473bffc29"
+exit_code = 0
+head = "915690d11ed5a9781b1cf30738141dd4fa0dbd26"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3b9c6a51-2664-49b2-8f1c-f1808bfe7c84 with nextest profile: default
+    Starting 1 test across 219 binaries (2024 tests skipped)
+        PASS [   0.158s] qz::cli a_build_whose_stderr_cannot_be_written_exits_2_or_more
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.161s] 1 test run: 1 passed, 2024 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_build_whose_stderr_cannot_be_written"
+size = 559
+status = "measured"
+test_count = 1
+tests_digest = "16d7b2958e7da4d82b751190f08eb3562da82c886d8a3068693a22f833527f1f"
+at = "2026-12-25T00:09:26Z"
+actor = "logandapp"
+rev = 1
