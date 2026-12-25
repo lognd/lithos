@@ -508,16 +508,19 @@ fn spelling_pending_are_well_formed() {
     }
 }
 
-/// `qz check` of `item` beside the shipped firmware head: the status, the output, and the number
-/// of lines before `item`.
-fn none_program(tag: &str, item: &str) -> (Option<i32>, String, usize) {
+/// The shipped firmware head that precedes `item`.
+fn none_head(item: &str) -> String {
+    let shipped = read(&repo_root().join("examples/bldc_esc/firmware/esc.qz"));
+    head_of(&shipped, item)
+}
+
+/// `qz check` of `item` after `head`: the status and the output.
+fn none_program(tag: &str, head: &str, item: &str) -> (Option<i32>, String) {
     let ws = workspace(tag);
     set_prelude(&ws, item);
-    let shipped = read(&repo_root().join("examples/bldc_esc/firmware/esc.qz"));
-    let head = head_of(&shipped, item);
-    let (status, out) = check(&ws, &format!("{head}{item}"));
+    let run = check(&ws, &format!("{head}{item}"));
     clean(&ws);
-    (status, out, head.lines().count())
+    run
 }
 
 /// The `--> firmware/esc.qz:line:col` of the first byte of `needle` in `item`, `before` lines in.
@@ -532,8 +535,9 @@ fn none_place(item: &str, needle: &str, before: usize) -> String {
 }
 
 fn assert_none_refused(tag: &str, item: &str, needle: &str) {
-    let (status, out, before) = none_program(tag, item);
-    let place = none_place(item, needle, before);
+    let head = none_head(item);
+    let (status, out) = none_program(tag, &head, item);
+    let place = none_place(item, needle, head.lines().count());
     assert_ne!(status, Some(0), "{out}");
     assert!(out.contains("Q10301 spelling_outcome_none_member"), "{out}");
     assert!(out.contains(&place), "want {place}\n{out}");
