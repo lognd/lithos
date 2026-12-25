@@ -297,16 +297,8 @@ impl<'a> ExprParser<'a, '_> {
             if g.bp() < min_bp {
                 break;
             }
-            let op = self.span(i);
+            let op = self.handler_span(i, g, &lhs);
             let op_text = op.text(self.src);
-            // `a orelse b catch c`: an expression has one handler (grammar `expr`)
-            if g == OpGroup::Orelse && matches!(&lhs, Expr::Binary(OpGroup::Orelse, ..)) {
-                self.diag(
-                    "R10201",
-                    op,
-                    format!("a second handler, `{op_text}`, in one expression; put a handler that has a handler of its own in parentheses"),
-                );
-            }
             // `count -1`, `facing +z`, `residual |y| ..`: a clause word and its argument (a
             // signed literal, an axis word, a lambda), not a binary operator
             if matches!(op_text, "-" | "+" | "|")
@@ -588,19 +580,7 @@ impl<'a> ExprParser<'a, '_> {
             return None;
         }
         let head = Span::new(self.span(i).start, self.span(close).end);
-        self.pos = close + 1;
-        // `catch |e| { .. }`: the body of a lambda is an expression (grammar `lambda`)
-        if matches!(self.items.get(self.pos), Some(Item::Node(n)) if n.kind == NodeKind::Block) {
-            let at = Span::new(self.span(self.pos).start, self.span(self.pos).start + 1);
-            self.diag(
-                "R10201",
-                at,
-                format!(
-                    "a block after `{}`; the body of a lambda is an expression",
-                    head.text(self.src)
-                ),
-            );
-        }
+        self.pos = self.lambda_body_at(close, head);
         match self.expr(0) {
             Some(body) => Some(Expr::Lambda(head, Box::new(body))),
             None => Some(Expr::Atom(head)),
@@ -859,4 +839,37 @@ pub fn parse_expression(src: &str, product: Option<Product>) -> (Option<Expr>, V
     diags.append(&mut p.diags);
     diags.sort_by_key(|d| d.span.start);
     (e, diags)
+}
+
+impl ExprParser<'_, '_> {
+    /// The span of the operator at `i`; a second handler (`a orelse b catch c`) is `R10201`: an
+    /// expression has one handler (grammar `expr`).
+    fn handler_span(&mut self, i: usize, g: OpGroup, lhs: &Expr) -> Span {
+        let op = self.span(i);
+        if g == OpGroup::Orelse && matches!(lhs, Expr::Binary(OpGroup::Orelse, ..)) {
+            let word = op.text(self.src);
+            self.diag(
+                "R10201",
+                op,
+                format!("a second handler, `{word}`, in one expression; put a handler that has a handler of its own in parentheses"),
+            );
+        }
+        op
+    }
+
+    /// The item after a lambda head that ends at `close`; a block there (`catch |e| { .. }`) is
+    /// `R10201`: the body of a lambda is an expression (grammar `lambda`).
+    fn lambda_body_at(&mut self, close: usize, head: Span) -> usize {
+        let pos = close + 1;
+        if matches!(self.items.get(pos), Some(Item::Node(n)) if n.kind == NodeKind::Block) {
+            let at = Span::new(self.span(pos).start, self.span(pos).start + 1);
+            let text = head.text(self.src);
+            self.diag(
+                "R10201",
+                at,
+                format!("a block after `{text}`; the body of a lambda is an expression"),
+            );
+        }
+        pos
+    }
 }
