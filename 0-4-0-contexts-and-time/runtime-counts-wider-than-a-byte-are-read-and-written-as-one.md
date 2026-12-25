@@ -30,6 +30,10 @@ target = "01MAP5X7GVG6KQHPS9738X43GG"
 kind = "blocked-by"
 target = "01MAP5X7TP219H3AY8MGF15G1V"
 
+[[links]]
+kind = "blocked-by"
+target = "01MAP5X9P9K4F7RCCR3MR5TSC2"
+
 [[acceptance]]
 text = "On an ATmega328P the tick count, release counts and stamps are read by lower code inside a region that masks interrupts and restores the status register. A tick at any instruction of such a read gives the old or the new count, never a mixture. A `shared u16` of the program is read and written the same way."
 bound = false
