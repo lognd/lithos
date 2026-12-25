@@ -4,9 +4,10 @@ title = "grammar: migrate(from: n) clause in a storage layout body (N14-Q168)"
 type = "task"
 category = "todo"
 priority = "medium"
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-18T21:37:13Z"
-updated = "2026-12-24T21:13:57Z"
+updated = "2026-12-25T06:46:08Z"
 labels = ["creates:conformance/quartzite/_examples/valid/s25_migrate*.qz"]
 scope = ["docs/spec/lithos/03_syntax/grammar.ebnf.md", "tools/grammar/cst_checks.py", "tools/grammar/tests/**", "conformance/quartzite/_examples/index.toml", "conformance/quartzite/_examples/valid/s25_migrate*.qz"]
 
