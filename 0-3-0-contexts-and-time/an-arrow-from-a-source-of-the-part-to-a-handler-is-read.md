@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP51Y5TF02BDN5GXK2DKC6C"
 reporter = "logandapp"
 created = "2026-12-25T08:28:46Z"
-updated = "2026-12-25T08:44:57Z"
+updated = "2026-12-25T08:45:46Z"
 idempotency_key = "plan-1-0-C-022"
 aliases = ["plan C-022"]
 labels = ["1.0", "area-c"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite
 [[links]]
 kind = "blocked-by"
 target = "01MAP4YYMKNZPBC9B4FGA8XMD5"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WVR5RM79WK4SHWM20FGK"
 
 [[acceptance]]
 text = "`board.tim1.update -> on_upd() budget 2us;` is accepted and its handler stands in the vector table. A misspelled source is Q03306 with the list of sources; a second arrow on one source, or an arrow on a source that a driver owns, is Q33301 naming the first owner."
