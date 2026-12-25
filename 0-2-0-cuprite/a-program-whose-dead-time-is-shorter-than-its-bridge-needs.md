@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP50S4WP16V81319S4K203Q"
 reporter = "logandapp"
 created = "2026-12-25T08:28:25Z"
-updated = "2026-12-25T08:44:56Z"
+updated = "2026-12-25T08:45:45Z"
 idempotency_key = "plan-1-0-U-092"
 aliases = ["plan U-092"]
 labels = ["1.0", "area-u"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-front/src/items/pwm.rs", "crates/quartzite/
 [[links]]
 kind = "blocked-by"
 target = "01MAP50WSSV3P95Q6SSJ5FZ9JN"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WPK7K5GR1J14G6KRF415"
 
 [[acceptance]]
 text = "esc.qz with `dead_time: 95ns..=105ns` passes on all four channels; `20ns..=30ns` is C53703 at the argument and prints 91 ns and the bridge; what is compared is the time of the register value at the fast end of the timer clock, not the time that was asked for."
