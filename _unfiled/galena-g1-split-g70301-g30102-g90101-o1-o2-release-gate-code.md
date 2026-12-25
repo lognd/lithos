@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 8
+parent = "01MANYAGJJYZH1G1E3HJ7D7DYQ"
 reporter = "logandapp"
 created = "2026-12-17T19:24:46Z"
-updated = "2026-12-17T19:51:38Z"
+updated = "2026-12-25T06:42:57Z"
 scope = ["conformance/galena/**", "conformance/lithos/R25009*/**", "conformance/cuprite/C53722*/**", "conformance/cuprite/C53808*/**", "docs/spec/galena/**", "docs/spec/lithos/**", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/7_21_v0_cut_and_tiers.md", "design/galena_requirements.grmb", "crates/lithos/lithos-conformance/**", "docs/spec_review/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md"]
 
 [[acceptance]]
