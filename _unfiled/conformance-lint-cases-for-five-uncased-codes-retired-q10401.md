@@ -5,9 +5,10 @@ type = "task"
 category = "done"
 outcome = "done"
 priority = "medium"
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-14T22:32:34Z"
-updated = "2026-12-14T22:33:21Z"
+updated = "2026-12-25T06:38:56Z"
 scope = ["conformance/**", "tools/conformance_lint.py", "tools/tests/test_conformance_lint.py"]
 
 [[acceptance]]
