@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 points = 5
+parent = "01MANYANZPQEQ1F4FWZA86WV4M"
 reporter = "logandapp"
 created = "2026-12-12T23:17:15Z"
-updated = "2026-12-12T23:38:15Z"
+updated = "2026-12-25T06:33:56Z"
 idempotency_key = "t31a-regolith-time"
 scope = ["crates/regolith/regolith-time/**"]
 
