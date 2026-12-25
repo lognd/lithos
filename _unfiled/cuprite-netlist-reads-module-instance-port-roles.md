@@ -6,9 +6,10 @@ category = "done"
 outcome = "done"
 priority = "medium"
 class = "expedite"
+parent = "01MANYAHMFFE3AR3KWR2THXVCY"
 reporter = "logandapp"
 created = "2026-12-24T15:27:20Z"
-updated = "2026-12-24T16:13:06Z"
+updated = "2026-12-25T06:49:19Z"
 scope = ["crates/cuprite", "conformance/cuprite/C53135_reach_into_block/accept/src/board.cup", "conformance/cuprite/C53135_reach_into_block/card.md", "conformance/cuprite/_pending/C53135_reach_into_block__port_role/accept/src/board.cup", "conformance/cuprite/_pending/C53135_reach_into_block__port_role/card.md", "conformance/cuprite/reports/erc_incomplete_netlist/src/board.cup"]
 
 [[acceptance]]
