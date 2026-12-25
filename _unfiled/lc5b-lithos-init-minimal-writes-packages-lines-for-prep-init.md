@@ -5,9 +5,10 @@ type = "task"
 category = "todo"
 priority = "medium"
 points = 2
+parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-19T04:07:26Z"
-updated = "2026-12-19T04:07:32Z"
+updated = "2026-12-25T06:47:03Z"
 idempotency_key = "plan-2026-12-19-LC5b"
 scope = ["crates/lithos/lithos-cli/src/init.rs", "crates/lithos/magnetite/**"]
 
