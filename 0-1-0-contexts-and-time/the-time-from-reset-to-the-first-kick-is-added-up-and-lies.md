@@ -8,11 +8,15 @@ points = 2
 parent = "01MAP4YY7K3WZQSGJBCCN2R10N"
 reporter = "logandapp"
 created = "2026-12-25T08:27:26Z"
-updated = "2026-12-25T08:44:53Z"
+updated = "2026-12-25T08:45:40Z"
 idempotency_key = "plan-1-0-C-113"
 aliases = ["plan C-113"]
 labels = ["1.0", "area-c"]
 scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/quartzite-mid/src/rt/**", "conformance/quartzite/Q34307_*/**", "conformance/quartzite/Q34308_*/**", "crates/quartzite/quartzite-mid/tests/graph.rs", "crates/quartzite/qz/tests/report.rs"]
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WJRGMS96N18YJNMDV7FN"
 
 [[acceptance]]
 text = "The report prints the startup time as a sum of its steps with their limits (clock lock, regulator, memory copy, watchdog start). `startup 1ms` on blinky is Q34308 with the sum. A watchdog that can run from reset and is not named in a root is Q34307."
