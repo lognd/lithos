@@ -8,7 +8,7 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T03:44:29Z"
-updated = "2026-12-25T04:03:19Z"
+updated = "2026-12-25T04:30:36Z"
 labels = ["standalone"]
 scope = ["crates/quartzite"]
 
