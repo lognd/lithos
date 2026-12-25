@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/P8MJS9G; scope: docs/spec/lithos/03_syntax/**, docs/spec/lithos/registry/CANON.md, docs/spec/lithos/registry/keywords.tsv, docs/spec/lithos/01_overview/1_5_words_met_early.md, docs/spec/lithos/04_regolith/**, docs/spec/lithos/13_compiler/**, docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/**, docs/spec/GLOSSARY.md, docs/spec/CODES.md, docs/spec/DECISIONS.md, tools/grammar/cst_checks.py, tools/grammar/step6.py, tools/grammar/check_grammar.py, conformance/lithos/R10102_reserved_word_as_name/card.md, crates/regolith/regolith-syntax/**, conformance/lithos/R10102_reserved_word_as_name__catch/**, conformance/lithos/R10201_syntax_unexpected__catch_binding/**, conformance/lithos/R10201_syntax_unexpected__second_handler/**; ttl 7200s"
+at = "2026-12-25T11:17:35Z"
+actor = "logandapp"
+rev = 1
