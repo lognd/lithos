@@ -8,7 +8,7 @@ points = 3
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2026-12-25T08:27:26Z"
-updated = "2026-12-25T08:27:26Z"
+updated = "2026-12-25T08:45:18Z"
 idempotency_key = "plan-1-0-E-115"
 aliases = ["plan E-115"]
 labels = ["1.0", "area-e"]
@@ -35,4 +35,4 @@ Red test: quartzite-mid::runtime::the_panic_path_writes_a_record_that_survives_t
 
 Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
 
-Pins first, record second, reset last (E-Q4). `noinit` exists in the low-level form (DataKind) and in the linker. The stray vectors and the late tasks of area C enter here. `panic: reset_system` writes no record.
+Pins first, record second, reset last (E-Q4). `noinit` exists in the low-level form (DataKind) and in the linker. The stray vectors and the late tasks of area C enter here. `panic: reset_system` writes no record. Fields and kinds of the record are those of page 14, part 7.

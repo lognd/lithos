@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_panic_path_writes_a_record_that_survives_the_reset.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Pins first, record second, reset last (E-Q4). `noinit` exists in the low-level form (DataKind) and in the linker. The stray vectors and the late tasks of area C enter here. `panic: reset_system` writes no record."""
+new = """
+Part of: A fault makes the pins safe, keeps its cause and resets the part, on each of the four processors.
+
+Rules: 23.3.
+
+Red test: quartzite-mid::runtime::the_panic_path_writes_a_record_that_survives_the_reset.
+
+Rulings: E-Q4 (docs/spec/quartzite/1.0/RULINGS.md).
+
+Pins first, record second, reset last (E-Q4). `noinit` exists in the low-level form (DataKind) and in the linker. The stray vectors and the late tasks of area C enter here. `panic: reset_system` writes no record. Fields and kinds of the record are those of page 14, part 7."""
+at = "2026-12-25T08:45:18Z"
+actor = "logandapp"
+rev = 1
