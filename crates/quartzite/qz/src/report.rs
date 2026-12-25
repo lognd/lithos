@@ -146,6 +146,39 @@ fn defect_text(d: &Defect) -> (String, &'static str) {
     }
 }
 
+/// The defect line of N14-L426 and its note, on stderr.
+fn push_defect(stderr: &mut String, d: &Defect) {
+    let (line, note) = defect_text(d);
+    emit_line(stderr, format_args!("qz: {line}"));
+    stderr.push_str(note);
+    stderr.push('\n');
+}
+
+/// The io line of N14-L427, on stderr.
+fn push_io(stderr: &mut String, path: &str, host: &str) {
+    emit_line(stderr, format_args!("qz: io: {path}: {host}"));
+}
+
+/// The text-form summary line: the counts, then the exit code.
+fn push_summary(stdout: &mut String, counts: &str, exit: i32) {
+    emit_line(stdout, format_args!("{counts}; exit {exit}"));
+}
+
+/// The image self-check line and the not-checked block of N14-L423, on stderr.
+fn push_release_block(stderr: &mut String, o: &RunOutcome) {
+    if let Some(n) = o.self_check {
+        emit_line(stderr, format_args!("image self-check: {n} checks"));
+    }
+    let names = o.release_input();
+    emit_line(
+        stderr,
+        format_args!("not a release input: {} checks not run", names.len()),
+    );
+    for n in names {
+        emit_line(stderr, format_args!("{n}"));
+    }
+}
+
 impl RunOutcome {
     /// The checks a build did not run: its own, then the command line's, each once. Not empty for
     /// every build of this toolchain (the list printed as `not a release input`; N14-L423).
@@ -206,10 +239,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     }
     for d in defect.iter().chain(&o.more_defects) {
         exit = exit.max(ExitClass::ToolDefect);
-        let (line, note) = defect_text(d);
-        emit_line(&mut stderr, format_args!("qz: {line}"));
-        stderr.push_str(note);
-        stderr.push('\n');
+        push_defect(&mut stderr, d);
     }
     for w in &o.waivers {
         stderr.push_str(w);
@@ -217,7 +247,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     }
     if let Some((path, host)) = &o.io {
         exit = exit.max(ExitClass::Infrastructure);
-        emit_line(&mut stderr, format_args!("qz: io: {path}: {host}"));
+        push_io(&mut stderr, path, host);
     }
     match f {
         Format::Text => {
@@ -236,14 +266,8 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 stdout.push_str(&t.line());
                 stdout.push('\n');
             }
-            emit_line(
-                &mut stdout,
-                format_args!(
-                    "{}{sel}: {errors} error, {reports} report; exit {}",
-                    o.verb,
-                    exit.code()
-                ),
-            );
+            let tail = format!("{}{sel}: {errors} error, {reports} report", o.verb);
+            push_summary(&mut stdout, &tail, exit.code());
         }
         Format::Json => {
             let sel = o.selector.as_deref().map_or("null".to_owned(), json_str);
@@ -266,17 +290,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         stderr.push('\n');
     }
     if !o.written.is_empty() {
-        if let Some(n) = o.self_check {
-            emit_line(&mut stderr, format_args!("image self-check: {n} checks"));
-        }
-        let names = o.release_input();
-        emit_line(
-            &mut stderr,
-            format_args!("not a release input: {} checks not run", names.len()),
-        );
-        for n in names {
-            emit_line(&mut stderr, format_args!("{n}"));
-        }
+        push_release_block(&mut stderr, o);
     }
     Rendered {
         stdout: stdout.into_bytes(),
