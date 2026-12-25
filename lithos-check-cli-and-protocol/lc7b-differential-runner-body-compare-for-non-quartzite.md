@@ -2,13 +2,14 @@
 id = "01MA67Q6AV7P18SE9KYMVDQ7XM"
 title = "LC7b: differential runner body compare for non-quartzite members, per-member [build], edits c and e"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 3
 parent = "01MANYAH96HRXNARYH62JDK7NA"
 reporter = "logandapp"
 created = "2026-12-19T04:07:20Z"
-updated = "2026-12-25T06:47:00Z"
+updated = "2026-12-25T08:31:20Z"
 idempotency_key = "plan-2026-12-19-LC7b"
 scope = ["crates/lithos/lithos-conformance/src/**", "crates/lithos/lithos-conformance/tests/**"]
 
