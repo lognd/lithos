@@ -4,10 +4,11 @@ title = "frob check: small findings (ERR002 obj json, COV001, PATH002, LOG001, D
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T01:26:50Z"
-updated = "2026-12-25T01:26:54Z"
+updated = "2026-12-25T01:26:56Z"
 labels = ["standalone", "creates:crates/quartzite/quartzite-obj", "creates:docs"]
 scope = ["crates/quartzite/quartzite-obj", "docs"]
 
