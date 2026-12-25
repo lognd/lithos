@@ -8,7 +8,7 @@ points = 2
 parent = "01MAP524GHWP5C96ZBWYCJKSDX"
 reporter = "logandapp"
 created = "2026-12-25T08:29:08Z"
-updated = "2026-12-25T08:45:21Z"
+updated = "2026-12-25T08:45:55Z"
 idempotency_key = "plan-1-0-V-043"
 aliases = ["plan V-043"]
 labels = ["1.0", "area-v", "creates:crates/quartzite/quartzite-world/src/st/lptim.rs", "creates:crates/quartzite/quartzite-world/tests/lptim.rs"]
@@ -17,6 +17,10 @@ scope = ["crates/quartzite/quartzite-world/src/st/lptim.rs", "crates/quartzite/q
 [[links]]
 kind = "blocked-by"
 target = "01MAP4Z9XE0W1RKXNS4GKQZ2DR"
+
+[[links]]
+kind = "blocked-by"
+target = "01MAP5WXXPRHFRE3F8BGGP0138"
 
 [[acceptance]]
 text = "LPTIM1 on the slow inner oscillator with a reload of 31 raises its line every 32 clocks, at a frequency that the harness chooses in 29.5 to 34 kHz; it counts on while the core clock stands; a reload that is written before the last one has arrived is lost, as on the part, and its flag says when it has arrived."
