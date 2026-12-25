@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["An alarm fires when the low word equals the target, also across the wrap of the low word, and a read of the low word latches the high word. A watchdog that is not loaded in time resets the board, and its reason register says `timer`."]
+new = ["A watchdog that is not loaded in time resets the board at the stated time, and its reason register says `timer`. A driver that loads the plain time instead of twice the time, or that does not set the tick to one microsecond of the 12 MHz crystal, resets at the wrong time and its test fails."]
+moved = [0]
+at = "2026-12-25T08:45:30Z"
+actor = "logandapp"
+rev = 1

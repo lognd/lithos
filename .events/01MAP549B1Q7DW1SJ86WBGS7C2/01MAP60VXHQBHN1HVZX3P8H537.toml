@@ -1,0 +1,25 @@
+kind = "field"
+field = "body"
+old = """
+Part of: uno_button, winder and pico_adc run on models of their own processors.
+
+Rules: 13; 21.4.
+
+Red test: quartzite-world::rp2040_timer::an_alarm_fires_across_the_wrap.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The alarm compares only 32 bits, so a target in the past waits 71 minutes. The watchdog counts down twice for each tick (erratum RP2040-E1): the driver has to load twice the value."""
+new = """
+Part of: uno_button, winder and pico_adc run on models of their own processors.
+
+Rules: 13; 21.4.
+
+Red test: quartzite-world::rp2040_timer::an_alarm_fires_across_the_wrap.
+
+Rulings: V-Q1 (docs/spec/quartzite/1.0/RULINGS.md).
+
+The counter falls by two in each tick (erratum RP2040-E1). The alarms of the timer block have no driver in 1.0: SysTick is the tick (~C2NYTW9 (H-096))."""
+at = "2026-12-25T08:45:30Z"
+actor = "logandapp"
+rev = 1

@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "Alarms and watchdog of the RP2040 keep the time of its microsecond counter"
+new = "The watchdog of the RP2040 bites at the time that its tick gives, and its reason outlives the reset"
+at = "2026-12-25T08:45:30Z"
+actor = "logandapp"
+rev = 1
