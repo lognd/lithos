@@ -2,7 +2,8 @@
 id = "01MANVHFPX12SDC39BBRWF7TSX"
 title = "R7-5 stage 3: Q34123, a handler that takes an error in a periodic or interrupt context and does nothing (6 cases)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
