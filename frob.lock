@@ -36,6 +36,17 @@ acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-31T18:34:58.8741048Z"
 
 [[symbol]]
+identity = "crates/cuprite/cuprite-front/src/board.rs::part"
+symref = "crates/cuprite/cuprite-front/src/board.rs::part"
+sig = "35470d577b05bfd4a29ae30004d81f38536dbdaf95cd6c7c941d00749b8f5a1e"
+body = "4ffed2868b71ef1a0f2bfd8d5ecd44b949d5c243c92f16c506f1f714f461040c"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "36f9f01dba961e5b830760d1c3ee68cc9a784c3d075a9aaf3b8f408afb668ae3"
+contract = "82bac0deb2707da629374fe7fd5e435a5fcd590f19d51981d81b93a4266167d4"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-31T23:17:02.3111621Z"
+
+[[symbol]]
 identity = "crates/cuprite/cuprite-front/src/board.rs::rail"
 symref = "crates/cuprite/cuprite-front/src/board.rs::rail"
 sig = "68fd1a65f1bd3d32cb5aefc7a8ef980d959c93b0d1c8b93fd342b64634d096fa"
