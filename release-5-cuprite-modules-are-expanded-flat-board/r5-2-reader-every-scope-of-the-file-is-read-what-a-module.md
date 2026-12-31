@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:13Z"
-updated = "2026-12-31T16:58:52Z"
+updated = "2026-12-31T17:13:22Z"
 idempotency_key = "designer-r5-2"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "changelog.d/01MANV4DC6EEQ8DH3Z8AH5QKSQ.changed.md"]
@@ -20,7 +20,7 @@ target = "01MANV4DC6EEQ8DH3Z8R5NNEBY"
 
 [[acceptance]]
 text = "a module whose port has no record, or a record with no transient, is read; an entry of a body that is not read stops the run as not built and is never stepped past"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "in every module of the file, placed or not, a member that names no pin, no role or nothing of its scope is R20201 name_unresolved, and so is a name in an entry or a clause that the module does not declare; the roles of a proto of the file count"
