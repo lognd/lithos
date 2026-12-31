@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:13Z"
-updated = "2026-12-31T17:13:22Z"
+updated = "2026-12-31T17:14:52Z"
 idempotency_key = "designer-r5-2"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "changelog.d/01MANV4DC6EEQ8DH3Z8AH5QKSQ.changed.md"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "in every module of the file, placed or not, a member that names no pin, no role or nothing of its scope is R20201 name_unresolved, and so is a name in an entry or a clause that the module does not declare; the roles of a proto of the file count"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a test runs the refuse sides of C53137_*, C53141_suffix_on_port_role, C53135_reach_into_block__port_on_a_connector, C53117_boot_incomplete__given_twice, R20201_name_unresolved__axis_of_the_board and R20201_name_unresolved__name_of_the_board_in_a_module; C53146_pin_in_two_nets__nc leaves NOT_RUN; inherited is read as a net type"
