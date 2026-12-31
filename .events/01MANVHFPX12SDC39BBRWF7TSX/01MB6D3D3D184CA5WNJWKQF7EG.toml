@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["the 6 cases Q34123_* are refused at the word or at the arm", "catch return, an arm that returns, and the arm none => {} give no finding; nor does an empty handler in a background task"]
+new = ["the 6 Q34123_* cases stand in conformance/quartzite, each refuse side has an empty handler in a periodic or interrupt context and each accept side returns", "the 6 cases are registered pending, each with the reason that the front end does not build its items (emitter ticket R7-5b)"]
+moved = [0, 0]
+at = "2026-12-31T15:57:04Z"
+actor = "logandapp"
+rev = 1

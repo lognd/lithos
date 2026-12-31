@@ -9,7 +9,7 @@ points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:19Z"
-updated = "2026-12-31T15:39:42Z"
+updated = "2026-12-31T15:57:04Z"
 idempotency_key = "designer-r7-5"
 labels = ["designer-r7", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs"]
@@ -19,11 +19,11 @@ kind = "blocked-by"
 target = "01MANVH9QZG1D8FH12KDBQVA4G"
 
 [[acceptance]]
-text = "the 6 cases Q34123_* are refused at the word or at the arm"
+text = "the 6 Q34123_* cases stand in conformance/quartzite, each refuse side has an empty handler in a periodic or interrupt context and each accept side returns"
 bound = false
 
 [[acceptance]]
-text = "catch return, an arm that returns, and the arm none => {} give no finding; nor does an empty handler in a background task"
+text = "the 6 cases are registered pending, each with the reason that the front end does not build its items (emitter ticket R7-5b)"
 bound = false
 +++
 
