@@ -19,7 +19,7 @@ const RUN: [&str; 3] = [
 /// `(case dir, needs)`: the case is written, its emitter is not built or does not yet agree.
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
-const PENDING: [(&str, &str); 68] = [
+const PENDING: [(&str, &str); 74] = [
     // observed: refuse Q10301 at the case position (holds)
     //           accept not built `fn`
     (
@@ -380,6 +380,30 @@ const PENDING: [(&str, &str); 68] = [
     (
         "Q25818_absent_and_failed_joined__within",
         "emitter ticket unfiled: Q25818 (fn items are not built)",
+    ),
+    (
+        "Q34123_error_dropped_on_return",
+        "emitter ticket unfiled: Q34123 (`fn` items and a call statement are not built)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__arm_over_plain_error",
+        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__error_arm",
+        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__interrupt",
+        "emitter ticket unfiled: Q34123 (`source`, `fn` and interrupt items are not built)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__named_arm",
+        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__rest_arm",
+        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
     ),
 ];
 

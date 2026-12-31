@@ -344,3 +344,37 @@ fn the_q25818_cases_pair_a_handler_on_a_joined_value_with_a_match() {
         );
     }
 }
+
+/// `Q34123 error_dropped_on_return` (decisions N14-Q176, N14-M267, row R7-03): a handler or an arm
+/// that takes an error in a periodic or interrupt context and does nothing. The six cases stand
+/// with the full cases; the refuse has an empty `{}` where the accept has `return`.
+#[test]
+fn the_q34123_cases_pair_an_empty_error_handler_with_a_return() {
+    let dir = root().join("quartzite");
+    for name in [
+        "Q34123_error_dropped_on_return",
+        "Q34123_error_dropped_on_return__arm_over_plain_error",
+        "Q34123_error_dropped_on_return__error_arm",
+        "Q34123_error_dropped_on_return__interrupt",
+        "Q34123_error_dropped_on_return__named_arm",
+        "Q34123_error_dropped_on_return__rest_arm",
+    ] {
+        let read = |side: &str| {
+            std::fs::read_to_string(dir.join(name).join(side).join("src/main.qz"))
+                .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"))
+        };
+        let (refuse, accept) = (read("refuse"), read("accept"));
+        assert!(
+            refuse.contains("catch {}") || refuse.contains("=> {}"),
+            "{name}: the refuse source has no empty handler or arm"
+        );
+        assert!(
+            !accept.contains("catch {}") && accept.contains("return"),
+            "{name}: the accept source does not return"
+        );
+        assert!(
+            refuse.contains(" every ") || refuse.contains("inside interrupt"),
+            "{name}: the refuse source is in no periodic or interrupt context"
+        );
+    }
+}
