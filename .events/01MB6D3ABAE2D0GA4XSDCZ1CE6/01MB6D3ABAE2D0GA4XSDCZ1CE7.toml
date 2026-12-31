@@ -1,0 +1,12 @@
+kind = "create"
+title = "R7-5b emitter: fn, call statement, match and source items so the 6 Q34123 cases (and 14 Q20324, 4 Q25818, Q25815) are refused at the word or arm"
+type = "task"
+category = "todo"
+priority = "medium"
+idempotency_key = "r7-5b-emitter-items"
+labels = ["standalone"]
+acceptance = ["the 6 cases Q34123_* are refused at the word or at the arm", "catch return, an arm that returns, and the arm none => {} give no finding; nor does an empty handler in a background task"]
+body = "Standalone: emitter work split from R7-5"
+at = "2026-12-31T15:57:02Z"
+actor = "logandapp"
+rev = 1
