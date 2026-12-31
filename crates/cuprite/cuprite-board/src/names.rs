@@ -199,6 +199,11 @@ fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
                 return Err(Failure::user("C53135", &m.at, &args));
             }
             let listed = port_roles(body).into_iter().find(|(p, _)| *p == word);
+            let optional = body
+                .ports
+                .iter()
+                .find(|p| p.name == word)
+                .map_or(&[][..], |p| crate::unconnected::optional_roles(&p.proto));
             let Some((_, roles)) = listed else {
                 let what = format!(
                     "the member `{}.{}` of a module instance: not one role of a port of a listed proto",
@@ -212,7 +217,7 @@ fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
                 let args = [("member", member.as_str()), ("roles", roles.as_str())];
                 return Err(Failure::user("C50104", &m.at, &args));
             };
-            if !roles.contains(&role) {
+            if !roles.contains(&role) && !optional.contains(&role) {
                 return Err(unresolved(&format!("{}.{}", m.part, m.pin), &m.at));
             }
         }

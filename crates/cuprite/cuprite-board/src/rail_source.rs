@@ -87,6 +87,10 @@ pub(crate) fn missing_from(board: &Board) -> Vec<String> {
 /// The source `m` is, when it is one of the two kinds counted here: the port role itself, or the
 /// part that holds a `power_out` pin.
 fn source_of(m: &Member, r: &Rail, board: &Board, pins: &Pins) -> Option<String> {
+    if board.module_insts.iter().any(|i| i.name == m.part) {
+        // what a placed module feeds is read by `module_wire`, behind its own rails
+        return None;
+    }
     if let Some(port) = board.ports.iter().find(|p| p.name == m.part) {
         if let Some(source) = project_source(m, board) {
             return source.then(|| label(m));

@@ -151,6 +151,7 @@ fn derive(
                 arbitrated_by: None,
                 at: at.clone(),
                 name_at: at.clone(),
+                ..Net::default()
             })
         })
         .collect())

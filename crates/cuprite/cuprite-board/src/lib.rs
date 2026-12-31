@@ -23,6 +23,7 @@ mod i2c_addr;
 mod internal_node;
 mod layout;
 mod module_scope;
+mod module_wire;
 mod names;
 mod netlist;
 mod one_shot;

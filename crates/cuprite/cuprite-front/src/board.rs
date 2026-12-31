@@ -282,10 +282,25 @@ pub struct Net {
     pub safe: Option<String>,
     /// `arbitrated_by <party>` (E3, 7.11), as written.
     pub arbitrated_by: Option<String>,
+    /// What its clauses say besides the members (7.3a).
+    pub clauses: Clauses,
+    /// Failures of its trailers that a module body keeps for its wire check.
+    pub late: Vec<Failure>,
     /// Where.
     pub at: Pos,
     /// Where the net's name is.
     pub name_at: Pos,
+}
+
+/// The clauses of a net or rail that the five rules of a wire read (cuprite 7.3 `Two sides of
+/// one wire`): what asks (`edge`, `safe`) and what excuses (`arbitrated_by`, `leak_allowed`,
+/// `assumed`), each excuse with the place of its word.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Clauses {
+    /// `edge <band>`: its tokens joined by one space.
+    pub edge: Option<String>,
+    /// The excuse words written, in source order, each with its place.
+    pub excuses: Vec<(String, Pos)>,
 }
 
 /// `rail <name> from <part>.<pin> { .. }` or `rail <name> from [<part>.<pin>, ..] { .. }`.
@@ -303,6 +318,12 @@ pub struct Rail {
     pub listed: bool,
     /// Members.
     pub members: Vec<Member>,
+    /// `safe(off: low | high)`.
+    pub safe: Option<String>,
+    /// What its clauses say besides the members (7.3a).
+    pub clauses: Clauses,
+    /// Failures of its trailers that a module body keeps for its wire check.
+    pub late: Vec<Failure>,
     /// Where the rail line starts.
     pub at: Pos,
     /// Where the rail's name is.
@@ -333,6 +354,8 @@ pub struct Reference {
     pub members: Vec<Member>,
     /// Where.
     pub at: Pos,
+    /// Where the name is.
+    pub name_at: Pos,
 }
 
 /// `unused <part>: <mode>;` or `unused { <part>.<pin>, .. }: nc;`.
@@ -645,18 +668,25 @@ fn source_locator(c: &mut Cursor<'_>) -> Result<(), Failure> {
 }
 
 /// The clauses between a net or rail head and its body (7.3a): `edge <band>` (documentation)
-/// and `arbitrated_by <party>` (E3, 7.11). `edge` is recorded as not checked; the party is
-/// returned for the caller to read or to record.
-fn head_clauses(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<Option<String>, Failure> {
+/// and `arbitrated_by <party>` (E3, 7.11). `edge` is recorded as not checked and kept as text;
+/// the party is returned for the caller to read or to record.
+fn head_clauses(
+    c: &mut Cursor<'_>,
+    skipped: &mut Vec<String>,
+    said: &mut Clauses,
+) -> Result<Option<String>, Failure> {
     let mut party = None;
     loop {
         match c.peek() {
             "edge" => {
+                let from = c.mark();
                 c.next();
                 c.skip_until(&["{", "arbitrated_by"]);
+                said.edge = Some(c.joined(from));
                 skipped.push("edge".to_owned());
             }
             "arbitrated_by" => {
+                said.excuses.push(("arbitrated_by".to_owned(), c.pos()));
                 c.next();
                 party = Some(arbiter(c)?);
             }
@@ -675,17 +705,43 @@ fn arbiter(c: &mut Cursor<'_>) -> Result<String, Failure> {
     Ok(text)
 }
 
-/// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
-/// and `assumed(..)`. Each is recorded as not checked except `source`, which states no claim (N14-L922); a bare `source` is refused.
+/// The clauses after a member list of a port: see [`wire_trailers`]. A malformed waiver is
+/// refused where it stands.
 fn trailers(
     c: &mut Cursor<'_>,
     skipped: &mut Vec<String>,
     waivers: &mut Vec<Waiver>,
     owner: &str,
 ) -> Result<(), Failure> {
+    let mut late = Vec::new();
+    wire_trailers(
+        c,
+        skipped,
+        waivers,
+        &mut Clauses::default(),
+        &mut late,
+        owner,
+    )?;
+    late.into_iter().next().map_or(Ok(()), Err)
+}
+
+/// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
+/// and `assumed(..)`. Each is recorded as not checked except `source`, which states no claim
+/// (N14-L922); a bare `source` is refused. The excuses are kept with their places. A waiver
+/// whose fields are wrong after its closing parenthesis goes to `late`, for the body that reads
+/// the net to refuse where the board refuses it.
+fn wire_trailers(
+    c: &mut Cursor<'_>,
+    skipped: &mut Vec<String>,
+    waivers: &mut Vec<Waiver>,
+    said: &mut Clauses,
+    late: &mut Vec<Failure>,
+    owner: &str,
+) -> Result<(), Failure> {
     loop {
         match c.peek() {
             "leak_allowed" => {
+                said.excuses.push(("leak_allowed".to_owned(), c.pos()));
                 c.next();
                 c.expect(":")?;
                 c.skip_until(&["source", "net", "rail", "ref"]);
@@ -696,8 +752,12 @@ fn trailers(
             }
             "assumed" => {
                 let at = c.pos();
+                said.excuses.push(("assumed".to_owned(), at.clone()));
                 c.next();
-                waivers.push(crate::waiver::read(c, at, owner)?);
+                match crate::waiver::read_late(c, at, owner)? {
+                    Ok(w) => waivers.push(w),
+                    Err(f) => late.push(f),
+                }
                 skipped.push("assumed".to_owned());
             }
             "source" => {
@@ -795,26 +855,53 @@ fn net(
         &["push_pull", "open_drain", "analog", "strap", "inherited"],
     )?
     .to_owned();
-    let arbitrated_by = head_clauses(c, skipped)?;
+    let mut clauses = Clauses::default();
+    let arbitrated_by = head_clauses(c, skipped, &mut clauses)?;
     let members = members(c)?;
-    let mut safe = None;
-    if c.eat("safe") {
-        c.expect("(")?;
-        c.expect("off")?;
-        c.expect(":")?;
-        safe = Some(one_of(c, &["low", "high"])?.to_owned());
-        c.expect(")")?;
-    }
-    trailers(c, skipped, waivers, &name)?;
+    let mut late = Vec::new();
+    let safe = wire_tail(c, skipped, waivers, &mut clauses, &mut late, &name)?;
     Ok(Net {
         name,
         ty,
         members,
         safe,
         arbitrated_by,
+        clauses,
+        late,
         at,
         name_at,
     })
+}
+
+/// What follows a member list: `safe(off: ..)` and the excuses, in either order.
+fn wire_tail(
+    c: &mut Cursor<'_>,
+    skipped: &mut Vec<String>,
+    waivers: &mut Vec<Waiver>,
+    said: &mut Clauses,
+    late: &mut Vec<Failure>,
+    owner: &str,
+) -> Result<Option<String>, Failure> {
+    let mut safe = safe_clause(c)?;
+    wire_trailers(c, skipped, waivers, said, late, owner)?;
+    if safe.is_none() {
+        safe = safe_clause(c)?;
+        wire_trailers(c, skipped, waivers, said, late, owner)?;
+    }
+    Ok(safe)
+}
+
+/// `safe(off: low | high)` behind a member list, when written.
+fn safe_clause(c: &mut Cursor<'_>) -> Result<Option<String>, Failure> {
+    if !c.eat("safe") {
+        return Ok(None);
+    }
+    c.expect("(")?;
+    c.expect("off")?;
+    c.expect(":")?;
+    let level = one_of(c, &["low", "high"])?.to_owned();
+    c.expect(")")?;
+    Ok(Some(level))
 }
 
 /// The entries after `from`: one member, or a non-empty `[..]` list of them (7.3 Objects).
@@ -849,12 +936,14 @@ fn rail(
     let from = feeds.next().expect("feeds reads at least one entry");
     let also = feeds.collect();
     // E4 reads a rail's clause, not E3: it stays named as not checked
-    let arbitrated = head_clauses(c, skipped)?.is_some();
+    let mut clauses = Clauses::default();
+    let arbitrated = head_clauses(c, skipped, &mut clauses)?.is_some();
     if arbitrated {
         skipped.push("arbitrated_by".to_owned());
     }
     let members = members(c)?;
-    trailers(c, skipped, waivers, &name)?;
+    let mut late = Vec::new();
+    let safe = wire_tail(c, skipped, waivers, &mut clauses, &mut late, &name)?;
     Ok(Rail {
         name,
         from,
@@ -862,12 +951,16 @@ fn rail(
         arbitrated,
         listed,
         members,
+        safe,
+        clauses,
+        late,
         at,
         name_at,
     })
 }
 
 fn reference(c: &mut Cursor<'_>, at: Pos) -> Result<Reference, Failure> {
+    let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let kind_at = c.pos();
@@ -886,6 +979,7 @@ fn reference(c: &mut Cursor<'_>, at: Pos) -> Result<Reference, Failure> {
         kind,
         members,
         at,
+        name_at,
     })
 }
 
@@ -1954,6 +2048,11 @@ fn board(c: &mut Cursor<'_>, b: &mut Board, at: &Pos) -> Result<(), Failure> {
             return Err(c.unexpected());
         }
         entry(c, b, &mut seen)?;
+        let nets = b.nets.last().into_iter().map(|n| &n.late);
+        let rails = b.rails.last().into_iter().map(|r| &r.late);
+        if let Some(f) = nets.chain(rails).flatten().next() {
+            return Err(f.clone());
+        }
     }
     if !b.modes.is_empty() {
         seen.push("power_mode");

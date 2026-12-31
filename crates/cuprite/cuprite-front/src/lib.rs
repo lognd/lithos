@@ -13,9 +13,9 @@ mod facet;
 mod waiver;
 
 pub use board::{
-    Axis, Board, Bond, Boot, Bus, BusMember, Chain, Gang, GenericField, Inst, Member, Mode,
-    ModeEntry, Module, ModuleInst, Net, Parasitic, Part, Port, PortField, ProtoDecl, ProtoRole,
-    Rail, Refdes, Reference, Stage, Strap, Testpoint, Unused, Waiver, read_board,
+    Axis, Board, Bond, Boot, Bus, BusMember, Chain, Clauses, Gang, GenericField, Inst, Member,
+    Mode, ModeEntry, Module, ModuleInst, Net, Parasitic, Part, Port, PortField, ProtoDecl,
+    ProtoRole, Rail, Refdes, Reference, Stage, Strap, Testpoint, Unused, Waiver, read_board,
 };
 pub use cursor::{Failure, Pos, Source};
 pub use facet::{

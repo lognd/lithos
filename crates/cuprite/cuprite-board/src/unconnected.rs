@@ -50,6 +50,30 @@ pub(crate) fn required_roles(proto: &str) -> Option<&'static [&'static str]> {
     })
 }
 
+/// The optional roles of a shipped proto (cuprite 7.6): roles a port may leave out.
+pub(crate) fn optional_roles(proto: &str) -> &'static [&'static str] {
+    let family = |p: &str| proto == p || proto.starts_with(&format!("{p}."));
+    if family("I2c") {
+        &["shield"]
+    } else if family("Uart") {
+        &["rts", "cts"]
+    } else if family("Can") {
+        &["gnd", "shield"]
+    } else if family("Usb.C") {
+        &["dp", "dn", "sbu1", "sbu2", "shield"]
+    } else if family("Usb") {
+        &["id", "shield"]
+    } else if family("Motor.bldc") {
+        &["pe", "shield"]
+    } else if family("OneShot") {
+        &["shield"]
+    } else if family("Signal") {
+        &["gnd"]
+    } else {
+        &[]
+    }
+}
+
 /// The refusal of pin `pin` of `part` (a pin, or a role of a port) at `at`.
 fn unconnected(pin: &str, part: &str, net: &str, at: &Pos) -> Failure {
     let args = [

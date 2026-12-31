@@ -106,12 +106,19 @@ fn first_finding(text: &str, pk: &[(String, String)]) -> String {
     };
     match compile_board(src, &facets) {
         Ok(_) => "accepted".to_owned(),
-        Err(Failure::NotBuilt { what, line, col, .. }) => format!("not built {line}:{col} {what}"),
+        Err(Failure::NotBuilt {
+            what, line, col, ..
+        }) => format!("not built {line}:{col} {what}"),
         Err(Failure::User(ds)) => {
             let j = render_json(&ds[0], Registry::builtin()).expect("registered");
+            // the older `from [..]` rule of E4 (note or_entry_not_diode) is not one of the five
+            let older = j.to_string().contains("or_entry_not_diode");
             format!(
-                "{}:{} {}",
-                j["span"]["line"], j["span"]["col"], j["code"].as_str().unwrap_or_default()
+                "{}:{} {}{}",
+                j["span"]["line"],
+                j["span"]["col"],
+                j["code"].as_str().unwrap_or_default(),
+                if older { " (or_entry_not_diode)" } else { "" }
             )
         }
     }
@@ -127,7 +134,9 @@ fn wires_txt_agrees() {
         let got = first_finding(&case.text, &pk);
         let ok = match &case.wants {
             None => !RULES.iter().any(|c| got.ends_with(c)),
-            Some(list) => list.iter().any(|(l, c, code)| got == format!("{l}:{c} {code}")),
+            Some(list) => list
+                .iter()
+                .any(|(l, c, code)| got == format!("{l}:{c} {code}")),
         };
         if !ok {
             bad.push(format!("{}: got `{got}`, wants {:?}", case.id, case.wants));

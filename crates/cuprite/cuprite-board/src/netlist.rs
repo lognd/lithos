@@ -233,6 +233,8 @@ pub(crate) struct Pins {
     /// decision N14-M247); a member `<inst>.<port>.<role>` of one of them is a role of the
     /// instance port, never a pin of a part.
     pub(crate) insts: BTreeMap<String, Vec<(String, &'static [&'static str])>>,
+    /// The optional roles of each instance's ports (a member may name them).
+    pub(crate) inst_optional: BTreeMap<String, Vec<(String, &'static [&'static str])>>,
     /// The parts inside the instances of the board, as `<inst>.<part>` (a path of a `boot`).
     inner: BTreeMap<String, Resolved>,
 }
@@ -294,8 +296,13 @@ impl Pins {
             true
         } else if let Some(ports) = self.insts.get(&m.part) {
             let named = m.pin.split_once('.').is_some_and(|(port, role)| {
+                let optional = self
+                    .inst_optional
+                    .get(&m.part)
+                    .map_or(&[][..], Vec::as_slice);
                 ports
                     .iter()
+                    .chain(optional)
                     .any(|(p, roles)| p == port && roles.contains(&role))
             });
             if !named {
@@ -1026,6 +1033,7 @@ pub fn compile_board(
         facets.entry(name).or_default().extend(read_facets(*file)?);
     }
     crate::module_scope::check(&board, &facets)?;
+    crate::module_wire::check(&board, &facets)?;
     let mut pins = Pins {
         parts: BTreeMap::new(),
         placed: BTreeMap::new(),
@@ -1049,6 +1057,25 @@ pub fn compile_board(
                     i.name.clone(),
                     ports.map(|(p, r)| (p.to_owned(), r)).collect(),
                 ))
+            })
+            .collect(),
+        inst_optional: board
+            .module_insts
+            .iter()
+            .filter_map(|i| {
+                let body = board
+                    .modules
+                    .iter()
+                    .find(|m| m.name == i.module)?
+                    .body
+                    .as_ref()?;
+                let ports = body
+                    .ports
+                    .iter()
+                    .filter(|x| x.on.is_empty())
+                    .map(|x| (x.name.clone(), crate::unconnected::optional_roles(&x.proto)))
+                    .collect();
+                Some((i.name.clone(), ports))
             })
             .collect(),
         interface: board

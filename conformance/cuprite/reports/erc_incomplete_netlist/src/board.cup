@@ -1,5 +1,6 @@
 module chan() {
   port din: Signal.in { transient: none(because: "fixture") }
+  unused { din.sig }: nc;
 }
 
 // The part of the blinky sensor_board (cuprite 7.19) that the compiler reads today: facet

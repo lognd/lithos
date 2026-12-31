@@ -162,6 +162,17 @@ fn is_date(text: &str) -> bool {
 
 /// After the word `assumed`: one counted waiver.
 pub(crate) fn read(c: &mut Cursor<'_>, at: Pos, owner: &str) -> Result<Waiver, Failure> {
+    read_late(c, at, owner)?
+}
+
+/// After the word `assumed`: one counted waiver. The outer failure is one inside the
+/// parentheses, where the reader cannot go on; the inner is a wrong field found at the closing
+/// parenthesis, with the waiver stepped past, so a caller may keep it and go on.
+pub(crate) fn read_late(
+    c: &mut Cursor<'_>,
+    at: Pos,
+    owner: &str,
+) -> Result<Result<Waiver, Failure>, Failure> {
     c.expect("(")?;
     let slug_at = c.pos();
     let slug = c.word()?.to_owned();
@@ -195,13 +206,25 @@ pub(crate) fn read(c: &mut Cursor<'_>, at: Pos, owner: &str) -> Result<Waiver, F
     }
     let end_at = c.pos();
     c.expect(")")?;
+    Ok(fields(slug, because, expires, &end_at, at, owner))
+}
+
+/// The waiver of the fields read, or the failure of the first wrong one.
+fn fields(
+    slug: String,
+    because: Option<String>,
+    expires: Option<String>,
+    end_at: &Pos,
+    at: Pos,
+    owner: &str,
+) -> Result<Waiver, Failure> {
     let because = because
         .filter(|t| !t.trim().is_empty())
-        .ok_or_else(|| malformed(&end_at, "`because` is missing or empty"))?;
-    let expires = expires.ok_or_else(|| malformed(&end_at, "`expires` is missing"))?;
+        .ok_or_else(|| malformed(end_at, "`because` is missing or empty"))?;
+    let expires = expires.ok_or_else(|| malformed(end_at, "`expires` is missing"))?;
     if !is_date(&expires) {
         let what = format!("`expires` is `{expires}`, not a date written YYYY-MM-DD");
-        return Err(malformed(&end_at, &what));
+        return Err(malformed(end_at, &what));
     }
     Ok(Waiver {
         slug,
