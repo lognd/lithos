@@ -9,10 +9,10 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:14Z"
-updated = "2026-12-31T17:50:45Z"
+updated = "2026-12-31T18:19:06Z"
 idempotency_key = "designer-r5-3"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/data/wires.txt"]
-scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/reports/erc_incomplete_netlist/**", "crates/cuprite/cuprite-board/tests/data/wires.txt"]
+scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/reports/erc_incomplete_netlist/**", "crates/cuprite/cuprite-board/tests/data/wires.txt", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/lib.rs", "crates/cuprite/cuprite-front/src/waiver.rs", "docs/spec/CODES.md"]
 
 [[links]]
 kind = "blocked-by"
