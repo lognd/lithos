@@ -1042,10 +1042,11 @@ impl<'u> UnitCheck<'u> {
         }
     }
 
-    /// LV15: no path from a `mask_raise` reaches a `ret` or a `trap` without the `mask_restore` of
-    /// it (a `return` inside a masked region must leave the mask as it found it). The depth of
-    /// open raises is joined by the greatest over the paths into a block (fail closed); the
-    /// refusal names the block of the exit.
+    /// LV15: no path from a `mask_raise` reaches a `ret` without the `mask_restore` of it (a
+    /// `return` inside a masked region must leave the mask as it found it). A `trap` is not an
+    /// exit of this rule: a panic goes to the panic path with the mask still raised, so a handler
+    /// never sees the half-changed object. The depth of open raises is joined by the greatest
+    /// over the paths into a block (fail closed); the refusal names the block of the exit.
     fn mask_paths(&mut self, f: &LirFn, ff: &FnFacts) {
         if !f
             .blocks
@@ -1067,19 +1068,15 @@ impl<'u> UnitCheck<'u> {
                     _ => {}
                 }
             }
-            let exit = match &f.blocks[bi].term {
-                Terminator::Ret(_) => Some("ret"),
-                Terminator::Trap(_) => Some("trap"),
-                _ => None,
-            };
-            if let Some(kind) = exit {
-                if depth > 0 && ff.cfg.reachable[bi] {
+            let term = &f.blocks[bi].term;
+            if matches!(term, Terminator::Ret(_) | Terminator::Trap(_)) {
+                if depth > 0 && ff.cfg.reachable[bi] && matches!(term, Terminator::Ret(_)) {
                     let b = &f.blocks[bi];
                     self.refuse(
                         LirRule::LV15,
                         Some(instr_ref(f, bi, b.instrs.len())),
                         format!(
-                            "@{}: b{} ends in {kind} with a mask_raise not restored on a path to it",
+                            "@{}: b{} ends in ret with a mask_raise not restored on a path to it",
                             f.sym, b.id
                         ),
                     );

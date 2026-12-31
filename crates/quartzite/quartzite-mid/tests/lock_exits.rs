@@ -1,6 +1,6 @@
 //! A `return` out of a `lock` restores the interrupt mask first (21.1 Masked region, N14-L468):
 //! every `ret` of a task with a masked region is behind the `mask_restore` of each region open
-//! at it, and the verifier (LV15) refuses a unit with a path from `mask_raise` to `ret` or `trap`
+//! at it, and the verifier (LV15) refuses a unit with a path from `mask_raise` to `ret`
 //! that skips the restore.
 //!
 //! The task is `task blink(led: Pin[Output], n: shared u8) { lock n budget 5us { .. return; .. } }`
