@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-31T15:03:33Z"
+digest = "1d512008fedcc92a780708c2a046edb40b55fc3065bad0ff92166a2be900b52c"
+exit_code = 0
+head = "042e8e8d2fbf4b570a3db1e8dffd038bf99afece"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 16e361a2-05a6-4c4c-bdd0-8325df0940b6 with nextest profile: default
+    Starting 1 test across 222 binaries (2070 tests skipped)
+        PASS [   0.057s] quartzite-mid::pid a_gain_of_a_wrong_unit_is_r25301_at_the_value
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.060s] 1 test run: 1 passed, 2070 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_gain_of_a_wrong_unit_is_r25301_at_the_value"
+size = 561
+status = "measured"
+test_count = 1
+tests_digest = "26b8aa71c7879f24debd6c274db99f12d49d75f8024d7efc2590fe0a84367b03"
+at = "2026-12-31T15:03:33Z"
+actor = "logandapp"
+rev = 1
