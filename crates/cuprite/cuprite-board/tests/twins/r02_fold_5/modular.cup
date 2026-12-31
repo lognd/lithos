@@ -1,0 +1,133 @@
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+module mb4() {
+  port p2: Signal.in;
+  port p1: Power.dc.in;
+  part d21: led;
+  rail n2 from p1.vin { u1.vdd }
+  net n33: analog { d21.a, p2.sig }
+  ref n9: ground { u1.gnd, p1.gnd, d21.k }
+  part u1: load;
+}
+module mb3() {
+  net n18: inherited { u6.o, p2.sig }
+  port p1: Power.dc.in;
+  net n14: inherited { u2.gnd, p1.gnd, u6.gnd }
+  net n7: inherited { p1.vin, r19.p1, u6.vdd, u2.vdd }
+  port p4: Signal.in;
+  port p2: Signal.out;
+  port p3: Signal.in;
+  part r19: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  net n31: analog { r19.p2, p4.sig, p3.sig }
+  part u2: load;
+  part u6: tx;
+}
+module mb5() {
+  part r20: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part u12: rx;
+  port p5: Signal.in;
+  net n22: inherited { u12.i, p3.sig } safe(off: low);
+  net n35: analog { p6.sig, r20.p2 }
+  part r14: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  port p2: Signal.in;
+  net n25: analog { r14.p2, p4.sig }
+  part u5: rx;
+  port p1: Power.dc.in;
+  ref n11: ground { u16.gnd, u5.gnd, p1.gnd, u3.gnd, u12.gnd }
+  port p3: Signal.in;
+  part u16: rx;
+  rail n4 from p1.vin { u3.vdd, u12.vdd, r14.p1, u5.vdd, u16.vdd }
+  port p4: Signal.in;
+  net n27: push_pull { u16.i, r20.p1, p5.sig }
+  net n16: push_pull { p2.sig, u5.i }
+  port p6: Signal.out;
+  part u3: load;
+}
+module mb8() {
+  port p2: Power.dc.in;
+  rail n6 from p1.vin { p2.vin, u17.vdd }
+  ref n13: ground { p1.gnd, u17.gnd, p2.gnd }
+  port p1: Power.dc.in;
+  net n29: inherited { u17.i, p3.sig }
+  port p3: Signal.in;
+  part u17: rx;
+}
+module mb1() {
+  inst b4 = mb4();
+  port p2: Signal.in;
+  port p4: Signal.in;
+  net n17: push_pull { u7.i, p2.sig, r8.p1 }
+  rail n1 from p1.vin { b4.p1.vin, u7.vdd }
+  port p3: Signal.out;
+  net n19: analog { r8.p2, p3.sig }
+  part u7: rx;
+  port p1: Power.dc.in;
+  part r8: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  net n8: inherited { b4.p1.gnd, p1.gnd, u7.gnd }
+  net n32: inherited { b4.p2.sig, p4.sig }
+}
+module mb2() {
+  port p1: Power.dc.in;
+  port p6: Signal.in;
+  ref n10: ground { d9.k, q18.s, p1.gnd, b6.p1.gnd, b5.p1.gnd }
+  port p3: Signal.in;
+  net n15: push_pull { p2.sig, b5.p2.sig }
+  port p2: Signal.in;
+  port p10: Signal.out;
+  port p9: Signal.out;
+  inst b6 = mb6();
+  part q18: nfet;
+  net n24: analog { p5.sig, b5.p4.sig }
+  port p8: Signal.out;
+  net n30: analog { q18.d, p8.sig }
+  rail n3 from p1.vin { b6.p1.vin, b5.p1.vin }
+  port p7: Signal.in;
+  net n34: analog { p10.sig, p9.sig, b5.p6.sig }
+  net n26: inherited { b5.p5.sig, q18.g, p7.sig, b6.p3.sig, p6.sig }
+  port p5: Signal.in;
+  net n20: inherited { p3.sig, d9.a }
+  net n21: push_pull edge 1ns..=20ns { b6.p2.sig, b5.p3.sig, p4.sig } safe(off: low);
+  part d9: led;
+  port p4: Signal.in;
+  inst b5 = mb5();
+}
+module mb6() {
+  net n28: push_pull { p3.sig, b8.p3.sig }
+  port p2: Signal.in;
+  rail n5 from p1.vin { u11.vdd, b8.p1.vin, b8.p2.vin }
+  part u11: rx;
+  inst b8 = mb8();
+  net n12: inherited { b8.p2.gnd, b8.p1.gnd, p1.gnd, u11.gnd }
+  port p1: Power.dc.in;
+  net n23: push_pull edge 1ns..=20ns { u11.i, p2.sig } safe(off: low);
+  port p3: Signal.in;
+}
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  part u10: tx;
+  net su10: push_pull { u10.o, q13.g, b2.p4.sig }
+  inst b3 = mb3();
+  net su15: push_pull { b2.p6.sig, b2.p7.sig, u15.o }
+  part u15: tx;
+  inst b1 = mb1();
+  net ad9: analog { b1.p3.sig, b2.p3.sig }
+  ref gnd: ground { u10.gnd, b1.p1.gnd, u15.gnd, b2.p1.gnd, u4.gnd, vin.gnd, b3.p1.gnd, q13.s }
+  net dq18: analog { b2.p8.sig, b3.p4.sig, b3.p3.sig }
+  part q13: nfet;
+  net ad21: analog { b1.p4.sig, b2.p9.sig, b2.p10.sig }
+  net su6: push_pull { b1.p2.sig, b3.p2.sig }
+  net dq13: analog { b2.p5.sig, q13.d }
+  inst b2 = mb2();
+  rail v3 from vin.vin { b1.p1.vin, u10.vdd, b2.p1.vin, b3.p1.vin, u15.vdd, u4.vdd }
+  part u4: tx;
+  net su4: push_pull { u4.o, b2.p2.sig }
+}

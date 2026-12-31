@@ -1,0 +1,24 @@
+use lib.fx.fx_ldo_jp;
+use lib.fx.fx_load;
+module reg() {
+  port i: Power.dc.in;
+  port o1: Power.dc.out;
+  port o2: Power.dc.out;
+  part u: fx_ldo_jp;
+  rail a from i.vin { u.in }
+  rail b from u.out { o1.vin, o2.vin }
+  ref g: ground { i.gnd, o1.gnd, o2.gnd, u.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port v5: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l1: fx_load;
+  inst r = reg();
+  rail v50 from v5.vin { r.i.vin }
+  rail v3 from r.o1.vin { l1.vdd, r.o2.vin }
+  ref gnd: ground { v5.gnd, r.i.gnd, r.o1.gnd, r.o2.gnd, l1.gnd }
+}

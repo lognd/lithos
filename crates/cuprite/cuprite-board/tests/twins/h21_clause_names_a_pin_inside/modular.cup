@@ -1,0 +1,31 @@
+use lib.fx.fx_pfet_ll;
+use lib.fx.fx_out;
+use lib.fx.fx_load;
+module muxed_load() {
+  port a: Power.dc.in;
+  port b: Power.dc.in;
+  part q1: fx_pfet_ll;
+  part q2: fx_pfet_ll;
+  part cmp: fx_out;
+  part inv: fx_out;
+  part l: fx_load;
+  rail ra from a.vin { q1.d }
+  rail rb from b.vin { q2.d }
+  net g1: push_pull { cmp.o, q1.g }
+  net g2: push_pull { inv.o, q2.g }
+  rail ro from [q1.s, q2.s] arbitrated_by cmp.o { l.vdd }
+  ref g: ground { a.gnd, b.gnd, l.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  port v2: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  inst m = muxed_load();
+  rail va from vin.vin { m.a.vin }
+  rail vb from v2.vin { m.b.vin }
+  ref gnd: ground { vin.gnd, v2.gnd, m.a.gnd, m.b.gnd }
+}

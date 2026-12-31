@@ -1,0 +1,38 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_load;
+use lib.fx.fx_rx;
+use lib.fx.fx_vsrc;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  bond gnd -> am at m__nt;
+  testpoint m__tp_x: Probe { net: xm, class: .pad, side: .top }
+  testpoint m__tp_v: Probe { net: v3, class: .pad, side: .top }
+  parasitic xm { c: 1pF..=2pF source "case fixture" }
+  require m__droop: v3.v >= 3.0V;
+  require m__in_ok: v3.v <= 3.6V;
+  bond gnd -> an at n__nt;
+  testpoint n__tp_x: Probe { net: xn, class: .pad, side: .top }
+  testpoint n__tp_v: Probe { net: v3, class: .pad, side: .top }
+  parasitic xn { c: 1pF..=2pF source "case fixture" }
+  require n__droop: v3.v >= 3.0V;
+  require n__in_ok: v3.v <= 3.6V;
+  part s: fx_vsrc;
+  part s2: fx_vsrc;
+  part k1: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part m__u: fx_load;
+  part m__c: fx_rx;
+  part m__nt: generic.resistor { r: 1mohm +/- 20%, size: 0603 }
+  part n__u: fx_load;
+  part n__c: fx_rx;
+  part n__nt: generic.resistor { r: 1mohm +/- 20%, size: 0603 }
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  rail v3 from vin.vin { m__u.vdd, n__u.vdd }
+  ref gnd: ground { vin.gnd, m__u.gnd, m__nt.p1, n__u.gnd, n__nt.p1, k1.p1 }
+  ref am: ground { m__c.gnd, m__nt.p2, k1.p2 }
+  ref an: ground { n__c.gnd, n__nt.p2 }
+  net xm: analog { s.o, m__c.i }
+  net xn: analog { s2.o, n__c.i }
+}

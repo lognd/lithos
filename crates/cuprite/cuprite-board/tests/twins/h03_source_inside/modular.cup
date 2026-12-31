@@ -1,0 +1,35 @@
+use lib.fx.fx_ldo_jp;
+use lib.fx.fx_load;
+module reg() {
+  port i: Power.dc.in;
+  port o: Power.dc.out;
+  part u: fx_ldo_jp;
+  rail a from i.vin { u.in }
+  rail b from u.out { o.vin }
+  ref g: ground { i.gnd, o.gnd, u.gnd }
+}
+
+module drop() {
+  port i: Power.dc.in;
+  port o: Power.dc.out;
+  part r: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  rail a from i.vin { r.p1 }
+  rail b from r.p2 { o.vin }
+  ref g: ground { i.gnd, o.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port v5: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l1: fx_load;
+  part l2: fx_load;
+  inst r = reg();
+  inst s = drop();
+  rail v50 from v5.vin { r.i.vin }
+  rail v3 from r.o.vin { l1.vdd, s.i.vin }
+  rail v3b from s.o.vin { l2.vdd }
+  ref gnd: ground { v5.gnd, r.i.gnd, r.o.gnd, s.i.gnd, s.o.gnd, l1.gnd, l2.gnd }
+}

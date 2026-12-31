@@ -1,0 +1,53 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  testpoint tp2: Probe { net: su11, class: .pad, side: .top }
+  testpoint b1__tp3: Probe { net: su17, class: .pad, side: .top }
+  testpoint b1__b3__b7__tp1: Probe { net: gnd, class: .pad, side: .top }
+  part u22: rx;
+  part u9: load;
+  part u4: load;
+  part u5: load;
+  part r19: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part u1: ldo;
+  part d20: led;
+  part u17: tx;
+  part r15: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part u7: load;
+  part u12: rx;
+  part u6: load;
+  part u11: tx;
+  part rs3: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  part u10: load;
+  part u13: tx;
+  part u21: tx;
+  part b1__u8: load;
+  part b1__u14: rx;
+  part b1__b3__b6__u2: ldo;
+  part b1__b3__b7__u18: rx;
+  part b1__b2__b5__d16: led;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  port v5in: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench") }
+  net ad20: analog { d20.a, r19.p2 }
+  net ad16: analog { b1__b2__b5__d16.a, r15.p2 }
+  net su21: push_pull { u21.o, u22.i }
+  rail vru1 from u1.out { u5.vdd, u7.vdd, u6.vdd }
+  net su13: push_pull { r15.p1, u13.o, b1__u14.i }
+  net su11: push_pull { u11.o, u12.i }
+  rail vf from rs3.p2 { u12.vdd, u11.vdd, u17.vdd, b1__b3__b7__u18.vdd, u10.vdd, u9.vdd }
+  rail v5 from v5in.vin { b1__b3__b6__u2.in, u1.in }
+  ref gnd: ground { b1__b2__b5__d16.k, b1__u8.gnd, b1__b3__b7__u18.gnd, b1__b3__b6__u2.gnd, b1__u14.gnd, u5.gnd, d20.k, u7.gnd, u6.gnd, u10.gnd, u11.gnd, vin.gnd, u12.gnd, v5in.gnd, u22.gnd, u1.gnd, u17.gnd, u21.gnd, u9.gnd, u13.gnd, u4.gnd }
+  rail v3 from vin.vin { u4.vdd, u22.vdd, b1__u14.vdd, rs3.p1, u21.vdd, u13.vdd }
+  net su17: push_pull edge 1ns..=20ns { u17.o, r19.p1, b1__b3__b7__u18.i } safe(off: low);
+  rail b1__n11 from b1__b3__b6__u2.out { b1__u8.vdd }
+}

@@ -1,0 +1,60 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  testpoint tp2: Probe { net: su9, class: .pad, side: .top }
+  testpoint b1__b3__b4x__tp3: Probe { net: su12, class: .pad, side: .top }
+  testpoint b1__b3__b4__tp3: Probe { net: su12, class: .pad, side: .top }
+  testpoint b1__b2__tp5: Probe { net: b1__b2__n29, class: .pad, side: .top }
+  testpoint b1__b2__tp1: Probe { net: gnd, class: .pad, side: .top }
+  testpoint b1__b2__tp4: Probe { net: dq15, class: .pad, side: .top }
+  part u4: tx;
+  part u11: rx;
+  part r7: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part u6: rx;
+  part d18: led;
+  part d24: led;
+  part u14: rx;
+  part r16: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part b1__u19: tx;
+  part b1__r23: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part b1__u10: rx;
+  part b1__r17: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part b1__u9: tx;
+  part b1__b3__u20: rx;
+  part b1__b3__u3: load;
+  part b1__b3__b4x__u5: rx;
+  part b1__b3__b4x__u2: load;
+  part b1__b3__b4x__u13: rx;
+  part b1__b3__b4__u5: rx;
+  part b1__b3__b4__u2: load;
+  part b1__b3__b4__u13: rx;
+  part b1__b2__q21: nfet;
+  part b1__b2__u12: tx;
+  part b1__b2__r22: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part b1__b2__q15: nfet;
+  part b1__b2__d8: led;
+  part b1__b2__rs1: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  net su4: push_pull { u6.i, b1__b3__b4__u5.i, b1__b3__b4x__u5.i, u4.o, r7.p1 }
+  rail vf from b1__b2__rs1.p2 { b1__u10.vdd, b1__b3__u3.vdd, b1__b3__b4x__u5.vdd, b1__b3__b4__u5.vdd, b1__u9.vdd, u4.vdd, u11.vdd, u6.vdd }
+  net ad18: analog { b1__r17.p2, d18.a }
+  ref gnd: ground { d18.k, b1__b3__b4x__u2.gnd, b1__b3__b4x__u5.gnd, b1__b3__b4x__u13.gnd, b1__b3__b4__u2.gnd, b1__b3__b4__u5.gnd, b1__b3__b4__u13.gnd, b1__b3__u3.gnd, b1__b3__u20.gnd, b1__u19.gnd, b1__u10.gnd, b1__u9.gnd, b1__b2__q21.s, b1__b2__u12.gnd, b1__b2__d8.k, b1__b2__q15.s, u14.gnd, vin.gnd, u4.gnd, u6.gnd, d24.k, u11.gnd }
+  net su12: push_pull { b1__b3__b4__u13.i, b1__b3__b4x__u13.i, b1__b2__u12.o, b1__b2__q15.g, b1__r17.p1, u14.i }
+  net su9: push_pull { b1__u9.o, b1__u10.i, u11.i }
+  net ad24: analog { b1__r23.p2, d24.a }
+  net ad8: analog { r7.p2, b1__b2__d8.a }
+  net dq15: analog { b1__b2__q15.d, r16.p2 }
+  rail v3 from vin.vin { b1__b3__b4x__u2.vdd, b1__b3__b4x__u13.vdd, b1__b3__b4__u2.vdd, b1__b3__b4__u13.vdd, b1__b3__u20.vdd, b1__b2__rs1.p1, b1__b2__r22.p1, b1__b2__u12.vdd, b1__u19.vdd, u14.vdd, r16.p1 }
+  net b1__n26: push_pull edge 1ns..=20ns { b1__u19.o, b1__b2__q21.g, b1__r23.p1, b1__b3__u20.i }
+  net b1__b2__n29: analog { b1__b2__q21.d, b1__b2__r22.p2 }
+}

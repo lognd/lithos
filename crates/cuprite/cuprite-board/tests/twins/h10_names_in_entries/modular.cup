@@ -1,0 +1,40 @@
+use lib.fx.fx_load;
+use lib.fx.fx_rx;
+use lib.fx.fx_vsrc;
+module afe() {
+  port sup: Power.dc.in;
+  port ag: Signal.in;
+  port x: Signal.in;
+  part u: fx_load;
+  part c: fx_rx;
+  part nt: generic.resistor { r: 1mohm +/- 20%, size: 0603 }
+  rail v from sup.vin { u.vdd }
+  ref g: ground { sup.gnd, u.gnd, nt.p1 }
+  ref a: ground { ag.sig, c.gnd, nt.p2 }
+  bond g -> a at nt;
+  net i: inherited { x.sig, c.i }
+  testpoint tp_x: Probe { net: x.sig, class: .pad, side: .top }
+  testpoint tp_v: Probe { net: v, class: .pad, side: .top }
+  parasitic i { c: 1pF..=2pF source "case fixture" }
+  require droop: v.v >= 3.0V;
+  require in_ok: sup.v <= 3.6V;
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part s: fx_vsrc;
+  part s2: fx_vsrc;
+  part k1: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  inst m = afe();
+  inst n = afe();
+  rail v3 from vin.vin { m.sup.vin, n.sup.vin }
+  ref gnd: ground { vin.gnd, m.sup.gnd, n.sup.gnd, k1.p1 }
+  ref am: ground { m.ag.sig, k1.p2 }
+  ref an: ground { n.ag.sig }
+  net xm: analog { s.o, m.x.sig }
+  net xn: analog { s2.o, n.x.sig }
+}

@@ -1,0 +1,29 @@
+use lib.fx.fx_diode;
+use lib.fx.fx_load;
+module mux() {
+  port a: Power.dc.in;
+  port b: Power.dc.in;
+  port o: Power.dc.out;
+  part d1: fx_diode;
+  part d2: fx_diode;
+  part ca: generic.capacitor { c: 1uF +/- 10%, v: 0V..=10V, size: 0402 }
+  part cb: generic.capacitor { c: 1uF +/- 10%, v: 0V..=10V, size: 0402 }
+  rail ra from a.vin { d1.a, ca.p1 }
+  rail rb from b.vin { d2.a, cb.p1 }
+  rail ro from [d1.k, d2.k] { o.vin }
+  ref g: ground { a.gnd, b.gnd, o.gnd, ca.p2, cb.p2 }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l1: fx_load;
+  inst m = mux();
+  rail v3 from vin.vin { m.a.vin }
+  rail vx from m.o.vin { l1.vdd }
+  unused { m.b.vin }: nc;
+  ref gnd: ground { vin.gnd, l1.gnd, m.a.gnd, m.b.gnd, m.o.gnd }
+}

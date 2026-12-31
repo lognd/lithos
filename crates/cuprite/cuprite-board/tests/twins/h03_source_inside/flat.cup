@@ -1,0 +1,18 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_ldo_jp;
+use lib.fx.fx_load;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part l1: fx_load;
+  part l2: fx_load;
+  part r__u: fx_ldo_jp;
+  part s__r: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  port v5: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  rail v50 from v5.vin { r__u.in }
+  rail v3 from r__u.out { l1.vdd, s__r.p1 }
+  rail v3b from s__r.p2 { l2.vdd }
+  ref gnd: ground { v5.gnd, r__u.gnd, l1.gnd, l2.gnd }
+}

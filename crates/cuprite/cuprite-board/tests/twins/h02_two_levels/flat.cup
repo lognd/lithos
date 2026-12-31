@@ -1,0 +1,25 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_led;
+use lib.fx.fx_in_g;
+use lib.fx.fx_out_g;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out_g;
+  part u2: fx_out_g;
+  part p__l1__r1: generic.resistor { r: 330ohm +/- 1%, size: 0402 }
+  part p__l1__d1: fx_led;
+  part p__l1__q1: fx_in_g;
+  part p__l2__r1: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part p__l2__d1: fx_led;
+  part p__l2__q1: fx_in_g;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  rail v3 from vin.vin { u1.vdd, u2.vdd, p__l1__q1.vdd, p__l2__q1.vdd }
+  ref gnd: ground { vin.gnd, u1.gnd, u2.gnd, p__l1__q1.gnd, p__l1__d1.k, p__l2__q1.gnd, p__l2__d1.k }
+  net s1: push_pull { u1.o, p__l1__q1.i, p__l1__r1.p1 }
+  net s2: push_pull { u2.o, p__l2__q1.i, p__l2__r1.p1 }
+  net p__l1__a: analog { p__l1__r1.p2, p__l1__d1.a }
+  net p__l2__a: analog { p__l2__r1.p2, p__l2__d1.a }
+}

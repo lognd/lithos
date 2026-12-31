@@ -50,8 +50,8 @@ fn first_code(out: Result<Compiled, Failure>) -> String {
 fn a_signal_role_of_an_instance_port_is_a_net_member() {
     let c = compile(&board("Signal.in", "u1.o, ch.din.sig")).expect("accepted");
     assert!(
-        !c.erc.complete,
-        "a module instance is not a complete netlist"
+        c.erc.complete,
+        "the instance is expanded: the netlist is complete"
     );
 }
 
@@ -121,8 +121,8 @@ fn module_port_without_transient_is_read() {
     let text = format!("{}{NO_TRANSIENT}\n{}", &text[..start], &text[end..]);
     let c = compile(&text).expect("a port with no record is read and placed");
     assert!(
-        !c.erc.complete,
-        "a module instance is not a complete netlist"
+        c.erc.complete,
+        "the instance is expanded: the netlist is complete"
     );
 }
 

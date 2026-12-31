@@ -1,6 +1,6 @@
 //! The ERC carrier of `Compiled` (cuprite 7.5, decision N14-L507): `erc.complete` says whether the
-//! subject sets of the rows were computed from the whole netlist. Fail closed: a `module`
-//! instance, a port of a proto the front does not read or any unlisted skipped row makes it false.
+//! subject sets of the rows were computed from the whole netlist. Fail closed: a port of a proto the front does not read or any unlisted skipped row makes it false.
+//! A `module` instance no longer does: it is expanded first (7.3).
 
 use cuprite_board::{Compiled, compile_board};
 use cuprite_front::{Failure, Source};
@@ -59,7 +59,7 @@ fn syntax_only_rows_do_not_make_a_board_incomplete() {
 }
 
 #[test]
-fn a_module_instance_makes_the_board_incomplete() {
+fn a_module_instance_is_expanded_and_the_board_is_complete() {
     // The report case holds the board; its expect_report.txt states the verdict.
     let dir = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -67,8 +67,8 @@ fn a_module_instance_makes_the_board_incomplete() {
     );
     let board = std::fs::read_to_string(format!("{dir}/src/board.cup")).expect("board");
     let report = std::fs::read_to_string(format!("{dir}/expect_report.txt")).expect("report");
-    assert!(report.contains("erc.complete = false"));
+    assert!(report.contains("erc.complete = true"));
     let c = compile(&board).expect("compiles");
-    assert!(c.skipped.iter().any(|s| s == "module"), "{:?}", c.skipped);
-    assert!(!c.erc.complete, "module bodies are not read");
+    assert!(!c.skipped.iter().any(|s| s == "module"), "{:?}", c.skipped);
+    assert!(c.erc.complete, "the instances are expanded before the netlist");
 }

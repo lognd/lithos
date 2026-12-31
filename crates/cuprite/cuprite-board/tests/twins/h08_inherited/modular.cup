@@ -1,0 +1,37 @@
+use lib.fx.fx_out_g;
+use lib.fx.fx_in_g;
+use lib.fx.fx_rx;
+module rc() {
+  port a: Signal.in;
+  port b: Signal.out;
+  part r: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  net x: inherited { a.sig, r.p1 }
+  net y: inherited { r.p2, b.sig }
+}
+module probe() {
+  port s: Signal.in;
+  port o: Signal.out;
+  part t: generic.resistor { r: 100kohm +/- 1%, size: 0402 }
+  part b: generic.resistor { r: 100kohm +/- 1%, size: 0402 }
+  net v: inherited { s.sig, t.p1 }
+  net m: analog { t.p2, b.p1, o.sig }
+  port g: Signal.in;
+  net z: inherited { b.p2, g.sig }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part u1: fx_out_g;
+  part c1: fx_in_g;
+  part c2: fx_rx;
+  inst f = rc();
+  inst d = probe();
+  net p: push_pull { u1.o, f.a.sig, c1.i }
+  net q: analog { f.b.sig, d.o.sig, c2.i }
+  rail v3 from vin.vin { u1.vdd, c1.vdd, d.s.sig }
+  ref gnd: ground { vin.gnd, u1.gnd, c1.gnd, c2.gnd, d.g.sig }
+}

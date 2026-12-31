@@ -1,0 +1,25 @@
+use lib.fx.fx_load;
+module chan(r_sense: Resistance) {
+  port vin: Power.dc.in;
+  port vout: Power.dc.out;
+  part rs: generic.resistor { r: r_sense, size: 1206 } source "case fixture"
+  ref g: ground { vin.gnd, vout.gnd }
+  rail vin_r from vin.vin { rs.p1 }
+  rail vout_r from rs.p2 { vout.vin }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part ld_a: fx_load;
+  part ld_b: fx_load;
+  inst ch_a = chan(r_sense: 50mohm +/- 1%);
+  inst ch_b = chan(r_sense: 20mohm +/- 1%);
+  rail v3 from vin.vin { ch_a.vin.vin, ch_b.vin.vin }
+  ref gnd: ground { vin.gnd, ch_a.vin.gnd, ch_a.vout.gnd, ch_b.vin.gnd, ch_b.vout.gnd, ld_a.gnd, ld_b.gnd }
+  rail o_a from ch_a.vout.vin { ld_a.vdd }
+  rail o_b from ch_b.vout.vin { ld_b.vdd }
+}

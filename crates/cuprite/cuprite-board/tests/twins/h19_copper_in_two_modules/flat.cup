@@ -1,0 +1,22 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_i2c_t;
+use lib.fx.fx_i2c_c;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  parasitic sda { c: 0pF..=20pF source "trace on this board" }
+  parasitic scl { c: 0pF..=20pF source "trace on this board" }
+  parasitic sda { c: c_trace source "traces of the block" }
+  parasitic scl { c: c_trace source "traces of the block" }
+  part m: fx_i2c_c;
+  part r1: generic.resistor { r: 2.2kohm +/- 1%, size: 0402 }
+  part r2: generic.resistor { r: 2.2kohm +/- 1%, size: 0402 }
+  part s1__u: fx_i2c_t;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  rail v3 from vin.vin { r1.p1, r2.p1 }
+  net sda: open_drain { m.sda as i2c1.sda, r1.p2, s1__u.sda }
+  net scl: open_drain { m.scl as i2c1.scl, r2.p2, s1__u.scl }
+  ref gnd: ground { vin.gnd }
+}

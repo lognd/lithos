@@ -1,0 +1,40 @@
+use lib.fx.fx_led;
+use lib.fx.fx_in_g;
+use lib.fx.fx_out_g;
+module lamp(r: Resistance) {
+  port sup: Power.dc.in;
+  port ctl: Signal.in;
+  part r1: generic.resistor { r: r, size: 0402 }
+  part d1: fx_led;
+  part q1: fx_in_g;
+  rail v from sup.vin { q1.vdd }
+  ref g: ground { sup.gnd, q1.gnd, d1.k }
+  net a: analog { r1.p2, d1.a }
+  net c: push_pull { ctl.sig, q1.i, r1.p1 }
+}
+module pair(r: Resistance) {
+  port sup: Power.dc.in;
+  port a: Signal.in;
+  port b: Signal.in;
+  inst l1 = lamp(r: r);
+  inst l2 = lamp(r: 1kohm +/- 1%);
+  rail v from sup.vin { l1.sup.vin, l2.sup.vin }
+  ref g: ground { sup.gnd, l1.sup.gnd, l2.sup.gnd }
+  net na: push_pull { a.sig, l1.ctl.sig }
+  net nb: push_pull { b.sig, l2.ctl.sig }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part u1: fx_out_g;
+  part u2: fx_out_g;
+  inst p = pair(r: 330ohm +/- 1%);
+  rail v3 from vin.vin { u1.vdd, u2.vdd, p.sup.vin }
+  ref gnd: ground { vin.gnd, u1.gnd, u2.gnd, p.sup.gnd }
+  net s1: push_pull { u1.o, p.a.sig }
+  net s2: push_pull { u2.o, p.b.sig }
+}

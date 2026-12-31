@@ -1,0 +1,43 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  testpoint tp2: Probe { net: vru1, class: .pad, side: .top }
+  testpoint b2__b4x__b6__tp1: Probe { net: gnd, class: .pad, side: .top }
+  testpoint b2__b3__tp3: Probe { net: vf, class: .pad, side: .top }
+  testpoint b2__b4__b6__tp1: Probe { net: gnd, class: .pad, side: .top }
+  part u5: load;
+  part r12: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part u2: ldo;
+  part u6: load;
+  part u10: tx;
+  part b2__u1: ldo;
+  part b2__b4x__u8: load;
+  part b2__b4x__b6__u11: rx;
+  part b2__b3__rs3: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  part b2__b4__u8: load;
+  part b2__b4__b6__u11: rx;
+  part b1__d13: led;
+  part b1__u7: load;
+  part b1__u4: load;
+  part b1__u9: load;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  port v5in: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench") }
+  net su10: push_pull { u10.o, b2__b4x__b6__u11.i, b2__b4__b6__u11.i, r12.p1 }
+  rail v5 from v5in.vin { b2__u1.in, u2.in }
+  rail vru1 from b2__u1.out { b2__b4x__b6__u11.vdd, b2__b4__b6__u11.vdd, u10.vdd, b1__u7.vdd }
+  ref gnd: ground { u2.gnd, b2__u1.gnd, b2__b4__u8.gnd, b2__b4__b6__u11.gnd, b2__b4x__u8.gnd, b2__b4x__b6__u11.gnd, b1__u7.gnd, b1__u9.gnd, b1__u4.gnd, b1__d13.k, vin.gnd, u6.gnd, u5.gnd, v5in.gnd, u10.gnd }
+  rail vru2 from u2.out { b2__b4x__u8.vdd, b2__b4__u8.vdd }
+  net ad13: analog { r12.p2, b1__d13.a }
+  rail v3 from vin.vin { b1__u4.vdd, b2__b3__rs3.p1, u6.vdd, u5.vdd }
+  rail vf from b2__b3__rs3.p2 { b1__u9.vdd }
+}

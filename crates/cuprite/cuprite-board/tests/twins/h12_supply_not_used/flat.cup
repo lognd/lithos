@@ -1,0 +1,19 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_diode;
+use lib.fx.fx_load;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part l1: fx_load;
+  part m__d1: fx_diode;
+  part m__d2: fx_diode;
+  part m__ca: generic.capacitor { c: 1uF +/- 10%, v: 0V..=10V, size: 0402 }
+  part m__cb: generic.capacitor { c: 1uF +/- 10%, v: 0V..=10V, size: 0402 }
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  rail v3 from vin.vin { m__d1.a, m__ca.p1 }
+  rail vx from [m__d1.k, m__d2.k] { l1.vdd }
+  ref gnd: ground { vin.gnd, l1.gnd, m__ca.p2, m__cb.p2 }
+  net m__rb: analog { m__d2.a, m__cb.p1 }
+}

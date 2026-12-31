@@ -1,0 +1,23 @@
+use lib.fx.fx_out;
+use lib.fx.fx_in;
+module both() {
+  port x: Signal.out;
+  port y: Signal.out;
+  port spare: Signal.in;
+  part a: fx_out;
+  part b: fx_out;
+  net na: push_pull { a.o, x.sig }
+  net nb: push_pull { b.o, y.sig }
+  unused { spare.sig }: nc;
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part c1: fx_in;
+  inst k = both();
+  net s: push_pull { k.x.sig, c1.i }
+  unused { k.y.sig, k.spare.sig }: nc;
+}

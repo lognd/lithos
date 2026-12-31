@@ -1,0 +1,98 @@
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+module mb6() {
+  testpoint tp1: Probe { net: n7, class: .pad, side: .top }
+  port p1: Power.dc.in;
+  port p2: Signal.in;
+  ref n7: ground { u11.gnd, p1.gnd }
+  net n20: push_pull { p2.sig, u11.i }
+  part u11: rx;
+  net n12: inherited { u11.vdd, p1.vin }
+}
+module mb3() {
+  part rs3: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  testpoint tp3: Probe { net: n17, class: .pad, side: .top }
+  rail n17 from rs3.p2 { p1.vin }
+  port p2: Power.dc.in;
+  unused { p1.gnd, p2.gnd }: nc;
+  net n3: inherited { rs3.p1, p2.vin }
+  port p1: Power.dc.out;
+}
+module mb4() {
+  port p3: Signal.in;
+  ref n6: ground { p2.gnd, u8.gnd, p1.gnd, b6.p1.gnd }
+  inst b6 = mb6();
+  port p1: Power.dc.in;
+  part u8: load;
+  port p2: Power.dc.in;
+  rail n11 from p1.vin { b6.p1.vin }
+  net n19: inherited { b6.p2.sig, p3.sig }
+  rail n14 from p2.vin { u8.vdd }
+}
+module mb1() {
+  ref n4: ground { p4.gnd, u7.gnd, u9.gnd, u4.gnd, p1.gnd, d13.k, p3.gnd }
+  part d13: led;
+  port p3: Power.dc.in;
+  part u7: load;
+  port p5: Signal.in;
+  net n9: inherited { u7.vdd, p1.vin, p2.vin }
+  part u4: load;
+  net n15: inherited { u9.vdd, p4.vin }
+  rail n1 from p3.vin { u4.vdd }
+  port p2: Power.dc.in;
+  part u9: load;
+  net n21: analog { d13.a, p5.sig }
+  unused { p2.gnd }: nc;
+  port p1: Power.dc.in;
+  port p4: Power.dc.in;
+}
+module mb2() {
+  port p1: Power.dc.out;
+  part u1: ldo;
+  net n18: push_pull { b4x.p3.sig, b4.p3.sig, p6.sig }
+  inst b4x = mb4();
+  unused { b3.p1.gnd, b3.p2.gnd }: nc;
+  port p4: Power.dc.in;
+  inst b3 = mb3();
+  port p2: Power.dc.out;
+  net n2: inherited { p3.vin, b3.p2.vin }
+  net n13: inherited { b4x.p2.vin, b4.p2.vin, p5.vin }
+  port p5: Power.dc.in;
+  inst b4 = mb4();
+  port p6: Signal.in;
+  rail n16 from b3.p1.vin { p1.vin }
+  rail n8 from p4.vin { u1.in }
+  ref n5: ground { p5.gnd, u1.gnd, b4.p1.gnd, b4.p2.gnd, p2.gnd, b4x.p2.gnd, p4.gnd, p3.gnd, p1.gnd, b4x.p1.gnd }
+  rail n10 from u1.out { p2.vin, b4x.p1.vin, b4.p1.vin }
+  port p3: Power.dc.in;
+}
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  port v5in: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench") }
+  inst b2 = mb2();
+  net su10: push_pull { u10.o, b2.p6.sig, r12.p1 }
+  part u5: load;
+  part r12: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part u2: ldo;
+  rail v5 from v5in.vin { b2.p4.vin, u2.in }
+  part u6: load;
+  rail vru1 from b2.p2.vin { u10.vdd, b1.p1.vin, b1.p2.vin }
+  ref gnd: ground { u2.gnd, b2.p3.gnd, b1.p3.gnd, vin.gnd, u6.gnd, u5.gnd, v5in.gnd, b1.p1.gnd, b2.p4.gnd, b2.p1.gnd, u10.gnd, b1.p4.gnd, b2.p2.gnd, b2.p5.gnd }
+  rail vru2 from u2.out { b2.p5.vin }
+  net ad13: analog { r12.p2, b1.p5.sig }
+  rail v3 from vin.vin { b1.p3.vin, b2.p3.vin, u6.vdd, u5.vdd }
+  unused { b1.p2.gnd }: nc;
+  part u10: tx;
+  inst b1 = mb1();
+  testpoint tp2: Probe { net: vru1, class: .pad, side: .top }
+  rail vf from b2.p1.vin { b1.p4.vin }
+}

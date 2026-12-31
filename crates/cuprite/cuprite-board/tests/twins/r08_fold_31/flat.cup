@@ -1,0 +1,28 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  testpoint tp2: Probe { net: gnd, class: .pad, side: .top }
+  testpoint tp1: Probe { net: v3, class: .pad, side: .top }
+  part u1: ldo;
+  part u3: load;
+  part u2: load;
+  part u4: load;
+  part b1__b2__u5: load;
+  part b1__b2x__u5: load;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  port v5in: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench") }
+  ref gnd: ground { b1__b2x__u5.gnd, b1__b2__u5.gnd, u3.gnd, vin.gnd, u2.gnd, v5in.gnd, u4.gnd, u1.gnd }
+  rail v5 from v5in.vin { u1.in }
+  rail vru1 from u1.out { u3.vdd, b1__b2__u5.vdd, b1__b2x__u5.vdd, u4.vdd }
+  rail v3 from vin.vin { u2.vdd }
+}

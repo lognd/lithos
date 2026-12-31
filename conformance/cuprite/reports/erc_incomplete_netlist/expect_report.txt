@@ -1,7 +1,7 @@
 Status: current
 
-A `module` instance (module bodies are not read): the netlist is incomplete (N14-L506), so an
-erc row with an empty subject would stay unchecked and never print `checked: no subject`.
+A `module` instance is expanded before the netlist (cuprite 7.3, N14-M255): the netlist is
+complete, so an erc row with an empty subject may print `checked: no subject`.
 
-erc.complete = false
-skipped contains module
+erc.complete = true
+skipped does not contain module

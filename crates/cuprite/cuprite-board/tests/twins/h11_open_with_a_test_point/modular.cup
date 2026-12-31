@@ -1,0 +1,27 @@
+use lib.fx.fx_out;
+use lib.fx.fx_in;
+module sensor() {
+  port d: Signal.out;
+  port int: Signal.out;
+  part u: fx_out;
+  part w: fx_out;
+  net nd: push_pull { u.o, d.sig }
+  net ni: push_pull { w.o, int.sig }
+  testpoint tp: Probe { net: ni, class: .pad, side: .bottom }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part c1: fx_in;
+  part c2: fx_in;
+  part c3: fx_in;
+  inst s1 = sensor();
+  inst s2 = sensor();
+  net a: push_pull { s1.d.sig, c1.i }
+  net b: push_pull { s2.d.sig, c2.i }
+  net i1: push_pull { s1.int.sig, c3.i }
+  unused { s2.int.sig }: nc;
+}

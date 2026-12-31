@@ -1,0 +1,27 @@
+use lib.fx.fx_in;
+use lib.fx.fx_out;
+module two() {
+  port a: Signal.in;
+  part x: fx_in;
+  part y: fx_in;
+  net n: inherited { x.i, a.sig, y.i }
+}
+module four() {
+  port a: Signal.in;
+  part z: fx_in;
+  inst p = two();
+  inst q = two();
+  net n: inherited { q.a.sig, z.i, p.a.sig, a.sig }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out;
+  part c1: fx_in;
+  part c2: fx_in;
+  inst m = four();
+  net s: push_pull { c1.i, m.a.sig, u1.o, c2.i }
+}

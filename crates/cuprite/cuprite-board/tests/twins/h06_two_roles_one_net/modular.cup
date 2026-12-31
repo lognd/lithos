@@ -1,0 +1,20 @@
+use lib.fx.fx_load;
+module feed() {
+  port i: Power.dc.in;
+  port o: Power.dc.out;
+  part l: fx_load;
+  rail v from i.vin { o.vin, l.vdd }
+  ref g: ground { i.gnd, o.gnd, l.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l2: fx_load;
+  inst f = feed();
+  rail v3 from vin.vin { f.i.vin, f.o.vin, l2.vdd }
+  ref gnd: ground { vin.gnd, f.i.gnd, f.o.gnd, l2.gnd }
+}

@@ -1,0 +1,42 @@
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+module mb2() {
+  part u5: load;
+  net n4: inherited { p1.vin, u5.vdd }
+  port p1: Power.dc.in;
+  ref n2: ground { p1.gnd, u5.gnd }
+}
+module mb1() {
+  port p1: Power.dc.in;
+  ref n1: ground { b2x.p1.gnd, b2.p1.gnd, p1.gnd }
+  inst b2 = mb2();
+  inst b2x = mb2();
+  unused { p2.gnd }: nc;
+  port p2: Power.dc.in;
+  net n3: inherited { b2.p1.vin, p2.vin, b2x.p1.vin, p1.vin }
+}
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  port v5in: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench") }
+  inst b1 = mb1();
+  ref gnd: ground { b1.p1.gnd, u3.gnd, vin.gnd, u2.gnd, v5in.gnd, u4.gnd, u1.gnd }
+  part u1: ldo;
+  rail v5 from v5in.vin { u1.in }
+  unused { b1.p2.gnd }: nc;
+  part u3: load;
+  testpoint tp2: Probe { net: gnd, class: .pad, side: .top }
+  part u2: load;
+  part u4: load;
+  testpoint tp1: Probe { net: v3, class: .pad, side: .top }
+  rail vru1 from u1.out { u3.vdd, b1.p1.vin, b1.p2.vin, u4.vdd }
+  rail v3 from vin.vin { u2.vdd }
+}

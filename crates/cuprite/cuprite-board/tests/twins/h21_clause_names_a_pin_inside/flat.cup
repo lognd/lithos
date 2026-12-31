@@ -1,0 +1,23 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_pfet_ll;
+use lib.fx.fx_out;
+use lib.fx.fx_load;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part m__q1: fx_pfet_ll;
+  part m__q2: fx_pfet_ll;
+  part m__cmp: fx_out;
+  part m__inv: fx_out;
+  part m__l: fx_load;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  port v2: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  rail va from vin.vin { m__q1.d }
+  rail vb from v2.vin { m__q2.d }
+  ref gnd: ground { vin.gnd, v2.gnd, m__l.gnd }
+  net m__g1: push_pull { m__cmp.o, m__q1.g }
+  net m__g2: push_pull { m__inv.o, m__q2.g }
+  rail m__ro from [m__q1.s, m__q2.s] arbitrated_by m__cmp.o { m__l.vdd }
+}

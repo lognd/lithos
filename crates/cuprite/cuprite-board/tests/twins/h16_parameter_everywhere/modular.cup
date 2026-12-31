@@ -1,0 +1,24 @@
+use lib.fx.fx_in;
+use lib.fx.fx_out;
+module rc(r_val: Resistance, c_bus: Capacitance) {
+  port a: Signal.in;
+  port b: Signal.out;
+  part r: generic.resistor { r: r_val +/- 1%, size: 0402 }
+  part c: fx_in;
+  net x: inherited { a.sig, r.p1 }
+  net y: inherited { r.p2, b.sig, c.i }
+  parasitic y { c: c_bus source "case fixture" }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out;
+  part c1: fx_in;
+  part c2: fx_in;
+  inst f = rc(r_val: 330ohm, c_bus: 1pF..=3pF);
+  net p: push_pull { u1.o, f.a.sig, c1.i }
+  net q: push_pull { f.b.sig, c2.i }
+}

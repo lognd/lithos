@@ -1,0 +1,36 @@
+// The flat board, made by cupflat.py: `__` stands where the tool writes `.`.
+use lib.fx.fx_ldo_jp as ldo;
+use lib.fx.fx_load as load;
+use lib.fx.fx_in_g as rx;
+use lib.fx.fx_out_g as tx;
+use lib.fx.fx_led as led;
+use lib.fx.fx_od as od;
+use lib.fx.fx_nfet_ls as nfet;
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part r11: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part rs1: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  part u6: tx;
+  part b1__b4__d12: led;
+  part b1__b4__u8: rx;
+  part b1__b4__r10: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part b1__b4x__d12: led;
+  part b1__b4x__u8: rx;
+  part b1__b4x__r10: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part b1__b3__u5: load;
+  part b1__b3__b5__u2: load;
+  part b1__b3__b5__q9: nfet;
+  part b2__u7: rx;
+  part b2__u4: load;
+  part b2__u3: load;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench") }
+  ref gnd: ground { b2__u7.gnd, b2__u3.gnd, b2__u4.gnd, vin.gnd, u6.gnd, b1__b4__d12.k, b1__b4__u8.gnd, b1__b3__u5.gnd, b1__b3__b5__u2.gnd, b1__b3__b5__q9.s, b1__b4x__d12.k, b1__b4x__u8.gnd }
+  rail v3 from vin.vin { b2__u3.vdd, b2__u7.vdd, b2__u4.vdd, b1__b3__b5__u2.vdd, b1__b4x__r10.p1, b1__b4x__u8.vdd, b1__b4__r10.p1, b1__b4__u8.vdd, u6.vdd, rs1.p1 }
+  net su6: push_pull { b2__u7.i, u6.o, b1__b4x__u8.i, b1__b4__u8.i, b1__b3__b5__q9.g, r11.p1 }
+  net ad12: analog { b1__b4__d12.a, b1__b4x__d12.a, r11.p2 }
+  rail vf from rs1.p2 { b1__b3__u5.vdd }
+  net b1__n18: analog { b1__b3__b5__q9.d, b1__b4__r10.p2, b1__b4x__r10.p2 }
+}

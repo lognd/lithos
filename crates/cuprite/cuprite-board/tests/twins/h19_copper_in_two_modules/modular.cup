@@ -1,0 +1,29 @@
+use lib.fx.fx_i2c_t;
+use lib.fx.fx_i2c_c;
+module sensor(c_trace: Capacitance) {
+  port bus: I2c.target;
+  part u: fx_i2c_t;
+  net sda: open_drain { bus.sda, u.sda }
+  net scl: open_drain { bus.scl, u.scl }
+  ref g: ground { bus.gnd }
+  parasitic sda { c: c_trace source "traces of the block" }
+  parasitic scl { c: c_trace source "traces of the block" }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part m: fx_i2c_c;
+  part r1: generic.resistor { r: 2.2kohm +/- 1%, size: 0402 }
+  part r2: generic.resistor { r: 2.2kohm +/- 1%, size: 0402 }
+  inst s1 = sensor(c_trace: 0pF..=10pF);
+  rail v3 from vin.vin { r1.p1, r2.p1 }
+  net sda: open_drain { m.sda as i2c1.sda, r1.p2, s1.bus.sda }
+  net scl: open_drain { m.scl as i2c1.scl, r2.p2, s1.bus.scl }
+  parasitic sda { c: 0pF..=20pF source "trace on this board" }
+  parasitic scl { c: 0pF..=20pF source "trace on this board" }
+  ref gnd: ground { vin.gnd, s1.bus.gnd }
+}
