@@ -1,0 +1,15 @@
+module rx() {
+  port din: Signal.in;
+  part c: fx_in;
+  net d: inherited { din.sig, c.i }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out;
+  inst a = rx();
+  net s: push_pull { u1.o, a.din.sig }
+}

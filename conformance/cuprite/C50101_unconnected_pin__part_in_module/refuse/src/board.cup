@@ -1,0 +1,21 @@
+module gated() {
+  port din: Signal.in;
+  port gnd: Signal.in;
+  part c: fx_in_g;
+  net d: inherited { din.sig, c.i }
+  ref g: ground { gnd.sig, c.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part u1: fx_out;
+  inst ch = gated();
+  net s: push_pull { u1.o, ch.din.sig }
+  ref gnd: ground { vin.gnd, l9.gnd, ch.gnd.sig }
+  part l9: fx_load;
+  rail v3 from vin.vin { l9.vdd }
+}

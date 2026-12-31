@@ -1,0 +1,12 @@
+# case: conformance/cuprite/R20201_name_unresolved__name_of_the_board_in_a_module/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "cuprite"
+stage = 2
+[[refuse]]
+at = "src/board.cup:9:30"
+message_contains = ["s", "led"]
+witness = { name = "s" }
+[accept]
+allow = []

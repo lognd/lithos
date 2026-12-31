@@ -1,0 +1,17 @@
+module inlet() {
+  port jin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
+  port o: Power.dc.out;
+  rail v from jin.vin { o.vin }
+  ref g: ground { jin.gnd, o.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part l1: fx_load;
+  inst k = inlet();
+  rail v3 from k.jin.vin { l1.vdd, k.o.vin }
+  ref gnd: ground { k.o.gnd, l1.gnd }
+}

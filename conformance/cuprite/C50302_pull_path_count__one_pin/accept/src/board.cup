@@ -1,0 +1,9 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part w: fx_od;
+  net int: open_drain { w.o }
+  testpoint tp: Probe { net: int, class: .pad, side: .top }
+}

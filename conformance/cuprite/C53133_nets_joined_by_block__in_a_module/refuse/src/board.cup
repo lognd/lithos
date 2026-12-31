@@ -1,0 +1,24 @@
+module link() {
+  port a: Signal.in;
+  port b: Signal.out;
+  net x: inherited { a.sig, b.sig }
+}
+
+module pair() {
+  port p: Signal.in;
+  port q: Signal.out;
+  inst l = link();
+  net m: inherited { p.sig, l.a.sig }
+  net n: inherited { l.b.sig, q.sig }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out;
+  part c1: fx_in;
+  inst k = pair();
+  net s: push_pull { u1.o, k.p.sig, k.q.sig, c1.i }
+}

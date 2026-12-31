@@ -1,0 +1,18 @@
+module lamp() {
+  port sup: Power.dc.in;
+  part u: fx_load;
+  rail v from sup.vin { u.vdd }
+  ref g: ground { sup.gnd, u.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l9: fx_load;
+  inst ch = lamp();
+  rail v3 from vin.vin { l9.vdd, ch.sup.vin }
+  ref gnd: ground { vin.gnd, l9.gnd, ch.sup.gnd }
+}

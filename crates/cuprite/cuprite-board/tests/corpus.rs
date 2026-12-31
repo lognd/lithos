@@ -33,7 +33,27 @@ const CHECKED: [&str; 30] = [
 ///
 /// E1 (decision N14-L505): the internal node case is the board of C50103
 /// `internal_node_split`, which refuses it under that code.
-const NOT_RUN: [&str; 4] = [
+///
+/// Release 5 (N14-M254 to N14-M256): these wait for the expansion of modules (R5-4), the reader
+/// of `nc` (R5-2) and two rules on nets (R5-9). Each ticket takes its own out.
+const NOT_RUN: [&str; 21] = [
+    "C53146_pin_in_two_nets__nc",
+    "C50302_pull_path_count__one_pin",
+    "C51002_bus_rise_time_slow__two_pieces_of_copper",
+    "C50101_unconnected_pin__module_inner_side",
+    "C50101_unconnected_pin__module_optional_role",
+    "C50101_unconnected_pin__module_optional_role_outside",
+    "C50101_unconnected_pin__net_of_open_roles",
+    "C50101_unconnected_pin__part_in_module",
+    "C50101_unconnected_pin__safe_gate_behind_nc",
+    "C50401_rail_source__fed_by_an_instance_too",
+    "C50401_rail_source__nothing_behind_a_port",
+    "C50402_power_in_unrailed__in_module",
+    "C50402_power_in_unrailed__supply_port_left_open",
+    "C53117_boot_incomplete__given_twice",
+    "C53135_reach_into_block__port_on_a_connector",
+    "R20201_name_unresolved__axis_of_the_board",
+    "R20201_name_unresolved__name_of_the_board_in_a_module",
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50301_driver_contention__fpga_input_on_ground",
     "C50101_unconnected_pin__fpga_port_unbound",

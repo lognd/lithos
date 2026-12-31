@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53135_reach_into_block__port_on_a_connector/
+schema = 1
+code = "C53135"
+slug = "reach_into_block"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:15:16"
+message_contains = ["k.jin.vin"]
+witness = { net = "v3", path = "k.jin.vin" }
+[accept]
+allow = []

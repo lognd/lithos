@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53136_net_kind_conflict__two_levels_apart/
+schema = 1
+code = "C53136"
+slug = "net_kind_conflict"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:19:23"
+message_contains = ["s", "open_drain", "push_pull"]
+witness = { net_out = "s", kind_out = "open_drain", net_in = "o", kind_in = "push_pull" }
+[accept]
+allow = []

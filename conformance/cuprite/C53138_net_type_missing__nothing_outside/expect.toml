@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53138_net_type_missing__nothing_outside/
+schema = 1
+code = "C53138"
+slug = "net_type_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:17:12"
+message_contains = ["a.din.sig", "d", "inherited"]
+witness = { net = "d", module = "rx", inst = "a" }
+[accept]
+allow = []

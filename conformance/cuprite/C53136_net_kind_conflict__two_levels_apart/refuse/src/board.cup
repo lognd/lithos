@@ -1,0 +1,20 @@
+module drive() {
+  port y: Signal.out;
+  part u: fx_out;
+  net o: push_pull { u.o, y.sig }
+}
+module holder() {
+  port z: Signal.out;
+  inst d = drive();
+  net t: inherited { d.y.sig, z.sig }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part c1: fx_in;
+  inst h = holder();
+  net s: open_drain { h.z.sig, c1.i }
+}

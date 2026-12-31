@@ -1,0 +1,21 @@
+module drop() {
+  port i: Power.dc.in;
+  port o: Power.dc.out;
+  part r: generic.resistor { r: 10mohm +/- 1%, size: 1206 }
+  rail a from i.vin { r.p1 }
+  net b: inherited { r.p2, o.vin }
+  ref g: ground { i.gnd, o.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l1: fx_load;
+  inst s = drop();
+  rail v3 from vin.vin { s.i.vin }
+  rail vl from s.o.vin { l1.vdd }
+  ref gnd: ground { vin.gnd, s.i.gnd, s.o.gnd, l1.gnd }
+}

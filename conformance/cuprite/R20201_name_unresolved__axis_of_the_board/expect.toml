@@ -1,0 +1,12 @@
+# case: conformance/cuprite/R20201_name_unresolved__axis_of_the_board/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "cuprite"
+stage = 2
+[[refuse]]
+at = "src/board.cup:18:3"
+message_contains = ["fitted.yes", "lamp"]
+witness = { name = "fitted.yes" }
+[accept]
+allow = []

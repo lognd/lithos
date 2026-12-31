@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50101_unconnected_pin__module_optional_role_outside/
+schema = 1
+code = "C50101"
+slug = "unconnected_pin"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:2:8"
+message_contains = ["din.gnd", "gated"]
+witness = { pin = "gnd", port = "din" }
+[accept]
+allow = []

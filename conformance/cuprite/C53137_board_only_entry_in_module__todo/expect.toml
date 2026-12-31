@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53137_board_only_entry_in_module__todo/
+schema = 1
+code = "C53137"
+slug = "board_only_entry_in_module"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:4:3"
+message_contains = ["todo", "drive"]
+witness = { entry = "todo", module = "drive" }
+[accept]
+allow = []

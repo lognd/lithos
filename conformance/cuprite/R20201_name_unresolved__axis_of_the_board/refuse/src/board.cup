@@ -1,0 +1,21 @@
+module lamp() {
+  port a: Signal.in;
+  port b: Signal.in;
+  part d: fx_led when fitted.yes;
+  net x: inherited { a.sig, d.a }
+  net y: inherited { b.sig, d.k }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out;
+  part u2: fx_out;
+  part c1: fx_in;
+  part c2: fx_in;
+  inst t = lamp();
+  net p: push_pull { u1.o, t.a.sig, c1.i }
+  net q: push_pull { u2.o, t.b.sig, c2.i }
+}

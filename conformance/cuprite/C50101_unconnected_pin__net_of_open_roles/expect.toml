@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50101_unconnected_pin__net_of_open_roles/
+schema = 1
+code = "C50101"
+slug = "unconnected_pin"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:24:7"
+message_contains = ["rst"]
+witness = { net = "rst" }
+[accept]
+allow = []

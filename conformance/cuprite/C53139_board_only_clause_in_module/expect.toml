@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53139_board_only_clause_in_module/
+schema = 1
+code = "C53139"
+slug = "board_only_clause_in_module"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:4:20"
+message_contains = ["arbitrated_by", "d", "rx"]
+witness = { clause = "arbitrated_by", net = "d", module = "rx" }
+[accept]
+allow = []

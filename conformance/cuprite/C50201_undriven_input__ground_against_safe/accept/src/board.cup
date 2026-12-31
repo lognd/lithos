@@ -1,0 +1,26 @@
+module highside() {
+  port on: Signal.in;
+  port sup: Power.dc.in;
+  part q: fx_pfet_ll;
+  part l: fx_led;
+  part r: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  net gate: inherited { on.sig, q.g } safe(off: high);
+  rail v from sup.vin { q.s }
+  net a: analog { q.d, r.p1 }
+  net k: analog { r.p2, l.a }
+  ref g: ground { sup.gnd, l.k }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part u1: fx_out;
+  part c1: fx_in;
+  inst m = highside();
+  rail v3 from vin.vin { m.sup.vin }
+  ref gnd: ground { vin.gnd, m.sup.gnd }
+  net s: push_pull { u1.o, c1.i, m.on.sig }
+}

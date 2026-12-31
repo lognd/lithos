@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53133_nets_joined_by_block/
+schema = 1
+code = "C53133"
+slug = "nets_joined_by_block"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:16:22"
+message_contains = ["j", "p", "q", "x"]
+witness = { inst = "j", net_a = "p", net_b = "q", net_in = "x" }
+[accept]
+allow = []

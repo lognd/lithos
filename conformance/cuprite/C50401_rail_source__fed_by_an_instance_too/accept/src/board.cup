@@ -1,0 +1,24 @@
+module reg() {
+  port i: Power.dc.in;
+  port o: Power.dc.out;
+  part u: fx_ldo_jp;
+  rail a from i.vin { u.in }
+  rail b from u.out { o.vin }
+  ref g: ground { i.gnd, o.gnd, u.gnd }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  port v5: Power.dc.in { v_oc: 4.5V..=5.5V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part l1: fx_load;
+  part l2: fx_load;
+  inst r = reg();
+  rail v50 from v5.vin { r.i.vin }
+  rail v3 from r.o.vin { l1.vdd }
+  rail v33 from vin.vin { l2.vdd }
+  ref gnd: ground { vin.gnd, v5.gnd, r.i.gnd, r.o.gnd, l1.gnd, l2.gnd }
+}

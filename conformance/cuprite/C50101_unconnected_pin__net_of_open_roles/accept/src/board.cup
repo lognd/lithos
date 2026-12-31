@@ -1,0 +1,25 @@
+module a() {
+  port d: Signal.out;
+  port pg: Signal.out;
+  part u: fx_out;
+  net o: push_pull { u.o, d.sig }
+  unused { pg.sig }: nc;
+}
+module b() {
+  port d: Signal.in;
+  port rst: Signal.in;
+  part c: fx_in;
+  net i: inherited { c.i, d.sig }
+  unused { rst.sig }: nc;
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  inst x = a();
+  inst y = b();
+  net s: push_pull { x.d.sig, y.d.sig }
+  unused { x.pg.sig, y.rst.sig }: nc;
+}

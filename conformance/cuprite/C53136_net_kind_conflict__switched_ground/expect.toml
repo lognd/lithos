@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53136_net_kind_conflict__switched_ground/
+schema = 1
+code = "C53136"
+slug = "net_kind_conflict"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:19:26"
+message_contains = ["sw", "analog", "g", "ref"]
+witness = { net_out = "sw", kind_out = "analog", net_in = "g", kind_in = "ref" }
+[accept]
+allow = []

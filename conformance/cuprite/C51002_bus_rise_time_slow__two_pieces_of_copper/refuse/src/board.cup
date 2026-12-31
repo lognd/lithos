@@ -1,0 +1,18 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part u2: fx_i2c_c;
+  part u3: fx_i2c_t;
+  part r_sda: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  part r_scl: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  rail v3v3 from vin.vin { r_sda.p1, r_scl.p1 }
+  ref gnd: ground { vin.gnd }
+  net sda1: open_drain { u2.sda as i2c1.sda, u3.sda, r_sda.p2 }
+  net scl1: open_drain { u2.scl as i2c1.scl, u3.scl, r_scl.p2 }
+  parasitic sda1 { c: 15pF..=40pF ~ uniform source "trace on this board" }
+  parasitic scl1 { c: 15pF..=40pF ~ uniform source "trace on this board" }
+  parasitic sda1 { c: 10pF..=40pF ~ uniform source "ribbon to the display" }
+}

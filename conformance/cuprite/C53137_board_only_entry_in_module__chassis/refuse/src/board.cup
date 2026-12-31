@@ -1,0 +1,20 @@
+module inlet() {
+  port sup: Power.dc.in;
+  part l: fx_load;
+  part mh: generic.resistor { r: 1Mohm +/- 1%, size: 0805 }
+  rail v from sup.vin { l.vdd }
+  ref g: ground { sup.gnd, l.gnd, mh.p1 }
+  ref chassis: chassis;
+  unused { mh.p2 }: nc;
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  inst i = inlet();
+  rail v3 from vin.vin { i.sup.vin }
+  ref gnd: ground { vin.gnd, i.sup.gnd }
+}

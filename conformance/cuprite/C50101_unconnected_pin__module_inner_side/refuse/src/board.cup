@@ -1,0 +1,16 @@
+module drive() {
+  port y: Signal.out;
+  part u: fx_out;
+  unused { u.o }: nc;
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part c1: fx_in;
+  part u1: fx_out;
+  inst d = drive();
+  net s: push_pull { d.y.sig, u1.o, c1.i }
+}

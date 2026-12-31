@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51002_bus_rise_time_slow__two_pieces_of_copper/
+schema = 1
+code = "C51002"
+slug = "bus_rise_time_slow"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:13:7"
+message_contains = ["sda1"]
+witness = { net = "sda1" }
+[accept]
+allow = []

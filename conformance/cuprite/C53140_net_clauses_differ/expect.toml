@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53140_net_clauses_differ/
+schema = 1
+code = "C53140"
+slug = "net_clauses_differ"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:25:28"
+message_contains = ["safe(off: low)", "safe(off: high)", "s", "gate"]
+witness = { net_out = "s", net_in = "gate", clause = "safe" }
+[accept]
+allow = []

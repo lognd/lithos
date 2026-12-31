@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50201_undriven_input__ground_against_safe/
+schema = 1
+code = "C50201"
+slug = "undriven_input"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:24:41"
+message_contains = ["safe(off: high)", "gnd"]
+witness = { net = "gnd" }
+[accept]
+allow = []

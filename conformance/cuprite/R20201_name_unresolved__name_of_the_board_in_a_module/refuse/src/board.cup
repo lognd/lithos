@@ -1,0 +1,23 @@
+module led() {
+  port a: Signal.in;
+  part r: generic.resistor { r: 1kohm +/- 1%, size: 0402 }
+  part d: fx_led;
+  port k: Signal.in;
+  net x: inherited { a.sig, r.p1 }
+  net m: analog { r.p2, d.a }
+  net z: inherited { d.k, k.sig }
+  testpoint tp: Probe { net: s, class: .pad, side: .top }
+}
+
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  port vin: Power.dc.in { v_oc: 3.2V..=3.4V, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+  part u1: fx_out_g;
+  inst l = led();
+  rail v3 from vin.vin { u1.vdd }
+  ref gnd: ground { vin.gnd, u1.gnd, l.k.sig }
+  net s: push_pull { u1.o, l.a.sig }
+}

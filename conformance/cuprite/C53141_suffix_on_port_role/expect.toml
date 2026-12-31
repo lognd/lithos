@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53141_suffix_on_port_role/
+schema = 1
+code = "C53141"
+slug = "suffix_on_port_role"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:30"
+message_contains = ["d.y.sig", "active_low"]
+witness = { role = "d.y.sig", suffix = "active_low" }
+[accept]
+allow = []
