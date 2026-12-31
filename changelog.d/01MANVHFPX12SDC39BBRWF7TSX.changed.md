@@ -1,0 +1,1 @@
+Tests: the six Q34123 error_dropped_on_return cases stand under conformance/quartzite and are registered pending, since the fn, match and source items they need are not built; their shape is pinned in lithos-conformance.
