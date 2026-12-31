@@ -47,6 +47,17 @@ acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-31T18:35:01.0645114Z"
 
 [[symbol]]
+identity = "crates/cuprite/cuprite-front/src/board.rs::reference"
+symref = "crates/cuprite/cuprite-front/src/board.rs::reference"
+sig = "bfe177937ee3fda698acb944027698c8438de67b2f0fb57d9ee22ebd4f595020"
+body = "0976ffba1ad1933bc29a418b75f5f989f52976dc332dac9f8fa2b68b5a4ac017"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "ddd4b5ae6ae33046e34f5d84f4c6b8ef7b7494a3a2bca0d823918c33132e06c6"
+contract = "37782700f0488b15c04623852453c11664031c24b3b42e85d435011573b8aff2"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-31T23:14:51.9738441Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-corpus/src/lib.rs::BuildToml"
 symref = "crates/quartzite/quartzite-corpus/src/lib.rs::BuildToml"
 sig = "1516f9555e1b9b10bbccdf0609934ca9d3613298541b1a652fa0d54be400b161"
