@@ -2,7 +2,8 @@
 id = "01MANV4FPTYPPA7AX7RBDARQ15"
 title = "R5-3 the five rules of a wire, read scope by scope (C50101 both sides, C53133, C53136, C53138 to C53140, C50401)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
