@@ -9,7 +9,7 @@ points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:19Z"
-updated = "2026-12-31T15:57:55Z"
+updated = "2026-12-31T16:08:28Z"
 idempotency_key = "designer-r7-5"
 labels = ["designer-r7", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs"]
@@ -24,7 +24,7 @@ bound = false
 
 [[acceptance]]
 text = "the 6 cases are registered pending, each with the reason that the front end does not build its items (emitter ticket R7-5b)"
-bound = false
+bound = true
 +++
 
 Rule: the row of Q34123 in s32, decisions N14-Q176 and N14-M267. It asks two questions: is the context periodic or an interrupt handler, and does the body of the handler or of the arm have no statement and no value. Red tests: the cases.
