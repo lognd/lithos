@@ -383,27 +383,27 @@ const PENDING: [(&str, &str); 74] = [
     ),
     (
         "Q34123_error_dropped_on_return",
-        "emitter ticket unfiled: Q34123 (`fn` items and a call statement are not built)",
+        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`fn` items and a call statement are not built)",
     ),
     (
         "Q34123_error_dropped_on_return__arm_over_plain_error",
-        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
     ),
     (
         "Q34123_error_dropped_on_return__error_arm",
-        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
     ),
     (
         "Q34123_error_dropped_on_return__interrupt",
-        "emitter ticket unfiled: Q34123 (`source`, `fn` and interrupt items are not built)",
+        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`source`, `fn` and interrupt items are not built)",
     ),
     (
         "Q34123_error_dropped_on_return__named_arm",
-        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
     ),
     (
         "Q34123_error_dropped_on_return__rest_arm",
-        "emitter ticket unfiled: Q34123 (`match` and `fn` items are not built)",
+        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
     ),
 ];
 
@@ -631,7 +631,9 @@ fn spelling_pending_are_well_formed() {
             "{name}: {code} {slug} not in CODES.md"
         );
         assert!(
-            needs.is_empty() || needs.starts_with("emitter ticket unfiled: "),
+            needs.is_empty()
+                || needs.starts_with("emitter ticket unfiled: ")
+                || needs.starts_with("emitter ticket ~"),
             "{name}: {needs}"
         );
     }
