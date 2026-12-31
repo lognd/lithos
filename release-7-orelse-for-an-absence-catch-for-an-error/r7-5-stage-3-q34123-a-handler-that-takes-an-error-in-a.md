@@ -2,14 +2,14 @@
 id = "01MANVHFPX12SDC39BBRWF7TSX"
 title = "R7-5 stage 3: Q34123, a handler that takes an error in a periodic or interrupt context and does nothing (6 cases)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:19Z"
-updated = "2026-12-31T15:38:06Z"
+updated = "2026-12-31T15:38:07Z"
 idempotency_key = "designer-r7-5"
 labels = ["designer-r7", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**"]
