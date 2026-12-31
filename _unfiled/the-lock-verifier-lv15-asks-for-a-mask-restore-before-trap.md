@@ -2,13 +2,13 @@
 id = "01MAPRC0NEBJSDPWQCTZ52FMBQ"
 title = "The lock verifier (LV15) asks for a mask restore before trap; it must restore only on each path to ret"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-25T14:06:10Z"
-updated = "2026-12-31T15:12:43Z"
+updated = "2026-12-31T15:12:44Z"
 idempotency_key = "lv15-no-restore-before-trap"
 labels = ["standalone", "creates:crates/quartzite/quartzite-lir"]
 scope = ["crates/quartzite/quartzite-lir"]
