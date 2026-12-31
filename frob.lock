@@ -17,12 +17,12 @@ reason = "read each declaration: the DUP002 match is in shape only and there is 
 identity = "crates/cuprite/cuprite-front/src/board.rs::Reference"
 symref = "crates/cuprite/cuprite-front/src/board.rs::Reference"
 sig = "b9f9d7db73e6daf8f2cc65c46a576b766dc50dcb1d183c6f08a20ee1cbd93a91"
-body = "8dd51914249247bb544587dfbeb887e8e64e09a93f89e15784c9f7e7bcd58297"
+body = "03b2c6d7a87ee9806df9bfbd9743b5343863d734796ea83d54b411e2d5d094b9"
 doc = "41fe17bab9b0c8cc858d6a6ec82ecc4374c50e3b6e15520edb4a35d6c76a73c1"
 attr = "5f3b7895b5e78cfae39b2a364a392a27771c1bfaece5384bcc12b625c6fe2f03"
 contract = "ceed614f8dc6c865324268da5ac18109e6af3747a6e20c2858e452ebb4e2124f"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-17T06:33:09.8398479Z"
+acked_at = "2026-12-31T18:34:56.536613Z"
 
 [[symbol]]
 identity = "crates/cuprite/cuprite-front/src/board.rs::net"
