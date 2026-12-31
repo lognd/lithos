@@ -2,7 +2,7 @@
 id = "01MANV4ENKVPGW253MGAH5QKSQ"
 title = "R5-2 reader: every scope of the file is read, what a module may hold and name, inherited, nc is a place"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
