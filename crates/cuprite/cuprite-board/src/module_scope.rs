@@ -257,11 +257,7 @@ fn boots(
 /// # Errors
 /// `C53137`, `C53141`, `C53117` and `R20201`, the first by place of those found.
 pub(crate) fn check(file: &Board, facets: &BTreeMap<&str, Vec<Facet>>) -> Result<(), Failure> {
-    if let Some((_, at)) = file
-        .parts
-        .iter()
-        .find_map(|p| p.when.as_ref().map(|w| w.clone()))
-    {
+    if let Some((_, at)) = file.parts.iter().find_map(|p| p.when.clone()) {
         return Err(Failure::not_built("`when` on a part of the board", &at));
     }
     let mut found = suffixes(&file.name, file, false);

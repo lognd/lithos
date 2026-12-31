@@ -611,11 +611,8 @@ fn member(c: &mut Cursor<'_>) -> Result<Member, Failure> {
         at,
         ..Member::default()
     };
-    let mark = |c: &Cursor<'_>| {
-        let w = c.peek();
-        matches!(w, "as" | "pull" | "active_low").then(|| (w.to_owned(), c.pos()))
-    };
-    m.suffix = mark(c);
+    let w = c.peek();
+    m.suffix = matches!(w, "as" | "pull" | "active_low").then(|| (w.to_owned(), c.pos()));
     if c.eat("as") {
         m.function = Some(c.path()?.join("."));
     }
@@ -978,12 +975,11 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
                 } else {
                     // `<part path>.<pin>`: the last word is the pin
                     let path = part_path(c)?;
-                    match path.rsplit_once('.') {
-                        Some(_) => path,
-                        None => {
-                            c.expect(".")?;
-                            format!("{path}.{}", c.word()?)
-                        }
+                    if path.contains('.') {
+                        path
+                    } else {
+                        c.expect(".")?;
+                        format!("{path}.{}", c.word()?)
                     }
                 }
             }
