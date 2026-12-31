@@ -2,14 +2,14 @@
 id = "01MANV4FPTYPPA7AX7RBDARQ15"
 title = "R5-3 the five rules of a wire, read scope by scope (C50101 both sides, C53133, C53136, C53138 to C53140, C50401)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:14Z"
-updated = "2026-12-31T17:50:44Z"
+updated = "2026-12-31T17:50:45Z"
 idempotency_key = "designer-r5-3"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/data/wires.txt"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/reports/erc_incomplete_netlist/**", "crates/cuprite/cuprite-board/tests/data/wires.txt"]
