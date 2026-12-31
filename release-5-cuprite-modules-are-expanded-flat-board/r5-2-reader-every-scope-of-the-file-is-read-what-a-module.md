@@ -9,10 +9,10 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:13Z"
-updated = "2026-12-31T16:43:11Z"
+updated = "2026-12-31T16:58:52Z"
 idempotency_key = "designer-r5-2"
 labels = ["designer-r5", "standalone"]
-scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**"]
+scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "changelog.d/01MANV4DC6EEQ8DH3Z8AH5QKSQ.changed.md"]
 
 [[links]]
 kind = "blocked-by"
