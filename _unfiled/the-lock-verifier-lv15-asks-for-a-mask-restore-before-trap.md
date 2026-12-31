@@ -2,7 +2,8 @@
 id = "01MAPRC0NEBJSDPWQCTZ52FMBQ"
 title = "The lock verifier (LV15) asks for a mask restore before trap; it must restore only on each path to ret"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
