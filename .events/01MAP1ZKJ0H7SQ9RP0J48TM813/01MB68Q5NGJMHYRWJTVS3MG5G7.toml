@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "lease lapsed after interrupted lane; resuming"
+at = "2026-12-31T14:40:29Z"
+actor = "logandapp"
+rev = 1
