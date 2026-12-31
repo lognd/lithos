@@ -9,10 +9,10 @@ points = 3
 parent = "01MANY4C796FGBRSSRW640FYSH"
 reporter = "logandapp"
 created = "2026-12-25T05:42:19Z"
-updated = "2026-12-31T15:38:07Z"
+updated = "2026-12-31T15:39:42Z"
 idempotency_key = "designer-r7-5"
 labels = ["designer-r7", "standalone"]
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**"]
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/lithos/lithos-conformance/tests/corpus.rs"]
 
 [[links]]
 kind = "blocked-by"
