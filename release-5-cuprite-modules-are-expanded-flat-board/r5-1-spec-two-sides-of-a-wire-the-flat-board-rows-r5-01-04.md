@@ -2,7 +2,7 @@
 id = "01MANV4DC6EEQ8DH3Z8R5NNEBY"
 title = "R5-1 spec: two sides of a wire, the flat board (rows R5-01..04, codes C53133 C53136 to C53141, 33 cases)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
