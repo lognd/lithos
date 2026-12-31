@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-31T15:22:21Z"
+digest = "b1695eb2663a22176819a9d42539d006de541a1d6d69ebe19952c0e4d9869e8f"
+exit_code = 0
+head = "34d8328ae75ed807e259ecc6f1eb32d59154f957"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c33a44a5-96ee-4501-bb70-df7272043544 with nextest profile: default
+    Starting 1 test across 222 binaries (2067 tests skipped)
+        PASS [   0.013s] quartzite-mid::lock_exits every_ret_is_behind_the_restore_of_each_open_region
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.016s] 1 test run: 1 passed, 2067 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "every_ret_is_behind_the_restore"
+size = 574
+status = "measured"
+test_count = 1
+tests_digest = "56c2fa9b6a2038d530602a78a402d949c7f14e01c64ecc21bb70f71ef41b187f"
+at = "2026-12-31T15:22:21Z"
+actor = "logandapp"
+rev = 1
