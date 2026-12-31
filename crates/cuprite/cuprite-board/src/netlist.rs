@@ -179,7 +179,7 @@ fn any_of(
     })
 }
 
-fn resolve(
+pub(crate) fn resolve(
     part: &Part,
     board: &Board,
     packages: &BTreeMap<&str, Vec<Facet>>,
@@ -233,6 +233,8 @@ pub(crate) struct Pins {
     /// decision N14-M247); a member `<inst>.<port>.<role>` of one of them is a role of the
     /// instance port, never a pin of a part.
     pub(crate) insts: BTreeMap<String, Vec<(String, &'static [&'static str])>>,
+    /// The parts inside the instances of the board, as `<inst>.<part>` (a path of a `boot`).
+    inner: BTreeMap<String, Resolved>,
 }
 
 impl Pins {
@@ -242,7 +244,11 @@ impl Pins {
     }
 
     pub(crate) fn facet(&self, name: &str, at: &Pos) -> Result<Rc<Facet>, Failure> {
-        let part = self.parts.get(name).ok_or_else(|| unresolved(name, at))?;
+        let part = self
+            .parts
+            .get(name)
+            .or_else(|| self.inner.get(name))
+            .ok_or_else(|| unresolved(name, at))?;
         Ok(Rc::clone(&part.facet))
     }
 
@@ -460,7 +466,7 @@ fn boot(board: &Board, pins: &Pins) -> Result<Value, Failure> {
             return Err(unresolved(&b.debug, &b.at));
         }
         if b.reset != "none" {
-            let ok = b.reset.split_once('.').is_some_and(|(part, pin)| {
+            let ok = b.reset.rsplit_once('.').is_some_and(|(part, pin)| {
                 pins.facet(part, &b.at)
                     .is_ok_and(|f| f.pins.iter().any(|p| p == pin))
             });
@@ -1019,6 +1025,7 @@ pub fn compile_board(
     for (name, file) in packages {
         facets.entry(name).or_default().extend(read_facets(*file)?);
     }
+    crate::module_scope::check(&board, &facets)?;
     let mut pins = Pins {
         parts: BTreeMap::new(),
         placed: BTreeMap::new(),
@@ -1035,9 +1042,12 @@ pub fn compile_board(
                     .body
                     .as_ref()?;
                 let ports = crate::names::port_roles(body);
+                let ports = ports
+                    .into_iter()
+                    .filter(|(p, _)| body.ports.iter().any(|x| x.name == *p && x.on.is_empty()));
                 Some((
                     i.name.clone(),
-                    ports.into_iter().map(|(p, r)| (p.to_owned(), r)).collect(),
+                    ports.map(|(p, r)| (p.to_owned(), r)).collect(),
                 ))
             })
             .collect(),
@@ -1047,7 +1057,21 @@ pub fn compile_board(
             .filter(|(_, path)| path.first().is_some_and(|p| p.starts_with("galena:")))
             .map(|(alias, _)| alias.clone())
             .collect(),
+        inner: BTreeMap::new(),
     };
+    for inst in &board.module_insts {
+        let body = board
+            .modules
+            .iter()
+            .find(|m| m.name == inst.module)
+            .and_then(|m| m.body.as_ref());
+        for part in body.iter().flat_map(|b| &b.parts) {
+            if let Ok(resolved) = resolve(part, &board, &facets) {
+                pins.inner
+                    .insert(format!("{}.{}", inst.name, part.name), resolved);
+            }
+        }
+    }
     let mut declared = BTreeSet::new();
     for part in &board.parts {
         let resolved = resolve(part, &board, &facets)?;

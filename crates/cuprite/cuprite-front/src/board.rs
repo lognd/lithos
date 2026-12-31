@@ -70,6 +70,9 @@ pub struct Board {
     pub rows: Vec<Row>,
     /// `parasitic <net> { c: .. }` rows (7.3): the declared capacitance of a net.
     pub parasitics: Vec<Parasitic>,
+    /// The `todo`, `layout` and `power_mode` entries by keyword and place (7.3: board entries,
+    /// `C53137 board_only_entry_in_module` in a module).
+    pub board_only: Vec<(String, Pos)>,
     /// Rows that do not enter the netlist and are not checked, by leading word.
     pub skipped: Vec<String>,
 }
@@ -82,6 +85,8 @@ pub struct Testpoint {
     pub name: String,
     /// `net:` word.
     pub net: Option<String>,
+    /// Where the `net:` value stands.
+    pub net_at: Option<Pos>,
     /// `class:` as written (`.pogo`, `.pad`).
     pub class: Option<String>,
     /// `side:` as written (`.top`, `.bottom`).
@@ -212,6 +217,8 @@ pub struct Part {
     pub alternates: Vec<Vec<String>>,
     /// Where the name is.
     pub name_at: Pos,
+    /// `when <axis>.<point>` behind a part, as written, and where it stands (a module part).
+    pub when: Option<(String, Pos)>,
     /// The body of a `generic.<class>` part, fields in written order.
     pub fields: Vec<GenericField>,
     /// Where.
@@ -256,6 +263,8 @@ pub struct Member {
     pub pull: Option<String>,
     /// `active_low`.
     pub active_low: bool,
+    /// The first of `as`, `pull`, `active_low` after the pin, and where it stands.
+    pub suffix: Option<(String, Pos)>,
     /// Where.
     pub at: Pos,
 }
@@ -602,6 +611,11 @@ fn member(c: &mut Cursor<'_>) -> Result<Member, Failure> {
         at,
         ..Member::default()
     };
+    let mark = |c: &Cursor<'_>| {
+        let w = c.peek();
+        matches!(w, "as" | "pull" | "active_low").then(|| (w.to_owned(), c.pos()))
+    };
+    m.suffix = mark(c);
     if c.eat("as") {
         m.function = Some(c.path()?.join("."));
     }
@@ -742,7 +756,10 @@ fn testpoint(c: &mut Cursor<'_>, at: Pos) -> Result<Testpoint, Failure> {
         c.skip_until(&[",", "}"]);
         let value = c.slice(from);
         match key {
-            "net" => t.net = Some(value),
+            "net" => {
+                t.net = Some(value);
+                t.net_at = Some(value_at.clone());
+            }
             "class" => t.class = Some(probe_word(key, value, &PROBE_CLASSES, &value_at)?),
             "side" => t.side = Some(probe_word(key, value, &PROBE_SIDES, &value_at)?),
             "pitch" => t.pitch = Some(value),
@@ -776,7 +793,11 @@ fn net(
     let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
-    let ty = one_of(c, &["push_pull", "open_drain", "analog", "strap"])?.to_owned();
+    let ty = one_of(
+        c,
+        &["push_pull", "open_drain", "analog", "strap", "inherited"],
+    )?
+    .to_owned();
     let arbitrated_by = head_clauses(c, skipped)?;
     let members = members(c)?;
     let mut safe = None;
@@ -922,9 +943,19 @@ fn boot_row(c: &mut Cursor<'_>) -> Result<(String, Vec<String>), Failure> {
     Ok((c.word()?.to_owned(), straps))
 }
 
+/// A part by its path, `u3` or `m.u3` (an instance, then the part inside it).
+fn part_path(c: &mut Cursor<'_>) -> Result<String, Failure> {
+    let mut path = part_ref(c)?;
+    while c.peek() == "." {
+        c.next();
+        path = format!("{path}.{}", part_ref(c)?);
+    }
+    Ok(path)
+}
+
 fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
     let mut b = Boot {
-        part: part_ref(c)?,
+        part: part_path(c)?,
         at,
         ..Boot::default()
     };
@@ -945,9 +976,15 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
                 b.reset = if c.eat("none") {
                     "none".to_owned()
                 } else {
-                    let part = part_ref(c)?;
-                    c.expect(".")?;
-                    format!("{part}.{}", c.word()?)
+                    // `<part path>.<pin>`: the last word is the pin
+                    let path = part_path(c)?;
+                    match path.rsplit_once('.') {
+                        Some(_) => path,
+                        None => {
+                            c.expect(".")?;
+                            format!("{path}.{}", c.word()?)
+                        }
+                    }
                 }
             }
             other => {
@@ -1192,6 +1229,12 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
             }
         }
     }
+    let mut when = None;
+    if c.peek() == "when" {
+        let when_at = c.pos();
+        c.next();
+        when = Some((c.path()?.join("."), when_at));
+    }
     if matches!(c.peek(), "{" | "when" | "assumed" | "(") {
         let what = format!("`{}` on a part", c.peek());
         return Err(Failure::not_built(what, &c.pos()));
@@ -1205,6 +1248,7 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
         facet,
         positions,
         name_at,
+        when,
         fields,
         at,
         ..Part::default()
@@ -1285,6 +1329,11 @@ fn port(
         name_at,
         ..Port::default()
     };
+    if c.peek() != "{" {
+        // a port with no record: the face alone, nothing declared (7.3, N14-M257)
+        trailers(c, skipped, waivers, &p.name)?;
+        return Ok(p);
+    }
     c.expect("{")?;
     c.list("}", |c| {
         let key_at = c.pos();
@@ -1832,6 +1881,7 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             c.path()?;
         }
         "layout" => {
+            b.board_only.push(("layout".to_owned(), at.clone()));
             seen.push("layout");
             layout_line(c, b)?;
         }
@@ -1849,6 +1899,7 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             b.axes.push(a);
         }
         "policy" => policy(c, &mut b.cases_max)?,
+        "todo" => b.board_only.push(("todo".to_owned(), at)),
         "bus" => {
             let x = bus(c, at)?;
             b.buses.push(x);
@@ -1864,7 +1915,10 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             b.ports.push(p);
         }
         "inst" => inst(c, at, b)?,
-        "power_mode" => power_mode(c, &mut b.modes)?,
+        "power_mode" => {
+            b.board_only.push(("power_mode".to_owned(), at));
+            power_mode(c, &mut b.modes)?;
+        }
         "sense_chain" => {
             let ch = chain(c, at, &mut b.skipped)?;
             b.chains.push(ch);

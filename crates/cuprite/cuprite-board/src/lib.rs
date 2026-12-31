@@ -22,6 +22,7 @@ mod ground_reference;
 mod i2c_addr;
 mod internal_node;
 mod layout;
+mod module_scope;
 mod names;
 mod netlist;
 mod one_shot;

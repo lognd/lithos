@@ -135,6 +135,10 @@ fn lists(board: &Board) -> Vec<(&str, Vec<&Member>)> {
             .iter()
             .map(|r| (r.name.as_str(), r.members.iter().collect())),
     );
+    out.extend(board.unused.iter().filter_map(|u| match u {
+        cuprite_front::Unused::Nc(ms) => Some(("nc", ms.iter().collect())),
+        cuprite_front::Unused::Mode { .. } => None,
+    }));
     out
 }
 
@@ -171,16 +175,20 @@ fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
                 return Err(Failure::not_built(what, &m.at));
             };
             let word = m.pin.split('.').next().unwrap_or_default();
-            if !body.ports.iter().any(|p| p.name == word) {
+            // a port `on` a connector is no port of its instance (7.3, decision N14-M255)
+            let own = |p: &&cuprite_front::Port| p.name == word && p.on.is_empty();
+            if !body.ports.iter().any(|p| own(&p)) {
                 let path = format!("{}.{}", m.part, m.pin);
-                let ports = if body.ports.is_empty() {
+                let usable: Vec<&str> = body
+                    .ports
+                    .iter()
+                    .filter(|p| p.on.is_empty())
+                    .map(|p| p.name.as_str())
+                    .collect();
+                let ports = if usable.is_empty() {
                     "no ports".to_owned()
                 } else {
-                    body.ports
-                        .iter()
-                        .map(|p| p.name.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ")
+                    usable.join(", ")
                 };
                 let args = [
                     ("net", list),
@@ -190,17 +198,22 @@ fn check_reach(board: &Board, modules: &[Module]) -> Result<(), Failure> {
                 ];
                 return Err(Failure::user("C53135", &m.at, &args));
             }
-            let named = m.pin.split_once('.').is_some_and(|(port, role)| {
-                port_roles(body)
-                    .iter()
-                    .any(|(p, roles)| *p == port && roles.contains(&role))
-            });
-            if !named {
+            let listed = port_roles(body).into_iter().find(|(p, _)| *p == word);
+            let Some((_, roles)) = listed else {
                 let what = format!(
                     "the member `{}.{}` of a module instance: not one role of a port of a listed proto",
                     m.part, m.pin
                 );
                 return Err(Failure::not_built(what, &m.at));
+            };
+            let Some((_, role)) = m.pin.split_once('.') else {
+                let member = format!("{}.{}", m.part, m.pin);
+                let roles = roles.join(", ");
+                let args = [("member", member.as_str()), ("roles", roles.as_str())];
+                return Err(Failure::user("C50104", &m.at, &args));
+            };
+            if !roles.contains(&role) {
+                return Err(unresolved(&format!("{}.{}", m.part, m.pin), &m.at));
             }
         }
     }

@@ -31,7 +31,7 @@ macro_rules! insert_names {
 }
 
 /// Everything a claim may name at its root.
-fn declared(board: &Board) -> BTreeSet<&str> {
+pub(crate) fn declared(board: &Board) -> BTreeSet<&str> {
     let mut out: BTreeSet<&str> = BUILTIN.into_iter().collect();
     insert_names!(out, board; parts, ports, insts, module_insts, nets, rails, refs, modes, axes, buses, chains);
     out.extend(board.testpoints.iter().map(String::as_str));
