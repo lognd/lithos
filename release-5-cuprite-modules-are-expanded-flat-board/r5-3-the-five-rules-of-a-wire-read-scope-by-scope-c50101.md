@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:14Z"
-updated = "2026-12-31T18:19:06Z"
+updated = "2026-12-31T23:27:51Z"
 idempotency_key = "designer-r5-3"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/data/wires.txt"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/reports/erc_incomplete_netlist/**", "crates/cuprite/cuprite-board/tests/data/wires.txt", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/lib.rs", "crates/cuprite/cuprite-front/src/waiver.rs", "docs/spec/CODES.md"]
@@ -20,7 +20,7 @@ target = "01MANV4ENKVPGW253MGAH5QKSQ"
 
 [[acceptance]]
 text = "a test runs the refuse sides of C53133_*, C53136_*, C53138_*, C53139_*, C53140_*, C50201_undriven_input__ground_against_safe, C50401_rail_source__nothing_behind_a_port, C50401_rail_source__fed_by_an_instance_too, C50101_unconnected_pin__module_* and C50101_unconnected_pin__net_of_open_roles"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "on each of the 214 boards of wires.txt the first finding is one of those listed for it, with its position, and a board listed as accepted gets none of these codes"
