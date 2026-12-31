@@ -403,3 +403,39 @@ fn the_placeholder_scan_finds_a_name_and_ignores_a_comparison() {
     assert_eq!(unfilled("a < b and c > d"), None);
     assert_eq!(unfilled("x <= 3"), None);
 }
+
+/// The refuse side of each case the five rules of a wire own raises the code of the case, at the
+/// place its `expect.toml` names.
+#[test]
+fn refuse_sides_of_release_5_wires() {
+    let pk = packages();
+    for name in [
+        "C53133_nets_joined_by_block",
+        "C53133_nets_joined_by_block__in_a_module",
+        "C53136_net_kind_conflict",
+        "C53136_net_kind_conflict__switched_ground",
+        "C53136_net_kind_conflict__two_levels_apart",
+        "C53138_net_type_missing",
+        "C53138_net_type_missing__gate_left_open",
+        "C53138_net_type_missing__nothing_outside",
+        "C53139_board_only_clause_in_module",
+        "C53140_net_clauses_differ",
+        "C50201_undriven_input__ground_against_safe",
+        "C50401_rail_source__nothing_behind_a_port",
+        "C50401_rail_source__fed_by_an_instance_too",
+        "C50101_unconnected_pin__module_inner_side",
+        "C50101_unconnected_pin__module_optional_role",
+        "C50101_unconnected_pin__module_optional_role_outside",
+        "C50101_unconnected_pin__module_signal_role",
+        "C50101_unconnected_pin__net_of_open_roles",
+    ] {
+        let dir = corpus().join(name);
+        let case: toml::Table = read(&dir.join("expect.toml")).parse().expect("expect.toml");
+        let (rel, text) = board(&dir.join("refuse")).expect("refuse source");
+        assert!(
+            matches!(refuse_side(&case, &text, &rel, &pk), Side::Pass),
+            "{name}"
+        );
+        assert!(!NOT_RUN.contains(&name), "{name} is run");
+    }
+}
