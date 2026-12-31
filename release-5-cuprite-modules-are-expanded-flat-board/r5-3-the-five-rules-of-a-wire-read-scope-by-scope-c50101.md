@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:14Z"
-updated = "2026-12-31T23:27:51Z"
+updated = "2026-12-31T23:29:14Z"
 idempotency_key = "designer-r5-3"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/data/wires.txt"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/reports/erc_incomplete_netlist/**", "crates/cuprite/cuprite-board/tests/data/wires.txt", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/lib.rs", "crates/cuprite/cuprite-front/src/waiver.rs", "docs/spec/CODES.md"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "on each of the 214 boards of wires.txt the first finding is one of those listed for it, with its position, and a board listed as accepted gets none of these codes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "erc_incomplete_netlist has unused { din.sig }: nc; in its module and keeps its report"

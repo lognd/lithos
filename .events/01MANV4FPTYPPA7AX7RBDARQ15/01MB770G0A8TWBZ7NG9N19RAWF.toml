@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-31T23:29:14Z"
+digest = "3c7c68428642421fc000c2f8af7f568f743a0e5f161a7ce4d060856eb2b28019"
+exit_code = 0
+head = "9a80c0c25afd287e82482f42dadd8ff2a9240984"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ddfe87f2-214f-45bc-8360-d10635bc22cc with nextest profile: default
+    Starting 1 test across 223 binaries (2073 tests skipped)
+        PASS [  32.873s] cuprite-board::wires wires_txt_agrees
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  32.878s] 1 test run: 1 passed, 2073 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "wires_txt_agrees"
+size = 534
+status = "measured"
+test_count = 1
+tests_digest = "4e6645b2ae986514ea633912b9816359b9eb4657e139055cc3e7c5ffb0bf2482"
+at = "2026-12-31T23:29:14Z"
+actor = "logandapp"
+rev = 1
