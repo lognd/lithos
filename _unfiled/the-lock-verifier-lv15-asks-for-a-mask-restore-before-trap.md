@@ -7,9 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-25T14:06:10Z"
-updated = "2026-12-25T14:06:10Z"
+updated = "2026-12-31T15:12:40Z"
 idempotency_key = "lv15-no-restore-before-trap"
-labels = ["standalone"]
+labels = ["standalone", "creates:crates/quartzite/quartzite-lir"]
+scope = ["crates/quartzite/quartzite-lir"]
 
 [[acceptance]]
 text = "A lock body that reaches trap with the mask still raised is accepted by the verifier; a path to ret without the restore is still refused"
