@@ -8,14 +8,14 @@ class = "expedite"
 points = 2
 reporter = "logandapp"
 created = "2026-12-25T14:06:10Z"
-updated = "2026-12-31T15:14:03Z"
+updated = "2026-12-31T15:22:18Z"
 idempotency_key = "lv15-no-restore-before-trap"
 labels = ["standalone", "creates:crates/quartzite/quartzite-lir"]
 scope = ["crates/quartzite/quartzite-lir", "changelog.d/01MB6AK0Z52FMBQLV15TRAP00.fixed.md", "conformance/quartzite/_toolchain/lir/accept/mask_open_to_trap.lir", "crates/quartzite/quartzite-mid/tests/lock_exits.rs"]
 
 [[acceptance]]
 text = "A lock body that reaches trap with the mask still raised is accepted by the verifier; a path to ret without the restore is still refused"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "The tests with ret stay as they are and pass"
