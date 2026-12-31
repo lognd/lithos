@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-lir"]
+new = ["crates/quartzite/quartzite-lir", "changelog.d/01MB6AK0Z52FMBQLV15TRAP00.fixed.md", "conformance/quartzite/_toolchain/lir/accept/mask_open_to_trap.lir", "crates/quartzite/quartzite-mid/tests/lock_exits.rs"]
+at = "2026-12-31T15:14:03Z"
+actor = "logandapp"
+rev = 1
