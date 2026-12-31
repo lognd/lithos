@@ -1,0 +1,1 @@
+Spec: Release 5 rows R5-01 to R5-04 (two sides of one wire, the flat board, what a module may hold, what a module says), the codes C53133 and C53136 to C53141 and the net type word inherited are written down; 32 cases stand under conformance/cuprite, and the 17 whose code cup raises already wait in NOT_RUN. The rules are not built yet.
