@@ -119,7 +119,11 @@ fn module_port_without_transient_is_read() {
     let start = text.find("module chan").expect("module");
     let end = text.find("board t").expect("board");
     let text = format!("{}{NO_TRANSIENT}\n{}", &text[..start], &text[end..]);
-    compile(&text).expect("a port with no record is read and placed");
+    let c = compile(&text).expect("a port with no record is read and placed");
+    assert!(
+        !c.erc.complete,
+        "a module instance is not a complete netlist"
+    );
 }
 
 #[test]

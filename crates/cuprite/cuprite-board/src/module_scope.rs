@@ -107,6 +107,22 @@ fn facet_of(
     (resolved.generic.is_none() && !resolved.facet.pins.is_empty()).then_some(resolved.facet)
 }
 
+/// Every name a module body declares or aliases.
+fn own_names<'a>(body: &'a Board, file: &'a Board) -> BTreeSet<&'a str> {
+    let lists: [Vec<&str>; 5] = [
+        body.parts.iter().map(|p| p.name.as_str()).collect(),
+        body.ports.iter().map(|p| p.name.as_str()).collect(),
+        body.insts.iter().map(|i| i.name.as_str()).collect(),
+        body.module_insts.iter().map(|i| i.name.as_str()).collect(),
+        file.uses
+            .iter()
+            .chain(&body.uses)
+            .map(|(a, _)| a.as_str())
+            .collect(),
+    ];
+    lists.into_iter().flatten().collect()
+}
+
 /// `R20201` for the members, testpoint nets, boot parts and `require` names of one module body.
 fn names(
     m: &Module,
@@ -114,12 +130,7 @@ fn names(
     file: &Board,
     facets: &BTreeMap<&str, Vec<Facet>>,
 ) -> Vec<(Pos, Failure)> {
-    let mut own: BTreeSet<&str> = BTreeSet::new();
-    own.extend(body.parts.iter().map(|p| p.name.as_str()));
-    own.extend(body.ports.iter().map(|p| p.name.as_str()));
-    own.extend(body.insts.iter().map(|i| i.name.as_str()));
-    own.extend(body.module_insts.iter().map(|i| i.name.as_str()));
-    own.extend(file.uses.iter().chain(&body.uses).map(|(a, _)| a.as_str()));
+    let own = own_names(body, file);
     let mut out = Vec::new();
     for mem in members(body) {
         let name = head(&mem.part);
@@ -260,6 +271,13 @@ pub(crate) fn check(file: &Board, facets: &BTreeMap<&str, Vec<Facet>>) -> Result
     if let Some((_, at)) = file.parts.iter().find_map(|p| p.when.clone()) {
         return Err(Failure::not_built("`when` on a part of the board", &at));
     }
+    earliest(entries(file))?;
+    boots(file, file, "", None, &mut BTreeMap::new())?;
+    earliest(named(file, facets))
+}
+
+/// `C53137` and `C53141` of the board and of every module body read.
+fn entries(file: &Board) -> Vec<(Pos, Failure)> {
     let mut found = suffixes(&file.name, file, false);
     for m in &file.modules {
         let Some(body) = &m.body else {
@@ -268,8 +286,11 @@ pub(crate) fn check(file: &Board, facets: &BTreeMap<&str, Vec<Facet>>) -> Result
         found.extend(board_only(m, body));
         found.extend(suffixes(&m.name, body, true));
     }
-    earliest(found)?;
-    boots(file, file, "", None, &mut BTreeMap::new())?;
+    found
+}
+
+/// `R20201` of every module body read, and of the axes the placed modules name.
+fn named(file: &Board, facets: &BTreeMap<&str, Vec<Facet>>) -> Vec<(Pos, Failure)> {
     let mut found = Vec::new();
     for m in &file.modules {
         if let Some(body) = &m.body {
@@ -277,5 +298,5 @@ pub(crate) fn check(file: &Board, facets: &BTreeMap<&str, Vec<Facet>>) -> Result
         }
     }
     found.extend(axes(file));
-    earliest(found)
+    found
 }
