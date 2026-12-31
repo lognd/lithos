@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-31T16:08:40Z"
+digest = "76bd23776b1eec8ec400e0636ac31eb1f874c2c54272248073ee186dd878fc7c"
+exit_code = 0
+head = "8747064b89f7848566de2c7d148a6eaeabae2322"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 85d4adfb-d6b7-4e3c-93a4-e05795ccfaa8 with nextest profile: default
+    Starting 1 test across 222 binaries (2068 tests skipped)
+        PASS [   0.022s] lithos-conformance::corpus the_q34123_cases_pair_an_empty_error_handler_with_a_return
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.027s] 1 test run: 1 passed, 2068 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "the_q34123_cases_pair_an_empty_error_handler_with_a_return"
+size = 582
+status = "measured"
+test_count = 1
+tests_digest = "20d802a0ddbec1654dfa0d3acfa2f38df9d20bbfedf0f7041c2d14a762d6d9bf"
+at = "2026-12-31T16:08:40Z"
+actor = "logandapp"
+rev = 1
