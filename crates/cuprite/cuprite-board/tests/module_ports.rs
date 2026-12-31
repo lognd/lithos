@@ -38,6 +38,14 @@ fn board(proto: &str, members: &str) -> String {
     )
 }
 
+/// The code of the first diagnostic of a refusal.
+fn first_code(out: Result<Compiled, Failure>) -> String {
+    match out {
+        Err(Failure::User(ds)) => ds[0].code().to_string(),
+        other => panic!("a refusal with a code was expected: {other:?}"),
+    }
+}
+
 #[test]
 fn a_signal_role_of_an_instance_port_is_a_net_member() {
     let c = compile(&board("Signal.in", "u1.o, ch.din.sig")).expect("accepted");
@@ -67,13 +75,13 @@ fn a_signal_role_of_an_instance_port_left_in_no_list_is_c50101() {
 #[test]
 fn a_role_the_proto_does_not_have_stays_not_built() {
     let out = compile(&board("Signal.in", "u1.o, ch.din.nope"));
-    assert!(matches!(out, Err(Failure::NotBuilt { .. })), "{out:?}");
+    assert_eq!(first_code(out), "R20201");
 }
 
 #[test]
 fn a_port_with_no_role_word_stays_not_built() {
     let out = compile(&board("Signal.in", "u1.o, ch.din"));
-    assert!(matches!(out, Err(Failure::NotBuilt { .. })), "{out:?}");
+    assert_eq!(first_code(out), "C50104");
 }
 
 #[test]
@@ -92,12 +100,32 @@ fn a_word_that_is_no_port_is_still_c53135() {
 
 #[test]
 fn an_instance_role_in_two_nets_is_c53146() {
-    let text = board("Signal.in", "u1.o, ch.din.sig")
-        .replace("\n}\n", "\n  net e: push_pull { ch.din.sig }\n}\n");
-    let tail = text.rfind("net e").is_some();
-    assert!(tail, "the edit applies");
+    let mut text = board("Signal.in", "u1.o, ch.din.sig");
+    let end = text.rfind("\n}\n").expect("the board closes");
+    text.insert_str(end, "\n  net e: push_pull { ch.din.sig }");
     let Err(Failure::User(ds)) = compile(&text) else {
         panic!("a role in two nets must be refused");
     };
     assert_eq!(ds[0].code().to_string(), "C53146");
+}
+
+/// A board that places a module whose port has no record, and whose body is therefore read.
+const NO_TRANSIENT: &str = "module chan() {\n  port din: Signal.in\n  \
+    part c: fx_in;\n  net d_in: push_pull { din.sig, c.i }\n}\n";
+
+#[test]
+fn module_port_without_transient_is_read() {
+    let text = board("Signal.in", "u1.o, ch.din.sig");
+    let start = text.find("module chan").expect("module");
+    let end = text.find("board t").expect("board");
+    let text = format!("{}{NO_TRANSIENT}\n{}", &text[..start], &text[end..]);
+    compile(&text).expect("a port with no record is read and placed");
+}
+
+#[test]
+fn names_are_resolved_in_a_module_no_board_places() {
+    let text = "use lib.fx.fx_in;\nmodule spare() {\n  part c: fx_in;\n  net n: push_pull { ghost.x, c.i }\n}\n\n\
+         board t rev a {\n  boundary { temp_amb: -20degC..=60degC source \"fixture\" }\n  \
+         derating: none;\n  layout: none source \"fixture\";\n  power_mode run;\n}\n";
+    assert_eq!(first_code(compile(text)), "R20201");
 }

@@ -18,11 +18,11 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 30] = [
+const CHECKED: [&str; 32] = [
     "C50101", "C50102", "C50103", "C50301", "C50302", "C50401", "C50402", "C51001", "C51002",
     "C51003", "C51201", "C51301", "C51401", "C52201", "C52601", "C53108", "C53110", "C53113",
-    "C53114", "C53117", "C53118", "C53119", "C53120", "C53126", "C53131", "C53135", "C53146",
-    "C53816", "C53817", "R20201",
+    "C53114", "C53117", "C53118", "C53119", "C53120", "C53126", "C53131", "C53135", "C53137",
+    "C53141", "C53146", "C53816", "C53817", "R20201",
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground, and the
@@ -36,8 +36,7 @@ const CHECKED: [&str; 30] = [
 ///
 /// Release 5 (N14-M254 to N14-M256): these wait for the expansion of modules (R5-4), the reader
 /// of `nc` (R5-2) and two rules on nets (R5-9). Each ticket takes its own out.
-const NOT_RUN: [&str; 21] = [
-    "C53146_pin_in_two_nets__nc",
+const NOT_RUN: [&str; 16] = [
     "C50302_pull_path_count__one_pin",
     "C51002_bus_rise_time_slow__two_pieces_of_copper",
     "C50101_unconnected_pin__module_inner_side",
@@ -50,10 +49,6 @@ const NOT_RUN: [&str; 21] = [
     "C50401_rail_source__nothing_behind_a_port",
     "C50402_power_in_unrailed__in_module",
     "C50402_power_in_unrailed__supply_port_left_open",
-    "C53117_boot_incomplete__given_twice",
-    "C53135_reach_into_block__port_on_a_connector",
-    "R20201_name_unresolved__axis_of_the_board",
-    "R20201_name_unresolved__name_of_the_board_in_a_module",
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50301_driver_contention__fpga_input_on_ground",
     "C50101_unconnected_pin__fpga_port_unbound",
@@ -293,6 +288,33 @@ fn every_case_of_a_checked_code_passes_both_runs() {
     let (seen, bad) = run();
     assert!(seen.len() >= 39, "{seen:?}");
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// The refuse side of each case the Release 5 reader owns raises the code of the case, at the
+/// place its `expect.toml` names.
+#[test]
+fn refuse_sides_of_release_5_reader() {
+    let pk = packages();
+    for name in [
+        "C53137_board_only_entry_in_module",
+        "C53137_board_only_entry_in_module__chassis",
+        "C53137_board_only_entry_in_module__todo",
+        "C53141_suffix_on_port_role",
+        "C53135_reach_into_block__port_on_a_connector",
+        "C53117_boot_incomplete__given_twice",
+        "R20201_name_unresolved__axis_of_the_board",
+        "R20201_name_unresolved__name_of_the_board_in_a_module",
+        "C53146_pin_in_two_nets__nc",
+    ] {
+        let dir = corpus().join(name);
+        let case: toml::Table = read(&dir.join("expect.toml")).parse().expect("expect.toml");
+        let (rel, text) = board(&dir.join("refuse")).expect("refuse source");
+        assert!(
+            matches!(refuse_side(&case, &text, &rel, &pk), Side::Pass),
+            "{name}"
+        );
+        assert!(!NOT_RUN.contains(&name), "{name} is run");
+    }
 }
 
 /// The check is not vacuous: a wrong `at` or a message the diagnostic does not carry fails the
