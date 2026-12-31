@@ -428,6 +428,7 @@ cuprite	rail	R	head	-	-	-	-	`rail`: a supply-voltage net with exactly one source
 cuprite	ground	R	head	-	-	-	-	`ground`: the return net every rail is measured against	guessable		cuprite 7.3	v0	named
 cuprite	open_drain	T	type	-	-	-	-	net type: members only pull low and a pull-up sets the high level (`net sda1: open_drain { .. }`)	weak		cuprite 7.3	v0	-
 cuprite	push_pull	T	type	-	-	-	-	net type: one active driver sets both levels	weak		cuprite 7.3	v0	-
+cuprite	inherited	T	type	-	-	-	-	net type inside a module: the net outside the port says the type (`net d: inherited { din.sig, c.i }`)	guessable		cuprite 7.3	v0	-
 cuprite	analog	T	type	-	-	-	-	net type: a net of passive or analog pins with no logic driver	weak		cuprite 7.3	v0	-
 cuprite	strap	T	type	-	-	-	-	net type: a net holding a pin at a fixed level by a pull resistor (boot pins, board identity)	weak		cuprite 7.3	v0	-
 cuprite	as	C	clause	net member	-	-	-	`<pin> as <function>` on a membership line: the pin's alternate function, a row of the part's pin-mux table (`C52201 af_illegal`)	guessable	alt|af	cuprite 7.3	v0	-

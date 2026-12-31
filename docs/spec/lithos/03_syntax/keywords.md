@@ -491,6 +491,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | cuprite | `generated` | std | value | value of a facet header `document.sha256` in a conformance fixture package only (cuprite 7.3b, Header) | weak | cuprite 7.3b |
 | cuprite | `hold` | C | clause | the settle time a calibration row holds before it samples (`hold 100us`) | guessable | cuprite 7.3 |
 | cuprite | `identity` | F | key | board identity: `identity: strap([<pin>, ..], levels: [..]) \| otp(<part>, <field>, <value>) \| none(because: "..");` (cuprite 7.3, Board identity and net roles) | guessable | cuprite 7.3 |
+| cuprite | `inherited` | T | type | net type inside a module: the net outside the port says the type (`net d: inherited { din.sig, c.i }`) | guessable | cuprite 7.3 |
 | cuprite | `otp` | std | value | a one-time-programmable identity source, `otp(<part>, <field>, <value>)` (cuprite 7.3) | weak | cuprite 7.3 |
 | cuprite | `pull` | C | clause | `as <row> pull(up\|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81) | guessable | cuprite 7.3 |
 | cuprite | `samples` | C | clause | the count unit of a calibration window (`>= 64 samples`) | guessable | cuprite 7.3 |

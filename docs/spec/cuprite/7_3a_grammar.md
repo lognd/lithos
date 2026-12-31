@@ -44,7 +44,7 @@ value_src     := "strap" "(" qualified ("," qualified)* ["," "levels" ":" "[" le
                | "register" "(" qualified ("," qualified)* ["," "reset" ":" expr] ")"                       // register fields (an option word is a register); reset: the value before the first write
                | "otp" "(" qualified ["," expr] ")"                                                         // a one-time-programmable field and, at `identity`, the value written at manufacture
                | "fixed" ["(" expr ")"]                                                                     // no choice exists; the value where the site needs one
-               | "host" "(" ident ["," "over" ":" ident] ")"                                                    // written by another part of the board, over a named bus or port; `boot.loaded_by` only
+               | "host" "(" qualified ["," "over" ":" qualified] ")"                                                    // written by another part of the board, over a named bus or port; `boot.loaded_by` only
 level         := "low" | "high"
 ```
 
@@ -53,7 +53,7 @@ level         := "low" | "high"
 ```
 board_decl    := "board" ident "rev" rev_word "{" board_entry* "}"
 rev_word      := ident | digits                                  // a, b, r1, p0, 2
-module_decl   := "module" ident "(" [param_decl ("," param_decl)*] ")" [proves_clause] "{" board_entry* "}"
+module_decl   := "module" ident "(" [param_decl ("," param_decl)*] ")" [proves_clause] "{" board_entry* "}"    // an entry that speaks of the whole board is C53137 board_only_entry_in_module (7.3)
 param_decl    := ident ":" type                                    // a quantity type; a parameter that names a part or a part list is `Part` or `[Part]` (std patterns in v0; a user module with such a parameter is v0.5)
 proves_clause := "proves" "[" ident ("," ident)* "]" "over" record
 inst_decl     := "inst" ident "=" (ident | package_path) "(" [named_args] ")" [source_cl] [assumed_sfx] ";"   // a module instance, or a std pattern (std.half_bridges, std.chopper, std.low_side_switch, std.one_shot; 7.3 Structures); every parameter supplied (C53108 module_param_missing)
@@ -91,7 +91,7 @@ pin_bind      := ident ":" (pos | "[" pos ("," pos)* "]")    // one role on one 
 pos           := digits | ident                              // a position name of the connector facet: 1, a5, a4b9, shell
 
 net_decl      := "net" ident ":" net_type ["edge" band] ["arbitrated_by" (subject_ref | ident)] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // an empty body only when `series` lines place every pin (v0.5); edge: the required edge rate, documentation (7.3); arbitrated_by: E3, 7.11 (before the body)
-net_type      := "push_pull" | "open_drain" | "analog" | "strap"
+net_type      := "push_pull" | "open_drain" | "analog" | "strap" | "inherited"    // inherited: in a module, the net outside the port says the type (7.3, Two sides of one wire)
 rail_decl     := "rail" ident "from" (qualified | "[" qualified ("," qualified)* "]") ["arbitrated_by" (subject_ref | qualified)] "{" [member_ref ("," member_ref)* [","]] "}" trailer*
                // one production (decision N14-C110). A list names every feeding path; it is legal when at most one feeding path that is not a `forward` model conducts at each case point (7.3 Conduction paths, rule 5).
                // arbitrated_by: the fallback when no `when`, state or facet `one_of` fact proves that; the named subject then owes the proof. An empty body only when `series` lines place every pin (v0.5, N14-C102).
@@ -101,15 +101,15 @@ series_part   := indexed ["(" ident "," ident ")"]                              
 bus_decl      := "bus" ident ":" proto_path record ["except" "[" ident ("," ident)* "]"] [assumed_sfx] ";"   // v0.5 (7.21); on an instance or a bus only `assumed(net_unreachable, ..)` is legal (decision N14-L901)
 member_ref    := qualified ["as" qualified ["pull" "(" ("up" | "down") ")"]] ["active_low"]   // u2.pb9 as i2c1.sda; u2.pa10 as usart1.rx pull(up) (7.3 `af`, decision N14-C81); j3.1 (connector position)
 unused_decl   := "unused" ident ["{" ident ("," ident)* [","] "}"] ":" ("analog" | "pull_down" | "drive_low") ";"   // the unnetted `signal` pins of one part; with a pin list, exactly those pins (decision N14-C70)
-               | "unused" "{" qualified ("," qualified)* [","] "}" ":" "nc" ";"                                     // left unconnected on purpose: a part pin, or a role of a board port (`usb.vbus`; 7.6, decision N14-C82); replaces `no_connect { }` (decision N14-C118)
+               | "unused" "{" qualified ("," qualified)* [","] "}" ":" "nc" ";"                                     // left unconnected on purpose: a part pin, or a role of a port: of the board (`usb.vbus`; 7.6, decision N14-C82), of an instance, of the module itself (7.3); replaces `no_connect { }` (decision N14-C118)
 bond_decl     := "bond" qualified "->" qualified "at" qualified ";"   // 7.7
 parasitic_decl := "parasitic" qualified record [source_cl] [";"]
-sequence_decl := "sequence" ident "before" ident source_cl ";"
-axis_decl     := "axis" ident ":" "[" ident ("," ident)* "]" ["on" ident] (";" | "{" gang ("," gang)* [","] "}")   // 7.4 (decision N14-C108); on <connector>: the points name what is mated there
+sequence_decl := "sequence" qualified "before" qualified source_cl ";"      // a path names a rail inside an instance, here and in `boot`, `host(..)` and `axis .. on` (7.3)
+axis_decl     := "axis" ident ":" "[" ident ("," ident)* "]" ["on" qualified] (";" | "{" gang ("," gang)* [","] "}")   // 7.4 (decision N14-C108); on <connector>: the points name what is mated there
 gang          := qualified ":" "[" ident ("," ident)* "]"      // <part>.<state> (a facet `states` entry), or <net>.level with low | high; one value per axis point, in order
 power_mode_decl := "power_mode" mode_head+ (record | ";")            // power_mode run { u2: run(sysclk: 170MHz), u3: normal }; several heads share the one map (decision N14-C120)
 mode_head     := ident ["(" named_args ")"]                          // a name; the parameter schema of drive, brake, coast, cranking and fault_safe is std.modes (7.3)
-boot_decl     := "boot" ident "{" boot_field ("," boot_field)* [","] "}"     // one per programmable part (decision N14-C112); mode, debug and reset each exactly once (C53117 boot_incomplete; decision N14-C66)
+boot_decl     := "boot" qualified "{" boot_field ("," boot_field)* [","] "}"     // one per programmable part (decision N14-C112); mode, debug and reset each exactly once (C53117 boot_incomplete; decision N14-C66)
 boot_field    := "mode" ":" (boot_row | "[" boot_row ("," boot_row)* "]")
                | "loaded_by" ":" value_src                                   // host(..): the part is configured by another part of the board
                | "debug" ":" (ident ["on" "{" qualified ("," qualified)* "}"] | "none" "(" "because" ":" string ")")   // ident: a key of the part facet's `debug` section (swd, jtag, isp, updi, sdi, uart_loader); on { }: only for a part whose debug pins remap
@@ -126,7 +126,7 @@ Formatting (no grammar change): `lithos fmt` writes one member per line when a m
 
 ```
 part_list     := "[" indexed ("," indexed)* "]"
-indexed       := ident ["[" digits "]"]
+indexed       := ident ["[" digits "]"] ("." ident ["[" digits "]"])*         // a path into an instance: `stage shunt = ch_a.rs;`
 
 sense_chain_decl := "sense_chain" ident ":" type_ident "{" chain_stmt* "}"
 chain_stmt    := "stage" ident "=" stage_expr ";"
@@ -162,7 +162,7 @@ require <row_kind> [<subject>]: <claim> [ref .pad | .junction] [source ".."] [pr
 |---|---|---|---|
 | `hard_fault` | `require hard_fault: off(<actuator>, ..) within <t> source ".." proved_by <unit>;` | `cuprite:<board>.hard_fault` | CU-B2 row 1 |
 | `heartbeat` | `require heartbeat: beats(board.<net>, interval: <= <t>, hold_off: >= <t>) source ".." proved_by <unit>;` | `cuprite:<board>.heartbeat` | CU-B2 row 2 |
-| `duty_max` | `require duty_max <chain>: <= board.<chain>.duty_max_allowed proved_by <unit>;` | `cuprite:<board>.duty_max.<chain>` | H1 |
+| `duty_max` | `require duty_max <chain>: <= board.<chain>.duty_max_allowed proved_by <unit>;` (in a module without `board.`, 7.3) | `cuprite:<board>.duty_max.<chain>` | H1 |
 | `progress` | `require progress <name>: on <obs> within <t> [when <expr>] proved_by <unit>;` | `cuprite:<board>.progress.<name>` | H14 |
 | `phase_limit` | `require phase_limit: i_phase(<bridge>) <= <i> source ".." proved_by <unit>;` | `cuprite:<board>.<bridge>.phase_limit` | CU-B6 |
 | `drive_limit` | `require drive_limit <port>: <band> source "..";` | `cuprite:<board>.drive_limit.<port>` | CU-B3 |
