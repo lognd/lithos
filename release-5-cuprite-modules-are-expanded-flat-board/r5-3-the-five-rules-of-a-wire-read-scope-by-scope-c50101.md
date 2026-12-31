@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:14Z"
-updated = "2026-12-31T23:29:14Z"
+updated = "2026-12-31T23:29:52Z"
 idempotency_key = "designer-r5-3"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/data/wires.txt"]
 scope = ["crates/cuprite/cuprite-board/**", "conformance/cuprite/reports/erc_incomplete_netlist/**", "crates/cuprite/cuprite-board/tests/data/wires.txt", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/lib.rs", "crates/cuprite/cuprite-front/src/waiver.rs", "docs/spec/CODES.md"]
@@ -28,7 +28,7 @@ bound = true
 
 [[acceptance]]
 text = "erc_incomplete_netlist has unused { din.sig }: nc; in its module and keeps its report"
-bound = false
+bound = true
 +++
 
 Rules: 7.3 Two sides of one wire (a) to (e). One pass over the instances of each scope, no expansion: a few facts are kept for each net of a module that a port leads out of (kind, safe, edge, feeding pins, no pin or one or more, may that one be left open, named by an entry or not), inner modules first (PROOF.md 8). Oracle: RELEASE_5/cupflat.py check. Red tests: wires_txt_agrees; refuse_sides_of_release_5_wires.
