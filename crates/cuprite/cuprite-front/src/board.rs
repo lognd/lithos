@@ -959,16 +959,24 @@ fn rail(
     })
 }
 
+/// The kind word of a reference: one of the three the board reads.
+fn reference_kind(c: &mut Cursor<'_>) -> Result<String, Failure> {
+    let at = c.pos();
+    match c.word()? {
+        kind @ ("ground" | "chassis" | "pe") => Ok(kind.to_owned()),
+        other => Err(Failure::not_built(
+            format!("a reference of kind `{other}`"),
+            &at,
+        )),
+    }
+}
+
+// frob:accept DUP002 because="reference reads one record's fields from a cursor like net, rail, part and port; the tail matches in shape while the fields differ; drop when frob ~ZQQAAW6 ships"
 fn reference(c: &mut Cursor<'_>, at: Pos) -> Result<Reference, Failure> {
     let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
-    let kind_at = c.pos();
-    let kind = c.word()?.to_owned();
-    if !matches!(kind.as_str(), "ground" | "chassis" | "pe") {
-        let what = format!("a reference of kind `{kind}`");
-        return Err(Failure::not_built(what, &kind_at));
-    }
+    let kind = reference_kind(c)?;
     let members = if c.peek() == "{" {
         members(c)?
     } else {
@@ -1271,6 +1279,7 @@ fn generic_body(c: &mut Cursor<'_>) -> Result<Vec<GenericField>, Failure> {
     Ok(out)
 }
 
+// frob:accept DUP002 because="part reads one record's fields from a cursor like net, rail, reference and bus; the tail matches in shape while the fields differ; drop when frob ~ZQQAAW6 ships"
 fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     let name_at = c.pos();
     let name = c.word()?.to_owned();
