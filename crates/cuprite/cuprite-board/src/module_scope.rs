@@ -109,18 +109,23 @@ fn facet_of(
 
 /// Every name a module body declares or aliases.
 fn own_names<'a>(body: &'a Board, file: &'a Board) -> BTreeSet<&'a str> {
-    let lists: [Vec<&str>; 5] = [
-        body.parts.iter().map(|p| p.name.as_str()).collect(),
-        body.ports.iter().map(|p| p.name.as_str()).collect(),
-        body.insts.iter().map(|i| i.name.as_str()).collect(),
-        body.module_insts.iter().map(|i| i.name.as_str()).collect(),
-        file.uses
-            .iter()
-            .chain(&body.uses)
-            .map(|(a, _)| a.as_str())
-            .collect(),
-    ];
-    lists.into_iter().flatten().collect()
+    let mut own = BTreeSet::new();
+    for p in &body.parts {
+        own.insert(&p.name[..]);
+    }
+    for p in &body.ports {
+        own.insert(&p.name[..]);
+    }
+    for i in &body.insts {
+        own.insert(&i.name[..]);
+    }
+    for i in &body.module_insts {
+        own.insert(&i.name[..]);
+    }
+    for (alias, _) in file.uses.iter().chain(&body.uses) {
+        own.insert(&alias[..]);
+    }
+    own
 }
 
 /// `R20201` for the members, testpoint nets, boot parts and `require` names of one module body.
