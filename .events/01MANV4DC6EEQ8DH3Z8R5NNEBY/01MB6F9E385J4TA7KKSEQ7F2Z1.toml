@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["hunks_r5.py apply <root> 1, rows_r5.py apply <root> and tools/keywords_check.py docs/spec --write ran on the tree; the spec gates and the grammar gate pass", "the 33 case directories of RELEASE_5/conformance stand under conformance/cuprite; the stanza lint and the corpus tests of cuprite-board and regolith-syntax pass"]
+new = ["hunks_r5.py apply <root> 1, rows_r5.py apply <root> and tools/keywords_check.py docs/spec --write ran on the tree; the spec gates and the grammar gate pass", "the 32 case directories of RELEASE_5r/conformance (the package says 33 and holds 32) stand under conformance/cuprite; the stanza lint and the corpus tests of cuprite-board and regolith-syntax pass"]
+moved = [1, 0]
+at = "2026-12-31T16:35:19Z"
+actor = "logandapp"
+rev = 1
