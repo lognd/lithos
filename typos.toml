@@ -53,3 +53,6 @@ HSI = "HSI"
 UE = "UE"
 # STM32 ADC_CFGR field EXTEN (external trigger enable), RM0440 21.7.4.
 EXTEN = "EXTEN"
+# `afe` (analog front end) is a module name, `nd` a net name, in the cuprite-board twin boards.
+afe = "afe"
+nd = "nd"
