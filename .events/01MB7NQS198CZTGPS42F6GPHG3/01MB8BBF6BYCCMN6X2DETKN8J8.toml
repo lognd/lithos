@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T10:02:32Z"
+digest = "843cc0e0003161962afeaa6c78fb5a8fb72bb1090a684463743b0b036628c482"
+exit_code = 0
+head = "23f997b4b5197042e7a76388260bdf65d65db649"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 40s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8a9f65b5-4e9d-42ba-b815-55d093e5ae83 with nextest profile: default
+    Starting 1 test across 225 binaries (2100 tests skipped)
+        PASS [  18.814s] qz::examples_golden the_ten_examples_keep_their_image_bytes
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  18.824s] 1 test run: 1 passed, 2100 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "qz::examples_golden the_ten_examples_keep_their_image_bytes"
+size = 1876
+status = "measured"
+test_count = 1
+tests_digest = "9269bcfe9add0b23f599dbfc3435df340ae83e591398646192fc18a524457b3f"
+at = "2027-01-01T10:02:32Z"
+actor = "logandapp"
+rev = 1
