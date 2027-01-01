@@ -2,7 +2,8 @@
 id = "01MB7NQS198CZTGPS42F6GPHG3"
 title = "A golden of the image bytes of the ten examples guards refactors of the front readers"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "low"
 class = "expedite"
 points = 2
