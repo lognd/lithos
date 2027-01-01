@@ -9,7 +9,7 @@ points = 8
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:15Z"
-updated = "2027-01-01T00:12:40Z"
+updated = "2027-01-01T00:36:55Z"
 idempotency_key = "designer-r5-4"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/twins/**"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "crates/cuprite/cuprite-board/tests/twins/**", "conformance/cuprite/reports/erc_incomplete_netlist/expect_report.txt", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs"]
@@ -20,7 +20,7 @@ target = "01MANV4FPTYPPA7AX7RBDARQ15"
 
 [[acceptance]]
 text = "for each of the 38 directories of RELEASE_5/twins the values of board_netlist of modular.cup and of flat.cup are equal, order of the members and of the bonds included, when __ is read as . (h_phys and the source hash aside), and both print the same findings"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the entry module is gone from the not checked line, and a board with instances can print checked: no subject; the tests a_module_instance_makes_the_board_incomplete and a_signal_role_of_an_instance_port_is_a_net_member say the opposite"
