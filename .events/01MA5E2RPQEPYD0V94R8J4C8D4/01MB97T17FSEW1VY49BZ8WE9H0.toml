@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T18:22:15Z"
+digest = "d220058f77145761c8e611b4564524c34b8717d2c5cec45acf7c1a08d24a8065"
+exit_code = 0
+head = "de95de7c10064c29b632ebb7f9585a62aa7171e7"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 4da67156-8e94-45a9-8e6f-410fed3c9566 with nextest profile: default
+    Starting 1 test across 226 binaries (2110 tests skipped)
+        PASS [   0.125s] cuprite-board::undriven a_floating_ok_waiver_admits_the_net
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.127s] 1 test run: 1 passed, 2110 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_floating_ok_waiver_admits_the_net"
+size = 556
+status = "measured"
+test_count = 1
+tests_digest = "c619931abe8591321e33e3a95323081c3c0a59709032d5a1c61bd403ef9ce8a8"
+at = "2027-01-01T18:22:15Z"
+actor = "logandapp"
+rev = 1
