@@ -1,0 +1,14 @@
+# Golden image hashes of the ten examples: `<example> <member> sha256:<hex>`, the sha256 of the
+# loadable bytes of the image `qz build` writes, or `<example> no_image` when the build writes none.
+# Produced from the real build (test examples_golden, QZ_BLESS_EXAMPLES=1), not computed from source.
+# Re-bless only when an example or the code generator changes an image on purpose.
+adc_batt adc_batt sha256:07a406046f49e1c33040379a9c819eb491a5f151f7c210b20bbf081b09507db9
+apogee_fc firmware sha256:63f4cadbf963a3e0a1585593ef60da9d74847dfdd85ca39227368546dedaec59
+bldc_esc firmware sha256:f4f239273cbb23a1d9b9ee98a7d0c6635a37a20df134bd23174198453d15a027
+blinky blinky sha256:987b8413ea1a5b6cada0ce79d4e03ad85c0629e33ed46429f74f1a68158fb7e3
+button no_image
+fade fade sha256:3532d020a158b71532fb648183b29f882ef56962e01581492a619255c3149d7e
+grow_node firmware sha256:702e62305ad1f480a0613b6e2094a9aa18b186e0a1edc0370b72fb3d25277ad3
+hello hello sha256:7f016479e9b4c64b6d8c79cc02f07484e6c1b510cbf2760e78f137d0a6afbf97
+hello_blink blink sha256:987b8413ea1a5b6cada0ce79d4e03ad85c0629e33ed46429f74f1a68158fb7e3
+quad_fc firmware sha256:d8c28958d47283a9eb642f8b117f6dc068f6d5e16d477012f6a2a6d57b88d8e4
