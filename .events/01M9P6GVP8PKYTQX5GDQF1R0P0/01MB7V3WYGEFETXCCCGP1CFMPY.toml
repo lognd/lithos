@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/**"]
+new = ["docs/spec/**", "tools/tests/test_spec_docs.py"]
+at = "2027-01-01T05:21:14Z"
+actor = "logandapp"
+rev = 1
