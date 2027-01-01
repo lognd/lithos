@@ -9,10 +9,10 @@ points = 1
 parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-16T08:04:19Z"
-updated = "2027-01-01T17:07:37Z"
+updated = "2027-01-01T17:19:46Z"
 scope = ["docs/spec/DECISIONS.md", "changelog.d"]
 
 [[acceptance]]
 text = "codes_lint and the spec gate set pass on DECISIONS.md"
-bound = false
+bound = true
 +++
