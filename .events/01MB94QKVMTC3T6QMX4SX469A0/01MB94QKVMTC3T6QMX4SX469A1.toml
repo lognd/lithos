@@ -1,0 +1,14 @@
+kind = "create"
+title = "Code quality: regolith-num COH001 in tests/canonical.rs"
+type = "chore"
+category = "todo"
+priority = "low"
+points = 1
+parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
+idempotency_key = "split-W9V35W6-regolith-num"
+scope = ["crates/regolith/regolith-num/**"]
+acceptance = ["Given regolith-num, when frob check runs, then the COH001 finding in tests/canonical.rs (line 88 at filing) no longer appears, with no waiver, and regolith-num tests still pass"]
+body = "Split from ~W9V35W6. Lines may have moved; re-run frob check first."
+at = "2027-01-01T17:28:33Z"
+actor = "logandapp"
+rev = 1
