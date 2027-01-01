@@ -36,14 +36,9 @@ fn has_port_bands(module: &Module) -> bool {
 
 /// The names one placed module adds.
 fn names_of(module: &Module) -> Vec<String> {
-    let mut names = Vec::new();
-    if has_port_bands(module) {
-        names.push(format!("port_bands:{}", module.name));
-    }
-    if module.proves {
-        names.push(format!("proves:{}", module.name));
-    }
-    names
+    let bands = has_port_bands(module).then(|| format!("port_bands:{}", module.name));
+    let proves = module.proves.then(|| format!("proves:{}", module.name));
+    bands.into_iter().chain(proves).collect()
 }
 
 /// What the modules of `board` say and where nothing places them.
