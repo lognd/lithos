@@ -11,6 +11,8 @@ is built, read [Using qz](using_qz.md).
 - [rustup](https://rustup.rs). `rust-toolchain.toml` pins the compiler (1.98.0); rustup installs
   it on the first `cargo` command in the checkout.
 - A C linker for your host, as for any Rust program.
+- Python 3, for the specification gates that `tools/preland.sh` runs (see the checks below). Building
+  the compiler itself does not need it.
 
 There is no release and no package: building from this repository is the only way to get `qz`.
 CI builds and gates x86_64 Linux. arm64 macOS is supported and is not a gate: the `macos` workflow,
