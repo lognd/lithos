@@ -9,8 +9,12 @@ points = 3
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2027-01-01T04:31:07Z"
+updated = "2027-01-01T04:31:14Z"
 scope = ["crates/**", "grimble.toml"]
+
+[[acceptance]]
+text = "Given the four COH001 findings in regolith-uncertain tests/band.rs, when the tests run, then each test does one job and the same cases still pass"
+bound = false
 +++
 
 grimble check (0.533.4) code findings classified as code defects by ~QG50J2N. Fix or justify each; do not waive to lower the count. `LOG001` on crates/lithos/lithos-conformance/src/log.rs: it is that crate's logging layer but is not in grimble.toml `[log] modules`; add it there (config) rather than rewrite.

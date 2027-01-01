@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the four COH001 findings in regolith-uncertain tests/band.rs, when the tests run, then each test does one job and the same cases still pass"]
+moved = []
+at = "2027-01-01T04:31:14Z"
+actor = "logandapp"
+rev = 1
