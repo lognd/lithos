@@ -9,10 +9,10 @@ points = 1
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2027-01-01T04:30:22Z"
-updated = "2027-01-01T06:49:14Z"
+updated = "2027-01-01T07:06:53Z"
 scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs", "crates/quartzite/qz/tests/pwm_cases.rs"]
 
 [[acceptance]]
 text = "Given a triggered converter claim, when qz reports it, then no offset field exists in AdcMode::Triggered and the report line reads no 'offset 0 s'; the examples keep their images"
-bound = false
+bound = true
 +++
