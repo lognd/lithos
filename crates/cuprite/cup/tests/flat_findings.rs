@@ -98,7 +98,10 @@ fn a_waiver_counts_once_for_each_instance() {
     assert_eq!(out.status.code(), Some(1), "{shown}{}", text(&out.stderr));
     assert!(shown.contains("R26344"), "{shown}");
     assert!(shown.contains("8 counted waivers"), "{shown}");
+}
 
+#[test]
+fn a_ceiling_of_eight_admits_eight_instance_waivers() {
     let root = workspace("w8ok", &board(WAIVED, 8), "[policy]\nwaivers = 8\n");
     let out = cup(&root, &["check"]);
     assert_eq!(
