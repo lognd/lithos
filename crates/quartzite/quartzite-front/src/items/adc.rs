@@ -64,7 +64,6 @@ pub(super) fn read(
         let (timer, event, select) = route(rd, &p, &trigger.val, lets, failed)?;
         let mode = AdcMode::Triggered {
             trigger: (timer, event),
-            offset_s: Exact::from_int(0),
             select,
         };
         (mode, sample)
