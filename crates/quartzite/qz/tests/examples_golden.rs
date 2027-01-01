@@ -4,16 +4,15 @@
 //! readers that moves one byte of any image fails the case of that example; an example that does
 //! not build is recorded as such and must keep not building.
 //!
-//! The golden is produced from the current build, never computed from the source: run the test
-//! with `QZ_BLESS_EXAMPLES=1` to rewrite the file, and re-bless only when an example or the code
-//! generator changes an image on purpose.
+//! The golden is produced from the current build, never computed from the source: on a mismatch
+//! the test writes the image lines it got to `examples_golden.candidate.txt` beside the `qz`
+//! binary; copy it over the golden only when an example or the code generator changes an image on
+//! purpose. The board netlist of an example is made by the `cup` binary built next to `qz`.
 #![allow(clippy::doc_markdown)] // rule ids in prose
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use cuprite_board::compile_board;
-use cuprite_front::Source;
 use lithos_conformance::image::image_hash;
 use quartzite_corpus as corpus;
 
@@ -32,10 +31,15 @@ fn scratch_dir(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
-    let ns = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos());
-    std::env::temp_dir().join(format!("qz_sc_{tag}_{}_{ns}_{n}", std::process::id()))
+    bin_dir().join(format!("qz_golden_{tag}_{}_{n}", std::process::id()))
+}
+
+/// The directory of the `qz` binary of this build; `cup` is built beside it.
+fn bin_dir() -> PathBuf {
+    Path::new(env!("CARGO_BIN_EXE_qz"))
+        .parent()
+        .expect("a directory")
+        .to_path_buf()
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -57,54 +61,25 @@ fn clear_dir(dir: &Path) {
     }
 }
 
-/// What `cup check` does for the one board of a stress example: every `.cupp` file of every
-/// vendored package and the board file compile, and the netlist is written where `qz` reads it.
+/// `cup check` on the workspace: the netlist is written where `qz` reads it.
 fn cup_check(ws: &Path) {
-    fn cupp(dir: &Path, out: &mut Vec<PathBuf>) {
-        for p in entries(dir) {
-            if p.is_dir() {
-                cupp(&p, out);
-            } else if p.extension().is_some_and(|x| x == "cupp") {
-                out.push(p);
-            }
-        }
-    }
-    let mut texts: Vec<(String, String, String)> = Vec::new();
-    for pkg in entries(&ws.join("pkgs")) {
-        let name = pkg
-            .file_name()
-            .expect("a name")
-            .to_string_lossy()
-            .into_owned();
-        let mut files = Vec::new();
-        cupp(&pkg, &mut files);
-        files.sort();
-        for f in files {
-            let rel = f.strip_prefix(ws).expect("under ws");
-            let path = rel.display().to_string();
-            let text = std::fs::read_to_string(&f).unwrap_or_else(|e| panic!("{path}: {e}"));
-            texts.push((name.clone(), path, text));
-        }
-    }
-    let packages: Vec<(&str, Source<'_>)> = texts
-        .iter()
-        .map(|(n, path, text)| (n.as_str(), Source { path, text }))
-        .collect();
-    let boards: Vec<PathBuf> = entries(&ws.join("board"))
-        .into_iter()
-        .filter(|p| p.extension().is_some_and(|x| x == "cup"))
-        .collect();
-    assert_eq!(boards.len(), 1, "one board file");
-    let text = std::fs::read_to_string(&boards[0]).expect("the board");
-    let source = Source {
-        path: "board/example.cup",
-        text: &text,
-    };
-    let c = compile_board(source, &packages).unwrap_or_else(|e| panic!("cup check refused: {e:?}"));
-    let run = ws.join(".lithos/run/board/cuprite");
-    std::fs::create_dir_all(&run).expect("mkdir");
-    let file = format!("{}@{}.board_netlist.lart", c.board, c.rev);
-    std::fs::write(run.join(file), regolith_carry::print(&c.carry)).expect("write");
+    let cup = bin_dir().join(format!("cup{}", std::env::consts::EXE_SUFFIX));
+    assert!(
+        cup.is_file(),
+        "{}: build the workspace so `cup` exists beside `qz`",
+        cup.display()
+    );
+    let out = Command::new(&cup)
+        .arg("check")
+        .current_dir(ws)
+        .output()
+        .expect("cup runs");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "cup check refused: {}",
+        String::from_utf8_lossy(&[out.stdout, out.stderr].concat())
+    );
 }
 
 fn stress_copy(name: &str) -> PathBuf {
@@ -178,19 +153,19 @@ fn the_ten_examples_keep_their_image_bytes() {
     assert_eq!(names.len(), 10, "the golden covers ten examples: {names:?}");
     let got: Vec<String> = names.iter().flat_map(|n| example_lines(n)).collect();
     let body = format!("{}\n", got.join("\n"));
-    if std::env::var_os("QZ_BLESS_EXAMPLES").is_some() {
-        let header = "# Golden image hashes of the ten examples: `<example> <member> sha256:<hex>`, the sha256 of the\n# loadable bytes of the image `qz build` writes, or `<example> no_image` when the build writes none.\n# Produced from the real build (test examples_golden, QZ_BLESS_EXAMPLES=1), not computed from source.\n# Re-bless only when an example or the code generator changes an image on purpose.\n";
-        std::fs::write(golden_path(), format!("{header}{body}")).expect("write the golden");
-        return;
-    }
     let want = std::fs::read_to_string(golden_path()).expect("the committed golden");
     let want: Vec<&str> = want
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
         .collect();
     let want = format!("{}\n", want.join("\n"));
-    assert_eq!(
-        body, want,
-        "an example image moved; see the header of this test"
-    );
+    if body != want {
+        let header = "# Golden image hashes of the ten examples: `<example> <member> sha256:<hex>`, the sha256 of the\n# loadable bytes of the image `qz build` writes, or `<example> no_image` when the build writes none.\n# Produced from the real build (test examples_golden), not computed from source.\n# Re-bless only when an example or the code generator changes an image on purpose.\n";
+        let cand = bin_dir().join("examples_golden.candidate.txt");
+        std::fs::write(&cand, format!("{header}{body}")).expect("write the candidate");
+        panic!(
+            "an example image moved; the lines got are in {}\nwant:\n{want}got:\n{body}",
+            cand.display()
+        );
+    }
 }
