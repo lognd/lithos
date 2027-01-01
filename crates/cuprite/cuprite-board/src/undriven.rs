@@ -175,11 +175,13 @@ fn refusal(net: &Net, pin: &Member, case: &str) -> Failure {
 ///
 /// # Errors
 /// `C50201 undriven_input` for the first net, in source order, that has an input member and no
-/// driver in the worst case, and no `floating_ok` waiver.
+/// driver in the worst case, and no `floating_ok` waiver. A net of `open` (the flat board's nets
+/// that hold a shut side of an instance) is read as not read.
 pub(crate) fn check_undriven(
     board: &Board,
     pins: &Pins,
     count: usize,
+    open: &[String],
 ) -> Result<Vec<String>, Failure> {
     let mut unread = Vec::new();
     for net in board.nets.iter().take(count) {
@@ -194,7 +196,9 @@ pub(crate) fn check_undriven(
         if !reads(&parts) || driven(&parts) {
             continue;
         }
-        if parts.contains(&MemberRead::Unread) {
+        // a net that holds a shut port of an instance has lost a member in the flat step: what
+        // drove it is not read, so it is `unproved`, not refused
+        if parts.contains(&MemberRead::Unread) || open.contains(&net.name) {
             unread.push(format!("{}.member_unread", net.name));
             continue;
         }

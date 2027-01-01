@@ -1046,11 +1046,10 @@ fn compile_flat(
     let mut board;
     // One reader call serves both passes: the text as written, then the flat text.
     loop {
-        let text = flat
-            .as_ref()
-            .map_or(source.text, |f: &(String, Vec<String>, crate::flat::Origin)| {
-                f.0.as_str()
-            });
+        let text = flat.as_ref().map_or(
+            source.text,
+            |f: &(String, Vec<String>, crate::flat::Origin)| f.0.as_str(),
+        );
         board = read_board(Source {
             path: source.path,
             text,
@@ -1177,7 +1176,7 @@ fn compile_flat(
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins)?;
-    let undriven = crate::undriven::check_undriven(&board, &pins, hand_written)?;
+    let undriven = crate::undriven::check_undriven(&board, &pins, hand_written, &open)?;
     let mut e10 = crate::spi_mode::check_spi_modes(&mut board, &pins)?;
     e10.extend(crate::i2c_addr::check_i2c_addresses(&board, &pins)?);
     let e12 = crate::ground_reference::check_ground_references(&mut board, &pins)?;
