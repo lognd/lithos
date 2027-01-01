@@ -22,6 +22,7 @@ build  = { "x86_64-linux" = "sha256:00000000000000000000000000000000000000000000
 [quartzite]
 version = "0"
 
-# The workspace ceiling: button.qz counts one waiver, its missing identity strap.
+# The workspace ceiling: button.qz counts one waiver, its missing identity strap, and the board counts
+# two, its unreachable straps.
 [policy]
-waivers = 1
+waivers = 3
