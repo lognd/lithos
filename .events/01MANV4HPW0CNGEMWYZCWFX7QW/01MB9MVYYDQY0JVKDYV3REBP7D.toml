@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/CWFX7QW; scope: crates/cuprite/cuprite-board/**, crates/cuprite/cup/**; ttl 7200s"
+at = "2027-01-01T22:10:18Z"
+actor = "logandapp"
+rev = 1

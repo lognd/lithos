@@ -2,7 +2,7 @@
 id = "01MANV4HPW0CNGEMWYZCWFX7QW"
 title = "R5-5 one finding for one line of a module, with the first path and the number of the others"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
