@@ -9,7 +9,7 @@ points = 1
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2027-01-01T04:30:22Z"
-updated = "2027-01-01T17:18:31Z"
+updated = "2027-01-01T17:19:01Z"
 scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs", "crates/quartzite/qz/tests/pwm_cases.rs"]
 
 [[acceptance]]
