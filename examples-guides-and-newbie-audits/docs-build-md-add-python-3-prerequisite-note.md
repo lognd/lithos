@@ -4,11 +4,12 @@ title = "docs/build.md: add python 3 prerequisite note"
 type = "docs"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 parent = "01MANYAJPX3G5WXMRBR9MM5Y2R"
 reporter = "logandapp"
 created = "2026-12-24T20:48:17Z"
-updated = "2026-12-25T06:49:21Z"
+updated = "2027-01-01T16:54:32Z"
 labels = ["standalone"]
 scope = ["docs/build.md"]
 
