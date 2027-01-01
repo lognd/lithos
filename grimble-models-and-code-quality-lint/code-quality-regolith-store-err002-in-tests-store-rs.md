@@ -4,11 +4,12 @@ title = "Code quality: regolith-store ERR002 in tests/store.rs"
 type = "chore"
 category = "todo"
 priority = "low"
+class = "expedite"
 points = 1
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:34Z"
-updated = "2027-01-01T17:28:34Z"
+updated = "2027-01-01T20:36:56Z"
 idempotency_key = "split-W9V35W6-regolith-store"
 scope = ["crates/regolith/regolith-store/**"]
 
