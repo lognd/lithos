@@ -1,0 +1,11 @@
+kind = "create"
+title = "A golden of the image bytes of the ten examples guards refactors of the front readers"
+type = "task"
+category = "todo"
+priority = "low"
+points = 2
+parent = "01MAP4YX919MGZ6J50V76FXNVD"
+acceptance = ["A test builds each of the ten examples and compares the image bytes with a committed digest; a change to the readers that moves a byte fails it."]
+at = "2027-01-01T03:47:15Z"
+actor = "logandapp"
+rev = 1
