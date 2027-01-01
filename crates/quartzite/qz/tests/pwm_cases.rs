@@ -551,8 +551,9 @@ fn the_adc1_take_builds_and_is_reported() {
     assert!(out.status.success(), "{all}");
     // 24.5 cycles of the 49 MHz converter clock are 0.5 us; sample plus 12.5 is 37 cycles.
     assert!(
-        all.contains("adc adc1: trigger tim1.update, offset 0 s, sample time 0.0000005 s (code 3)")
-            && all.contains("conversion 37/49000000 s"),
+        all.contains("adc adc1: trigger tim1.update, sample time 0.0000005 s (code 3)")
+            && all.contains("conversion 37/49000000 s")
+            && !all.contains("offset 0 s"),
         "{all}"
     );
     // The free-running converter states the age bound of a read of its one channel: (1 + 1) * 37 / 49 MHz
