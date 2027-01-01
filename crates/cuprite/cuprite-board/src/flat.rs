@@ -18,7 +18,13 @@ use crate::unconnected::{optional_roles, required_roles};
 
 /// The kind of a pin of a part of a scope (by scope name, part name, pin), and whether it
 /// makes its net `safe`.
-pub(crate) type Info<'a> = &'a dyn Fn(&str, &str, &str) -> (String, bool);
+#[derive(Clone, Copy)]
+pub(crate) struct Info<'a> {
+    /// The board as first read.
+    pub(crate) board: &'a cuprite_front::Board,
+    /// The facets of the packages.
+    pub(crate) facets: &'a BTreeMap<&'a str, Vec<cuprite_front::Facet>>,
+}
 
 type Path = Vec<String>;
 type Args = BTreeMap<String, String>;
@@ -410,7 +416,9 @@ impl Flat<'_> {
 
     /// The kind of a pin of a part of a scope, and whether it is a control pin.
     fn pin_of(&self, si: usize, part: usize, pin: &[String]) -> (String, bool) {
-        (self.info)(
+        crate::module_wire::pin_of(
+            self.info.board,
+            self.info.facets,
             &self.scopes[si].key,
             &self.decl(si, part).name,
             &pin.join("."),
