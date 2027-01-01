@@ -8,7 +8,7 @@ class = "expedite"
 points = 8
 reporter = "logandapp"
 created = "2026-12-31T15:57:02Z"
-updated = "2027-01-01T02:04:38Z"
+updated = "2027-01-01T02:04:42Z"
 idempotency_key = "r7-5b-emitter-items"
 labels = ["standalone"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "changelog.d/**"]
@@ -19,7 +19,7 @@ bound = true
 
 [[acceptance]]
 text = "catch return, an arm that returns, and the arm none => {} give no finding"
-bound = false
+bound = true
 +++
 
 Standalone: emitter work split from R7-5
