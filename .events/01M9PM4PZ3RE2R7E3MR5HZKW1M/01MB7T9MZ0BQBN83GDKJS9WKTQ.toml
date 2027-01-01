@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T05:06:46Z"
+digest = "7a98d6ba10f3454f33a2cb7bb6891072983857b82ae82262f1789e4df93a1717"
+exit_code = 0
+head = "97957bd1d705945be0840f2fc9ec96a4b62d3849"
+inline = '''
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.39s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d2e1322a-f006-46cb-99fe-d6208c7ce22e with nextest profile: default
+    Starting 1 test across 223 binaries (2096 tests skipped)
+        PASS [   0.015s] regolith-uncertain::band sqrt_of_five_brackets_the_root
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.018s] 1 test run: 1 passed, 2096 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "sqrt_of_five_brackets_the_root"
+size = 639
+status = "measured"
+test_count = 1
+tests_digest = "2102a43059dd7e5567cf7057a0aa560191d11f27604f01a5fdadaa1c9784d5e1"
+at = "2027-01-01T05:06:46Z"
+actor = "logandapp"
+rev = 1

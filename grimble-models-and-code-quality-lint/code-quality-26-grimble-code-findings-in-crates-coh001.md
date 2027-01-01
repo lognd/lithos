@@ -9,7 +9,7 @@ points = 3
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2027-01-01T04:50:01Z"
+updated = "2027-01-01T05:06:46Z"
 scope = ["crates/**", "grimble.toml"]
 
 [[acceptance]]
