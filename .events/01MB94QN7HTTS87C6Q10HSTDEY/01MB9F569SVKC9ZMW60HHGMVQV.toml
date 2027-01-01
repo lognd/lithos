@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T20:30:40Z"
+digest = "77989cb23322bc4e20407a0ab8f924a49edc68a62e7a26133d827ee178a9f0a3"
+exit_code = 0
+head = "e652e877b1c45bcb2ae8723f92ecf081dd8f05d9"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 2f0767c9-1f2b-4f65-808e-b924e1008d4a with nextest profile: default
+    Starting 1 test across 226 binaries (2114 tests skipped)
+        PASS [   0.008s] regolith-sym::sym fuel_accessors_spend_and_report_left
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.011s] 1 test run: 1 passed, 2114 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "fuel_accessors_spend_and_report_left"
+size = 551
+status = "measured"
+test_count = 1
+tests_digest = "1a945359eebbbe512da6b96acfb6cd49011b4840964942fcd5845e5c48d566f8"
+at = "2027-01-01T20:30:40Z"
+actor = "logandapp"
+rev = 1
