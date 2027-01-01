@@ -9,7 +9,7 @@ points = 2
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:17Z"
-updated = "2027-01-01T23:56:21Z"
+updated = "2027-01-01T23:56:24Z"
 idempotency_key = "designer-r5-6"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "a module that no board of its file places prints one line and changes no exit code"
-bound = false
+bound = true
 +++
 
 Rule: 7.3 What a module says and v0 does not check. Today a proves clause stops the run as not built. Red tests: port_bands_named_once_per_module; proves_is_read; module_placed_by_no_board_is_said.
