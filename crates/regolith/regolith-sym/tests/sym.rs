@@ -569,7 +569,7 @@ fn root_of_is_a_value() {
 // -- accessors ----------------------------------------------------------------------------
 
 #[test]
-fn sym_fuel_and_error_accessors() {
+fn sym_accessors_read_derivative_and_momentum() {
     use regolith_sym::{Func, Sym};
     let th = sym("th", "rad");
     let thd = Sym::dot(&th);
@@ -582,12 +582,20 @@ fn sym_fuel_and_error_accessors() {
     assert_eq!(Sym::name(&p), "p_th");
     let x = v(&th);
     same(&Expr::apply(&x, Func::Sin), &x.sin());
+}
+
+#[test]
+fn fuel_accessors_spend_and_report_left() {
     let mut f = Fuel::new(5);
     Fuel::spend(&mut f, 2).unwrap();
     assert_eq!(Fuel::left(&f), 3);
     let e: SymError = Fuel::spend(&mut f, 4).unwrap_err();
     assert_eq!(SymError::code(&e), Some("R26340 sym_fuel_exceeded"));
     assert_eq!(Fuel::left(&f), 0);
+}
+
+#[test]
+fn sym_error_code_accessor_names_the_code() {
     let l = SymError::AlgebraicLoop("x".into());
     assert_eq!(SymError::code(&l), Some("R26339 dynamics_algebraic_loop"));
     assert_eq!(
