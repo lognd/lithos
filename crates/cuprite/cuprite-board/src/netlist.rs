@@ -42,6 +42,9 @@ pub struct Compiled {
     /// The waivers the board counts against `[policy] waivers`: one for each instance of a
     /// module that carries one (cuprite 7.3).
     pub waivers: usize,
+    /// The modules of the file that no board of it places, in source order (cuprite 7.3, decision
+    /// N14-M257).
+    pub unplaced: Vec<String>,
 }
 
 /// `text` as a quoted string.
@@ -1048,6 +1051,7 @@ fn compile_flat(
     let mut flat = None;
     let mut board;
     let mut module_waivers = 0_usize;
+    let mut said = crate::module_says::Said::default();
     // One reader call serves both passes: the text as written, then the flat text.
     loop {
         let text = flat.as_ref().map_or(
@@ -1062,6 +1066,7 @@ fn compile_flat(
             break;
         }
         module_waivers = board.module_insts.iter().map(|i| i.waivers.len()).sum();
+        said = crate::module_says::said(&board);
         crate::e16::check_waivers(&board)?;
         crate::names::check_names(&board)?;
         for (name, file) in packages {
@@ -1243,6 +1248,7 @@ fn compile_flat(
         notes.iter_mut().for_each(d);
         erc.unproved.iter_mut().for_each(|(_, y)| d(y));
     }
+    board.skipped.extend(said.named);
     let waivers = module_waivers
         + board.waivers.len()
         + board.insts.iter().map(|i| i.waivers.len()).sum::<usize>()
@@ -1256,6 +1262,7 @@ fn compile_flat(
         notes,
         layout,
         erc,
+        unplaced: said.unplaced,
     })
 }
 

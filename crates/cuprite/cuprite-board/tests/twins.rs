@@ -104,8 +104,14 @@ fn printed(c: &Compiled, dot: bool) -> Vec<(String, String)> {
     out
 }
 
+/// The names a module adds for what it says; the flat twin has no module to say them.
+fn is_module_word(name: &str) -> bool {
+    name.starts_with("port_bands:") || name.starts_with("proves:")
+}
+
 fn findings(c: &Compiled) -> String {
-    format!("{:?} {:?} {:?}", c.skipped, c.notes, c.erc)
+    let skipped: Vec<&String> = c.skipped.iter().filter(|s| !is_module_word(s)).collect();
+    format!("{:?} {:?} {:?}", skipped, c.notes, c.erc)
 }
 
 #[test]

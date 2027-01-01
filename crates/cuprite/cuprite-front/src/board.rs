@@ -538,6 +538,9 @@ pub struct Module {
     /// `None` when the body holds an entry this reader does not build, in which case the
     /// module stays in `skipped` and no check reads it.
     pub body: Option<Box<Board>>,
+    /// The module writes a `proves [..] over { .. }` clause: read, compared with nothing
+    /// (decision N14-M257).
+    pub proves: bool,
     /// Where.
     pub at: Pos,
 }
@@ -2084,14 +2087,27 @@ fn board(c: &mut Cursor<'_>, b: &mut Board, at: &Pos) -> Result<(), Failure> {
 fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
     let name = c.word()?.to_owned();
     let (params, param_at) = module_params(c)?;
+    let proves = proves_clause(c)?;
     let body = module_skipping_body(c)?;
     Ok(Module {
         name,
         params,
         param_at,
         body,
+        proves,
         at,
     })
+}
+
+/// `proves [<name>, ..] over { .. }` of a module head; `true` when one is written.
+fn proves_clause(c: &mut Cursor<'_>) -> Result<bool, Failure> {
+    if !c.eat("proves") {
+        return Ok(false);
+    }
+    c.skip_group()?;
+    c.expect("over")?;
+    c.skip_group()?;
+    Ok(true)
 }
 
 /// The parameter names of a module and where each is written.

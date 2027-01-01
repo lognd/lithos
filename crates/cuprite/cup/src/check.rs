@@ -611,6 +611,7 @@ fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
             })?;
         push_published(out, c, rel, format);
         push_not_checked(out, c);
+        push_unplaced(out, c);
         push_erc_report(out, c);
         push_unchecked_claims(out, c);
         push_notes(out, c);
@@ -724,6 +725,17 @@ fn push_not_checked(out: &mut Run, c: &Compiled) {
         unchecked_names(c).join(", ")
     );
     out.stderr.push_str(&line);
+}
+
+/// One line for each module of the file that no board of it places (stderr): it has no flat
+/// board, so only its names and wires were checked (cuprite 7.3, decision N14-M257).
+fn push_unplaced(out: &mut Run, c: &Compiled) {
+    for module in &c.unplaced {
+        emit_line(
+            &mut out.stderr,
+            format_args!("{module}: placed by no board, only its names and wires were checked"),
+        );
+    }
 }
 
 /// The erc lines of one compiled board (stderr): the rows checked with no subject and the
