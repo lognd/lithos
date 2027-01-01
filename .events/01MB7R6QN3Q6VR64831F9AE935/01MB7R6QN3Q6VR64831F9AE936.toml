@@ -1,0 +1,11 @@
+kind = "create"
+title = "AdcMode::Triggered carries no offset_s and the converter report prints no offset line"
+type = "task"
+category = "todo"
+priority = "medium"
+parent = "01MAP4YX919MGZ6J50V76FXNVD"
+scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs"]
+acceptance = ["Given a triggered converter claim, when qz reports it, then no offset field exists in AdcMode::Triggered and the report line reads no 'offset 0 s'; the examples keep their images"]
+at = "2027-01-01T04:30:22Z"
+actor = "logandapp"
+rev = 1
