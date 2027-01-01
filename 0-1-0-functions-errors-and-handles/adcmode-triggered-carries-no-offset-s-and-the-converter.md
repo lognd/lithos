@@ -2,7 +2,7 @@
 id = "01MB7R6QN3Q6VR64831F9AE935"
 title = "AdcMode::Triggered carries no offset_s and the converter report prints no offset line"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
