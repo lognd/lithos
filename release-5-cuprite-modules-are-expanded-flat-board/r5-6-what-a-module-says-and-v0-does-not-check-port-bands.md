@@ -2,7 +2,7 @@
 id = "01MANV4JQX82F1A6B7DEQHC1CV"
 title = "R5-6 what a module says and v0 does not check: port_bands:<module>, proves:<module>, placed by no board"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
