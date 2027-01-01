@@ -2,15 +2,14 @@
 id = "01MANV4GJR8ZMT5SF3X5Z8FR21"
 title = "R5-4 the flat board: expand instances before the netlist, every row of 7.5 reads it"
 type = "task"
-category = "done"
-outcome = "done"
+category = "todo"
 priority = "medium"
 class = "expedite"
 points = 8
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:15Z"
-updated = "2027-01-01T19:38:58Z"
+updated = "2027-01-01T21:17:23Z"
 idempotency_key = "designer-r5-4"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/twins/**"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "crates/cuprite/cuprite-board/tests/twins/**", "conformance/cuprite/reports/erc_incomplete_netlist/expect_report.txt", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs"]
