@@ -2,7 +2,8 @@
 id = "01MA5E2RPQEPYD0V94R8J4C8D4"
 title = "E2a C50201 undriven_input: a signal net with an input member has a driver in every case (cuprite-board undriven.rs)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
