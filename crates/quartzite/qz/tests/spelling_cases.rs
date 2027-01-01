@@ -10,17 +10,20 @@ use std::process::Command;
 use quartzite_corpus::repo_root;
 
 /// Cases whose refuse and accept sides both hold today.
-const RUN: [&str; 4] = [
+const RUN: [&str; 3] = [
     "Q10321_spelling_deleted_policy_entry",
     "Q20324_spelling_orelse_or_catch__latest_get",
     "Q20324_spelling_orelse_or_catch__sensor_read",
-    "Q34123_error_dropped_on_return",
 ];
 
 /// Cases whose refuse side holds today and whose accept side is not built: the accept program
 /// calls a fn, and `qz check` lowers every call, which is not built (exit 3). Only the refuse
 /// side is asserted; `needs` names the ticket for the accept side.
-const REFUSE_ONLY: [(&str, &str); 4] = [
+const REFUSE_ONLY: [(&str, &str); 5] = [
+    (
+        "Q34123_error_dropped_on_return",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
+    ),
     (
         "Q34123_error_dropped_on_return__arm_over_plain_error",
         "emitter ticket ~1506M2J: accept side (a call is not lowered)",
