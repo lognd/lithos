@@ -79,40 +79,6 @@ impl Failure {
         Failure::User(vec![d])
     }
 
-    /// The failure with the spans of its diagnostics moved and its words rewritten: `at` gives,
-    /// for a line and column, the line, column and length of the name that stands there on
-    /// the file as it was written (`None` keeps the span); `text` rewrites each word.
-    // frob:tests crates/cuprite/cuprite-board/tests/corpus.rs::refuse_sides_of_release_5_reader
-    #[must_use]
-    pub fn remapped(
-        self,
-        at: impl Fn(u32, u32) -> Option<(u32, u32, u32)>,
-        text: impl Fn(&str) -> String,
-    ) -> Failure {
-        match self {
-            Failure::User(ds) => Failure::User(
-                ds.into_iter()
-                    .map(|d| {
-                        d.remapped(
-                            |s| {
-                                let (line, col, len) = at(s.line, s.col)?;
-                                Some(Span {
-                                    file: s.file.clone(),
-                                    line,
-                                    col,
-                                    end_line: line,
-                                    end_col: col + len,
-                                })
-                            },
-                            &text,
-                        )
-                    })
-                    .collect(),
-            ),
-            Failure::NotBuilt { .. } => self,
-        }
-    }
-
     /// A construct this toolchain does not build.
     // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::a_construct_the_compiler_does_not_read_is_named_never_dropped
     pub fn not_built(what: impl Into<String>, at: &Pos) -> Failure {
@@ -370,5 +336,41 @@ impl<'a> Cursor<'a> {
                 (t.text(self.src.text), t.kind == Kind::Word, pos)
             })
             .collect()
+    }
+}
+
+impl Failure {
+    /// The failure with the spans of its diagnostics moved and its words rewritten: `at` gives,
+    /// for a line and column, the line, column and length of the name that stands there on
+    /// the file as it was written (`None` keeps the span); `text` rewrites each word.
+    // frob:tests crates/cuprite/cuprite-board/tests/corpus.rs::refuse_sides_of_release_5_reader
+    #[must_use]
+    pub fn remapped(
+        self,
+        at: impl Fn(u32, u32) -> Option<(u32, u32, u32)>,
+        text: impl Fn(&str) -> String,
+    ) -> Failure {
+        match self {
+            Failure::User(ds) => Failure::User(
+                ds.into_iter()
+                    .map(|d| {
+                        d.remapped(
+                            |s| {
+                                let (line, col, len) = at(s.line, s.col)?;
+                                Some(Span {
+                                    file: s.file.clone(),
+                                    line,
+                                    col,
+                                    end_line: line,
+                                    end_col: col + len,
+                                })
+                            },
+                            &text,
+                        )
+                    })
+                    .collect(),
+            ),
+            Failure::NotBuilt { .. } => self,
+        }
     }
 }
