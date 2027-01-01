@@ -2,7 +2,7 @@
 id = "01MB94QN7HTTS87C6Q10HSTDEY"
 title = "Code quality: regolith-sym COH001 in tests/sym.rs"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "low"
 class = "expedite"
 points = 1
