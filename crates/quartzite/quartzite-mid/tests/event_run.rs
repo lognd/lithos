@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use quartzite_front::{File, bind_board, check_program, compile_facts};
+use quartzite_front::{Board, FactDb, File, bind_board, check_program, compile_facts};
 use quartzite_mid::{Context, ContextKind, Graph, Release, context_graph};
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -67,8 +67,8 @@ fn repo(rel: &str) -> PathBuf {
     quartzite_corpus::root().join("../../..").join(rel)
 }
 
-/// The context graph of blinky with `extra` appended: the PWM and ADC claims, their tasks and runs.
-fn graph_with(extra: &str, watched: &[&str]) -> Graph {
+/// The G4 facts and the board of the fixture carry with its timer nets.
+fn world() -> (FactDb, Board) {
     let files: Vec<(String, Vec<u8>)> = std::fs::read_dir(repo(G4))
         .expect("the g4 fixtures")
         .map(|e| {
@@ -86,8 +86,12 @@ fn graph_with(extra: &str, watched: &[&str]) -> Graph {
     let carry = parse(text.as_bytes(), KindRegistry::builtin(), &[PROFILE_V1]).expect("accepted");
     let carry = pwm_board::with_pwm(carry, &text);
     let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("the board binds");
+    (facts, board)
+}
+
+/// Blinky with `extra` appended and the watchdog watching `watched` besides `blink` (21.4).
+fn program_text(extra: &str, watched: &[&str]) -> String {
     let src = std::fs::read_to_string(repo(BLINKY)).expect("blinky");
-    // the watchdog must watch every task that runs (21.4)
     let watch: String = std::iter::once("blink")
         .chain(watched.iter().copied())
         .map(|t| format!("watch {t};"))
@@ -95,7 +99,13 @@ fn graph_with(extra: &str, watched: &[&str]) -> Graph {
         .join(" ");
     let src = src.replacen("watch blink;", &watch, 1);
     assert!(src.contains(&watch), "blinky.qz holds `watch blink;`");
-    let src = format!("{src}\n{extra}");
+    format!("{src}\n{extra}")
+}
+
+/// The context graph of blinky with `extra` appended: the PWM and ADC claims, their tasks and runs.
+fn graph_with(extra: &str, watched: &[&str]) -> Graph {
+    let (facts, board) = world();
+    let src = program_text(extra, watched);
     let prog = [File {
         path: BLINKY,
         bytes: src.as_bytes(),
