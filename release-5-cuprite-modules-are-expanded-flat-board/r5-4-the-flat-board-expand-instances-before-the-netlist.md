@@ -9,7 +9,7 @@ points = 8
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:15Z"
-updated = "2027-01-01T00:36:55Z"
+updated = "2027-01-01T00:38:18Z"
 idempotency_key = "designer-r5-4"
 labels = ["designer-r5", "standalone", "creates:crates/cuprite/cuprite-board/tests/twins/**"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "crates/cuprite/cuprite-board/tests/twins/**", "conformance/cuprite/reports/erc_incomplete_netlist/expect_report.txt", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "the entry module is gone from the not checked line, and a board with instances can print checked: no subject; the tests a_module_instance_makes_the_board_incomplete and a_signal_role_of_an_instance_port_is_a_net_member say the opposite"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the 14 cases of hunk W32 that wait for it leave NOT_RUN, the codes C53133 and C53136 to C53141 join CHECKED, and corpus.rs passes on both sides of every case"
