@@ -683,17 +683,29 @@ fn the_headers_of_std_stand_in_one_table() {
 }
 
 #[test]
-fn a_header_gives_its_arguments_and_its_result() {
+fn a_pin_is_set_with_a_bool_and_an_input_pin_is_never_set() {
     use quartzite_front::ops::{Recv, find};
     let set = find(Recv::PinOutput, "set").expect("set on Pin[Output]");
     assert_eq!((set.args, set.result), (&["bool"][..], "void"));
+    assert!(find(Recv::PinInput, "set").is_none());
+}
+
+#[test]
+fn an_input_pin_is_pressed_for_a_bool() {
+    use quartzite_front::ops::{Recv, find};
     let pressed = find(Recv::PinInput, "pressed").expect("pressed on Pin[Input]");
     assert_eq!((pressed.args.len(), pressed.result), (0, "bool"));
-    assert!(
-        find(Recv::PinInput, "set").is_none(),
-        "an input pin is read, never set"
-    );
+}
+
+#[test]
+fn both_pwm_faces_take_a_duty() {
+    use quartzite_front::ops::{Recv, find};
     assert!(find(Recv::Pwm, "duty").is_some() && find(Recv::Saturating, "duty").is_some());
+}
+
+#[test]
+fn a_serial_port_splits_into_its_two_halves() {
+    use quartzite_front::ops::{Recv, find};
     assert_eq!(find(Recv::Uart, "split").expect("split").result, "(Tx, Rx)");
 }
 
