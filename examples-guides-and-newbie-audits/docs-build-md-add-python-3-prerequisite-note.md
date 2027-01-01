@@ -2,7 +2,8 @@
 id = "01MAMWZKM34FGSZWQ6QJ59VT45"
 title = "docs/build.md: add python 3 prerequisite note"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
