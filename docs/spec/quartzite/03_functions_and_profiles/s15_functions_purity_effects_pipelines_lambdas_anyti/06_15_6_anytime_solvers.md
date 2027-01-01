@@ -1,5 +1,7 @@
 # 15.6 Anytime solvers
 
+Status: current
+
 An `anytime fn` is an interruptible iterative solver: a state that is a valid approximation at every step, a step with bounded cost, and a quality that improves under a declared contract (Dean and Boddy 1988; Zilberstein 1996).
 
 ```quartzite

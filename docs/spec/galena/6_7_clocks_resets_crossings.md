@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.6 Pipes](6_6_pipes.md) | Next: [6.8 Reg
 
 # 6.7 Clocks, resets and crossings
 
+Status: current
+
 Clock, reset and crossing hardware that does not appear in source does not exist; the registers galena derives (commit holding registers, the `.rose()` previous-value register, a `debounce` counter, FIFO skid stages, the synchronizers inside std modules, the PLL lock gate) are listed in the build report. Clocks, PLLs, buffers and reset trees are declared in `fabric { }` (`fabric` here is the clock, reset and target declaration block of the FPGA, not the FPGA logic array that vendor documents call the fabric; decision Q472 keeps the word); their numbers come from carries, never from galena source. `fabric` is one record (decision GA-40; the record rule of lithos chapter 3, N14-L350): every entry of `clocks:` and `reset:` is a record with named keys, and `lithos fmt` fixes the key order.
 
 ```galena

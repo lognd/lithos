@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.7 The claim IR and the ob
 
 # 13.8 Carries at the seams and the record protocol
 
+Status: current
+
 Carries are the only thing that crosses between products, and between a compiler and a tool. Every seam has one direction and one owner.
 
 | Seam | Crosses as | Checked by | Written by |

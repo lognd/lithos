@@ -1,5 +1,7 @@
 # Appendix B. Cards without mined or incident evidence
 
+Status: current
+
 Up: [08 Appendices](README.md). Prev: [Appendix A](app_a_sugar_cheat_sheet.md). Next: [Appendix C](app_c_external_references/00_appendix_c_external_references.md).
 
 The rationale cards inline in the sections (`Bn.m`) and the bug-class cards of the conformance suite ([cards/CARDS.md](../cards/CARDS.md)) each carry an evidence line. This appendix lists the cards whose evidence is not a mined commit or a firsthand incident, so a reader weighs them accordingly.

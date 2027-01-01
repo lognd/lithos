@@ -11,9 +11,20 @@ use regolith_syntax::Span;
 
 use super::body::Cx;
 use super::{Arg, Kind, R, Rd, Unsup, V, Val, scale_of, unit_of};
+use crate::ops::{self, Recv};
 use crate::types::{
     ConstItem, DeclTy, FnItem, FnParam, Num, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty,
 };
+
+/// Whether `m` is a method of a `Sensor<..>` in the table of `std` (the words come from `ops`).
+fn reads_sensor(m: &str) -> bool {
+    ops::find(Recv::Sensor, m).is_some()
+}
+
+/// Whether `m` is a method of a `Latest<..>` in the table of `std`.
+fn reads_latest(m: &str) -> bool {
+    ops::find(Recv::Latest, m).is_some()
+}
 
 /// The forms, for a message.
 const RICH: &str = "a `<sensor>.read()`, a `<latest>.get()`, `<v> orelse return`, `<v> catch return`, `<v>.wind(<const>)`, \
@@ -52,7 +63,7 @@ pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
         V::Word(w) => cx.bind(w).is_some(),
         V::Call(segs, _) => match segs.as_slice() {
             [p, m] if cx.param(p).is_some() => {
-                (m == "read" && cx.shared_param(p).is_none()) || m == "get"
+                (reads_sensor(m) && cx.shared_param(p).is_none()) || reads_latest(m)
             }
             [f] => !super::body::is_kernel(f) && !cx.names_a_number(f),
             [s, ..] => s == "std",
@@ -459,7 +470,7 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
             Ok((Rich::Bound(Symbol::new(w)), ty))
         }
         V::Call(segs, args) => match segs.as_slice() {
-            [p, m] if cx.param(p).is_some() && (m == "read" || m == "get") => {
+            [p, m] if cx.param(p).is_some() && (reads_sensor(m) || reads_latest(m)) => {
                 handle(cx, rd, p, m, args.is_empty(), v)
             }
             [s, ..] if s == "std" => std_call(cx, rd, &segs.join("."), args, v),
@@ -543,20 +554,21 @@ fn handle(
     let Some((i, p)) = cx.param(param) else {
         return Err(rd.unresolved(param, v.span));
     };
-    let (want, rich, ty) = match method {
-        "read" => (
+    let (want, rich, ty) = if reads_sensor(method) {
+        (
             matches!(p.ty, ParamTy::Sensor(_)),
             Rich::Read { param: i },
             RichTy::Read,
-        ),
-        _ => (
+        )
+    } else {
+        (
             matches!(p.ty, ParamTy::Latest(_)),
             Rich::Get { param: i },
             RichTy::Get,
-        ),
+        )
     };
     if !want || !no_args {
-        let on = if method == "read" {
+        let on = if reads_sensor(method) {
             "a `Sensor<..>`"
         } else {
             "a `Latest<..>`"

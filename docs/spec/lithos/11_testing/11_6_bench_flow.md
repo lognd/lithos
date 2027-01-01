@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.5 Co-simulation and signal ports](11_5_
 
 # 11.6 Design for test and the bench flow, end to end
 
+Status: current
+
 The example is the cuprite sensor board of [cuprite 7.19](../../cuprite/7_19_complete_example.md): an STM32G474 (`u2`), a BNO055 IMU on I2C (`u3`), a buck-boost regulator (`u1`), and the supply port `j1: Power.dc.in` that feeds `rail vbat from j1.vin`. The fluorite and hematite flows that share the same runner follow at the end of the section. A board whose only programmable part is an FPGA has no bench flow past the cuprite steps in v0: no v0 step loads a bitstream (a `configure` step that loads the bitstream named by `H_bit` through the pinned programmer engine and verifies it by read-back is v0.5, decision Q29; a lithos `configure` verb that programs a device outside the bench flow is v1), so a galena test has no `bench` level in v0 and a `twin` run on backend `target(<fpga part>)`, which needs the bitstream on the part, is v0.5 (galena 6.9); the release record still names the bitstream by `H_bit` (decision Q53). A galena formal result is not a level of its own: an `always` expectation in a `test` is `sim`-level, posture `simulated(bmc, depth: k)`, while a `refines` relation or a `require .. evidence` row is proved by a producer carry outside the levels and graded `estimated` ([galena 6.9](../../galena/6_9_build_report_and_ledger.md); decision Q336).
 
 ## Testpoint declarations (cuprite)

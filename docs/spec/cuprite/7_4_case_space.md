@@ -1,5 +1,7 @@
 # 7.4 Case space
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.3b Facet files](7_3b_facet_files.md) | Next: [7.5 ERC obligations](7_5_erc_obligations.md)
 
 Every obligation is evaluated at every point of:

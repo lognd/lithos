@@ -1,5 +1,7 @@
 # 12.4 SPI without mode numbers
 
+Status: current
+
 A part declares its clocking in the datasheet's words, using the `level` and edge types the language already has:
 
 ```qzp

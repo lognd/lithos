@@ -1,5 +1,7 @@
 # 14.9 How to use this handoff
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.8 Implementation risks and mitigations](14_8_implementation_risks_and_mitigations.md) | Next: [lithos orientation](../00_README.md)
 
 ## 14.9.1 What everyone reads first (about two hours)

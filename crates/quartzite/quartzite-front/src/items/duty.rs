@@ -11,6 +11,7 @@ use regolith_diag::Symbol;
 
 use super::body::Cx;
 use super::{R, Rd, Tt, V, Val, is_punct, unsupported_at, value, word};
+use crate::ops::{self, Recv};
 use crate::types::{Let, LetValue, ParamTy, Rich, RunArg, Stmt, Task};
 
 /// The form, for a message.
@@ -23,7 +24,7 @@ pub(super) fn is_duty(ets: &[Tt<'_>], src: &str) -> bool {
         [p, dot, m, Tt::Group(_, _, _), c, ..]
             if word(p, src).is_some()
                 && is_punct(dot, src, ".")
-                && word(m, src) == Some("duty")
+                && word(m, src).is_some_and(|w| ops::find(Recv::Pwm, w).is_some())
                 && word(c, src) == Some("commit")
     )
 }

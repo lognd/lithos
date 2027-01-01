@@ -2,6 +2,8 @@ Up: [lithos](../00_README.md) | Prev: [10. Tools](../10_tools/README.md) | Next:
 
 # 11. Tests, simulation, bench and conformance
 
+Status: current
+
 **In one paragraph.** A test is a first-class item in every lithos language, spelled one way: a `test` is a scenario (stimulus, world, latent variables, faults, seed) plus expectations stated as bands, plus the result levels it may run on. Result levels are three, family-wide: `sim`, `twin` and `bench` (CANON K12); below them the compiler, written `proof`, decides claims and the compiler-level tests. SIL, PIL and HIL are rungs of the same ladder, written `level/backend` (`sim/host`, `twin/target(<mcu>)`, `bench/rig(<name>)`). The same expectation runs at several levels and the results are compared, so a model is validated by the bench that it predicted, and a bench sheet is generated from the design it checks. Every result is a carry (`TestResult@2`, `Trace@1`), and a bench result carries chain of custody. No level upgrades a grade: `proved` comes only from the compiler, and `measured` only from a person or an instrument on real hardware. The ladder of a release is derived and printed by `lithos check --ladder` with its `hil_debt` (CANON K35). The chapter also specifies how the toolchain itself is tested: one conformance case per diagnostic code, parity suites against pinned oracles at 100 percent containment, the GPL simulator harness isolated in a test-only workspace, the golden-file policy, and eleven CI gates.
 
 Three things are called "test", and they never share a rule: a `test` item (11.1 to 11.10, output `TestResult@2`), a conformance case (11.11, output pass or fail of the toolchain) and a parity suite (11.12, output a containment report).

@@ -1,5 +1,7 @@
 # 14.3 Work breakdown
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.2 Dependency DAG and layers](14_2_dependency_dag_and_layers.md) | Next: [14.4 Interface contracts](14_4_interface_contracts.md)
 
 ## 14.3.1 How to read a task

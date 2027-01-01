@@ -1,5 +1,7 @@
 # 40.3 Residual and equilibrium
 
+Status: current
+
 Notation: `z = (x, u)`, `z0 = at`, `P` the parameter box, `J0(p) = [A B]` at `z0` (entries are `Affine` forms over the parameter sources), `r(z, p) = f(z, p) - f(z0, p) - J0(p) (z - z0)`. The bound covers every `z` in `box` and every `p` in `P`.
 
 - **Form family (decision N14-Q220).** The one affine family for every elementary primitive is the min-range form of lithos 4.7. The Chebyshev wording of the next item, and every number in it, predate that decision and have not been recomputed: until they are, they illustrate the retired form and are not conformance values.

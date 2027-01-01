@@ -1,5 +1,7 @@
 # hematite -- language specification (v22, normative)
 
+Status: current
+
 hematite is the lithos language for mechanical design as proof obligations. This document is the whole hematite specification; it is standalone. It is split in three files: this file (sections 0-12), `HEMATITE_SPEC_part2.md` (sections 13-15) and `HEMATITE_SPEC_part3.md` (sections 16-19 and appendices A-C). Conformance cases are in `CARDS.md`.
 
 ## 0. Conventions

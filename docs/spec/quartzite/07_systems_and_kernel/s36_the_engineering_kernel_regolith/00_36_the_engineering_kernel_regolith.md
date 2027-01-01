@@ -1,5 +1,7 @@
 # 36. The engineering kernel (regolith)
 
+Status: current
+
 Up: [07_systems_and_kernel](../README.md). Prev: [35](../s35_the_architecture_model_claims_over_the_context_g.md). Next: [36.6 cards](01_36_6_cards.md).
 
 This section is quartzite's view of regolith: which kernel parts quartzite uses and for what. It defines nothing about the kernel itself; the normative kernel is [the regolith chapter](../../../lithos/04_regolith/README.md) and the shared rule registry [CANON](../../../lithos/registry/CANON.md). Where this section and those disagree, they win.

@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.5 The type spine](4_5_type_spine.md) | N
 
 # 4.6 The obligation spine
 
+Status: current
+
 This spine, like the type spine of 4.5, is shared core every front end applies, not a data structure. The `obligation` module (crate `regolith-obligation`, IC-LEDGER, 4.10) defines every way a fact becomes trusted. Front ends parse the spellings ([3. Syntax](../03_syntax/README.md)); the records, outcomes, grades and join rules are kernel types, and the join `lithos check` runs is the same function the compilers link.
 
 | Element | Spelling | Kernel record |

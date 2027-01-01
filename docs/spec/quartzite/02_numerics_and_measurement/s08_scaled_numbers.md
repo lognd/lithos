@@ -1,5 +1,7 @@
 # 8. Scaled numbers
 
+Status: current
+
 **Terms.** Mantissa: the integer `M` of a scaled value `M * s` at scale `s`. Hull: the smallest interval holding a set of values (the interval of a result is the hull of its corner forms). Corner form: the result interval of `*` or `/` is the min and max of the products or quotients of the operand interval ends. Lowest terms: a rational scale `a/b` with `gcd(a, b) = 1`; the reduced scale of an intermediate is in lowest terms. Refinement: the narrowing of an interval by a proved branch condition (3.1). Ratio position: a place that takes a dimensionless band or rational (the list under the `pct` rules of 8.1.1). Binary fixed: `fixed<iW, frac: n>` (a **signed fixed**) or `fixed<uW, frac: n>` (an **unsigned fixed**); `W` is the width of the stored integer in bits and `n` the number of them after the point, so `W - n` stand before it, the sign bit included. Decimal fixed: `fixed<iW, dec: k>`, `fixed<uW, dec: k>`.
 
 ## 8.1 Rules

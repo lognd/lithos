@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.10 Module inventory](4_10_module_invento
 
 # 4.11 The diagnostic registry
 
+Status: current
+
 Every refusal in the family is a registered code. The kernel owns the registry (crate `regolith-diag`, IC-DIAG, 4.10); each product publishes its own block in its specification, and the registry data is one TOML file per code letter, merged at kernel build (a duplicate code or slug is a build failure). The complete list of final codes, one line each with slug, meaning, tier, defining section and case path, is `CODES.md` at the top of the handoff (the stage is the first digit; the emitter is a field of the registry row).
 
 **Format.** A code is `<P><s><ff><nn>`: a product letter, a stage digit, two family digits and two sequence digits. `R25411 ksigma_on_asymmetric` is regolith, stage 2, family 54, sequence 11. A code is always printed with its slug (`R25411 ksigma_on_asymmetric`), never bare.

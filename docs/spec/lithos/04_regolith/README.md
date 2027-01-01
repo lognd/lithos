@@ -2,6 +2,8 @@ Up: [lithos](../00_README.md) | Prev: [3. Syntax](../03_syntax/README.md) | Next
 
 # 4. regolith: the shared kernel
 
+Status: current
+
 **In one paragraph.** regolith is the one library every lithos front end links ("kernel" here means this shared base, not an operating-system or RTOS kernel: it is not a scheduler; the task scheduler is quartzite's runtime, [quartzite s20](../../quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md)): the number model, the lexer and unit table, the dimension and kind lattice, the affine uncertainty engine with its two bounds, the type spine checks, the obligation spine with the ledger join, the pinned numeric profile, the carry format and its hashes, the symbolic toolbox (equations of motion from a Lagrangian or Hamiltonian, linearisation with a residual bound), the s- and z-domain transforms, the checkers, the record schemas, the scenario core, the RNG, the diagnostic registry and the `std.control` specification. It owns meaning, never data: it ships no numbers, no front end and no `main`, and it never runs a producer. If two products could disagree on a value that enters a proof, the routine that computes it lives here.
 
 **What this chapter is for an implementer.** regolith is a set of Rust crates (`regolith-<module>`, one Cargo workspace, MIT). Sections 4.2 to 4.9 state the kernel's rules; section 4.10 is the module inventory: for every crate its responsibility, its public API shape (the interface contract `IC-<module>`), its invariants, the CANON rows it implements and its tier (v0, v0.5, later). Section 4.11 is the diagnostic registry; 4.12 is the `std.control` specification CANON K28 places here.

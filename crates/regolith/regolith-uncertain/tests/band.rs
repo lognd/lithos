@@ -118,26 +118,42 @@ fn sqrt_min_range_form_matches_vector() {
 }
 
 #[test]
-fn elementary_point_cases() {
+fn sqrt_of_a_square_is_exact() {
     let b: Band<()> = Band::exact(d("2.25"), one());
     let s: Band<()> = b.apply(ElemFn::Sqrt).unwrap();
     wc_is(&s, "1.5", "1.5");
+}
+
+#[test]
+fn sqrt_of_five_brackets_the_root() {
     let five: Band<()> = Band::<()>::exact(d("5"), one())
         .apply(ElemFn::Sqrt)
         .unwrap();
     let w = five.wc();
     assert!(w.lo() < w.hi());
     assert!(w.lo() <= &d("2.23606797749978969641") && w.hi() >= &d("2.23606797749978969640"));
+}
+
+#[test]
+fn exp_of_one_brackets_e() {
     let e: Band<()> = Band::<()>::exact(d("1"), one()).apply(ElemFn::Exp).unwrap();
     assert!(
         e.wc().lo() <= &d("2.71828182845904523536028748")
             && e.wc().hi() >= &d("2.71828182845904523536028747")
     );
+}
+
+#[test]
+fn ln_of_100_brackets_the_value() {
     let l: Band<()> = Band::<()>::exact(d("100"), one())
         .apply(ElemFn::Ln)
         .unwrap();
     let w = l.wc();
     assert!(w.lo() <= &d("4.6051701859880913681") && w.hi() >= &d("4.6051701859880913680"));
+}
+
+#[test]
+fn exp_of_zero_is_one() {
     let z: Band<()> = Band::<()>::exact(d("0"), one()).apply(ElemFn::Exp).unwrap();
     wc_is(&z, "1", "1");
 }
@@ -172,6 +188,10 @@ fn abs_kink_inside_range_is_hull_and_recorded() {
     assert_eq!(a.kinks().len(), 1);
     assert_eq!(a.kinks()[0].sources, vec![id("e1")]);
     assert!(a.is_conservative());
+}
+
+#[test]
+fn abs_away_from_the_kink_is_exact() {
     let y = boxed("2", "e1", "1");
     let b: Band<()> = y.apply(ElemFn::Abs).unwrap();
     wc_is(&b, "1", "3");
@@ -265,7 +285,7 @@ fn stat_rss_of_norm_sources() {
 }
 
 #[test]
-fn stat_refusals() {
+fn stat_refusals_without_distribution_or_confidence() {
     let sa = Source::design_box(id("a"), d("0.3"));
     let x: Band<()> = Band::from_source(d("1"), &sa, one());
     let t = table(std::slice::from_ref(&sa));
@@ -273,11 +293,22 @@ fn stat_refusals() {
     assert_eq!(e.code(), Some("R25409 stat_without_distribution"));
     let e = x.stat(None, &t).unwrap_err();
     assert_eq!(e.code(), Some("R25412 rss_confidence_missing"));
+}
+
+#[test]
+fn stat_refuses_a_ksigma_on_an_asymmetric_law() {
+    let sa = Source::design_box(id("a"), d("0.3"));
+    let x: Band<()> = Band::from_source(d("1"), &sa, one());
     let sl = Source::design_box(id("a"), d("0.3")).with_dist(Dist::LogNorm { k: d("3") });
     let e = x.stat(Some(&d("3")), &table(&[sl])).unwrap_err();
     assert_eq!(e.code(), Some("R25411 ksigma_on_asymmetric"));
+}
+
+#[test]
+fn stat_refuses_a_truncated_law_off_centre() {
     let off = Dist::Trunc(Box::new(Dist::Norm { k: d("3") }), iv("-0.5", "1"));
     let so = Source::design_box(id("a"), d("0.3")).with_dist(off);
+    let x: Band<()> = Band::from_source(d("1"), &so, one());
     assert!(x.stat(Some(&d("3")), &table(&[so])).is_err());
 }
 
@@ -421,20 +452,36 @@ fn pi_powers_mix_soundly() {
 }
 
 #[test]
-fn source_identity_and_fresh_forms() {
+fn source_id_keeps_instance_and_site() {
     let s = SourceId::new("u1", "vout");
     assert_eq!((s.instance(), s.site()), ("u1", "vout"));
+}
+
+#[test]
+fn an_authored_source_cancels_with_itself() {
     // an authored interval is a design source under its own id: it cancels with itself
     let a = Source::authored(id("auth"), d("0.5"));
     let ba: Band<()> = Band::from_source(d("2"), &a, one());
     wc_is(&ba, "1.5", "2.5");
     wc_is(&ba.sub(&ba).unwrap(), "0", "0");
+}
+
+#[test]
+fn an_authored_interval_is_a_fresh_band() {
     let au: Band<()> = Band::authored(id("auth2"), &iv("1", "3"), one());
     wc_is(&au, "1", "3");
+}
+
+#[test]
+fn an_enclosure_source_never_cancels() {
     // an enclosure source enters the remainder and never cancels
     let e = Source::enclosure(id("enc"), d("0.5"));
     let be: Band<()> = Band::from_source(d("2"), &e, one());
     wc_is(&be.sub(&be).unwrap(), "-1", "1");
+}
+
+#[test]
+fn a_correlation_group_sorts_and_dedups_members() {
     let g = correlate(&[id("b"), id("a"), id("b")]);
     assert_eq!(g.members(), &[id("a"), id("b")]);
 }

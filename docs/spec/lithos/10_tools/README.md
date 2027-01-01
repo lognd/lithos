@@ -1,5 +1,7 @@
 # 10. Tools
 
+Status: current
+
 Up: [lithos specification](../00_README.md) | Prev: [chapter 4 regolith](../04_regolith/README.md) | Next: [10.1 The lithos CLI](10_1_lithos_cli.md)
 
 **In one paragraph.** The products that are not languages: the `lithos` CLI (the workspace join, the lock and evidence verbs, and, through the `lithos-io` crate, the one writer of every derived file), magnetite (the manifest, packages, keys and hash pinning, a crate inside the CLI), the simulator `lithos-sim`, the `feldspar-*` producer packs, and the reservations for graphite and calcite. None is linked by a language; each reads and writes carries ([lithos 2](../02_boundaries/README.md)) and owns nothing a compiler could decide. Language semantics stay in regolith ([lithos 4](../04_regolith/README.md)); the tools are front ends, producers and checkers around it. Product boundaries (who owns, imports, exports, must never) are [chapter 2](../02_boundaries/README.md); this chapter specifies behaviour: every command with its synopsis, inputs, outputs, exit classes, codes, determinism and tier, and every file format with its schema and a worked example.

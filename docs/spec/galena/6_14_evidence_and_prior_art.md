@@ -1,5 +1,7 @@
 # 6.14 Evidence and prior art
 
+Status: current
+
 Up: [galena, chapter 6](README.md) | Prev: [6.13 Diagnostics](6_13_diagnostics.md) | Next: [6.15 v0 cut and tiers](6_15_v0_cut_and_tiers.md)
 
 This section lists what galena's rules rest on and what each piece of evidence decided. Tags: `[A] <repo>@<commit>` mined first-hand from a public history; `[B] <document>` a primary document (manual, datasheet, standard, vendor note). Repositories marked low-weight are observations of what happened in one history, not authority on correctness or rates. Nothing in this section is open: every former research target is decided below with its tier.

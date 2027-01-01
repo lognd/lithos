@@ -1,5 +1,7 @@
 # 14. Implementation plan
 
+Status: current
+
 Up: [lithos](../00_README.md) | Prev: [13 Compiler](../13_compiler/README.md) | Next: [14.1 Repository and crates](14_1_repo_and_crates.md)
 
 This chapter turns the specification into a build plan: one monorepo, one Cargo workspace, a layered crate DAG, a work breakdown in which every crate and every spec section family has one owning task, the interface contracts those tasks freeze against, the first vertical slice that is the acceptance test of the whole handoff, the release and versioning plan, licences, the implementation risk register, and a reading order per implementer role.

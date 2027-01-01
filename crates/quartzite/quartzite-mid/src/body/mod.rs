@@ -1138,6 +1138,12 @@ impl FnBuilder<'_> {
                     // the code after a `return;` is unreachable: it goes to a block nothing enters
                     self.ret_from_regions(&source(span));
                 }
+                Stmt::Call { callee, .. } | Stmt::Match { callee, .. } => {
+                    return Err(unsupported(format!(
+                        "task `{}`: the call of `{callee}` is read and not lowered",
+                        task.name
+                    )));
+                }
                 Stmt::BoardPath { path, .. } => {
                     return Err(internal(format!(
                         "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",

@@ -1,5 +1,7 @@
 # 23.3 Policy
 
+Status: current
+
 ```quartzite
 runtime { panic: reset_after(blackbox) }                    // system default: halt | reset_system | reset_after(blackbox)
 run dsp(pack_buf, pack_out) every 1ms deadline 1ms budget 400us on .fault -> restart(max: 3, within: 1s, then: panic);   // this instance alone

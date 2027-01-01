@@ -1,5 +1,7 @@
 # 30. Semantic model
 
+Status: current
+
 Up: [05 Build policy and semantics](README.md).
 
 ## 30.1 The machine

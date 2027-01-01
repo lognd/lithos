@@ -1,5 +1,7 @@
 # 41.2 Context classes are property records
 
+Status: current
+
 A context class is a record `{ may_wait, may_sleep, preempted_by, irq: masked | unmasked | nmi, cpu: pinned | migratable, analysed: rta | best_effort }`. The firmware classes (task, handler, background, idle, supervisor, runtime) are fixed rows of one table, unchanged. The kernel profile adds four, each introduced by a qualifier before `fn` like `inside interrupt` fn:
 
 | Class | Written | Waits, sleeps | Preempted by | Analysis |

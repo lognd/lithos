@@ -1,5 +1,7 @@
 # 7.18 Diagnostics
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.17 Carries](7_17_carries.md) | Next: [7.19 Complete example](7_19_complete_example.md)
 
 Every check has three outcomes: refuted (an error with a witness), proved, or `unproved: <what is missing>` (an outcome with no code; its waiver slug is its reason word, chapter 4, 4.11). This section is cuprite's block of the diagnostic registry (chapter 4, 4.11): every code cuprite owns, with its slug, its template and fix-it (one string: the closing instruction is the fix-it), its severity, the layer that emits it, the section whose rule it enforces, its tier and its conformance case. Codes are final (CANON K30) and always printed `<code> <slug>`; the slug is the waiver name. Cuprite domain rules are stage 5, so every `C5ffnn` code is stage 5; `C10001 construct_outside_tier` is stage 1.

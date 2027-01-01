@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.7 Clocks, resets and crossings](6_7_clo
 
 # 6.8 Register map and memory map: one source
 
+Status: current
+
 A `regmap` block is the single source of a soft block's registers. Fields are `layout` types (LSB first, reserved `_` fields explicit), with access, reset value, commit point, polarity and encoding on the field. A field row is the shared register row of lithos chapter 3 (decisions GA-49, N14-L351), the row quartzite writes in a part profile (quartzite s17), so the map quartzite drives reads the same in both languages. A regmap carries offsets only, never an address: fields take declaration order at the bus word stride, or a written per-field offset `@ 0x10` after the name (in an elaboration-integer position (offset, base, depth, count) a `0x` literal reads as the integer of that value, lithos chapter 3, 3.2; never a pattern). Reserved `_` fields are never named in a constructor and are always zero. Addresses belong to a `memmap`, which places address-free regmaps on a bus proto, so one block reused at two bases needs no second declaration.
 
 ```galena

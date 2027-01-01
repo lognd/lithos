@@ -1,5 +1,7 @@
 # 7.12 Single-source netlist, Supply and select
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.11 Power budget by mode](7_11_power_budget_by_mode.md) | Next: [7.13 SPICE as a producer](7_13_spice_as_producer.md)
 
 Cuprite source elaborates, with no search beyond pinned `select` queries, to one canonical flat netlist. Elaboration never stops on an incomplete design: an unpicked generic part, a `Supply` source with no part behind it, or an unresolved `select` grades the instance and every claim that reads it `sketch` (chapter 4, 4.6), and a release refuses any `sketch` row (`R26308 sketch_at_release`). Nothing is left nominal: a `sketch` claim is proved over the spec's whole band.

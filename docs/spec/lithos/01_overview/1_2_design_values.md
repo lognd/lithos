@@ -1,5 +1,7 @@
 # 1.2 Design values
 
+Status: current
+
 Up: [chapter 1 index](README.md) | Prev: [1.1 The family](1_1_family.md) | Next: [1.3 Tour](1_3_tour.md)
 
 Each row is a rule every product specification implements. The left column names the value; the right column says what it means for a build.

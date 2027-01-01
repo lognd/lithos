@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.3 Module, inst, state, protocols](6_3_m
 
 # 6.4 Model and impl
 
+Status: current
+
 A module may state what it does before how. The `model` is the spec-bearing unit of the shared `refines` form (chapter 3, 3.6, Refinement; CANON K34); the `impl` (implementation) is the hardware; the `map` names how impl state is observed as model state. Only the impl is synthesized; the model is never emitted.
 
 ```text

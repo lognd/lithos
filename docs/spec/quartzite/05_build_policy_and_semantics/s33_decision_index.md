@@ -1,5 +1,7 @@
 # 33. Decision index
 
+Status: current
+
 Up: [05 Build policy and semantics](README.md).
 
 Every question the quartzite specification once left to a later ruling is decided. Each row gives the decision id (`33.N`; a section that depends on a row cites it as `decision 33.N`), the rule, and the section where the rule is specified in full. Ids are stable: numbers absent from the table (1, 2, 6, 7, 10, 16-18, 20, 22, 23, 25, 26, 30, 33, 34, 37-39, 47, 63) were retired before this edition and are never reused. Where a row says a construct is added in a later tier, the scope cut and its tier are listed in section 31 ([Scope cuts and their tiers](s31_scope_cuts_and_tiers.md)); a program that writes such a construct is refused by the tier gate (29.1). Decisions that belong to the lithos family as a whole are in [DECISIONS.md](../../DECISIONS.md).

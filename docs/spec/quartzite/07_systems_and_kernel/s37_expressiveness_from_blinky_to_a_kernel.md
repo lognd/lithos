@@ -1,5 +1,7 @@
 # 37. Expressiveness: from blinky to a kernel
 
+Status: current
+
 ## 37.1 The ladder
 
 The firmware profile of sections 3-33 holds eight constraints for provability: no heap (C1), no recursion (C2), closed-world indirect calls (C3), static contexts (C4), one owner per resource (C5), no dynamic loading (C6), no undefined behavior (C7), every failure typed or unrepresentable (C8); a firmware build that links foreign C (41.10a) holds C5 and C7 only for its own code, and its foreign part rests on A10 (39). The evidence from systems that tried to build kernels under strong static guarantees says where that set holds and where it must bend:

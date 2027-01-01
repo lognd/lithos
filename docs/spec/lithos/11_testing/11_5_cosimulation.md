@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.4 Scenario, world and fault vocabulary]
 
 # 11.5 Co-simulation and signal ports
 
+Status: current
+
 One master, in `lithos-sim`, schedules per-language backends over typed signal ports. The master owns time, the RNG, the port graph and the result; a backend owns one model and nothing else.
 
 | Element | Rule |

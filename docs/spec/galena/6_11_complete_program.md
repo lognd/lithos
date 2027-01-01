@@ -1,5 +1,7 @@
 # 6.11 A complete program
 
+Status: current
+
 Up: [galena, chapter 6](README.md) | Prev: [6.10 Imports and exports](6_10_imports_and_exports.md) | Next: [6.12 Bugs it prevents](6_12_bugs_it_prevents.md)
 
 This section has four parts. 6.11.1 defines std modules for control designs, among them every one the 6.11.2 example uses (each a std package module with a `model`, versioned with galena and the target kit; 6.15 lists every v0 std module, `std.fifo` and `std.async_fifo` among them). 6.11.2 is the complete program: a d/q current loop for a BLDC drive in fabric on the cuprite board `esc_f`, with its release half (v0) and its FPGA-HIL rig half (`profile test_rig`). 6.11.3 lists what the compiler does with it, and 6.11.4 what each line buys. A smaller program with a software face (one PWM channel, its `model`, its tests and the counterexample its first simulation prints) is the rationale card in [6.12](6_12_bugs_it_prevents.md#rationale-card-firmware-disable-ignored-while-the-block-runs).

@@ -1,5 +1,7 @@
 # 00_front -- start here
 
+Status: current
+
 Up: [Quartzite specification index](../README.md) | Next: [1. A complete program](../01_core_language/s01_a_complete_program/)
 
 This group is the entry to the whole quartzite specification: what the language is for, the rules every later section instantiates, how evidence is marked, how to read a section and its cards, and which implementation tier contains what. Read it before any other section.

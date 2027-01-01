@@ -1,5 +1,7 @@
 # 4. Bits, wrapping integers, wire integers, packed layouts
 
+Status: current
+
 ## 4.1 Rules
 
 - **Bit access** on any `uN` or packed layout: `x[7:4]` is a `u4` field, `x[3]` is a `bool`, `hi ++ lo` concatenates (widths add), `x.set(k)`, `x.clear(k)`, and a field update is `x with { k: v }` (15.4). There is no layout method `x.set_bits(k: v)`: writing it is `Q20304 spelling_set_bits_update`, fix-it `x = x with { k: v }`. The `[hi:lo]` form (inclusive, Verilog order) is legal only on `uN` and packed layouts; `[a..b]` ranges are legal only on aggregates (section 14); each is `Q25707 slice_notation_wrong` on the other, naming the fix.

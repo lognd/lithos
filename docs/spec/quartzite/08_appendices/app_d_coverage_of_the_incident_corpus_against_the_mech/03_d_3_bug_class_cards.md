@@ -1,5 +1,7 @@
 # D.3 Bug-class cards of the conformance suite
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [D.2 Mined classes](02_d_2_mined_classes_from_the_evidence_pass.md). Next: [Appendix E](../app_e_assumptions_and_their_disposition.md).
 
 Status as in D.1. Every commit below was checked on 2026-11-08 to resolve on its public repository and to state the card's mechanism in its commit message (Appendix E.5). The card itself, with its naive and correct spellings and its conformance stanza, is in [cards/CARDS.md](../../cards/CARDS.md) under the code named in the first column.

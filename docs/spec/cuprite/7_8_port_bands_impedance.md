@@ -1,5 +1,7 @@
 # 7.8 Port bands and impedance
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.7 Reference layer](7_7_reference_layer.md) | Next: [7.9 Facility power](7_9_facility_power.md)
 
 Every power and signal port carries Thevenin bands (a source modelled as one voltage behind one resistance) in its electrical layer: `v_oc: Band<V>` (open-circuit voltage), `z_src: Band<Z>` (source impedance) and `z_in: Band<Z>` (input impedance), each `Band<Z>` complex, affine in its sources and indexed by frequency over a declared support (chapter 4, 4.3). A band the proto requires and the port omits is `unproved: missing_fact`. One check family covers five questions that tools usually split:

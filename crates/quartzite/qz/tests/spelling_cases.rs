@@ -16,10 +16,36 @@ const RUN: [&str; 3] = [
     "Q20324_spelling_orelse_or_catch__sensor_read",
 ];
 
+/// Cases whose refuse side holds today and whose accept side is not built: the accept program
+/// calls a fn, and `qz check` lowers every call, which is not built (exit 3). Only the refuse
+/// side is asserted; `needs` names the ticket for the accept side.
+const REFUSE_ONLY: [(&str, &str); 5] = [
+    (
+        "Q34123_error_dropped_on_return",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__arm_over_plain_error",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__error_arm",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__named_arm",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
+    ),
+    (
+        "Q34123_error_dropped_on_return__rest_arm",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
+    ),
+];
+
 /// `(case dir, needs)`: the case is written, its emitter is not built or does not yet agree.
 /// No refuse side exits 0 today (no fail-open gap): each is refused with another code or is not
 /// built (exit 3). Q10323 is refused with its code at 2:72; the case states 2:96 (the value).
-const PENDING: [(&str, &str); 74] = [
+const PENDING: [(&str, &str); 69] = [
     // observed: refuse Q10301 at the case position (holds)
     //           accept not built `fn`
     (
@@ -382,28 +408,8 @@ const PENDING: [(&str, &str); 74] = [
         "emitter ticket unfiled: Q25818 (fn items are not built)",
     ),
     (
-        "Q34123_error_dropped_on_return",
-        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`fn` items and a call statement are not built)",
-    ),
-    (
-        "Q34123_error_dropped_on_return__arm_over_plain_error",
-        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
-    ),
-    (
-        "Q34123_error_dropped_on_return__error_arm",
-        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
-    ),
-    (
         "Q34123_error_dropped_on_return__interrupt",
-        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`source`, `fn` and interrupt items are not built)",
-    ),
-    (
-        "Q34123_error_dropped_on_return__named_arm",
-        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
-    ),
-    (
-        "Q34123_error_dropped_on_return__rest_arm",
-        "emitter ticket ~DCZ1CE6 (R7-5b): Q34123 (`match` and `fn` items are not built)",
+        "emitter ticket ~1506M2J: Q34123 (`source` items and an interrupt `fn` body are not built)",
     ),
 ];
 
@@ -556,7 +562,7 @@ fn set_prelude(ws: &Path, src: &str) {
 }
 
 /// Runs one case in `ws`; returns what went wrong.
-fn run_case(ws: &Path, name: &str) -> Vec<String> {
+fn run_case(ws: &Path, name: &str, accept: bool) -> Vec<String> {
     let case = repo_root().join("conformance/quartzite").join(name);
     let expect = read(&case.join("expect.toml"));
     let code = strings(&expect, "code").remove(0);
@@ -583,6 +589,9 @@ fn run_case(ws: &Path, name: &str) -> Vec<String> {
             "{name} refuse: want {wanted:?}, got {status:?}\n{out}"
         ));
     }
+    if !accept {
+        return failures;
+    }
     let (status, out) = check(ws, &side("accept"));
     if status != Some(0) {
         failures.push(format!("{name} accept: got {status:?}\n{out}"));
@@ -590,16 +599,26 @@ fn run_case(ws: &Path, name: &str) -> Vec<String> {
     failures
 }
 
-fn run_all(tag: &str, names: &[&str]) -> Vec<String> {
+fn run_all(tag: &str, names: &[&str], accept: bool) -> Vec<String> {
     let ws = workspace(tag);
-    let failures: Vec<String> = names.iter().flat_map(|n| run_case(&ws, n)).collect();
+    let failures: Vec<String> = names
+        .iter()
+        .flat_map(|n| run_case(&ws, n, accept))
+        .collect();
     clean(&ws);
     failures
 }
 
 #[test]
 fn spelling_run_cases() {
-    let failures = run_all("run", &RUN);
+    let failures = run_all("run", &RUN, true);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn spelling_refuse_only_cases() {
+    let names: Vec<&str> = REFUSE_ONLY.iter().map(|(n, _)| *n).collect();
+    let failures = run_all("refuse_only", &names, false);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -607,7 +626,7 @@ fn spelling_run_cases() {
 #[ignore = "red-until: emitter not built (see PENDING needs)"]
 fn spelling_pending_cases() {
     let names: Vec<&str> = PENDING.iter().map(|(n, _)| *n).collect();
-    let failures = run_all("pending", &names);
+    let failures = run_all("pending", &names, true);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -615,7 +634,11 @@ fn spelling_pending_cases() {
 #[test]
 fn spelling_pending_are_well_formed() {
     let codes = include_str!("../../../../docs/spec/CODES.md");
-    let rows = PENDING.iter().copied().chain(RUN.iter().map(|n| (*n, "")));
+    let rows = PENDING
+        .iter()
+        .chain(REFUSE_ONLY.iter())
+        .copied()
+        .chain(RUN.iter().map(|n| (*n, "")));
     for (name, needs) in rows {
         let case = repo_root().join("conformance/quartzite").join(name);
         assert!(case.join("refuse/src").is_dir(), "{name}: no refuse/src");

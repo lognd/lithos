@@ -1,5 +1,7 @@
 # 14.4 Interface contracts
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.3 Work breakdown](14_3_work_breakdown.md) | Next: [14.5 First vertical slice](14_5_first_vertical_slice.md)
 
 ## 14.4.1 What an interface contract is

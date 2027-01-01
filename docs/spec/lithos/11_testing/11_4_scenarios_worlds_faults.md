@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.3 Test levels](11_3_test_levels.md) | N
 
 # 11.4 Scenario, world and fault vocabulary
 
+Status: current
+
 The scenario grammar lives in regolith; every language binds its own nouns. Four declarations, each a typed hashable value usable in a carry's inputs:
 
 | Declaration | Spelling | Content |

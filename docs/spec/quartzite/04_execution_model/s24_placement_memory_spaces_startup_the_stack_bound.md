@@ -1,5 +1,7 @@
 # 24. Placement, memory spaces, startup, the stack bound
 
+Status: current
+
 ## 24.1 Address spaces
 
 Every space is a profile object:

@@ -558,6 +558,13 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
         );
         v
     };
+    let mut cases = cases;
+    cases.push((
+        "an error dropped by an empty arm in a periodic task",
+        "Q34123",
+        dropping("error(e) => {}"),
+        graph_of(&dropping("error(e) => {}")),
+    ));
     let mut all = cases;
     let src = blinky_with("cache: [art_i, art_d],", "cache: none,");
     let got = graph_over(&facet_without_caches, &src);
@@ -604,6 +611,52 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
         bad.len(),
         bad.join("\n")
     );
+}
+
+/// Blinky whose task matches a fn that can fail, with `arm` as the error arm.
+fn dropping(arm: &str) -> String {
+    let body = format!("match load(1) {{ ok(v) => {{}}, none => {{}}, {arm} }}");
+    blinky_with("on = not on;", &format!("on = not on; {body}")).replacen(
+        "task blink",
+        "error StoreError = Missing | Corrupt;\nfn load(k: u8) -> ?u8!StoreError;\ntask blink",
+        1,
+    )
+}
+
+/// Blinky whose task calls a fn that can fail, with `handler` after the call.
+fn catching(handler: &str) -> String {
+    blinky_with(
+        "on = not on;",
+        &format!("on = not on; send(1) catch {handler};"),
+    )
+    .replacen(
+        "task blink",
+        "error StoreError = Missing | Corrupt;\nfn send(v: u8) -> void!StoreError;\ntask blink",
+        1,
+    )
+}
+
+#[test]
+fn a_catch_that_returns_is_accepted() {
+    let src = catching("return");
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts);
+    assert!(g.is_ok(), "`catch return` is refused");
+}
+
+#[test]
+fn an_empty_catch_is_q34123() {
+    let got = graph_of(&catching("{}")).expect("the graph");
+    assert_eq!(codes(&got), [code("Q34123")]);
+}
+
+// An arm that returns, and an arm that takes no error, drop nothing (decisions N14-Q176, N14-M267).
+#[test]
+fn an_error_arm_that_returns_is_not_an_error_dropped() {
+    let src = dropping("error(e) => { return; }");
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts);
+    assert!(g.is_ok(), "an arm that returns is refused");
 }
 
 // Slice 3 plan finding F5 (decision N14-L428), WP-G: a construct of the program that stage 3 does

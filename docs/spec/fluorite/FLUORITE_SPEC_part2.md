@@ -1,5 +1,7 @@
 # FLUORITE SPECIFICATION (v22) -- part 2 of 3: keywords and grammar, carries, diagnostics, worked examples
 
+Status: current
+
 (Part 1: `FLUORITE_SPEC.md`, sections 0-4. Part 3: `FLUORITE_SPEC_part3.md`, sections 9-13 and appendices.)
 
 ## 5. Keywords and grammar

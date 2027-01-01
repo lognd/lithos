@@ -1,5 +1,7 @@
 # 21.4 Watchdog
 
+Status: current
+
 A program has one `watchdog` line, and the line owns the watchdog. It names the tasks and handlers that must report alive, the **watched** contexts, and the watchdog kick is the derived conclusion of their reports: the kick comes only when every live watched context has reported alive within its alive bound. A timer that kicks the watchdog proves only that the timer runs, so a program contains no kick; the kick is generated, never hand-written.
 
 ```

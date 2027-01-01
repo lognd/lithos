@@ -1,6 +1,8 @@
 # FLUORITE SPECIFICATION (v22) -- thermal and fluid systems in the lithos family
 
-Status: normative, ratified. This is the complete fluorite language specification; it stands alone and is read beside CANON v22 (the shared rule registry, cited `CANON Kn`), the lithos umbrella specification (regolith kernel, CLI, carry files, ledger), and the cuprite, hematite and quartzite specifications for the products fluorite exchanges with. Every decision has a one-line rationale in the decision register (section 12). Nothing here is open.
+Status: current
+
+Normative and ratified. This is the complete fluorite language specification; it stands alone and is read beside CANON v22 (the shared rule registry, cited `CANON Kn`), the lithos umbrella specification (regolith kernel, CLI, carry files, ledger), and the cuprite, hematite and quartzite specifications for the products fluorite exchanges with. Every decision has a one-line rationale in the decision register (section 12). Nothing here is open.
 
 Parts: this file (sections 0-4), `FLUORITE_SPEC_part2.md` (sections 5-8: keywords and grammar, carries, diagnostics, worked examples), `FLUORITE_SPEC_part3.md` (sections 9-13 and appendices: cut, parity, implementation, decision register, risks, rejected alternatives, glossary). Conformance cases: `CARDS.md`.
 

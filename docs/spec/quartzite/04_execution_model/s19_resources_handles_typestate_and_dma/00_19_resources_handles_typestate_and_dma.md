@@ -1,5 +1,7 @@
 # 19. Resources, handles, typestate and DMA
 
+Status: current
+
 ## 19.1 Rules
 
 - `board` hands out peripherals, pins, DMA channels, timer channels, rails and buses as **linear** values: moved, consumed, stored at top level, or `release`d exactly once (`Q43005 linear_value_used_twice`). Leaked, or live across a `try`/wait without an `errdefer`: `Q43007 handle_not_given_back`, `Q43008 linear_value_live_across_try` and `Q43009 linear_value_live_across_wait`. No `forget`. Borrows are lexical; no lifetime parameters.
@@ -61,3 +63,7 @@ Each rule is a refusal, none a convention:
 The report prints, per `OneShot`, its arming modes, the contexts that can arm and fire, the least arm-to-fire time and the proof id `quartzite:<fw>.proof.one_shot.<x>`. Tier v0: the form is typestate, modes and the panic path, all v0.
 
 **Decided rules (decisions N14-Q173, N14-Q178, N14-Q181).** A consumer that holds a DMA ring half carries an RTA obligation: its `R + J` (21.3) is below the half period minus the position jitter, and the slice is not live across a wait; else `Q34511 ring_hold_exceeds_half_period`. `Overrun` at the next take stays the run-time detection; there is no release call. The enabled DMA flags are derived from the take and never spelled: a ring take enables `HT`, `TC` and `TE`, a one-shot take `TC` and `TE`; `TE` is always enabled, so every flag dispatch handles `.te`. `Usart<Tx>` has `tx.write(b: u8)` and `tx.write_all(buf: &[]u8)`, both `waits`, on the same queue and in the same order as `print`.
+
+Pages in this section:
+
+- [19.2 Cards](01_19_2_cards.md)

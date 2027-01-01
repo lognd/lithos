@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.12 Parity suites](11_12_parity_suites.m
 
 # 11.13 Simulator harness and licence isolation
 
+Status: current
+
 Every shipped crate is MIT. GPL code is allowed only in a separate test-only artifact that never links into, builds with or ships beside MIT code (decision U-D5, U-D28). This section fixes the mechanics.
 
 **What `lithos-sim` owns (MIT).** The event kernel, the co-simulation master (11.5), the shrinker, the counter-based RNG keying `(seed, run, stream)`, the `host` backend, the `renode` adapter, the `target(<mcu>)` PIL adapter, the `verilator` process adapter, and (v0.5) the `rig` backend. External engines (Renode, Verilator, Yosys, nextpnr, ecppack, SymbiYosys, eqy) are child processes, never libraries; each is a pinned engine id of lithos 10.2 (Engines), pinned in the `[engines]` section of `lithos.lock` by version and sha256, and every result records its `engine_hash` (CANON K20; the `host` and `target(..)` backends have no line, their engine hash is the toolchain build hash, U-D65). An engine absent at `lithos test` is exit class 2; an engine a ledger result names and the lock lacks is `M00120 engine_missing` at release.

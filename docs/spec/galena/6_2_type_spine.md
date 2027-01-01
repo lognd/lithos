@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.1 Thesis](6_1_thesis.md) | Next: [6.3 M
 
 # 6.2 The type spine as galena sees it
 
+Status: current
+
 Galena uses the shared spine of chapter 3, section 3.5. Representation and domain carry most of the weight; dimension appears in clock frequencies, delays and debounce times (`100MHz`, `20ms`, `16cycles`, all owned by `regolith::units`) and, optionally, on fixed-point values, written as every quantity is (`A<fixed<i15, frac: 12>>`).
 
 ## Types

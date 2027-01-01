@@ -1,5 +1,7 @@
 # 1.6 Bringing an existing project in
 
+Status: current
+
 A new project starts at [1.7 Starting a new design](1_7_starting_a_new_design.md). This section is for a product that already exists. What exists today is stated once, in 1.7: no toolchain has been released, so every tier below is a plan and no step here can be run yet (decision N14-M230).
 
 ## What lithos promises about the outside world (decision N14-L13)

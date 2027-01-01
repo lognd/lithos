@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.10 Determinism, increment
 
 # 13.11 Diagnostics: format and where codes come from
 
+Status: current
+
 ## Code shapes by origin
 
 | Code shape | Raised by | Stage digit | Registered in |

@@ -2,6 +2,8 @@ Up: [chapter 10 index](README.md) | Prev: [10.4 Worst-case and RSS engine](10_4_
 
 # 10.5 feldspar
 
+Status: current
+
 feldspar is the math: application-level solvers the language kernels call as producers. Its intent: **all math that fails the total-and-terminating test lives in feldspar packs; each language keeps only a view over the math; regolith supplies quantities.** A chain reads quantities, drives an LTI solver, which drives a transient electrical analysis or a vibration solver, with error (intervals, bands) first-class at every step. feldspar owns no semantics: each pack is a separate MIT binary implementing the regolith `Producer` signature `Producer{request, checker, max_posture, repro_tol, predicts}` ([lithos 4](../04_regolith/README.md)) out of process through the producer protocol (below); it receives requests only, lists `predicts` claims on every result, and its output is trusted only through a checker. It is never linked by a language or by the CLI, writes no host, time or path into a body, and claims no compatibility range.
 
 **Placement test.** If two languages need it with identical semantics, or it decides a `require`, it is regolith; if it fails the total-and-terminating test (iterative, heuristic, expensive), its implementation is feldspar and only its signature and checker are regolith.

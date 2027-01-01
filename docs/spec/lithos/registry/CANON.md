@@ -1,5 +1,7 @@
 # CANON v22 (nov08) -- shared spellings and ownership
 
+Status: current
+
 Binding for the quartzite, galena, cuprite, hematite and fluorite specifications and the lithos umbrella (regolith kernel); rows are cited `CANON Kn` and never restated. K-numbers are permanent: K1-K37 shared rules, K38-K48 hematite (K49-K59 reserved for hematite), K60-K72 fluorite (K73-K79 reserved for fluorite), K80 the zero-cost contract (N14-Q18); a new shared row takes the next number after K80. Codes are final per K30 and cited `<code> <slug>`. The K-MAP at the end maps decision-proposed row numbers to these rows.
 
 ## K1 subjects

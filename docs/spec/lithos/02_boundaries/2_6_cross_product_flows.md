@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.5 Deciding where a new feature goes](2
 
 # 2.6 Cross-product flows
 
+Status: current
+
 Each flow is a step table: who produces, who consumes, which carry or obligation crosses (name and schema), the CANON row that governs it, and the hash rule by legend (2.4.7: **hv** value kind, **hb** base value kind, **hi** intent row, **hp** proof). "--" in the consumer column marks a step inside one product. CANON is binding for every cell that cites it.
 
 ## Flow 1: board -> FPGA top interface -> firmware

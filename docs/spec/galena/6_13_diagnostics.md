@@ -1,5 +1,7 @@
 # 6.13 Diagnostics
 
+Status: current
+
 Up: [galena, chapter 6](README.md) | Prev: [6.12 Bugs it prevents](6_12_bugs_it_prevents.md) | Next: [6.14 Evidence and prior art](6_14_evidence_and_prior_art.md)
 
 galena refusals are the `G` block of the family registry, `G<stage><family><seq>`, numbered under CANON K30 and final; every code is cited `<code> <slug>` at every mention, never bare (CANON K13). A waiver names the slug. Every check ends in one of three outcomes: `refuted(witness)` (a trace or a path), `proved` (the check finished and passed; its grade says how strong: a bounded pass is `proved` at grade `estimated` with its depth, and grade `exact` needs a certificate the kernel rechecks, CANON K9), or `unproved: <what is missing>`; silence is never an outcome. Stage 1 (parse) is the family `R1xxxx` block (syntax, retired spellings); galena's one stage 1 code is the tier gate `G10001 construct_outside_tier`, below.

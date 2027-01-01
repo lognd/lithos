@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11. Testing](README.md) | Next: [11.2 The 
 
 # 11.1 Principles
 
+Status: current
+
 Three things in this chapter are called "test", and they never share a rule:
 
 | Word | Means | Who runs it | Output |

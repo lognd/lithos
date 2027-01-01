@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.9 Decisions applied](11_9_decisions_app
 
 # 11.10 The derived ladder and its print
 
+Status: current
+
 The ladder of a release is derived, never authored: from the claims a release names in `requires: ladder [..]`, the `unmodelled` terms those claims read (CANON K34), the results on disk grouped by `fidelity`, the proofs and fits in the ledger, and the release `policy` and `envelope`. `lithos check --ladder` (core verb, v0) prints it; `lithos check --release` computes the same view and refuses on it. The rules it applies are CANON K9 (bands and the exact rule), K10 (retire rules, premises, waivers, retire rows, bench scopes), K11 (eps naming), K12 (the closure map), K16 (PIL posture), K17 (serials), K19 (b2b compare modes), K20 (engine changes), K34 (term grammar, `omits`, `covers`) and K35 (`hil_debt`, `gating_debt`); this section cites them and fixes only the print and the release refusals. Product views of the same ladder: [quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md) (28.1, Release and debt), [galena 6.9](../../galena/6_9_build_report_and_ledger.md) (Residual retire flow), [hematite 9](../../hematite/HEMATITE_SPEC.md), [fluorite 4](../../fluorite/FLUORITE_SPEC.md).
 
 ## What the print contains, in order

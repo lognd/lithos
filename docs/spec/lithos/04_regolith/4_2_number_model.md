@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.1 Role and limits](4_1_role_and_limits.m
 
 # 4.2 Number model
 
+Status: current
+
 Every exact magnitude is a rational times a power of pi: `p/q * pi^k` with `p, q` arbitrary-precision integers, `q > 0`, lowest terms, and `k` an integer with `|k| <= 64`. `p` and `q` are at most 65536 bits each; a result past either cap (bits or pi power) is refused at the operation as an exact value over the cap, never rounded and never truncated (decision N14-L688; `NumError::Cap` and `PiPowerOverflow` of 4.10 map to it). pi is carried symbolically so that `deg`, `rev` and `rad` interconvert exactly, and so do `Hz` and `rad/s`. The integers are a pure-Rust bigint (no GMP, no C), so limb width never changes a result across hosts (crate `regolith-num`, 4.10).
 
 | Class | Representation | Where it appears | Equality |

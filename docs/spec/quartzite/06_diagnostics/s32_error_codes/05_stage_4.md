@@ -1,5 +1,7 @@
 # 32. Error codes -- stage 4
 
+Status: current
+
 **Stage 4.** Layer: stage 4, QMIR (linearity, typestate, claims, DMA buffers, refinement, release relation, secrets, kernel objects). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

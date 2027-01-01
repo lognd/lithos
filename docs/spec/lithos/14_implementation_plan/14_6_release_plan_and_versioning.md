@@ -1,5 +1,7 @@
 # 14.6 Release plan and versioning
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.5 First vertical slice](14_5_first_vertical_slice.md) | Next: [14.7 Licensing and documentation](14_7_licensing_and_docs.md)
 
 ## 14.6.1 Version kinds (U-D31)

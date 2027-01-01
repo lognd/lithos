@@ -1,5 +1,7 @@
 # 15.3 Pipelines
 
+Status: current
+
 `x |> f` is `f(x)` when `f` has exactly one parameter. A stage calling a function with more than one parameter must write `$` for the pipeline value: `x |> f(a, $)`. (The implicit first-argument form is allowed only where there is no choice; where there is, the position is written. Elixir's first-argument convention plus `then/2` is the precedent for allowing the unary case; TC39's Hack-style placeholder is the precedent for requiring it otherwise.)
 
 - `x |> f` requires `x` to be a plain value. A fallible `x` (`T!E`, `?T` or `?T!E`) piped with `|>` is `Q25801 pipe_head_fallible: fallible value piped with |>; use !> (carry its errors and none on) or 'try' first`. This is the head rule: it is about the value entering the chain, and the marks mid-chain follow the rule below.

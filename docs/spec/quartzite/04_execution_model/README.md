@@ -1,5 +1,7 @@
 # 04 Execution model
 
+Status: current
+
 This group defines how a quartzite program runs: linear hardware resources and DMA (19), the contexts that execute code -- tasks, interrupt handlers, the runtime block (20) -- and the proofs about them: locks, schedulability, watchdog, data age (21). It then covers hardware-wired flow (22), error and panic semantics and the panic path to the power stage (23), memory placement and the stack bound (24), persistent storage and calibration (25) and security (26).
 
 | Sec | Title | Link | What it settles | Key rules | Codes |

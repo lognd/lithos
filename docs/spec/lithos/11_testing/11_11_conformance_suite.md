@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.10 The derived ladder and its print](11
 
 # 11.11 The conformance suite
 
+Status: current
+
 The conformance suite tests the toolchain, not a design: every registered diagnostic code has at least one case, a minimal workspace that an implementation must refuse with exactly that diagnostic, beside the same workspace with the one fix applied, which it must accept (decision U-D26). The suite is the executable form of the cards: each product's `cards/CARDS.md` ([quartzite](../../quartzite/cards/CARDS.md), [galena](../../galena/cards/CARDS.md), [cuprite](../../cuprite/cards/CARDS.md), [hematite](../../hematite/cards/CARDS.md), [fluorite](../../fluorite/cards/CARDS.md)) holds one `expect.toml` stanza per case, verbatim, with the refusing and accepting sources beside it. The suite lives in the lithos repository under `conformance/` (the repository layout is in the implementation plan, [lithos 14](../14_implementation_plan/README.md)); its cases are authored from the specifications before code exists and gate every merge (11.15, gate 4).
 
 ## Case kinds

@@ -1,5 +1,7 @@
 # 7.1 Thesis
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [cuprite index](README.md) | Next: [7.2 System scope](7_2_system_scope.md)
 
 Every schematic tool is a drawing with a checker bolted on: ERC (electrical rules check) is a pin-type table whose severities the user can lower, values are strings, SPICE (the standard circuit simulator) is a separate universe with its own units and silent convergence aids, the power budget is a spreadsheet of typical currents, the pinout is restated in a schematic, a constraint file, a firmware header and a 3D model, and the wiring between boards is a drawing in a third tool where pin 1 is mirrored by hand. Back-feeding an unpowered part (current flowing into it through a signal pin) through its clamp diodes (the protection diodes from each pin to its supply) is found at bring-up (the first power-on of a new board) with a thermal camera. Cuprite replaces the drawing with claims:

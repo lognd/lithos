@@ -1,5 +1,7 @@
 # 12.5 Sharing a sensor
 
+Status: current
+
 One task owns the sensor and publishes its latest reading into a `shared`; it is an ordinary run line:
 
 ```quartzite

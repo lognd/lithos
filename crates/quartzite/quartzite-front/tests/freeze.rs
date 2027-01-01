@@ -667,3 +667,68 @@ fn a_cmpu_expression_holds_an_operator_and_two_operands() {
     );
     assert!(matches!(e, Expr::CmpU(CmpOp::Lt, ..)));
 }
+
+/// The headers of std (~HTV6ZGQ, additive): one table holds what each operation takes, what it
+/// gives, the states of its receiver and whether it waits.
+#[test]
+fn the_headers_of_std_stand_in_one_table() {
+    use quartzite_front::ops::{OpHeader, Recv, STD_OPS, find};
+    let _: for<'a> fn(Recv, &'a str) -> Option<&'static OpHeader> = find;
+    for name in ["set", "pressed", "read", "get", "duty", "split", "print"] {
+        assert!(
+            STD_OPS.iter().any(|o| o.name == name),
+            "`{name}` has no row"
+        );
+    }
+}
+
+#[test]
+fn a_pin_is_set_with_a_bool_and_an_input_pin_is_never_set() {
+    use quartzite_front::ops::{Recv, find};
+    let set = find(Recv::PinOutput, "set").expect("set on Pin[Output]");
+    assert_eq!((set.args, set.result), (&["bool"][..], "void"));
+    assert!(find(Recv::PinInput, "set").is_none());
+}
+
+#[test]
+fn an_input_pin_is_pressed_for_a_bool() {
+    use quartzite_front::ops::{Recv, find};
+    let pressed = find(Recv::PinInput, "pressed").expect("pressed on Pin[Input]");
+    assert_eq!((pressed.args.len(), pressed.result), (0, "bool"));
+}
+
+#[test]
+fn both_pwm_faces_take_a_duty() {
+    use quartzite_front::ops::{Recv, find};
+    assert!(find(Recv::Pwm, "duty").is_some() && find(Recv::Saturating, "duty").is_some());
+}
+
+#[test]
+fn a_serial_port_splits_into_its_two_halves() {
+    use quartzite_front::ops::{Recv, find};
+    assert_eq!(find(Recv::Uart, "split").expect("split").result, "(Tx, Rx)");
+}
+
+#[test]
+fn a_header_marks_the_calls_that_wait() {
+    use quartzite_front::ops::{Recv, find};
+    assert!(find(Recv::Sensor, "read").expect("read on Sensor").waits);
+    assert!(!find(Recv::Shared, "read").expect("read on shared").waits);
+    assert!(!find(Recv::Latest, "get").expect("get on Latest").waits);
+    assert!(find(Recv::Tx, "print").expect("print on Tx").waits);
+}
+
+#[test]
+fn every_header_is_unique_on_its_receiver_and_names_a_state() {
+    use quartzite_front::ops::{Recv, STD_OPS, rows_of};
+    for o in STD_OPS {
+        let same = STD_OPS
+            .iter()
+            .filter(|p| p.recv == o.recv && p.name == o.name)
+            .count();
+        assert_eq!(same, 1);
+        assert!(!o.states.is_empty(), "`{}` names no state", o.name);
+    }
+    let names: Vec<&str> = rows_of(Recv::Sensor).map(|o| o.name).collect();
+    assert_eq!(names, ["read"]);
+}

@@ -1,5 +1,7 @@
 # 02_numerics_and_measurement -- navigation
 
+Status: current
+
 This group covers quantities with units, scaled and floating-point numbers, comparison with uncertainty and stateful store modes, the compile-time interval engine, sensors, time, and aggregates (vectors, matrices, Lie groups).
 The unifying ideas are: units and scale are types, every rounding is named, an uncertain value compares three-valued, and one affine engine carries bounds everywhere. Units, dimensions, kinds and the interval engine are the regolith kernel's ([regolith](../../lithos/04_regolith/README.md), CANON K22); quartzite exposes them and adds its runtime representations.
 Sensors (12) put these together: a read returns a value with its static error bound in its type, and on a cuprite board the analog facts come from the board's `sense_chain`.

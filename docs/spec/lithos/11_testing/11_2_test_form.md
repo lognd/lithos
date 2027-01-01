@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.1 Principles](11_1_principles.md) | Nex
 
 # 11.2 The `test` form and the expectation grammar
 
+Status: current
+
 ```
 probe name: event;                   // a file item, before the tests that read it: what an expect may observe (quartzite s28, Probes)
 test name [for subject] [runs [levels]] [forall x: Domain] [expects slug] [skip assumed(..)] {

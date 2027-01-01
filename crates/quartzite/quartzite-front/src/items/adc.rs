@@ -1,4 +1,4 @@
-//! The ADC claim of a top-level `let` (quartzite 5.1a rule 8): the trigger route, the offset and the
+//! The ADC claim of a top-level `let` (quartzite 5.1a rule 8): the trigger route and the
 //! sample time, each read from the facts of the converter and of the part.
 
 use regolith_diag::Symbol;
@@ -44,27 +44,26 @@ pub(super) fn read(
         .partition(|a| a.name.is_none() && matches!(&a.val.v, V::Word(w) if w == "continuous"));
     let args: Vec<Arg> = args.into_iter().cloned().collect();
     let (mode, sample) = if continuous.is_empty() {
-        let [trigger, offset, sample] =
-            named(&args, &["trigger", "offset", "min_sample_time"], v.span)?[..]
-        else {
+        if let Some(offset) = args.iter().find(|a| a.name.as_deref() == Some("offset")) {
             return Err(unsup(
-                v.span,
-                "claim",
-                "a claim reads three named arguments",
+                offset.name_span.unwrap_or(v.span),
+                "offset",
+                "a sample starts at its trigger, so a claim has no `offset:`",
             ));
+        }
+        let [trigger, sample] = named(&args, &["trigger", "min_sample_time"], v.span)?[..] else {
+            return Err(unsup(v.span, "claim", "a claim reads two named arguments"));
         };
-        let (Some(trigger), Some(offset), Some(sample)) = (trigger, offset, sample) else {
+        let (Some(trigger), Some(sample)) = (trigger, sample) else {
             return Err(unsup(
                 v.span,
                 "claim",
-                "an ADC claim states `trigger:`, `offset:` and `min_sample_time:`, or `continuous` and `min_sample_time:`",
+                "an ADC claim states `trigger:` and `min_sample_time:`, or `continuous` and `min_sample_time:`",
             ));
         };
         let (timer, event, select) = route(rd, &p, &trigger.val, lets, failed)?;
-        let offset_s = rd.qty(&offset.val, Kind::Time)?;
         let mode = AdcMode::Triggered {
             trigger: (timer, event),
-            offset_s,
             select,
         };
         (mode, sample)

@@ -1,5 +1,7 @@
 # 16.1-16.1b Layers, presence and fact-file forms
 
+Status: current
+
 ## 16.1 Layers
 
 Facts live in layers, and every fact has one owner. The test for which layer a fact belongs in: *would it change if the part number stayed the same but the board changed?* If yes it is a board fact, owned by cuprite; otherwise it is a part fact.

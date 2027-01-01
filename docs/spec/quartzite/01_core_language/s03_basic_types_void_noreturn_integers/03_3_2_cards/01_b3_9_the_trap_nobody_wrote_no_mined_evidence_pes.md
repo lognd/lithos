@@ -1,5 +1,7 @@
 # 3.2 Cards (continued)
 
+Status: current
+
 **B3.9 -- the trap nobody wrote.** *(no mined evidence; motivated by [I-7] and B8.1.)*
 
 C:

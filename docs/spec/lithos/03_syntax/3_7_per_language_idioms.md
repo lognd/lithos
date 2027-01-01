@@ -2,6 +2,8 @@ Up: [3. One syntax](README.md) | Prev: [3.6 Shared forms](3_6_shared_forms.md) |
 
 # 3.7 Per-language idioms
 
+Status: current
+
 Each language keeps the idioms below and nothing else; every row names its reason. Each section opens with the smallest program that is still a whole program in that language: an LED that blinks (quartzite, galena), an LED board (cuprite), a block with a pin (hematite), a chip on a heatsink (fluorite) (decision N14-L355). They are the first programs of the product specifications, which print them with the build commands and the expected report: quartzite G.0, galena 6.0, cuprite 7.19 (first board), hematite 15.0, fluorite 8.0; where a listing here and the product section differ, the product section is the checked one. The larger programs that use every idiom in the tables are quartzite s01, galena 6.11, cuprite 7.19, hematite 15.1 and fluorite 8.1. The tables list forms the first programs do not need; a row is there to say why the form exists, not to be learned first. Numbers are illustrative inputs unless a product example derives them.
 
 ## quartzite (firmware)

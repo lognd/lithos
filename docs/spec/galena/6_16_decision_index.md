@@ -1,5 +1,7 @@
 # 6.16 Decision index
 
+Status: current
+
 Up: [galena, chapter 6](README.md) | Prev: [6.15 v0 cut and tiers](6_15_v0_cut_and_tiers.md)
 
 Every question the galena chapter once left to a later decision, with the rule now in force, its tier and a one-line rationale. Q numbers are decision-register ids (handoff `DECISIONS.md` carries the same line); labels `GA-n` are galena decisions with no earlier Q id. Where the rule lives in another section, the section is named.

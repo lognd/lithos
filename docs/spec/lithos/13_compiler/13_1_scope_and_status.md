@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13. Compiler architecture](R
 
 # 13.1 Scope and status
 
+Status: current
+
 Two kinds of statement appear in this chapter, and each says which it is.
 
 | Kind | Marker | Binds | Example |

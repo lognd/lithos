@@ -1,5 +1,7 @@
 # 7.5 ERC obligations
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.4 Case space](7_4_case_space.md) | Next: [7.6 Interface protos](7_6_interface_protos.md)
 
 Every rule is an obligation over (netlist, facets, case space) and resolves per chapter 2, 2.4.3: refuted (an error with a witness), proved, or `unproved: <what is missing>`, which names the fact and blocks release. Silence is never an outcome. The rise half of E7 (`C50701 dissipation`, `C50702 junction_rise_unbounded`), E9, E17, E18 and the bank-rail half of E11 (`C51101 bank_rule`) are v0.5 (7.21); until then those rules do not run. `C50703 thermal_limit_over_rating` is v0 (decision N14-L793; the rise half keeps the `not checked` name `v0.5:E7_rise`, renamed from `v0.5:E7`). The IO-standard half of E11 (`C51102 io_standard_illegal`) is v0 (decision N14-C104). Every other row, E25 and E26 included, is v0. Row ids E21 to E24 are not used: their code range `C521xx` to `C524xx` belongs to the facet rules of 7.3 (CANON K30 rule 7: an ERC row E<n> carries code `C5<n>01`, a second code of the same row `C5<n>02`).

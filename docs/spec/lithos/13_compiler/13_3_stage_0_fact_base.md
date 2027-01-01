@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.2 The pipeline at a glanc
 
 # 13.3 Stage 0: the fact base
 
+Status: current
+
 The fact base is everything a program reads that is not its own source: accepted carries, the numeric profile, narrowed library records (`std.materials.*` and other package rows), shop capability rows, and the kind and unit tables of this kernel build. Facts are read and claims are proved: the fact base is what a compiler reads, and the claim IR (13.7) is what it proves.
 
 | Input | Accepted by | Rule | Refusal |

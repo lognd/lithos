@@ -1,5 +1,7 @@
 # 18. Protected and timed sequences
 
+Status: current
+
 Declared in architecture, IP-block or part fact files, never in a program:
 
 ```qzp

@@ -1,5 +1,7 @@
 # 14.8 Implementation risks and mitigations
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.7 Licensing and documentation](14_7_licensing_and_docs.md) | Next: [14.9 How to use this handoff](14_9_how_to_use_this_handoff.md)
 
 Each row is a way the implementation can go wrong even though the specification is ratified: the trigger that shows it is happening, the severity if it bites (S0 the design cannot work, S1 serious, S2 moderate, S3 minor), the mitigation already built into the plan, and the owning task. Product-internal risks with their own registers are cited, not restated: [hematite appendix B](../../hematite/HEMATITE_SPEC_part3.md), [fluorite 11.3 and 13](../../fluorite/FLUORITE_SPEC_part3.md).

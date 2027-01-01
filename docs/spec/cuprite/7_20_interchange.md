@@ -1,5 +1,7 @@
 # 7.20 Interchange
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.19 Complete examples](7_19_complete_example.md) | Next: [7.20a Manufacturing hand-off](7_20a_manufacturing_handoff.md)
 
 Cuprite exchanges files with a layout tool, a wiring-list tool, a circuit simulator and model files. The cuprite source is the only design input: every export is derived from `board_netlist` and the facets (one exception: the footprint string of an `any_of` slot, Paths below), and no import becomes a design source in v0. The KiCad paths target two KiCad s-expression formats, the netlist cuprite writes (`.net`, netlist format `(version "E")`, which the KiCad 8.0, 9.0 and 10.0 board editors import) and the board file cuprite reads (`.kicad_pcb`), at the file versions of [KiCad file versions](#kicad-file-versions), the versions the conformance parity corpus runs (round trip isomorphic to `board_netlist`, [chapter 11](../lithos/11_testing/README.md); decision N14-C16).

@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.8 Carries: file, hashes, lifecycle](4_8_
 
 # 4.9 Kernel libraries
 
+Status: current
+
 Each library below is one crate or one module of a crate; 4.10 gives its interface contract, invariants and tier.
 
 ## network<kind>

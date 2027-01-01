@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.3 Units, dimensions and the kind lattice
 
 # 4.4 The affine engine and the two bounds
 
+Status: current
+
 The `uncertain` module (crate `regolith-uncertain`, interface contract IC-BAND, 4.10) is the engine behind every `+/-`, every `.tol(..)`, every `+/- auto`, every float error bound, every cycle-count range and every measurement uncertainty. They are one mechanism. Every product calls it; no product implements its own affine arithmetic.
 
 ## Representation

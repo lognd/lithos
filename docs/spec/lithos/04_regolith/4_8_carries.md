@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.7 The numeric profile](4_7_numeric_profi
 
 # 4.8 Carries: file, hashes, lifecycle
 
+Status: current
+
 Chapter 2 owns the carry model, its roles and its edges ([2.4](../02_boundaries/2_4_interface_catalogue.md)); chapter 3 owns its spelling. The kernel owns the file, the hashes, the kind registry, the acceptance check and the store (crates `regolith-hash`, `regolith-carry`, `regolith-store`; IC-HASH, IC-CARRY, IC-STORE, 4.10). The one statement of the file and hash names is CANON K8 ("Carry file and hash names" and the hash rule); this section says how the kernel implements it.
 
 ## The file

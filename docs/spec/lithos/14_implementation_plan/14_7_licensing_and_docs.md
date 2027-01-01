@@ -1,5 +1,7 @@
 # 14.7 Licensing and documentation
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.6 Release plan and versioning](14_6_release_plan_and_versioning.md) | Next: [14.8 Implementation risks and mitigations](14_8_implementation_risks_and_mitigations.md)
 
 ## 14.7.1 Licence per artifact (U-D5, decision Q815)

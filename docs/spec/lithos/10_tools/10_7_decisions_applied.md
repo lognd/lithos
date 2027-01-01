@@ -2,6 +2,8 @@ Up: [chapter 10 index](README.md) | Prev: [10.6 calcite](10_6_calcite.md) | Next
 
 # 10.7 Decisions applied
 
+Status: current
+
 The decision-register ids this chapter applies, one line each. The register with sources and reversal conditions is `DECISIONS.md` at the top of the handoff; the rule text is in the section named.
 
 | Id | Decision | Rationale | Section |

@@ -1,5 +1,7 @@
 # 11. Compile-time intervals, tolerances, and the engine
 
+Status: current
+
 ## 11.1 Rules
 
 - `a ..= b`, `x +/- d` (absolute quantity or relative `%`/`ppm`), `x.tol(-5%, +10%)`. Compile-time values. `.lo .hi .nominal .width .contains .within .overlaps`. An indeterminate comparison or an interval used as a number is `Q25402 interval_compare_indeterminate` and `R25403 interval_as_number` and the message prints the worst case. No `==` on intervals.

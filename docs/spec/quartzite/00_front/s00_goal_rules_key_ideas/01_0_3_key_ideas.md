@@ -1,5 +1,7 @@
 # 0.3-0.5 Key ideas, the feel, implementation tiers
 
+Status: current
+
 ## 0.3 Key ideas
 
 Up: [00_front](../README.md) | Prev: [0.1 Goal, 0.2 Rules](00_0_goal_rules_key_ideas.md) | Next: [1. A complete program](../../01_core_language/s01_a_complete_program/00_intro.md)

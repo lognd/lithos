@@ -1,5 +1,7 @@
 # 35. The architecture model: claims over the context graph
 
+Status: current
+
 Up: [07_systems_and_kernel](README.md). Prev: [34](s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md). Next: [36](s36_the_engineering_kernel_regolith/00_36_the_engineering_kernel_regolith.md).
 
 ## 35.1 Derived, not declared

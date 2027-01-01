@@ -2,6 +2,8 @@ Up: [chapter 10 index](README.md) | Prev: [10.1 The lithos CLI](10_1_lithos_cli.
 
 # 10.2 magnetite
 
+Status: current
+
 magnetite is the package and workspace-manifest layer: the crate `magnetite`, linked by the `lithos` CLI, with no binary of its own (U-D3). It is not a second CLI and makes no decision: the CLI reads it, and the join in `lithos check` decides (U-D18). It owns four things.
 
 | Concern | Rule | Tier |

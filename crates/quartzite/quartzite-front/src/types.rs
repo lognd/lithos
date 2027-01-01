@@ -973,12 +973,10 @@ pub struct AdcTake {
 /// What starts the conversions of a claimed converter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdcMode {
-    /// `trigger:` a timer event, `offset:` after it.
+    /// `trigger:` a timer event.
     Triggered {
         /// The timer and event that start a conversion.
         trigger: (Symbol, Symbol),
-        /// `offset:` after the event, in seconds.
-        offset_s: Exact,
         /// The selector fields of the route and the code each takes.
         select: Vec<(Symbol, u64)>,
     },
@@ -1775,6 +1773,68 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
+    /// `<fn>(<args>) [catch return | catch {}];`: a call of a program `fn`, its result dropped or
+    /// handled (23.1; IC-QZ bump ~DCZ1CE6, additive). It is read for stage 3 (`Q34123`); stage 4
+    /// does not lower a call, so a build refuses it.
+    Call {
+        /// The `fn` called.
+        callee: Symbol,
+        /// How many arguments the call passes.
+        argc: u32,
+        /// What follows the call.
+        handler: Handler,
+        /// The statement.
+        span: Span,
+    },
+    /// `match <fn>(<args>) { <arm>, .. }` over an outcome (23.1; IC-QZ bump ~DCZ1CE6, additive).
+    /// Read for stage 3 (`Q34123`); stage 4 does not lower it, so a build refuses it.
+    Match {
+        /// The `fn` matched.
+        callee: Symbol,
+        /// The arms, in order.
+        arms: Vec<OutcomeArm>,
+        /// The statement.
+        span: Span,
+    },
+}
+
+/// What follows a call statement (IC-QZ bump ~DCZ1CE6, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Handler {
+    /// Nothing is written.
+    Absent,
+    /// `catch return`: the release ends on an error.
+    Return,
+    /// `catch {}`: the error is taken and nothing is done; the span is the `catch` word.
+    Empty(Span),
+}
+
+/// The kind of an arm of a `match` over an outcome (IC-QZ bump ~DCZ1CE6, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OutcomeArmKind {
+    /// `ok(v)` or `ok`.
+    Ok,
+    /// `none`.
+    None,
+    /// `error(e)`: any error.
+    ErrorAny,
+    /// `error.Name`.
+    ErrorMember(Symbol),
+    /// `_`.
+    Wild,
+}
+
+/// One arm of a [`Stmt::Match`] (IC-QZ bump ~DCZ1CE6, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutcomeArm {
+    /// What the arm takes.
+    pub kind: OutcomeArmKind,
+    /// Whether the body is an empty block `{}`: the arm takes its case and does nothing.
+    pub empty: bool,
+    /// The arm as written, from its pattern.
+    pub text: Symbol,
+    /// Where the pattern starts.
+    pub at: Span,
 }
 
 /// What a [`Rich`] value is, as far as this toolchain types it (IC-QZ bump ~Q8NC22A).

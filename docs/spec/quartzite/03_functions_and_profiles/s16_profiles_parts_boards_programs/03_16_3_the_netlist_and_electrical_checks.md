@@ -1,5 +1,7 @@
 # 16.3 The netlist and electrical checks
 
+Status: current
+
 The board netlist is written in cuprite's net grammar and elaborated by cuprite into the `board_netlist` carry ([cuprite](../../../cuprite/)); its value forms, slots, net types and import rules are cuprite's. A fragment, as the checks below read it:
 
 ```cuprite

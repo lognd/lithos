@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.1 Scope and status](13_1_
 
 # 13.2 The pipeline at a glance
 
+Status: current
+
 ## The stage table
 
 One row per stage. "Carries" says what crosses the stage boundary in each direction; a compiler never writes a carry itself, it returns carry records (13.8). The codes column gives the code shape: letter, stage digit, then family and sequence (`<L><stage><ff><nn>`); the exact rows are in each owner's code table ([lithos 4.11](../04_regolith/4_11_diagnostic_registry.md) for `R`, the product diagnostics sections for the rest).

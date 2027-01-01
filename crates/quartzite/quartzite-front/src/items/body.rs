@@ -9,6 +9,7 @@
 //! `Q25505 fixed_scales_mixed`. This toolchain computes in 32 bits, so an interval outside `i32` is a
 //! refusal as not built (a 64-bit result is `R25101 intermediate_over_64` only above 64 bits).
 
+use crate::ops::{self, Recv};
 use regolith_diag::Symbol;
 use regolith_syntax::{Delim, Node, Span};
 
@@ -612,6 +613,8 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
         {
             pin_call_stmt(cx, rd, (p, m, args), span)
         }
+        _ if super::calls::is_match(ets, rd.src) => super::calls::match_stmt(cx, rd, ets, span),
+        _ if super::calls::is_call(ets, rd.src) => super::calls::call_stmt(cx, rd, ets, span),
         _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
     }
 }
@@ -650,7 +653,7 @@ fn not_a_pin_set(ty: &ParamTy, method: &str, at: Span) -> Option<Stop> {
             "a `Pin[Input]`",
             "an input pin is read, and `.set(<expr>)` is for a `Pin[Output]`",
         )
-    } else if method == "set" {
+    } else if ops::find(Recv::PinOutput, method).is_some() {
         return None;
     } else {
         (
@@ -702,7 +705,7 @@ fn shared_stmt(
                 span: rd.span(span),
             })
         }
-        Some("read") => Err(Unsup::new(
+        Some(w) if ops::find(Recv::Shared, w).is_some() => Err(Unsup::new(
             "read",
             m.span(),
             format!(
@@ -1248,7 +1251,7 @@ impl Cx<'_> {
             // `<p>.read()` on a `shared T` parameter: one load of the object, in or out of a `lock`
             V::Call(segs, args)
                 if let [p, m] = segs.as_slice()
-                    && m == "read"
+                    && ops::find(Recv::Shared, m).is_some()
                     && let Some((param, ty)) = self.shared_param(p) =>
             {
                 if args.is_empty() {

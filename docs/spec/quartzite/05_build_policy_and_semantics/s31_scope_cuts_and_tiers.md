@@ -1,5 +1,7 @@
 # 31. Scope cuts and their tiers
 
+Status: current
+
 Up: [05 Build policy and semantics](README.md). Decisions cited as `decision 33.N` are rows of section 33 ([Decision index](s33_decision_index.md)).
 
 Every limit of what quartzite proves is listed here with the rule that holds and the tier in which it holds. Tiers: **v0** (the first quartzite compiler, CANON K18), **v0.5**, **v1** (product tiers, `[quartzite] version = "0" | "0.5" | "1"` in `lithos.toml`). **All tiers** means the stated rule is the design: no later tier adds a mechanism, and the limit is a named residual that the build report prints (a premise term of the release relation, a counted waiver, a report line or an `unproved` outcome). A construct written in a program whose tier does not yet include it is refused by the tier gate of the stage that meets it (`Q10001 tier_construct_not_in_tier` and its siblings, 29.1).

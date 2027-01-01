@@ -1,5 +1,7 @@
 # 20. Contexts: tasks, interrupt handlers, vectors, the runtime
 
+Status: current
+
 ## 20.0 The execution model
 
 Terms used below: `c_mode` is the profile cost of one mode-transition step (service 7); `c_bt` is the profile cost per entry of the budget timer's save and restore (20.2, 20.4); `q` is the budget timer's count, in core cycles per count (20.4); the cover is `N_i*(hi-lo+2q)+lo+q`, added to the armed budget (20.4); services 1..7 are the runtime services in the table below.
@@ -72,3 +74,12 @@ A service the program demands for which no admissible resource is left is `Q3442
 | hardware-wired | a route `a -> b` | hardware | none | baseline |
 
 20.6 Program modes: [06_20_6_program_modes.md](06_20_6_program_modes.md).
+
+Pages in this section:
+
+- [20.3 The vector table](03_20_3_the_vector_table.md)
+
+Pages in 05_20_5_cards:
+
+- [20.5 Cards](05_20_5_cards/00_20_5_cards.md)
+- [20.5 Cards (continued)](05_20_5_cards/01_b20_11_the_dog_fed_by_failures_no_mined_evidence.md)

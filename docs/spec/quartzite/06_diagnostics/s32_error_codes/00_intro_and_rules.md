@@ -1,5 +1,7 @@
 # 32. Error codes
 
+Status: current
+
 One code, one failure path: one predicate, one message, one fix, one stage. A code that would list several mechanisms, spellings or error-path kinds under one number is split, one code each; a spelling row of 2.6 with several spellings that need different fixes has one code per spelling. Numbers are `Q<stage><family><seq>` (stage one digit, family two digits, seq two digits) and are allocated, kept stable and retired by CANON K30 ([CANON.md](../../../lithos/registry/CANON.md)): within one edition a code means one thing; a number is never reused for another meaning; the slug is the stable name a waiver cites (`#[allow(<slug>, because: "..", expires: "..")]`, `assumed(<slug>, because: "..", expires: "..")`). A code is always written with its slug, `Q43001 claimed_twice`, in prose, tables, messages and reports; a bare number is a lint error of the handoff text.
 
 This file holds the rules and the codes quartzite emits for another owner; the quartzite codes are one table per stage:

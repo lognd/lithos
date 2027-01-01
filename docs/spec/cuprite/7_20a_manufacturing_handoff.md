@@ -1,5 +1,7 @@
 # 7.20a Manufacturing hand-off: what v0 gives and what it does not
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.20 Interchange](7_20_interchange.md) | Next: [7.21 v0 cut and tiers](7_21_v0_cut_and_tiers.md)
 
 A contract manufacturer (CM) builds from a lithos release plus files lithos does not produce. This section states, item by item, where each comes from in v0 and the tier where lithos takes it over, then what a CM does with a release record. The release record's fields are specified in [chapter 10](../lithos/10_tools/README.md) (release record); the bench flow and end-of-line sheet in [chapter 11, 11.6](../lithos/11_testing/11_6_bench_flow.md).

@@ -1,5 +1,7 @@
 # 7.17 Carries
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.16 Views](7_16_views.md) | Next: [7.18 Diagnostics](7_18_diagnostics.md)
 
 Owners never restate another's number. Role: value (v), intent (i), proof (p). The complete cross-product edge set is CANON K4 ([registry](../lithos/registry/CANON.md)); this section lists cuprite's side of it with the schema and use of each carry and does not restate K4. Schemas are the CANON K8 rows (and K44, K61 for the mechanical and thermal rows).

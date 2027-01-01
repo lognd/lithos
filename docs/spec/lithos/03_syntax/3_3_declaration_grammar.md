@@ -2,6 +2,8 @@ Up: [3. One syntax](README.md) | Prev: [3.2 Shared lexical grammar](3_2_lexical_
 
 # 3.3 Shared declaration grammar
 
+Status: current
+
 On a first reading, skip the grammar below, except the first sentence of the Binding row (the one opening "In short": `static`, `let`, `var`); the rest of that row can wait, and the examples in each product specification show the same shapes. The full productions, with the lexical tokens they rest on, are [grammar.ebnf.md](grammar.ebnf.md).
 
 The productions are [grammar.ebnf.md](grammar.ebnf.md) (a PEG despite the file name: `file`, `item`, `tail`, `clause`); the table below shows the shapes, and the keyword registry ([keywords.md](keywords.md)) says which clauses follow which head.

@@ -1,5 +1,7 @@
 # 7.14 PCB intent and layout check
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.13 SPICE as a producer](7_13_spice_as_producer.md) | Next: [7.15 Bring-up plan](7_15_bring_up_plan.md)
 
 `pcb_intent { }` holds constraints, not layout (v0.5, [7.21](7_21_v0_cut_and_tiers.md)). Most rows are derived, and the derived rows are marked in the carry and in the `.view` gutter so a reader can tell what was written from what was computed:

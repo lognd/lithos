@@ -10,7 +10,7 @@ runtime {
 let cause = board.reset_cause;
 let tim1 = board.tim1.claim(at: 50Hz +/- 0.5%, count: .edge, repeat: 1);
 let servo = tim1.ch(1).pwm(out: board.servo_pwm);
-let adc1 = board.adc1.claim(trigger: tim1.update, offset: 0ns, min_sample_time: 500ns);
+let adc1 = board.adc1.claim(trigger: tim1.update, min_sample_time: 500ns);
 let v_batt = adc1.ch(1).sense(from: board.v_batt, bandwidth: 20Hz, alias_margin: 20dB);
 let cont_a = adc1.ch(2).sense(from: board.cont_a, bandwidth: 50Hz, alias_margin: 20dB);
 let cont_b = adc1.ch(6).sense(from: board.cont_b, bandwidth: 50Hz, alias_margin: 20dB);

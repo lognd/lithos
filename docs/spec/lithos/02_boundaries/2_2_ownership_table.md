@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.1 The model in one page](2_1_model_in_
 
 # 2.2 Ownership table
 
+Status: current
+
 One row per concept, grouped by owner. "Others see it as" is how every other product meets it: a carry (`name` and `Schema@n`, role), a kernel library call, a package row, or nothing. The CANON column names the binding row; where it is empty the row is base text no CANON row touches. A row here never overrides its CANON row.
 
 ## 2.2.1 regolith (kernel)

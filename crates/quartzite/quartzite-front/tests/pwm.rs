@@ -217,7 +217,7 @@ fn sym(s: &str) -> Symbol {
 // period is the trigger route's, here the tim1 update at 20kHz (ticket ~GQPSGPN).
 const EVENT_LETS: &str = "\
 let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
-let adc1 = board.adc1.claim(trigger: t.update, offset: 0ns, min_sample_time: 0.5us);
+let adc1 = board.adc1.claim(trigger: t.update, min_sample_time: 0.5us);
 task probe() { }
 ";
 
@@ -287,4 +287,17 @@ fn a_latest_parameter_bound_to_a_shared_of_another_type_is_a_kind_mismatch() {
         }
         other => panic!("want R25301, got {other:?}"),
     }
+}
+
+// quartzite 5.1a rule 8 (ruling H-Q6): a sample starts at its trigger, so a claim has no `offset:`.
+#[test]
+fn an_offset_on_a_converter_claim_is_refused() {
+    let lets = "\
+let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let adc1 = board.adc1.claim(trigger: t.update, offset: 200ns, min_sample_time: 0.5us);
+";
+    let text = format!("{:?}", program(lets));
+    assert!(text.contains("UnsupportedAt"), "{text}");
+    assert!(text.contains("form: \"offset\""), "{text}");
+    assert!(text.contains("a sample starts at its trigger"), "{text}");
 }

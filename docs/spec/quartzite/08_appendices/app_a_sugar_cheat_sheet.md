@@ -1,5 +1,7 @@
 # Appendix A. Spelling cheat sheet
 
+Status: current
+
 Up: [08 Appendices](README.md). Next: [Appendix B](app_b_cards_without_mined_or_incident_evidence.md).
 
 One lookup table of "you mean / write / not" for the spellings of this specification. Every row is a summary of the section named in it; the section is normative, this table is not. The "Not" column lists the spelling a C programmer reaches for, or a spelling quartzite refuses.
@@ -77,7 +79,7 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | a simple PWM pin | `board.led.pwm(at: 1kHz)` (a claim of the pin's netlist timer) | a second `at:` on a claimed timer (`Q43001 claimed_twice`) |
 | a duty that lands at a period boundary | `ph_a.duty(37.5%) commit at tim1.update;` | a compare-register write from a slower task (`T20202 commit_point_missing`), a bare `0.375` (`R25218 bare_int_to_port`) |
 | three phases at once, clamped | `let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);` + `pwm.duty(svm(v)) commit at tim1.update;` | three compare writes (`Q33601 commit_group_split`), a `DUTY_MAX` recomputed by hand |
-| a current sample at the PWM valley | `let adc1 = board.adc1.claim(trigger: tim1.update, offset: 0ns, min_sample_time: 0.5us);` + `let ia = adc1.ch(1).sense(from: board.i_a);` | `TRGO` and `JEXTSEL` writes; a sample time the ADC does not offer (`Q43018 sample_time_not_in_facet`) |
+| a current sample at the PWM valley | `let adc1 = board.adc1.claim(trigger: tim1.update, min_sample_time: 0.5us);` + `let ia = adc1.ch(1).sense(from: board.i_a);` | `TRGO` and `JEXTSEL` writes; a sample time the ADC does not offer (`Q43018 sample_time_not_in_facet`) |
 | a parameter from a slower context | `param kp: f32 from slow_task commit at control.release_start;` | a shared float read in the middle of a computation |
 | an edge source that can storm | `source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);` | an EXTI ISR with no rate bound (`Q34712 storm_unhandled`) |
 | an angle-domain trigger | `source crank: event(board.tim2.capture) domain angle(marks: 60, gap: 2) rate ..=7000rpm on .storm -> escalate;` + `run injection(crank) at angle 10deg before crank budget 40us;` | a capture ISR that schedules by hand |

@@ -327,23 +327,17 @@ fn pwm_cases() -> Vec<Case> {
         case(
             "an ADC trigger event the timer does not have",
             "Q03306",
-            after(
-                "let a = board.adc1.claim(trigger: t.nonsense, offset: 0ns, min_sample_time: 0.5us);",
-            ),
+            after("let a = board.adc1.claim(trigger: t.nonsense, min_sample_time: 0.5us);"),
         ),
         case(
             "an ADC trigger with no route row",
             "Q03301",
-            after(
-                "let a = board.adc1.claim(trigger: t.break, offset: 0ns, min_sample_time: 0.5us);",
-            ),
+            after("let a = board.adc1.claim(trigger: t.break, min_sample_time: 0.5us);"),
         ),
         case(
             "an ADC sample time the facet does not list",
             "Q43018",
-            after(
-                "let a = board.adc1.claim(trigger: t.update, offset: 0ns, min_sample_time: 0.3us);",
-            ),
+            after("let a = board.adc1.claim(trigger: t.update, min_sample_time: 0.3us);"),
         ),
         case(
             "a continuous ADC sample time the facet does not list",

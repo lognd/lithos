@@ -1,5 +1,7 @@
 # 7.13 SPICE as a producer
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.12 Single-source netlist, Supply and select](7_12_netlist_demand_select.md) | Next: [7.14 PCB intent and layout check](7_14_pcb_intent_layout.md)
 
 This section holds the analog models of a board: the SPICE producer, the board plant that cuprite owns and composes (the drive plant of a motor controller, a power stage), and the fidelity ladder that relates the two. Rows of the shared rule registry are cited `CANON Kn` ([registry](../lithos/registry/CANON.md)) and never restated.

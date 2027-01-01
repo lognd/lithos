@@ -1,5 +1,7 @@
 # 7.3 Board model
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.2 System scope](7_2_system_scope.md) | Next: [7.3a Grammar](7_3a_grammar.md)
 
 Rows of the shared rule registry are cited `CANON Kn` ([registry](../lithos/registry/CANON.md)) and never restated. Evidence tags: [A] mined from a repository (`owner/repo@commit (date: subject)`), [B] primary document or datasheet with a locator, [C] vetted secondary; a form with no tag is a decision of this specification. Spec-item labels (`CU-F3`, `CU-B5`, `CU-M1`, `H9`, `H14`) are stable anchors that other specifications cite.

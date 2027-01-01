@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.8 Carries at the seams an
 
 # 13.9 Worked example: a BLDC three-phase inverter through six facets
 
+Status: current
+
 The example is one workspace that holds the BLDC inverter in every facet: the board, the FPGA current loop, the MCU firmware, the enclosure, the thermal path, and the join. It follows every carry and obligation that crosses a seam, then follows one claim, the enclosure's lid clearance, through every stage of its compiler, then prints the ledger. Every number is taken from the owning specification's worked example; this section adds only the seams. IR excerpts are illustrative, not a normative format; `sha256:..` stands for a hash.
 
 ## 13.9.1 The workspace

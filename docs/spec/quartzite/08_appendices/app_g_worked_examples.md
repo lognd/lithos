@@ -1,5 +1,7 @@
 # Appendix G. Worked examples
 
+Status: current
+
 Up: [08 Appendices](README.md). Prev: [Appendix F](app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md). Next: [08 Appendices](README.md).
 
 The quartzite half of the one BLDC example every facet cites (cuprite 7.19 boards `esc_a` and `esc_f`, galena 6.11 `foc_current`, lithos 14.5 vertical slice), and an EPS assist task. Every construct is defined in the section cited beside it; the expected diagnostics of each line are those of its section. Proof ids follow CANON K1. The conformance cases that use these programs ("the G.1 workspace") are in [cards/CARDS.md](../cards/CARDS.md).
@@ -182,7 +184,7 @@ let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=
 let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);   // chopper brake_a (cuprite 7.19): the main output drives the low, sinking switch (net role brake_sink, cuprite 7.3); board.brake_a.t_dead_ctl; its break joins the prologue (CANON K37 (a))
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
-let adc1 = board.adc1.claim(trigger: tim1.update, offset: 0ns, min_sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + min_sample_time: the hold instant, 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
+let adc1 = board.adc1.claim(trigger: tim1.update, min_sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + min_sample_time: the hold instant, 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
 let adc2 = board.adc2.claim(continuous, min_sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
 let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
 let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);

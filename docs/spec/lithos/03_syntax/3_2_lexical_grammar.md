@@ -2,6 +2,8 @@ Up: [3. One syntax](README.md) | Prev: [3.1 Principles](3_1_principles.md) | Nex
 
 # 3.2 Shared lexical grammar
 
+Status: current
+
 On a first reading, the rows a beginner needs are comments, identifiers, the global words, decimal and quantity literals, time and temperature units, strings, semicolons and directives; the clause words, pattern literals, pressure kinds, the arithmetic family, precedence groups, postfix bit slices and wave literals can wait. The productions behind this table are collected in [grammar.ebnf.md](grammar.ebnf.md).
 
 | Item | Rule | Examples |

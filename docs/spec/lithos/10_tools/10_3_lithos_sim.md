@@ -2,6 +2,8 @@ Up: [chapter 10 index](README.md) | Prev: [10.2 magnetite](10_2_magnetite.md) | 
 
 # 10.3 The simulator: `lithos-sim`
 
+Status: current
+
 `lithos-sim` is a separate MIT binary over regolith (crates `lithos-sim`, `lithos-sim-renode`, `lithos-sim-verilator`). Quartzite, galena and cuprite emit images, models and obligations; the simulator emits results; no language links it, and it links no compiler (U-D3). It links no producer pack and no external solver (its float cores are the kernel crate `regolith-solve`, below) and no GPL code, never changes a verdict with worker count, and never upgrades `simulated` evidence to proof. It is invoked by `lithos test`, `lithos cosim` and `lithos coverage` ([10.1](10_1_lithos_cli.md)) and returns records; the CLI writes every carry.
 
 | Tier [toolchain] | What ships |

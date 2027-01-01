@@ -1,5 +1,7 @@
 # 1. Overview
 
+Status: current
+
 Up: [lithos specification](../00_README.md) | Next: [1.1 The family](1_1_family.md)
 
 lithos is a family of typed engineering languages that share one kernel, regolith (a shared base library, not an operating-system kernel). Each language covers one discipline: firmware (quartzite), FPGA logic (galena), boards (cuprite), mechanics (hematite), fluids and thermal (fluorite). The `lithos` command joins their results. A design fact is written once, by the product that owns it, and crosses to other products as a typed, hashed carry (one file that moves one design fact from its owner to a reader; not a processor carry flag). Every claim about it ends `proved`, `refuted(<witness>)` or `unproved: <what>` with a grade in one workspace ledger (the table `lithos check` writes of every claim with its outcome and grade), and a release refuses every row that is refuted, unproved without a counted waiver, or graded below what its claim and the policy admit. This chapter shows the family, the values it holds, one project traced end to end, the tiers of every product, the words a reader meets first, and how an existing project moves in.

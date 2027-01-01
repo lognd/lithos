@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.2 Ownership table](2_2_ownership_table
 
 # 2.3 Product sheets
 
+Status: current
+
 Uniform format. "imports" and "exports" are carries (`name` and kind); every product also links regolith. Proofs go to the ledger only. Conditions (`when PWM is RTL`, v0.5) are the CANON K4 conditions and the product tiers; the edge table (2.4.7) has one row per route.
 
 **regolith** (kernel)

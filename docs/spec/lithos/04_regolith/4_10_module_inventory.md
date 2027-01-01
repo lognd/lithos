@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.9 Kernel libraries](4_9_kernel_libraries
 
 # 4.10 Module inventory
 
+Status: current
+
 regolith is built as the crates below, in one Cargo workspace with every product (Rust, edition 2024, MSRV pinned in `rust-toolchain.toml`; decision U-D6). Every crate is MIT, `#![forbid(unsafe_code)]`, has no C or C++ compiled into it, and uses a pure-Rust bigint. Crates are named `regolith-<module>`, Rust paths `regolith_<module>`, public types `CamelCase`, functions and fields `snake_case` (decision U-D7). The repository layout, the work breakdown and the critical path are the [implementation plan](../14_implementation_plan/README.md); this section is the kernel's interface.
 
 **Relation to the work breakdown.** The [implementation plan, 14.4](../14_implementation_plan/14_4_interface_contracts.md) indexes these contracts with the task that produces each, the tasks that consume it and its cases, and holds the wire and workspace contracts; it prints no kernel signature. The blocks below are the only text of the kernel contracts (N14-L210).

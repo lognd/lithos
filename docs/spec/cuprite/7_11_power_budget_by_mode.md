@@ -1,5 +1,7 @@
 # 7.11 Power budget by mode
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.10 Inline versus producer](7_10_inline_versus_producer.md) | Next: [7.12 Single-source netlist, Supply and select](7_12_netlist_demand_select.md)
 
 For each rail and each power mode:

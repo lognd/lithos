@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.11 Diagnostics: format an
 
 # 13.12 Decisions applied
 
+Status: current
+
 The compiler architecture has no undecided item. The decisions this chapter applies are listed below with their register ids ([DECISIONS](../../DECISIONS.md)); the CANON rows they rest on are cited where they apply.
 
 | id | decision | rationale |

@@ -1,5 +1,7 @@
 # 03 Functions and profiles -- navigation
 
+Status: current
+
 This group says what a function may do (effects, purity, pipelines, error propagation, anytime solvers) and where every fact about the target lives (architecture, IP block, part, the cuprite board carry, bootloader, program), with the electrical checks that depend on what the program configures. It then defines how hardware state is touched: registers and groups, including those of a galena `regmap` carry (17), and the protected or timed sequences they lower to (18).
 
 | Sec | Title | Link | What it settles | Key rules | Key codes |
