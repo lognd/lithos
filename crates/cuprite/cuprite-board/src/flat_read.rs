@@ -296,6 +296,27 @@ pub(crate) struct Decl {
     pub names: Names,
 }
 
+impl Decl {
+    /// A net declaration of the given sort.
+    fn net(
+        name: String,
+        sort: String,
+        members: Vec<Member>,
+        marks: Vec<usize>,
+        said: BTreeMap<String, String>,
+    ) -> Self {
+        Self {
+            kind: K::Net,
+            name,
+            sort,
+            members,
+            marks,
+            said,
+            ..Self::default()
+        }
+    }
+}
+
 const CLAUSES: [&str; 2] = ["edge", "arbitrated_by"];
 const TRAILERS: [&str; 4] = ["safe", "leak_allowed", "assumed", "source"];
 
@@ -376,15 +397,7 @@ fn net_decl(p: &mut P) -> Option<Decl> {
     let mut marks = Vec::new();
     let members = members(p, &mut marks)?;
     trailers(p, &mut said)?;
-    Some(Decl {
-        kind: K::Net,
-        name,
-        sort,
-        members,
-        marks,
-        said,
-        ..Decl::default()
-    })
+    Some(Decl::net(name, sort, members, marks, said))
 }
 
 fn rail_decl(p: &mut P) -> Option<Decl> {
@@ -406,14 +419,8 @@ fn rail_decl(p: &mut P) -> Option<Decl> {
     list.extend(members(p, &mut marks)?);
     trailers(p, &mut said)?;
     Some(Decl {
-        kind: K::Net,
-        name,
-        sort: "rail".to_owned(),
-        members: list,
-        marks,
         frm,
-        said,
-        ..Decl::default()
+        ..Decl::net(name, "rail".to_owned(), list, marks, said)
     })
 }
 
@@ -430,14 +437,8 @@ fn ref_decl(p: &mut P) -> Option<Decl> {
     let mut said = BTreeMap::new();
     trailers(p, &mut said)?;
     Some(Decl {
-        kind: K::Net,
-        name,
-        sort: "ref".to_owned(),
         role,
-        members: list,
-        marks,
-        said,
-        ..Decl::default()
+        ..Decl::net(name, "ref".to_owned(), list, marks, said)
     })
 }
 
@@ -559,6 +560,12 @@ fn entry_decl(p: &mut P, h: &str, i: usize) -> Option<Decl> {
     if h == "series" || h == "bus" {
         return None;
     }
+    entry_end(p, h)?;
+    entry_of(p, h, i)
+}
+
+/// Reads the tokens of an entry up to its end, with its trailing `source`/`assumed` words.
+fn entry_end(p: &mut P, h: &str) -> Option<()> {
     let (mut depth, mut x) = (0, String::new());
     while !(depth == 0 && (x == ";" || (x == "}" && !ROWS.contains(&h)))) {
         x = p.next()?;
@@ -574,6 +581,11 @@ fn entry_decl(p: &mut P, h: &str, i: usize) -> Option<Decl> {
     if x == "}" {
         p.eat(&[";"]);
     }
+    Some(())
+}
+
+/// The entry that the tokens `i..p.i` make, its offsets relative to its first token.
+fn entry_of(p: &P, h: &str, i: usize) -> Option<Decl> {
     let first = p.t.get(i)?.a;
     let last = p.t.get(p.i - 1)?.b;
     let toks = p.t[i..p.i]

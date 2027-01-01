@@ -29,6 +29,7 @@ const ASKS: [&str; 2] = ["edge", "safe"];
 const OPS: [&str; 5] = ["+", "-", "*", "/", "+/-"];
 
 /// One module or the board, read once.
+#[derive(Default)]
 struct Scope {
     key: String,
     body: Vec<Decl>,
@@ -122,14 +123,7 @@ fn words(d: &Decl) -> Option<Vec<String>> {
 fn scope_of(key: &str, module: bool, mut body: Vec<Decl>) -> Option<Scope> {
     let mut s = Scope {
         key: key.to_owned(),
-        nets: Vec::new(),
-        insts: Vec::new(),
-        has: BTreeMap::new(),
-        own: BTreeSet::new(),
-        shut: Vec::new(),
-        made: BTreeSet::new(),
-        entries: Vec::new(),
-        body: Vec::new(),
+        ..Scope::default()
     };
     for (i, d) in body.iter_mut().enumerate() {
         match d.kind {
@@ -981,15 +975,11 @@ impl Flat<'_> {
     }
 }
 
-/// One net of the flat board as a line.
-fn net_line(n: &Net) -> String {
-    if n.members.is_empty() {
-        return format!("  ref {}: {};", w(&n.name), n.role);
-    }
+/// The words that open a net of the flat board: its kind, name and sources.
+fn net_head(n: &Net) -> String {
     let k = n.frm.len().min(n.members.len());
     let f: Vec<String> = n.members[..k].iter().map(pin_text).collect();
-    let rest: Vec<String> = n.members[k..].iter().map(|m| pin_text(m) + &m.2).collect();
-    let head = if n.sort == "rail" {
+    if n.sort == "rail" {
         let from = if f.len() == 1 {
             f[0].clone()
         } else {
@@ -1000,20 +990,34 @@ fn net_line(n: &Net) -> String {
         format!("ref {}: ground", w(&n.name))
     } else {
         format!("net {}: {}", w(&n.name), n.sort)
-    };
+    }
+}
+
+/// The clauses of a net: those that go before its members and those that go after.
+fn net_clauses(n: &Net) -> (String, String) {
     let pick = |ks: &[&str]| -> String {
         ks.iter()
             .filter_map(|k| n.said.get(*k))
             .fold(String::new(), |s, v| s + " " + v)
     };
-    let mid = pick(&["edge", "arbitrated_by"]);
     let tail = pick(&["leak_allowed", "safe", "assumed", "source"]);
     let end = if tail.is_empty() {
         String::new()
     } else {
         format!("{tail};")
     };
-    format!("  {head}{mid} {{ {} }}{end}", rest.join(", "))
+    (pick(&["edge", "arbitrated_by"]), end)
+}
+
+/// One net of the flat board as a line.
+fn net_line(n: &Net) -> String {
+    if n.members.is_empty() {
+        return format!("  ref {}: {};", w(&n.name), n.role);
+    }
+    let k = n.frm.len().min(n.members.len());
+    let rest: Vec<String> = n.members[k..].iter().map(|m| pin_text(m) + &m.2).collect();
+    let (mid, end) = net_clauses(n);
+    format!("  {}{mid} {{ {} }}{end}", net_head(n), rest.join(", "))
 }
 
 /// Reads and expands; the flat text, or `None` to leave the file as it was read.
