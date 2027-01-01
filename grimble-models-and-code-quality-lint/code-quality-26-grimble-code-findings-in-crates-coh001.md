@@ -2,7 +2,7 @@
 id = "01M9PM4PZ3RE2R7E3MR5HZKW1M"
 title = "Code quality: 26 grimble code findings in crates (COH001/COH003/DUP001/ERR002/LARGE001/LOG001)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
