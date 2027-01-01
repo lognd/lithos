@@ -612,6 +612,8 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
         {
             pin_call_stmt(cx, rd, (p, m, args), span)
         }
+        _ if super::calls::is_match(ets, rd.src) => super::calls::match_stmt(cx, rd, ets, span),
+        _ if super::calls::is_call(ets, rd.src) => super::calls::call_stmt(cx, rd, ets, span),
         _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
     }
 }

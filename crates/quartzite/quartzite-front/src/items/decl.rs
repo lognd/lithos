@@ -12,7 +12,8 @@ use crate::outcome::{self, Finding, TypeError, TypeKind, TypeSyntax};
 use crate::types::{DeclTy, FnItem, FnParam, LayoutField, LayoutItem, Ty};
 
 /// The std types and their arity (lithos 4.12, 14.5.4).
-const STD_TYPES: [(&str, usize); 6] = [
+const STD_TYPES: [(&str, usize); 7] = [
+    ("void", 0),
     ("SatFace", 0),
     ("PidState", 1),
     ("PidCfg", 2),

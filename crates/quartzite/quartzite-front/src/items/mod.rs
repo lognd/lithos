@@ -38,6 +38,7 @@ fn at_of(s: Span) -> usize {
 
 mod adc;
 mod body;
+mod calls;
 mod claims;
 mod constval;
 mod count;
@@ -727,6 +728,12 @@ impl<'a> Reading<'a> {
             }
             "fn" => {
                 let mut f = decl::read_fn(rd, ts, span)?;
+                // `fn name(..) -> T;` declares a signature and places nothing in an image; a call
+                // of it is read by `calls` and is refused by a build (N14-M267)
+                if f.body.is_none() {
+                    self.fns.push(f);
+                    return Ok(());
+                }
                 let src = rd.src;
                 let run = rd
                     .bconsts

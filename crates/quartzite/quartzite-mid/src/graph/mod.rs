@@ -10,8 +10,8 @@
 //! [`MidDefect::Unsupported`] naming it.
 
 use quartzite_front::{
-    AdcMode, Board, Checked, FactDb, FieldRef, Init, Items, LetValue, Panic, PolicyValue, Refusal,
-    RunArg, Runtime, Stmt, TaskLevel,
+    AdcMode, Board, Checked, FactDb, FieldRef, Handler, Init, Items, LetValue, OutcomeArmKind,
+    Panic, PolicyValue, Refusal, RunArg, Runtime, Stmt, TaskLevel,
 };
 use regolith_diag::{Code, Diagnostic, FixIt, Span, Symbol};
 
@@ -45,6 +45,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         return Err(unsupported("task_level: tail"));
     }
     resources_not_parameters(items, board.alias().as_str())?;
+    errors_dropped(items)?;
     one_owner(items, board)?;
     decisions(items, facts)?;
     rmw_split(items)?;
@@ -479,6 +480,90 @@ fn resources_not_parameters(items: &Items, alias: &str) -> Result<(), MidFailure
         Ok(())
     } else {
         Err(MidFailure::User(ds))
+    }
+}
+
+/// `Q34123 error_dropped_on_return`, one per handler or arm of a task body that takes an error and
+/// does nothing (23.1; decisions N14-Q176, N14-M267), in source order.
+///
+/// Every task with a `run` line is released by a period or an event, so its body is a periodic or
+/// interrupt context. The findings are `catch {}` over a call of a `fn` that returns `T!E` or
+/// `?T!E` (at the `catch` word), and an arm `error(e) => {}`, `error.Name => {}` or, when the
+/// matched `fn` can fail, `_ => {}` (at the arm). A `catch return`, an arm that does anything and
+/// `none => {}` are accepted.
+fn errors_dropped(items: &Items) -> Result<(), MidFailure> {
+    let mut ds = Vec::new();
+    for t in items
+        .tasks
+        .iter()
+        .filter(|t| items.runs.iter().any(|r| r.task == t.name))
+    {
+        dropped_in(items, &t.body, &mut ds);
+    }
+    if ds.is_empty() {
+        Ok(())
+    } else {
+        Err(MidFailure::User(ds))
+    }
+}
+
+/// Whether the program `fn` `name` returns an outcome with an error set.
+fn can_fail(items: &Items, name: &Symbol) -> bool {
+    items.fns.iter().find(|f| &f.name == name).is_some_and(|f| {
+        matches!(
+            f.ret_syntax.as_ref().map(|r| &r.kind),
+            Some(quartzite_front::outcome::TypeKind::Outcome { .. })
+        )
+    })
+}
+
+fn dropped_in(items: &Items, body: &[Stmt], ds: &mut Vec<Diagnostic>) {
+    let finding = |at: &Span, what: String, fix: &str| {
+        Diagnostic::new(code("Q34123"))
+            .span(at.clone())
+            .note(what)
+            .fixit(FixIt {
+                text: fix.to_owned(),
+                replace: None,
+            })
+    };
+    for s in body {
+        match s {
+            Stmt::Call {
+                callee,
+                handler: Handler::Empty(at),
+                ..
+            } if can_fail(items, callee) => ds.push(finding(
+                at,
+                format!("`catch {{}}` takes the error of `{callee}` and does nothing"),
+                "write `catch return` to end the release on an error",
+            )),
+            Stmt::Match { callee, arms, .. } => {
+                for a in arms.iter().filter(|a| a.empty) {
+                    let drops = match &a.kind {
+                        OutcomeArmKind::ErrorAny | OutcomeArmKind::ErrorMember(_) => true,
+                        OutcomeArmKind::Wild => can_fail(items, callee),
+                        OutcomeArmKind::Ok | OutcomeArmKind::None => false,
+                    };
+                    if drops {
+                        ds.push(finding(
+                            &a.at,
+                            format!(
+                                "the arm `{}` takes the error of `{callee}` and does nothing",
+                                a.text
+                            ),
+                            "write `return` in the arm to end the release on an error",
+                        ));
+                    }
+                }
+            }
+            Stmt::If { then, els, .. } | Stmt::Branch { then, els, .. } => {
+                dropped_in(items, then, ds);
+                dropped_in(items, els, ds);
+            }
+            Stmt::Lock { body, .. } => dropped_in(items, body, ds),
+            _ => {}
+        }
     }
 }
 
