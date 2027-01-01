@@ -9,7 +9,7 @@ points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T06:44:13Z"
-updated = "2027-01-01T06:39:34Z"
+updated = "2027-01-01T06:39:37Z"
 labels = ["quartzite"]
 scope = ["crates/quartzite/quartzite-mid/tests/**"]
 
