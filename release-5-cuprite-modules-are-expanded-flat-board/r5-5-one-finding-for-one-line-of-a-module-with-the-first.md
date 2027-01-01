@@ -9,10 +9,10 @@ points = 2
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:16Z"
-updated = "2027-01-01T22:10:18Z"
+updated = "2027-01-01T22:15:44Z"
 idempotency_key = "designer-r5-5"
 labels = ["designer-r5", "standalone"]
-scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**"]
+scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs"]
 
 [[links]]
 kind = "blocked-by"
