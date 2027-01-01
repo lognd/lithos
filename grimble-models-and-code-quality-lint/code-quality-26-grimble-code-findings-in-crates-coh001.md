@@ -4,11 +4,12 @@ title = "Code quality: 26 grimble code findings in crates (COH001/COH003/DUP001/
 type = "bug"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2026-12-25T06:35:39Z"
+updated = "2027-01-01T04:31:07Z"
 scope = ["crates/**", "grimble.toml"]
 +++
 
