@@ -2,14 +2,14 @@
 id = "01MB7R6QN3Q6VR64831F9AE935"
 title = "AdcMode::Triggered carries no offset_s and the converter report prints no offset line"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2027-01-01T04:30:22Z"
-updated = "2027-01-01T17:06:09Z"
+updated = "2027-01-01T17:06:10Z"
 scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs", "crates/quartzite/qz/tests/pwm_cases.rs"]
 
 [[acceptance]]
