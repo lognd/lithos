@@ -296,12 +296,18 @@ fn stat_refusals_without_distribution_or_confidence() {
 }
 
 #[test]
-fn stat_refusals_on_asymmetric_and_truncated_laws() {
+fn stat_refuses_a_ksigma_on_an_asymmetric_law() {
     let sa = Source::design_box(id("a"), d("0.3"));
     let x: Band<()> = Band::from_source(d("1"), &sa, one());
     let sl = Source::design_box(id("a"), d("0.3")).with_dist(Dist::LogNorm { k: d("3") });
     let e = x.stat(Some(&d("3")), &table(&[sl])).unwrap_err();
     assert_eq!(e.code(), Some("R25411 ksigma_on_asymmetric"));
+}
+
+#[test]
+fn stat_refuses_a_truncated_law_off_centre() {
+    let sa = Source::design_box(id("a"), d("0.3"));
+    let x: Band<()> = Band::from_source(d("1"), &sa, one());
     let off = Dist::Trunc(Box::new(Dist::Norm { k: d("3") }), iv("-0.5", "1"));
     let so = Source::design_box(id("a"), d("0.3")).with_dist(off);
     assert!(x.stat(Some(&d("3")), &table(&[so])).is_err());
