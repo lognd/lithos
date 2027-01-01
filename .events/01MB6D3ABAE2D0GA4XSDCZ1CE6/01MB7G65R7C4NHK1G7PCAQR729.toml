@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2027-01-01T02:10:12Z"
+digest = "689c9aa7d19728030b6d4c392a829beea626f063699a98d6aa886c404e12b76b"
+exit_code = 0
+head = "7a4aaa59156acbb00b54cb3f0fb0ccfc3f6dd2e0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ed7fa9e0-cabf-46bd-b49a-a0095c0bc438 with nextest profile: default
+    Starting 1 test across 223 binaries (2076 tests skipped)
+        PASS [   0.046s] quartzite-mid::graph a_catch_that_returns_is_accepted_and_an_empty_catch_is_q34123
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.049s] 1 test run: 1 passed, 2076 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_catch_that_returns_is_accepted_and_an_empty_catch_is_q34123"
+size = 579
+status = "measured"
+test_count = 1
+tests_digest = "a412bb3b9991a7acb88ebe3aabd27d4ad77f91fc00af8c7c600159eb70ca670e"
+at = "2027-01-01T02:10:12Z"
+actor = "logandapp"
+rev = 1
