@@ -9,7 +9,7 @@ points = 1
 parent = "01MAP5WP3VV717KTNCEYG42HZ0"
 reporter = "logandapp"
 created = "2026-12-25T08:43:16Z"
-updated = "2027-01-01T04:00:15Z"
+updated = "2027-01-01T04:09:45Z"
 idempotency_key = "plan-1-0-H-154"
 aliases = ["plan H-154"]
 labels = ["1.0", "area-h"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/
 
 [[acceptance]]
 text = "`offset:` is gone from the claim, and a program that writes it is refused at the key with the sentence that a sample starts at its trigger; bldc_esc, apogee_fc and grow_node lose `offset: 0ns` and keep their images."
-bound = false
+bound = true
 +++
 
 Part of: A converter gives readings whose bound holds, at the instant that the program names.
