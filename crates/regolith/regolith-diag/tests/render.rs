@@ -187,3 +187,9 @@ fn a_remapped_diagnostic_moves_its_span_and_rewrites_its_words() {
     assert_eq!(json["span"]["line"], 42);
     assert_eq!(json["notes"][0], "in a.b");
 }
+
+#[test]
+fn at_gives_the_primary_span_when_one_is_set() {
+    assert_eq!(sample().at().map(|s| s.line), Some(41));
+    assert!(Diagnostic::new(code("R25201")).at().is_none());
+}

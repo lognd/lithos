@@ -85,7 +85,7 @@ fn report(result: Result<(), Stop>, format: Format, out: &mut Run) -> usize {
     match result {
         Ok(()) => {}
         Err(Stop::Refused(list)) => {
-            for d in &list {
+            for d in &grouped(&list, format) {
                 errors += 1;
                 print_refusal(d, format, out);
             }
@@ -94,6 +94,32 @@ fn report(result: Result<(), Stop>, format: Format, out: &mut Run) -> usize {
         Err(Stop::Io(line)) => report_io(&line, out),
     }
     errors
+}
+
+/// The refusals as printed: in text, one finding for one line with the number of the other
+/// instances that show it; in json, every record (cuprite 7.3).
+fn grouped(list: &[Diagnostic], format: Format) -> Vec<Diagnostic> {
+    if matches!(format, Format::Json) {
+        return list.to_vec();
+    }
+    let mut seen: Vec<(usize, usize)> = Vec::new();
+    for (i, d) in list.iter().enumerate() {
+        let twin = d.at().and_then(|at| {
+            seen.iter()
+                .position(|&(f, _)| list[f].code() == d.code() && list[f].at() == Some(at))
+        });
+        match twin {
+            Some(k) => seen[k].1 += 1,
+            None => seen.push((i, 0)),
+        }
+    }
+    seen.into_iter()
+        .map(|(i, more)| match more {
+            0 => list[i].clone(),
+            1 => list[i].clone().note("and 1 more instance"),
+            n => list[i].clone().note(format!("and {n} more instances")),
+        })
+        .collect()
 }
 
 /// One refusal on stdout in `format`, and its exit class folded into the run's.
@@ -480,6 +506,15 @@ fn compare_layout(
     Ok(())
 }
 
+/// `R26344 waiver_ceiling_exceeded`: more counted waivers than `[policy] waivers` allows.
+fn ceiling(count: usize, allowed: u64) -> Diagnostic {
+    let s = if count == 1 { "" } else { "s" };
+    diagnostic("R26344").note(format!(
+        "{count} counted waiver{s} and the ceiling is `waivers: {allowed}`; raise `waivers` \
+         under `[policy]` in lithos.toml or remove a waiver"
+    ))
+}
+
 fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
     let Asked {
         board: wanted,
@@ -536,6 +571,12 @@ fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
                 continue;
             }
             let c = compile_board(source, &packages)?;
+            if c.waivers as u64 > manifest.policy.waivers {
+                return Err(Stop::Refused(vec![ceiling(
+                    c.waivers,
+                    manifest.policy.waivers,
+                )]));
+            }
             compare_layout(&root, member, &f, &c, &mut notes)?;
             let rel = format!("{}/{}@{}{SUFFIX}", run_dir(member), c.board, c.rev);
             if built.insert(rel, c).is_some() {

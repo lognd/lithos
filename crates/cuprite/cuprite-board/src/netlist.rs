@@ -39,6 +39,9 @@ pub struct Compiled {
     /// What the ERC rows reported besides refusals: unproved rows, empty subjects and whether
     /// the netlist was complete (cuprite 7.5, decision N14-L507).
     pub erc: crate::erc::Erc,
+    /// The waivers the board counts against `[policy] waivers`: one for each instance of a
+    /// module that carries one (cuprite 7.3).
+    pub waivers: usize,
 }
 
 /// `text` as a quoted string.
@@ -1044,6 +1047,7 @@ fn compile_flat(
     let mut facets: BTreeMap<&str, Vec<Facet>> = BTreeMap::new();
     let mut flat = None;
     let mut board;
+    let mut module_waivers = 0_usize;
     // One reader call serves both passes: the text as written, then the flat text.
     loop {
         let text = flat.as_ref().map_or(
@@ -1057,6 +1061,7 @@ fn compile_flat(
         if flat.is_some() {
             break;
         }
+        module_waivers = board.module_insts.iter().map(|i| i.waivers.len()).sum();
         crate::e16::check_waivers(&board)?;
         crate::names::check_names(&board)?;
         for (name, file) in packages {
@@ -1238,7 +1243,12 @@ fn compile_flat(
         notes.iter_mut().for_each(d);
         erc.unproved.iter_mut().for_each(|(_, y)| d(y));
     }
+    let waivers = module_waivers
+        + board.waivers.len()
+        + board.insts.iter().map(|i| i.waivers.len()).sum::<usize>()
+        + board.buses.iter().map(|b| b.waivers.len()).sum::<usize>();
     Ok(Compiled {
+        waivers,
         carry: seal(&board, request, &values),
         board: board.name,
         rev: board.rev,

@@ -142,6 +142,11 @@ impl Diagnostic {
         self.code
     }
 
+    /// The primary span, when one is set.
+    pub fn at(&self) -> Option<&Span> {
+        self.span.as_ref()
+    }
+
     /// The diagnostic with its span moved by `span` (which sees the span as it is, and may keep
     /// it) and every argument, witness value and note passed through `text`.
     #[must_use]
