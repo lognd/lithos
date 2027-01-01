@@ -23,19 +23,19 @@ const RUN: [&str; 4] = [
 const REFUSE_ONLY: [(&str, &str); 4] = [
     (
         "Q34123_error_dropped_on_return__arm_over_plain_error",
-        "emitter ticket unfiled: accept side (a call is not lowered)",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
         "Q34123_error_dropped_on_return__error_arm",
-        "emitter ticket unfiled: accept side (a call is not lowered)",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
         "Q34123_error_dropped_on_return__named_arm",
-        "emitter ticket unfiled: accept side (a call is not lowered)",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
         "Q34123_error_dropped_on_return__rest_arm",
-        "emitter ticket unfiled: accept side (a call is not lowered)",
+        "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
 ];
 
@@ -406,7 +406,7 @@ const PENDING: [(&str, &str); 69] = [
     ),
     (
         "Q34123_error_dropped_on_return__interrupt",
-        "emitter ticket ~DCZ1CE6 (R7-5b) follow-up: Q34123 (`source` items and an interrupt `fn` body are not built)",
+        "emitter ticket ~1506M2J: Q34123 (`source` items and an interrupt `fn` body are not built)",
     ),
 ];
 
