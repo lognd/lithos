@@ -70,5 +70,8 @@ fn a_module_instance_is_expanded_and_the_board_is_complete() {
     assert!(report.contains("erc.complete = true"));
     let c = compile(&board).expect("compiles");
     assert!(!c.skipped.iter().any(|s| s == "module"), "{:?}", c.skipped);
-    assert!(c.erc.complete, "the instances are expanded before the netlist");
+    assert!(
+        c.erc.complete,
+        "the instances are expanded before the netlist"
+    );
 }

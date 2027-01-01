@@ -175,7 +175,11 @@ fn check_instances(board: &Board, pins: &Pins) -> Result<(), Failure> {
 }
 
 /// Obligation 4: the hand-written nets of one member with no testpoint on them.
-fn check_single_pin_nets(board: &Board, hand_written: usize) -> Result<(), Failure> {
+fn check_single_pin_nets(
+    board: &Board,
+    hand_written: usize,
+    open: &[String],
+) -> Result<(), Failure> {
     let probed: BTreeSet<&str> = board
         .testpoint_nets
         .iter()
@@ -184,6 +188,7 @@ fn check_single_pin_nets(board: &Board, hand_written: usize) -> Result<(), Failu
     for n in board.nets.iter().take(hand_written) {
         if let [only] = n.members.as_slice()
             && !probed.contains(n.name.as_str())
+            && !open.contains(&n.name)
         {
             return Err(unconnected(&only.pin, &only.part, &n.name, &n.name_at));
         }
@@ -200,9 +205,10 @@ pub(crate) fn check_unconnected(
     board: &mut Board,
     pins: &Pins,
     hand_written: usize,
+    open: &[String],
 ) -> Result<(), Failure> {
     check_parts(board, pins)?;
     check_ports(board, pins)?;
     check_instances(board, pins)?;
-    check_single_pin_nets(board, hand_written)
+    check_single_pin_nets(board, hand_written, open)
 }

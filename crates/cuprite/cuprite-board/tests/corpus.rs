@@ -37,13 +37,9 @@ const CHECKED: [&str; 37] = [
 ///
 /// Release 5 (N14-M254 to N14-M256): these wait for the expansion of modules (R5-4), the reader
 /// of `nc` (R5-2) and two rules on nets (R5-9). Each ticket takes its own out.
-const NOT_RUN: [&str; 10] = [
+const NOT_RUN: [&str; 6] = [
     "C50302_pull_path_count__one_pin",
     "C51002_bus_rise_time_slow__two_pieces_of_copper",
-    "C50101_unconnected_pin__part_in_module",
-    "C50101_unconnected_pin__safe_gate_behind_nc",
-    "C50402_power_in_unrailed__in_module",
-    "C50402_power_in_unrailed__supply_port_left_open",
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50301_driver_contention__fpga_input_on_ground",
     "C50101_unconnected_pin__fpga_port_unbound",
@@ -300,6 +296,10 @@ fn refuse_sides_of_release_5_reader() {
         "R20201_name_unresolved__axis_of_the_board",
         "R20201_name_unresolved__name_of_the_board_in_a_module",
         "C53146_pin_in_two_nets__nc",
+        "C50101_unconnected_pin__part_in_module",
+        "C50101_unconnected_pin__safe_gate_behind_nc",
+        "C50402_power_in_unrailed__in_module",
+        "C50402_power_in_unrailed__supply_port_left_open",
     ] {
         let dir = corpus().join(name);
         let case: toml::Table = read(&dir.join("expect.toml")).parse().expect("expect.toml");

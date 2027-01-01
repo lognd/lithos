@@ -170,3 +170,20 @@ fn severity_is_rendered_and_a_non_waivable_code_cannot_be_lowered() {
     let v = render_json(&d, r).expect("registered");
     assert_eq!(v["severity"], json!("error"));
 }
+
+#[test]
+fn a_remapped_diagnostic_moves_its_span_and_rewrites_its_words() {
+    let d = sample().note("in a__b").remapped(
+        |s| {
+            Some(Span {
+                line: s.line + 1,
+                ..s.clone()
+            })
+        },
+        |t| t.replace("__", "."),
+    );
+    let json =
+        render_json(&d.remapped(|_| None, str::to_owned), Registry::builtin()).expect("registered");
+    assert_eq!(json["span"]["line"], 42);
+    assert_eq!(json["notes"][0], "in a.b");
+}

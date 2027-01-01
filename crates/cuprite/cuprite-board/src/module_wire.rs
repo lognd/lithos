@@ -352,25 +352,7 @@ impl<'a> Ctx<'a> {
 
     /// The kind of a pin of a part, and whether it is one that makes its net `safe`.
     fn pin_info(&self, part: &Part, pin: &str) -> (String, bool) {
-        let Ok(resolved) = resolve(part, self.file, self.facets) else {
-            return (String::new(), false);
-        };
-        if resolved.generic.is_some() {
-            let fet = part.facet.get(1).is_some_and(|c| c == "fet");
-            return ("passive".to_owned(), fet && pin == "g");
-        }
-        let facet = &resolved.facet;
-        let kind = facet
-            .pin_attrs
-            .get(pin)
-            .map(|a| a.kind.clone())
-            .unwrap_or_default();
-        let enable = facet.pin_attrs.get(pin).is_some_and(|a| a.role == "enable");
-        let roles = ["gate", "base", "enable_in"];
-        let control = roles
-            .iter()
-            .any(|r| facet.pin_roles.get(*r).is_some_and(|p| p == pin));
-        (kind, enable || control)
+        pin_info(part, self.file, self.facets, pin)
     }
 
     /// The supply role that `<port>.v` reads.
@@ -910,6 +892,54 @@ fn deferred(ctx: &Ctx<'_>) -> Result<(), Failure> {
         Some((_, failure)) => Err(failure.clone()),
         None => Ok(()),
     }
+}
+
+/// The kind of a pin of a part, and whether it is one that makes its net `safe`.
+pub(crate) fn pin_info(
+    part: &Part,
+    file: &Board,
+    facets: &BTreeMap<&str, Vec<Facet>>,
+    pin: &str,
+) -> (String, bool) {
+    let Ok(resolved) = resolve(part, file, facets) else {
+        return (String::new(), false);
+    };
+    if resolved.generic.is_some() {
+        let fet = part.facet.get(1).is_some_and(|c| c == "fet");
+        return ("passive".to_owned(), fet && pin == "g");
+    }
+    let facet = &resolved.facet;
+    let kind = facet
+        .pin_attrs
+        .get(pin)
+        .map(|a| a.kind.clone())
+        .unwrap_or_default();
+    let enable = facet.pin_attrs.get(pin).is_some_and(|a| a.role == "enable");
+    let roles = ["gate", "base", "enable_in"];
+    let control = roles
+        .iter()
+        .any(|r| facet.pin_roles.get(*r).is_some_and(|p| p == pin));
+    (kind, enable || control)
+}
+
+/// The kind of a pin of a part of a scope (`""` for the board), looked up by name.
+pub(crate) fn pin_of(
+    file: &Board,
+    facets: &BTreeMap<&str, Vec<Facet>>,
+    scope: &str,
+    part: &str,
+    pin: &str,
+) -> (String, bool) {
+    let body = if scope.is_empty() {
+        Some(file)
+    } else {
+        file.modules
+            .iter()
+            .find(|m| m.name == scope)
+            .and_then(|m| m.body.as_deref())
+    };
+    body.and_then(|b| b.parts.iter().find(|p| p.name == part))
+        .map_or((String::new(), false), |p| pin_info(p, file, facets, pin))
 }
 
 /// The five rules of a wire on every scope of the file.

@@ -1020,10 +1020,26 @@ fn seal(board: &Board, request: Section, values: &BTreeMap<String, Value>) -> Ca
 /// for a construct the netlist is not built from yet.
 // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::the_fields_quartzite_reads_match_the_authored_fixture
 // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::connectivity_moves_h_phys_and_a_power_mode_does_not
-#[allow(clippy::too_many_lines)]
 pub fn compile_board(
     source: Source<'_>,
     packages: &[(&str, Source<'_>)],
+) -> Result<Compiled, Failure> {
+    let mut seen = None;
+    compile_flat(source, packages, &mut seen).map_err(|f| match seen {
+        Some((flat, origin)) => f.remapped(
+            |line, col| origin.locate(&flat, source.text, line, col),
+            |t| t.replace("__", "."),
+        ),
+        None => f,
+    })
+}
+
+/// `compile_board`, leaving the flat text and where its names stand in `seen` once it is made.
+#[allow(clippy::too_many_lines)]
+fn compile_flat(
+    source: Source<'_>,
+    packages: &[(&str, Source<'_>)],
+    seen: &mut Option<(String, crate::flat::Origin)>,
 ) -> Result<Compiled, Failure> {
     let mut board = read_board(source)?;
     crate::e16::check_waivers(&board)?;
@@ -1034,6 +1050,19 @@ pub fn compile_board(
     }
     crate::module_scope::check(&board, &facets)?;
     crate::module_wire::check(&board, &facets)?;
+    let flat = crate::flat::flatten(source.text, &|scope, part, pin| {
+        crate::module_wire::pin_of(&board, &facets, scope, part, pin)
+    });
+    let was_flat = flat.is_some();
+    let mut open = Vec::new();
+    if let Some((text, shut, origin)) = flat {
+        open = shut;
+        board = read_board(Source {
+            path: source.path,
+            text: &text,
+        })?;
+        *seen = Some((text, origin));
+    }
     let mut pins = Pins {
         parts: BTreeMap::new(),
         placed: BTreeMap::new(),
@@ -1137,7 +1166,8 @@ pub fn compile_board(
     e10.extend(crate::i2c_addr::check_i2c_addresses(&board, &pins)?);
     let e12 = crate::ground_reference::check_ground_references(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
-    crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
+    let values = if was_flat { dotted(values) } else { values };
+    crate::unconnected::check_unconnected(&mut board, &pins, hand_written, &open)?;
     crate::fpga_if::note_fpga_if(&mut board, &pins);
     let mut slots = BTreeMap::new();
     for part in board.parts.iter().filter(|p| !p.alternates.is_empty()) {
@@ -1184,6 +1214,12 @@ pub fn compile_board(
     if erc.complete && !e12.subject {
         erc.empty_subject("E12");
     }
+    if was_flat {
+        let d = |t: &mut String| *t = t.replace("__", ".");
+        board.skipped.iter_mut().for_each(d);
+        notes.iter_mut().for_each(d);
+        erc.unproved.iter_mut().for_each(|(_, y)| d(y));
+    }
     Ok(Compiled {
         carry: seal(&board, request, &values),
         board: board.name,
@@ -1193,6 +1229,30 @@ pub fn compile_board(
         layout,
         erc,
     })
+}
+
+/// A value with `__` read as `.` in every key and leaf: the flat board's names are paths.
+fn dotted_value(v: &Value) -> Value {
+    match v {
+        Value::Map(m) => Value::Map(
+            m.iter()
+                .map(|(k, x)| (k.replace("__", "."), dotted_value(x)))
+                .collect(),
+        ),
+        Value::List(l) => Value::List(l.iter().map(dotted_value).collect()),
+        Value::Leaf(l) if l.text().contains("__") => {
+            Value::leaf(&l.text().replace("__", ".")).unwrap_or_else(|_| v.clone())
+        }
+        Value::Leaf(_) => v.clone(),
+    }
+}
+
+/// The values of the flat board with the names of the instances' paths.
+fn dotted(values: BTreeMap<String, Value>) -> BTreeMap<String, Value> {
+    values
+        .into_iter()
+        .map(|(k, v)| (k.replace("__", "."), dotted_value(&v)))
+        .collect()
 }
 
 /// The `af` rows every pin has (cuprite 7.3, decision N14-C81).

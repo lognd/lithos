@@ -141,6 +141,21 @@ impl Diagnostic {
     pub fn code(&self) -> Code {
         self.code
     }
+
+    /// The diagnostic with its span moved by `span` (which sees the span as it is, and may keep
+    /// it) and every argument, witness value and note passed through `text`.
+    #[must_use]
+    pub fn remapped(
+        mut self,
+        span: impl FnOnce(&Span) -> Option<Span>,
+        text: impl Fn(&str) -> String,
+    ) -> Diagnostic {
+        self.span = self.span.take().map(|s| span(&s).unwrap_or(s));
+        self.args.iter_mut().for_each(|(_, v)| *v = text(v));
+        self.witness.values_mut().for_each(|v| *v = text(v));
+        self.notes.iter_mut().for_each(|n| *n = text(n));
+        self
+    }
 }
 
 /// The code is not in the registry, so the printer cannot print it with its slug (CANON K13).
