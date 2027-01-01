@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T23:55:38Z"
+digest = "9f9d21873fccc3ed23450cb36268124af08aa1da3acebf1ec49fb2d3c004a661"
+exit_code = 0
+head = "78294385e700bc253b848ae05481eda784edbd85"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b6d0ad27-2c9b-4608-a188-25e34195f267 with nextest profile: default
+    Starting 1 test across 228 binaries (2124 tests skipped)
+        PASS [   0.111s] cup::flat_findings module_placed_by_no_board_is_said
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.114s] 1 test run: 1 passed, 2124 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "module_placed_by_no_board_is_said"
+size = 549
+status = "measured"
+test_count = 1
+tests_digest = "ea79a10d105890f52af4c84a8be4ae13d5028a8193dca334f995ef7d054c885b"
+at = "2027-01-01T23:55:38Z"
+actor = "logandapp"
+rev = 1

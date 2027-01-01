@@ -9,7 +9,7 @@ points = 2
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:17Z"
-updated = "2027-01-01T23:29:37Z"
+updated = "2027-01-01T23:55:38Z"
 idempotency_key = "designer-r5-6"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**"]
@@ -20,7 +20,7 @@ target = "01MANV4GJR8ZMT5SF3X5Z8FR21"
 
 [[acceptance]]
 text = "a module with bands on a port adds port_bands:<module> once however often it is placed; a module with a proves clause is read and adds proves:<module>"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a module that no board of its file places prints one line and changes no exit code"
