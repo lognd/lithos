@@ -1,7 +1,7 @@
 //! Stage 3 for a real PWM + ADC event-run program (quartzite 22.2, ticket ~GQPSGPN): the blinky
 //! program with a `tim1` claim, a triggered `adc1` claim and `adc1.eos -> run` lines, built through
 //! stages 0 to 2 on the G4 fixture facts and the `sensor_board` rev b carry with its timer nets.
-//! The context graph must hold one `rt.adc1.eos` event context on the ADC1_2 vector with one release
+//! The context graph must hold one `rt.adc1.eos` event context on the `ADC1_2` vector with one release
 //! per `-> run` entry.
 
 use std::path::{Path, PathBuf};
