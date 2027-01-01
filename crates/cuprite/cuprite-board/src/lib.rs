@@ -37,6 +37,7 @@ mod rows;
 mod spi_mode;
 mod transfer;
 mod unconnected;
+mod undriven;
 mod untyped_value;
 
 pub use erc::Erc;

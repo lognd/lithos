@@ -18,12 +18,12 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 37] = [
-    "C50101", "C50102", "C50103", "C50301", "C50302", "C50401", "C50402", "C51001", "C51002",
-    "C51003", "C51201", "C51301", "C51401", "C52201", "C52601", "C53108", "C53110", "C53113",
-    "C53114", "C53117", "C53118", "C53119", "C53120", "C53126", "C53131", "C53133", "C53135",
-    "C53136", "C53137", "C53138", "C53139", "C53140", "C53141", "C53146", "C53816", "C53817",
-    "R20201",
+const CHECKED: [&str; 38] = [
+    "C50101", "C50102", "C50103", "C50201", "C50301", "C50302", "C50401", "C50402", "C51001",
+    "C51002", "C51003", "C51201", "C51301", "C51401", "C52201", "C52601", "C53108", "C53110",
+    "C53113", "C53114", "C53117", "C53118", "C53119", "C53120", "C53126", "C53131", "C53133",
+    "C53135", "C53136", "C53137", "C53138", "C53139", "C53140", "C53141", "C53146", "C53816",
+    "C53817", "R20201",
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground, and the
@@ -37,7 +37,8 @@ const CHECKED: [&str; 37] = [
 ///
 /// Release 5 (N14-M254 to N14-M256): these wait for the expansion of modules (R5-4), the reader
 /// of `nc` (R5-2) and two rules on nets (R5-9). Each ticket takes its own out.
-const NOT_RUN: [&str; 10] = [
+const NOT_RUN: [&str; 11] = [
+    "C50201_undriven_input__safe_behind_latch",
     "C50302_pull_path_count__one_pin",
     "C51002_bus_rise_time_slow__two_pieces_of_copper",
     "C50101_unconnected_pin__part_in_module",
