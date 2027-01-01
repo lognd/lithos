@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "27511601aa04173265c52307053a1ea6da6b326d"
+branch = "ticket/GQPSGPN"
+pushed = false
+at = "2027-01-01T06:39:48Z"
+actor = "logandapp"
+rev = 1
