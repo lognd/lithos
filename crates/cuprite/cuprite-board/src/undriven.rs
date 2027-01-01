@@ -69,16 +69,25 @@ fn chip_pin(m: &Member, r: &Resolved, pin: &str) -> Part {
         return Part::Unread;
     };
     let drives = matches!(a.drive.as_str(), "push_pull" | "open_drain" | "open_source");
-    match m.function.as_deref() {
-        Some("gpio.out" | "gpio.od") => Part::Driver,
-        Some("gpio.in" | "gpio.in_pu" | "gpio.in_pd") if internal_pull(m, &a.reset) => Part::Pull,
-        Some("gpio.in") => Part::Input,
-        Some(_) => Part::Unread,
-        None if internal_pull(m, &a.reset) => Part::Pull,
-        None if drives && a.input => Part::Both,
-        None if drives => Part::Driver,
-        None if a.input => Part::Input,
-        None => Part::Unread,
+    let stated = m.function.as_deref();
+    if matches!(stated, Some("gpio.out" | "gpio.od")) {
+        return Part::Driver;
+    }
+    if stated.is_some_and(|f| !f.starts_with("gpio.in")) {
+        return Part::Unread;
+    }
+    if stated.is_none() && !(drives || a.input) {
+        return Part::Unread;
+    }
+    match (
+        internal_pull(m, &a.reset),
+        drives,
+        stated.is_some() || a.input,
+    ) {
+        (true, _, _) => Part::Pull,
+        (false, true, true) if stated.is_none() => Part::Both,
+        (false, true, _) if stated.is_none() => Part::Driver,
+        _ => Part::Input,
     }
 }
 
@@ -99,7 +108,6 @@ fn part_of(m: &Member, board: &Board, pins: &Pins) -> Part {
         "capacitor" => Part::Inert,
         "ic" | "mcu" | "adc" | "sensor" | "gate_driver" | "logic" => chip_pin(m, r, &pin),
         "resistor" if far_on_reference(m, board) => Part::Pull,
-        "resistor" => Part::Unread,
         _ => Part::Unread,
     }
 }
