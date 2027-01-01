@@ -2,7 +2,7 @@
 id = "01M9P6GVP8PKYTQX5GDQF1R0P0"
 title = "Spec docs debt: DOC003/DOC007 on docs/spec (Status lines, link reachability)"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
