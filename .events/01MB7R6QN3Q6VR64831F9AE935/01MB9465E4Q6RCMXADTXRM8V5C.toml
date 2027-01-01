@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T17:18:31Z"
+digest = "5782c3630c426073c30fec511c4b5da800b22d0401a6b1a18886dff540944aff"
+exit_code = 0
+head = "f3789d8d645289949cd7541c5489fddd94dc87e6"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.47s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 2a582abe-12a1-4c1b-b6d2-2eeffb109774 with nextest profile: default
+    Starting 1 test across 224 binaries (2099 tests skipped)
+        PASS [   0.295s] qz::pwm_cases the_adc1_take_builds_and_is_reported
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.299s] 1 test run: 1 passed, 2099 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "qz::pwm_cases the_adc1_take_builds_and_is_reported"
+size = 1867
+status = "measured"
+test_count = 1
+tests_digest = "fcc37d5011bb525d1028e87f68e4090584e8035b933543a7dac4b4412dadc6ce"
+at = "2027-01-01T17:18:31Z"
+actor = "logandapp"
+rev = 1
