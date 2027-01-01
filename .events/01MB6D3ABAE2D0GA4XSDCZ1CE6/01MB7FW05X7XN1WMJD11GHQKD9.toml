@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T02:04:38Z"
+digest = "a92b960b009956a089fe8ad95c9e7a7bd2e5ea8e59e3da1abb905574a01633a7"
+exit_code = 0
+head = "40d3ccb1260addaa495ddd3f766d9d68f0b6dbe4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 315f109e-9e12-4764-a287-a7badb2d407f with nextest profile: default
+    Starting 1 test across 223 binaries (2075 tests skipped)
+        PASS [   0.534s] qz::spelling_cases spelling_refuse_only_cases
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.537s] 1 test run: 1 passed, 2075 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "spelling_refuse_only_cases"
+size = 542
+status = "measured"
+test_count = 1
+tests_digest = "e1038a056f5e537337199b93dd26406a2ccc99e92a542c4ed0a3969486dc88ef"
+at = "2027-01-01T02:04:38Z"
+actor = "logandapp"
+rev = 1
