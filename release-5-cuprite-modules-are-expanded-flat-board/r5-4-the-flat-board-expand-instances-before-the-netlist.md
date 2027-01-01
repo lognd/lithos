@@ -2,7 +2,8 @@
 id = "01MANV4GJR8ZMT5SF3X5Z8FR21"
 title = "R5-4 the flat board: expand instances before the netlist, every row of 7.5 reads it"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 8
