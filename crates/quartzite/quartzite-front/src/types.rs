@@ -973,12 +973,10 @@ pub struct AdcTake {
 /// What starts the conversions of a claimed converter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdcMode {
-    /// `trigger:` a timer event, `offset:` after it.
+    /// `trigger:` a timer event.
     Triggered {
         /// The timer and event that start a conversion.
         trigger: (Symbol, Symbol),
-        /// `offset:` after the event, in seconds.
-        offset_s: Exact,
         /// The selector fields of the route and the code each takes.
         select: Vec<(Symbol, u64)>,
     },

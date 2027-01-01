@@ -235,15 +235,12 @@ pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
                 seconds!(t.t_conv_s),
             );
             match &t.mode {
-                AdcMode::Triggered {
-                    trigger, offset_s, ..
-                } => format!(
-                    "adc {}: trigger {}.{}, offset {} s, {times}",
-                    t.converter,
-                    trigger.0,
-                    trigger.1,
-                    seconds!(offset_s),
-                ),
+                AdcMode::Triggered { trigger, .. } => {
+                    format!(
+                        "adc {}: trigger {}.{}, {times}",
+                        t.converter, trigger.0, trigger.1,
+                    )
+                }
                 AdcMode::Continuous => {
                     let k = senses(items, &t.converter).len().max(1);
                     let mut span = t.t_conv_s.clone();
