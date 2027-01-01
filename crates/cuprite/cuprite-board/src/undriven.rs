@@ -23,7 +23,7 @@ use crate::netlist::{Pins, Resolved};
 
 /// What one member is to the driver count of its net.
 #[derive(PartialEq, Eq, Clone, Copy)]
-enum Part {
+enum MemberRead {
     /// Reads the net.
     Input,
     /// Drives the net.
@@ -64,51 +64,51 @@ fn internal_pull(m: &Member, reset: &str) -> bool {
 
 /// A signal pin of a chip read through its facet row. Other classes (a `fet` gate, a `regulator`
 /// enable, a `fpga` ball whose direction is the interface's) are not read for E2.
-fn chip_pin(m: &Member, r: &Resolved, pin: &str) -> Part {
+fn chip_pin(m: &Member, r: &Resolved, pin: &str) -> MemberRead {
     let Some(a) = r.facet.pin_attrs.get(pin) else {
-        return Part::Unread;
+        return MemberRead::Unread;
     };
     let drives = matches!(a.drive.as_str(), "push_pull" | "open_drain" | "open_source");
     let stated = m.function.as_deref();
     if matches!(stated, Some("gpio.out" | "gpio.od")) {
-        return Part::Driver;
+        return MemberRead::Driver;
     }
     if stated.is_some_and(|f| !f.starts_with("gpio.in")) {
-        return Part::Unread;
+        return MemberRead::Unread;
     }
     if stated.is_none() && !(drives || a.input) {
-        return Part::Unread;
+        return MemberRead::Unread;
     }
     match (
         internal_pull(m, &a.reset),
         drives,
         stated.is_some() || a.input,
     ) {
-        (true, _, _) => Part::Pull,
-        (false, true, true) if stated.is_none() => Part::Both,
-        (false, true, _) if stated.is_none() => Part::Driver,
-        _ => Part::Input,
+        (true, _, _) => MemberRead::Pull,
+        (false, true, true) if stated.is_none() => MemberRead::Both,
+        (false, true, _) if stated.is_none() => MemberRead::Driver,
+        _ => MemberRead::Input,
     }
 }
 
 /// What `m` is to its net.
-fn part_of(m: &Member, board: &Board, pins: &Pins) -> Part {
+fn part_of(m: &Member, board: &Board, pins: &Pins) -> MemberRead {
     if board.ports.iter().any(|p| p.name == m.part) {
-        return Part::External;
+        return MemberRead::External;
     }
     let Ok((part, pin)) = pins.physical(m) else {
-        return Part::Unread;
+        return MemberRead::Unread;
     };
     let Some(r) = pins.parts.get(&part) else {
-        return Part::Unread;
+        return MemberRead::Unread;
     };
     match r.facet.class.as_str() {
-        "connector" | "cable" => Part::External,
-        "switch" => Part::Contact,
-        "capacitor" => Part::Inert,
+        "connector" | "cable" => MemberRead::External,
+        "switch" => MemberRead::Contact,
+        "capacitor" => MemberRead::Inert,
         "ic" | "mcu" | "adc" | "sensor" | "gate_driver" | "logic" => chip_pin(m, r, &pin),
-        "resistor" if far_on_reference(m, board) => Part::Pull,
-        _ => Part::Unread,
+        "resistor" if far_on_reference(m, board) => MemberRead::Pull,
+        _ => MemberRead::Unread,
     }
 }
 
@@ -121,22 +121,22 @@ fn mode_of(board: &Board) -> String {
 }
 
 /// The case of the refusal: the mode, with the first open contact when the net holds one.
-fn case_of(net: &Net, members: &[Part], board: &Board) -> String {
+fn case_of(net: &Net, members: &[MemberRead], board: &Board) -> String {
     let mode = mode_of(board);
     let contact = net
         .members
         .iter()
         .zip(members)
-        .find(|(_, p)| **p == Part::Contact)
+        .find(|(_, p)| **p == MemberRead::Contact)
         .map(|(m, _)| m);
     contact.map_or(mode.clone(), |m| format!("{mode}, switch.{}.open", m.part))
 }
 
 /// Whether every input of the net has a driver other than itself.
-fn driven(members: &[Part]) -> bool {
-    let has = |want: Part| members.iter().filter(|p| **p == want).count();
-    let (pulls, external) = (has(Part::Pull), has(Part::External));
-    let (drivers, both) = (has(Part::Driver), has(Part::Both));
+fn driven(members: &[MemberRead]) -> bool {
+    let has = |want: MemberRead| members.iter().filter(|p| **p == want).count();
+    let (pulls, external) = (has(MemberRead::Pull), has(MemberRead::External));
+    let (drivers, both) = (has(MemberRead::Driver), has(MemberRead::Both));
     if pulls + external > 0 || drivers > 0 {
         return true;
     }
@@ -144,10 +144,10 @@ fn driven(members: &[Part]) -> bool {
 }
 
 /// Whether the net has an input member.
-fn reads(members: &[Part]) -> bool {
+fn reads(members: &[MemberRead]) -> bool {
     members
         .iter()
-        .any(|p| matches!(p, Part::Input | Part::Both))
+        .any(|p| matches!(p, MemberRead::Input | MemberRead::Both))
 }
 
 /// A `floating_ok` waiver of `net`.
@@ -186,7 +186,7 @@ pub(crate) fn check_undriven(
         if net.ty == "analog" || net.safe.is_some() || waived(net, board) {
             continue;
         }
-        let parts: Vec<Part> = net
+        let parts: Vec<MemberRead> = net
             .members
             .iter()
             .map(|m| part_of(m, board, pins))
@@ -194,7 +194,7 @@ pub(crate) fn check_undriven(
         if !reads(&parts) || driven(&parts) {
             continue;
         }
-        if parts.contains(&Part::Unread) {
+        if parts.contains(&MemberRead::Unread) {
             unread.push(format!("{}.member_unread", net.name));
             continue;
         }
@@ -202,7 +202,7 @@ pub(crate) fn check_undriven(
             .members
             .iter()
             .zip(&parts)
-            .find(|(_, p)| matches!(p, Part::Input | Part::Both))
+            .find(|(_, p)| matches!(p, MemberRead::Input | MemberRead::Both))
             .map(|(m, _)| m);
         if let Some(input) = input {
             return Err(refusal(net, input, &case_of(net, &parts, board)));
