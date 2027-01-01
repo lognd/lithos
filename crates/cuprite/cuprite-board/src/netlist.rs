@@ -1050,13 +1050,9 @@ fn compile_flat(
     }
     crate::module_scope::check(&board, &facets)?;
     crate::module_wire::check(&board, &facets)?;
-    let flat = crate::flat::flatten(
-        source.text,
-        crate::flat::Info {
-            board: &board,
-            facets: &facets,
-        },
-    );
+    let flat = crate::flat::flatten(source.text, &|scope, part, pin| {
+        crate::module_wire::pin_of(&board, &facets, scope, part, pin)
+    });
     let was_flat = flat.is_some();
     let mut open = Vec::new();
     if let Some((text, shut, origin)) = flat {
