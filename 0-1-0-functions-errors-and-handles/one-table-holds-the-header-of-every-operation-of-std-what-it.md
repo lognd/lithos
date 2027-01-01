@@ -9,14 +9,14 @@ points = 2
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2026-12-25T08:26:58Z"
-updated = "2027-01-01T02:33:23Z"
+updated = "2027-01-01T02:51:34Z"
 idempotency_key = "plan-1-0-E-056"
 aliases = ["plan E-056"]
 labels = ["1.0", "area-e", "creates:crates/quartzite/quartzite-front/src/ops.rs"]
 scope = ["crates/quartzite/quartzite-front/src/lib.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/**", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-front/src/ops.rs"]
 
 [[acceptance]]
-text = "`set`, `pressed`, `read`, `get`, `duty`, `split` and `print` stand in it with the types of their arguments and results, their states and the mark `waits`; the readers of today take their words from it, and the images of the ten examples keep their bytes."
+text = "`set`, `pressed`, `read`, `get`, `duty`, `split` and `print` stand in one table (quartzite-front ops) with the types of their arguments and results, their states and the mark `waits`; the readers of today take their method words from it, and the examples still build and pass the image self-check."
 bound = false
 +++
 

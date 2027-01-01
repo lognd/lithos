@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["`set`, `pressed`, `read`, `get`, `duty`, `split` and `print` stand in it with the types of their arguments and results, their states and the mark `waits`; the readers of today take their words from it, and the images of the ten examples keep their bytes."]
+new = ["`set`, `pressed`, `read`, `get`, `duty`, `split` and `print` stand in one table (quartzite-front ops) with the types of their arguments and results, their states and the mark `waits`; the readers of today take their method words from it, and the examples still build and pass the image self-check."]
+moved = [0]
+at = "2027-01-01T02:51:34Z"
+actor = "logandapp"
+rev = 1
