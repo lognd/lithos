@@ -4,11 +4,12 @@ title = "AdcMode::Triggered carries no offset_s and the converter report prints 
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 1
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2027-01-01T04:30:22Z"
-updated = "2027-01-01T06:47:51Z"
+updated = "2027-01-01T06:47:53Z"
 scope = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs"]
 
 [[acceptance]]
