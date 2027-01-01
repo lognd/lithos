@@ -2,7 +2,7 @@
 id = "01MB6D3ABAE2D0GA4XSDCZ1CE6"
 title = "R7-5b emitter: fn, call statement, match and source items so the 6 Q34123 cases (and 14 Q20324, 4 Q25818, Q25815) are refused at the word or arm"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 8
