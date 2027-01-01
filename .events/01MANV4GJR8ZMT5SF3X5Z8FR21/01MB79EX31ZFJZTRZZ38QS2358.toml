@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "crates/cuprite/cuprite-board/tests/twins/**"]
+new = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_5_erc_obligations.md", "crates/cuprite/cuprite-board/tests/twins/**", "conformance/cuprite/reports/erc_incomplete_netlist/expect_report.txt", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs"]
+at = "2027-01-01T00:12:40Z"
+actor = "logandapp"
+rev = 1
