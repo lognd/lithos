@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs"]
+new = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs", "examples/adc_batt/lithos.toml", "examples/blinky/lithos.toml", "examples/button/lithos.toml", "examples/fade/lithos.toml", "examples/hello/lithos.toml"]
+at = "2027-01-01T22:44:55Z"
+actor = "logandapp"
+rev = 1
