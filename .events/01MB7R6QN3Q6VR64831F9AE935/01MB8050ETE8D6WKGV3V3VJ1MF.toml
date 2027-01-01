@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs"]
+new = ["crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/adc.rs", "crates/quartzite/quartzite-mid/src/adc.rs", "crates/quartzite/qz/tests/pwm_cases.rs"]
+at = "2027-01-01T06:49:14Z"
+actor = "logandapp"
+rev = 1
