@@ -2,7 +2,8 @@
 id = "01M9W73K8VVY2RTAKR8GQPSGPN"
 title = "W4d: adc1.eos -> run: event context in graph and RTA, ADC1_2 release, emulator release"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
