@@ -4,11 +4,13 @@ title = "R7-5b emitter: fn, call statement, match and source items so the 6 Q341
 type = "task"
 category = "todo"
 priority = "medium"
+points = 8
 reporter = "logandapp"
 created = "2026-12-31T15:57:02Z"
-updated = "2026-12-31T15:57:02Z"
+updated = "2027-01-01T01:38:59Z"
 idempotency_key = "r7-5b-emitter-items"
 labels = ["standalone"]
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "the 6 cases Q34123_* are refused at the word or at the arm"
