@@ -4,11 +4,12 @@ title = "A golden of the image bytes of the ten examples guards refactors of the
 type = "task"
 category = "todo"
 priority = "low"
+class = "expedite"
 points = 2
 parent = "01MAP4YX919MGZ6J50V76FXNVD"
 reporter = "logandapp"
 created = "2027-01-01T03:47:15Z"
-updated = "2027-01-01T03:47:15Z"
+updated = "2027-01-01T07:28:38Z"
 
 [[acceptance]]
 text = "A test builds each of the ten examples and compares the image bytes with a committed digest; a change to the readers that moves a byte fails it."
