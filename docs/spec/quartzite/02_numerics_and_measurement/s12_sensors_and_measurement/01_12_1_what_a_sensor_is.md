@@ -1,5 +1,7 @@
 # 12.1 What a sensor is
 
+Status: current
+
 A sensor is a **claim on a channel** (19, N14-Q188): a method call on a board path that consumes the channel and returns the linear handle `Sensor<Q>`, which turns the channel into a typed, uncertainty-carrying quantity. There is no `sensor` declaration and no closed list of kinds: a channel is whatever a part facet declares (16.1), the MCU's ADC inputs, timers and pins included, and the claim method names how it is read. The five claims std ships:
 
 | Claim | Form | `read()` costs | Error set (inferred) |

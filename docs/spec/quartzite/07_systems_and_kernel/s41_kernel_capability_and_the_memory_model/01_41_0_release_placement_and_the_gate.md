@@ -1,5 +1,7 @@
 # 41.0 Tier placement and the gate
 
+Status: current
+
 | Tier | Content |
 | --- | --- |
 | v0 | **Reservations only** (41.12): the schema skeletons, effect slots, ordering tags and barrier nodes in LIR, address-space and pointer-kind slots, the grammar positions (parsed and typed, refused), the registry entries and report section names. Zero kernel acceptance. |

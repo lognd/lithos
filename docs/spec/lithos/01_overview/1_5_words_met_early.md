@@ -1,5 +1,7 @@
 # 1.5 Words met early
 
+Status: current
+
 Up: [chapter 1 index](README.md) | Prev: [1.4 Tiers](1_4_tiers.md) | Next: [1.6 Bringing an existing project in](1_6_bringing_a_project_in.md)
 
 These rows are the seed of the glossary: each gives the one lithos sense of a word a reader meets before the specification that defines it, with the final spelling. Each row is a reading aid; the last column is the definition. Section ids in that column: `lithos 2.x` to `lithos 13.x` are the lithos chapters ([boundaries](../02_boundaries/README.md), [syntax](../03_syntax/README.md), [regolith](../04_regolith/README.md), [tools](../10_tools/README.md), [testing](../11_testing/README.md), [compiler](../13_compiler/README.md)); `quartzite sNN` is a section of the [quartzite](../../quartzite/README.md) specification; `galena 6.x` [galena](../../galena/README.md); `cuprite 7.x` [cuprite](../../cuprite/README.md); `hematite N` [hematite](../../hematite/README.md); `fluorite` [fluorite](../../fluorite/README.md); `CANON Kn` a row of [CANON](../registry/CANON.md); `decision Q<n>` a row of the decision register. The rows are not in alphabetical order; search the page for a word. Some rows hold several words in their first cell (`datum, body, mate`; `demand, flownet`), so search for a word after a comma too. A spelling that this edition retired is named in the row of its replacement ("the older word .. is retired") and nowhere else.

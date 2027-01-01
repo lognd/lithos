@@ -2,6 +2,8 @@ Up: [3. One syntax](README.md) | Prev: [3. One syntax](README.md) | Next: [3.2 S
 
 # 3.1 Principles
 
+Status: current
+
 1. **Quartzite is the base.** Where quartzite has a spelling, the family uses it; a product adds keywords and typed nouns, never a second spelling for a thing quartzite already spells.
 2. **One lexer.** Comments, identifiers, numbers, unit literals, strings and operators tokenize identically everywhere; regolith owns the lexer, the literal grammar and the unit table (CANON K22).
 3. **Braces and semicolons, never whitespace.** A `{` opens a block only after a keyword-introduced header; every statement and bodiless declaration ends in `;`. There are no struct literals: constructors are named-argument calls (`Ctrl(mode: .pwm, en: true)`).

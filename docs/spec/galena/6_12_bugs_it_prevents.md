@@ -1,5 +1,7 @@
 # 6.12 Bugs it prevents
 
+Status: current
+
 Up: [galena, chapter 6](README.md) | Prev: [6.11 A complete program](6_11_complete_program.md) | Next: [6.13 Diagnostics](6_13_diagnostics.md)
 
 Each row names a bug class as shipped, what the incumbent flow does with it, and what galena does. Rows with an `[A]` tag carry a mined commit in which a public project shipped and then fixed the bug; their conformance cards (bug class, naive source, expected diagnostic, corrected source) are in [cards/CARDS.md](cards/CARDS.md), card id in the last column. Rows without a commit state a rule whose failure mode is the same in every flow.

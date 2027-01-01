@@ -1,5 +1,7 @@
 # 40.2 Typing rules
 
+Status: current
+
 - **M1 (`d_dt`).** Entry names and the order are kept; the unit of each entry is divided by `s`. An absolute-temperature row gives the delta unit (`degC` to `K/s`, 7.1); a log-view row gives the delta of its linear view. The element type must be float, exact or a quantity of one: `d_dt` of a `fixed<..>` element is `Q26311 model_deriv_element_not_real`.
 - **M2 (model shape).** `std.control.plant_model(f:, h:, box:)` takes `f: pure fn(X, U) -> d_dt(X)` and `h: pure fn(X, U) -> Y`: a function not declared `pure fn` is `Q26314 model_function_not_pure`, and an effect inside a `pure fn` is refused by the pure check of 15.1 (no `mmio`, no `stateful`) before the model is built. A row of the body that does not type as the matching row of `d_dt(X)` is `R25301 kind_mismatch` naming the row ("row omega of pend_f has unit 1/s^2, expected rad/s^2"). `linearize` differentiates the **real-number semantics** of the body, not its `f32` rounding: `.ferr` (9.1) does not enter the model and is a separate bound on the implementation. Parameters are toleranced consts (11): their tolerances enter as `Affine` sources.
 - **M3 (box).** `box:` names every state row and every input row once, each a closed interval in that row's unit; a repeated, missing or unit-wrong row or an open interval is `Q26301 model_box_malformed`.

@@ -1,5 +1,7 @@
 # Diagnostic code index
 
+Status: current
+
 Up: [lithos specification](lithos/00_README.md)
 
 This is the one index of every registered diagnostic code in the six facets (quartzite, galena, cuprite, hematite, fluorite) and the shared layers (regolith kernel, tools, testing, producers). It is generated from the specification tree and cross-checked against the binding allocation record [RENUMBER](lithos/registry/RENUMBER.md) and [CANON](lithos/registry/CANON.md) K30.

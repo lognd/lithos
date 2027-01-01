@@ -1,5 +1,7 @@
 # 7.16 Views
 
+Status: current
+
 
 Up: [cuprite index](README.md) | Prev: [7.15 Bring-up plan](7_15_bring_up_plan.md) | Next: [7.17 Carries](7_17_carries.md)
 

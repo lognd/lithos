@@ -1,5 +1,7 @@
 # 0. Goal, rules, key ideas
 
+Status: current
+
 Up: [00_front](../README.md) | Prev: [How to read this document](../how_to_read_this_document.md) | Next: [0.3 Key ideas, 0.4 The feel, 0.5 Implementation tiers](01_0_3_key_ideas.md)
 
 ## 0.1 Goal

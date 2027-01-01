@@ -1,5 +1,7 @@
 # 14.5 First vertical slice: the BLDC three-phase inverter
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.4 Interface contracts](14_4_interface_contracts.md) | Next: [14.6 Release plan and versioning](14_6_release_plan_and_versioning.md)
 
 ## 14.5.1 Why this slice (U-D38)

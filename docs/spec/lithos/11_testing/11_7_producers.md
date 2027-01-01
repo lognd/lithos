@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.6 Design for test and the bench flow](1
 
 # 11.7 Emulation, FEA and CFD: producers, graded, identified
 
+Status: current
+
 Where they sit:
 
 Every engine implements the kernel `Producer` signature ([lithos 4.7](../04_regolith/4_7_numeric_profile.md)); this table gives only `max_posture` and the checker.

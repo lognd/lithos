@@ -1,5 +1,7 @@
 # How to read this document
 
+Status: current
+
 Up: [00_front](README.md) | Prev: [Title and evidence markers](00_title_and_evidence_markers.md) | Next: [0. Goal, rules, key ideas](s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md)
 
 **Reading order.** To write something small first, read [First programs](01_first_programs.md): four complete programs with their board, and a quick reference. Then Section 0 (0.1 and 0.2, then 0.3 as the index to the later sections and 0.5 for what each tier contains). A blink three ways, with what each costs the part, is Appendix G.0. Section 1 is a larger complete program, for shape only: everything in it is defined later. Section 2 is needed to read any code. After that the groups can be read in order or by topic through [../README.md](../README.md).

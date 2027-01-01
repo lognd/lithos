@@ -1,5 +1,7 @@
 # 36.8 Boundary: the simulator and tests
 
+Status: current
+
 Up: [36](00_36_the_engineering_kernel_regolith.md). Prev: [36.6 cards and 36.7](01_36_6_cards.md). Next: [37](../s37_expressiveness_from_blinky_to_a_kernel.md).
 
 Simulation splits in three by ownership: the simulator is a product, the test grammar is the kernel's, and quartzite binds the grammar to its own names. The shared catalogue of the test form, levels, world and fault vocabulary is [the testing chapter](../../../lithos/11_testing/README.md); this section fixes only quartzite's side of the boundary.

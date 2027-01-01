@@ -1,5 +1,7 @@
 # 7.19 Complete examples
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.18 Diagnostics](7_18_diagnostics.md) | Next: [7.20 Interchange](7_20_interchange.md)
 
 Five boards. The first, `blink rev a`, is the smallest board that checks. `ldo_led rev a` adds a regulator and `tiny_mcu rev a` a small MCU with its facet, a button and a programming header; the three are complete and v0 only. The fourth, `sensor_board rev b`, is a battery-fed IMU board: a buck-boost chain from a 3.0V..4.2V cell to 3.3V, a strap-set address, a quartzite-proved exclusivity claim, a `part_temp` row fluorite proves, and the `mech { }` block hematite reads. The fifth, `esc_a rev r1`, is a BLDC three-phase inverter: a gate driver, two bridges (the three-phase bridge and a brake chopper), sense chains, the drive obligation rows of [7.3](7_3_board_model.md) and [7.5](7_5_erc_obligations.md), and the drive plant. Part numbers are illustrative; the library facets are authoritative for every number.

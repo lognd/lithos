@@ -1,5 +1,7 @@
 # 17. Registers and register groups
 
+Status: current
+
 ## 17.1 Single registers
 
 A register is a packed layout with access annotations. A register row and a field row have one order in every product, the shared register row of lithos chapter 3 (decisions N14-L351, N14-Q196, GA-49): `[register] NAME [@ off]: Type access [= reset] <facts>;`, so a field is `TOV0: bool w1c` or `CLKSEL: ClkSel rw = .rc8m`, in the vendor's case (2.1), in the order of the vendor's register table (name, type, access, reset). The absent `= reset` means what the declaring product's file says: in a galena `regmap` the register is declared by the map and absent is the type's zero; in a quartzite fact file (`.qzp`, `.qzf`) absent states no reset value (16.1, N14-L524, N14-L570) and `..reset` on that register is `Q51012 reg_reset_unknown`. A galena `regmap` field is the same row (17.2a, [galena 6.8](../../../galena/6_8_register_map.md)), so the map quartzite drives reads as the map galena declares. The facts after the reset value are not grammar words: the fact slot of a register, field, `region`, `addrspace`, `part` or `bus` row resolves each word in `std.facts@1` (name, argument types, admitting declaration kinds; 2.4, N14-Q186), and an unknown fact is `Q20318 fact_unknown` at name resolution, with the near-miss list of `R10212 keyword_near_miss`. The retired order `: T reset v ro` is a lithos 3.A row (fix-it):
@@ -80,3 +82,6 @@ task bus(cmd: Latest<DriveCmd>) {
 
 Naive: `regs.id_ref := c.id_ref;` alone is `Q33601 commit_group_split` (`id_ref` is in group `refs` with `iq_ref`); a store `regs.enable := .disabled` at startup to "make sure" is legal and redundant, since the carry already states the reset value.
 
+Pages in this section:
+
+- [17.3 Cards](01_17_3_cards.md)

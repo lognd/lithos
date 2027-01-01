@@ -1,5 +1,7 @@
 # Appendix A. Spelling cheat sheet
 
+Status: current
+
 Up: [08 Appendices](README.md). Next: [Appendix B](app_b_cards_without_mined_or_incident_evidence.md).
 
 One lookup table of "you mean / write / not" for the spellings of this specification. Every row is a summary of the section named in it; the section is normative, this table is not. The "Not" column lists the spelling a C programmer reaches for, or a spelling quartzite refuses.

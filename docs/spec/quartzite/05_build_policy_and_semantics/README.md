@@ -1,5 +1,7 @@
 # 05 Build policy and semantics -- navigation
 
+Status: current
+
 Up: [quartzite specification](../README.md).
 
 This group is the build-time and meta layer. It covers what a build must satisfy (budgets, variants, waivers, policy, the build report, hash-pinned derived artifacts), how firmware is verified (test levels, the fidelity ladder and the bring-up plan), how the compiler is staged (stages 0-9 and incremental queries), and the formal semantic model behind the proofs. It closes with the scope cuts and their tiers, and the decision index. There is no section 32 here (32 is the code catalogue, [06 Diagnostics](../06_diagnostics/)); sections 34-41 are in [07 Systems and kernel](../07_systems_and_kernel/).

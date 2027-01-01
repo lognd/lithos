@@ -2,6 +2,8 @@ Up: [3. One syntax](README.md) | Prev: [3.3 Shared declaration grammar](3_3_decl
 
 # 3.4 Quantities, units, intervals, tolerances, uncertainty
 
+Status: current
+
 ## Spellings
 
 On a first reading, the rows a beginner needs are exact quantity, quantity type, interval, symmetric tolerance and delta versus absolute; distributions, correlation groups, ISO classes, boxes and case mappings can wait, and so can the uncertainty rules below the accessor table from "No program-wide switch" on. Within the uncertainty part a first reading can narrow further: the first example and its plain-words paragraph, the `y.wc`, `y.stat`, `y.nominal` and `y.rel` rows of the accessor table, the first two sentences of "Claims choose a bound, per claim", "Comparing a band" and "No nominal in a proof".

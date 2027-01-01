@@ -1,5 +1,7 @@
 # 29. Compiler pipeline: stages, what each IR feels like, incremental builds
 
+Status: current
+
 Up: [05 Build policy and semantics](../README.md). Shared pipeline, record protocol, determinism and caching rules: [lithos compiler](../../../lithos/13_compiler/README.md). This section is the quartzite instance of that pipeline: stages 0-2 are the shared regolith front end, stages 3-9 are quartzite's own.
 
 ## 29.1 Stages
@@ -87,3 +89,7 @@ Measured from the first build: per-query time and memory (self-profile), cache h
 What an edit costs, in the common cases: a task body edit re-runs `typeck` for that body and re-reads the schedulability table from cached summaries, then runs emission, lowering, link and verify for the whole program, as every build does; adding a `run` line re-runs the graph queries and then the same four steps, and, when the new instance's resource signature is new, one `typeck(task, instance)`; a netlist edit re-runs `netlist(board)` and whichever sensors and buses reference the changed nets; a profile edit is a cold rebuild of that part's slice and is rare.
 
 ---
+
+Pages in this section:
+
+- [29.4 Card](01_29_4_card.md)

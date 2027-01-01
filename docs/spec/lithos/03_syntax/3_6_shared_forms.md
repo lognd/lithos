@@ -2,6 +2,8 @@ Up: [3. One syntax](README.md) | Prev: [3.5 The type spine](3_5_type_spine.md) |
 
 # 3.6 Shared forms
 
+Status: current
+
 ## Imports
 
 ```

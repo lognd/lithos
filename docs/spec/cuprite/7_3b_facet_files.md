@@ -1,5 +1,7 @@
 # 7.3b Facet files
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.3a Grammar](7_3a_grammar.md) | Next: [7.4 Case space](7_4_case_space.md)
 
 A facet is the typed electrical datasheet of one part identity ([7.3, Typed part facts](7_3_board_model.md#typed-part-facts)). It is written in a `.cupp` file, in a magnetite package ([chapter 10, 10.2](../lithos/10_tools/10_2_magnetite.md)), and a board reads it with `use <package>.<identity> as <alias>;`. This section gives the file form, the header, the rule that decides what a facet row is worth as evidence, three complete facets and the excerpt of a bridge FET.

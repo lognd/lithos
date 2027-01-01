@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.4 Stage 1: lossless CST a
 
 # 13.5 Stage 2: the typed IR and the type spine
 
+Status: current
+
 The TIR is the AST after name resolution and type checking against the regolith type spine ([lithos 4.5](../04_regolith/4_5_type_spine.md)). It is the last form all products share, and the form every domain IR hangs off. `regolith-tir` builds it (`resolve_and_type(ast, facts, units, spine)`); a product adds its own axes and rules on top (quartzite's THIR adds intervals per store, float classes, polarity, store modes and more, [quartzite s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md)).
 
 | Spine axis | Carried on every TIR value | Refusal |

@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.6 Cross-product flows](2_6_cross_produ
 
 # 2.7 Forbidden patterns
 
+Status: current
+
 Each line is refused; where a code exists it is named. CANON rows are binding where cited.
 
 Kernel and tools

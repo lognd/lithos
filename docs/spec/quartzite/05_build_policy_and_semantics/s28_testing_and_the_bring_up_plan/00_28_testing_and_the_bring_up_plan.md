@@ -1,5 +1,7 @@
 # 28. Testing and the bring-up plan
 
+Status: current
+
 Up: [05 Build policy and semantics](../README.md) -- Prev: [27.7 Cards](../s27_budgets_variants_waivers_policy_the_build_report/03_27_7_cards.md) -- Next: [28.7 Cards](01_28_7_cards.md)
 
 Tests are the family `test` form at the family test levels ([testing](../../../lithos/11_testing/README.md) 11.2, 11.3); this section states what each level proves for firmware, how results are carried, how the build and the release use them, the fidelity ladder over those levels, and the board bring-up plan. Shared rules are cited `CANON Kn` ([registry](../../../lithos/registry/CANON.md)). A test result is evidence, never proof: no level changes a proof outcome of 27.4, and a result cannot lift a claim above the grade its level's posture gives it.

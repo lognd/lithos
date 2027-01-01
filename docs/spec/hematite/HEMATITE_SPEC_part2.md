@@ -1,5 +1,7 @@
 # hematite -- language specification (v22, normative), part 2
 
+Status: current
+
 Continues `HEMATITE_SPEC.md` (sections 0-12). This part: 13 grammar and keywords, 14 diagnostics, 15 worked examples. `HEMATITE_SPEC_part3.md` holds 16 cut, 17 parity plan, 18 implementation notes, 19 decision register and appendices A-C.
 
 ## 13. Grammar and keywords

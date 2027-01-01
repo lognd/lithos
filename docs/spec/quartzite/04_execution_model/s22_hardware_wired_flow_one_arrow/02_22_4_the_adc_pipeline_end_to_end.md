@@ -1,5 +1,7 @@
 # 22.4-22.5 The ADC pipeline and its cards
 
+Status: current
+
 ## 22.4 The ADC pipeline, end to end
 
 With the chain above and

@@ -1,5 +1,7 @@
 # Appendix D. Coverage of the incident corpus against the mechanisms
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [Appendix C, semantics and kernel](../app_c_external_references/01_semantics_and_kernel.md). Next: [D.1 Incident rows](01_d_1_incident_rows.md).
 
 Each real bug class mapped to the quartzite mechanism that addresses it and a status. Three tables:

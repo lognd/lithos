@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.5 Stage 2: the typed IR a
 
 # 13.6 Domain IRs
 
+Status: current
+
 A domain IR is a product's own structure, built from the TIR and annotated with TIR types. It is where a product's stage 3 to 9 codes live. regolith defines none of them and never grows a feature for one product (a regolith function must name two callers, [lithos 4.1](../04_regolith/4_1_role_and_limits.md)). What every domain IR shares is the interface below.
 
 | Product | Domain IRs (code stage) | Normative? | Specification |

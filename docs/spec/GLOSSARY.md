@@ -1,5 +1,7 @@
 # Glossary
 
+Status: current
+
 Up: [lithos specification](lithos/00_README.md)
 
 Every domain term and keyword a reader meets across the six specifications (quartzite, galena, cuprite, hematite, fluorite and the shared lithos layer with its regolith kernel). Each row gives a one-line plain definition, the products that use that sense of the word (column Product; `all` means every product and the kernel), and a link to the section that defines it. Words with different meanings in different products appear once per sense, each tagged with its own product. (A `facet` in this glossary is always the typed datasheet record of one part, never a product.) Diagnostic codes are indexed in [CODES](CODES.md).

@@ -1,5 +1,7 @@
 # FLUORITE SPECIFICATION (v22) -- part 3 of 3: cut, parity, implementation, decision register, risks, appendices
 
+Status: current
+
 (Part 1: `FLUORITE_SPEC.md`, sections 0-4. Part 2: `FLUORITE_SPEC_part2.md`, sections 5-8.)
 
 ## 9. Scope cut: v0, v0.5, later

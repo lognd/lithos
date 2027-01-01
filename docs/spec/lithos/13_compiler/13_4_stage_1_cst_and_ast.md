@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.3 Stage 0: the fact base]
 
 # 13.4 Stage 1: lossless CST and AST
 
+Status: current
+
 ## The CST
 
 `regolith-syntax` owns the one lexer ([lithos 3.2](../03_syntax/3_2_lexical_grammar.md)). The CST it feeds is lossless: comments, blank lines and spaces are trivia attached to tokens, so `lithos fmt` and `lithos view` work from the same tree the compiler checks.

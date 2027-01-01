@@ -1,5 +1,7 @@
 # 08 Appendices -- navigation
 
+Status: current
+
 Up: [quartzite specification](../README.md).
 
 Six appendices that carry no language rules of their own: the spelling cheat sheet (A), the evidence status of the cards (B), the external sources (C), incident-corpus coverage (D), the assumptions behind examples and cards with their disposition (E), and the design decisions with the alternatives that were weighed (F). Nothing in them overrides a section; where an appendix summarizes a rule, the section it names is normative.

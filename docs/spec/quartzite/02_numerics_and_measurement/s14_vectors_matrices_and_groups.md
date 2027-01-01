@@ -1,5 +1,7 @@
 # 14. Vectors, matrices and groups
 
+Status: current
+
 ## 14.0 Arrays
 
 `[N]T` is the fixed-length array (`[64]u8`, `[4]Output`, `[N](u29, u29)`). It is plain-bit iff `T` is; a literal is `[a, b, c]`; `a.len` is `int<N..=N>`; `a[i]` needs `i` proven in `0..N` (3.1), else `Q45302 index_may_be_out_of_range`; a constant index is proved or refused at once and selects the element with no run-time check (decision N14-Q300); `for x in a` and `for (i, x) in a.enumerate()` are the proven iteration forms; `a[lo..hi]` is a slice. An array of linear handles is linear element-wise. `vec<T, N>` (14.1) is the algebraic type; `[N]T` is storage.

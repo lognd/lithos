@@ -1,5 +1,7 @@
 # 07_systems_and_kernel -- navigation
 
+Status: current
+
 Sections 34-41 cover what sits on top of the firmware core. Section 34 adds LTI systems (transfer functions, state space, discretization, filters, stability certificates) and the `std.control` primitives. Section 35 is the architecture model: claims over the derived context graph, and the relation words (the v0 release rung, the v0.5 controller `model`). Section 36 is quartzite's view of the shared engineering kernel, regolith, whose normative definition is [the regolith chapter](../../lithos/04_regolith/README.md). Sections 37-38 argue expressiveness (the ladder up to a microkernel) and approachability. Section 39 is the one place that states every guarantee (G) and assumption (A). Sections 40-41 are derived linearization and kernel capability with the LKMM memory model; each states its own tiers.
 
 ## Sections

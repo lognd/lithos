@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.13 Simulator harness and licence isolat
 
 # 11.14 Golden-file policy
 
+Status: current
+
 Two kinds of golden exist and never mix: design goldens, which a `test` compares a trace against, and corpus goldens, which the conformance and parity suites compare a toolchain's output against (decision U-D29).
 
 ## Design goldens

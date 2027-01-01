@@ -1,5 +1,7 @@
 # 6.15 v0 cut and tiers
 
+Status: current
+
 Up: [galena, chapter 6](README.md) | Prev: [6.14 Evidence and prior art](6_14_evidence_and_prior_art.md) | Next: [6.16 Decision index](6_16_decision_index.md)
 
 Three tiers: **v0** ships first and is what the 6.11 release design uses; **v0.5** is the next scheduled tier; **v1** follows it. A construct written in a design built at a tier that does not have it is refused at parse with `G10001 construct_outside_tier` (galena stage 1, [6.13](6_13_diagnostics.md); decision Q153, the same rule as cuprite `C10001 construct_outside_tier` and fluorite `F10001 construct_outside_tier`), never silently compiled. "Never" marks a decided non-goal.

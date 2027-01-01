@@ -1,5 +1,7 @@
 # F.5-F.7 Kernel capability, pessimistic defaults, control and the fidelity ladder
 
+Status: current
+
 ## F.5 Kernel capability and the memory model (section 41)
 
 Up: [08 Appendices](../README.md). Prev: [Appendix F](00_appendix_f_design_decisions_and_alternatives.md). Next: [Appendix G](../app_g_worked_examples.md).

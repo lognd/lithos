@@ -1,5 +1,7 @@
 # 7.6 Interface protos
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.5 ERC obligations](7_5_erc_obligations.md) | Next: [7.7 Reference layer](7_7_reference_layer.md)
 
 The electrical layer of a proto states what every instance must satisfy, so an interface rule is written once in the proto and checked at every port.

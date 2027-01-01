@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4. regolith](README.md) | Next: [4.2 Numbe
 
 # 4.1 Role and limits
 
+Status: current
+
 | regolith owns | regolith never |
 |---|---|
 | number model, literal grammar, lexer, unit table (`regolith::units`, CANON K22) | holds a domain data row (a material, a medium, a part facet) |

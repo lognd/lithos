@@ -1,5 +1,7 @@
 # 7.22 Decision index
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.21 v0 cut and tiers](7_21_v0_cut_and_tiers.md) | Next: [cards](cards/CARDS.md)
 
 Every design question this chapter once left open is decided below, or cut to a named tier ([7.21](7_21_v0_cut_and_tiers.md)). Q numbers are decision-register ids ([DECISIONS](../DECISIONS.md)); the rule each decision produces is written in the section named in the last column, which is normative. This index covers 7.19 to 7.21 and the chapter-level items; decisions made in 7.1 to 7.18 are stated where they apply.

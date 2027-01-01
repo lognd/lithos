@@ -2,6 +2,8 @@ Up: [11. Testing](README.md) | Prev: [11.11 The conformance suite](11_11_conform
 
 # 11.12 Parity suites
 
+Status: current
+
 A parity suite holds a lithos computation against a mature external tool on the same input (decision U-D27). lithos computes enclosures and the external tool computes a point, so parity is containment: the oracle's value lies inside the lithos `.wc` enclosure on 100 percent of the corpus, plus nominal agreement within the stated tolerance where the lithos result has a nominal. A containment miss is a lithos defect (reported as `fail(tool_defect(backend_disagreement))`, exit class 3) or a documented model fault of the oracle recorded beside the case, never averaged away. Every threshold below is a pass or fail gate, not a score. Where a closed form exists, the suite compares against it as well, because an approximate oracle (CETOL, Modelica, CoolProp) has tolerances of its own.
 
 ## Pinning and the corpus

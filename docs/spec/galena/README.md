@@ -1,5 +1,7 @@
 # galena (chapter 6): index
 
+Status: current
+
 Galena is the lithos hardware description language, FPGA first. Lattice only (ECP5 and iCE40 UltraPlus kits, on the open flow) through every 0.x tier; no soft CPU before v1; the flow engines are installed by the user and pinned in the lock, and simulation is the toolchain's own IR evaluator; no verb loads a bitstream on a board ([6.0](6_0_first_design.md)). This folder is the complete, normative galena specification. Shared rules are cited `CANON Kn` and live in [../lithos/registry/CANON.md](../lithos/registry/CANON.md); they are never restated here. Section ids (6.n) are stable anchors; every file carries Up / Prev / Next links.
 
 | Section | File | Contents |

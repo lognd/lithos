@@ -1,5 +1,7 @@
 # 06_diagnostics
 
+Status: current
+
 Section 32, the catalogue of every quartzite code: number, slug, message, severity, layer, owning section and conformance card, one table per compiler stage. The intro states the numbering, severity and card rules, the codes quartzite emits for another owner (cuprite, fluorite, the judge `T` block), the kernel and test-runner codes it cites, and the retired numbers. The stage tables define every quartzite code (CODES.md is the register of record and no count is printed here); 3 are lints, and a row whose Severity names a later tier is emitted from that tier. Each row cites the section that owns its rule, so this group is an index into every other group.
 
 ## Sections

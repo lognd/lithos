@@ -1,5 +1,7 @@
 # 6. Enums and flag sets
 
+Status: current
+
 ## 6.1 Rules
 
 - `enum E: uN { a = 0, b, c }` is exclusive and restricted when it has gaps. `match` is exhaustive. No implicit integer conversion; `e.bits()`, and from an integer `try x.to(E, .check)` (the one validating spelling for scalars, 4.1).
@@ -15,3 +17,7 @@
   5. The generated code clears what each snapshot observed, at the read (20.2), so the program writes no clears of dispatch members inside the dispatch: **every** such clear is `Q45907 dispatch_clear_inside`, whether or not a present test of that member dominates it. The read has already cleared what it observed, so a program clear after it can only remove a member that set again since, unobserved: `for x in f { match x { .ht => half(), .tc => { full(); dma.clear(.tc); } } }`, the port of the C idiom `if (SR & TC) { ..; SR = TC; }`, wipes a TC that sets during `full()` on a circular stream, which is the re-arrival 20.2 promises to deliver. The message names the generated clear: `Q45907 dispatch_clear_inside: clear of .tc inside its dispatch; the read already cleared the .tc it observed, so this clear can only remove one that set since`. (A clear of a member the path did not observe, in a level-source task, is `Q45908 dispatch_clear_unobserved`, 20.2, 22.3.)
 
   The one exemption from checks (1) and (2) is a path that leaves through an expression of type `noreturn` that routes a fault (`panic(c)`, 23.2; `panic`; `reset_system()`): the context ends. A reset re-reads the register from its reset state, but the members the snapshot observed were cleared at the read (20.2), so on a restart they are gone unless the handle's re-claim re-initializes the device; the report lists each such path as `dropped on fault: dma.tc`. Exempting an arm that ends in `return` would be the shape embassy@1b36829e fixed (B6.3); a rule that saw only the tests the program wrote would let a member never tested, a second read and a test moved into a helper each drop a flag with no diagnostic.
+
+Pages in this section:
+
+- [6.2 Cards](01_6_2_cards.md)

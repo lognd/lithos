@@ -1,5 +1,7 @@
 # RENUMBER v3..v23 -- diagnostic code allocations, renumbers, slug renames and retirements (edition 0.1 record; the full code registry is CODES.md)
 
+Status: current
+
 Rule: CANON K30 (rules 1-8) plus the v23 rules below. Codes are cited `<code> <slug>` everywhere; this file and CODES.md are the only places a retired or vacant number may stand without a live slug. Every number in this file was confirmed against a scan of the whole specification tree and is unique in the code registry (CODES.md).
 
 ## v23 rules (edition 0.1 reconciliation)

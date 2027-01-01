@@ -1,5 +1,7 @@
 # 27. Budgets, variants, waivers, policy, the build report
 
+Status: current
+
 Up: [05 Build policy and semantics](../README.md) -- Next: [27.5 Policy](01_27_5_policy_rule_17.md)
 
 This section states what a build must fit and prove (27.1-27.3), what counts as a waiver and what the build report prints (27.4), which defaults the language may hold (27.5), how solver, producer and measurement results enter a build as carries (27.6), and the rationale cards (27.7). Shared rules are cited `CANON Kn` ([registry](../../../lithos/registry/CANON.md)); the kernel's carry, waiver and grade rules are in [regolith](../../../lithos/04_regolith/README.md) (4.6 obligation spine, 4.8 carry lifecycle) and [boundaries](../../../lithos/02_boundaries/2_4_interface_catalogue.md) (2.4.3 posture lattice); test levels and results are section 28 and [testing](../../../lithos/11_testing/README.md).

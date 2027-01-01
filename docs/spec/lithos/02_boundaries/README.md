@@ -2,6 +2,8 @@ Up: [lithos specification](../00_README.md) | Prev: [1. Overview](../01_overview
 
 # 2. Boundaries: who owns what, and how products talk
 
+Status: current
+
 **In one paragraph.** Every fact in the lithos family has exactly one owner: the kernel (regolith) if two implementations could disagree on it inside a proof, otherwise the product whose source a human edits to change it. A fact crosses a product line only as a **carry**: one typed, hashed item of a registered kind, with a role (`value`, `intent` or `proof`), imported by `use` (or one of the two pinned read forms of 2.1, which are a `use` in every respect), checked at the `use` site by the same type rules as inside a file, and moved along a fixed set of one-way edges. Anything that must see two products at once runs in the `lithos check` workspace step, never inside a compiler. Syntax is chapter 3 ([3. Syntax](../03_syntax/README.md)); the kernel machinery (carry file, hashes, ledger join) is chapter 4 ([4. Regolith](../04_regolith/README.md)); this chapter owns the boundary rules and presents the ownership and carry registry.
 
 **CANON wins.** The binding shared registry is [CANON](../registry/CANON.md) (rows K1-K72 and K80, cited `CANON Kn`; the K-MAP at its end maps every decision-proposed row number to its permanent K row). This chapter is a readable presentation of it: the ownership table (2.2), the carry kinds (2.4.4), the edge rules and every cross-product flow (2.4.7, 2.6). It restates no hash rule, id grammar or code row; it cites the K id. Where a sentence of this chapter and a CANON row disagree, the CANON row is the rule and the sentence is a defect. Diagnostic codes are the v22 numbering ([RENUMBER](../registry/RENUMBER.md)) and are always written `<code> <slug>`.

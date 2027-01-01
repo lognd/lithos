@@ -1,5 +1,7 @@
 # 39. Guarantees and assumptions
 
+Status: current
+
 This section states in one place what "if it compiles, it works" (0.1) means: which properties a build proves, under which assumptions, and what it does not claim. A build that succeeds prints `guarantees: G1-G13 proved_under(A1a-A5, A7, A11)` and, after it, every waiver by ID; a waiver adds its ID to the assumptions and nothing else does. Assumption ids are ordered A1a, A1b, A2, A3, ..., A11, and a range names every id between its ends in that order (`A1a-A5` is A1a, A1b, A2, A3, A4, A5). A3 in the line means A3a in every build, and A3b as well only in a build that reads a `cc` pin (the 41.10a header check); the report then prints `A3: a, b` under the line; the list is ascending, with a range for consecutive ids. A6 is a premise of the release relation only (39.1a) and is never in the guarantee line.
 
 A build that uses a feature set of section 40 or 41 adds that set's guarantee and its assumptions to the line, by number, and nothing else:
@@ -51,3 +53,8 @@ The release image is related to the host build by `variant release within(rel_ep
 A3, A4 and A8 to A11 are premises of both builds alike and are not terms of `rel_eps`.
 
 Release clause: `requires: ladder [<claim>: residuals_closed_except [..]] envelope { max_hil_debt: p, min_serials: n }`; the envelope's `min_serials` overrides the `policy` default (CANON K17). Waived excepted terms count in `gating_debt` against `max_hil_debt`; premise terms print as `premise_debt` and count against no ceiling (CANON K10, K35). A level may not run while a lower-level residual on the same chain is open (`T50404 residual_open_at_level`). `lithos check --ladder` prints each term with its status (closed with its evidence, or open at its band), `bench_residuals`, `hil_debt` (CANON K35), and the counts `waivers` and `retire_waivers` (CANON K10); the ladder itself is section 28. Closing a term retires its residual in the release relation; it does not remove its assumption from the guarantee line, except that A5 leaves the line when `a5` is closed `exact` (above), because only a proof covers every execution and every unit.
+
+Pages in this section:
+
+- [39.2-39.3 Guarantees and the checks behind them](01_39_2_guarantees.md)
+- [39.5 Method grades of the proofs quartzite returns](03_39_5_method_grades_of_returned_proofs.md)

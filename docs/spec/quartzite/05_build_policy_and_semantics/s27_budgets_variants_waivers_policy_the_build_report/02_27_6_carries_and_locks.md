@@ -1,5 +1,7 @@
 # 27.6 Carries and locks
 
+Status: current
+
 Up: [27. Budgets, variants, waivers, policy, the build report](00_27_budgets_variants_waivers_policy_the_build_rep.md) -- Prev: [27.5 Policy](01_27_5_policy_rule_17.md) -- Next: [27.7 Cards](03_27_7_cards.md)
 
 **Producer out, checker in.** A value that a solver, a search without a total tie-break, a numeric routine the regolith numeric profile does not pin bit for bit, another lithos product, or a measurement produced is never computed inside a build. It is a *carry*: a file the build reads, hash-identified and content-addressed. The compiler runs only the *checker*, a pure, total, const-evaluable predicate that re-proves the carry's claims against the current declarations, and it never runs a producer. A routine is evaluated inline only when its specification fixes one exact output and its step bound is known before evaluation (36); anything else is a producer. The file format, the hashes, the acceptance check and the kind registry are the kernel's ([regolith](../../../lithos/04_regolith/README.md) 4.8; CANON K8); this subsection is how Quartzite reads and writes them.

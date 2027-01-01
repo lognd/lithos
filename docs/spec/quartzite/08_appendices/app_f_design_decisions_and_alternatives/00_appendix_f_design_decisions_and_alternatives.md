@@ -1,5 +1,7 @@
 # Appendix F. Design decisions and alternatives
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [Appendix E](../app_e_assumptions_and_their_disposition.md). Next: [F.5 Kernel capability and the memory model](01_f_5_kernel_capability_and_the_memory_model_secti.md).
 
 Each entry states the rule the specification adopts and the alternative that was weighed, with what reversing the choice would cost. Every entry is decided; none of the alternatives is specified. They are listed so that an implementer who meets the rule knows why it is shaped that way and what would have to change to reverse it. Codes and sections are those of this specification; family-wide decisions are in [DECISIONS.md](../../../DECISIONS.md), and every former question of this specification is a decided rule in the decision index of [section 33](../../05_build_policy_and_semantics/s33_decision_index.md).

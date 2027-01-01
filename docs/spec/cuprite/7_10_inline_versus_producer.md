@@ -1,5 +1,7 @@
 # 7.10 Inline versus producer
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.9 Facility power](7_9_facility_power.md) | Next: [7.11 Power budget by mode](7_11_power_budget_by_mode.md)
 
 | Where | What |

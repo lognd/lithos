@@ -1,5 +1,7 @@
 # Appendix E. Assumptions and their disposition
 
+Status: current
+
 Up: [08 Appendices](README.md). Prev: [D.3 Bug-class cards](app_d_coverage_of_the_incident_corpus_against_the_mech/03_d_3_bug_class_cards.md). Next: [Appendix F](app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md).
 
 Every fact that the examples and the cards of this specification lean on, and that is not itself a rule of the specification, is listed here with the section that uses it and one disposition:

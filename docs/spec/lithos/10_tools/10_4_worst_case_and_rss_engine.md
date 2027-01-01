@@ -2,6 +2,8 @@ Up: [chapter 10 index](README.md) | Prev: [10.3 lithos-sim](10_3_lithos_sim.md) 
 
 # 10.4 Worst-case and RSS engine
 
+Status: current
+
 The interval and affine engine behind worst-case and RSS stacks lives in regolith (the crate `regolith-uncertain`, [lithos 4](../04_regolith/README.md)), not in a product and not in a tool. Languages call its total functions: exact and outward-rounded numbers, canonical forms, and `prove` by canonical comparison (rewriting both sides to one normal form and comparing them) or by interval refutation are kernel features. Worst case is the default evaluation; `at rss(3sigma)` and `at q(p)` are graded evaluations over sources with distributions ([lithos 4](../04_regolith/README.md)); a quantile of mixed families is a `feldspar-stats` carry (10.5).
 
 Symbolic work splits on the total-and-terminating test (U-D9):

@@ -1,5 +1,7 @@
 # Quartzite specification
 
+Status: current
+
 Up: [00_front](README.md) | Next: [How to read this document](how_to_read_this_document.md)
 
 Quartzite is the firmware language of the lithos stack: a program over a typed board import, compiled by `qz` from `.qz` sources to a checked binary, a simulation image and a build report. This tree is its normative specification for spec edition `0.1` (the `edition` of `lithos.toml`; the toolchain, product-tier and carry-format version lines are defined in the lithos release chapter). Every rule, grammar production, diagnostic and card is printed here in full; nothing is carried by reference to a document outside `handoff/`. Shared kernel rules are cited `CANON Kn` and live in [../../lithos/registry/CANON.md](../../lithos/registry/CANON.md); a rule cited that way binds this spec and is never restated here.

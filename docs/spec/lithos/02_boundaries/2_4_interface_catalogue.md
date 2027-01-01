@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.3 Product sheets](2_3_product_sheets.m
 
 # 2.4 Interface catalogue
 
+Status: current
+
 ## 2.4.1 Naming
 
 Id grammars are CANON K1 (shared), K38 (hematite) and K60 (fluorite); this table shows their shapes and examples only.

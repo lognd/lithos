@@ -1,5 +1,7 @@
 # D.1 Incident rows
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [Appendix D](00_intro.md). Next: [D.2 Mined classes](02_d_2_mined_classes_from_the_evidence_pass.md).
 
 Rows are the firsthand bug-class catalog (postmortems, advisories, standards rationale; sources in [Appendix C](../app_c_external_references/00_appendix_c_external_references.md); where a source there is graded [R], the row's evidence is the mechanism it names, not the source). Status: **C** covered by a rule that makes the bug unwritable or a compile error; **P** partially covered (a typed outcome or a reported quantity, not a proof); **R** runtime-only by nature (the language forces the check to exist, not to be right); **O** out of scope (process, physics, silicon). Numbers are the `[I-nn]` references used in the cards.

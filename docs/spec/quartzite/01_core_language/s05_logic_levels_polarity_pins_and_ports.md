@@ -1,5 +1,7 @@
 # 5. Logic levels, polarity, pins and ports
 
+Status: current
+
 ## 5.1 Rules
 
 Three types, no implicit conversion between any pair:

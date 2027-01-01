@@ -1,5 +1,7 @@
 # D.2 Mined classes from the evidence pass
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [D.1 Incident rows](01_d_1_incident_rows.md). Next: [D.3 Bug-class cards](03_d_3_bug_class_cards.md).
 
 Status as in D.1. Classes N1-N19 are mined from verified commits (Appendix E.5); `[title]` marks a citation whose commit title alone was read.

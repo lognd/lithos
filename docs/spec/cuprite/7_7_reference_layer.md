@@ -1,5 +1,7 @@
 # 7.7 Reference layer
 
+Status: current
+
 A part whose facet class is `net_tie` joins two references only as the `at` site of a `bond` (`bond gnd -> agnd at nt1;`), its two pins in the member lists of the two references it joins and in no other net; or it is a Kelvin tie ([7.5](7_5_erc_obligations.md), Kelvin connection; decision N14-C26): one pin on a net that holds only that pin and the sense path of one amplifier input of a `shunt` stage, the other on the net of the shunt terminal it senses, and no `bond`. A `net_tie` part that no `bond` names and that is no Kelvin tie is `C53306 net_tie_without_bond`. A `resistor` or `ferrite` part with one pin in each of two references (a 0 ohm link or bead from AGND to GND, a closed solder jumper, [7.3b](7_3b_facet_files.md#header)) is a join of those references the same way: it is the `at` site of a `bond` (`bond gnd -> agnd at fb2;`), else `C53306 net_tie_without_bond`; a capacitor between two references is no join (decision N14-C43).
 
 Up: [cuprite](README.md) | Prev: [7.6 Interface protos](7_6_interface_protos.md) | Next: [7.8 Port bands and impedance](7_8_port_bands_impedance.md)

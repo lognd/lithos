@@ -1,5 +1,7 @@
 # 7.15 Bring-up plan
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.14 PCB intent and layout check](7_14_pcb_intent_layout.md) | Next: [7.16 Views](7_16_views.md)
 
 `bringup_plan` is derived and total from the netlist, the budget and the reference layer: rails before loads, in the derived sequence, with probes chosen from the refs and testpoints. It is the input to the bench procedure (written by `lithos bench plan`, chapter 11, 11.6, 11.8) and the parameter set of simulator scenarios.

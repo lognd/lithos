@@ -1,5 +1,7 @@
 # Semantics and kernel [R]
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [Appendix C](00_appendix_c_external_references.md). Next: [Appendix D](../app_d_coverage_of_the_incident_corpus_against_the_mech/00_intro.md).
 
 Context for sections 13, 14, 30, 34 and 36; no rule rests on these.

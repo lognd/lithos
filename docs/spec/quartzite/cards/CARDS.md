@@ -1,5 +1,7 @@
 # Quartzite cards and conformance cases (v22)
 
+Status: current
+
 Every bug class quartzite is built to catch has a card, and every code quartzite emits has a conformance case; the ones printed here are Parts A and B. Part A holds the bug-class cards (six parts: C bug, naive quartzite, expected error with layer, correct quartzite, correct C, why better), Part B the three-line cards (rule, refusing source, fix) of the other codes quartzite emits, Part C the codes this spec cites whose case belongs to another emitter. Each card ends with its test stanza, the `expect.toml` of the case.
 
 ## Case layout and conventions

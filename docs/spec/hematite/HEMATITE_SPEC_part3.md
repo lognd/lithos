@@ -1,5 +1,7 @@
 # hematite -- language specification (v22, normative), part 3
 
+Status: current
+
 Continues `HEMATITE_SPEC_part2.md`. This part: 16 cut, 17 parity plan, 18 implementation notes, 19 decision register; appendix A rejected alternatives, appendix B known limits and audit hooks, appendix C reviewer questions.
 
 ---

@@ -1,5 +1,7 @@
 # 1.3 Tour: one sensor board, end to end
 
+Status: current
+
 Up: [chapter 1 index](README.md) | Prev: [1.2 Design values](1_2_design_values.md) | Next: [1.4 Tiers](1_4_tiers.md)
 
 The tour is the acceptance example of toolchain 0.2 ([1.4](1_4_tiers.md)): the workspace `examples/tour/` (Workspace and commands, below) must print the ledger of step 7 and release. Every construct in it is in the v0 tier of its product, and every expected line below follows from the product specifications. Toolchain 0.1 is accepted on the narrower BLDC inverter slice ([1.4](1_4_tiers.md), [implementation plan](../14_implementation_plan/README.md)). Numbers marked "by hand" are derived in the owning product's worked example and repeated here; numbers marked "illustrative" are inputs, not catalogue data.

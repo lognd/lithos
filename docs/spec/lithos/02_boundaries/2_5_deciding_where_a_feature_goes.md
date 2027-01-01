@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.4 Interface catalogue](2_4_interface_c
 
 # 2.5 Deciding where a new feature goes
 
+Status: current
+
 Run these six questions in order; each takes seconds.
 
 1. **Does it cross a product line?** No -> it stays a local binding; go to 2. Yes -> it is a carry; pick the role: a statement another product must prove, or an assumption that cuts a physical feedback loop -> `intent` (an `Obligation@1` row, owned by the product whose user writes it); an authored fact others read as data -> `value` with `computed_from: []`; proves someone else's obligation -> `proof` via `proves`; otherwise `value`. Then go on.

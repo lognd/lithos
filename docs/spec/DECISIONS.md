@@ -1,8 +1,10 @@
 # lithos decision register
 
+Status: current
+
 Up: [handoff README](README.md)
 
-Status: ratified, edition 0.1. This register is the one record of every decision the handoff specifications apply. Each row gives a stable id, the decided rule in one or two sentences, a one-line rationale (why this and not the alternative) and the section or sections where the rule is written. The specification sections are normative; a row summarises its rule, and where the wording of a row and of the section it names differ, the section wins.
+Normative and ratified, edition 0.1. This register is the one record of every decision the handoff specifications apply. Each row gives a stable id, the decided rule in one or two sentences, a one-line rationale (why this and not the alternative) and the section or sections where the rule is written. The specification sections are normative; a row summarises its rule, and where the wording of a row and of the section it names differ, the section wins.
 
 ## Standing delegation outcome
 

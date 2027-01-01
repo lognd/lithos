@@ -1,5 +1,7 @@
 # 14.2 Dependency DAG and layers
 
+Status: current
+
 Up: [14 Implementation plan](README.md) | Prev: [14.1 Repository and crates](14_1_repo_and_crates.md) | Next: [14.3 Work breakdown](14_3_work_breakdown.md)
 
 ## 14.2.1 Build-order layers

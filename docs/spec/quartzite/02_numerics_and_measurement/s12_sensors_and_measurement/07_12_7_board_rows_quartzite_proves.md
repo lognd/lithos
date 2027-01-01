@@ -1,5 +1,7 @@
 # 12.7 Board rows quartzite proves
 
+Status: current
+
 A cuprite board exports obligation rows (`Obligation@1`, CANON K8) whose prover is the firmware: quartzite proves them when it is the CANON K6a commit owner (the PWM is an MCU timer) or the named prover of the row. Each row below is proved here, refuted under the owning product's code (emitted by quartzite as prover, CANON K3), and, when no proof is recorded, refused at the kernel ledger join under the owner's absence code (CANON K3).
 
 - **Dead time (cuprite H9, CANON K6b).** When the PWM is an MCU timer, quartzite owns `t_dead_ctl`: the solved dead time of the PWM channel claim ([qz s05](../../01_core_language/s05_logic_levels_polarity_pins_and_ports.md), PWM and ADC claims), exported as the value carry `board.<bridge>.t_dead_ctl` (CANON K1). It proves cuprite H9, reading the FET corner numbers, `pd_skew.hi` and `margin` from the row's `bounds`, and `t_dead_drv` from the `DriverConfig@1` carry the row's `named_carries` lists (`board.<part>.driver_config`; CANON K6b, K8); no FET facet is read directly. On the reference board `esc_a`, `bridge_a` reads `board.drv.driver_config` and `brake_a` reads `board.drv_b.driver_config`, with `board.bridge_a.t_dead_ctl` and `board.brake_a.t_dead_ctl` from their channel claims. Refuted: `C53703 dead_time_short`; no `proved` or `refuted(..)` proof: `C53722 dead_time_unproved`. The quartzite-side dead-time codes are the claim codes `Q43015 dead_time_missing` and `Q43017 dead_time_unrepresentable`.

@@ -2,6 +2,8 @@ Up: [chapter 10 index](README.md) | Prev: [chapter 10 index](README.md) | Next: 
 
 # 10.1 The `lithos` CLI
 
+Status: current
+
 The CLI is the join: the one step that reads every product's carries side by side (a join over files, not a thread or database join). Anything that needs two products' outputs at once (the obligation ledger, the cycle check, facet consistency, staleness, re-derivation in every `check`) belongs to no product, so it runs here, as thin drivers over the regolith `obligation` and `carry` libraries ([lithos 4](../04_regolith/README.md)). The join is implemented once, as `regolith_obligation::join`, and only `lithos check` calls it (U-D18). The CLI makes no semantic decision a compiler could make, and never runs a producer implicitly: a producer runs only when a person or CI names it (`derive`, `identify`, `test`). Each verb has one meaning across products ([lithos 2.3](../02_boundaries/2_3_product_sheets.md)).
 
 **One writer.** Every file lithos writes (every file under `derived/`, every `.view`, `lithos.lock`, release records, store blobs) is written by one crate, `lithos-io`, linked by `lithos` and by every product binary (U-D3). A compiler's `build` (`qz build`, `gln build`) therefore writes its image and `build_report` itself, through `lithos-io`, under `derived/<product>/<program>/`; no `lithos` verb runs a build in v0.

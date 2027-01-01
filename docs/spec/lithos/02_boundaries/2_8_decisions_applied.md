@@ -2,6 +2,8 @@ Up: [2. Boundaries](README.md) | Prev: [2.7 Forbidden patterns](2_7_forbidden_pa
 
 # 2.8 Decisions applied
 
+Status: current
+
 The boundary model has no open item. The decisions this chapter applies are listed below with their register ids ([DECISIONS](../../DECISIONS.md)); CANON rows they rest on are cited.
 
 | id | decision | rationale |

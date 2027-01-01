@@ -1,5 +1,7 @@
 # 41.15 Two worked shapes
 
+Status: current
+
 ```quartzite
 #![profile(kernel)]                           // profile fact cores: 2; 41.4 replaces 21.1's Q34109 cross_core_resources_nested and Q34113 hold_on_cross_core_resource here
 lockclass hdev_lock;

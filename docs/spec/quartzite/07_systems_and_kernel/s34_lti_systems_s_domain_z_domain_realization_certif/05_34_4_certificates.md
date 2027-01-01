@@ -1,5 +1,7 @@
 # 34.4 Certificates
 
+Status: current
+
 Every certificate is a regolith `lti` checker function returning a status (27.4), used from a `require` claim. Ordered by cost; the checker picks the cheapest that is exact for the input's structure and says which it used. Items 1-4, 6, 7 and 9 are total (U and T) and run inline (v0). Items 5, 8 and 10 rest on a float solve for `P`: the solve is a producer whose `P` enters as a `derived` carry (34.0; v0.5), and the check that follows it (the outward-rounded Cholesky, the closed-form `c`, the interval residual) is total and runs inline on every build, so a stale or edited `P` is refuted, never trusted:
 
 1. **Degree and properness invariance**: the leading coefficient interval excludes zero over the tolerance box (precondition of everything below). Exact.

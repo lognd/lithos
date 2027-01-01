@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.8 Register map and memory map](6_8_regi
 
 # 6.9 Build report and ledger
 
+Status: current
+
 The `budget { }` block is source; the toolchain's outputs are claims checked against it.
 
 ```galena

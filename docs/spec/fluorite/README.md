@@ -1,5 +1,7 @@
 # fluorite: fluids and thermal
 
+Status: current
+
 Up: [lithos](../lithos/00_README.md)
 
 fluorite is the lithos language for heat and flow: demands (what a cooling or fluid system must do), flownets (closed element chains from a `Tank` datum back to itself: pipes, fittings, valves, pumps, exchangers, meters), media with pinned formulations and validity boxes, operating points per state, events and surge bounds, and lumped thermal nets (nodes and sourced edges ending at a sink). Each implementation `refines` its demand, and every number is a band with a source. fluorite proves cuprite's `part_temp` and `drive_limit` rows and hematite's `part_temp` rows (`Proof@1 thermal_intent`), reads hematite's `conductances` and `mass_props`, and exports `thermal_result`, `surge_cases`, `pressure_envelope`, `instruments` and pump `Dynamics@1` (CANON K4, K60-K70). Syntax is the family syntax of [chapter 3](../lithos/03_syntax/README.md); binding shared rules are in [CANON](../lithos/registry/CANON.md) (cited `CANON Kn`).

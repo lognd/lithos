@@ -1,5 +1,7 @@
 # 34.7 Frequency transforms
 
+Status: current
+
 A `tf<s>` is a Laplace-domain value and a `tf<z, ts: d>` a z-domain one, and `.mag_at(f)` and `.phase_at(f)` are their frequency responses. This section fixes the one convention (the regolith `lti` transform definitions, shared by every lithos product), the compile-time `dft`, and the rules that keep both honest (cards B34.18-B34.21).
 
 - **One convention.** The Laplace transform is unilateral from `0-`; the z transform is unilateral. The continuous Fourier transform is defined once, in ordinary frequency (Hz): `X(f) = integral x(t) e^{-j 2 pi f t} dt`; the angular form is a view. `H.mag_at(f)` on a `tf<s>` is `|H(j 2 pi f)|`; `f` is a quantity of unit `Hz`, and an angular rate (`rad/s`) passed where `Hz` is expected is `R25314 angle_exponent_mismatch` (Hz has angle exponent 0, rad/s has +1; CANON K22).

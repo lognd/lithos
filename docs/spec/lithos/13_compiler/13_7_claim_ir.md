@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.6 Domain IRs](13_6_domain
 
 # 13.7 The claim IR and the obligation graph
 
+Status: current
+
 The claim IR is shared again. Each obligation lowers to a `regolith-obligation` record ([lithos 4.6](../04_regolith/4_6_obligation_spine.md)), and the records of one product form its **obligation graph**: its claims, the exports it owes another product, the proofs it offers, its waivers and its refinement rows. Edges run from a claim to the sources and paths it reads.
 
 | Source construct | Claim IR record | Evaluated by |

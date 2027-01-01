@@ -1,5 +1,7 @@
 # 1.7 Starting a new design
 
+Status: current
+
 Up: [chapter 1 index](README.md) | Prev: [1.6 Bringing a project in](1_6_bringing_a_project_in.md) | Next: [chapter 2](../02_boundaries/README.md)
 
 For a team with a napkin sketch and no parts. Nothing on this page is refused by plain `lithos check`, except an obligation whose proving unit exists and returns no proof for it ([lithos 10.1](../10_tools/10_1_lithos_cli.md), Workspace check, step 3: prove it, or name the unit that will); every "not final" form is refused by `lithos check --release`, so the list of what is still open on any date is the refusal list of `lithos check --release --readonly`.

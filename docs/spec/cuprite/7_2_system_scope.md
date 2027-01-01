@@ -1,5 +1,7 @@
 # 7.2 System scope
 
+Status: current
+
 Up: [cuprite index](README.md) | Prev: [7.1 Thesis](7_1_thesis.md) | Next: [7.3 Board model](7_3_board_model.md)
 
 Rows of the shared rule registry are cited `CANON Kn` ([registry](../lithos/registry/CANON.md)) and never restated here.

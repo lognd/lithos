@@ -1,5 +1,7 @@
 # Appendix G. Worked examples
 
+Status: current
+
 Up: [08 Appendices](README.md). Prev: [Appendix F](app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md). Next: [08 Appendices](README.md).
 
 The quartzite half of the one BLDC example every facet cites (cuprite 7.19 boards `esc_a` and `esc_f`, galena 6.11 `foc_current`, lithos 14.5 vertical slice), and an EPS assist task. Every construct is defined in the section cited beside it; the expected diagnostics of each line are those of its section. Proof ids follow CANON K1. The conformance cases that use these programs ("the G.1 workspace") are in [cards/CARDS.md](../cards/CARDS.md).

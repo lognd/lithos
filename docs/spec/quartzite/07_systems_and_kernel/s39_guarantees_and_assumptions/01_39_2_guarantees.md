@@ -1,5 +1,7 @@
 # 39.2-39.3 Guarantees and the checks behind them
 
+Status: current
+
 ## 39.2 Guarantees (zero counted waivers)
 
 - **G1 No undefined behaviour.** Every runtime failure is unrepresentable, a typed outcome, or a listed panic site (0.1, 23.2); `unreachable` is proved or waived, `panic(c)` sites count toward `panic_sites` and generated sites toward `premise_sites` (C8, decision N14-L709, `Q48101 unreachable_unproved`).

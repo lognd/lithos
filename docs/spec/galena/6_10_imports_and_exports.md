@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.9 Build report and ledger](6_9_build_re
 
 # 6.10 Imports and exports
 
+Status: current
+
 Galena's carries are the general carry of lithos chapter 3; ownership and allowed edges are lithos chapter 2 and CANON K4 ([CANON](../lithos/registry/CANON.md)), cited here and not restated. Every value carry galena writes has a producer-attested `computed_from` field (CANON K36); an authored literal has `computed_from: []`.
 
 | Direction | Carry | Role | Notes |

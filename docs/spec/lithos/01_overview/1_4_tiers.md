@@ -1,5 +1,7 @@
 # 1.4 Tiers and the toolchain plan
 
+Status: current
+
 Up: [chapter 1 index](README.md) | Prev: [1.3 Tour](1_3_tour.md) | Next: [1.5 Words met early](1_5_words_met_early.md)
 
 ## Tier words

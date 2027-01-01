@@ -1,5 +1,7 @@
 # 20.4 The `runtime` block (rule 14)
 
+Status: current
+
 ```quartzite
 runtime {
     tick: periodic(board.tim6, at: 1kHz),  // consumed; `every`, `tick()`, `within`, `debounce(d)` lower on it

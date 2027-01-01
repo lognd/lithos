@@ -2,6 +2,8 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.9 Worked example: a BLDC 
 
 # 13.10 Determinism, incremental work and caching
 
+Status: current
+
 ## The eight inputs
 
 **Normative.** A compiler's output is a pure function of its declared inputs, and no others:

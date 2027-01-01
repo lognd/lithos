@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.4 Model and impl](6_4_model_and_impl.md
 
 # 6.5 Protocols, waves and properties
 
+Status: current
+
 The `proto` noun and its layer ownership are lithos chapter 3, 3.6, Protocols; galena owns the `cycle` layer: two directed `faces`, `rules` (single-domain temporal properties), `transactions` (named cycle sequences) and `wave` literals. The chapter 3 `Apb3` declaration is the reference example; galena exports the cycle layer of every exported proto as the `bus_proto` carry (6.10), which quartzite `speaks`.
 
 **Crossing as a unit.** A proto port lives in one domain and crosses only through a primitive that takes the whole proto (`handshake`, `async_fifo`, [6.7](6_7_clocks_resets_crossings.md)). Synchronizing one face field is `G30103 protocol_split_crossing`, because the fields then arrive on different cycles and the transaction the rules describe no longer exists on the other side.

@@ -1,5 +1,7 @@
 # galena conformance cards
 
+Status: current
+
 One conformance card per diagnostic code galena emits, fills a role for, or is the subject of ([6.13](../6_13_diagnostics.md) lists the codes and the card id of each); bug-class codes carry their mined evidence.
 
 Card fields: bug class (title), evidence (`[A] <repo>@<commit>` mined first-hand, `[B] <document>` primary, or the rule section when no commit is mined), naive galena (the `refuse/` workspace source), expected diagnostic (`<code> <slug>`, emitting layer, primary span), correct galena (the `accept/` workspace: the naive source with the one fix applied), why the lithos spelling is better, and the machine-readable test stanza.

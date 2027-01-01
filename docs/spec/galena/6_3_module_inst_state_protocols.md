@@ -2,6 +2,8 @@ Up: [galena index](README.md) | Prev: [6.2 The type spine as galena sees it](6_2
 
 # 6.3 Module, inst, state, protocols
 
+Status: current
+
 ```text
 module name[#(param: kind [where P], ..)](port: [out] T [at d] [{ attr: value, .. }], ..) on d [latency n ii m] [depth <= <n>levels] [side controller | plant] { body }
 inst u = name[#(param: value, ..)]([..x, ]port: expr, ..) [on d] [impl cell | impl vendor "<sv module>" [params(..)]] [assumed(slug, because: "..", expires: "..")];

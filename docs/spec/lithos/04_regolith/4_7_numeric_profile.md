@@ -2,6 +2,8 @@ Up: [4. regolith](README.md) | Prev: [4.6 The obligation spine](4_6_obligation_s
 
 # 4.7 The numeric profile
 
+Status: current
+
 A routine runs inside a build only if it passes the **U+T criterion**: its specification fixes one exact output, including a total tie-break (unique), and its step count is bounded before evaluation (total). Anything else is a producer whose result arrives as a carry. The numeric profile (crate `regolith-profile`, IC-PROFILE, 4.10) is the versioned list of routines that pass, with their pinned parameters. The names in the table (Van Loan, Pade, Krawczyk, Sturm, Descartes, Bluestein, Philox) are published algorithms; the profile names each one so that two builds compute the same digits.
 
 | Member | Pinned | Tier |

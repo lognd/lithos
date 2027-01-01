@@ -1,5 +1,7 @@
 # 7.9 Facility power
 
+Status: current
+
 Up: [cuprite](README.md) | Prev: [7.8 Port bands and impedance](7_8_port_bands_impedance.md) | Next: [7.10 Inline versus producer](7_10_inline_versus_producer.md)
 
 Facility power is the same port and band model at mains and three-phase scale. Facility power ships behind a pack (`std.facility`), not in the v0 core (decision Q5): the grammar below is v0 grammar, and the facility rule pack and its tables ship as `std.facility`. Rationale: three-phase protection rules are a large, standards-bound surface that most boards never read, and the port and band model needs no change to carry it.

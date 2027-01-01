@@ -1,5 +1,7 @@
 # 01_core_language -- navigation
 
+Status: current
+
 Up: [Quartzite specification index](../README.md) | Prev: [00_front](../00_front/README.md) | Next: [02_numerics_and_measurement](../02_numerics_and_measurement/README.md)
 
 This group is the base language: a full worked program, then the grammar and lexical discipline, then the integer, bit, logic-level and enum types. Section 1 is the orienting example (checked line by line against the rules); sections 2-6 define the surface everything else builds on. The recurring theme is exactness: operators never trap or wrap silently, narrowing is a written store with a mode, and logic, bits, polarity and byte order are separate types. Sections 2-6 each end in bug-class cards (rationale); the conformance case of every code is in [../cards/CARDS.md](../cards/CARDS.md).

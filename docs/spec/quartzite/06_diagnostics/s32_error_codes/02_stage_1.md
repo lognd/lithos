@@ -1,5 +1,7 @@
 # 32. Error codes -- stage 1
 
+Status: current
+
 **Stage 1.** Layer: stage 1, CST/AST (syntax, spelling, parse, policy levels, waivers, ladder and probe grammar, lints). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

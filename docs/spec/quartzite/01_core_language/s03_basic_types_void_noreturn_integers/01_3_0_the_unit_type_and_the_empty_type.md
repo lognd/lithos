@@ -1,5 +1,7 @@
 # 3.0 The unit type and the empty type
 
+Status: current
+
 This is the one place that defines both; every other section refers here.
 
 - **`void` is the unit type**: one value and nothing to store. It has one spelling: `fn f()` is `-> void`, a statement has type `void`, and a unit outcome is `?void` (`push(x) -> ?void`), `void!E` or `void!auto`. There is no `()` type or value (`()` is `R10208 unit_type_parens`, fix-it `void`).

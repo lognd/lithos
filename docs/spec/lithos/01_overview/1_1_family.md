@@ -1,5 +1,7 @@
 # 1.1 The family in one picture
 
+Status: current
+
 Up: [chapter 1 index](README.md) | Prev: [chapter 1 index](README.md) | Next: [1.2 Design values](1_2_design_values.md)
 
 ```

@@ -1,5 +1,7 @@
 # Appendix C. External references
 
+Status: current
+
 Up: [08 Appendices](../README.md). Prev: [Appendix B](../app_b_cards_without_mined_or_incident_evidence.md). Next: [Semantics and kernel references](01_semantics_and_kernel.md).
 
 Sources by topic, each group or item graded:

@@ -1,5 +1,7 @@
 # 40.5 What no certificate catches, and the named catch
 
+Status: current
+
 Derivation removes the copy step: entries and their placement, the residual and the equilibrium. It cannot check that `f` is the right physics.
 
 | Error | Caught by | Strength |

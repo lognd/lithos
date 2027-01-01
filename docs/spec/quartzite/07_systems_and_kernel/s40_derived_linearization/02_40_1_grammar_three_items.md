@@ -1,5 +1,7 @@
 # 40.1 Grammar: three items
 
+Status: current
+
 ```quartzite
 type PendX = vec<f32, 2, units: [theta: rad, omega: rad/s]>;      // named entries: x.theta is x[0]
 type PendU = vec<f32, 1, units: [v: V]>;
