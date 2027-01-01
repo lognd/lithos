@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T18:22:11Z"
+digest = "7285c9b4732dfcb19ebd68221302993c6880a57251ede1f50d060bce63826be4"
+exit_code = 0
+head = "de95de7c10064c29b632ebb7f9585a62aa7171e7"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 037e309b-e381-4a37-8e30-2631cb545bbb with nextest profile: default
+    Starting 1 test across 226 binaries (2110 tests skipped)
+        PASS [   0.117s] cuprite-board::undriven an_input_with_no_driver_is_refused_at_the_net_naming_the_mode_and_the_waiver
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.119s] 1 test run: 1 passed, 2110 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "an_input_with_no_driver_is_refused_at_the_net_naming_the_mode_and_the_waiver"
+size = 597
+status = "measured"
+test_count = 1
+tests_digest = "fa8d6f9311f3fe18df4eec4c5a7f81d3faf6460ec08c71639c872081e1c51310"
+at = "2027-01-01T18:22:11Z"
+actor = "logandapp"
+rev = 1
