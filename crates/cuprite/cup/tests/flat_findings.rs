@@ -112,3 +112,46 @@ fn a_ceiling_of_eight_admits_eight_instance_waivers() {
         text(&out.stderr)
     );
 }
+
+/// A module whose port states bands beside the transient record.
+const BANDED: &str = "port din: Signal.in { transient: none(because: \"fixture\"), i: 0mA..=5mA }\n  part c: fx_in;\n  net d_in: push_pull { din.sig, c.i }";
+
+/// The module states what it proves, over a record.
+const PROVING: &str = "part c: fx_in;\n  unused { c.i }: nc;";
+
+/// The stderr of `cup check` over `board`, with the exit code asserted to be 0.
+fn stderr_of_clean_run(name: &str, board: &str) -> String {
+    let root = workspace(name, board, "");
+    let out = cup(&root, &["check"]);
+    let err = text(&out.stderr);
+    assert_eq!(out.status.code(), Some(0), "{}{err}", text(&out.stdout));
+    err
+}
+
+#[test]
+fn port_bands_named_once_per_module() {
+    let text = board(BANDED, 3).replace(
+        "board t rev a {",
+        "board t rev a {\n  part u1: fx_out;\n  net d: push_pull { u1.o, ch0.din.sig, ch1.din.sig, ch2.din.sig }",
+    );
+    let text = text.replace("use lib.fx.fx_in;", "use lib.fx.fx_in;\nuse lib.fx.fx_out;");
+    let err = stderr_of_clean_run("bands", &text);
+    assert_eq!(err.matches("port_bands:chan").count(), 1, "{err}");
+}
+
+#[test]
+fn proves_is_read() {
+    let text = board(PROVING, 1).replace(
+        "module chan() {",
+        "module chan() proves [v_in_ok] over { v: 0V..=5V } {",
+    );
+    let err = stderr_of_clean_run("proves", &text);
+    assert_eq!(err.matches("proves:chan").count(), 1, "{err}");
+}
+
+#[test]
+fn module_placed_by_no_board_is_said() {
+    let err = stderr_of_clean_run("unplaced", &board(PROVING, 0));
+    let line = "chan: placed by no board, only its names and wires were checked";
+    assert_eq!(err.matches(line).count(), 1, "{err}");
+}
