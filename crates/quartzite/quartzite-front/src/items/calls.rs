@@ -9,6 +9,7 @@
 //! lower either statement, so a build refuses them. Stage 3 raises `Q34123
 //! error_dropped_on_return` from them.
 
+use crate::ops::{self, Recv};
 use regolith_diag::Symbol;
 use regolith_syntax::Delim;
 
@@ -65,7 +66,7 @@ fn arg_form(cx: &Cx<'_>, v: &Val) -> bool {
         V::Word(w) => cx.bind(w).is_some() || cx.names_a_number(w),
         V::Call(segs, a) => {
             a.is_empty()
-                && matches!(segs.as_slice(), [p, m] if m == "read" && cx.param(p).is_some())
+                && matches!(segs.as_slice(), [p, m] if ops::find(Recv::Sensor, m).is_some() && cx.param(p).is_some())
         }
         _ => false,
     }

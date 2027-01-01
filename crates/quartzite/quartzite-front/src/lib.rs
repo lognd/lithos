@@ -14,6 +14,7 @@ pub mod board;
 pub mod check;
 pub mod facts;
 pub mod items;
+pub mod ops;
 pub mod outcome;
 mod testnames;
 mod testplan;
