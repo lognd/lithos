@@ -306,10 +306,9 @@ fn stat_refuses_a_ksigma_on_an_asymmetric_law() {
 
 #[test]
 fn stat_refuses_a_truncated_law_off_centre() {
-    let sa = Source::design_box(id("a"), d("0.3"));
-    let x: Band<()> = Band::from_source(d("1"), &sa, one());
     let off = Dist::Trunc(Box::new(Dist::Norm { k: d("3") }), iv("-0.5", "1"));
     let so = Source::design_box(id("a"), d("0.3")).with_dist(off);
+    let x: Band<()> = Band::from_source(d("1"), &so, one());
     assert!(x.stat(Some(&d("3")), &table(&[so])).is_err());
 }
 
