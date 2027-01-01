@@ -1041,26 +1041,41 @@ fn compile_flat(
     packages: &[(&str, Source<'_>)],
     seen: &mut Option<(String, crate::flat::Origin)>,
 ) -> Result<Compiled, Failure> {
-    let mut board = read_board(source)?;
-    crate::e16::check_waivers(&board)?;
-    crate::names::check_names(&board)?;
     let mut facets: BTreeMap<&str, Vec<Facet>> = BTreeMap::new();
-    for (name, file) in packages {
-        facets.entry(name).or_default().extend(read_facets(*file)?);
+    let mut flat = None;
+    let mut board;
+    // One reader call serves both passes: the text as written, then the flat text.
+    loop {
+        let text = flat
+            .as_ref()
+            .map_or(source.text, |f: &(String, Vec<String>, crate::flat::Origin)| {
+                f.0.as_str()
+            });
+        board = read_board(Source {
+            path: source.path,
+            text,
+        })?;
+        if flat.is_some() {
+            break;
+        }
+        crate::e16::check_waivers(&board)?;
+        crate::names::check_names(&board)?;
+        for (name, file) in packages {
+            facets.entry(name).or_default().extend(read_facets(*file)?);
+        }
+        crate::module_scope::check(&board, &facets)?;
+        crate::module_wire::check(&board, &facets)?;
+        flat = crate::flat::flatten(source.text, &|scope, part, pin| {
+            crate::module_wire::pin_of(&board, &facets, scope, part, pin)
+        });
+        if flat.is_none() {
+            break;
+        }
     }
-    crate::module_scope::check(&board, &facets)?;
-    crate::module_wire::check(&board, &facets)?;
-    let flat = crate::flat::flatten(source.text, &|scope, part, pin| {
-        crate::module_wire::pin_of(&board, &facets, scope, part, pin)
-    });
     let was_flat = flat.is_some();
     let mut open = Vec::new();
     if let Some((text, shut, origin)) = flat {
         open = shut;
-        board = read_board(Source {
-            path: source.path,
-            text: &text,
-        })?;
         *seen = Some((text, origin));
     }
     let mut pins = Pins {
