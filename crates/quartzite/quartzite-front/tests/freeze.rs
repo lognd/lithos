@@ -667,3 +667,51 @@ fn a_cmpu_expression_holds_an_operator_and_two_operands() {
     );
     assert!(matches!(e, Expr::CmpU(CmpOp::Lt, ..)));
 }
+
+/// The headers of std (~HTV6ZGQ, additive): one table holds what each operation takes, what it
+/// gives, the states of its receiver and whether it waits.
+#[test]
+fn the_headers_of_std_stand_in_one_table() {
+    use quartzite_front::ops::{OpHeader, Recv, STD_OPS, find, rows_of};
+    let _: for<'a> fn(Recv, &'a str) -> Option<&'static OpHeader> = find;
+    for name in ["set", "pressed", "read", "get", "duty", "split", "print"] {
+        assert!(
+            STD_OPS.iter().any(|o| o.name == name),
+            "`{name}` has no row"
+        );
+    }
+    let set = find(Recv::PinOutput, "set").expect("set on Pin[Output]");
+    assert_eq!(
+        (set.args, set.result, set.waits),
+        (&["bool"][..], "void", false)
+    );
+    let pressed = find(Recv::PinInput, "pressed").expect("pressed on Pin[Input]");
+    assert_eq!((pressed.args.len(), pressed.result), (0, "bool"));
+    assert!(
+        find(Recv::PinInput, "set").is_none(),
+        "an input pin is read, never set"
+    );
+    assert!(find(Recv::Sensor, "read").expect("read on Sensor").waits);
+    assert!(!find(Recv::Shared, "read").expect("read on shared").waits);
+    assert!(!find(Recv::Latest, "get").expect("get on Latest").waits);
+    assert!(find(Recv::Pwm, "duty").is_some() && find(Recv::Saturating, "duty").is_some());
+    assert_eq!(find(Recv::Uart, "split").expect("split").result, "(Tx, Rx)");
+    assert!(find(Recv::Tx, "print").expect("print on Tx").waits);
+    // every row is unique on its receiver, and the rows of a type list its methods
+    for o in STD_OPS {
+        assert_eq!(
+            STD_OPS
+                .iter()
+                .filter(|p| p.recv == o.recv && p.name == o.name)
+                .count(),
+            1
+        );
+        assert!(
+            !o.states.is_empty(),
+            "`{}` names no state of its receiver",
+            o.name
+        );
+    }
+    let names: Vec<&str> = rows_of(Recv::Sensor).map(|o| o.name).collect();
+    assert_eq!(names, ["read"]);
+}
