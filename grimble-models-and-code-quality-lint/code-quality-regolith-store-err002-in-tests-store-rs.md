@@ -2,7 +2,8 @@
 id = "01MB94QMR906C8349DCZMR7RBZ"
 title = "Code quality: regolith-store ERR002 in tests/store.rs"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "low"
 class = "expedite"
 points = 1
