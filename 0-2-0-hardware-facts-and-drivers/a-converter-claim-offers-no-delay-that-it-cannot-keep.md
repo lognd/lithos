@@ -2,14 +2,14 @@
 id = "01MAP5WREAF99AHP1P66RZXY3N"
 title = "A converter claim offers no delay that it cannot keep"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 parent = "01MAP5WP3VV717KTNCEYG42HZ0"
 reporter = "logandapp"
 created = "2026-12-25T08:43:16Z"
-updated = "2027-01-01T03:47:19Z"
+updated = "2027-01-01T03:47:20Z"
 idempotency_key = "plan-1-0-H-154"
 aliases = ["plan H-154"]
 labels = ["1.0", "area-h"]
