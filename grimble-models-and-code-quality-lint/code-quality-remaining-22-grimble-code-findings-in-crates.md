@@ -4,11 +4,12 @@ title = "Code quality: remaining 22 grimble code findings in crates (COH001/COH0
 type = "chore"
 category = "todo"
 priority = "low"
+class = "expedite"
 points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T05:52:51Z"
-updated = "2027-01-01T05:52:51Z"
+updated = "2027-01-01T17:26:49Z"
 labels = ["quartzite"]
 scope = ["crates/**", "grimble.toml"]
 
