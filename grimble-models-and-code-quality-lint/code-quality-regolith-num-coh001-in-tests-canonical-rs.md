@@ -9,13 +9,13 @@ points = 1
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:33Z"
-updated = "2027-01-01T19:45:32Z"
+updated = "2027-01-01T20:05:04Z"
 idempotency_key = "split-W9V35W6-regolith-num"
 scope = ["crates/regolith/regolith-num/**"]
 
 [[acceptance]]
 text = "Given regolith-num, when frob check runs, then the COH001 finding in tests/canonical.rs (line 88 at filing) no longer appears, with no waiver, and regolith-num tests still pass"
-bound = false
+bound = true
 +++
 
 Split from ~W9V35W6. Lines may have moved; re-run frob check first.

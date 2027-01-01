@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T20:05:04Z"
+digest = "9e1fe26d6a61b87fc32af4ca4c26f5373817ea873a41c5b8c877891e03b6f3e9"
+exit_code = 0
+head = "45759e4b962af8b08be62192b396e1f794beaf99"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 89fa0adc-b0af-4e7c-a962-0754307f699e with nextest profile: default
+    Starting 1 test across 226 binaries (2112 tests skipped)
+        PASS [   0.104s] regolith-num::canonical cn_round_trips_a_small_grid
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.107s] 1 test run: 1 passed, 2112 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "cn_round_trips_a_small_grid"
+size = 548
+status = "measured"
+test_count = 1
+tests_digest = "5d4fb83bbafb11e932cfa97c42dd424406430248832fa2fbf362d3a860281de7"
+at = "2027-01-01T20:05:04Z"
+actor = "logandapp"
+rev = 1
