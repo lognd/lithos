@@ -4,11 +4,12 @@ title = "W4d: adc1.eos -> run: event context in graph and RTA, ADC1_2 release, e
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T06:44:13Z"
-updated = "2026-12-15T06:44:13Z"
+updated = "2027-01-01T05:47:29Z"
 labels = ["quartzite"]
 
 [[acceptance]]
