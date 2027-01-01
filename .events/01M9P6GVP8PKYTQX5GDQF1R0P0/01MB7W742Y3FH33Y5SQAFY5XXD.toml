@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T05:40:27Z"
+digest = "68cd82a5be2b55615ba4fa968f1d72370f959b8f289919b5808ae6526c096b85"
+exit_code = 0
+head = "27db90a2ba66550f8787efbbcade38b1879ca256"
+inline = """
+============================= test session starts =============================\r
+platform win32 -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0\r
+rootdir: <worktree>\r
+collected 2 items\r
+\r
+tools\\tests\\test_spec_docs.py ..                                         [100%]\r
+\r
+- generated xml file: ~\\AppData\\Local\\Temp\\frob-pytest-26352-0\\report.xml -\r
+============================== 2 passed in 1.21s ==============================\r
+"""
+passed = true
+provider = "pytest"
+ref = "tools/tests/test_spec_docs.py"
+size = 426
+status = "measured"
+test_count = 2
+tests_digest = "c9177e0851ede8e97d9c68c2daa8540e3b722678eb629d0d0e425741b6493ebe"
+at = "2027-01-01T05:40:27Z"
+actor = "logandapp"
+rev = 1
