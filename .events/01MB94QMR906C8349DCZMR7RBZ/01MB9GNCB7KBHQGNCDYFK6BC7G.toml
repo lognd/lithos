@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T20:56:54Z"
+digest = "2c66ff81113609454eff0a555ff8f2eda9b2a641303e95374e3da10cb89260ec"
+exit_code = 0
+head = "4a5135d9d58f6b52dd7dcb73ac922d4fc689bdde"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3048810b-a36f-42ae-96f6-f658ff97109b with nextest profile: default
+    Starting 1 test across 226 binaries (2114 tests skipped)
+        PASS [   0.009s] regolith-store::store path_of_is_the_hex_hash_directly_under_the_root
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.012s] 1 test run: 1 passed, 2114 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "path_of_is_the_hex_hash_directly_under_the_root"
+size = 566
+status = "measured"
+test_count = 1
+tests_digest = "3fbd793effbe547eea7d70dfbc0bfd88ec0b16d77787c4910c7e68ad5e6d99ad"
+at = "2027-01-01T20:56:54Z"
+actor = "logandapp"
+rev = 1
