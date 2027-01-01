@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-01T06:15:44Z"
+digest = "804a4782c7681717818a96aaff9595644a4506bc61e4c3073c2976b8b64b9039"
+exit_code = 0
+head = "b639b52e70d7edb2ab95666a75fb19e2a03361c0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ef974544-4a6a-477a-8d1d-57ded61ea5d5 with nextest profile: default
+    Starting 2 tests across 224 binaries (2098 tests skipped)
+        PASS [   0.019s] quartzite-mid::runtime an_event_entry_clears_its_flag_and_releases_the_task_to_its_dispatch_level
+        PASS [   0.028s] quartzite-mid::units runtime::an_event_entry_clears_its_flag_and_releases_the_task_to_its_dispatch_level
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.031s] 2 tests run: 2 passed, 2098 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "an_event_entry_clears_its_flag_and_releases_the_task_to_its_dispatch_level"
+size = 726
+status = "measured"
+test_count = 2
+tests_digest = "797c93ab9acf85f3ca6b963660e5e49d4ae272c0e8130831f275cab72ab70c3d"
+at = "2027-01-01T06:15:44Z"
+actor = "logandapp"
+rev = 1
