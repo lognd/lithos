@@ -9,7 +9,7 @@ points = 2
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:16Z"
-updated = "2027-01-01T22:44:55Z"
+updated = "2027-01-01T22:58:38Z"
 idempotency_key = "designer-r5-5"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "crates/regolith/regolith-diag/src/render.rs", "crates/regolith/regolith-diag/tests/render.rs", "examples/adc_batt/lithos.toml", "examples/blinky/lithos.toml", "examples/button/lithos.toml", "examples/fade/lithos.toml", "examples/hello/lithos.toml"]
@@ -20,7 +20,7 @@ target = "01MANV4GJR8ZMT5SF3X5Z8FR21"
 
 [[acceptance]]
 text = "a pin left open in a module that a board places eight times prints one finding with the first path and the words and 7 more instances; --format json prints eight records"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "an assumed(..) in a module that a board places eight times counts as eight against [policy] waivers"
