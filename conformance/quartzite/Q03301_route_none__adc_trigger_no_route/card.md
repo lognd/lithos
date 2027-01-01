@@ -4,7 +4,7 @@ Rule: `adc1.claim(trigger: tim1.break, ..)`: the part facet has no `routes` row 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
-let adc1 = board.adc1.claim(trigger: tim1.break, offset: 0ns, min_sample_time: 0.5us);
+let adc1 = board.adc1.claim(trigger: tim1.break, min_sample_time: 0.5us);
 ```
 Fix (`accept/`): `trigger: tim1.update`, the route the part states.
 

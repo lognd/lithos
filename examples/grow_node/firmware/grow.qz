@@ -11,7 +11,7 @@ let cause = board.reset_cause;
 
 let tim1 = board.tim1.claim(at: 1kHz +/- 1%, count: .edge, break: .outputs_disabled);
 let tim8 = board.tim8.claim(at: 50Hz +/- 1%, count: .edge, break: .outputs_disabled);
-let adc1 = board.adc1.claim(trigger: tim8.update, offset: 0ns, min_sample_time: 0.5us);
+let adc1 = board.adc1.claim(trigger: tim8.update, min_sample_time: 0.5us);
 let soil = adc1.ch(6).sense(from: board.soil, bandwidth: 5Hz, alias_margin: 20dB);
 let v_in = adc1.ch(1).sense(from: board.v_in, bandwidth: 5Hz, alias_margin: 20dB);
 let t_heater = adc1.ch(7).sense(from: board.t_heater, bandwidth: 5Hz, alias_margin: 20dB);

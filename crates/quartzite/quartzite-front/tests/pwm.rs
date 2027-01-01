@@ -296,12 +296,8 @@ fn an_offset_on_a_converter_claim_is_refused() {
 let t = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
 let adc1 = board.adc1.claim(trigger: t.update, offset: 200ns, min_sample_time: 0.5us);
 ";
-    match program(lets) {
-        Err(FrontFailure::User(ds)) => {
-            let text = format!("{ds:?}");
-            assert!(text.contains("offset"), "{text}");
-            assert!(text.contains("a sample starts at its trigger"), "{text}");
-        }
-        other => panic!("want a refusal of `offset:`, got {other:?}"),
-    }
+    let text = format!("{:?}", program(lets));
+    assert!(text.contains("UnsupportedAt"), "{text}");
+    assert!(text.contains("form: \"offset\""), "{text}");
+    assert!(text.contains("a sample starts at its trigger"), "{text}");
 }
