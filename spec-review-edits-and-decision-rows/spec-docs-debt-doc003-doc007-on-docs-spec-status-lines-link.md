@@ -4,11 +4,12 @@ title = "Spec docs debt: DOC003/DOC007 on docs/spec (Status lines, link reachabi
 type = "chore"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-12T22:38:33Z"
-updated = "2026-12-25T06:33:08Z"
+updated = "2027-01-01T05:11:23Z"
 scope = ["docs/spec/**"]
 
 [[links]]
