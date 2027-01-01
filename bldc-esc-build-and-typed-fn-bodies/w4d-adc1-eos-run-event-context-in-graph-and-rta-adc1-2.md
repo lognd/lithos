@@ -9,8 +9,9 @@ points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T06:44:13Z"
-updated = "2027-01-01T05:47:29Z"
+updated = "2027-01-01T05:51:04Z"
 labels = ["quartzite"]
+scope = ["crates/quartzite/quartzite-mid/tests/**"]
 
 [[acceptance]]
 text = "Given adc1.eos -> run, when qz builds, then the graph holds an event context with T from the tim1 route and the emulator releases the task once per entry"
