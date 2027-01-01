@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "process restart dropped the lease"
+at = "2027-01-01T16:51:53Z"
+actor = "logandapp"
+rev = 1
