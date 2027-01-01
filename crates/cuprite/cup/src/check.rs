@@ -515,6 +515,14 @@ fn ceiling(count: usize, allowed: u64) -> Diagnostic {
     ))
 }
 
+/// Refuse a board that counts more waivers than `[policy] waivers` allows.
+fn over_ceiling(c: &Compiled, allowed: u64) -> Result<(), Stop> {
+    if c.waivers as u64 > allowed {
+        return Err(Stop::Refused(vec![ceiling(c.waivers, allowed)]));
+    }
+    Ok(())
+}
+
 fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
     let Asked {
         board: wanted,
@@ -571,12 +579,7 @@ fn check(asked: Asked<'_>, cwd: &Path, out: &mut Run) -> Result<(), Stop> {
                 continue;
             }
             let c = compile_board(source, &packages)?;
-            if c.waivers as u64 > manifest.policy.waivers {
-                return Err(Stop::Refused(vec![ceiling(
-                    c.waivers,
-                    manifest.policy.waivers,
-                )]));
-            }
+            over_ceiling(&c, manifest.policy.waivers)?;
             compare_layout(&root, member, &f, &c, &mut notes)?;
             let rel = format!("{}/{}@{}{SUFFIX}", run_dir(member), c.board, c.rev);
             if built.insert(rel, c).is_some() {

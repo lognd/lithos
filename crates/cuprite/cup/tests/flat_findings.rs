@@ -49,9 +49,10 @@ fn text(bytes: &[u8]) -> String {
 
 /// A module `chan` with `body`, placed `n` times by a board.
 fn board(body: &str, n: usize) -> String {
-    let insts: String = (0..n)
-        .map(|i| format!("  inst ch{i} = chan();\n"))
-        .collect();
+    let mut insts = String::new();
+    for i in 0..n {
+        insts += &["  inst ch", &i.to_string(), " = chan();\n"].concat();
+    }
     format!(
         "use lib.fx.fx_in;\nmodule chan() {{\n  {body}\n}}\n\nboard t rev a {{\n  boundary {{ temp_amb: -20degC..=60degC source \"fixture\" }}\n  \
          derating: none;\n  layout: none source \"fixture\";\n  power_mode run;\n{insts}}}\n"
