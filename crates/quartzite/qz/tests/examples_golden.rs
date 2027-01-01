@@ -143,9 +143,7 @@ fn image_lines(ws: &Path) -> Vec<String> {
 /// `<example> no_image` when the build writes none.
 fn example_lines(name: &str) -> Vec<String> {
     let ws = stress_copy(name);
-    for stale in ["derived"] {
-        clear_dir(&ws.join(stale));
-    }
+    clear_dir(&ws.join("derived"));
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("build")
         .current_dir(&ws)
@@ -186,11 +184,11 @@ fn the_ten_examples_keep_their_image_bytes() {
         return;
     }
     let want = std::fs::read_to_string(golden_path()).expect("the committed golden");
-    let want: String = want
+    let want: Vec<&str> = want
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
-        .map(|l| format!("{l}\n"))
         .collect();
+    let want = format!("{}\n", want.join("\n"));
     assert_eq!(
         body, want,
         "an example image moved; see the header of this test"
