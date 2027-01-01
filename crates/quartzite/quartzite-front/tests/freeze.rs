@@ -672,7 +672,7 @@ fn a_cmpu_expression_holds_an_operator_and_two_operands() {
 /// gives, the states of its receiver and whether it waits.
 #[test]
 fn the_headers_of_std_stand_in_one_table() {
-    use quartzite_front::ops::{OpHeader, Recv, STD_OPS, find, rows_of};
+    use quartzite_front::ops::{OpHeader, Recv, STD_OPS, find};
     let _: for<'a> fn(Recv, &'a str) -> Option<&'static OpHeader> = find;
     for name in ["set", "pressed", "read", "get", "duty", "split", "print"] {
         assert!(
@@ -680,37 +680,42 @@ fn the_headers_of_std_stand_in_one_table() {
             "`{name}` has no row"
         );
     }
+}
+
+#[test]
+fn a_header_gives_its_arguments_and_its_result() {
+    use quartzite_front::ops::{Recv, find};
     let set = find(Recv::PinOutput, "set").expect("set on Pin[Output]");
-    assert_eq!(
-        (set.args, set.result, set.waits),
-        (&["bool"][..], "void", false)
-    );
+    assert_eq!((set.args, set.result), (&["bool"][..], "void"));
     let pressed = find(Recv::PinInput, "pressed").expect("pressed on Pin[Input]");
     assert_eq!((pressed.args.len(), pressed.result), (0, "bool"));
     assert!(
         find(Recv::PinInput, "set").is_none(),
         "an input pin is read, never set"
     );
+    assert!(find(Recv::Pwm, "duty").is_some() && find(Recv::Saturating, "duty").is_some());
+    assert_eq!(find(Recv::Uart, "split").expect("split").result, "(Tx, Rx)");
+}
+
+#[test]
+fn a_header_marks_the_calls_that_wait() {
+    use quartzite_front::ops::{Recv, find};
     assert!(find(Recv::Sensor, "read").expect("read on Sensor").waits);
     assert!(!find(Recv::Shared, "read").expect("read on shared").waits);
     assert!(!find(Recv::Latest, "get").expect("get on Latest").waits);
-    assert!(find(Recv::Pwm, "duty").is_some() && find(Recv::Saturating, "duty").is_some());
-    assert_eq!(find(Recv::Uart, "split").expect("split").result, "(Tx, Rx)");
     assert!(find(Recv::Tx, "print").expect("print on Tx").waits);
-    // every row is unique on its receiver, and the rows of a type list its methods
+}
+
+#[test]
+fn every_header_is_unique_on_its_receiver_and_names_a_state() {
+    use quartzite_front::ops::{Recv, STD_OPS, rows_of};
     for o in STD_OPS {
-        assert_eq!(
-            STD_OPS
-                .iter()
-                .filter(|p| p.recv == o.recv && p.name == o.name)
-                .count(),
-            1
-        );
-        assert!(
-            !o.states.is_empty(),
-            "`{}` names no state of its receiver",
-            o.name
-        );
+        let same = STD_OPS
+            .iter()
+            .filter(|p| p.recv == o.recv && p.name == o.name)
+            .count();
+        assert_eq!(same, 1);
+        assert!(!o.states.is_empty(), "`{}` names no state", o.name);
     }
     let names: Vec<&str> = rows_of(Recv::Sensor).map(|o| o.name).collect();
     assert_eq!(names, ["read"]);

@@ -3,8 +3,6 @@
 //! it `waits`. The readers of the bodies take their method words from it, and a message about an
 //! unknown method lists the rows of the type. The drivers of area H add their rows here.
 
-use crate::types::ParamTy;
-
 /// The type of the receiver of an operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Recv {
@@ -26,23 +24,6 @@ pub enum Recv {
     Uart,
     /// The transmit half of a serial port.
     Tx,
-}
-
-impl Recv {
-    /// The receiver type of a task parameter, if it has operations.
-    #[must_use]
-    pub fn of_param(ty: &ParamTy) -> Option<Recv> {
-        Some(match ty {
-            ParamTy::Output => Recv::PinOutput,
-            ParamTy::Input => Recv::PinInput,
-            ParamTy::Sensor(_) => Recv::Sensor,
-            ParamTy::Latest(_) => Recv::Latest,
-            ParamTy::Pwm => Recv::Pwm,
-            ParamTy::Saturating(_) => Recv::Saturating,
-            ParamTy::Shared(_) => Recv::Shared,
-            ParamTy::ResetCause => return None,
-        })
-    }
 }
 
 /// The header of one operation.
@@ -104,16 +85,4 @@ pub fn find(recv: Recv, name: &str) -> Option<&'static OpHeader> {
 /// The rows of a receiver type.
 pub fn rows_of(recv: Recv) -> impl Iterator<Item = &'static OpHeader> {
     STD_OPS.iter().filter(move |o| o.recv == recv)
-}
-
-/// Whether some receiver type has a method `name`.
-#[must_use]
-pub fn is_method(name: &str) -> bool {
-    STD_OPS.iter().any(|o| o.name == name)
-}
-
-/// The row of `name` on the parameter type `ty`.
-#[must_use]
-pub fn find_on(ty: &ParamTy, name: &str) -> Option<&'static OpHeader> {
-    find(Recv::of_param(ty)?, name)
 }
