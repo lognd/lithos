@@ -1,0 +1,13 @@
+kind = "create"
+title = "R7-5c emitter: call lowering, source items and interrupt fn body, Q34123 interrupt case, Q20324/Q25818/Q25815 cases"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+idempotency_key = "r7-5c-emitter-calls"
+labels = ["standalone"]
+acceptance = ["a call statement lowers so the four Q34123 match cases accept with exit 0", "the Q34123 interrupt case is refused (source items, interrupt fn body)", "an empty handler in a background task gives no finding, once a background run form exists", "the 14 Q20324, 4 Q25818 and Q25815 cases are refused at the word"]
+body = "Standalone: split from R7-5b"
+at = "2027-01-01T01:47:13Z"
+actor = "logandapp"
+rev = 1
