@@ -2,7 +2,7 @@
 id = "01MAP4YXZ0DJGW87X5HHTV6ZGQ"
 title = "One table holds the header of every operation of std: what it takes, what it gives, whether it waits"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "high"
 class = "expedite"
 points = 2
