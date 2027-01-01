@@ -316,19 +316,19 @@ pub(crate) fn analyse(d: &mut Decl) -> Option<()> {
         "parasitic" | "sequence" => r.parasitic(&d.name),
         "correlated" => r.correlated(),
         "testpoint" => {
-            new = r.w(1).to_owned();
+            r.w(1).clone_into(&mut new);
             r.testpoint();
         }
         "boot" => r.boot()?,
         "sense_chain" => {
-            new = r.w(1).to_owned();
+            r.w(1).clone_into(&mut new);
             r.sense_chain()?;
         }
         "require" => new = r.require(),
         name => {
             let name = name.to_owned();
             if ["axis", "bus", "carry", "plant", "power_mode"].contains(&name.as_str()) {
-                new = r.w(1).to_owned();
+                r.w(1).clone_into(&mut new);
             }
             r.any_entry(&name);
         }

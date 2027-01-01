@@ -109,7 +109,7 @@ impl Failure {
                     })
                     .collect(),
             ),
-            other => other,
+            Failure::NotBuilt { .. } => self,
         }
     }
 

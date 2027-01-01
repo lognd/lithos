@@ -7,6 +7,8 @@
 //! here (a `proto` in the file, a `series` or `bus` entry, `part .. = select`), or a module that
 //! is missing. Names, ports and the rules of a wire are checked before this step runs.
 
+#![allow(clippy::many_single_char_names)] // short names for the spans, modules and pins of one walk
+
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -227,7 +229,9 @@ fn words_of(text: &str, args: &Args) -> String {
         let only_plus_minus = both.len() == 1 && both.contains("+/-");
         out.push_str(&text[last..x.a]);
         if !beside.is_empty() && !holds.is_empty() && !only_plus_minus {
-            out.push_str(&format!("({v})"));
+            out.push('(');
+            out.push_str(v);
+            out.push(')');
         } else {
             out.push_str(v);
         }
@@ -280,7 +284,7 @@ impl Flat<'_> {
     }
 
     /// The roles of the proto of a port, required and then optional.
-    fn all_roles(&self, p: &Decl) -> Vec<&'static str> {
+    fn all_roles(p: &Decl) -> Vec<&'static str> {
         let mut r = required_roles(&p.proto)
             .map(<[_]>::to_vec)
             .unwrap_or_default();
@@ -289,13 +293,13 @@ impl Flat<'_> {
     }
 
     /// The supply role that `<port>.v` reads.
-    fn supply(&self, p: &Decl) -> Option<&'static str> {
+    fn supply(p: &Decl) -> Option<&'static str> {
         let r = match p.proto.split('.').next().unwrap_or("") {
             "Power" => "vin",
             "Usb" => "vbus",
             _ => return None,
         };
-        self.all_roles(p).contains(&r).then_some(r)
+        Self::all_roles(p).contains(&r).then_some(r)
     }
 
     /// The net of the scope that holds the member.
@@ -405,9 +409,8 @@ impl Flat<'_> {
             return false;
         };
         q.get(1).map(String::as_str) == Some("v")
-            && !self.all_roles(&u.body[h]).contains(&"v")
-            && self
-                .supply(&u.body[h])
+            && !Self::all_roles(&u.body[h]).contains(&"v")
+            && Self::supply(&u.body[h])
                 .is_some_and(|s| self.holder(si, &[q[0].clone(), s.to_owned()]) == Some(xi))
     }
 
@@ -522,11 +525,12 @@ impl Flat<'_> {
                 let Some(m) = self.module_of(si, h) else {
                     continue;
                 };
-                if let Some(n) = self.holder(m, &q[1..]) {
-                    if seen.insert((u.body[h].name.clone(), n)) {
-                        let inner = format!("{pre}{}", u.body[h].name);
-                        out.extend(self.gather(m, &inner, n));
-                    }
+                if let Some(n) = self
+                    .holder(m, &q[1..])
+                    .filter(|&n| seen.insert((u.body[h].name.clone(), n)))
+                {
+                    let inner = format!("{pre}{}", u.body[h].name);
+                    out.extend(self.gather(m, &inner, n));
                 }
             } else if !self.is_own(si, hi) {
                 let part = if hi.is_none() {
@@ -595,14 +599,12 @@ impl Flat<'_> {
         let tail: Vec<String>;
         if net.is_none() && self.is_own(si, hi) && q.len() > 1 {
             let h = &u.body[hi?];
-            if self.all_roles(h).contains(&q[1].as_str()) {
+            if Self::all_roles(h).contains(&q[1].as_str()) {
                 net = self.holder(si, &q[..2]);
                 tail = q[2..].to_vec();
                 q = &q[1..];
             } else if q[1] == "v" {
-                net = self
-                    .supply(h)
-                    .and_then(|s| self.holder(si, &[q[0].clone(), s.to_owned()]));
+                net = Self::supply(h).and_then(|s| self.holder(si, &[q[0].clone(), s.to_owned()]));
                 tail = q[1..].to_vec();
             } else {
                 tail = q[1..].to_vec();
@@ -648,7 +650,7 @@ impl Flat<'_> {
                 None
             };
             if let Some((a, b)) = named.and_then(|q| self.flat_name(out, si, path, &q)) {
-                let fields: String = b.iter().map(|k| format!(".{k}")).collect();
+                let fields = b.iter().fold(String::new(), |s, k| s + "." + k);
                 said.insert(
                     w.clone(),
                     format!("arbitrated_by {}{fields}", a.replace('.', "__")),
@@ -731,7 +733,7 @@ impl Flat<'_> {
         if sort != "rail" {
             frm.clear();
         } else if frm.is_empty() {
-            sort = "analog".to_owned();
+            "analog".clone_into(&mut sort);
         }
         let mut said = self.said_of(out, (si, xi), path, args);
         self.asks((si, xi), &sort, args, &mut said);
@@ -818,7 +820,7 @@ impl Flat<'_> {
                     else {
                         continue;
                     };
-                    let fields: String = rest.iter().map(|x| format!(".{x}")).collect();
+                    let fields = rest.iter().fold(String::new(), |s, x| s + "." + x);
                     format!("{}{}{fields}", if far { "board." } else { "" }, w(&n))
                 }
             };
@@ -866,7 +868,7 @@ impl Flat<'_> {
                 }
                 K::Unused => {
                     out.unused
-                        .push([format!("{pre}{}", d.name), d.pins.clone(), d.disp.clone()])
+                        .push([format!("{pre}{}", d.name), d.pins.clone(), d.disp.clone()]);
                 }
                 K::Entry => {
                     let t = self.replaced(out, d, si, path, args)?;
@@ -909,7 +911,7 @@ impl Flat<'_> {
     }
 
     /// The text of the flat board.
-    fn text(&self, out: &Out, uses: &[String], name: &str, rev: &str) -> String {
+    fn text(out: &Out, uses: &[String], name: &str, rev: &str) -> String {
         let mut o = vec![
             "// The flat board, made by the flat step: `__` stands where the tool writes `.`."
                 .to_owned(),
@@ -1002,8 +1004,7 @@ fn net_line(n: &Net) -> String {
     let pick = |ks: &[&str]| -> String {
         ks.iter()
             .filter_map(|k| n.said.get(*k))
-            .map(|v| format!(" {v}"))
-            .collect()
+            .fold(String::new(), |s, v| s + " " + v)
     };
     let mid = pick(&["edge", "arbitrated_by"]);
     let tail = pick(&["leak_allowed", "safe", "assumed", "source"]);
@@ -1062,7 +1063,7 @@ pub(crate) fn flatten(text: &str, info: Info<'_>) -> Option<(String, Vec<String>
                 .or_insert_with(|| tail.clone());
         }
     }
-    let text = f.text(&out, &uses, &name, &rev);
+    let text = Flat::text(&out, &uses, &name, &rev);
     Some((text, out.shut, f.origin.into_inner()))
 }
 

@@ -130,6 +130,7 @@ pub(crate) fn at<'a>(t: &'a [&str], i: usize) -> &'a str {
 }
 
 /// The end and the segments of the path that starts at the word `i`; `q[0]` is one segment.
+#[allow(clippy::many_single_char_names)] // a path walk: q, j and the cursors
 pub(crate) fn path_at(t: &[&str], i: usize) -> (usize, Vec<String>) {
     let (mut q, mut j) = (Vec::new(), i);
     loop {
