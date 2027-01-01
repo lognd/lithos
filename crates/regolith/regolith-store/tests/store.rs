@@ -10,7 +10,11 @@ use regolith_store::{BlobRef, Store, StoreError, Uri};
 /// A fresh, empty `<tmp>/<name>/.lithos/store`.
 fn fresh(name: &str) -> PathBuf {
     let base = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
-    let _ = fs::remove_dir_all(&base);
+    match fs::remove_dir_all(&base) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => panic!("clear {}: {e}", base.display()),
+    }
     let root = base.join(".lithos").join("store");
     fs::create_dir_all(&root).unwrap();
     root
