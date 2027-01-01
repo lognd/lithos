@@ -4,11 +4,12 @@ title = "E2a C50201 undriven_input: a signal net with an input member has a driv
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 5
 parent = "01MANYAN56EFV8QGQ215E0W2W3"
 reporter = "logandapp"
 created = "2026-12-18T20:39:16Z"
-updated = "2026-12-25T06:45:45Z"
+updated = "2027-01-01T16:54:38Z"
 labels = ["erc", "creates:crates/cuprite/cuprite-board/src/undriven.rs", "creates:crates/cuprite/cuprite-board/tests/undriven.rs"]
 scope = ["crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-front/src/facet.rs", "conformance/cuprite/C50201_undriven_input*/**", "changelog.d/*", "crates/cuprite/cuprite-board/src/undriven.rs", "crates/cuprite/cuprite-board/tests/undriven.rs"]
 
