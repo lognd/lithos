@@ -2,7 +2,8 @@
 id = "01MAP5WREAF99AHP1P66RZXY3N"
 title = "A converter claim offers no delay that it cannot keep"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
