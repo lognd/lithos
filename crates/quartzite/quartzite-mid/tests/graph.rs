@@ -637,11 +637,15 @@ fn catching(handler: &str) -> String {
 }
 
 #[test]
-fn a_catch_that_returns_is_accepted_and_an_empty_catch_is_q34123() {
+fn a_catch_that_returns_is_accepted() {
     let src = catching("return");
     let (checked, board, facts) = front(Some(&src));
     let g = context_graph(&checked.expect("checks"), &board, &facts);
     assert!(g.is_ok(), "`catch return` is refused");
+}
+
+#[test]
+fn an_empty_catch_is_q34123() {
     let got = graph_of(&catching("{}")).expect("the graph");
     assert_eq!(codes(&got), [code("Q34123")]);
 }
