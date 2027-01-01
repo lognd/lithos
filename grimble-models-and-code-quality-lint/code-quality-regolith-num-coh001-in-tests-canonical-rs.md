@@ -2,7 +2,8 @@
 id = "01MB94QKVMTC3T6QMX4SX469A0"
 title = "Code quality: regolith-num COH001 in tests/canonical.rs"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "low"
 class = "expedite"
 points = 1
