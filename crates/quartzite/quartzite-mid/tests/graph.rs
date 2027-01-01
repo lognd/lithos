@@ -623,6 +623,29 @@ fn dropping(arm: &str) -> String {
     )
 }
 
+/// Blinky whose task calls a fn that can fail, with `handler` after the call.
+fn catching(handler: &str) -> String {
+    blinky_with(
+        "on = not on;",
+        &format!("on = not on; send(1) catch {handler};"),
+    )
+    .replacen(
+        "task blink",
+        "error StoreError = Missing | Corrupt;\nfn send(v: u8) -> void!StoreError;\ntask blink",
+        1,
+    )
+}
+
+#[test]
+fn a_catch_that_returns_is_accepted_and_an_empty_catch_is_q34123() {
+    let src = catching("return");
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts);
+    assert!(g.is_ok(), "`catch return` is refused");
+    let got = graph_of(&catching("{}")).expect("the graph");
+    assert_eq!(codes(&got), [code("Q34123")]);
+}
+
 // An arm that returns, and an arm that takes no error, drop nothing (decisions N14-Q176, N14-M267).
 #[test]
 fn an_error_arm_that_returns_is_not_an_error_dropped() {
