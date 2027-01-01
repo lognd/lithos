@@ -84,12 +84,20 @@ fn cn_refuses_every_other_spelling() {
 }
 
 #[test]
-fn cn_round_trips_both_ways() {
+fn cn_round_trips_a_big_numerator() {
     let big = "123456789012345678901234567890/11*pi^-5";
     assert_eq!(Exact::from_canonical(big).unwrap().to_canonical(), big);
+}
+
+#[test]
+fn cn_round_trips_the_pi_power_edge() {
     let edge = Exact::from_canonical("-1/3*pi^-32768").unwrap();
     assert_eq!(edge.pi_pow(), i16::MIN);
     assert_eq!(edge.to_canonical(), "-1/3*pi^-32768");
+}
+
+#[test]
+fn cn_round_trips_a_small_grid() {
     for p in -30..=30 {
         for q in 1..=30 {
             for k in [-3, 0, 2] {
