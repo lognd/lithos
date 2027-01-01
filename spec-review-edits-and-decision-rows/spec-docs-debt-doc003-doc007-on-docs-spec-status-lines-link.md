@@ -9,7 +9,7 @@ points = 3
 parent = "01MANYAG6HAXKF195FKSFJVNBW"
 reporter = "logandapp"
 created = "2026-12-12T22:38:33Z"
-updated = "2027-01-01T05:40:27Z"
+updated = "2027-01-01T05:40:34Z"
 scope = ["docs/spec/**", "tools/tests/test_spec_docs.py"]
 
 [[links]]
