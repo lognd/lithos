@@ -28,12 +28,11 @@ type Found = Vec<(String, Model)>;
 fn model_of(m: &Member, pins: &Pins) -> Option<Model> {
     let (drive, _) = attrs(m, pins);
     match m.function.as_deref() {
-        // a stated output with no `drive` row is a missing fact, left to the pull-path check
-        Some("gpio.out") => stated(drive),
+        // an output with no `drive` row is a missing fact, left to the pull-path check
+        Some("gpio.out") | None => stated(drive),
         Some("gpio.od") => Some(Model::OpenDrain),
         Some(f) if f.starts_with("i2c") => Some(Model::OpenDrain),
         Some(_) => None,
-        None => stated(drive),
     }
 }
 
@@ -105,8 +104,8 @@ fn reach(board: &Board, g: &Groups, pins: &Pins, start: usize) -> Found {
                 Some(Model::PushPull) => found.push((label, Model::OpenDrain)),
                 _ => {}
             }
-            let next = steps(g, pins, &m.part, &m.pin);
-            todo.extend(next.into_iter().map(|(n, s)| (n, s || shifted)));
+            let onward = steps(g, pins, &m.part, &m.pin);
+            todo.extend(onward.into_iter().map(|(n, s)| (n, s || shifted)));
         }
     }
     found
