@@ -2,14 +2,14 @@
 id = "01MB94QNPW96G6E5QJM5SRP4KF"
 title = "Code quality: regolith-syntax DUP001 in src/check.rs"
 type = "chore"
-category = "in-progress"
+category = "todo"
 priority = "low"
 class = "expedite"
 points = 2
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:35Z"
-updated = "2027-01-02T00:57:29Z"
+updated = "2027-01-02T01:01:11Z"
 idempotency_key = "split-W9V35W6-regolith-syntax"
 scope = ["crates/regolith/regolith-syntax/**"]
 

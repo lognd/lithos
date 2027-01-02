@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "DUP001 already gone; nothing to change"
+at = "2027-01-02T01:01:11Z"
+actor = "logandapp"
+rev = 1
