@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["design"]
+at = "2027-01-02T08:12:17Z"
+actor = "logandapp"
+rev = 1

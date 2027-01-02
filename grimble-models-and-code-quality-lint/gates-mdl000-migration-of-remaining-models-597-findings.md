@@ -8,8 +8,9 @@ points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-25T07:00:34Z"
-updated = "2027-01-02T08:12:15Z"
+updated = "2027-01-02T08:12:17Z"
 labels = ["gates"]
+scope = ["design"]
 
 [[acceptance]]
 text = "the gate reports 0 MDL000 findings (597 at filing) across the remaining models"
