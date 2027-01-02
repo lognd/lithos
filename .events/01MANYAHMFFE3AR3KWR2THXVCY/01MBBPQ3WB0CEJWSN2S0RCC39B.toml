@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "done"
+reason = "epic container; every child done (ticket doctor E-DOCTOR-EPIC-CLOSABLE)"
+at = "2027-01-02T17:21:20Z"
+actor = "logandapp"
+rev = 1
