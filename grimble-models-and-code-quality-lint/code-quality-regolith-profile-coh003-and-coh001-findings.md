@@ -9,13 +9,13 @@ points = 2
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:33Z"
-updated = "2027-01-02T01:33:58Z"
+updated = "2027-01-02T01:54:46Z"
 idempotency_key = "split-W9V35W6-regolith-profile"
 scope = ["crates/regolith/regolith-profile/**"]
 
 [[acceptance]]
 text = "Given regolith-profile, when frob check runs, then COH003 (src/iv.rs floor_p, ceil_p) and COH001 (src/iv.rs, tests/expm.rs, tests/routines.rs x2) no longer appear for those files, with no waiver, and regolith-profile tests still pass"
-bound = false
+bound = true
 +++
 
 Split from ~W9V35W6. Lines may have moved; re-run frob check first.
