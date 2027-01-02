@@ -59,6 +59,10 @@ fn squaring_count_follows_theta_13() {
     assert_eq!(expm_squarings(&one(dec("5.371"))), 1);
     assert_eq!(expm_squarings(&one(dec("10.74"))), 1);
     assert_eq!(expm_squarings(&one(dec("-10.75"))), 2);
+}
+
+#[test]
+fn squaring_count_uses_the_largest_column_sum() {
     // norm_1 is the largest column sum: column 0 sums to 6.
     let a = m(2, 2, vec![i(3), i(1), i(-3), i(1)]);
     assert_eq!(expm_squarings(&a), 1);
@@ -140,7 +144,7 @@ fn endpoints_have_at_most_prec_bits() {
 #[test]
 #[should_panic(expected = "square")]
 fn non_square_panics() {
-    let _ = expm_van_loan(&m(1, 2, vec![i(0), i(0)]), 64);
+    std::hint::black_box(expm_van_loan(&m(1, 2, vec![i(0), i(0)]), 64));
 }
 
 #[test]

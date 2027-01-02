@@ -73,6 +73,10 @@ fn bisection_step_count_is_the_bound() {
     // 1..2 -> 1..1.5 -> 1.25..1.5 -> 1.375..1.5
     assert_eq!(*r.lo(), q(11, 8));
     assert_eq!(*r.hi(), q(3, 2));
+}
+
+#[test]
+fn bisection_with_no_steps_returns_the_bracket() {
     let r0 = bisect_monotone(&sq_minus_two, iv(i(1), i(2)), 0).unwrap();
     assert_eq!((r0.lo(), r0.hi()), (&i(1), &i(2)));
 }
@@ -177,6 +181,10 @@ fn interpolate_refusals() {
         interpolate(&square_table(None), &q(1, 2)).unwrap_err(),
         ProfileError::BoundMissing
     );
+}
+
+#[test]
+fn interpolate_outside_the_domain_is_refused() {
     let t = square_table(Some(Bound::Lipschitz(i(4))));
     assert_eq!(
         interpolate(&t, &i(3)).unwrap_err(),
@@ -186,6 +194,10 @@ fn interpolate_refusals() {
         interpolate(&t, &i(-1)).unwrap_err(),
         ProfileError::OutOfDomain
     );
+}
+
+#[test]
+fn interpolate_breaking_the_bound_is_refused() {
     // Slope 3 between knots 1 and 2 breaks a Lipschitz bound of 2.
     let t = square_table(Some(Bound::Lipschitz(i(2))));
     assert_eq!(
