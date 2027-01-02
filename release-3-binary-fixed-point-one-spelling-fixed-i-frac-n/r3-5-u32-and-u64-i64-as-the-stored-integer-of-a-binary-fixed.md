@@ -2,14 +2,14 @@
 id = "01MANRGQMB7BRCR30M9BKPM9EC"
 title = "R3-5 u32 and u64, i64 as the stored integer of a binary fixed"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2027-01-02T11:54:56Z"
+updated = "2027-01-02T11:54:57Z"
 idempotency_key = "designer-r3-5"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**"]
