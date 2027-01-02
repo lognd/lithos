@@ -2,14 +2,14 @@
 id = "01MAP50BDEFHXXD95QQZB0H81F"
 title = "A read and then a write of one shared object outside one lock is refused whatever is written"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 parent = "01MAP4YY7K3WZQSGJBCCN2R10N"
 reporter = "logandapp"
 created = "2026-12-25T08:27:45Z"
-updated = "2027-01-02T19:45:49Z"
+updated = "2027-01-02T19:45:50Z"
 idempotency_key = "plan-1-0-C-014"
 aliases = ["plan C-014"]
 labels = ["1.0", "area-c"]
