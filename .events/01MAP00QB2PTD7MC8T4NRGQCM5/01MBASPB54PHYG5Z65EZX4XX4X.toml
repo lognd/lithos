@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "lease released before land; retaking"
+at = "2027-01-02T08:54:06Z"
+actor = "logandapp"
+rev = 1

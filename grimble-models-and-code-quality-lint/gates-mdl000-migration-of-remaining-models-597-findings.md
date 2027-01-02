@@ -2,14 +2,14 @@
 id = "01MAP00QB2PTD7MC8T4NRGQCM5"
 title = "gates: MDL000 migration of remaining models (597 findings)"
 type = "task"
-category = "in-progress"
+category = "todo"
 priority = "medium"
 class = "expedite"
 points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-25T07:00:34Z"
-updated = "2027-01-02T08:54:02Z"
+updated = "2027-01-02T08:54:06Z"
 labels = ["gates"]
 scope = ["design", "tools/layer_lint.py", "tools/tests/test_layer_lint.py"]
 
