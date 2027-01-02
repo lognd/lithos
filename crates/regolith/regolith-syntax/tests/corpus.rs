@@ -76,6 +76,10 @@ fn annotation(src: &str) -> Option<(String, u32)> {
     })
 }
 
+/// Stage-1 cases whose code is a syntax code but whose refusal the quartzite front raises on a
+/// well-formed type (its tests hold them): this parser rightly accepts the file.
+const HELD_BY_THE_FRONT: &[&str] = &["R10201_syntax_unexpected__fixed_fraction_over_width"];
+
 fn ours(code: &str) -> bool {
     SYNTAX_CODES.iter().any(|(c, _)| *c == code)
 }
@@ -132,7 +136,10 @@ fn conformance_sources_parse() {
                     |d| d.render(&ix)
                 )
             );
-            if let Some((code, at)) = case_expect(path).filter(|(c, _)| ours(c)) {
+            let held = HELD_BY_THE_FRONT
+                .iter()
+                .any(|c| path.components().any(|p| p.as_os_str() == *c));
+            if let Some((code, at)) = case_expect(path).filter(|(c, _)| ours(c) && !held) {
                 let got = first.zip(first_at).map(|(d, lc)| {
                     let file = path.file_name().unwrap().to_string_lossy().into_owned();
                     (d.code.to_owned(), format!("{file}:{}:{}", lc.line, lc.col))
