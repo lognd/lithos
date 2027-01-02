@@ -38,19 +38,6 @@ fn compile(text: &str) -> Result<Compiled, Failure> {
     compile_board(source, &facets)
 }
 
-/// Code and message of a one-diagnostic refusal.
-fn refusal(out: Result<Compiled, Failure>) -> (String, String) {
-    let Err(Failure::User(ds)) = out else {
-        panic!("expected a refusal");
-    };
-    let [d] = ds.as_slice() else {
-        panic!("{} diagnostics", ds.len());
-    };
-    let j = render_json(d, Registry::builtin()).expect("registered");
-    let text = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_owned();
-    (text(&j["code"]), text(&j["message"]))
-}
-
 const PARTS: &str = "part u2: fx_mcu_af;\n  part b: fx_in;\n  part c: fx_in;\n  ";
 
 /// The one refusal of `nets`, as (code, message, line:col).
@@ -73,7 +60,7 @@ fn a_signal_on_two_pins_is_refused_naming_both_pins() {
     let (code, message, _) = af_refusal(
         "net n1: push_pull { u2.pb9 as i2c1.sda, b.i }\n  net n2: push_pull { u2.pb7 as i2c1.sda, c.i }",
     );
-    assert_eq!(code, "C52202");
+    assert_eq!(code, "C52202", "{message}");
     for word in ["i2c1.sda", "pb9", "pb7"] {
         assert!(message.contains(word), "{word} missing: {message}");
     }
@@ -83,15 +70,15 @@ fn a_signal_on_two_pins_is_refused_naming_both_pins() {
 fn one_pin_bound_to_two_functions_is_refused() {
     let (code, message, _) =
         af_refusal("net n1: push_pull { u2.pb7 as i2c1.sda, u2.pb7 as gpio.out, b.i }");
-    assert_eq!(code, "C52202");
+    assert_eq!(code, "C52202", "{message}");
     assert!(message.contains("pb7"), "{message}");
 }
 
 #[test]
-fn a_strap_on_a_pad_with_a_peripheral_signal_is_refused() {
+fn a_strap_on_a_pad_with_a_programmed_boot_fact_is_refused() {
     let (code, message, _) = af_refusal(
-        "net bt: strap { u2.pb9, b.i }\n  boot u2 { mode: strap(bt) -> .flash, debug: swd, reset: none }",
+        "net bt: strap { u2.pb9, b.i }\n  boot u2 { mode: register(nSWBOOT0, reset: 0b01) -> .flash, debug: swd, reset: none }",
     );
-    assert_eq!(code, "C52202");
+    assert_eq!(code, "C52202", "{message}");
     assert!(message.contains("pb9"), "{message}");
 }

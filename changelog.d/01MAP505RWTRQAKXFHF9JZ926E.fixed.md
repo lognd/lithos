@@ -1,0 +1,1 @@
+cup refuses a peripheral signal claimed by two pins of one part, a pin bound to two functions, and a strap net on a signal pad of a part whose boot mode is a programmed register fact, as C52202 af_conflict naming both pins.

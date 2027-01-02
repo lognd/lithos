@@ -383,6 +383,8 @@ pub struct Boot {
     pub mode: String,
     /// The nets a `strap(..)` mode row reads.
     pub straps: Vec<String>,
+    /// The mode row is `register(..)`: a programmed fact, not a level on a pin.
+    pub programmed: bool,
     /// The debug kind.
     pub debug: String,
     /// `<part>.<pin>` or `none`.
@@ -1027,12 +1029,16 @@ fn unused(c: &mut Cursor<'_>, at: Pos) -> Result<Unused, Failure> {
 
 /// `fixed -> .s`, `register(..) -> .s` or `strap(<net>, ..) -> .s`: the source and the
 /// strap nets.
-fn boot_row(c: &mut Cursor<'_>) -> Result<(String, Vec<String>), Failure> {
+fn boot_row(c: &mut Cursor<'_>) -> Result<(String, Vec<String>, bool), Failure> {
     let at = c.pos();
     let mut straps = Vec::new();
+    let mut programmed = false;
     match c.word()? {
         "fixed" => {}
-        "register" => c.skip_group()?,
+        "register" => {
+            programmed = true;
+            c.skip_group()?;
+        }
         "strap" => {
             c.expect("(")?;
             c.list(")", |c| {
@@ -1044,7 +1050,7 @@ fn boot_row(c: &mut Cursor<'_>) -> Result<(String, Vec<String>), Failure> {
     }
     c.expect("->")?;
     c.expect(".")?;
-    Ok((c.word()?.to_owned(), straps))
+    Ok((c.word()?.to_owned(), straps, programmed))
 }
 
 /// A part by its path, `u3` or `m.u3` (an instance, then the part inside it).
@@ -1093,7 +1099,7 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
         let key = c.word()?;
         c.expect(":")?;
         match key {
-            "mode" => (b.mode, b.straps) = boot_row(c)?,
+            "mode" => (b.mode, b.straps, b.programmed) = boot_row(c)?,
             "loaded_by" => {
                 host_word(c)?;
                 b.loaded_by = Some(host_args(c)?);

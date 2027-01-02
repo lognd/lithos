@@ -1185,6 +1185,7 @@ fn compile_flat(
     crate::case_space::check_case_space(&board, &pins)?;
     let notes = crate::one_shot::check_one_shots(&board, &pins)?;
     board.skipped.extend(notes);
+    crate::af_conflict::check_af(&board, &pins)?;
     let erc_notes = crate::contention::check_contention(&mut board, &pins)?;
     crate::net_type::check_net_types(&board, &pins)?;
     let enable_facts = crate::enable::check_enables(&mut board, &pins)?;
@@ -1300,7 +1301,7 @@ fn dotted(values: BTreeMap<String, Value>) -> BTreeMap<String, Value> {
 }
 
 /// The `af` rows every pin has (cuprite 7.3, decision N14-C81).
-const BUILT_IN_ROWS: [&str; 7] = [
+pub(crate) const BUILT_IN_ROWS: [&str; 7] = [
     "gpio.in",
     "gpio.in_pu",
     "gpio.in_pd",
