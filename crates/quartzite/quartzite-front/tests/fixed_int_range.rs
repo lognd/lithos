@@ -725,3 +725,103 @@ fn a_fraction_that_does_not_fit_is_r10201_in_every_position() {
         assert!(codes(items).iter().all(|c| c == "R10201"), "{ty}");
     }
 }
+
+// ---------------------------------------------------------------- wide stored integers (R3-5)
+
+const U32_TOP: i128 = (1 << 32) - 1;
+const I64_LO: i128 = -(1 << 63);
+const I64_HI: i128 = (1 << 63) - 1;
+const U64_TOP: i128 = (1 << 64) - 1;
+
+#[test]
+fn wide_stored_integers_are_read_by_a_fn() {
+    // the range of `fixed<iW, frac: n>` and `fixed<uW, frac: n>` at W = 32 and 64 (quartzite 8.1.1)
+    assert_eq!(
+        identity("fixed<u32, frac: 32>"),
+        Some((0, U32_TOP, 1, 1 << 32))
+    );
+    assert_eq!(
+        identity("fixed<i64, frac: 40>"),
+        Some((I64_LO, I64_HI, 1, 1 << 40))
+    );
+    assert_eq!(
+        identity("fixed<u64, frac: 64>"),
+        Some((0, U64_TOP, 1, 1 << 64))
+    );
+}
+
+#[test]
+fn wide_stored_integers_refuse_a_fraction_past_the_width() {
+    // signed n <= W - 1, unsigned n <= W, W <= 64: one bit over is refused, never clamped
+    for text in [
+        "fixed<u32, frac: 33>",
+        "fixed<i64, frac: 64>",
+        "fixed<u64, frac: 65>",
+    ] {
+        assert_eq!(identity(text), None, "{text} must not be read");
+    }
+}
+
+#[test]
+fn wide_stored_integers_add_in_a_fn() {
+    let sum = "fn f(a: fixed<u32, frac: 32>, b: fixed<u32, frac: 32>) -> fixed<u64, frac: 32> \
+               { return (a + b).to(fixed<u64, frac: 32>, .round, .sat); }";
+    let r = run(sum, "f");
+    let s = r
+        .summary
+        .unwrap_or_else(|| panic!("{:?} {:?}", r.diags, r.not_built));
+    let f = &s.fields[0];
+    assert_eq!((f.lo, f.hi, f.scale.den), (0, U64_TOP, 1 << 32));
+}
+
+#[test]
+fn wide_stored_integers_convert_to_a_finer_scale_in_a_fn() {
+    let up = "fn f(a: fixed<u32, frac: 32>) -> fixed<i64, frac: 40> \
+              { return a.to(fixed<i64, frac: 40>, .round, .sat); }";
+    let r = run(up, "f");
+    let s = r
+        .summary
+        .unwrap_or_else(|| panic!("{:?} {:?}", r.diags, r.not_built));
+    let f = &s.fields[0];
+    assert_eq!((f.lo, f.hi, f.scale.den), (I64_LO, I64_HI, 1 << 40));
+}
+
+#[test]
+fn wide_stored_integers_sum_past_64_bits_is_r25101() {
+    // two `i64` sum to 65 bits: R25101 intermediate_over_64
+    let over = "fn f(a: fixed<i64, frac: 40>, b: fixed<i64, frac: 40>) -> fixed<i64, frac: 40> \
+                { return (a + b).to(fixed<i64, frac: 40>, .round, .sat); }";
+    assert_eq!(codes_of(&run(over, "f")), ["R25101"]);
+}
+
+#[test]
+fn wide_stored_integers_are_read_by_a_task_state() {
+    for (ty, lo, hi, f) in [
+        ("fixed<u32, frac: 32>", 0, i64::from(u32::MAX), 32),
+        ("fixed<i64, frac: 40>", i64::MIN, i64::MAX, 40),
+    ] {
+        let items = ok(&format!(
+            "task blink(led: Pin[Output]) {{ static s: {ty} = 0; static on: bool = false; led.set(on); }}"
+        ));
+        let want = num(lo, hi, f);
+        assert!(
+            format!("{items:?}").contains(&format!("{want:?}")),
+            "{ty}: {items:?}"
+        );
+    }
+}
+
+#[test]
+fn wide_stored_integers_past_i64_are_not_built_in_a_task() {
+    // `fixed<u64, frac: 64>` has a mantissa past `Num`: a refusal as not built, never narrowed
+    let got = with_task(
+        "task blink(led: Pin[Output]) { static s: fixed<u64, frac: 64> = 0; static on: bool = false; led.set(on); }",
+    );
+    assert!(
+        matches!(
+            got,
+            Err(FrontFailure::Defect(quartzite_front::FrontDefect::UnsupportedAt(_)))
+        ),
+        "{got:?}"
+    );
+}
