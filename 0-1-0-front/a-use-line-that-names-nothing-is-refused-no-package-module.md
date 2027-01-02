@@ -2,7 +2,8 @@
 id = "01MAP4Z93FJN4HQFK9VB73TDAH"
 title = "A `use` line that names nothing is refused: no package, module or item is taken on trust"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
