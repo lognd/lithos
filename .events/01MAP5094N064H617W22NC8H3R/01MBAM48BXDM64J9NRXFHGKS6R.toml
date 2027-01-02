@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["1.0", "area-l", "creates:docs/spec/quartzite/1.0/**"]
+new = ["1.0", "area-l", "creates:docs/spec/quartzite/1.0/**", "creates:.github/workflows/ci.yml", "creates:README.md", "creates:frob.toml", "creates:conformance/**", "creates:crates/**", "creates:design/**", "creates:docs/**", "creates:examples/**", "creates:tools/**"]
+at = "2027-01-02T07:16:47Z"
+actor = "logandapp"
+rev = 1
