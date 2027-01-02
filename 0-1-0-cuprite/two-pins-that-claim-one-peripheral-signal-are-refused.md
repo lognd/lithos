@@ -2,7 +2,8 @@
 id = "01MAP505RWTRQAKXFHF9JZ926E"
 title = "Two pins that claim one peripheral signal are refused"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
