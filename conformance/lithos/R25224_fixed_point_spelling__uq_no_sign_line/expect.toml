@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25224_fixed_point_spelling__uq_no_sign_line/
+schema = 1
+code = "R25224"
+slug = "fixed_point_spelling"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:9"
+message_contains = ["fixed<u16, frac: 16>"]
+witness = {}
+[accept]
+allow = []

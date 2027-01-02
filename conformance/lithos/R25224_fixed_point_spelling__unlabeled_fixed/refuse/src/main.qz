@@ -1,0 +1,1 @@
+fn f(x: fixed<i16, frac: 2>) -> bool { return true; }

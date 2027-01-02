@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10201_syntax_unexpected__fixed_fraction_over_width/
+schema = 1
+code = "R10201"
+slug = "syntax_unexpected"
+emitter = "kernel(type_spine)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:9"
+message_contains = ["does not fit its width"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25224_fixed_point_spelling/
+schema = 1
+code = "R25224"
+slug = "fixed_point_spelling"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:9"
+message_contains = ["which one is meant?"]
+witness = {}
+[accept]
+allow = []
