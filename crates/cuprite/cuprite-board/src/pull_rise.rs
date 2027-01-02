@@ -61,9 +61,8 @@ fn limit_of(net: &Net, pins: &Pins) -> Result<Option<(String, String, Exact)>, S
     Ok(best)
 }
 
-/// The declared copper of `net`: the high ends of the `c` of every `parasitic` line that names
-/// it, added (each line is a piece of the copper, 7.3).
-fn declared(net: &Net, board: &Board) -> Result<Exact, String> {
+/// The `c` of every `parasitic` line that names `net`, as written.
+fn pieces<'a>(net: &Net, board: &'a Board) -> Result<Vec<&'a str>, String> {
     let rows: Vec<&str> = board
         .parasitics
         .iter()
@@ -76,21 +75,32 @@ fn declared(net: &Net, board: &Board) -> Result<Exact, String> {
             net.name
         ));
     }
-    let mut total = Exact::zero();
-    for row in rows {
-        let hi = band(row, "F")
-            .ok_or_else(|| format!("`parasitic {}`: `c: {row}` is not a capacitance", net.name))?
-            .hi;
-        total = total
-            .checked_add(&hi)
-            .map_err(|e| format!("the capacitance sum overflows ({e})"))?;
-    }
-    Ok(total)
+    Ok(rows)
+}
+
+/// The high end of the capacitance one `parasitic` line states.
+fn piece(row: &str, net: &Net) -> Result<Exact, String> {
+    band(row, "F")
+        .map(|b| b.hi)
+        .ok_or_else(|| format!("`parasitic {}`: `c: {row}` is not a capacitance", net.name))
+}
+
+/// `total` and `x`, added.
+fn plus(total: &Exact, x: &Exact) -> Result<Exact, String> {
+    total
+        .checked_add(x)
+        .map_err(|e| format!("the capacitance sum overflows ({e})"))
+}
+
+/// The high ends of the bands `rows` state, added.
+fn high_ends(rows: &[&str], net: &Net) -> Result<Exact, String> {
+    rows.iter()
+        .try_fold(Exact::zero(), |t, r| plus(&t, &piece(r, net)?))
 }
 
 /// The capacitance of `net`: its `parasitic` plus the `c_pin` of its member pins, high ends.
 fn capacitance(net: &Net, board: &Board, pins: &Pins) -> Result<Exact, String> {
-    let mut total = declared(net, board)?;
+    let mut total = high_ends(&pieces(net, board)?, net)?;
     for m in &net.members {
         let Some(part) = pins.parts.get(&m.part) else {
             continue;
