@@ -113,6 +113,8 @@ pub(super) struct Cx<'a> {
     visible: Vec<u32>,
     /// The handle values bound by `let`, in scope (see `rich`).
     pub(super) binds: Vec<(Symbol, RichTy)>,
+    /// Where each of `binds` was written.
+    bind_spans: Vec<regolith_diag::Span>,
     /// The names among `binds` that hold a reading (`let v = s.read() catch return;`): a value
     /// with an error bound, compared by its ends and never as a `bool` (10.1).
     pub(super) readings: Vec<Symbol>,
@@ -134,6 +136,7 @@ impl<'a> Cx<'a> {
             locals: Vec::new(),
             visible: Vec::new(),
             binds: Vec::new(),
+            bind_spans: Vec::new(),
             readings: Vec::new(),
             sets: Vec::new(),
             depth: 0,
@@ -148,6 +151,32 @@ impl<'a> Cx<'a> {
             .rev()
             .find(|(n, _)| n.as_str() == name)
             .map(|(_, t)| *t)
+    }
+
+    /// Where `name` was first written in this body: a parameter, a `static`, a `let` number or a
+    /// `let` handle value in scope.
+    fn first_place(&self, name: &str) -> Option<regolith_diag::Span> {
+        let local = |i: &u32| &self.locals[*i as usize];
+        self.params
+            .iter()
+            .find(|p| p.name.as_str() == name)
+            .map(|p| p.span.clone())
+            .or_else(|| {
+                let s = self.states.iter().find(|s| s.name.as_str() == name);
+                s.map(|s| s.span.clone())
+            })
+            .or_else(|| {
+                let l = self
+                    .visible
+                    .iter()
+                    .map(local)
+                    .find(|l| l.name.as_str() == name);
+                l.map(|l| l.span.clone())
+            })
+            .or_else(|| {
+                let at = self.binds.iter().position(|(n, _)| n.as_str() == name)?;
+                self.bind_spans.get(at).cloned()
+            })
     }
 
     /// The parameter `name`, with its index.
@@ -467,6 +496,7 @@ fn block(cx: &mut Cx<'_>, rd: &mut Rd<'_>, b: &Node) -> R<Vec<Stmt>> {
     cx.depth -= 1;
     cx.visible.truncate(mark);
     cx.binds.truncate(binds);
+    cx.bind_spans.truncate(binds);
     out
 }
 
@@ -856,6 +886,9 @@ fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<St
     let (Some(n), Some(eq)) = (ts.first().and_then(|t| word(t, rd.src)), eq) else {
         return Err(unsupported_at(ts, rd.src, "`let <name> [: <type>] = <expr>;`").into());
     };
+    if let Some(first) = cx.first_place(n) {
+        return Err(rd.name_taken(n, &first, ts[0].span(), "this body"));
+    }
     let declared = match ts.get(1..eq) {
         Some([colon, ty @ ..]) if is_punct(colon, rd.src, ":") => Some(read_ty(rd, ty)?),
         Some([]) => None,
@@ -867,7 +900,9 @@ fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<St
     };
     let v = value(&ts[eq + 1..], rd.src)?;
     if declared.is_none() && super::rich::is_rich(cx, &v) {
-        return super::rich::bind(cx, rd, n, &v, span);
+        let bound = super::rich::bind(cx, rd, n, &v, span)?;
+        cx.bind_spans.push(rd.span(span));
+        return Ok(bound);
     }
     let opd = cx.operand(rd, &v)?;
     let (e, ty) = match (declared, opd) {

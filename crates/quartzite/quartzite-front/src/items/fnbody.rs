@@ -37,6 +37,8 @@ pub struct Dg {
     pub note: String,
     /// The template fields of the registered message, when it has any.
     pub args: Vec<(&'static str, String)>,
+    /// The byte range of the first place of a name written twice, when this is that finding.
+    pub also: Option<(usize, usize)>,
 }
 
 /// A two-word value or a live `.sat`, by byte range.
@@ -465,7 +467,7 @@ struct S {
 }
 
 enum St {
-    Let(String, Option<String>, S),
+    Let(String, (usize, usize), Option<String>, S),
     Ret(S),
     Tail(S),
 }
@@ -688,6 +690,7 @@ impl P<'_> {
             if let Some(T::Id(k)) = self.peek().cloned() {
                 if k == "let" {
                     self.pos += 1;
+                    let at = self.toks.get(self.pos).map(|t| (t.a, t.b))?;
                     let name = self.id()?;
                     let ann = if self.eat(':') {
                         Some(self.ty()?)
@@ -701,7 +704,7 @@ impl P<'_> {
                     if !self.eat(';') {
                         return None;
                     }
-                    out.push(St::Let(name, ann, v));
+                    out.push(St::Let(name, at, ann, v));
                     continue;
                 }
                 if k == "return" {
@@ -842,6 +845,7 @@ impl Ty<'_> {
             at: (s.a, s.b),
             note,
             args: Vec::new(),
+            also: None,
         });
         Fail::Stop
     }
@@ -852,6 +856,7 @@ impl Ty<'_> {
             at: (s.a, s.b),
             note: String::new(),
             args,
+            also: None,
         });
         Fail::Stop
     }
@@ -1775,6 +1780,29 @@ fn matching(s: &str, open: usize) -> Option<usize> {
     None
 }
 
+/// The finding for the first name that a parameter or an earlier `let` already holds (C53126).
+/// `placed` enters with each parameter's name and the byte where it starts.
+fn name_twice(placed: &mut Vec<(String, (usize, usize))>, stmts: &[St]) -> Option<Dg> {
+    for (n, at) in placed.iter_mut() {
+        at.1 = at.0 + n.len();
+    }
+    for st in stmts {
+        if let St::Let(n, at, ..) = st {
+            if let Some((_, first)) = placed.iter().find(|(o, _)| o == n) {
+                return Some(Dg {
+                    code: "C53126",
+                    at: *at,
+                    note: String::new(),
+                    args: vec![("name", n.clone())],
+                    also: Some(*first),
+                });
+            }
+            placed.push((n.clone(), *at));
+        }
+    }
+    None
+}
+
 fn split_top(s: &str) -> Vec<&str> {
     let (mut out, mut d, mut a) = (Vec::new(), 0i32, 0);
     for (i, c) in s.char_indices() {
@@ -1936,7 +1964,11 @@ impl Ctx {
         };
         let mut params = Vec::new();
         let mut names = Vec::new();
+        let mut placed: Vec<(String, (usize, usize))> = Vec::new();
         for ptxt in split_top(params_text) {
+            let lead = ptxt.len() - ptxt.trim_start().len();
+            let from = base + (ptxt.as_ptr().addr() - item.as_ptr().addr()) + lead;
+            placed.push((ptxt.split(':').next()?.trim().to_owned(), (from, from)));
             let (n, t) = ptxt.split_once(':')?;
             let (t, auto) = auto_split(t);
             let idx = if auto { names.len() } else { usize::MAX };
@@ -1970,6 +2002,8 @@ impl Ctx {
             base: base + body_off,
         };
         let stmts = p.stmts()?;
+        let twice = name_twice(&mut placed, &stmts);
+        let twice_found = twice.is_some();
         let mut ty = Ty {
             src: body,
             base: base + body_off,
@@ -1988,8 +2022,11 @@ impl Ctx {
         let mut res: R<()> = Ok(());
         for (i, st) in stmts.iter().enumerate() {
             res = (|| -> R<()> {
+                if twice_found {
+                    return Err(Fail::Stop);
+                }
                 match st {
-                    St::Let(n, ann, e) => {
+                    St::Let(n, _, ann, e) => {
                         let v = ty.eval(e)?;
                         if let Val::N(nn) = &v {
                             ty.word(nn, e, "is bound by `let`")?;
@@ -2025,6 +2062,9 @@ impl Ctx {
             if res.is_err() {
                 break;
             }
+        }
+        if let Some(d) = twice {
+            ty.diags.push(d);
         }
         run.diags = std::mem::take(&mut ty.diags);
         run.not_built = ty.nb.take();

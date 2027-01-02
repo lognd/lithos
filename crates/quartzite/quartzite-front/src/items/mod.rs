@@ -22,7 +22,17 @@ fn bspan((a, b): (usize, usize)) -> Span {
 /// Push the findings of a typed `const` or `fn` body as diagnostics.
 fn report_body_findings(rd: &mut Rd<'_>, ds: &[fnbody::Dg]) {
     for d in ds {
-        if d.args.is_empty() {
+        if let Some(first) = d.also {
+            let first = rd.span(bspan(first));
+            let name = d
+                .args
+                .iter()
+                .map(|(_, v)| v.as_str())
+                .next()
+                .unwrap_or_default();
+            let err = rd.name_taken(name, &first, bspan(d.at), "this body");
+            drop(err);
+        } else if d.args.is_empty() {
             rd.user_note(d.code, bspan(d.at), d.note.clone());
         } else {
             let args: Vec<(&str, String)> = d.args.iter().map(|(k, v)| (*k, v.clone())).collect();
@@ -254,6 +264,29 @@ impl<'a> Rd<'a> {
             Ok(c) => self.diags.push(Diagnostic::new(c).span(at).note(note)),
             Err(_) => unreachable!("code literal {code}"),
         }
+    }
+
+    /// `C53126 block_name_taken` for `name` taken at `s` after `first` (N14-L443): both places
+    /// are named, `scope` is what they share.
+    pub(crate) fn name_taken(
+        &mut self,
+        name: &str,
+        first: &regolith_diag::Span,
+        s: Span,
+        scope: &str,
+    ) -> Stop {
+        let place = |p: &regolith_diag::Span| format!("{}:{}", p.file, p.line);
+        let (a, b) = (place(first), place(&self.span(s)));
+        self.user(
+            "C53126",
+            s,
+            &[
+                ("a", a),
+                ("b", b),
+                ("scope", scope.to_owned()),
+                ("name", name.to_owned()),
+            ],
+        )
     }
 
     /// `R20201 name_unresolved` for `name` at `s`.
@@ -510,7 +543,7 @@ pub(crate) struct Reading<'a> {
     runs: Vec<((&'a str, &'a str), task::RawRun)>,
     root: Option<((&'a str, &'a str), task::RawRoot)>,
     /// The names declared at the top level, over every file.
-    names: Vec<String>,
+    names: Vec<(String, regolith_diag::Span)>,
     /// The items that are read and not built, in source order: the mid refuses them.
     unbuilt: Vec<Refusal>,
     first_span: Option<regolith_diag::Span>,
@@ -607,7 +640,7 @@ impl<'a> Reading<'a> {
     }
 
     /// One name of the program's scope; a second declaration is refused.
-    fn declare(&mut self, rd: &Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
+    fn declare(&mut self, rd: &mut Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
         const DECLARING: [&str; 9] = [
             "let",
             "task",
@@ -628,15 +661,11 @@ impl<'a> Reading<'a> {
         if head == "error" && self.errors.iter().any(|e| e.name == name) {
             return Ok(()); // a set named twice is `Q25812 error_set_name_clash`, found at `finish`
         }
-        if self.names.iter().any(|n| n == name) {
-            return Err(Unsup::new(
-                name,
-                at,
-                format!("`{name}` declared twice: the files of a program share one scope"),
-            )
-            .into());
+        if let Some((_, first)) = self.names.iter().find(|(n, _)| n == name) {
+            let first = first.clone();
+            return Err(rd.name_taken(name, &first, at, "the program"));
         }
-        self.names.push(name.to_owned());
+        self.names.push((name.to_owned(), rd.span(at)));
         Ok(())
     }
 
@@ -876,7 +905,7 @@ impl<'a> Reading<'a> {
                 Ok((t, sets)) => {
                     for s in &sets {
                         if self.unmodelled.iter().any(|o| o.name == s.name)
-                            || self.names.iter().any(|o| o == s.name.as_str())
+                            || self.names.iter().any(|(o, _)| o == s.name.as_str())
                         {
                             return Err(Unsup::new(
                                 s.name.as_str(),
