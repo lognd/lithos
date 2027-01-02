@@ -9,10 +9,10 @@ points = 3
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2027-01-02T12:10:14Z"
+updated = "2027-01-02T12:44:49Z"
 idempotency_key = "designer-r3-5"
 labels = ["designer-r3", "standalone"]
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "changelog.d/01MBA0WIDE5TORED1NTEGERS0A1.added.md", "crates/quartzite/qz/tests/examples.rs"]
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "changelog.d/01MBA0WIDE5TORED1NTEGERS0A1.added.md", "crates/quartzite/qz/tests/examples.rs", "changelog.d/01MBA0W5K3R9T2XB7C4D6E8F1G.added.md"]
 
 [[links]]
 kind = "blocked-by"
