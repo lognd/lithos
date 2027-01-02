@@ -2,7 +2,8 @@
 id = "01MANRGQDCAH9CF5C60FKZX4NF"
 title = "R3-4 the old spellings are refused: R25224 fixed_point_spelling, R25223 fixed_width_over_64"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
