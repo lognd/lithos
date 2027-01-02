@@ -1,5 +1,6 @@
 //! E3 `C50302 pull_path_count`, the zero case (cuprite 7.5 E3, decisions N14-C168, N14-L911,
-//! N14-L923): an `open_drain` net on which no member is a pull.
+//! N14-L923): an `open_drain` net of two pins or more on which no member is a pull; a net of one
+//! pin has no reader and owes none.
 //!
 //! The rest level of the net is the level its drivers cannot make: a `drive: open_drain` driver
 //! (or a closed switch contact to a ground) pulls low, so the net rests high and the pull goes to
@@ -421,7 +422,12 @@ impl Unchecked {
 /// computable from declared facts.
 pub(crate) fn check_pull_paths(board: &mut Board, pins: &Pins) -> Result<(), Failure> {
     let mut left = Unchecked::default();
-    for net in board.nets.iter().filter(|n| n.ty == "open_drain") {
+    // A net of one pin has no reader and owes no pull (7.5 E3).
+    for net in board
+        .nets
+        .iter()
+        .filter(|n| n.ty == "open_drain" && n.members.len() > 1)
+    {
         let d = drivers(net, board, pins);
         if let Some(failure) = contention(net, &d) {
             return Err(failure);

@@ -5,8 +5,8 @@
 //! the member is `as`-bound to (`u2.sda as i2c1.sda`); a net no member states one for has no
 //! limit to read and is named unchecked by the caller. The 30%-70% rise time is `0.8473 R C`
 //! (the I2C definition, 7.5 E10), with `R` the weakest combination of the pulls (every pull at
-//! the high end of its band, in parallel) and `C` the high end of the declared `parasitic` of the
-//! net plus the `c_pin` of every member that is not a resistor, a connector or a port. A pull
+//! the high end of its band, in parallel) and `C` the high ends of the declared `parasitic` lines of the
+//! net, added, plus the `c_pin` of every member that is not a resistor, a connector or a port. A pull
 //! whose resistance is not written, or whose far pin is on no rail, is left out of `R`: that
 //! only raises the bound. A fact the bound needs that is not declared makes it not computable
 //! (`Rise::Unknown`), never a pass. All arithmetic is exact.
@@ -61,22 +61,36 @@ fn limit_of(net: &Net, pins: &Pins) -> Result<Option<(String, String, Exact)>, S
     Ok(best)
 }
 
-/// The capacitance of `net`: its `parasitic` plus the `c_pin` of its member pins, high ends.
-fn capacitance(net: &Net, board: &Board, pins: &Pins) -> Result<Exact, String> {
-    let row = board
+/// The declared copper of `net`: the high ends of the `c` of every `parasitic` line that names
+/// it, added (each line is a piece of the copper, 7.3).
+fn declared(net: &Net, board: &Board) -> Result<Exact, String> {
+    let rows: Vec<&str> = board
         .parasitics
         .iter()
-        .find(|p| p.net == net.name)
-        .and_then(|p| p.c.as_deref());
-    let Some(row) = row else {
+        .filter(|p| p.net == net.name)
+        .filter_map(|p| p.c.as_deref())
+        .collect();
+    if rows.is_empty() {
         return Err(format!(
             "net `{}` states no `parasitic` row with a `c` (7.3)",
             net.name
         ));
-    };
-    let mut total = band(row, "F")
-        .ok_or_else(|| format!("`parasitic {}`: `c: {row}` is not a capacitance", net.name))?
-        .hi;
+    }
+    let mut total = Exact::zero();
+    for row in rows {
+        let hi = band(row, "F")
+            .ok_or_else(|| format!("`parasitic {}`: `c: {row}` is not a capacitance", net.name))?
+            .hi;
+        total = total
+            .checked_add(&hi)
+            .map_err(|e| format!("the capacitance sum overflows ({e})"))?;
+    }
+    Ok(total)
+}
+
+/// The capacitance of `net`: its `parasitic` plus the `c_pin` of its member pins, high ends.
+fn capacitance(net: &Net, board: &Board, pins: &Pins) -> Result<Exact, String> {
+    let mut total = declared(net, board)?;
     for m in &net.members {
         let Some(part) = pins.parts.get(&m.part) else {
             continue;
