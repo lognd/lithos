@@ -8,7 +8,7 @@ class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2027-01-02T00:15:32Z"
-updated = "2027-01-02T03:27:06Z"
+updated = "2027-01-02T03:28:24Z"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**"]
 
@@ -18,7 +18,7 @@ bound = true
 
 [[acceptance]]
 text = "the stages of a sense_chain and the on of an axis take a path into an instance and reach the part of the flat board"
-bound = false
+bound = true
 +++
 
 Standalone: split from ~2NCXJAX: loaded_by is not read by the front yet; stage and axis on paths are not tested
