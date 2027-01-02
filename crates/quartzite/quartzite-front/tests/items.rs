@@ -458,8 +458,8 @@ fn a_read_item_yields_to_every_other_finding_and_a_name_is_declared_once() {
         "a claim after a const",
     );
     assert_eq!(r.form, "claim", "{r}");
-    let r = refused(blinky_with("const a = 1;\nconst a = 2;\n"), "twice");
-    assert!(r.what.contains("declared twice"), "{r}");
+    let at = taken(blinky_with("const a = 1;\nconst a = 2;\n"), "twice");
+    assert!(at.contains("a"), "{at}");
 }
 
 // Q07104: an MCU pin the board lists `nc` with no board line and no policy entry (16.2).
@@ -821,4 +821,97 @@ fn the_accept_forms_of_the_set_name_cases_are_read() {
     ] {
         blinky_with(item).unwrap_or_else(|e| panic!("{item}: {e:?}"));
     }
+}
+
+// ~VWH9X8C (N14-L443, cuprite C53126 for the same rule): a name means one thing. A second place
+// that takes a name is refused as `C53126 block_name_taken` at the second place, naming both.
+fn taken(got: Result<Items, FrontFailure>, what: &str) -> String {
+    let ds = match got {
+        Err(FrontFailure::User(ds)) => ds,
+        other => panic!("{what}: want a finding, got {other:?}"),
+    };
+    let codes: Vec<String> = ds.iter().map(|d| d.code().to_string()).collect();
+    assert_eq!(codes, ["C53126"], "{what}");
+    format!("{:?}", ds[0])
+}
+
+fn line_of(src: &str, word: &str) -> usize {
+    1 + src
+        .lines()
+        .position(|l| l.contains(word))
+        .unwrap_or_else(|| panic!("{word}"))
+}
+
+#[test]
+fn a_name_declared_twice_names_both_places() {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    let first = line_of(&src, "task blink");
+    let at = taken(
+        blinky_with("task blink(led: Pin[Output]) { led.set(true); }\n"),
+        "a task twice",
+    );
+    assert!(at.contains(&format!("blinky.qz:{first}")), "{at}");
+    assert!(
+        at.contains(&format!("line: {}", src.lines().count() + 1)),
+        "{at}"
+    );
+}
+
+#[test]
+fn a_name_declared_in_two_files_names_both_places() {
+    let (facts, board) = world();
+    let one = read(BLINKY);
+    let two = b"task blink(led: Pin[Output]) { led.set(true); }\n";
+    let sources = [
+        File {
+            path: "blinky.qz",
+            bytes: &one,
+        },
+        File {
+            path: "more.qz",
+            bytes: two,
+        },
+    ];
+    let got = check_program(&Symbol::new("blinky"), &sources, &board, &facts).map(|c| c.items);
+    let at = taken(got, "a task in two files");
+    assert!(at.contains("more.qz"), "{at}");
+    assert!(at.contains("blinky.qz"), "{at}");
+}
+
+#[test]
+fn a_let_twice_in_one_body_names_both_places() {
+    let at = taken(
+        blinky_with(
+            "task two(led: Pin[Output]) {\n    let k = 1;\n    let k = 2;\n    led.set(true);\n}\n",
+        ),
+        "a let twice",
+    );
+    assert!(at.contains("k"), "{at}");
+}
+
+#[test]
+fn a_let_with_the_name_of_a_parameter_names_both_places() {
+    let at = taken(
+        blinky_with("task two(led: Pin[Output]) {\n    let led = 2;\n    led.set(true);\n}\n"),
+        "a let over a parameter",
+    );
+    assert!(at.contains("led"), "{at}");
+}
+
+#[test]
+fn a_let_twice_in_one_fn_body_names_both_places() {
+    let at = taken(
+        blinky_with("fn g(a: u8) -> u8 { let k = 1; let k = 2; return k; }\n"),
+        "a fn body",
+    );
+    assert!(at.contains("k"), "{at}");
+}
+
+#[test]
+fn a_let_with_the_name_of_a_fn_parameter_names_both_places() {
+    let at = taken(
+        blinky_with("fn f(a: u8) -> u8 { let a = 1; return a; }\n"),
+        "a fn let over a parameter",
+    );
+    assert!(at.contains("a"), "{at}");
 }

@@ -1,0 +1,11 @@
+schema = 1
+code = "C53126"
+slug = "block_name_taken"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:2:6"
+message_contains = ["blink", "1", "2"]
+witness = { name = "blink", scope = "the program" }
+[accept]
+allow = []

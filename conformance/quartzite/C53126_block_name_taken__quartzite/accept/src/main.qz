@@ -1,0 +1,2 @@
+task blink(led: Pin[Output]) { led.set(true); }
+task fade(led: Pin[Output]) { led.set(false); }
