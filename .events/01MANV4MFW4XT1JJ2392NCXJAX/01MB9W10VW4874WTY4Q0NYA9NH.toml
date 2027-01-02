@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "acceptance narrowed; host and sense_chain stages moved to ~5REQ316"
+at = "2027-01-02T00:15:38Z"
+actor = "logandapp"
+rev = 1

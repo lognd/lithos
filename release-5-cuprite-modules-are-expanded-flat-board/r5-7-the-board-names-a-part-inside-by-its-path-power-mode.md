@@ -2,14 +2,14 @@
 id = "01MANV4MFW4XT1JJ2392NCXJAX"
 title = "R5-7 the board names a part inside by its path: power_mode, axis, refdes, bond, boot, sense_chain, assumed on an instance"
 type = "task"
-category = "in-progress"
+category = "todo"
 priority = "medium"
 class = "expedite"
 points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:19Z"
-updated = "2027-01-02T00:15:28Z"
+updated = "2027-01-02T00:15:38Z"
 idempotency_key = "designer-r5-7"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**"]
