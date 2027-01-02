@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/NRGQCM5; scope: design, tools/layer_lint.py, tools/tests/test_layer_lint.py; ttl 7200s"
+at = "2027-01-02T08:54:06Z"
+actor = "logandapp"
+rev = 1
