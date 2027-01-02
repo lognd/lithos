@@ -9,7 +9,7 @@ points = 1
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:10Z"
-updated = "2027-01-02T09:09:26Z"
+updated = "2027-01-02T09:49:03Z"
 idempotency_key = "plan-1-0-F-098"
 aliases = ["plan F-098"]
 labels = ["1.0", "area-f"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/qz/src/workspace.rs", "crates/quartzite/quartzite-fro
 
 [[acceptance]]
 text = "`use std.nonsense.{foo};`, `use nowhere.lib.{foo};`, `use std.control.{pidd};` and `use std.control.*;` exit 1 at the part that does not exist (all exit 0 today); `use std.control.{pid};` passes."
-bound = false
+bound = true
 +++
 
 Part of: A name means one thing, and an unknown one is answered with the nearest.
