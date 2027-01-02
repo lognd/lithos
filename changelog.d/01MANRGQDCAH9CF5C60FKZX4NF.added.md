@@ -1,0 +1,1 @@
+The old fixed-point spellings sq<m, n>, uq<m, n> and fixed<iW, n> are refused with R25224 fixed_point_spelling, which says what each reading is and asks which is meant; a stored integer over 64 bits is R25223 int_width_invalid.
