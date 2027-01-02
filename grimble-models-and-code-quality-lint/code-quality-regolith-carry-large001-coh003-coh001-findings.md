@@ -2,7 +2,7 @@
 id = "01MB94QKC19M0T23G14YYNHZZC"
 title = "Code quality: regolith-carry LARGE001, COH003, COH001 findings"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "low"
 class = "expedite"
 points = 3
