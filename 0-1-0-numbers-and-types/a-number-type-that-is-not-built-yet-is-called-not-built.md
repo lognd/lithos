@@ -2,14 +2,14 @@
 id = "01MAP50DX0P4RR8PG1W1KSZXQD"
 title = "A number type that is not built yet is called not built, never unknown"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 parent = "01MAP4Z7WEFRGT0HZ5J31HK596"
 reporter = "logandapp"
 created = "2026-12-25T08:27:47Z"
-updated = "2027-01-02T09:58:12Z"
+updated = "2027-01-02T09:58:13Z"
 idempotency_key = "plan-1-0-N-004"
 aliases = ["plan N-004"]
 labels = ["1.0", "area-n"]
