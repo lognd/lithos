@@ -9,7 +9,7 @@ points = 1
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:21Z"
-updated = "2027-01-02T03:37:31Z"
+updated = "2027-01-02T04:07:39Z"
 idempotency_key = "designer-r5-9"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-board/**"]
@@ -20,7 +20,7 @@ target = "01MANV4DC6EEQ8DH3Z8R5NNEBY"
 
 [[acceptance]]
 text = "C51002_bus_rise_time_slow__two_pieces_of_copper and C50302_pull_path_count__one_pin leave NOT_RUN and pass on both sides"
-bound = false
+bound = true
 +++
 
 Rules: 7.3 Objects (parasitic), 7.5 E3. No module in it. pull_rise.rs reads the first parasitic line of a net and no other today, so a second line hides capacitance. Red tests: the two cases.
