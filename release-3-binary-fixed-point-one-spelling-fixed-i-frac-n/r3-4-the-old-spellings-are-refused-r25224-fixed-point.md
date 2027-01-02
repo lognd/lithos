@@ -2,14 +2,14 @@
 id = "01MANRGQDCAH9CF5C60FKZX4NF"
 title = "R3-4 the old spellings are refused: R25224 fixed_point_spelling, R25223 fixed_width_over_64"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2027-01-02T17:44:43Z"
+updated = "2027-01-02T17:44:44Z"
 idempotency_key = "designer-r3-4"
 labels = ["designer-r3", "standalone", "creates:conformance/lithos/R25224_*/**"]
 scope = ["crates/quartzite/quartzite-front/**", "docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "conformance/lithos/R25223_*/**", "conformance/lithos/R25224_*/**"]
