@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [4, 6]
+captured_at = "2027-01-02T08:51:11Z"
+digest = "a24f08c405b148b6766b656f3e32c2ede313acbf02bf4aced2c20e04b9f4113b"
+exit_code = 0
+head = "fbc5b9d33d3900497983671cfa958b3c6e07d33e"
+passed = true
+provider = "command"
+ref = "grimble approve flows --dry-run --reason list"
+size = 54067
+status = "measured"
+uri = "dir:.git/frob/artifacts/a24f08c405b148b6766b656f3e32c2ede313acbf02bf4aced2c20e04b9f4113b"
+at = "2027-01-02T08:51:11Z"
+actor = "logandapp"
+rev = 1
