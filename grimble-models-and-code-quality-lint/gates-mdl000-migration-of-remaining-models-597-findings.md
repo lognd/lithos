@@ -9,9 +9,9 @@ points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-25T07:00:34Z"
-updated = "2027-01-02T08:35:13Z"
+updated = "2027-01-02T08:48:52Z"
 labels = ["gates"]
-scope = ["design"]
+scope = ["design", "tools/layer_lint.py", "tools/tests/test_layer_lint.py"]
 
 [[acceptance]]
 text = "the gate reports 0 MDL000 findings (597 at filing) across the remaining models"

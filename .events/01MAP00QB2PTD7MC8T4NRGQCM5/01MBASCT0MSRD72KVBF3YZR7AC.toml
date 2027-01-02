@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["design"]
+new = ["design", "tools/layer_lint.py", "tools/tests/test_layer_lint.py"]
+at = "2027-01-02T08:48:52Z"
+actor = "logandapp"
+rev = 1
