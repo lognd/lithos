@@ -9,7 +9,7 @@ points = 1
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:08Z"
-updated = "2027-01-02T06:44:22Z"
+updated = "2027-01-02T07:04:23Z"
 idempotency_key = "plan-1-0-F-094"
 aliases = ["plan F-094"]
 labels = ["1.0", "area-f"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/
 
 [[acceptance]]
 text = "`task blink` twice in one file or in two, `let k` twice in one body and a `let` with the name of a parameter are refused at the second place, naming the first. Today the first two are `not built` and the last two are accepted."
-bound = false
+bound = true
 +++
 
 Part of: A name means one thing, and an unknown one is answered with the nearest.
