@@ -9,7 +9,7 @@ points = 2
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:39Z"
-updated = "2027-01-02T06:03:54Z"
+updated = "2027-01-02T06:25:55Z"
 idempotency_key = "plan-1-0-U-020"
 aliases = ["plan U-020"]
 labels = ["1.0", "area-u"]
@@ -17,7 +17,7 @@ scope = ["crates/cuprite/cuprite-board/src/netlist.rs", "conformance/cuprite/C52
 
 [[acceptance]]
 text = "`pb9 as i2c1.sda` on one net and `pb7 as i2c1.sda` on another is C52202 at the second and names both pins; one pin bound to two functions is refused; a strap pin that also carries a programmed boot fact is refused; the ten examples pass."
-bound = false
+bound = true
 +++
 
 Part of: cup reads every number of a part file and of a board that one of its rules needs.
