@@ -80,9 +80,10 @@ EXT_TAG = {'.qz': 'quartzite', '.qzp': 'qzp', '.qzf': 'qzp', '.gln': 'galena', '
 # A corpus refuse file of one of these must still parse and pass the CST checks here; the diagnostic itself is held by
 # `crates/regolith/regolith-syntax/tests/corpus.rs`. The set is closed: implementing a code removes it.
 NOT_EMITTED = frozenset({'R10105', 'R10107', 'R10202', 'R10203', 'R10207'})
-# R10201 cases whose refusal (a tight `<` with no type arguments, a token left after type arguments) is held by
-# `regolith-syntax` alone: the PEG accepts the file. Other R10201 cases stay checked here.
-NOT_EMITTED_CASES = ('R10201_syntax_unexpected__tight_lt/', 'R10201_syntax_unexpected__type_args_junk/')
+# R10201 cases whose refusal (a tight `<` with no type arguments, a token left after type arguments, a fraction wider
+# than its integer) is held by `regolith-syntax` or the quartzite front alone: the PEG accepts the file. Other R10201 cases stay checked here.
+NOT_EMITTED_CASES = ('R10201_syntax_unexpected__tight_lt/', 'R10201_syntax_unexpected__type_args_junk/',
+                     'R10201_syntax_unexpected__fixed_fraction_over_width/')   # the last: a well-formed type, refused by the quartzite front (R3-2)
 
 def corpus_blocks(croot):
     """lithos addition (ticket QCF4TWP): every source file under a conformance root as one block. A file is expected to

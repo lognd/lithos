@@ -78,21 +78,22 @@ pub(super) fn find(text: &str) -> Option<Found> {
         }
         let end = i + b[i..].iter().take_while(|c| is_word(**c)).count();
         let word = &text[i..end];
-        if matches!(word, "sq" | "uq" | "fixed") && text[end..].starts_with('<') {
-            if let Some((a, z)) = args_at(text, end) {
-                let args = split_args(&text[a..z]);
-                let whole = (i, z + 1);
-                let found = match (word, args.as_slice()) {
-                    ("sq" | "uq", [m, n]) => match (digits(m), digits(n)) {
-                        (Some(m), Some(n)) => quarter(text, whole, word == "sq", m, n),
-                        _ => None,
-                    },
-                    ("fixed", [repr, scale]) => fixed(text, whole, repr, scale),
+        if matches!(word, "sq" | "uq" | "fixed")
+            && text[end..].starts_with('<')
+            && let Some((a, z)) = args_at(text, end)
+        {
+            let args = split_args(&text[a..z]);
+            let whole = (i, z + 1);
+            let found = match (word, args.as_slice()) {
+                ("sq" | "uq", [m, n]) => match (digits(m), digits(n)) {
+                    (Some(m), Some(n)) => quarter(text, whole, word == "sq", m, n),
                     _ => None,
-                };
-                if found.is_some() {
-                    return found;
-                }
+                },
+                ("fixed", [repr, scale]) => fixed(text, whole, repr, scale),
+                _ => None,
+            };
+            if found.is_some() {
+                return found;
             }
         }
         i = end;
@@ -205,26 +206,26 @@ fn range(lo: i128, hi: i128, n: u32, base: u32) -> String {
 }
 
 /// `m / base^n` as an exact decimal text (`8191.75`), or the quotient written out when it does not fit.
-fn scaled(m: i128, n: u32, base: u32) -> String {
-    let neg = m < 0;
-    let a = m.unsigned_abs();
+fn scaled(mantissa: i128, places: u32, base: u32) -> String {
+    let neg = mantissa < 0;
+    let mag = mantissa.unsigned_abs();
     let exact = (|| {
-        let (num, places) = if base == 10 {
-            (a, n)
+        let num = if base == 10 {
+            mag
         } else {
-            (a.checked_mul(5u128.checked_pow(n)?)?, n)
+            mag.checked_mul(5u128.checked_pow(places)?)?
         };
-        let p = 10u128.checked_pow(places)?;
-        let (whole, frac) = (num / p, num % p);
-        let mut s = whole.to_string();
+        let tens = 10u128.checked_pow(places)?;
+        let (whole, frac) = (num / tens, num % tens);
+        let mut text = whole.to_string();
         if frac != 0 {
-            let f = format!("{frac:0>width$}", width = places as usize);
-            s.push('.');
-            s.push_str(f.trim_end_matches('0'));
+            let digits = format!("{frac:0>width$}", width = places as usize);
+            text.push('.');
+            text.push_str(digits.trim_end_matches('0'));
         }
-        Some(s)
+        Some(text)
     })();
-    let body = exact.unwrap_or_else(|| format!("{a}/{base}^{n}"));
+    let body = exact.unwrap_or_else(|| format!("{mag}/{base}^{places}"));
     if neg { format!("-{body}") } else { body }
 }
 
