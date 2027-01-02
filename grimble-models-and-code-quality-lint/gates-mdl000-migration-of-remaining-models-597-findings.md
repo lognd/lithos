@@ -9,7 +9,7 @@ points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-25T07:00:34Z"
-updated = "2027-01-02T08:54:06Z"
+updated = "2027-01-02T08:54:15Z"
 labels = ["gates"]
 scope = ["design", "tools/layer_lint.py", "tools/tests/test_layer_lint.py"]
 
@@ -35,7 +35,7 @@ bound = true
 
 [[acceptance]]
 text = "SYS013 has no undeclared error except the two test-only dev edges qz tests -> cuprite-board and qz tests -> lithos-conformance, which are filed as a follow-up (~1DHZZ7N); every other flow is declared"
-bound = false
+bound = true
 +++
 
 Split note: later split per crate.
