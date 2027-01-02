@@ -2,7 +2,8 @@
 id = "01MANRGQMB7BRCR30M9BKPM9EC"
 title = "R3-5 u32 and u64, i64 as the stored integer of a binary fixed"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 3
