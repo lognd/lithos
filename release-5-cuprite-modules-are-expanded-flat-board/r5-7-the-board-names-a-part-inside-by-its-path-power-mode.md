@@ -2,7 +2,8 @@
 id = "01MANV4MFW4XT1JJ2392NCXJAX"
 title = "R5-7 the board names a part inside by its path: power_mode, axis, refdes, bond, boot, sense_chain, assumed on an instance"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
