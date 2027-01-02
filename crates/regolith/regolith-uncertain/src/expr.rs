@@ -120,33 +120,47 @@ impl BandExpr {
     }
 }
 
+/// The unit-disc point of a `Disc(u, v)` coefficient: `(u, v)` scaled onto the rim.
+fn disc_point(u: &Exact, v: &Exact) -> (Exact, Exact) {
+    let n = radd(&abs(u), &abs(v));
+    if n.is_zero() {
+        (Exact::zero(), Exact::zero())
+    } else if u.pi_pow() == v.pi_pow() {
+        (div(u, &n), div(v, &n))
+    } else if abs(u) >= abs(v) {
+        // mixed pi powers: the rim point of the dominant coordinate (exact)
+        (Exact::from_int(i64::from(u.signum())), Exact::zero())
+    } else {
+        (Exact::zero(), Exact::from_int(i64::from(v.signum())))
+    }
+}
+
+/// `e` on the upper side, `-e` on the lower side.
+fn on_side(e: Exact, upper: bool) -> Exact {
+    if upper { e } else { -e }
+}
+
+/// The witness coordinates of one coefficient: one for a box, two for a disc.
+fn coef_point(coef: &Coef, upper: bool) -> Vec<Exact> {
+    match coef {
+        Coef::Box(a) => vec![on_side(Exact::from_int(i64::from(a.signum())), upper)],
+        Coef::Disc(u, v) => {
+            let (pu, pv) = disc_point(u, v);
+            vec![on_side(pu, upper), on_side(pv, upper)]
+        }
+    }
+}
+
 /// The upper witness point `p+` (or `p-` when `upper` is false) of a band (lithos 4.4).
 fn witness(x: &Band<()>, upper: bool) -> Vec<(SourceId, Exact)> {
-    let flip = |e: Exact| if upper { e } else { -e };
     let mut out = Vec::new();
     for (id, t) in x.terms() {
-        if t.class != SourceClass::Design {
-            continue;
-        }
-        match &t.coef {
-            Coef::Box(a) => out.push((id.clone(), flip(Exact::from_int(i64::from(a.signum()))))),
-            Coef::Disc(u, v) => {
-                let n = radd(&abs(u), &abs(v));
-                let (pu, pv) = if n.is_zero() {
-                    (Exact::zero(), Exact::zero())
-                } else if u.pi_pow() == v.pi_pow() {
-                    (div(u, &n), div(v, &n))
-                } else {
-                    // mixed pi powers: the rim point of the dominant coordinate (exact)
-                    if abs(u) >= abs(v) {
-                        (Exact::from_int(i64::from(u.signum())), Exact::zero())
-                    } else {
-                        (Exact::zero(), Exact::from_int(i64::from(v.signum())))
-                    }
-                };
-                out.push((id.clone(), flip(pu)));
-                out.push((id.clone(), flip(pv)));
-            }
+        if t.class == SourceClass::Design {
+            out.extend(
+                coef_point(&t.coef, upper)
+                    .into_iter()
+                    .map(|e| (id.clone(), e)),
+            );
         }
     }
     out

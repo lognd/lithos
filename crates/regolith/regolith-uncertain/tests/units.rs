@@ -122,12 +122,16 @@ fn powers_compose_dimensions() {
 }
 
 #[test]
-fn transcendental_operands_must_be_dimensionless() {
+fn transcendental_operands_with_a_dimension_are_refused() {
     let v = boxed("1", "v", "0.1", "V");
     for f in [ElemFn::Exp, ElemFn::Ln, ElemFn::Sin, ElemFn::Cos] {
         let e = v.apply::<()>(f).unwrap_err();
         assert_eq!(e.code(), Some("R25301 kind_mismatch"), "{f:?}: {e:?}");
     }
+}
+
+#[test]
+fn a_dimensionless_operand_gives_a_dimensionless_exp() {
     let x = boxed("1", "x", "0.1", "1");
     let y: Band<()> = x.apply(ElemFn::Exp).unwrap();
     assert!(y.dim().is_dimensionless());
