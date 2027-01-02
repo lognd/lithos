@@ -66,10 +66,9 @@ fn strap_pads(board: &Board, pins: &Pins, part: &str) -> Result<(), Failure> {
     };
     for n in board.nets.iter().filter(|n| n.ty == "strap") {
         for m in n.members.iter().filter(|m| m.part == part) {
-            let signal = facet
-                .af
-                .get(&m.pin)
-                .is_some_and(|row| row.iter().any(|f| !BUILT_IN_ROWS.contains(&f.as_str())));
+            let signal = facet.af.iter().any(|(pin, row)| {
+                *pin == m.pin && row.iter().any(|f| !BUILT_IN_ROWS.contains(&f.as_str()))
+            });
             if signal {
                 let pad = format!("{part}.{}", m.pin);
                 let what = format!("pad {pad} is a strap and a programmed boot pad");
