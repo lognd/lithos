@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "done"
+at = "2027-01-02T04:10:17Z"
+actor = "logandapp"
+rev = 1

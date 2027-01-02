@@ -2,7 +2,8 @@
 id = "01MANV4PGCYQHY401JZBG7MGDD"
 title = "R5-9 two rules on nets: parasitic lines that name one net add, an open_drain net of one pin owes no pull"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
