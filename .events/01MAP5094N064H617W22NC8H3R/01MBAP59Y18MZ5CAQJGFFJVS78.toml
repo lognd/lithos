@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-02T07:52:18Z"
+digest = "cd2af589a75252def0901e20fb0e87212fccc3b07de67fb2d599624a2647d168"
+exit_code = 0
+head = "bf457c1d10ec0c0bd1c75e109b2336981f872a61"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID bcbcc9f6-6666-4e43-bb05-ed13fefb8d44 with nextest profile: default
+    Starting 1 test across 232 binaries (2162 tests skipped)
+        PASS [   0.217s] lithos-conformance::corpus every_case_stanza_parses_and_lints
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.220s] 1 test run: 1 passed, 2162 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "every_case_stanza_parses_and_lints"
+size = 558
+status = "measured"
+test_count = 1
+tests_digest = "6c2b7c2b7353a562b200521e8decedb267b982623448acc6ad7836c76b3a2ea4"
+at = "2027-01-02T07:52:18Z"
+actor = "logandapp"
+rev = 1
