@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2027-01-02T00:45:45Z"
+digest = "f542bb800096d857a8026c4e6738474e53041a9928c564ccc5596cbd3d1db60d"
+exit_code = 0
+head = "abce8cbf39149a54c16d0cfc9824000f053b1d06"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 5d31f25d-7b40-4255-a8e4-4496fd7b730a with nextest profile: default
+    Starting 1 test across 229 binaries (2131 tests skipped)
+        PASS [   0.207s] cuprite-board::paths_inside power_mode_takes_a_path
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.210s] 1 test run: 1 passed, 2131 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "power_mode_takes_a_path"
+size = 548
+status = "measured"
+test_count = 1
+tests_digest = "fa725e637148a439492792d1bf9bcdb706b1fa29bda806a0ceb665356d154a8e"
+at = "2027-01-02T00:45:45Z"
+actor = "logandapp"
+rev = 1

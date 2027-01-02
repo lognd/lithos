@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:19Z"
-updated = "2027-01-02T00:44:48Z"
+updated = "2027-01-02T00:45:45Z"
 idempotency_key = "designer-r5-7"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "power_mode run { l1.q1: run }, axis gangs, refdes parts, the at of a bond and a boot record take a path into an instance and reach the part of the flat board"
-bound = false
+bound = true
 +++
 
 Rules: 7.3 What a module may hold, 7.3a, 7.5 E16. Today power_mode with a path is not built and refdes with a path is C53120. Red tests: power_mode_takes_a_path; refdes_takes_a_path; bond_at_a_part_inside; boot_of_a_part_inside; waiver_on_an_instance_covers_its_nets.
