@@ -408,30 +408,13 @@ pub fn select_program<'a>(
     })
 }
 
-/// The nearest of `known` to `name` within two edits, for the `Nearest:` note.
+/// A name of `known` that is a prefix of `name` or holds it, for the `Nearest:` note.
 fn nearest<'a>(name: &str, known: &[&'a str]) -> Option<&'a str> {
-    fn dist(a: &str, b: &str) -> usize {
-        let b: Vec<char> = b.chars().collect();
-        let mut row: Vec<usize> = (0..=b.len()).collect();
-        for (i, ca) in a.chars().enumerate() {
-            let mut prev = row[0];
-            row[0] = i + 1;
-            for (j, cb) in b.iter().enumerate() {
-                let cur = row[j + 1];
-                row[j + 1] = (prev + usize::from(ca != *cb)).min(row[j] + 1).min(cur + 1);
-                prev = cur;
-            }
-        }
-        row[b.len()]
-    }
     known
         .iter()
-        .map(|k| (dist(name, k), *k))
-        .filter(|(d, _)| *d <= 2)
-        .min()
-        .map(|(_, k)| k)
+        .find(|k| name.len() > 1 && (k.starts_with(name) || name.starts_with(**k)))
+        .copied()
 }
-
 /// `R26003 subject_unresolved` for each part of a path `use` that names nothing (lithos 3.6
 /// Imports): a package, module or item that does not exist, or the wildcard, which has no form.
 fn unresolved_uses(src: &File<'_>, roots: &[String]) -> Vec<Diagnostic> {
