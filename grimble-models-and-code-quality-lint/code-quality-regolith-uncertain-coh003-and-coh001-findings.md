@@ -9,7 +9,7 @@ points = 1
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:36Z"
-updated = "2027-01-02T01:24:59Z"
+updated = "2027-01-02T01:25:04Z"
 idempotency_key = "split-W9V35W6-regolith-uncertain"
 scope = ["crates/regolith/regolith-uncertain/**"]
 
