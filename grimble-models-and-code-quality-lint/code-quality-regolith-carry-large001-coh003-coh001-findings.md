@@ -4,11 +4,12 @@ title = "Code quality: regolith-carry LARGE001, COH003, COH001 findings"
 type = "chore"
 category = "todo"
 priority = "low"
+class = "expedite"
 points = 3
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:32Z"
-updated = "2027-01-01T17:28:32Z"
+updated = "2027-01-02T02:04:09Z"
 idempotency_key = "split-W9V35W6-regolith-carry"
 scope = ["crates/regolith/regolith-carry/**"]
 
