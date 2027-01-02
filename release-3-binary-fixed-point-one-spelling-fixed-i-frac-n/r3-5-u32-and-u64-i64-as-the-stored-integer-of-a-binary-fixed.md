@@ -9,7 +9,7 @@ points = 3
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2027-01-02T17:35:48Z"
+updated = "2027-01-02T17:35:52Z"
 idempotency_key = "designer-r3-5"
 labels = ["designer-r3", "standalone"]
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "changelog.d/01MBA0WIDE5TORED1NTEGERS0A1.added.md", "crates/quartzite/qz/tests/examples.rs", "changelog.d/01MBA0W5K3R9T2XB7C4D6E8F1G.added.md"]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "fixed<u32, frac: 32>, fixed<i64, frac: 40> and fixed<u64, frac: 64> are read as a parameter and a .to(..) target in a fn with the exact intervals of quartzite 8.1.1, add and convert in a fn; fixed<u32, frac: n> and fixed<i64, frac: n> are read as a task static (compare, add and u64 in a task: ~N51ZEAH)"
-bound = false
+bound = true
 +++
 
 Answer (d) of message 0019: a gap between text and reader that is older than this release. May wait behind the other releases. Red test: wide_stored_integers.
