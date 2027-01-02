@@ -459,7 +459,7 @@ fn a_read_item_yields_to_every_other_finding_and_a_name_is_declared_once() {
     );
     assert_eq!(r.form, "claim", "{r}");
     let at = taken(blinky_with("const a = 1;\nconst a = 2;\n"), "twice");
-    assert!(at.contains("a"), "{at}");
+    assert!(at.contains("(\"name\", \"a\")"), "{at}");
 }
 
 // Q07104: an MCU pin the board lists `nc` with no board line and no policy entry (16.2).
@@ -886,7 +886,7 @@ fn a_let_twice_in_one_body_names_both_places() {
         ),
         "a let twice",
     );
-    assert!(at.contains("k"), "{at}");
+    assert!(at.contains("(\"name\", \"k\")"), "{at}");
 }
 
 #[test]
@@ -904,7 +904,7 @@ fn a_let_twice_in_one_fn_body_names_both_places() {
         blinky_with("fn g(a: u8) -> u8 { let k = 1; let k = 2; return k; }\n"),
         "a fn body",
     );
-    assert!(at.contains("k"), "{at}");
+    assert!(at.contains("(\"name\", \"k\")"), "{at}");
 }
 
 #[test]
@@ -913,5 +913,5 @@ fn a_let_with_the_name_of_a_fn_parameter_names_both_places() {
         blinky_with("fn f(a: u8) -> u8 { let a = 1; return a; }\n"),
         "a fn let over a parameter",
     );
-    assert!(at.contains("a"), "{at}");
+    assert!(at.contains("(\"name\", \"a\")"), "{at}");
 }
