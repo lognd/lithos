@@ -215,12 +215,8 @@ fn with_nets_inside(waiver: &str) -> String {
 }
 
 #[test]
-fn waiver_on_an_instance_covers_its_nets() {
+fn nets_inside_an_instance_and_its_siblings_are_read_bare() {
     let bare = compile_with(&facets("", ""), &with_nets_inside("")).expect("compiles");
-    let waived = compile_with(&facets("", ""), &with_nets_inside(WAIVER)).expect("compiles");
-    // The waiver on `m1` covers the nets `m1.n1` and `m1.n2`: the row of `m1.s` goes. The rows
-    // of the parent (`s`) and of the sibling `m10` (a name that begins with `m1` but not `m1.`)
-    // stay.
     assert_eq!(
         unproved_e16(&bare),
         [
@@ -231,6 +227,14 @@ fn waiver_on_an_instance_covers_its_nets() {
         "{:?}",
         bare.erc
     );
+}
+
+#[test]
+fn waiver_on_an_instance_covers_its_nets() {
+    let waived = compile_with(&facets("", ""), &with_nets_inside(WAIVER)).expect("compiles");
+    // The waiver on `m1` covers the nets `m1.n1` and `m1.n2`: the row of `m1.s` goes. The rows
+    // of the parent (`s`) and of the sibling `m10` (a name that begins with `m1` but not `m1.`)
+    // stay.
     assert_eq!(
         unproved_e16(&waived),
         [
