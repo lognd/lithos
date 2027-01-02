@@ -4,10 +4,11 @@ title = "R5-7b a path into an instance for host(..), sense_chain stages and the 
 type = "task"
 category = "todo"
 priority = "medium"
+class = "expedite"
 points = 3
 reporter = "logandapp"
 created = "2027-01-02T00:15:32Z"
-updated = "2027-01-02T00:15:32Z"
+updated = "2027-01-02T02:38:00Z"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**"]
 
