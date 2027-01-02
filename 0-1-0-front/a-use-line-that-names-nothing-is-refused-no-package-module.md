@@ -9,11 +9,11 @@ points = 1
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:10Z"
-updated = "2027-01-02T09:05:58Z"
+updated = "2027-01-02T09:09:26Z"
 idempotency_key = "plan-1-0-F-098"
 aliases = ["plan F-098"]
 labels = ["1.0", "area-f"]
-scope = ["crates/quartzite/qz/src/workspace.rs", "crates/quartzite/quartzite-front/src/check/mod.rs", "crates/quartzite/qz/tests/workspace.rs"]
+scope = ["crates/quartzite/qz/src/workspace.rs", "crates/quartzite/quartzite-front/src/check/mod.rs", "crates/quartzite/qz/tests/workspace.rs", "crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/qz/src/select.rs"]
 
 [[acceptance]]
 text = "`use std.nonsense.{foo};`, `use nowhere.lib.{foo};`, `use std.control.{pidd};` and `use std.control.*;` exit 1 at the part that does not exist (all exit 0 today); `use std.control.{pid};` passes."
