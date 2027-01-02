@@ -1015,20 +1015,31 @@ impl<'a> Reading<'a> {
         }
     }
 
-    /// `R20201 name_unresolved` for a type name of an item that is no std type and no `layout`.
-    fn resolve_type_names(&self, rd: &mut Rd<'_>) {
+    /// `R20201 name_unresolved` for a type name of an item that is no std type and no `layout`; a
+    /// number type that is not built yet is the refusal of the first such name instead (~1KSZXQD).
+    fn resolve_type_names(&self, rd: &mut Rd<'_>) -> Option<Refusal> {
         let layouts: Vec<Symbol> = self.layouts.iter().map(|l| l.name.clone()).collect();
+        let mut unbuilt: Option<Refusal> = None;
         let mut at = |ty: &crate::types::DeclTy, span: &regolith_diag::Span| {
-            if let Some(n) = decl::unresolved(ty, &layouts) {
-                rd.diag_at(
-                    "R20201",
-                    span.clone(),
-                    format!(
-                        "the type `{}` is neither a std type nor a `layout` of the program",
-                        n.as_str()
-                    ),
-                );
+            let Some(n) = decl::unresolved(ty, &layouts) else {
+                return;
+            };
+            let name = n.as_str();
+            if decl::unbuilt_number(name) {
+                unbuilt.get_or_insert_with(|| Refusal {
+                    form: name.to_owned(),
+                    span: span.clone(),
+                    what: format!("the type `{name}` is not built"),
+                });
+                return;
             }
+            let note = match decl::c_number_spelling(name) {
+                Some(fix) => format!("`{name}` is written `{fix}` here"),
+                None => {
+                    format!("the type `{name}` is neither a std type nor a `layout` of the program")
+                }
+            };
+            rd.diag_at("R20201", span.clone(), note);
         };
         for c in &self.consts {
             if let Some(t) = &c.ty {
@@ -1051,6 +1062,7 @@ impl<'a> Reading<'a> {
                 at(r, &f.span);
             }
         }
+        unbuilt
     }
 
     /// The items, cross-references resolved (`run` and `watch` to tasks, deadlines by policy).
@@ -1058,7 +1070,9 @@ impl<'a> Reading<'a> {
     /// # Errors
     /// The user findings of every file, or a defect.
     pub(crate) fn finish(mut self, rd: &mut Rd<'a>) -> Result<Items, FrontFailure> {
-        self.resolve_type_names(rd);
+        if let Some(r) = self.resolve_type_names(rd) {
+            return Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r)));
+        }
         self.check_error_sets(rd);
         rich::resolve(rd, &self.consts, &self.shared, &self.fns);
         let policy = self.policy.unwrap_or_else(|| Policy {

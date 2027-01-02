@@ -528,3 +528,28 @@ pub(super) fn read_fn(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<FnItem> {
         typed: None,
     })
 }
+
+/// A number type of lithos that this toolchain does not build yet (quartzite 3.1, 4.1, 9.1).
+pub(crate) fn unbuilt_number(name: &str) -> bool {
+    matches!(
+        name,
+        "u32" | "u64" | "i64" | "f32" | "f64" | "be16" | "be32" | "be64" | "le16" | "le32" | "le64"
+    )
+}
+
+/// The lithos spelling of a number type written as in C (1.7: `uint8_t` is written `u8` here).
+pub(crate) fn c_number_spelling(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "uint8_t" => "u8",
+        "uint16_t" => "u16",
+        "uint32_t" => "u32",
+        "uint64_t" => "u64",
+        "int8_t" => "i8",
+        "int16_t" => "i16",
+        "int32_t" | "int" => "i32",
+        "int64_t" => "i64",
+        "float" => "f32",
+        "double" => "f64",
+        _ => return None,
+    })
+}
