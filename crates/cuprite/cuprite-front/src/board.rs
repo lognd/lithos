@@ -1095,10 +1095,8 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
         match key {
             "mode" => (b.mode, b.straps) = boot_row(c)?,
             "loaded_by" => {
-                b.loaded_by = Some({
-                    host_word(c)?;
-                    host_args(c)?
-                })
+                host_word(c)?;
+                b.loaded_by = Some(host_args(c)?);
             }
             "debug" => {
                 c.word()?.clone_into(&mut b.debug);
