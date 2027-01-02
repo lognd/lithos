@@ -9,7 +9,7 @@ points = 3
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:37Z"
-updated = "2027-01-02T05:17:32Z"
+updated = "2027-01-02T05:40:48Z"
 idempotency_key = "plan-1-0-U-031"
 aliases = ["plan U-031"]
 labels = ["1.0", "area-u"]
@@ -17,7 +17,7 @@ scope = ["crates/cuprite/cuprite-board/src/contention.rs", "crates/cuprite/cupri
 
 [[acceptance]]
 text = "`net n: open_drain { a.o, b.o, c.i, r.p2 }` with two push-pull outputs is C50303 at `n`; cup accepts it today with exit 0 and does not list it as unchecked. The four cases of C50303 run, the ones behind a resistor, a resistor array and a level-shifting FET included; the ten examples pass."
-bound = false
+bound = true
 +++
 
 Part of: Every signal of a board has one driver and a defined level.
