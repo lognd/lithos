@@ -9,7 +9,7 @@ points = 1
 parent = "01MAP4YY7K3WZQSGJBCCN2R10N"
 reporter = "logandapp"
 created = "2026-12-25T08:27:45Z"
-updated = "2027-01-02T19:46:16Z"
+updated = "2027-01-02T20:07:12Z"
 idempotency_key = "plan-1-0-C-014"
 aliases = ["plan C-014"]
 labels = ["1.0", "area-c"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qu
 
 [[acceptance]]
 text = "With a second writer of `x`, `let a = x.read(); x.write(0);` is Q34134 at the write. `lock x { x = x + 1; }`, a task that only writes and a task that only reads stay accepted."
-bound = false
+bound = true
 +++
 
 Part of: Run lines are read in full and each context has one record.
