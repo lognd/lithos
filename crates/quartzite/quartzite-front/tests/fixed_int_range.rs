@@ -771,7 +771,7 @@ fn wide_stored_integers_add_in_a_fn() {
         .summary
         .unwrap_or_else(|| panic!("{:?} {:?}", r.diags, r.not_built));
     let f = &s.fields[0];
-    assert_eq!((f.lo, f.hi, f.scale.den), (0, U64_TOP, 1 << 32));
+    assert_eq!((f.lo, f.hi, f.scale.den), (0, 2 * U32_TOP, 1 << 32));
 }
 
 #[test]
@@ -783,7 +783,7 @@ fn wide_stored_integers_convert_to_a_finer_scale_in_a_fn() {
         .summary
         .unwrap_or_else(|| panic!("{:?} {:?}", r.diags, r.not_built));
     let f = &s.fields[0];
-    assert_eq!((f.lo, f.hi, f.scale.den), (I64_LO, I64_HI, 1 << 40));
+    assert_eq!((f.lo, f.hi, f.scale.den), (0, U32_TOP * 256, 1 << 40));
 }
 
 #[test]
@@ -820,7 +820,9 @@ fn wide_stored_integers_past_i64_are_not_built_in_a_task() {
     assert!(
         matches!(
             got,
-            Err(FrontFailure::Defect(quartzite_front::FrontDefect::UnsupportedAt(_)))
+            Err(FrontFailure::Defect(
+                quartzite_front::FrontDefect::UnsupportedAt(_)
+            ))
         ),
         "{got:?}"
     );

@@ -265,9 +265,9 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     }
     let inner = t.strip_prefix("fixed<")?.strip_suffix('>')?;
     let (repr, f) = inner.split_once(',')?;
-    let (lo, hi, frac) = match int(repr) {
+    let (lo, hi, frac) = match int(repr).or_else(|| wide_bounds(repr)) {
         Some((lo, hi)) => {
-            let f = scale_digits(f)?;
+            let f = scale_upto(64, f)?;
             frac_fits(lo, hi, f).then_some((lo, hi, f))?
         }
         None => fixed_int_read(repr, f)?,
@@ -288,6 +288,16 @@ fn int_bounds(s: &str) -> Option<(i64, i64)> {
         "i32" => (I32_LO, I32_HI),
         "u8" => (0, 255),
         "u16" => (0, 65535),
+        _ => return None,
+    })
+}
+
+/// The interval of a stored integer wider than the 32-bit body computes in, `u32` or `i64`: read only as the
+/// repr of a `fixed<.., frac: f>` (8.1.1, R3-5). `u64` does not fit `Num` and stays not built.
+fn wide_bounds(s: &str) -> Option<(i64, i64)> {
+    Some(match s {
+        "u32" => (0, i64::from(u32::MAX)),
+        "i64" => (i64::MIN, i64::MAX),
         _ => return None,
     })
 }
@@ -337,6 +347,11 @@ pub(super) fn misfit_stop(rd: &mut Rd<'_>, at: Span, text: &str) -> Option<Stop>
 /// the label `frac:` is the same scale.
 pub(super) fn scale_digits(f: &str) -> Option<u8> {
     scale_upto(31, f)
+}
+
+/// The scale of a `fixed<iW, frac: n>` or `fixed<uW, frac: n>`: digits only, at most 64 (the width check is the caller's).
+pub(super) fn scale_wide(f: &str) -> Option<u8> {
+    scale_upto(64, f)
 }
 
 /// A scale as written, `n` or `frac:n`, digits only, at most `max`.

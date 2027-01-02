@@ -283,7 +283,7 @@ fn strip<'a>(t: &'a str, head: &str) -> Option<&'a str> {
 
 fn int_range(w: &str) -> Option<(i128, i128)> {
     let (sg, bits) = (w.chars().next()?, w.get(1..)?.parse::<u32>().ok()?);
-    if bits == 0 || bits > 32 {
+    if bits == 0 || bits > 64 {
         return None;
     }
     match sg {
@@ -300,9 +300,10 @@ fn leaf(t: &str) -> Option<Leaf> {
         // `fixed<int<lo..=hi>, frac: f>` (8.1) is read by the one reader of `body.rs`, so a spelling is read
         // or refused alike in a task and in a `fn`
         let (lo, hi, f) = if let Some((lo, hi)) = int_range(w.trim()) {
-            let f = super::body::scale_digits(f)?;
-            let (blo, bhi) = (i64::try_from(lo).ok()?, i64::try_from(hi).ok()?);
-            if !super::body::frac_fits(blo, bhi, f) {
+            let f = super::body::scale_wide(f)?;
+            // signed `n <= W - 1`, unsigned `n <= W` (8.1.1)
+            let width = (hi - lo + 1).ilog2() - u32::from(lo < 0);
+            if u32::from(f) > width {
                 return None;
             }
             (lo, hi, i32::from(f))
