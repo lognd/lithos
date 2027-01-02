@@ -2,7 +2,8 @@
 id = "01MB94QMA60R3G7MP8WVQ560ZC"
 title = "Code quality: regolith-profile COH003 and COH001 findings"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "low"
 class = "expedite"
 points = 2
