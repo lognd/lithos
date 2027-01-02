@@ -36,11 +36,9 @@ const CHECKED: [&str; 38] = [
 /// `internal_node_split`, which refuses it under that code.
 ///
 /// Release 5 (N14-M254 to N14-M256): these wait for the expansion of modules (R5-4), the reader
-/// of `nc` (R5-2) and two rules on nets (R5-9). Each ticket takes its own out.
-const NOT_RUN: [&str; 7] = [
+/// of `nc` (R5-2). Each ticket takes its own out.
+const NOT_RUN: [&str; 5] = [
     "C50201_undriven_input__safe_behind_latch",
-    "C50302_pull_path_count__one_pin",
-    "C51002_bus_rise_time_slow__two_pieces_of_copper",
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50301_driver_contention__fpga_input_on_ground",
     "C50101_unconnected_pin__fpga_port_unbound",
