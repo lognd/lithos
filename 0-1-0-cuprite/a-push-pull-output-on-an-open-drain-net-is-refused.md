@@ -2,7 +2,7 @@
 id = "01MAP503GMY11B3Y8PV3KV61D2"
 title = "A push-pull output on an open-drain net is refused"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
