@@ -2,7 +2,8 @@
 id = "01MAP5094N064H617W22NC8H3R"
 title = "What 1.0 is, the rulings of its plan and the list of its codes stand in the repository"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 2
