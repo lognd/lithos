@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2027-01-02T00:46:01Z"
+digest = "ac9a3eaa47bc7cd696939e23fe11961fee1918bda5d2281ba6fc2c48adc949d6"
+exit_code = 0
+head = "abce8cbf39149a54c16d0cfc9824000f053b1d06"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID fc48a65d-9318-4465-979e-148998c7bb22 with nextest profile: default
+    Starting 1 test across 229 binaries (2131 tests skipped)
+        PASS [   0.180s] cuprite-board::paths_inside axis_gang_takes_a_path
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.184s] 1 test run: 1 passed, 2131 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "axis_gang_takes_a_path"
+size = 547
+status = "measured"
+test_count = 1
+tests_digest = "e22b822890b61cd89e180b93ee14b96f6f2f366b491ddef04d69c23ce549965d"
+at = "2027-01-02T00:46:01Z"
+actor = "logandapp"
+rev = 1
