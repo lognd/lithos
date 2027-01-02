@@ -2,7 +2,7 @@
 id = "01MAP00QB2PTD7MC8T4NRGQCM5"
 title = "gates: MDL000 migration of remaining models (597 findings)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 5
