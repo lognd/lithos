@@ -1154,8 +1154,8 @@ fn ledger(
     Ok(rows)
 }
 
-/// `Q34134 shared_rmw_split` (21.1, N14-Q174): a task writes a `shared` object it also read in
-/// the same release, outside one `lock` of it, while another run writes the same object. Each of
+/// `Q34134 shared_rmw_split` (21.1, N14-Q174): a task writes, whatever it writes, a `shared` object
+/// it also read earlier in the same release, outside one `lock` of it, while another run writes the same object. Each of
 /// `x.read()` and `x.write(e)` is its own lock, so an update can be lost between them.
 fn rmw_split(items: &Items) -> Result<(), MidFailure> {
     let mut ds = Vec::new();
@@ -1196,7 +1196,7 @@ fn rmw_split(items: &Items) -> Result<(), MidFailure> {
             let Ok(param) = u32::try_from(i) else {
                 continue;
             };
-            if let Some(span) = split_write(&task.body, param, false, &mut Vec::new())
+            if let Some(span) = split_write(&task.body, param, false, &mut false)
                 && !seen.contains(&span)
             {
                 ds.push(
@@ -1218,36 +1218,64 @@ fn rmw_split(items: &Items) -> Result<(), MidFailure> {
     }
 }
 
-/// The span of the first `<p>.write(e)` of parameter `param`, outside a `lock` of it, whose `e`
-/// reads `param` directly or through a `let` of such a value (`tainted` holds those locals).
+/// The span of the first `<p>.write(e)` of parameter `param`, outside a `lock` of it, that comes
+/// after a read of `param` in the same release, whatever `e` is (21.1). `read` is whether a read
+/// of `param` has come on the path so far; a read inside a `lock` counts, for the lock ends.
 fn split_write(
     body: &[quartzite_front::Stmt],
     param: u32,
     locked: bool,
-    tainted: &mut Vec<u32>,
+    read: &mut bool,
 ) -> Option<Span> {
     use quartzite_front::Stmt;
+    let none: [u32; 0] = [];
+    let hit = |e: &quartzite_front::Expr, read: &mut bool| {
+        if reads(e, param, &none) {
+            *read = true;
+        }
+    };
     for s in body {
         match s {
-            Stmt::Let { local, value, .. } if reads(value, param, tainted) => tainted.push(*local),
+            Stmt::Let { value, .. } | Stmt::Assign { value, .. } | Stmt::PinSet { value, .. } => {
+                hit(value, read);
+            }
             Stmt::SharedWrite {
                 param: p,
                 value,
                 span,
-            } if *p == param && !locked && reads(value, param, tainted) => {
-                return Some(span.clone());
+            } if *p == param => {
+                hit(value, read);
+                if !locked && *read {
+                    return Some(span.clone());
+                }
             }
             Stmt::Lock { param: p, body, .. } => {
-                if let Some(h) = split_write(body, param, locked || *p == param, tainted) {
+                if let Some(h) = split_write(body, param, locked || *p == param, read) {
                     return Some(h);
                 }
             }
-            Stmt::If { then, els, .. } | Stmt::Branch { then, els, .. } => {
-                if let Some(h) = split_write(then, param, locked, tainted)
-                    .or_else(|| split_write(els, param, locked, tainted))
+            Stmt::If {
+                cond, then, els, ..
+            } => {
+                hit(cond, read);
+                let mut r_then = *read;
+                let mut r_els = *read;
+                if let Some(h) = split_write(then, param, locked, &mut r_then)
+                    .or_else(|| split_write(els, param, locked, &mut r_els))
                 {
                     return Some(h);
                 }
+                *read = r_then || r_els;
+            }
+            Stmt::Branch { then, els, .. } => {
+                let mut r_then = *read;
+                let mut r_els = *read;
+                if let Some(h) = split_write(then, param, locked, &mut r_then)
+                    .or_else(|| split_write(els, param, locked, &mut r_els))
+                {
+                    return Some(h);
+                }
+                *read = r_then || r_els;
             }
             _ => {}
         }

@@ -1175,7 +1175,7 @@ fn a_write_after_a_read_of_one_object_needs_one_lock() {
     assert_eq!(refused("if n.read() > 3 { n.write(0); }"), q);
     assert_eq!(refused("let a = n.read(); if on { n.write(1); }"), q);
     for ok in [
-        "lock n { n = n + 1; }",
+        "lock n { n +|= 1; }",
         "n.write(0);",
         "let a = n.read();",
         "lock n { let a = n; n = 0; }",
