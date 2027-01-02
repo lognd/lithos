@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["the gate reports 0 MDL000 findings (597 at filing) across the remaining models", "each of the 227 old flows is written in the new form (sends, returns, only) or deleted because no code runs along it", "all new flows are listed for one owner approval (ticket comment and report only; grimble approve is never run by the lane)", "SYS013 errors are only unapproved new flows, except 2 undeclared test-only dev-dependency edges (qz tests -> cuprite-board, lithos-conformance) left for the owner; counts in design/migration_counts.txt", "the new flows list is producible read-only (grimble approve flows --dry-run); the list itself is in a ticket comment, never approved by the lane"]
+new = ["the gate reports 0 MDL000 findings (597 at filing) across the remaining models", "each of the 227 old flows is written in the new form (sends, returns, only) or deleted because no code runs along it", "all new flows are listed for one owner approval (ticket comment and report only; grimble approve is never run by the lane)", "SYS013 errors are only unapproved new flows, except 2 undeclared test-only dev-dependency edges (qz tests -> cuprite-board, lithos-conformance) left for the owner; counts in design/migration_counts.txt", "the new flows list is producible read-only (grimble approve flows --dry-run); the list itself is in a ticket comment, never approved by the lane", "SYS013 has no undeclared error except the two test-only dev edges qz tests -> cuprite-board and qz tests -> lithos-conformance, which are filed as a follow-up (~1DHZZ7N); every other flow is declared"]
+moved = [1, 2, 3, 4, 5]
+at = "2027-01-02T08:54:02Z"
+actor = "logandapp"
+rev = 1
