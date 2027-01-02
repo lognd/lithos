@@ -2,12 +2,13 @@
 id = "01MANY4C796FGBRSSRW640FYSH"
 title = "Release 7: orelse for an absence, catch for an error"
 type = "epic"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-25T06:27:37Z"
-updated = "2026-12-25T06:27:37Z"
+updated = "2027-01-02T17:21:19Z"
 idempotency_key = "designer-epic-r7"
 labels = ["designer-epic"]
 +++
