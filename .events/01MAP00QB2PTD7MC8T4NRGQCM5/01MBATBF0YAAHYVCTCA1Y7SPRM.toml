@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "land blocked by E-LAND-CHECK-RED: 130 new blocking findings (53 SYS013 unapproved = the 79-flow owner approval; PLAN005/PLAN006/PLAN015 scenario findings that surface now that the scenarios parse). Only the owner's 'grimble approve flows' or a baseline adopt clears them; the lane does neither. Branch ticket/NRGQCM5 at fbc5b9d33 is ready; land after approval. Follow-up ~1DHZZ7N holds the 2 dev edges."
+at = "2027-01-02T09:05:38Z"
+actor = "logandapp"
+rev = 1
