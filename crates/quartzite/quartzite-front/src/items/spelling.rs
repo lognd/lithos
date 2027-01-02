@@ -62,7 +62,7 @@ fn split_args(s: &str) -> Vec<&str> {
     out
 }
 
-fn digits(s: &str) -> Option<u32> {
+fn plain_number(s: &str) -> Option<u32> {
     (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
         .then(|| s.parse().ok())
         .flatten()
@@ -85,7 +85,7 @@ pub(super) fn find(text: &str) -> Option<Found> {
             let args = split_args(&text[a..z]);
             let whole = (i, z + 1);
             let found = match (word, args.as_slice()) {
-                ("sq" | "uq", [m, n]) => match (digits(m), digits(n)) {
+                ("sq" | "uq", [m, n]) => match (plain_number(m), plain_number(n)) {
                     (Some(m), Some(n)) => quarter(text, whole, word == "sq", m, n),
                     _ => None,
                 },
@@ -108,7 +108,7 @@ fn repr_width(repr: &str) -> Option<(bool, u32)> {
         b'u' => false,
         _ => return None,
     };
-    digits(&repr[1..]).map(|w| (signed, w))
+    plain_number(&repr[1..]).map(|w| (signed, w))
 }
 
 /// One reading of a spelling: `lead`, the respelled type `shown`, its step and its range.
@@ -146,7 +146,7 @@ fn fixed(text: &str, whole: (usize, usize), repr: &str, scale: &str) -> Option<F
     if w == 0 || w > 64 {
         return Some(too_wide(repr, w));
     }
-    let n = digits(scale)?;
+    let n = plain_number(scale)?;
     let at = |label: &str| wrap(text, whole, &format!("fixed<{repr}, {label}: {n}>"));
     let mut lines = Vec::new();
     if if signed { n < w } else { n <= w } {
@@ -269,9 +269,9 @@ fn scaled(mantissa: i128, places: u32, base: u32) -> String {
         let (whole, frac) = (num / tens, num % tens);
         let mut text = whole.to_string();
         if frac != 0 {
-            let digits = format!("{frac:0>width$}", width = places as usize);
+            let places_text = format!("{frac:0>width$}", width = places as usize);
             text.push('.');
-            text.push_str(digits.trim_end_matches('0'));
+            text.push_str(places_text.trim_end_matches('0'));
         }
         Some(text)
     })();

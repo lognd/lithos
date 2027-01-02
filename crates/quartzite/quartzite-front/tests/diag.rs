@@ -586,6 +586,28 @@ fn outcome_spelling_cases() -> Vec<Case> {
     ]
 }
 
+/// The rows of the old fixed-point spellings (N14-M240).
+fn spelling_cases() -> Vec<Case> {
+    vec![
+        case(
+            "an old fixed-point spelling (N14-M240)",
+            "R25224",
+            program(&blinky_with(
+                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output]) { static s: sq<3, 12> = 0; static on: bool = false; on = not on; led.set(on); }",
+            )),
+        ),
+        case(
+            "a stored integer wider than 64 bits (N14-M240)",
+            "R25223",
+            program(&blinky_with(
+                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output]) { static s: fixed<i70, frac: 30> = 0; static on: bool = false; on = not on; led.set(on); }",
+            )),
+        ),
+    ]
+}
+
 /// The rows of the items block: one input per item-level code.
 #[allow(clippy::too_many_lines)] // one case per item-level code
 fn item_cases() -> Vec<Case> {
@@ -614,22 +636,6 @@ fn item_cases() -> Vec<Case> {
             "an expect that reads program state, not a probe",
             "Q18212",
             test_names("test t runs [sim] {\n    expect e: blink.on == 0;\n}\n"),
-        ),
-        case(
-            "an old fixed-point spelling (N14-M240)",
-            "R25224",
-            program(&blinky_with(
-                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
-                "task blink(led: Pin[Output]) { static s: sq<3, 12> = 0; static on: bool = false; on = not on; led.set(on); }",
-            )),
-        ),
-        case(
-            "a stored integer wider than 64 bits (N14-M240)",
-            "R25223",
-            program(&blinky_with(
-                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
-                "task blink(led: Pin[Output]) { static s: fixed<i70, frac: 30> = 0; static on: bool = false; on = not on; led.set(on); }",
-            )),
         ),
         case(
             "a bare literal for a period",
@@ -1119,6 +1125,7 @@ fn cases() -> Vec<Case> {
         ),
     ];
     v.extend(item_cases());
+    v.extend(spelling_cases());
     v.extend(outcome_spelling_cases());
     v.extend(frame_cases());
     v.extend(elem_order_cases());
