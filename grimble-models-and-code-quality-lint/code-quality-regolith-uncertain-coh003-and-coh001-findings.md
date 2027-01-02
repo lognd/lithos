@@ -4,11 +4,12 @@ title = "Code quality: regolith-uncertain COH003 and COH001 findings"
 type = "chore"
 category = "todo"
 priority = "low"
+class = "expedite"
 points = 1
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2027-01-01T17:28:36Z"
-updated = "2027-01-01T17:28:36Z"
+updated = "2027-01-02T01:01:11Z"
 idempotency_key = "split-W9V35W6-regolith-uncertain"
 scope = ["crates/regolith/regolith-uncertain/**"]
 
