@@ -2,7 +2,7 @@
 id = "01MANV4NG80BBFDTTADMTR6Z0T"
 title = "R5-8 KiCad export and layout comparison of a board with modules"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
