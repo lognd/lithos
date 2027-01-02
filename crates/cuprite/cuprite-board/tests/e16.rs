@@ -196,3 +196,48 @@ fn another_slug_on_a_bus_is_waiver_unused() {
     );
     assert_eq!(refusal_code(compile_with(FX, &text)), "R25905");
 }
+
+/// `BOARD` with a module `chan` holding its own sensor on two nets, one instance `m1` of it
+/// carrying `waiver`, and a second instance `m10` with none. Roles of the sensor are unwritten.
+fn with_nets_inside(waiver: &str) -> String {
+    let module = "module chan() {\n  part a: fx_out;\n  part b: fx_out;\n  part s: fx_sens;\n  \
+                  net n1: push_pull { a.o, s.rst }\n  net n2: push_pull { b.o, s.din }\n}\n";
+    let other = "module chan2() {\n  part x: fx_out;\n  part y: fx_out;\n  part t: fx_sens;\n  \
+                 net n3: push_pull { x.o, t.rst }\n  net n4: push_pull { y.o, t.din }\n}\n";
+    let board = BOARD.replace(
+        "  net n1:",
+        &format!("  inst m1 = chan() {waiver};\n  inst m10 = chan2();\n  net n1:"),
+    );
+    board.replace(
+        "board t rev a {",
+        &format!("{module}{other}board t rev a {{"),
+    )
+}
+
+#[test]
+fn waiver_on_an_instance_covers_its_nets() {
+    let bare = compile_with(&facets("", ""), &with_nets_inside("")).expect("compiles");
+    let waived = compile_with(&facets("", ""), &with_nets_inside(WAIVER)).expect("compiles");
+    // The waiver on `m1` covers the nets `m1.n1` and `m1.n2`: the row of `m1.s` goes. The rows
+    // of the parent (`s`) and of the sibling `m10` (a name that begins with `m1` but not `m1.`)
+    // stay.
+    assert_eq!(
+        unproved_e16(&bare),
+        [
+            "unproved: net_class_unread:m10.t",
+            "unproved: net_class_unread:m1.s",
+            "unproved: net_class_unread:s"
+        ],
+        "{:?}",
+        bare.erc
+    );
+    assert_eq!(
+        unproved_e16(&waived),
+        [
+            "unproved: net_class_unread:m10.t",
+            "unproved: net_class_unread:s"
+        ],
+        "{:?}",
+        waived.erc
+    );
+}
