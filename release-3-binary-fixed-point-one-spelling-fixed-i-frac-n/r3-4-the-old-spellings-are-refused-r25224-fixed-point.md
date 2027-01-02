@@ -9,10 +9,10 @@ points = 3
 parent = "01MANY4BR1KPYK5MS8T34NXADV"
 reporter = "logandapp"
 created = "2026-12-25T04:49:30Z"
-updated = "2027-01-02T17:44:44Z"
+updated = "2027-01-02T17:57:29Z"
 idempotency_key = "designer-r3-4"
 labels = ["designer-r3", "standalone", "creates:conformance/lithos/R25224_*/**"]
-scope = ["crates/quartzite/quartzite-front/**", "docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "conformance/lithos/R25223_*/**", "conformance/lithos/R25224_*/**"]
+scope = ["crates/quartzite/quartzite-front/**", "docs/spec/CODES.md", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "conformance/lithos/R25223_*/**", "conformance/lithos/R25224_*/**", "conformance/lithos/R10201_syntax_unexpected__fixed_fraction_over_width/accept/src/main.qz", "conformance/lithos/R10201_syntax_unexpected__fixed_fraction_over_width/card.md", "conformance/lithos/R10201_syntax_unexpected__fixed_fraction_over_width/expect.toml", "conformance/lithos/R10201_syntax_unexpected__fixed_fraction_over_width/refuse/src/main.qz", "docs/spec/quartzite/1.0/03_numbers.md", "docs/spec/quartzite/1.0/CODES_1_0.tsv"]
 
 [[links]]
 kind = "blocked-by"
