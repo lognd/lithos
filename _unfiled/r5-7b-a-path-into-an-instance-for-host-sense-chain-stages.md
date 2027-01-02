@@ -2,7 +2,7 @@
 id = "01MB9W0V3N5DW6RNZBY5REQ316"
 title = "R5-7b a path into an instance for host(..), sense_chain stages and the on of an axis"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 3
