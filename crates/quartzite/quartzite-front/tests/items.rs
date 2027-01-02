@@ -915,3 +915,44 @@ fn a_let_with_the_name_of_a_fn_parameter_names_both_places() {
     );
     assert!(at.contains("(\"name\", \"a\")"), "{at}");
 }
+
+// A number type of lithos this toolchain does not build yet is "not built" (exit 3), never an
+// unknown name (ticket ~1KSZXQD; quartzite 3.1, 4.1, 9.1).
+const NUMBER_SITES: [&str; 4] = [
+    "const k: {T} = 1;\n",
+    "fn f(a: {T}) -> u8 { return 1; }\n",
+    "shared s: {T} = 0;\n",
+    "layout L { f: {T} }\n",
+];
+
+#[test]
+fn an_unbuilt_number_type_is_not_unknown() {
+    for ty in ["u32", "i64", "f32", "be16"] {
+        for site in NUMBER_SITES {
+            let item = site.replace("{T}", ty);
+            let r = refused(blinky_with(&item), &item);
+            assert_eq!(r.form, ty, "{item}");
+            assert!(r.what.contains(&format!("`{ty}`")), "{item}: {r}");
+            assert!(r.what.contains("not built"), "{item}: {r}");
+        }
+    }
+}
+
+#[test]
+fn a_c_number_type_is_unknown_and_names_its_spelling() {
+    for (c, fix) in [("uint8_t", "u8"), ("float", "f32"), ("int", "i32")] {
+        for site in NUMBER_SITES {
+            let item = site.replace("{T}", c);
+            let Err(FrontFailure::User(ds)) = blinky_with(&item) else {
+                panic!("{item}: want findings");
+            };
+            assert_eq!(ds.len(), 1, "{item}: one finding");
+            assert_eq!(ds[0].code().to_string(), "R20201", "{item}");
+            let text = format!("{:?}", ds[0]);
+            assert!(
+                text.contains(&format!("`{c}` is written `{fix}` here")),
+                "{item}: {text}"
+            );
+        }
+    }
+}
