@@ -2,14 +2,14 @@
 id = "01MAP4Z93FJN4HQFK9VB73TDAH"
 title = "A `use` line that names nothing is refused: no package, module or item is taken on trust"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:10Z"
-updated = "2027-01-02T09:05:57Z"
+updated = "2027-01-02T09:05:58Z"
 idempotency_key = "plan-1-0-F-098"
 aliases = ["plan F-098"]
 labels = ["1.0", "area-f"]
