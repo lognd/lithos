@@ -111,84 +111,134 @@ fn repr_width(repr: &str) -> Option<(bool, u32)> {
     digits(&repr[1..]).map(|w| (signed, w))
 }
 
+/// One reading of a spelling: `lead`, the respelled type `shown`, its step and its range.
+struct Reading {
+    lead: String,
+    shown: String,
+    steps: String,
+    signed: bool,
+    w: u32,
+    n: u32,
+    base: u32,
+}
+
+impl Reading {
+    fn line(&self) -> String {
+        let (lo, hi) = mantissa(self.signed, self.w);
+        let tail = range(lo, hi, self.n, self.base);
+        let (lead, shown, steps) = (&self.lead, &self.shown, &self.steps);
+        format!("{lead} `{shown}`{steps}{tail}")
+    }
+}
+
+fn too_wide(repr: &str, w: u32) -> Found {
+    Found {
+        name: Some(repr.to_owned()),
+        code: "R25223",
+        note: format!(
+            "`{repr}` is {w} bits: a stored integer is 1 to 64 bits wide; keep it at 64 bits or less"
+        ),
+    }
+}
+
 fn fixed(text: &str, whole: (usize, usize), repr: &str, scale: &str) -> Option<Found> {
     let (signed, w) = repr_width(repr)?;
     if w == 0 || w > 64 {
-        return Some(Found {
-            name: Some(repr.to_owned()),
-            code: "R25223",
-            note: format!(
-                "`{repr}` is {w} bits: a stored integer is 1 to 64 bits wide; keep it at 64 bits or less"
-            ),
-        });
+        return Some(too_wide(repr, w));
     }
     let n = digits(scale)?;
-    let binary_ok = if signed { n < w } else { n <= w };
+    let at = |label: &str| wrap(text, whole, &format!("fixed<{repr}, {label}: {n}>"));
     let mut lines = Vec::new();
-    if binary_ok {
-        let (lo, hi) = mantissa(signed, w);
-        lines.push(format!(
-            "`frac: {n}` counts binary places: `{}`, steps of 2^-{n}, {}",
-            wrap(text, whole, &format!("fixed<{repr}, frac: {n}>")),
-            range(lo, hi, n, 2)
-        ));
+    if if signed { n < w } else { n <= w } {
+        let r = Reading {
+            lead: format!("`frac: {n}` counts binary places:"),
+            shown: at("frac"),
+            steps: format!(", steps of 2^-{n}, "),
+            signed,
+            w,
+            n,
+            base: 2,
+        };
+        lines.push(r.line());
     }
     if n <= 18 {
-        let (lo, hi) = mantissa(signed, w);
-        lines.push(format!(
-            "`dec: {n}` counts decimal places: `{}`, steps of 10^-{n}, {}",
-            wrap(text, whole, &format!("fixed<{repr}, dec: {n}>")),
-            range(lo, hi, n, 10)
-        ));
+        let r = Reading {
+            lead: format!("`dec: {n}` counts decimal places:"),
+            shown: at("dec"),
+            steps: format!(", steps of 10^-{n}, "),
+            signed,
+            w,
+            n,
+            base: 10,
+        };
+        lines.push(r.line());
     }
     if lines.is_empty() {
         return None;
     }
+    let note = format!(
+        "`fixed<{repr}, {n}>` is an old spelling: the {n} does not say whether it counts binary or decimal places. does the {n} count binary or decimal places?\n{}",
+        lines.join("\n")
+    );
     Some(Found {
         name: None,
         code: "R25224",
-        note: format!(
-            "`fixed<{repr}, {n}>` is an old spelling: the {n} does not say whether it counts binary or decimal places. does the {n} count binary or decimal places?\n{}",
-            lines.join("\n")
-        ),
+        note,
     })
 }
 
-fn quarter(text: &str, whole: (usize, usize), signed: bool, m: u32, n: u32) -> Option<Found> {
-    let old = &text[whole.0..whole.1];
-    let name = if signed { "sq" } else { "uq" };
+/// The readings of `sq<m, n>` / `uq<m, n>`: as written, and for a signed one the TI `Qm.n` width.
+fn quarter_readings(
+    text: &str,
+    whole: (usize, usize),
+    signed: bool,
+    m: u32,
+    n: u32,
+) -> Vec<String> {
     let mut lines = Vec::new();
-    let mut reading = |signed: bool, w: u32, what: &str| {
+    let mut widths = vec![("as it stood here it was", m + n)];
+    if signed {
+        widths.push(("a TI \"Qm.n\" has m+n+1 bits:", m + n + 1));
+    }
+    for (lead, w) in widths {
         if !(1..=64).contains(&w) || (signed && n >= w) || (!signed && n > w) {
-            return;
+            continue;
         }
         let repr = format!("{}{w}", if signed { 'i' } else { 'u' });
-        let (lo, hi) = mantissa(signed, w);
-        lines.push(format!(
-            "{what} `{}`: {w} bits, {}",
-            wrap(text, whole, &format!("fixed<{repr}, frac: {n}>")),
-            range(lo, hi, n, 2)
-        ));
-    };
-    reading(signed, m + n, "as it stood here it was");
-    if signed {
-        reading(true, m + n + 1, "a TI \"Qm.n\" has m+n+1 bits:");
+        let r = Reading {
+            lead: lead.to_owned(),
+            shown: wrap(text, whole, &format!("fixed<{repr}, frac: {n}>")),
+            steps: format!(": {w} bits, "),
+            signed,
+            w,
+            n,
+            base: 2,
+        };
+        lines.push(r.line());
     }
+    lines
+}
+
+fn quarter(text: &str, whole: (usize, usize), signed: bool, m: u32, n: u32) -> Option<Found> {
+    let lines = quarter_readings(text, whole, signed, m, n);
     if lines.is_empty() {
         return None;
     }
+    let old = &text[whole.0..whole.1];
+    let name = if signed { "sq" } else { "uq" };
     let ask = if lines.len() > 1 {
         "which one is meant?"
     } else {
         "is that the one meant?"
     };
+    let note = format!(
+        "`{old}` is an old spelling (`{name}<m, n>`). A fixed-point type names the integer it is stored in.\n{}\n{ask}",
+        lines.join("\n")
+    );
     Some(Found {
         name: None,
         code: "R25224",
-        note: format!(
-            "`{old}` is an old spelling (`{name}<m, n>`). A fixed-point type names the integer it is stored in.\n{}\n{ask}",
-            lines.join("\n")
-        ),
+        note,
     })
 }
 
@@ -234,13 +284,18 @@ fn wrap(text: &str, whole: (usize, usize), new: &str) -> String {
     format!("{}{new}{}", &text[..whole.0], &text[whole.1..])
 }
 
+/// Give the last diagnostic the `name` field its registered message asks for.
+fn name_last(rd: &mut Rd<'_>, name: String) {
+    if let Some(d) = rd.diags.pop() {
+        rd.diags.push(d.arg("name", name));
+    }
+}
+
 /// Raise `f` at `at`: the finding, with the `name` field its registered message asks for.
 pub(super) fn raise(rd: &mut Rd<'_>, at: Span, f: Found) -> Stop {
     let stop = rd.user_note(f.code, at, f.note);
-    if let Some(name) = f.name
-        && let Some(d) = rd.diags.pop()
-    {
-        rd.diags.push(d.arg("name", name));
+    if let Some(name) = f.name {
+        name_last(rd, name);
     }
     stop
 }
