@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-02T11:06:29Z"
+digest = "16efc1f8e91617ded1c4fa53d0664e7701b70da990caf30f16ff4107de708c9e"
+exit_code = 0
+head = "20d19f0218fa6811a94c9edb1f87feb2a8dc37f5"
+inline = '''
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.66s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 03fcee18-ebcf-4eae-b77e-47094db987cc with nextest profile: default
+    Starting 1 test across 233 binaries (2167 tests skipped)
+        PASS [  21.431s] cup::export kicad_export_of_a_twin_is_the_flat_export
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  21.435s] 1 test run: 1 passed, 2167 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "kicad_export_of_a_twin_is_the_flat_export"
+size = 694
+status = "measured"
+test_count = 1
+tests_digest = "20c0a4f687da2b568a32189f390ec1438f69768009045c60825eb07e44385b12"
+at = "2027-01-02T11:06:29Z"
+actor = "logandapp"
+rev = 1
