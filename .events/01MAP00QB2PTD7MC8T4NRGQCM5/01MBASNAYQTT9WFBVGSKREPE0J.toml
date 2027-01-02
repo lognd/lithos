@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "blocked on criterion 2 only: 2 SYS013 undeclared edges remain, both test-only dev-dependencies of quartzite qz tests: -> cuprite-board (a flow would refute 'never cuprite flows to quartzite.quartzite') and -> lithos-conformance (edge is not in the fence, layer_lint model_edge_unlisted). Owner decision needed: add the dev edges to the fence and drop or except the claim, or drop the test dependencies. Everything else is committed on ticket/NRGQCM5 and PRELAND PASS. Not landed."
+at = "2027-01-02T08:53:33Z"
+actor = "logandapp"
+rev = 1
