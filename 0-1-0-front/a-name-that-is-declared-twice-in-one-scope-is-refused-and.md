@@ -2,7 +2,8 @@
 id = "01MAP4Z7A1CEHQCR46RVWH9X8C"
 title = "A name that is declared twice in one scope is refused, and both places are named"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
