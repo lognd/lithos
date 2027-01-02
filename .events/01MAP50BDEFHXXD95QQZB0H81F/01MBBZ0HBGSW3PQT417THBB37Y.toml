@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/quartzite-mid/tests/graph.rs", "docs/spec/CODES.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/**"]
+new = ["crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/quartzite-mid/tests/graph.rs", "docs/spec/CODES.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/**", "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/00_intro.md"]
+at = "2027-01-02T19:46:16Z"
+actor = "logandapp"
+rev = 1
