@@ -2,7 +2,8 @@
 id = "01MB94QPQ9TDG3KJZ5KXRRFKNG"
 title = "Code quality: regolith-uncertain COH003 and COH001 findings"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "low"
 class = "expedite"
 points = 1
