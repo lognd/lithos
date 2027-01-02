@@ -52,10 +52,34 @@ fn on_bus(board: &Board, name: &str, functions: &[Option<&str>]) -> bool {
     })
 }
 
+/// The instances of the modular text that carry an `assumed(net_unreachable, ..)`.
+pub(crate) fn waived_instances(board: &Board) -> Vec<String> {
+    board
+        .module_insts
+        .iter()
+        .filter(|i| !i.waivers.is_empty())
+        .map(|i| i.name.clone())
+        .collect()
+}
+
+/// Whether the net `name` (flat: `<inst>__<net>`) is one of the nets a waiver on an instance
+/// covers: its name begins with the instance path and a dot, and no other (decision N14-L901).
+fn covered(name: &str, waived: &[String]) -> bool {
+    let dotted = name.replace("__", ".");
+    waived.iter().any(|w| {
+        dotted
+            .strip_prefix(w.as_str())
+            .is_some_and(|r| r.starts_with('.'))
+    })
+}
+
 /// The parts that leave E16 `net_class_unread`, in part order, one entry per part.
-pub(crate) fn check_class_unread(board: &Board, pins: &Pins) -> Vec<String> {
+pub(crate) fn check_class_unread(board: &Board, pins: &Pins, waived: &[String]) -> Vec<String> {
     let mut unread = BTreeSet::new();
     for net in &board.nets {
+        if covered(&net.name, waived) {
+            continue;
+        }
         let functions: Vec<Option<&str>> =
             net.members.iter().map(|m| m.function.as_deref()).collect();
         if on_bus(board, &net.name, &functions) {

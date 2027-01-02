@@ -1002,7 +1002,7 @@ fn bond(c: &mut Cursor<'_>, at: Pos) -> Result<Bond, Failure> {
     Ok(Bond {
         a,
         b,
-        at_part: part_ref(c)?,
+        at_part: part_path(c)?,
         at,
     })
 }
@@ -1124,7 +1124,7 @@ fn mode_args(c: &mut Cursor<'_>) -> Result<Vec<(String, String)>, Failure> {
 
 fn mode_entry(c: &mut Cursor<'_>) -> Result<ModeEntry, Failure> {
     let at = c.pos();
-    let part = part_ref(c)?;
+    let part = part_path(c)?;
     c.expect(":")?;
     let mut e = ModeEntry {
         part,
@@ -1904,7 +1904,7 @@ fn axis(c: &mut Cursor<'_>, at: Pos) -> Result<Axis, Failure> {
     c.expect(":")?;
     let points = c.word_list()?;
     let on = if c.eat("on") {
-        Some(c.word()?.to_owned())
+        Some(part_path(c)?)
     } else {
         None
     };

@@ -69,7 +69,7 @@ fn refdes_takes_a_path() {
 
 #[test]
 fn bond_at_a_part_inside() {
-    let body = "power_mode run;\n  inst l1 = blk();\n  ref chassis: chassis;\n  ref earth: ground;\n  \
+    let body = "power_mode run;\n  inst l1 = blk();\n  ref chassis: chassis;\n  ref earth: chassis;\n  \
                 bond earth -> chassis at l1.mh;";
     let text = carried(body);
     assert!(text.contains("l1.mh"), "{text}");
@@ -82,4 +82,21 @@ fn boot_of_a_part_inside() {
     let body = "power_mode run;\n  inst l1 = blk();\n  boot l1.m { mode: fixed -> .flash, debug: isp, reset: none }";
     let text = carried(body);
     assert!(text.contains("l1.m"), "{text}");
+}
+
+#[test]
+fn axis_gang_takes_a_path() {
+    let sw = "module sws() {\n  part j1: generic.switch { package: \"SW\" } source \"fixture\"\n  \
+              unused { j1.p1, j1.p2 }: nc;\n}\n";
+    let body = |gang: &str| {
+        format!(
+            "{sw}board t rev a {{\n  boundary {{ temp_amb: -20degC..=60degC source \"fixture\" }}\n  \
+             derating: none;\n  layout: none source \"fixture\";\n  power_mode run;\n  \
+             inst l1 = sws();\n  axis cells: [s13, s16] {{\n    {gang}: [closed, open]\n  }}\n}}\n"
+        )
+    };
+    let c = compile(&body("l1.j1.pos")).unwrap_or_else(|e| panic!("{e:?}"));
+    let text = String::from_utf8(print(&c.carry)).expect("text");
+    assert!(text.contains("l1.j1"), "{text}");
+    assert_eq!(first_code(compile(&body("l1.zz.pos"))), "C53118");
 }

@@ -1051,6 +1051,7 @@ fn compile_flat(
     let mut flat = None;
     let mut board;
     let mut module_waivers = 0_usize;
+    let mut waived_insts: Vec<String> = Vec::new();
     let mut said = crate::module_says::Said::default();
     // One reader call serves both passes: the text as written, then the flat text.
     loop {
@@ -1066,6 +1067,7 @@ fn compile_flat(
             break;
         }
         module_waivers = board.module_insts.iter().map(|i| i.waivers.len()).sum();
+        waived_insts = crate::e16::waived_instances(&board);
         said = crate::module_says::said(&board);
         crate::e16::check_waivers(&board)?;
         crate::names::check_names(&board)?;
@@ -1236,7 +1238,7 @@ fn compile_flat(
     for fact in &crate::e15::check_probe_facts(&board) {
         erc.unproved("E15", fact);
     }
-    for fact in &crate::e16::check_class_unread(&board, &pins) {
+    for fact in &crate::e16::check_class_unread(&board, &pins, &waived_insts) {
         erc.unproved("E16", fact);
     }
     if erc.complete && !e12.subject {

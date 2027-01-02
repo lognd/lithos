@@ -1,0 +1,1 @@
+R5-7 power_mode, the `at` of a bond and `axis` gangs take a path into a module instance (`l1.q1`); `assumed(net_unreachable, ..)` on an instance covers the nets whose name begins with its path and a dot, and no other.
