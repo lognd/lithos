@@ -9,11 +9,11 @@ points = 1
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:08Z"
-updated = "2027-01-02T06:38:41Z"
+updated = "2027-01-02T06:44:22Z"
 idempotency_key = "plan-1-0-F-094"
 aliases = ["plan F-094"]
 labels = ["1.0", "area-f"]
-scope = ["crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/fnbody.rs", "crates/quartzite/quartzite-front/tests/items.rs"]
+scope = ["crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/fnbody.rs", "crates/quartzite/quartzite-front/tests/items.rs", "conformance/quartzite/C53126_block_name_taken__quartzite/accept/src/main.qz", "conformance/quartzite/C53126_block_name_taken__quartzite/card.md", "conformance/quartzite/C53126_block_name_taken__quartzite/expect.toml", "conformance/quartzite/C53126_block_name_taken__quartzite/refuse/src/main.qz"]
 
 [[acceptance]]
 text = "`task blink` twice in one file or in two, `let k` twice in one body and a `let` with the name of a parameter are refused at the second place, naming the first. Today the first two are `not built` and the last two are accepted."
