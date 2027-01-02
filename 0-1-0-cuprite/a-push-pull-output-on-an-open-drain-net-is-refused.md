@@ -9,11 +9,11 @@ points = 3
 parent = "01MAP4Z0D5M56QS5PQ7MNJJH0D"
 reporter = "logandapp"
 created = "2026-12-25T08:27:37Z"
-updated = "2027-01-02T05:07:51Z"
+updated = "2027-01-02T05:17:32Z"
 idempotency_key = "plan-1-0-U-031"
 aliases = ["plan U-031"]
 labels = ["1.0", "area-u"]
-scope = ["crates/cuprite/cuprite-board/src/contention.rs", "crates/cuprite/cuprite-board/src/conduct.rs", "conformance/cuprite/C50303*/**", "crates/cuprite/cuprite-board/tests/corpus.rs"]
+scope = ["crates/cuprite/cuprite-board/src/contention.rs", "crates/cuprite/cuprite-board/src/conduct.rs", "conformance/cuprite/C50303*/**", "crates/cuprite/cuprite-board/tests/corpus.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-board/src/net_type.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/net_type.rs"]
 
 [[acceptance]]
 text = "`net n: open_drain { a.o, b.o, c.i, r.p2 }` with two push-pull outputs is C50303 at `n`; cup accepts it today with exit 0 and does not list it as unchecked. The four cases of C50303 run, the ones behind a resistor, a resistor array and a level-shifting FET included; the ten examples pass."
