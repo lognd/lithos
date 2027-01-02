@@ -84,13 +84,18 @@ pub fn canonical_body(c: &Carry) -> Vec<u8> {
 /// The K8 ledger identity: `sha256(len_prefixed(type@schema, canonical_body, sorted
 /// computed_from hashes))`.
 pub fn hash(c: &Carry) -> Sha256 {
+    identity_of(c, &canonical_body(c))
+}
+
+/// The K8 identity of `c` over an already built canonical `body`.
+fn identity_of(c: &Carry, body: &[u8]) -> Sha256 {
     let cf: Vec<Sha256> = c
         .envelope()
         .computed_from
         .as_ref()
         .map(|l| l.iter().map(|r| r.hash).collect())
         .unwrap_or_default();
-    k8_hash(c.kind(), &canonical_body(c), &cf)
+    k8_hash(c.kind(), body, &cf)
 }
 
 /// The bytes `self_hash` covers and a signature signs: the printed file minus `---notes`,
@@ -111,7 +116,12 @@ pub fn self_hash_preimage(c: &Carry) -> Vec<u8> {
 
 /// Integrity: the sha256 of [`self_hash_preimage`].
 pub fn self_hash(c: &Carry) -> Sha256 {
-    sha256(&self_hash_preimage(c))
+    digest_of(&self_hash_preimage(c))
+}
+
+/// The sha256 of the bytes a self hash covers.
+fn digest_of(preimage: &[u8]) -> Sha256 {
+    sha256(preimage)
 }
 
 /// Freshness (CANON K8 Composite hashes, `lithos.request.v1`): the canonical request bytes,

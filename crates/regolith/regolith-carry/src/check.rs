@@ -5,7 +5,7 @@ use regolith_diag::Diagnostic;
 use regolith_hash::Sha256;
 
 use crate::ProfileVersion;
-use crate::carry::{Carry, parse};
+use crate::carry::{Carry, Section, parse};
 use crate::error::{AcceptError, Refusal, diag};
 use crate::hashes::{hash, self_hash, self_hash_preimage};
 use crate::kinds::KindRegistry;
@@ -218,17 +218,57 @@ pub fn check_signature(
     appended_at: &str,
     verify: &dyn Fn(&OperatorKey, &[u8], &str) -> bool,
 ) -> Result<(), AcceptError> {
-    let bad = |d: String| Err(AcceptError::new(Refusal::SignatureInvalid, 0, d));
+    let (cust, key) = signer(c, keys)?;
+    if !key_signs(key, c.kind()) {
+        return Err(bad_signature(format!(
+            "key {} does not sign {}",
+            key.name,
+            c.kind()
+        )));
+    }
+    if !in_window(key, appended_at) {
+        return Err(bad_signature(format!(
+            "appended_at {appended_at} outside {}..={}",
+            key.valid_from, key.valid_to
+        )));
+    }
+    let Some(sig) = cust.get("signature").and_then(|v| v.as_leaf()) else {
+        return Err(bad_signature("no signature record".to_owned()));
+    };
+    if !verify(key, &self_hash_preimage(c), sig.text()) {
+        return Err(bad_signature("the signature does not verify".to_owned()));
+    }
+    Ok(())
+}
+
+/// The `R00810 signature_invalid` refusal with its detail.
+fn bad_signature(detail: String) -> AcceptError {
+    AcceptError::new(Refusal::SignatureInvalid, 0, detail)
+}
+
+/// The custody section and the manifest key that `signed_by` names.
+fn signer<'a>(
+    c: &'a Carry,
+    keys: &'a [OperatorKey],
+) -> Result<(&'a Section, &'a OperatorKey), AcceptError> {
     let Some(cust) = c.custody() else {
-        return bad("no ---custody section".to_owned());
+        return Err(bad_signature("no ---custody section".to_owned()));
     };
     let Some(by) = cust.get("signed_by").and_then(|v| v.as_leaf()) else {
-        return bad("no signed_by".to_owned());
+        return Err(bad_signature("no signed_by".to_owned()));
     };
-    let Some(key) = keys.iter().find(|k| k.name == by.text()) else {
-        return bad(format!("key {} is not in the manifest", by.text()));
-    };
-    let names: Vec<String> = match KindRegistry::builtin().lookup(c.kind()) {
+    match keys.iter().find(|k| k.name == by.text()) {
+        Some(key) => Ok((cust, key)),
+        None => Err(bad_signature(format!(
+            "key {} is not in the manifest",
+            by.text()
+        ))),
+    }
+}
+
+/// Whether the key lists the kind (by any of its names) among those it may sign.
+fn key_signs(key: &OperatorKey, kind: &str) -> bool {
+    let names: Vec<String> = match KindRegistry::builtin().lookup(kind) {
         Ok(row) => {
             let mut n = row.names().to_vec();
             n.push(row.type_name().to_owned());
@@ -236,21 +276,11 @@ pub fn check_signature(
         }
         Err(_) => vec![],
     };
-    if !key.signs.iter().any(|s| names.contains(s)) {
-        return bad(format!("key {} does not sign {}", key.name, c.kind()));
-    }
+    key.signs.iter().any(|s| names.contains(s))
+}
+
+/// Whether the day of `appended_at` is inside the key's validity window.
+fn in_window(key: &OperatorKey, appended_at: &str) -> bool {
     let day = appended_at.get(..10).unwrap_or(appended_at);
-    if day < key.valid_from.as_str() || day > key.valid_to.as_str() {
-        return bad(format!(
-            "appended_at {appended_at} outside {}..={}",
-            key.valid_from, key.valid_to
-        ));
-    }
-    let Some(sig) = cust.get("signature").and_then(|v| v.as_leaf()) else {
-        return bad("no signature record".to_owned());
-    };
-    if !verify(key, &self_hash_preimage(c), sig.text()) {
-        return bad("the signature does not verify".to_owned());
-    }
-    Ok(())
+    day >= key.valid_from.as_str() && day <= key.valid_to.as_str()
 }

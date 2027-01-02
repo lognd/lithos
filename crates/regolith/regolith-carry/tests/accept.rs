@@ -154,6 +154,10 @@ fn inline_body_over_64_kib_is_refused() {
     let big = "x".repeat(70 * 1024);
     let t = base_text().replace("corner: wc", &format!("corner: \"{big}\""));
     assert_eq!(code_of(&t), "R00804");
+}
+
+#[test]
+fn inline_body_under_64_kib_is_accepted() {
     let small = "x".repeat(1024);
     let t = base_text().replace("corner: wc", &format!("corner: \"{small}\""));
     assert_eq!(code_of(&t), "accepted");
@@ -226,7 +230,7 @@ fn r00808_producer_version_unpinned() {
 }
 
 #[test]
-fn r00809_origin_fields_missing() {
+fn r00809_adopted_needs_adopted_from() {
     // adopted without adopted_from
     assert_eq!(
         code_of(&base_text().replace("origin: derived", "origin: adopted")),
@@ -237,16 +241,28 @@ fn r00809_origin_fields_missing() {
         "origin: adopted\nadopted_from: sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
     );
     assert_eq!(code_of(&adopted), "accepted");
+}
+
+#[test]
+fn r00809_rebound_needs_rebound_from() {
     // rebound without rebound_from
     assert_eq!(
         code_of(&base_text().replace("origin: derived", "origin: rebound")),
         "R00809"
     );
+}
+
+#[test]
+fn r00809_measured_needs_custody() {
     // measured without ---custody
     let measured = base_text()
         .replace("origin: derived", "origin: measured")
         .replace("producer: quartzite 0.1.0\n", "");
     assert_eq!(code_of(&measured), "R00809");
+}
+
+#[test]
+fn r00809_authored_needs_a_source() {
     // authored without any source
     let authored = base_text()
         .replace("origin: derived", "origin: authored")
@@ -257,6 +273,10 @@ fn r00809_origin_fields_missing() {
         "gain: { source: \"datasheet p3\", value: 1/3 }",
     );
     assert_eq!(code_of(&authored_ok), "accepted");
+}
+
+#[test]
+fn r00809_unknown_origin_word_is_refused() {
     // an unknown origin word
     assert_eq!(
         code_of(&base_text().replace("origin: derived", "origin: guessed")),
@@ -289,8 +309,16 @@ fn r00813_platform_scope_mismatch() {
     assert!(check_platform_scope(&c, "x86_64-linux").is_ok());
     let e = check_platform_scope(&c, "aarch64-macos").expect_err("another host");
     assert_eq!(e.code().to_string(), "R00813");
+}
+
+#[test]
+fn r00813_scope_any_fits_every_host() {
     let any = p(&sealed(&base_text())).expect("any");
     assert!(check_platform_scope(&any, "aarch64-macos").is_ok());
+}
+
+#[test]
+fn r00813_malformed_scope_is_refused() {
     // a malformed scope
     let bad = base_text().replace("platform_scope: any", "platform_scope: Some Host");
     assert_eq!(code_of(&bad), "R00813");

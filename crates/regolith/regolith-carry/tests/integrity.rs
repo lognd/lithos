@@ -76,6 +76,10 @@ fn malformed_bytes_are_malformed() {
         integrity_of_bytes(t.as_bytes(), KindRegistry::builtin(), PROFILES),
         Integrity::Malformed
     );
+}
+
+#[test]
+fn well_formed_bytes_are_intact() {
     let ok = sealed(&base_text());
     assert_eq!(
         integrity_of_bytes(ok.as_bytes(), KindRegistry::builtin(), PROFILES),
