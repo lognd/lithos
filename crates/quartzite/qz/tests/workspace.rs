@@ -455,6 +455,52 @@ fn a_missing_board_carry_is_refused_as_h1_decides() {
     );
 }
 
+/// Lithos 3.6 Imports (~B73TDAH): a `use` that names no package, module or item is taken on
+/// trust by nothing. Each line is `R26003 subject_unresolved` at the part that does not exist,
+/// and the message says which part.
+#[test]
+fn a_use_line_that_names_nothing_is_refused() {
+    for (line, part) in [
+        ("use std.nonsense.{foo};", "nonsense"),
+        ("use nowhere.lib.{foo};", "nowhere"),
+        ("use std.control.{pidd};", "pidd"),
+        ("use std.control.*;", "*"),
+    ] {
+        let ws = scratch("use_nothing");
+        edit(
+            &ws,
+            "blinky/blinky.qz",
+            "use cuprite:",
+            &format!("{line}\nuse cuprite:"),
+        );
+        let d = one(user(load_select(&ws, None), line), "R26003", line);
+        let (file, l, c) = at(&d);
+        let (want_line, want_col) = position(&ws, "blinky/blinky.qz", line);
+        let offset = line.find(part).expect("the part is in the line") as u64;
+        assert_eq!(file, "blinky/blinky.qz", "{line}: the file");
+        assert_eq!(l, want_line, "{line}: the line of the `use`");
+        assert_eq!(c, want_col + offset, "{line}: at `{part}`: {}", text(&d));
+        assert!(
+            text(&d).contains(part),
+            "{line}: names `{part}`: {}",
+            text(&d)
+        );
+    }
+}
+
+/// `use std.control.{pid, svm};` names std functions that exist: nothing is refused.
+#[test]
+fn a_use_line_that_names_a_std_item_passes() {
+    let ws = scratch("use_std");
+    edit(
+        &ws,
+        "blinky/blinky.qz",
+        "use cuprite:",
+        "use std.control.{pid, svm};\nuse cuprite:",
+    );
+    load_select(&ws, None).unwrap_or_else(|f| panic!("a std `use` is refused: {f:?}"));
+}
+
 /// Row 122: every path a selection or a finding holds is workspace-relative with `/` separators
 /// and names a file of the workspace (Determinism rule; this host is Windows).
 #[test]
