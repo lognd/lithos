@@ -2,14 +2,14 @@
 id = "01MAP4Z89BTB99AF5H3ABEXZNF"
 title = "A constant that is wrong is refused, whether the program uses it or not"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 parent = "01MAP4Z7WEFRGT0HZ5J31HK596"
 reporter = "logandapp"
 created = "2026-12-25T08:27:09Z"
-updated = "2027-01-02T20:17:36Z"
+updated = "2027-01-02T20:17:37Z"
 idempotency_key = "plan-1-0-N-003"
 aliases = ["plan N-003"]
 labels = ["1.0", "area-n"]
