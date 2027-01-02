@@ -9,7 +9,7 @@ points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-25T07:00:34Z"
-updated = "2027-01-02T08:35:03Z"
+updated = "2027-01-02T08:35:06Z"
 labels = ["gates"]
 scope = ["design"]
 
@@ -23,7 +23,7 @@ bound = false
 
 [[acceptance]]
 text = "each of the 227 old flows is written in the new form (sends, returns, only) or deleted because no code runs along it"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "all new flows are listed for one owner approval (ticket comment and report only; grimble approve is never run by the lane)"
