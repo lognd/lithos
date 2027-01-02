@@ -1142,3 +1142,48 @@ fn a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name() {
         other => panic!("not a named refusal: {:?}", other.map(|l| l.units.len())),
     }
 }
+
+/// The blinky program with a second writer `clr` of `cnt` and `body` as the task `blink` on it.
+fn shared_cnt_with(blink_body: &str) -> String {
+    blinky_with(
+        "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
+        &format!(
+            "shared cnt: u8 = 0; \
+             task blink(led: Pin[Output], n: shared u8) {{ static on: bool = false; \
+             {blink_body} led.set(on); }} \
+             task clr(n: shared u8) {{ n.write(0); }}"
+        ),
+    )
+    .replace(
+        "run blink(board.led) ",
+        "run clr(cnt) every 100ms budget 20us;\nrun blink(board.led, cnt) ",
+    )
+    .replace("{ watch blink; }", "{ watch blink; watch clr; }")
+}
+
+/// 21.1 (~ZB0H81F): a read then a write of one shared object outside one lock is refused whatever
+/// is written; a lock, a write alone and a read alone stay accepted.
+#[test]
+fn a_write_after_a_read_of_one_object_needs_one_lock() {
+    let refused = |body: &str| {
+        let got = graph_of(&shared_cnt_with(body)).expect("graph stage runs");
+        codes(&got)
+    };
+    let q = vec![code("Q34134")];
+    assert_eq!(refused("let a = n.read(); n.write(0);"), q);
+    assert_eq!(refused("let a = n.read(); n.write(a);"), q);
+    assert_eq!(refused("if n.read() > 3 { n.write(0); }"), q);
+    assert_eq!(refused("let a = n.read(); if on { n.write(1); }"), q);
+    for ok in [
+        "lock n { n = n + 1; }",
+        "n.write(0);",
+        "let a = n.read();",
+        "lock n { let a = n; n = 0; }",
+    ] {
+        let got = graph_of(&shared_cnt_with(ok));
+        assert!(
+            got.as_ref().is_err_and(|e| e.starts_with("accepted:")),
+            "{ok}: {got:?}"
+        );
+    }
+}
