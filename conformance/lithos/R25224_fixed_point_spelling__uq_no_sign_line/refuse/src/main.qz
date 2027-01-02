@@ -1,1 +1,1 @@
-fn f(x: fixed<u16, frac: 16>) -> bool { return true; }
+fn f(x: uq<0, 16>) -> bool { return true; }
