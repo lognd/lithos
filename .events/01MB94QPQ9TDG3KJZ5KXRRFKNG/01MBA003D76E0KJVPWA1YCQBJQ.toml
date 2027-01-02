@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-02T01:24:59Z"
+digest = "b1e4d2bd8e832a1f703ea5b8236043df246dc25d153a47f27de412c3cde81140"
+exit_code = 0
+head = "45682c311f7590c58c4c0486344d9872cc876ce2"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8657cd87-ef53-44b7-adc0-f9f86d5d91e2 with nextest profile: default
+    Starting 1 test across 229 binaries (2132 tests skipped)
+        PASS [   0.074s] regolith-uncertain::units a_dimensionless_operand_gives_a_dimensionless_exp
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.077s] 1 test run: 1 passed, 2132 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_dimensionless_operand_gives_a_dimensionless_exp"
+size = 572
+status = "measured"
+test_count = 1
+tests_digest = "c73c1ce47eb9659d5d925555b33bccf1e9c649568bd8493d69b13c2d7cccae03"
+at = "2027-01-02T01:24:59Z"
+actor = "logandapp"
+rev = 1
