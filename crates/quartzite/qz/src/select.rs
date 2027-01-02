@@ -2,11 +2,14 @@
 //! decisions N14-Q263, N14-L418, N14-L420). Pure.
 
 use quartzite_front::File;
+use quartzite_front::items::std_module_items;
 use regolith_carry::{KindRegistry, PROFILE_V1};
 use regolith_diag::{Diagnostic, FixIt, Symbol};
 
 use crate::source::ProgramInput;
-use crate::workspace::{LoadFailure, Loaded, carry_candidates, carry_uses, code, is_qz, span_at};
+use crate::workspace::{
+    LoadFailure, Loaded, carry_candidates, carry_uses, code, is_qz, path_uses, span_at,
+};
 
 /// The selected program: its name, the stem of its artifacts and the files of its build. The
 /// files borrow the bytes of the [`Loaded`] workspace; [`Selected::input`] lends them as the
@@ -384,7 +387,24 @@ pub fn select_program<'a>(
             ));
         }
     }
-    let diags: Vec<Diagnostic> = missing.into_iter().map(|(_, d)| d).collect();
+    // Path `use` lines: a root is `std`, a package of the workspace or a module of it.
+    let mut roots: Vec<String> = vec!["std".to_owned()];
+    roots.extend(
+        l.members
+            .iter()
+            .chain(&l.packages)
+            .map(|(_, p)| p.name.to_string()),
+    );
+    for p in l.files.keys().filter(|p| is_qz(p)) {
+        roots.extend(
+            p.split('/')
+                .map(|s| s.strip_suffix(".qz").unwrap_or(s).to_owned()),
+        );
+    }
+    let mut diags: Vec<Diagnostic> = missing.into_iter().map(|(_, d)| d).collect();
+    for src in &sources {
+        diags.extend(unresolved_uses(src, &roots));
+    }
     if !diags.is_empty() {
         return Err(LoadFailure::User(diags));
     }
@@ -402,4 +422,91 @@ pub fn select_program<'a>(
         carries,
         facts,
     })
+}
+
+/// The nearest of `known` to `name` within two edits, for the `Nearest:` note.
+fn nearest<'a>(name: &str, known: &[&'a str]) -> Option<&'a str> {
+    fn dist(a: &str, b: &str) -> usize {
+        let b: Vec<char> = b.chars().collect();
+        let mut row: Vec<usize> = (0..=b.len()).collect();
+        for (i, ca) in a.chars().enumerate() {
+            let mut prev = row[0];
+            row[0] = i + 1;
+            for (j, cb) in b.iter().enumerate() {
+                let cur = row[j + 1];
+                row[j + 1] = (prev + usize::from(ca != *cb)).min(row[j] + 1).min(cur + 1);
+                prev = cur;
+            }
+        }
+        row[b.len()]
+    }
+    known
+        .iter()
+        .map(|k| (dist(name, k), *k))
+        .filter(|(d, _)| *d <= 2)
+        .min()
+        .map(|(_, k)| k)
+}
+
+/// `R26003 subject_unresolved` for each part of a path `use` that names nothing (lithos 3.6
+/// Imports): a package, module or item that does not exist, or the wildcard, which has no form.
+fn unresolved_uses(src: &File<'_>, roots: &[String]) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    for parts in path_uses(src.bytes) {
+        let root = parts[0].text.as_str();
+        let module = parts
+            .iter()
+            .find(|p| p.depth == Some(1))
+            .map(|p| p.text.as_str());
+        for p in &parts {
+            let (what, known): (String, Vec<&str>) = if p.text.contains('*') {
+                (
+                    "there is no wildcard `use`; list the names in braces".to_owned(),
+                    Vec::new(),
+                )
+            } else if p.depth == Some(0) && !roots.iter().any(|r| r == root) {
+                let known: Vec<&str> = roots.iter().map(String::as_str).collect();
+                (
+                    format!("no package, module or item `{root}` is in scope"),
+                    known,
+                )
+            } else if root == "std" && p.depth == Some(1) && std_module_items(&p.text).is_none() {
+                (
+                    format!("`std` holds no module `{}`", p.text),
+                    vec!["control", "pwm"],
+                )
+            } else if root == "std"
+                && (p.depth.is_none() || p.depth == Some(2))
+                && let Some(items) = module.and_then(std_module_items)
+                && !items.contains(&p.text.as_str())
+            {
+                (
+                    format!(
+                        "`std.{}` holds no item `{}`",
+                        module.unwrap_or_default(),
+                        p.text
+                    ),
+                    items.to_vec(),
+                )
+            } else if root == "std" && p.depth.is_some_and(|d| d >= 3) {
+                (
+                    format!("`{}` is not a module or item of `std`", p.text),
+                    Vec::new(),
+                )
+            } else {
+                continue;
+            };
+            let mut d = Diagnostic::new(code("R26003"))
+                .note(format!("`{}`: {what}", p.text))
+                .span(span_at(src.path, p.line, p.col, p.text.len()));
+            if let Some(n) = nearest(&p.text, &known) {
+                d = d.note(format!("Nearest: `{n}`."));
+            }
+            out.push(d);
+            if p.depth.is_some() {
+                break;
+            }
+        }
+    }
+    out
 }

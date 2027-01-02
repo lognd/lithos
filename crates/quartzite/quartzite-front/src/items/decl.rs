@@ -63,6 +63,16 @@ pub fn std_fn(path: &str) -> Option<FnItem> {
     })
 }
 
+/// The std modules a `use` may name and the items each holds (lithos 3.6; quartzite 4.12): what
+/// `use std.<module>.{item}` resolves against. `None` for a module this toolchain does not hold.
+pub fn std_module_items(module: &str) -> Option<&'static [&'static str]> {
+    match module {
+        "control" => Some(&["pid", "clarke_park", "inv_park", "svm"]),
+        "pwm" => Some(&["sat"]),
+        _ => None,
+    }
+}
+
 /// Whether `name` is a std type with `n` arguments.
 fn std_type(name: &str, n: usize) -> bool {
     STD_TYPES.iter().any(|(s, a)| *s == name && *a == n)

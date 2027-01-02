@@ -59,7 +59,7 @@ pub mod fnbody;
 pub mod fneval;
 mod nonespell;
 mod stateform;
-pub use decl::std_fn;
+pub use decl::{std_fn, std_module_items};
 pub use duty::duties;
 pub use pwm::compare as duty_compare;
 mod i2c;

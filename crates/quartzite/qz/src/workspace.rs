@@ -183,6 +183,101 @@ pub(crate) fn carry_uses(bytes: &[u8]) -> Vec<CarryUse> {
     out
 }
 
+/// One name written in a path `use` (`use std.control.{pid};`): where it stands and what it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct UsePart {
+    /// 1-based line.
+    pub line: usize,
+    /// 1-based column of the part.
+    pub col: usize,
+    /// The part as written (`*` for a wildcard).
+    pub text: String,
+    /// Its place: 0 root package, 1 module, 2 onward the rest of the path; `None` for a name
+    /// listed in braces or a wildcard.
+    pub depth: Option<usize>,
+}
+
+/// The parts of every non-carry `use` of a source (lithos 3.6): the dotted path, then the braced
+/// names or the wildcard. A `use` whose target holds `:` is a carry (see [`carry_uses`]).
+pub(crate) fn path_uses(bytes: &[u8]) -> Vec<Vec<UsePart>> {
+    let text = String::from_utf8_lossy(bytes);
+    let mut out = Vec::new();
+    for (k, l) in text.lines().enumerate() {
+        let body = l.split("//").next().unwrap_or("");
+        let trimmed = body.trim_start();
+        let Some(rest) = trimmed.strip_prefix("use ") else {
+            continue;
+        };
+        let stmt = rest.split(';').next().unwrap_or("");
+        let base = body.len() - trimmed.len() + "use ".len();
+        let stmt_t = stmt.trim_start();
+        let base = base + (stmt.len() - stmt_t.len());
+        let first = stmt_t.split_whitespace().next().unwrap_or("");
+        if first.is_empty() || first.contains(':') {
+            continue;
+        }
+        let chars: Vec<char> = stmt_t.chars().collect();
+        let ident = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let mut parts = Vec::new();
+        let mut i = 0;
+        let mut depth = 0;
+        let at = |i: usize| base + chars[..i].iter().map(|c| c.len_utf8()).sum::<usize>() + 1;
+        while i < chars.len() {
+            let start = i;
+            while i < chars.len() && ident(chars[i]) {
+                i += 1;
+            }
+            if i == start {
+                break;
+            }
+            parts.push(UsePart {
+                line: k + 1,
+                col: at(start),
+                text: chars[start..i].iter().collect(),
+                depth: Some(depth),
+            });
+            depth += 1;
+            if chars.get(i) != Some(&'.') {
+                break;
+            }
+            i += 1;
+            if chars.get(i) == Some(&'*') {
+                parts.push(UsePart {
+                    line: k + 1,
+                    col: at(i),
+                    text: "*".to_owned(),
+                    depth: None,
+                });
+                break;
+            }
+            if chars.get(i) == Some(&'{') {
+                i += 1;
+                while i < chars.len() && chars[i] != '}' {
+                    let s = i;
+                    while i < chars.len() && (ident(chars[i]) || chars[i] == '*') {
+                        i += 1;
+                    }
+                    if i > s {
+                        parts.push(UsePart {
+                            line: k + 1,
+                            col: at(s),
+                            text: chars[s..i].iter().collect(),
+                            depth: None,
+                        });
+                    } else {
+                        i += 1;
+                    }
+                }
+                break;
+            }
+        }
+        if !parts.is_empty() {
+            out.push(parts);
+        }
+    }
+    out
+}
+
 /// Where a carry `rel` is looked for, in order (N14-L418).
 pub(crate) fn carry_candidates(rel: &str, members: &[String]) -> Vec<String> {
     std::iter::once(format!("derived/{rel}"))
