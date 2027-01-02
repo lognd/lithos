@@ -2,14 +2,14 @@
 id = "01MAP5094N064H617W22NC8H3R"
 title = "What 1.0 is, the rulings of its plan and the list of its codes stand in the repository"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 2
 parent = "01MAP4YRS8PHQYZXK6C5TFFD6S"
 reporter = "logandapp"
 created = "2026-12-25T08:27:43Z"
-updated = "2027-01-02T07:15:38Z"
+updated = "2027-01-02T07:15:39Z"
 idempotency_key = "plan-1-0-L-010"
 aliases = ["plan L-010"]
 labels = ["1.0", "area-l", "creates:docs/spec/quartzite/1.0/**"]
