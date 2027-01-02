@@ -1186,6 +1186,7 @@ fn compile_flat(
     let notes = crate::one_shot::check_one_shots(&board, &pins)?;
     board.skipped.extend(notes);
     let erc_notes = crate::contention::check_contention(&mut board, &pins)?;
+    crate::net_type::check_net_types(&board, &pins)?;
     let enable_facts = crate::enable::check_enables(&mut board, &pins)?;
     crate::rail_source::check_rail_sources(&mut board, &pins)?;
     crate::rail_source::check_power_in_railed(&board, &pins)?;

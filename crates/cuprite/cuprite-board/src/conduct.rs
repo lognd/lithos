@@ -113,14 +113,16 @@ fn ohmic(f: &Facet) -> Vec<(String, String)> {
         f.class.as_str(),
         "resistor" | "ferrite" | "fuse" | "inductor" | "switch"
     );
-    if f.paths.is_empty() && two_pin {
+    if f.paths.is_empty() && f.class == "resistor" && !f.elements.is_empty() {
+        out.extend(f.elements.iter().cloned());
+    } else if f.paths.is_empty() && two_pin {
         out.push(("p1".to_owned(), "p2".to_owned()));
     }
     out
 }
 
 /// The groups one ohmic row away from `part.pin`.
-fn neighbours(g: &Groups, pins: &Pins, part: &str, pin: &str) -> Vec<usize> {
+pub(crate) fn neighbours(g: &Groups, pins: &Pins, part: &str, pin: &str) -> Vec<usize> {
     let Some(res) = pins.parts.get(part) else {
         return Vec::new();
     };

@@ -29,6 +29,7 @@ mod module_says;
 mod module_scope;
 mod module_wire;
 mod names;
+mod net_type;
 mod netlist;
 mod one_shot;
 mod one_shot_solve;
