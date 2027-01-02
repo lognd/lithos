@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Clarification of the count: the new-flow list in the ~NRGQCM5 comment has 80 entries; 79 are right. The extra entry, 'quartzite.quartzite reads lithos.conformance', was removed from the model (it is edge (b) above). Approve only the 79."
+at = "2027-01-02T08:54:02Z"
+actor = "logandapp"
+rev = 1
