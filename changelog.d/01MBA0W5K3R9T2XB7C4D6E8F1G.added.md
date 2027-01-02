@@ -1,1 +1,0 @@
-quartzite-front: `fixed<u32, frac: n>` and `fixed<i64, frac: n>` (n up to the width, signed W - 1) are read in a task state and a fn, and a fn also reads `fixed<u64, frac: 64>` and every `iW`/`uW` repr up to 64 bits with exact 8.1.1 intervals; a `u64` state in a task is still not built (~BKPM9EC)
