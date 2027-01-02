@@ -2,14 +2,14 @@
 id = "01MAP4Z7A1CEHQCR46RVWH9X8C"
 title = "A name that is declared twice in one scope is refused, and both places are named"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 class = "expedite"
 points = 1
 parent = "01MAP4YSFAP3YAZZSAGBQY12VH"
 reporter = "logandapp"
 created = "2026-12-25T08:27:08Z"
-updated = "2027-01-02T06:38:40Z"
+updated = "2027-01-02T06:38:41Z"
 idempotency_key = "plan-1-0-F-094"
 aliases = ["plan F-094"]
 labels = ["1.0", "area-f"]
