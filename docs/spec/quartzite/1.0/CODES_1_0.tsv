@@ -1108,6 +1108,7 @@ R25220	pi_powers_inexact	1.x	a proof that mixes degrees and radians; no claim of
 R25221	posture_waiver_misplaced	retire	no language registers a place for a posture waiver	-
 R25222	fixed_raw_container	retire	a raw word beside a fixed: both count in the common step (N-Q2)	-
 R25223	int_width_invalid	1.0	P:bldc_esc	R3
+R25224	fixed_point_spelling	1.0	P:bldc_esc	R3
 R25301	kind_mismatch	1.0	P:bldc_esc	built
 R25302	gauge_absolute_mixed	later	no gauge pressure in a reference program	-
 R25303	point_and_difference_mixed	1.0	P:grow_node	N-050

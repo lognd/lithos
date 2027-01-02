@@ -71,6 +71,7 @@ mod rat;
 mod rich;
 mod runtime;
 mod sense;
+mod spelling;
 mod spi;
 mod task;
 mod tree;

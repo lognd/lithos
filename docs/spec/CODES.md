@@ -22,7 +22,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 - [cuprite](#cuprite) (159 codes)
 - [hematite](#hematite) (66 codes)
 - [fluorite](#fluorite) (55 codes)
-- [regolith](#regolith) (177 codes)
+- [regolith](#regolith) (178 codes)
 - [tools](#tools) (30 codes)
 - [testing](#testing) (61 codes)
 - [producers](#producers) (8 codes)
@@ -1327,6 +1327,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `R25221 posture_waiver_misplaced` | a posture-waiver slug used away from its registered site, or twice in one program (4.6); in edition 0.1 no language registers a posture-waiver site, so the slug `timing_measured` written in any waiver is this code (quartzite timing is the A5 release premise, quartzite s00); not waivable | v0 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/lithos/R25221_posture_waiver_misplaced/` |
 | `R25222 fixed_raw_container` | store or cast of a `bits<k>`, integer or byte value into a binary fixed `T` without `T.from_bits`, or `from_bits` with `k` not equal to the width of the first argument of `T` or the container width; write `T.from_bits(x)` with the matching width (decision [N14-L751](DECISIONS.md#n14-l751)) | v0 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/lithos/R25222_fixed_raw_container/` |
 | `R25223 int_width_invalid` | `<name>` is no integer: one has 1 to 64 bits, `u1` to `u64` or `i1` to `i64` <behind the name of an enum or a layout stands `u1` to `u64`> | v0 | [03_numbers.md](quartzite/1.0/03_numbers.md) | `conformance/lithos/R25223_int_width_invalid/` |
+| `R25224 fixed_point_spelling` | an old fixed-point spelling: `sq` or `uq` with an integer width and a fraction width, or a `fixed` whose fraction is unlabeled; the message says what each reading is and asks which is meant | v0 | [03_numbers.md](quartzite/1.0/03_numbers.md) | `conformance/lithos/R25224_fixed_point_spelling/` |
 | `R25301 kind_mismatch` | same dimension, different kind (`N*m` with `J`), or unequal dimensions in a sum, a difference, a comparison or a store: every kind fixes its dimension, so a dimension mismatch is a missing row of the kind operation table and prints this code with both exponent vectors (decision Q286) (3. Syntax) | v0 | [03_numbers.md](quartzite/1.0/03_numbers.md) | `conformance/lithos/R25301_kind_mismatch/` |
 | `R25302 gauge_absolute_mixed` | a gauge pressure combined with an absolute one (3. Syntax) | v0 | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) | `conformance/lithos/R25302_gauge_absolute_mixed/` |
 | `R25303 point_and_difference_mixed` | `<expression>`: `<a>` is a point of the scale `<degC or Instant>`, and <here stands a difference \| two points are not added \| a point is not multiplied>; a difference is written in <K or s>, or is `<a> - <b>` | v0 | [04_quantities_and_time.md](quartzite/1.0/04_quantities_and_time.md) | `conformance/lithos/R25303_point_and_difference_mixed/` |

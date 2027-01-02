@@ -38,7 +38,7 @@ A number has a range of counts, a step and a kind. Its value is the count times 
 | `pct<u8>`, `pct<u16>` | those of `u8`, `u16` | 1%, 0.01% |
 | `mV<T>`, `[m/s^2]<T>` | those of `T` | the step of `T` times the unit |
 
-1. Types with the same range, step and kind are one type: `u8` is `int<0..=255>`. `Duty` is `pct<u16, 0%..=100%>`.
+1. Types with the same range, step and kind are one type: `u8` is `int<0..=255>`. `Duty` is `pct<u16, 0%..=100%>`. A stored integer is 1 to 64 bits wide: `fixed<i70, frac: 30>` is `R25223 int_width_invalid`. The old spellings `sq<3, 12>`, `uq<0, 16>` and `fixed<i16, 2>` are `R25224 fixed_point_spelling`: the message says what each reading is and asks which is meant, and offers no edit.
 2. A range has its lesser end first, wherever it stands: else `Q25514 range_invalid`. In a type its ends are whole counts too, and the integer below it holds them. `pct` of another integer is `Q25511 pct_width_invalid`, an integer of 0 or over 64 bits `R25223 int_width_invalid`.
 3. A constant is exact: `1/3`, `3.3V`, `0x1F`, `sqrt(2)`, and what is computed from constants alone. What the digits of a root do not decide is `R25009`: `sqrt(2) * sqrt(2) == 2`. A root that is no fraction makes no step, so `a * sqrt(2)` is `R25009` too: write a fraction that is near enough, `a * 1.4142`.
 4. Beside a quantity a constant has its unit, also a zero: `v > 0V`, not `v > 0` (`R25201 dimensionless_literal`).

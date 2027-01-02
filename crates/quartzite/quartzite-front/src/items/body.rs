@@ -335,6 +335,9 @@ pub(super) fn fraction_misfit(text: &str) -> Option<String> {
 
 /// `R10201 syntax_unexpected` at the start of a type (`at`) whose fraction does not fit its width.
 pub(super) fn misfit_stop(rd: &mut Rd<'_>, at: Span, text: &str) -> Option<Stop> {
+    if let Some(stop) = super::spelling::spelling_stop(rd, at, text) {
+        return Some(stop);
+    }
     let fix = fraction_misfit(text)?;
     Some(rd.user_note(
         "R10201",

@@ -616,6 +616,22 @@ fn item_cases() -> Vec<Case> {
             test_names("test t runs [sim] {\n    expect e: blink.on == 0;\n}\n"),
         ),
         case(
+            "an old fixed-point spelling (N14-M240)",
+            "R25224",
+            program(&blinky_with(
+                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output]) { static s: sq<3, 12> = 0; static on: bool = false; on = not on; led.set(on); }",
+            )),
+        ),
+        case(
+            "a stored integer wider than 64 bits (N14-M240)",
+            "R25223",
+            program(&blinky_with(
+                "task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Pin[Output]) { static s: fixed<i70, frac: 30> = 0; static on: bool = false; on = not on; led.set(on); }",
+            )),
+        ),
+        case(
             "a bare literal for a period",
             "R25201",
             program(&blinky_with("every 500ms", "every 500")),

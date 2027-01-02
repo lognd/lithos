@@ -502,6 +502,10 @@ pub(super) fn read_fn(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<FnItem> {
     let end = body.map_or(span.end, |b| ts[b].span().start);
     let sig = Span::new(ts[1].span().start, end).text(rd.src);
     let sig = sig.trim_end().trim_end_matches(';');
+    if let Some((off, f)) = sig_spelling(sig) {
+        let at = ts[1].span().start + u32::try_from(off).unwrap_or(0);
+        return Err(super::spelling::raise(rd, Span::new(at, at + 1), f));
+    }
     let mut refused = None;
     let Some(f) = parse_sig(sig, ts[1].span().start, &mut refused) else {
         if let Some(f) = refused {
@@ -552,4 +556,37 @@ pub(crate) fn c_number_spelling(name: &str) -> Option<&'static str> {
         "double" => "f64",
         _ => return None,
     })
+}
+
+/// The first old fixed-point spelling or over-wide integer in the parameter and result types of the
+/// signature `sig`: the byte offset of the start of that type, and the finding (decision N14-M240).
+fn sig_spelling(sig: &str) -> Option<(usize, super::spelling::Found)> {
+    let open = sig.find('(')?;
+    let mut depth = 0_i32;
+    let mut close = None;
+    for (i, c) in sig.char_indices().skip(open) {
+        match c {
+            '(' | '<' | '[' => depth += 1,
+            ')' | '>' | ']' => depth -= 1,
+            _ => {}
+        }
+        if depth == 0 {
+            close = Some(i);
+            break;
+        }
+    }
+    let close = close?;
+    let offset = |piece: &str| {
+        piece.as_ptr() as usize - sig.as_ptr() as usize + (piece.len() - piece.trim_start().len())
+    };
+    let mut types: Vec<&str> = Vec::new();
+    for p in split_top(&sig[open + 1..close])? {
+        types.push(split_tol(p.split_once(':')?.1).0);
+    }
+    if let Some(r) = sig[close + 1..].trim().strip_prefix("->") {
+        types.push(split_tol(r).0);
+    }
+    types
+        .into_iter()
+        .find_map(|t| super::spelling::find(t.trim()).map(|f| (offset(t), f)))
 }

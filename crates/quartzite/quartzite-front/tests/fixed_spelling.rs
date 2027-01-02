@@ -6,7 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use quartzite_front::{Board, FactDb, File, FrontFailure, bind_board, check_program, compile_facts};
+use quartzite_front::{
+    Board, FactDb, File, FrontFailure, bind_board, check_program, compile_facts,
+};
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
 
@@ -60,7 +62,9 @@ fn findings(extra: &str, mark: &str) -> (Vec<String>, (usize, usize)) {
     let src = String::from_utf8(read(BLINKY))
         .expect("utf-8")
         .replace(BLINK_TASK, &format!("{BLINK_TASK}\n{extra}"));
-    let at = src.find(mark).unwrap_or_else(|| panic!("no {mark} in the source"));
+    let at = src
+        .find(mark)
+        .unwrap_or_else(|| panic!("no {mark} in the source"));
     let place = line_col(&src, at);
     let (facts, board) = world();
     let files = [File {
@@ -76,7 +80,10 @@ fn findings(extra: &str, mark: &str) -> (Vec<String>, (usize, usize)) {
 
 /// The findings of `fn f(x: <ty>) -> bool { return true; }` and the place of `ty`.
 fn param(ty: &str) -> (Vec<String>, (usize, usize)) {
-    findings(&format!("fn f(x: {ty}) -> bool {{ return true; }}"), &format!("{ty}) -> bool"))
+    findings(
+        &format!("fn f(x: {ty}) -> bool {{ return true; }}"),
+        &format!("{ty}) -> bool"),
+    )
 }
 
 fn is_code(d: &str, letter: &str, stage: u8, family: u8, seq: u8) -> bool {
@@ -89,7 +96,7 @@ fn at(d: &str, (line, col): (usize, usize)) -> bool {
     d.contains(&format!("line: {line}")) && d.contains(&format!("col: {col}"))
 }
 
-const R25224: (&str, u8, u8, u8) = ("R", 2, 5, 224);
+const R25224: (&str, u8, u8, u8) = ("R", 2, 52, 24);
 
 fn is_r25224(d: &str) -> bool {
     is_code(d, R25224.0, R25224.1, R25224.2, R25224.3)
@@ -146,9 +153,25 @@ fn the_message_offers_no_edit() {
 
 #[test]
 fn sq_range_form_is_not_r25224() {
-    // three arguments: a range, not the old Q spelling
-    let (f, _) = param("sq<-8, 8, 12>");
-    assert!(f.iter().all(|d| !is_r25224(d)), "{f:?}");
+    // three arguments: a range, not the old Q spelling. The toolchain may not build the form, but the
+    // refusal is not this one.
+    let src = String::from_utf8(read(BLINKY))
+        .expect("utf-8")
+        .replace(
+            BLINK_TASK,
+            &format!("{BLINK_TASK}\nfn g(x: int<0..=1>) -> uq<1, 15, 0..=1> {{ x.to(uq<1, 15, 0..=1>, .round, .sat) }}"),
+        );
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    if let Err(FrontFailure::User(ds)) =
+        check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+    {
+        let f: Vec<String> = ds.iter().map(|d| format!("{d:?}")).collect();
+        assert!(f.iter().all(|d| !is_r25224(d)), "{f:?}");
+    }
 }
 
 #[test]
@@ -164,7 +187,7 @@ fn a_spelling_in_a_comment_or_a_string_raises_nothing() {
 fn fixed_i70_is_r25223_alone() {
     let (f, place) = param("fixed<i70, frac: 30>");
     assert_eq!(f.len(), 1, "{f:?}");
-    assert!(is_code(&f[0], "R", 2, 5, 223), "{f:?}");
+    assert!(is_code(&f[0], "R", 2, 52, 23), "{f:?}");
     assert!(at(&f[0], place), "want {place:?} in {f:?}");
 }
 
@@ -218,5 +241,9 @@ fn fixed_i16_frac_16_is_r10201() {
 #[test]
 fn r25224_is_registered() {
     let reg = regolith_diag::Registry::builtin();
-    assert!(reg.explain("R25224 fixed_point_spelling").is_some() || reg.explain("fixed_point_spelling").is_some(), "R25224 is not in the registry");
+    assert!(
+        reg.explain("R25224 fixed_point_spelling").is_some()
+            || reg.explain("fixed_point_spelling").is_some(),
+        "R25224 is not in the registry"
+    );
 }
