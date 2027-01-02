@@ -9,7 +9,7 @@ points = 5
 parent = "01MANY4BZK9Y7S6M0WSPF29VTS"
 reporter = "logandapp"
 created = "2026-12-25T05:35:19Z"
-updated = "2027-01-02T00:05:40Z"
+updated = "2027-01-02T00:15:28Z"
 idempotency_key = "designer-r5-7"
 labels = ["designer-r5", "standalone"]
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**"]
@@ -19,11 +19,11 @@ kind = "blocked-by"
 target = "01MANV4GJR8ZMT5SF3X5Z8FR21"
 
 [[acceptance]]
-text = "power_mode run { l1.q1: run }, axis gangs and the on of an axis, refdes parts, the at of a bond, a boot record, host(..) and the stages of a sense_chain take a path into an instance and reach the part of the flat board"
+text = "assumed(net_unreachable, ..) on an instance covers the nets whose name begins with its path and a dot and no other (N14-L901)"
 bound = false
 
 [[acceptance]]
-text = "assumed(net_unreachable, ..) on an instance covers the nets whose name begins with its path and a dot and no other (N14-L901)"
+text = "power_mode run { l1.q1: run }, axis gangs, refdes parts, the at of a bond and a boot record take a path into an instance and reach the part of the flat board"
 bound = false
 +++
 
