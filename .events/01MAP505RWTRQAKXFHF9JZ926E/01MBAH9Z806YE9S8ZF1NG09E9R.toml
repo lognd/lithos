@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2027-01-02T06:27:25Z"
+digest = "763a579c17369985a82e1482caee08ef47255c33516d61883e942d29d18e98d7"
+exit_code = 0
+head = "ab847a930238e1f80c387c1febb80841a0f1fe7b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9d26d6a0-92ed-4fb5-a105-5c20bd769e3a with nextest profile: default
+    Starting 1 test across 232 binaries (2156 tests skipped)
+        PASS [   0.260s] cuprite-board::af_conflict a_strap_on_a_pad_with_a_programmed_boot_fact_is_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.265s] 1 test run: 1 passed, 2156 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_strap_on_a_pad_with_a_programmed_boot_fact_is_refused"
+size = 579
+status = "measured"
+test_count = 1
+tests_digest = "570e4828eddf3443e545e89e22f3e271cb8fdccc61f4d62d6b42203ed59129db"
+at = "2027-01-02T06:27:25Z"
+actor = "logandapp"
+rev = 1
