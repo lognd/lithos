@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["Given the planned lithos M/R/T/P case stubs, when conformance_lint runs with --allow-missing, then each stub is a full case or its gap is recorded and the lint passes"]
+new = ["Given the lithos corpus, when conformance_lint --allow-missing runs, then it exits 0; the M/R/T/P missing codes (5) each have a case dir or a recorded waiver; stub counts per letter are written in conformance/README.md and do not grow"]
+moved = [0]
+at = "2027-01-02T18:23:09Z"
+actor = "logandapp"
+rev = 1
