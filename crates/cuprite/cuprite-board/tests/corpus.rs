@@ -18,12 +18,12 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 39] = [
+const CHECKED: [&str; 40] = [
     "C50101", "C50102", "C50103", "C50201", "C50301", "C50302", "C50303", "C50401", "C50402",
-    "C51001", "C51002", "C51003", "C51201", "C51301", "C51401", "C52201", "C52601", "C53108",
-    "C53110", "C53113", "C53114", "C53117", "C53118", "C53119", "C53120", "C53126", "C53131",
-    "C53133", "C53135", "C53136", "C53137", "C53138", "C53139", "C53140", "C53141", "C53146",
-    "C53816", "C53817", "R20201",
+    "C51001", "C51002", "C51003", "C51201", "C51301", "C51401", "C52201", "C52202", "C52601",
+    "C53108", "C53110", "C53113", "C53114", "C53117", "C53118", "C53119", "C53120", "C53126",
+    "C53131", "C53133", "C53135", "C53136", "C53137", "C53138", "C53139", "C53140", "C53141",
+    "C53146", "C53816", "C53817", "R20201",
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground, and the
