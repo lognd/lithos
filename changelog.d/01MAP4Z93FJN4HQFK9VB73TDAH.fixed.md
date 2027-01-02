@@ -1,0 +1,1 @@
+A `use` line that names no package, module or item (`use std.nonsense.{foo};`, `use nowhere.lib.{foo};`, `use std.control.{pidd};`, `use std.control.*;`) is refused as R26003 subject_unresolved at the part that does not exist, with the nearest name; `use std.control.{pid};` passes.
