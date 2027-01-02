@@ -387,24 +387,8 @@ pub fn select_program<'a>(
             ));
         }
     }
-    // Path `use` lines: a root is `std`, a package of the workspace or a module of it.
-    let mut roots: Vec<String> = vec!["std".to_owned()];
-    roots.extend(
-        l.members
-            .iter()
-            .chain(&l.packages)
-            .map(|(_, p)| p.name.to_string()),
-    );
-    for p in l.files.keys().filter(|p| is_qz(p)) {
-        roots.extend(
-            p.split('/')
-                .map(|s| s.strip_suffix(".qz").unwrap_or(s).to_owned()),
-        );
-    }
     let mut diags: Vec<Diagnostic> = missing.into_iter().map(|(_, d)| d).collect();
-    for src in &sources {
-        diags.extend(unresolved_uses(src, &roots));
-    }
+    diags.extend(path_use_diags(l, &sources));
     if !diags.is_empty() {
         return Err(LoadFailure::User(diags));
     }
@@ -509,4 +493,26 @@ fn unresolved_uses(src: &File<'_>, roots: &[String]) -> Vec<Diagnostic> {
         }
     }
     out
+}
+
+/// The path `use` refusals of `sources`: a root is `std`, a package of the workspace or a module
+/// of it.
+fn path_use_diags(l: &Loaded, sources: &[File<'_>]) -> Vec<Diagnostic> {
+    let mut roots: Vec<String> = vec!["std".to_owned()];
+    roots.extend(
+        l.members
+            .iter()
+            .chain(&l.packages)
+            .map(|(_, p)| p.name.clone()),
+    );
+    for p in l.files.keys().filter(|p| is_qz(p)) {
+        roots.extend(
+            p.split('/')
+                .map(|s| s.strip_suffix(".qz").unwrap_or(s).to_owned()),
+        );
+    }
+    sources
+        .iter()
+        .flat_map(|src| unresolved_uses(src, &roots))
+        .collect()
 }
