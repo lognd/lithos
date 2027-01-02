@@ -2,7 +2,8 @@
 id = "01MAP50DX0P4RR8PG1W1KSZXQD"
 title = "A number type that is not built yet is called not built, never unknown"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
