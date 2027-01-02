@@ -9,7 +9,7 @@ points = 1
 parent = "01MAP4Z7WEFRGT0HZ5J31HK596"
 reporter = "logandapp"
 created = "2026-12-25T08:27:47Z"
-updated = "2027-01-02T09:58:13Z"
+updated = "2027-01-02T10:24:29Z"
 idempotency_key = "plan-1-0-N-004"
 aliases = ["plan N-004"]
 labels = ["1.0", "area-n"]
@@ -17,7 +17,7 @@ scope = ["crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/
 
 [[acceptance]]
 text = "`u32`, `i64`, `f32` and `be16` as the type of a const, a parameter, a shared object and a layout field end in exit 3 with the name of the type; `uint8_t`, `float` and `int` are R20201 with `u8`, `f32` and `i32` as the fix."
-bound = false
+bound = true
 +++
 
 Part of: The first programs can write the numbers of their first page.
