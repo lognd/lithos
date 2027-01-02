@@ -2,7 +2,8 @@
 id = "01MAP50BDEFHXXD95QQZB0H81F"
 title = "A read and then a write of one shared object outside one lock is refused whatever is written"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 1
