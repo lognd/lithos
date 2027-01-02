@@ -84,6 +84,18 @@ fn pins_of(
     out
 }
 
+/// The part a stage head starts with, by its name on the flat board, and the rest of the head:
+/// the longest dotted prefix that names a part (`l1.drv` of `l1.drv.csa`, flat `l1__drv`), else
+/// the first word.
+fn split_head(head: &str, pins: &Pins) -> (String, Option<String>) {
+    let mut cuts = head.match_indices('.').map(|(i, _)| i);
+    let hit = cuts.rfind(|&i| pins.parts.contains_key(&head[..i].replace('.', "__")));
+    match hit.or_else(|| head.find('.')) {
+        Some(i) => (head[..i].replace('.', "__"), Some(head[i + 1..].to_owned())),
+        None => (head.to_owned(), None),
+    }
+}
+
 /// A stage that is a part, a function of a part (`drv.csa(..)`) or a function over parts
 /// (`divider(top: r_vt, bottom: r_vb)`).
 fn stage_row(
@@ -92,10 +104,8 @@ fn stage_row(
     on_net: &BTreeMap<(String, String), String>,
 ) -> Result<Value, Failure> {
     let args = named(stage.args.as_deref());
-    let (first, rest) = stage
-        .head
-        .split_once('.')
-        .map_or((stage.head.as_str(), None), |(a, b)| (a, Some(b)));
+    let (first, rest) = split_head(&stage.head, pins);
+    let (first, rest) = (first.as_str(), rest.as_deref());
     let mut parts: Vec<String> = Vec::new();
     let mut found: Vec<String> = Vec::new();
     let function = if pins.parts.contains_key(first) {
@@ -109,6 +119,11 @@ fn stage_row(
                 parts.push(v.clone());
                 found.extend(pins_of(v, None, &[], &p.facet, on_net));
             }
+        }
+        let inst = format!("{first}__");
+        if pins.parts.keys().any(|p| p.starts_with(&inst)) {
+            // `<inst>.<part>`: a path into an instance to no part
+            return Err(unresolved(&stage.head, &stage.at));
         }
         (stage.head != "none").then_some(stage.head.as_str())
     };

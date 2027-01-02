@@ -387,6 +387,8 @@ pub struct Boot {
     pub debug: String,
     /// `<part>.<pin>` or `none`.
     pub reset: String,
+    /// The path of the host part of `loaded_by: host(..)`, when the record states one.
+    pub loaded_by: Option<String>,
     /// Where.
     pub at: Pos,
 }
@@ -1055,6 +1057,30 @@ fn part_path(c: &mut Cursor<'_>) -> Result<String, Failure> {
     Ok(path)
 }
 
+/// The word `host`, the only source `loaded_by` takes.
+fn host_word(c: &mut Cursor<'_>) -> Result<(), Failure> {
+    let at = c.pos();
+    let how = c.word()?;
+    if how != "host" {
+        return Err(Failure::not_built(format!("loaded_by `{how}`"), &at));
+    }
+    Ok(())
+}
+
+/// `(<part path>[, over: <bus or port>])`; the path of the host part. The bus or port is read
+/// and dropped.
+fn host_args(c: &mut Cursor<'_>) -> Result<String, Failure> {
+    c.expect("(")?;
+    let host = part_path(c)?;
+    if c.eat(",") {
+        c.expect("over")?;
+        c.expect(":")?;
+        part_path(c)?;
+    }
+    c.expect(")")?;
+    Ok(host)
+}
+
 fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
     let mut b = Boot {
         part: part_path(c)?,
@@ -1068,6 +1094,12 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
         c.expect(":")?;
         match key {
             "mode" => (b.mode, b.straps) = boot_row(c)?,
+            "loaded_by" => {
+                b.loaded_by = Some({
+                    host_word(c)?;
+                    host_args(c)?
+                })
+            }
             "debug" => {
                 c.word()?.clone_into(&mut b.debug);
                 if b.debug == "none" || c.eat("on") {

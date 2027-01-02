@@ -493,11 +493,17 @@ fn boot(board: &Board, pins: &Pins) -> Result<Value, Failure> {
                 return Err(unresolved(net, &b.at));
             }
         }
-        let v = map([
+        let mut v = map([
             ("debug", leaf(&b.debug)),
             ("mode", leaf(&b.mode)),
             ("reset", leaf(&b.reset)),
         ]);
+        if let Some(host) = &b.loaded_by {
+            pins.facet(host, &b.at)?;
+            if let Value::Map(m) = &mut v {
+                m.insert("loaded_by".to_owned(), leaf(host));
+            }
+        }
         unique(&mut out, &b.part, v, &b.at)?;
     }
     Ok(Value::Map(out))

@@ -97,3 +97,9 @@ fn an_axis_on_nothing_inside_is_unresolved() {
     let bad = board("axis cells: [s13, s16] on l1.zz;");
     assert_eq!(first_code(compile(&bad)), "R20201");
 }
+
+#[test]
+fn a_stage_part_inside_is_among_the_parts_of_the_stage() {
+    let text = carried("sense_chain i_a: Current { stage shunt = l1.q1; in_modes [run]; }");
+    assert!(text.contains("parts: [l1"), "{text}");
+}

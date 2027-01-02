@@ -60,10 +60,19 @@ fn check_gang(
     }
 }
 
+/// The `on` of an axis, when it has one, names a part of the board.
+fn check_on(axis: &Axis, pins: &Pins) -> Result<(), Failure> {
+    if let Some(on) = &axis.on {
+        pins.facet(on, &axis.at)?;
+    }
+    Ok(())
+}
+
 /// `C53118 axis_malformed` over every `axis` line, in source order.
 pub(crate) fn check_axes(board: &Board, pins: &Pins) -> Result<(), Failure> {
     let mut seen = BTreeMap::new();
     for axis in &board.axes {
+        check_on(axis, pins)?;
         for gang in &axis.gangs {
             check_gang(axis, gang, board, pins, &mut seen)?;
         }
