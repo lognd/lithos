@@ -9,7 +9,7 @@ points = 5
 parent = "01MANYAM6EGPSFNBYF5PZJZV6B"
 reporter = "logandapp"
 created = "2026-12-25T07:00:34Z"
-updated = "2027-01-02T08:48:55Z"
+updated = "2027-01-02T08:51:01Z"
 labels = ["gates"]
 scope = ["design", "tools/layer_lint.py", "tools/tests/test_layer_lint.py"]
 
@@ -27,6 +27,14 @@ bound = true
 
 [[acceptance]]
 text = "all new flows are listed for one owner approval (ticket comment and report only; grimble approve is never run by the lane)"
+bound = false
+
+[[acceptance]]
+text = "SYS013 errors are only unapproved new flows, except 2 undeclared test-only dev-dependency edges (qz tests -> cuprite-board, lithos-conformance) left for the owner; counts in design/migration_counts.txt"
+bound = false
+
+[[acceptance]]
+text = "the new flows list is producible read-only (grimble approve flows --dry-run); the list itself is in a ticket comment, never approved by the lane"
 bound = false
 +++
 
