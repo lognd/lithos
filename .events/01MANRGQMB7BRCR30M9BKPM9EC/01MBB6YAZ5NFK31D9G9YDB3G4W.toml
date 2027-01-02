@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2027-01-02T12:44:57Z"
+digest = "e6d8018db6cf8df8a7383342cf67f5e502aa5c25c97d6ef71155b75f3e5589aa"
+exit_code = 0
+head = "b4d471c447bc69d54541dbea37f21a5d46572ad0"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.22s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7fdd69ff-a1db-45ad-9695-6592df0290a3 with nextest profile: default
+    Starting 1 test across 232 binaries (2173 tests skipped)
+        PASS [   0.078s] quartzite-front::fixed_int_range wide_stored_integers_past_i64_are_not_built_in_a_task
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.089s] 1 test run: 1 passed, 2173 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "wide_stored_integers_past_i64_are_not_built_in_a_task"
+size = 1903
+status = "measured"
+test_count = 1
+tests_digest = "008daa09f613db7e399b80fb1fbc5e55fb6f731c98b701be8b6e990dd919e8fd"
+at = "2027-01-02T12:44:57Z"
+actor = "logandapp"
+rev = 1
