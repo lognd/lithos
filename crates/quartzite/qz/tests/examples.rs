@@ -908,9 +908,8 @@ fn an_apogee_fc_variant_with_u32_compares_builds() {
 /// `u32` is read for a task `state` and `let`, and as the stored integer of a `fixed` (R3-5); `pct` and a unit still refuse it.
 #[test]
 fn u32_outside_a_task_state_and_let_stays_refused() {
-    for (tag, decl) in [
-        ("pct", "    static big: pct<u32> = 0;"),
-    ] {
+    {
+        let (tag, decl) = ("pct", "    static big: pct<u32> = 0;");
         let ws = stress_copy_as("apogee_fc", &format!("apogee_u32o_{tag}"));
         edit_source(
             &ws,
