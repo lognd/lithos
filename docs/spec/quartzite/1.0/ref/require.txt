@@ -1,0 +1,1728 @@
+# When a `require` holds (chapter 18a).
+
+# ---- a comparison has to be true for every value
+number v3v3 2.9..=3.6             # volts
+require v3v3 <= 3.6
+= holds
+require v3v3 < 3.6
+= refuted
+require v3v3 > 2.8
+= holds
+require v3v3 in 2.9..=3.6
+= holds
+require v3v3 in 2.9..3.6          # without its end
+= refuted
+require v3v3 != 5
+= holds
+require v3v3 == 3.3
+= refuted
+
+# ---- what is not true for every value is not false for every value
+number v3v3 2.9..=3.6
+require v3v3 < 3.0                # for some
+= refuted
+require not v3v3 < 3.0            # for some too: at 2.9 V it is not true
+= refuted
+require not v3v3 < 2.9
+= holds
+require not v3v3 > 5
+= holds
+require not v3v3 == 3.3
+= refuted
+
+# ---- and, or
+number a 0..=4
+number b 2..=8
+const n 3
+require a <= 4 and b >= 2
+= holds
+require a <= 4 and b >= 3
+= refuted
+require a <= 3 or b >= 2
+= holds
+require a <= 3 or b >= 3          # at 4 and 2 neither is true
+= refuted
+require a <= 2 or a > 2           # a name that stands twice counts as two numbers
+= refuted
+require a <= b
+= refuted
+require n == 3
+= holds
+require n > a
+= refuted
+
+# ---- a sentence with a case
+number temp -20..=60
+number sysclk 80
+number hot 100
+require temp > 85 implies sysclk <= 100        # it never gets there: nothing is said
+= nothing
+require temp > 50 implies sysclk <= 100
+= holds
+require temp > 50 implies sysclk <= 70
+= refuted
+require temp >= 60 implies sysclk <= 100       # it comes at one value
+= holds
+require temp > 60 implies sysclk <= 100
+= nothing
+require not temp <= 85 implies sysclk <= 100
+= nothing
+require hot > 85 implies sysclk <= 100         # always
+= holds
+
+# ---- a case that constants decide
+const mode 1
+const lo 5
+const hi 3
+number temp -20..=60
+number i9 missing
+require mode == 2 implies lo < hi              # not in this mode
+= off
+require mode == 1 implies lo < hi
+= refuted
+require mode == 1 implies hi < lo
+= holds
+require mode == 2 and temp > 50 implies lo < hi    # whatever the temperature is
+= off
+require mode == 2 or temp > 90 implies lo < hi     # here the board decides
+= nothing
+require mode == 2 and i9 > 3 implies lo < hi
+= off
+require mode == 2 implies i9 <= 3
+= off
+
+# ---- a number that nobody states
+number i9 missing
+number i2 1..=3
+const mode 1
+require i9 <= 5
+= missing i9
+require i2 <= 3 or i9 <= 5
+= missing i9
+require mode == 1 implies i9 <= 5
+= missing i9
+require i9 > 5 implies i2 <= 3
+= missing i9
+require i9 <= i2 and not i9 < 0
+= missing i9
+
+# ---- a name in front of `implies` is one number
+number temp -20..=80
+number v 2.9..=3.6
+number w 3..=3.3
+number sysclk 80
+require temp > 60 and temp < 0 implies sysclk <= 100          # `and` typed for `or`: no temperature is both
+= nothing
+require temp > 60 or temp < 0 implies sysclk <= 100
+= holds
+require temp > 60 and temp < 61 implies sysclk <= 100         # 60.5 is
+= holds
+require temp >= 60 and temp <= 60 implies sysclk <= 100
+= holds
+require temp > 60 and temp <= 60 implies sysclk <= 100
+= nothing
+require v < w and w < 3 implies sysclk <= 100
+= nothing
+require v < w and w < v implies sysclk <= 100
+= nothing
+require not v != w and v > 3.3 implies sysclk <= 100          # w does not get there
+= nothing
+require v != v implies sysclk <= 100
+= nothing
+require not v in 2.9..=3.6 implies sysclk <= 100
+= nothing
+
+# ---- a range without a value
+number temp -20..=80
+number sysclk 80
+require temp in 60..=50 implies sysclk <= 100
+= refused 60..=50
+require temp in 60..60 implies sysclk <= 100
+= refused 60..60
+require temp in 60..=60 implies sysclk <= 100
+= holds
+require not temp in 60..=50
+= refused 60..=50
+
+number temp 60..=-20
+require temp <= 50
+= refused 60..=-20
+require temp >= 40
+= refused 60..=-20
+
+# ---- a constant with a wrong unit: 170 kHz for 170 MHz. It holds for nobody, it is not about this program
+const f_sys_khz 170
+number temp -20..=80
+require f_sys_khz > 100000 implies temp <= 60
+= off
+
+# ---- random sentences
+const n 0
+number c 2..=3
+number a 3..=3
+require a == 4 or c == 2 implies not a > 2 or not c != c
+= refuted
+
+const m 1
+const n 3
+number b 2..=2
+number c missing
+require not b >= -1 and n in 2..3 implies not b > m or not b > c
+= off
+
+const n 0
+const m 1
+require m in 2..4 or n != -1 implies n >= 4 or not m < 1
+= holds
+
+const m 2
+number c 1..=2
+number a missing
+require not m in 0..=2 and c < m and m >= a implies not c > c or a != m or m > -1
+= off
+
+number c 3..=3
+number a 3..=3
+const n 3
+require c >= -1 or not n > 0 or n < 2 implies not n in -1..3
+= holds
+
+number a 3..=3
+const n 0
+const m 0
+number c 0..=1
+require m <= 0 implies c == c or not c > m
+= refuted
+
+const n 0
+const m 3
+require not m == n or m < 3 implies n >= 0 or n <= 0
+= holds
+
+number c 3..=3
+const n 1
+number b 1..=3
+const m 3
+require m in 2..3 and b != 0 implies n in 0..3
+= off
+
+const m 1
+number a 3..=3
+number c missing
+require c > 4 and not m < m and m > -1 implies not a != m or not a < m
+= missing c
+
+const n 2
+number c 1..=3
+const m 3
+number b 3..=3
+require c in 1..=3 or b > m implies not c != c
+= refuted
+
+number c 0..=3
+number b 2..=2
+require c != 2 or not c != 0
+= refuted
+
+const n 0
+number b 3..=3
+require b != 0 or n >= 4 implies b == 4 or b == 0 or b in 1..3
+= refuted
+
+number c 2..=2
+const m 2
+require not c >= 2 and m in 2..=2 and not m < m implies c in 3..=3
+= nothing
+
+const m 0
+number a 2..=2
+number b missing
+require m >= m implies m != 1 and not b > a
+= missing b
+
+number a 1..=3
+const m 1
+number c 1..=3
+require c <= c or c == c
+= refuted
+
+number b missing
+number c 2..=3
+const n 1
+number a 3..=3
+require c < 0 and n in -1..1 implies c == 3
+= off
+
+number a 2..=3
+number b 3..=3
+const m 3
+const n 3
+require b <= m or a <= m or a != b implies not m in 0..3 and b in 2..=3
+= holds
+
+number a 3..=3
+const m 3
+require not a in 0..0 and m in 3..=2
+= refused 0..0
+
+const m 0
+number b missing
+number c 3..=3
+require b < 3 or m > 2 implies c >= 1
+= missing b
+
+const n 3
+number a missing
+number c missing
+require n > n and not a > a and n != 4 implies c > c
+= off
+
+number b 0..=2
+number c 2..=2
+number a 0..=0
+require not a < 0 or b < a implies b != 0 or c <= b or not b == a
+= refuted
+
+const m 1
+number a 0..=3
+number b 1..=1
+const n 1
+require m in 1..=1 and not b == 0 implies a < 4
+= holds
+
+number b 2..=1
+const m 2
+require b == m
+= refused 2..=1
+
+number b 0..=1
+number c 0..=3
+const m 1
+const n 0
+require m >= m implies b != 1
+= refuted
+
+number b 2..=3
+const m 3
+number c 0..=1
+require c >= c implies not b != b
+= refuted
+
+number a 2..=2
+number c 3..=3
+require not a in 2..2 and c == c
+= refused 2..2
+
+number b missing
+number c missing
+const n 3
+require n in 2..4 and n >= 3 implies not c <= -1 and n == -1
+= missing c
+
+number a 1..=1
+const n 2
+number c 2..=3
+number b 0..=2
+require not b in 3..4 implies b != 1 or c > n
+= refuted
+
+const n 3
+const m 2
+number c 1..=2
+require n <= m or c == c implies c <= c or m < c or c == m
+= refuted
+
+const m 2
+number c 1..=0
+require not c < 2
+= refused 1..=0
+
+number a missing
+const m 2
+require a > 4 implies not m <= 3
+= missing a
+
+number a 3..=3
+const m 3
+require m in 3..=3 and a > a implies a > a
+= nothing
+
+number c 1..=3
+number b missing
+require c > 4 implies c > 1 and b < b
+= missing b
+
+const n 1
+number c 3..=3
+require not c == 1 implies n == n and not c > c
+= holds
+
+const n 3
+const m 2
+number c 0..=0
+require n in 1..4 and n in -1..-1
+= refused -1..-1
+
+number c 0..=0
+number a 3..=3
+const m 3
+require m in 1..3 and c > m and a > a implies a > c or not a >= -1 or m == m
+= off
+
+number c 2..=3
+const m 2
+require c != c
+= refuted
+
+number c 4..=3
+number a 2..=2
+require a >= a
+= refused 4..=3
+
+number c 0..=3
+const m 0
+require c != c and m >= m implies not m != -1
+= nothing
+
+const m 3
+number a missing
+require a in 1..2 implies m == m
+= missing a
+
+number c 1..=1
+number b missing
+require c == 3 and c < 0 implies b >= 2
+= missing b
+
+const m 1
+number c 2..=2
+const n 0
+require n in 3..3 implies not n < n
+= refused 3..3
+
+const m 2
+number c 0..=3
+require c == c
+= refuted
+
+number a 0..=2
+const n 0
+require a <= 1
+= refuted
+
+const n 2
+number c 2..=3
+require n < 3 and c != 3
+= refuted
+
+number c 2..=3
+const n 3
+require n != 0 implies c == n
+= refuted
+
+number a 2..=1
+number c 1..=3
+require not c > 1
+= refused 2..=1
+
+number b missing
+const n 0
+require not b >= 0 implies n <= 1
+= missing b
+
+number c missing
+const n 3
+require n in -1..=0 implies not n > c
+= off
+
+number a missing
+number b 1..=1
+require b > 3 implies a >= a or not a == 0
+= missing a
+
+number b missing
+const m 3
+number c 3..=3
+require m in 0..0 or not m == 0
+= refused 0..0
+
+number b 0..=1
+const n 2
+require b >= b
+= refuted
+
+number a 0..=0
+number c 3..=3
+require not c in 2..3
+= holds
+
+const m 1
+const n 3
+require n in 3..=3
+= holds
+
+number c 1..=2
+number b 0..=3
+require c != 2
+= refuted
+
+number a 3..=2
+number c 2..=3
+require a in 2..4
+= refused 3..=2
+
+const m 2
+number b 0..=1
+require m != 0 implies m <= 2
+= holds
+
+number a 3..=3
+number b 0..=1
+const m 2
+require a != 4 and not b != b
+= refuted
+
+number a 1..=2
+const m 2
+require m == m and a > a implies a < 0
+= nothing
+
+number b missing
+const m 0
+require b <= 1 implies not m <= 2
+= missing b
+
+const m 3
+number b missing
+const n 1
+require not m <= -1 implies not b != 4
+= missing b
+
+number a missing
+const m 1
+require m > 1 and not m != -1 implies a > a
+= off
+
+const n 2
+number b 0..=0
+number a 1..=1
+number c 2..=3
+require not n in 1..1
+= refused 1..1
+
+number c 1..=1
+number b 1..=1
+require not c in -1..1 or c < c
+= holds
+
+number b 1..=3
+number c 2..=3
+require b >= b
+= refuted
+
+number c 2..=2
+const n 3
+require c in 1..=2
+= holds
+
+number c 2..=2
+number b 2..=1
+require not c == -1
+= refused 2..=1
+
+const m 1
+const n 3
+require n != m implies not n != 3
+= holds
+
+const m 0
+number b 0..=3
+number c 3..=3
+require b == b
+= refuted
+
+const m 2
+number b 1..=2
+require b != m or m <= 0
+= refuted
+
+number a 2..=3
+const n 2
+require a != a implies a in 1..2
+= nothing
+
+number c missing
+number a 3..=3
+require not c != 3 implies a > a
+= missing c
+
+number b missing
+const n 3
+number a 3..=3
+const m 2
+require a > 3 implies a < b
+= missing b
+
+const n 0
+number a missing
+require n > 1 implies not a in 2..=2 and n != n
+= off
+
+number a 1..=1
+number c 2..=2
+number b 3..=3
+require b <= 3 implies b in 0..0
+= refused 0..0
+
+const m 3
+const n 1
+require not n < n
+= holds
+
+const n 2
+const m 3
+require m > m
+= refuted
+
+const m 3
+const n 3
+require m <= n
+= holds
+
+const n 3
+const m 1
+require m >= 1
+= holds
+
+number a 2..=3
+const m 2
+require a > 2
+= refuted
+
+number a 2..=3
+const n 1
+require a < 3
+= refuted
+
+const m 0
+number c 0..=1
+require m < c
+= refuted
+
+number c 2..=2
+const m 2
+require c < 2 implies m < 0
+= nothing
+
+const n 1
+number a 3..=3
+require a < n implies a < n
+= nothing
+
+number c 2..=2
+const n 2
+require not n > c
+= holds
+
+const n 2
+const m 3
+require not m > 1
+= refuted
+
+const n 1
+number b 0..=3
+require n > n
+= refuted
+
+const n 1
+const m 3
+require m < 2
+= refuted
+
+const m 3
+const n 1
+require not m > 0
+= refuted
+
+const n 1
+number a 0..=1
+require a <= n
+= holds
+
+const n 1
+number b 0..=3
+require n > 1
+= refuted
+
+const m 0
+number c 2..=3
+require not c >= c
+= refuted
+
+number c 2..=2
+const m 0
+require m <= 0
+= holds
+
+const n 3
+number c 3..=3
+require not n < 3
+= holds
+
+const m 1
+const n 0
+require n > -1
+= holds
+
+const m 3
+const n 2
+require m > -1
+= holds
+
+number b 3..=3
+const n 3
+require n >= n
+= holds
+
+const m 0
+number a 0..=0
+require a > 2 implies a == 2
+= nothing
+
+const m 2
+number c 2..=2
+require not c > m
+= holds
+
+const m 1
+number a 1..=1
+require m >= m
+= holds
+
+const n 1
+number a 3..=3
+require n >= 1
+= holds
+
+const n 0
+const m 2
+require not n >= 3
+= holds
+
+const m 1
+number c 3..=3
+require m in 0..=1
+= holds
+
+const n 0
+number a 1..=2
+require n <= n
+= holds
+
+number c 1..=3
+const m 2
+require m < 2 or c > m implies c >= 3
+= refuted
+
+const m 3
+number a 3..=3
+require a in 1..3
+= refuted
+
+const m 3
+number a 2..=2
+require m in 1..=3
+= holds
+
+number a 3..=3
+const n 3
+require not a >= n
+= refuted
+
+const m 0
+number c 1..=3
+require c > 2
+= refuted
+
+const n 2
+const m 1
+require not n > n or m < m
+= holds
+
+number b 1..=1
+const m 1
+require not b >= m
+= refuted
+
+const n 2
+number b 0..=2
+require b >= 3 implies n >= b
+= nothing
+
+number c 0..=0
+number b 2..=3
+require b == 2
+= refuted
+
+const m 2
+number a missing
+require not a > 2
+= missing a
+
+const m 1
+const n 0
+require m <= 3 or n > 2
+= holds
+
+const m 0
+const n 3
+require m in 0..3
+= holds
+
+const m 3
+const n 2
+require m in 0..1
+= refuted
+
+number c 1..=3
+number b 1..=1
+require c > 1
+= refuted
+
+const n 2
+number c 3..=3
+require c <= 1 implies n >= 2
+= nothing
+
+number c 0..=1
+const m 3
+require not c in 1..4
+= refuted
+
+number c 0..=0
+number b 1..=3
+require b >= b and c < 1
+= refuted
+
+number c missing
+const n 3
+require c in 0..=2
+= missing c
+
+const m 3
+number a 3..=3
+require m > 1
+= holds
+
+number c 3..=3
+const n 1
+require c > 2
+= holds
+
+number c 2..=2
+const m 0
+require c < m
+= refuted
+
+number c 1..=1
+const n 0
+require c > 2
+= refuted
+
+const n 1
+number a 0..=0
+require n > 4
+= refuted
+
+const n 2
+const m 3
+require m in -1..2
+= refuted
+
+number b 1..=1
+const m 2
+require m > 3
+= refuted
+
+const m 0
+number b missing
+require not b == 2
+= missing b
+
+const m 1
+const n 2
+require n <= 0 or n >= m
+= holds
+
+number a missing
+const n 1
+require not a == 1
+= missing a
+
+number c 0..=0
+const n 2
+require c < 0 and n > c
+= refuted
+
+const n 2
+number c 1..=3
+const m 0
+require c != n
+= refuted
+
+number a 3..=3
+const m 1
+require a == 2
+= refuted
+
+const n 0
+number c 3..=3
+require n != 3
+= holds
+
+const m 1
+const n 1
+require n in -1..=2
+= holds
+
+number c 2..=2
+const n 1
+require n == 0
+= refuted
+
+number a 3..=3
+const m 1
+require a != 2
+= holds
+
+number a 2..=3
+const m 2
+require m == 4
+= refuted
+
+const m 1
+number a 1..=1
+require a != 1
+= refuted
+
+const m 1
+number a 0..=0
+require a != 0
+= refuted
+
+const m 3
+number a 2..=3
+require m != 4
+= holds
+
+const m 2
+number b 3..=3
+require m >= 3
+= refuted
+
+number a 3..=3
+const n 1
+require a <= n
+= refuted
+
+const n 2
+number a 1..=3
+require n != 2
+= refuted
+
+const m 3
+number b 3..=3
+require b <= 2
+= refuted
+
+number b 2..=2
+const m 0
+require m != m
+= refuted
+
+number b 3..=3
+const n 2
+require n >= 4
+= refuted
+
+const m 1
+number b 2..=2
+require m >= 4
+= refuted
+
+const m 3
+number a 0..=1
+require m >= 0
+= holds
+
+const m 0
+number b 2..=2
+require m != m
+= refuted
+
+const n 0
+number a 3..=3
+require n != n
+= refuted
+
+const m 2
+number b 3..=3
+require m != 1
+= holds
+
+const m 3
+number c 3..=3
+require m >= 1
+= holds
+
+const m 0
+number b 1..=3
+require m != 3
+= holds
+
+number a 2..=3
+const m 0
+require m >= 1
+= refuted
+
+number a 1..=2
+const n 1
+require a <= 4
+= holds
+
+number b 3..=3
+const m 0
+require b == b
+= holds
+
+const m 0
+number c 2..=3
+require c >= 1
+= holds
+
+const m 0
+number c 3..=3
+require c >= 2
+= holds
+
+const m 1
+number b 2..=2
+require m == 2
+= refuted
+
+number c 0..=0
+number a 0..=1
+require not c < a
+= refuted
+
+const m 1
+number a 1..=1
+require a <= a or m > 2
+= holds
+
+number c 2..=2
+const m 1
+require not c < 0
+= holds
+
+const m 2
+number b 2..=3
+require not b > 0
+= refuted
+
+number c 2..=3
+const m 1
+require not m < c
+= refuted
+
+const n 3
+const m 0
+require not m in 0..=1
+= refuted
+
+number b 1..=3
+number a 1..=1
+require a < a
+= refuted
+
+number b 2..=3
+number a 1..=2
+require not b > 2
+= refuted
+
+number c 3..=3
+number a 2..=2
+require a > a
+= refuted
+
+const n 2
+number c 1..=1
+require c <= 1 or n > 3
+= holds
+
+const n 0
+const m 0
+require m == n and n < -1
+= refuted
+
+number c 3..=2
+const m 3
+require c > 3 and not m > m
+= refused 3..=2
+
+const n 3
+const m 1
+require n > 3 implies m == 2
+= off
+
+number a 3..=3
+number b missing
+require b == a
+= missing b
+
+number a 0..=1
+const m 1
+require m != m or a <= a
+= refuted
+
+const n 2
+const m 1
+number b 1..=2
+require b != b
+= refuted
+
+number a 2..=2
+const m 0
+require m == -1
+= refuted
+
+const n 0
+number b 1..=3
+require n <= -1
+= refuted
+
+const n 0
+number b 3..=3
+require b == -1
+= refuted
+
+const n 0
+number c 2..=2
+require c <= -1
+= refuted
+
+const m 3
+number a 1..=1
+require m >= -1
+= holds
+
+const m 2
+number a 1..=3
+require a == -1
+= refuted
+
+const m 1
+number a 3..=3
+require a == -1
+= refuted
+
+const m 3
+number c 0..=3
+require m != -1
+= holds
+
+const n 0
+number c 3..=3
+require n == -1
+= refuted
+
+number b 2..=3
+const m 1
+require m <= -1
+= refuted
+
+const m 0
+number c 0..=1
+require c < c or c >= m
+= holds
+
+const m 2
+number c 2..=2
+require m < c implies m in 2..3
+= nothing
+
+const m 3
+number c 2..=3
+require c in 3..4
+= refuted
+
+const m 1
+number a 2..=2
+require not a <= 4
+= refuted
+
+const m 3
+number a 0..=0
+require not a >= 1
+= holds
+
+const n 2
+const m 2
+number b 1..=2
+require b <= b
+= refuted
+
+number a 1..=1
+const m 1
+require not m != 3
+= refuted
+
+const m 3
+number a 1..=3
+require not m != 0
+= refuted
+
+number b 0..=1
+const n 2
+require b == b implies not b > 0
+= refuted
+
+const m 3
+number b 1..=1
+require not m <= b
+= holds
+
+const n 3
+number b 1..=1
+require not b == 1
+= refuted
+
+number b 2..=2
+number c 3..=3
+require c <= 3
+= holds
+
+const n 2
+number a 2..=2
+require not a <= 0
+= holds
+
+number c 3..=3
+const m 0
+require not m == m
+= refuted
+
+number b 1..=1
+number a 0..=0
+require a >= a
+= holds
+
+const m 3
+const n 2
+require m >= 1 and m <= -1
+= refuted
+
+const n 1
+number b 2..=3
+require not b == 1
+= holds
+
+const m 3
+number b 3..=3
+require not m == m
+= refuted
+
+number a 2..=2
+number c 1..=1
+require a >= a
+= holds
+
+const n 1
+number b 3..=3
+require not n <= 3
+= refuted
+
+number a 3..=3
+const n 3
+require not a != 3
+= holds
+
+const n 2
+const m 2
+number c 1..=2
+require not m != c
+= refuted
+
+number a 1..=1
+number b 3..=3
+require a in 0..=1
+= holds
+
+const n 0
+number a 3..=3
+require not a != 3
+= holds
+
+number b 1..=3
+const m 0
+require not m != m
+= holds
+
+const n 2
+number b 1..=1
+require not b <= n
+= refuted
+
+const m 3
+const n 0
+require m <= -1 and n <= m
+= refuted
+
+number a 2..=2
+const n 2
+require not n == n
+= refuted
+
+const m 2
+number b 2..=2
+require not m != 0
+= refuted
+
+number a 2..=3
+number c 1..=3
+require a > a
+= refuted
+
+number c 0..=3
+const m 2
+require c in -1..2
+= refuted
+
+number c 0..=3
+number b 3..=3
+require c < c
+= refuted
+
+const n 3
+number c 1..=3
+require c in 3..=4
+= refuted
+
+const n 2
+number b 2..=2
+number c 4..=3
+require c > 2
+= refused 4..=3
+
+number a 2..=3
+number c 0..=0
+require a in 2..=3
+= holds
+
+number a 2..=2
+const m 2
+require m >= 2 or a != 2
+= holds
+
+number b 1..=3
+const n 2
+require n >= n implies n == b
+= refuted
+
+number a 3..=3
+const n 1
+require n in 0..4
+= holds
+
+number b 1..=1
+const m 1
+require m in 3..4
+= refuted
+
+number c 3..=3
+const m 1
+require m in 3..4
+= refuted
+
+const n 3
+number c 0..=2
+require n in 3..4
+= holds
+
+const n 3
+number b 2..=2
+require b in 1..3
+= holds
+
+number b 3..=3
+const m 2
+require b in 0..4
+= holds
+
+const n 1
+number a 2..=3
+require n in 3..4
+= refuted
+
+number b 1..=1
+const n 1
+require n in 2..3
+= refuted
+
+const n 3
+number a 0..=0
+require n in 3..4
+= holds
+
+const m 1
+number b 1..=1
+require not m >= b implies b > m
+= nothing
+
+number c 0..=0
+const m 3
+require m >= 3 or c != 0
+= holds
+
+number c 3..=3
+number a 3..=3
+require not a > c
+= holds
+
+number b 3..=3
+const m 3
+require not b == -1
+= holds
+
+number a 3..=3
+const n 2
+require not a >= -1
+= refuted
+
+const m 1
+const n 1
+require m > -1 and n <= n
+= holds
+
+number c 1..=1
+const n 3
+require not n >= -1
+= refuted
+
+const n 3
+const m 2
+require m <= 2 and n != 1
+= holds
+
+number b 4..=3
+const n 0
+require b > -1 implies n > b
+= refused 4..=3
+
+number a 2..=3
+number b 1..=2
+require a <= b
+= refuted
+
+const m 1
+number c 3..=3
+require m != m or m <= 1
+= holds
+
+const m 2
+number c 0..=0
+require c in 2..3 implies c == 3
+= nothing
+
+number a 1..=2
+number b 2..=2
+require a < 3
+= holds
+
+number a 0..=1
+const n 2
+require n in 3..=3
+= refuted
+
+const n 2
+number a 2..=3
+require n in 3..=4
+= refuted
+
+const m 0
+number c 3..=3
+require c in 0..=0
+= refuted
+
+const m 3
+number c 0..=1
+require c in -1..0
+= refuted
+
+number c 3..=3
+const m 0
+require c in 1..=4
+= holds
+
+number b 3..=3
+number c 3..=3
+require c > 1
+= holds
+
+number a 1..=2
+number b 2..=2
+require b > 3
+= refuted
+
+number b 1..=1
+number a 3..=3
+require a < 0
+= refuted
+
+number c 1..=1
+const m 0
+require m in 1..=4
+= refuted
+
+number b 2..=2
+const n 3
+require b in 3..=3
+= refuted
+
+const n 3
+const m 2
+require m > n and m < m
+= refuted
+
+const n 2
+number b 1..=1
+require b in 2..=4
+= refuted
+
+number b 3..=3
+const n 3
+require n in 0..=4
+= holds
+
+number a 0..=2
+const n 2
+const m 3
+require a == n
+= refuted
+
+number b 1..=2
+const m 2
+require not b == -1 and b <= b
+= refuted
+
+const n 2
+number a 3..=3
+require a > 0 or n > a
+= holds
+
+const m 1
+const n 1
+number a 1..=2
+require a == n
+= refuted
+
+number c 3..=3
+number a 3..=2
+require a >= a or c < 1
+= refused 3..=2
+
+const m 1
+const n 2
+require not m != 4 and m <= 2
+= refuted
+
+const n 1
+const m 3
+require not m != 4 and n <= n
+= refuted
+
+number a 0..=2
+number c missing
+require a < 1
+= refuted
+
+const m 0
+number c missing
+require m in 2..4
+= refuted
+
+number c 1..=3
+number b 2..=2
+require b == 2
+= holds
+
+number a 3..=3
+number c 1..=1
+require c == 0
+= refuted
+
+number c 3..=3
+number a 0..=1
+require a >= c
+= refuted
+
+number b 2..=2
+number a 3..=3
+require b <= 3
+= holds
+
+number a 0..=3
+number b 3..=3
+require b <= 4
+= holds
+
+number c 1..=1
+number a 0..=2
+require c < -1
+= refuted
+
+const m 2
+const n 1
+require n in 2..=2 or n < n
+= refuted
+
+const m 0
+const n 3
+require n > 3 and m != m
+= refuted
+
+const m 0
+number a 2..=2
+require a != m and a in -1..2
+= refuted
+
+number c 0..=0
+number a 0..=0
+require a != 4
+= holds
+
+const n 3
+const m 0
+require n < m and n <= 1
+= refuted
+
+number b 3..=3
+number c 0..=1
+require b <= 4
+= holds
+
+number c 3..=3
+number b 0..=0
+require c <= 1
+= refuted
+
+number c 2..=2
+number b 2..=2
+require c >= 0
+= holds
+
+number b 0..=0
+number a 3..=3
+require a != 2
+= holds
+
+number b 3..=3
+number c 2..=2
+require b == c
+= refuted
+
+number a 0..=1
+number b 3..=3
+require b <= 1
+= refuted
+
+number b 1..=3
+number c 2..=2
+require c == c
+= holds
+
+number a 2..=2
+number c 1..=1
+require c == 0
+= refuted
+
+number a 3..=3
+number c 3..=3
+require c != 2
+= holds
+
+const n 3
+number a 0..=0
+require a in -1..=2
+= holds
+
+const n 2
+number c 1..=1
+require c in -1..=3
+= holds
+
+number a 0..=0
+number b 2..=2
+require b != 4
+= holds
+
+number c 0..=0
+number b missing
+require not b == 0
+= missing b
+
+number c 1..=1
+const n 1
+require n != 1 or not n > 1
+= holds
+
+const n 0
+const m 1
+require n < -1 implies n >= 2
+= off
+
+const m 0
+number a 0..=0
+require a == 2 or not a > m
+= holds
+
+const m 1
+number c 2..=2
+require m > 4 and m > 0
+= refuted
+
+number b 2..=2
+number c 0..=3
+require c < 0 implies b >= 2
+= nothing
+
+const n 2
+const m 0
+require n in 1..=1 and n < 3
+= refuted
+
+number a 2..=2
+const m 1
+require not a in 1..3
+= refuted
+
+const n 3
+const m 0
+require not m <= m or n >= m
+= holds
+
+const m 2
+const n 0
+require m in 1..4 and n == 1
+= refuted
+
+const m 1
+const n 1
+require n in 2..4 or n >= -1
+= holds
+
+const n 1
+number c 1..=0
+number a 2..=2
+require c != a
+= refused 1..=0

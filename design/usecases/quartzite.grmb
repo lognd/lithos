@@ -72,14 +72,14 @@ step firmware_engineer.runs_qz_accept : { ok, no_build_report } idempotent;
 /// `Obj@1` records, the image (ELF; Intel HEX, raw binary and `.map` from S3), its annotation, the LoweringManifest@1 and
 /// Register@1. A unit the `LIR@1` verifier refuses and a binary verifier mismatch are `fail(tool_defect)` (3), never
 /// user diagnostics. User refusals (1): `Q88003 region_capacity_exceeded` (layout, LK3),
-/// `Q94421 image_object_unprovenanced` (AN2), `Q84423 extern_relocation_unsupported` (foreign import, 41.10a).
+/// `Q94421 image_object_unprovenanced` (AN2), `Q84423 extern_object_unfit` (foreign import, 41.10a).
 step firmware_engineer.runs_qz_build : { ok, binary_verifier_mismatch,
-    extern_relocation_unsupported, image_object_unprovenanced, lir_unit_refused,
+    extern_object_unfit, image_object_unprovenanced, lir_unit_refused,
     region_capacity_exceeded } idempotent;
 
 /// Slice 3: `qz build` in a copy of `examples/blinky`. `design_refusal` is one registered diagnostic with a span in
-/// the tree and a fix line (1); `workspace_incomplete` is `M00125 manifest_incomplete`, `M00104 argument_unresolved`
-/// or `M00117 package_version_unresolved` (1); `unsupported_form` is a form this toolchain build does not compile
+/// the tree and a fix line (1); `workspace_incomplete` is `M00125 project_invalid`, `M00104 word_unknown`
+/// or `M00117 package_unknown` (1); `unsupported_form` is a form this toolchain build does not compile
 /// yet, named with its line (3, never a user diagnostic).
 step firmware_engineer.runs_qz_build_first : { ok, design_refusal, unsupported_form,
     workspace_incomplete } idempotent;
@@ -90,28 +90,28 @@ step firmware_engineer.runs_qz_build_release : { ok, bringup_at_release, release
     record_not_passing } idempotent;
 
 /// `qz check`: binds the board and regmap carries (stages 0-2), builds the context graph with response-time analysis
-/// (stage 3), returns Proof@1 for every row naming it as prover; `C53701 settle_window` and other refutations (1);
+/// (stage 3), returns Proof@1 for every row naming it as prover; `C53701 current_sampled_early` and other refutations (1);
 /// `Q07114 pin_netlist_mismatch` (1).
 step firmware_engineer.runs_qz_check : { ok, claim_refuted, pin_netlist_mismatch } idempotent;
 
 /// `qz explain waits | errors | size | ferr <item>`: quartzite projections of one item.
-step firmware_engineer.runs_qz_explain : { ok, argument_unresolved } idempotent;
+step firmware_engineer.runs_qz_explain : { ok, word_unknown } idempotent;
 
-/// `qz flash [<variant>]`: writes the built image through the debug probe, verifies by read-back; `M00114 flash_failed`
-/// (2, retried after the probe is repaired); `M00127 flash_port_unsupported` (1).
-step firmware_engineer.runs_qz_flash : { ok, flash_failed, flash_port_unsupported } idempotent;
+/// `qz flash [<variant>]`: writes the built image through the debug probe, verifies by read-back; `M00114 board_not_written`
+/// (2, retried after the probe is repaired); `M00127 no_way_to_write` (1).
+step firmware_engineer.runs_qz_flash : { ok, board_not_written, no_way_to_write } idempotent;
 
 /// `qz pin <file>:<line>`: writes the current derived value of an `auto` budget as a literal with the `est` tag.
-step firmware_engineer.runs_qz_pin : { ok, argument_unresolved };
+step firmware_engineer.runs_qz_pin : { ok, word_unknown };
 
 /// `qz profile import` and `qz profile conform` (quartzite 16.1): bring a vendor part profile in and check it.
 step firmware_engineer.runs_qz_profile : { ok, profile_nonconforming } idempotent;
 
 /// `qz show hw <block>`, `qz show watchdog`, `qz show modes`: the derived records the gutter is built from, for one block.
-step firmware_engineer.runs_qz_show : { ok, argument_unresolved } idempotent;
+step firmware_engineer.runs_qz_show : { ok, word_unknown } idempotent;
 
 /// `qz test --bringup`: prints the bring-up plan of one program, step by step (not a bench run).
-step firmware_engineer.runs_qz_test_bringup : { ok, argument_unresolved } idempotent;
+step firmware_engineer.runs_qz_test_bringup : { ok, word_unknown } idempotent;
 
 step system.binds_board_carries;
 
@@ -191,7 +191,7 @@ scenario build_the_blinky_image realizes firmware_engineer.build_first_program {
 scenario build_the_esc_image realizes firmware_engineer.build_image {
   firmware_engineer.runs_qz_build => {
     binary_verifier_mismatch      => end err(report_a_tool_defect);
-    extern_relocation_unsupported => end err(rebuild_the_foreign_object);
+    extern_object_unfit => end err(rebuild_the_foreign_object);
     image_object_unprovenanced    => end err(name_the_object_in_an_extern_block);
     lir_unit_refused              => end err(report_a_tool_defect);
     ok                            => system.checks_source
@@ -204,7 +204,7 @@ scenario build_the_esc_image realizes firmware_engineer.build_image {
     region_capacity_exceeded      => end err(shrink_the_program_or_move_the_placement);
   }
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/quartzite/Q84423_extern_relocation_unsupported/expect.toml" for firmware_engineer.runs_qz_build.extern_relocation_unsupported;
+  verified_by "conformance/quartzite/Q84423_extern_object_unfit/expect.toml" for firmware_engineer.runs_qz_build.extern_object_unfit;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q88003_region_capacity_exceeded/expect.toml" for firmware_engineer.runs_qz_build.region_capacity_exceeded;
   // planned: stub case, no inputs yet (T30)
@@ -241,15 +241,15 @@ scenario build_the_release_image realizes firmware_engineer.build_release_image 
 
 scenario flash_the_esc_image realizes firmware_engineer.flash_image {
   firmware_engineer.runs_qz_flash => {
-    flash_failed           => retry max 2 else end err(repair_the_probe_or_target);
-    flash_port_unsupported => end err(use_the_part_makers_programmer);
+    board_not_written           => retry max 2 else end err(repair_the_probe_or_target);
+    no_way_to_write => end err(use_the_part_makers_programmer);
     ok                     => system.writes_target
        -> end ok;
   }
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00114_flash_failed/expect.toml" for firmware_engineer.runs_qz_flash.flash_failed;
+  verified_by "conformance/lithos/M00114_board_not_written/expect.toml" for firmware_engineer.runs_qz_flash.board_not_written;
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00127_flash_port_unsupported/expect.toml" for firmware_engineer.runs_qz_flash.flash_port_unsupported;
+  verified_by "conformance/lithos/M00127_no_way_to_write/expect.toml" for firmware_engineer.runs_qz_flash.no_way_to_write;
   // planned: T23 qz flash not written; a bench test on the stm32g474 needs a probe
   verified_by "crates/quartzite/qz/tests/flash.rs::flash_writes_and_reads_back_the_slice_image" for firmware_engineer.runs_qz_flash.ok;
 }
@@ -267,43 +267,43 @@ scenario import_a_part_profile realizes firmware_engineer.import_a_profile {
 
 scenario inspect_the_firmware realizes firmware_engineer.inspect_firmware {
   firmware_engineer.runs_qz_show => {
-    argument_unresolved => end err(name_a_block);
+    word_unknown => end err(name_a_block);
     ok                  => system.prints_projection
        -> firmware_engineer.runs_qz_explain => {
-        argument_unresolved => end err(name_an_item);
+        word_unknown => end err(name_an_item);
         ok                  => end ok;
       }
   }
   // planned: T22 qz explain not written
-  verified_by "crates/quartzite/qz/tests/show.rs::explain_of_an_unknown_item_is_refused" for firmware_engineer.runs_qz_explain.argument_unresolved;
+  verified_by "crates/quartzite/qz/tests/show.rs::explain_of_an_unknown_item_is_refused" for firmware_engineer.runs_qz_explain.word_unknown;
   // planned: T22 qz explain not written
   verified_by "crates/quartzite/qz/tests/show.rs::explain_waits_prints_the_wait_chain" for firmware_engineer.runs_qz_explain.ok;
   // planned: T22 qz show not written
   verified_by "crates/quartzite/qz/tests/show.rs::show_hw_prints_the_gutter_records_of_one_block" for firmware_engineer.runs_qz_show.ok;
   // planned: T22 qz show not written
-  verified_by "crates/quartzite/qz/tests/show.rs::show_of_an_unknown_block_is_refused" for firmware_engineer.runs_qz_show.argument_unresolved;
+  verified_by "crates/quartzite/qz/tests/show.rs::show_of_an_unknown_block_is_refused" for firmware_engineer.runs_qz_show.word_unknown;
 }
 
 scenario pin_an_auto_budget realizes firmware_engineer.pin_a_budget {
   firmware_engineer.runs_qz_pin => {
-    argument_unresolved => end err(name_an_auto_budget_line);
+    word_unknown => end err(name_an_auto_budget_line);
     ok                  => system.writes_est_literal
        -> end ok;
   }
   // planned: T22 qz pin not written
-  verified_by "crates/quartzite/qz/tests/pin.rs::pin_of_a_line_without_auto_is_refused" for firmware_engineer.runs_qz_pin.argument_unresolved;
+  verified_by "crates/quartzite/qz/tests/pin.rs::pin_of_a_line_without_auto_is_refused" for firmware_engineer.runs_qz_pin.word_unknown;
   // planned: T22 qz pin not written
   verified_by "crates/quartzite/qz/tests/pin.rs::pin_writes_an_est_literal" for firmware_engineer.runs_qz_pin.ok;
 }
 
 scenario print_the_bringup_plan realizes firmware_engineer.print_bringup_plan {
   firmware_engineer.runs_qz_test_bringup => {
-    argument_unresolved => end err(name_a_program);
+    word_unknown => end err(name_a_program);
     ok                  => system.prints_bringup_plan
        -> end ok;
   }
   // planned: T22 qz test --bringup not written
-  verified_by "crates/quartzite/qz/tests/bringup.rs::bringup_of_an_unknown_program_is_refused" for firmware_engineer.runs_qz_test_bringup.argument_unresolved;
+  verified_by "crates/quartzite/qz/tests/bringup.rs::bringup_of_an_unknown_program_is_refused" for firmware_engineer.runs_qz_test_bringup.word_unknown;
   // planned: T22 qz test --bringup not written
   verified_by "crates/quartzite/qz/tests/bringup.rs::bringup_prints_the_plan_step_by_step" for firmware_engineer.runs_qz_test_bringup.ok;
 }
@@ -319,7 +319,7 @@ scenario prove_the_esc_rows realizes firmware_engineer.prove_board_rows {
   }
   verified_by "conformance/lithos/slice_bldc/out_1/expect.toml" for firmware_engineer.runs_qz_check.ok;
   verified_by "conformance/lithos/slice_bldc/out_2/expect.toml" for firmware_engineer.runs_qz_check.claim_refuted;
-  verified_by "conformance/quartzite/C53701_settle_window/expect.toml" for firmware_engineer.runs_qz_check.claim_refuted;
+  verified_by "conformance/quartzite/C53701_current_sampled_early/expect.toml" for firmware_engineer.runs_qz_check.claim_refuted;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q07114_pin_netlist_mismatch/expect.toml" for firmware_engineer.runs_qz_check.pin_netlist_mismatch;
 }

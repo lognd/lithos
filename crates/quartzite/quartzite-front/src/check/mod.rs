@@ -19,8 +19,8 @@ use crate::types::{Ceilings, Checked, File, FrontDefect, FrontFailure, Refusal};
 ///
 /// # Errors
 /// [`FrontFailure::User`] holds registered codes only (`R10214 other_language_word`,
-/// `R20201 name_unresolved`, `Q07009 hardware_absent`, `Q07216 decision_startup_identity_missing`,
-/// `R26344 waiver_ceiling_exceeded`, the policy rows of 27.5 and their kin); a form outside the
+/// `R20201 name_unresolved`, `Q07009 hardware_absent`, `Q07216 startup_identity_undecided`,
+/// `R26344 too_many_waivers`, the policy rows of 27.5 and their kin); a form outside the
 /// subset is `FrontDefect::UnsupportedAt` naming it with its file, line and column.
 // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_check_program_signature_is_the_frozen_one
 // frob:tests crates/quartzite/quartzite-front/tests/items.rs::each_form_outside_the_subset_is_unsupported_naming_it

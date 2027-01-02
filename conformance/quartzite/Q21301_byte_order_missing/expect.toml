@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q21301_byte_order_missing/
+schema = 1
+code = "Q21301"
+slug = "byte_order_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:18"
+message_contains = ["byte"]
+witness = {}
+[accept]
+allow = []

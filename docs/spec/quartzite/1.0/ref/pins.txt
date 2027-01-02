@@ -1,0 +1,10184 @@
+# Boards and programs with the steps of the start and the answers of `set` and `pressed` (page 8). Check: python3 -I pins.py --check <this file>
+
+# blinky: one LED on a port
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+free pb0
+unused analog
+boot pa13 pa14
+run led out
+set led true
+set led false
+= gate a b
+= release a b
+= push_pull a b
+= level pa5=low
+= mode pa5=output pb0=analog pa13=reset pa14=reset
+= pull pa5=none pb0=none pa13=reset pa14=reset
+= store pa5=high
+= store pa5=low
+
+# fade: the same board, the pin goes to a timer, whose claim sets it up (chapter 9)
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+free pb0
+unused analog
+boot pa13 pa14
+claim led tim2.ch1 drives
+= gate a b
+= release a b
+= push_pull a b
+= mode pa5=reset pb0=analog pa13=reset pa14=reset
+= pull pa5=reset pb0=none pa13=reset pa14=reset
+
+# both uses in one program
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+unused analog
+claim led tim2.ch1 drives
+run led out
+= refused Q43001 led
+
+# two run lines get one pin
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+unused analog
+run led out
+run led out
+= refused Q43005 led
+
+# .. an input
+cpu m4f
+pin pb5 on btn in up active_low
+run btn in
+arrow btn
+run btn in
+= refused Q43005 btn
+
+# .. on an ATmega
+cpu avr
+net led safe=low
+pin pb5 on led out
+run led out
+run led out
+= refused Q43005 led
+
+# .. three times on an RP2040
+cpu m0
+net led safe=low
+pin p25 on led out
+run led out
+run led out
+run led out
+= refused Q43005 led
+
+# two claims get one pin
+cpu m4f
+net fan safe=low
+pin pa8 on fan tim1.ch1
+claim fan tim1.ch1 drives
+claim fan tim1.ch1 drives
+= refused Q43001 fan
+
+# .. a port
+cpu avr
+pin pd1 on tx usart0.txd
+claim tx usart0.txd port
+claim tx usart0.txd port
+= refused Q43001 tx
+
+# button: a key to ground, held high by the pull of the processor
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+pin pb5 on btn in up active_low
+unused analog
+boot pa13 pa14
+run btn in
+run led out
+read btn low
+read btn high
+set led true
+= gate a b
+= release a b
+= push_pull a b
+= level pa5=low
+= mode pa5=output pb5=input pa13=reset pa14=reset
+= pull pa5=none pb5=up pa13=reset pa14=reset
+= settle
+= true
+= false
+= store pa5=high
+
+# the same program on a board whose key pulls to the supply
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+pin pb5 on btn in down
+unused analog
+boot pa13 pa14
+run btn in
+run led out
+read btn low
+read btn high
+set led true
+= gate a b
+= release a b
+= push_pull a b
+= level pa5=low
+= mode pa5=output pb5=input pa13=reset pa14=reset
+= pull pa5=none pb5=down pa13=reset pa14=reset
+= settle
+= false
+= true
+= store pa5=high
+
+# the edge of a key starts something, and a task reads it as well: an arrow takes nothing away
+cpu m4f
+pin pb5 on btn in up active_low
+arrow btn
+run btn in
+read btn low
+= gate b
+= release b
+= push_pull b
+= mode pb5=input
+= pull pb5=up
+= settle
+= true
+
+# an edge alone: the pin is set up as an input
+cpu m4f
+pin pb5 on btn in up active_low
+arrow btn
+= gate b
+= release b
+= push_pull b
+= mode pb5=input
+= pull pb5=up
+= settle
+
+# the reset line of a chip: it is on when it is low, and safe when it is low
+cpu m4f
+net rst safe=low
+pin pb7 on rst out active_low
+unused pull_down
+free pc0
+run rst out
+set rst false
+= on rst
+= gate b c
+= release b c
+= push_pull b c
+= level pb7=low
+= mode pb7=output pc0=input
+= pull pb7=none pc0=down
+= store pb7=high
+
+# the enable of a stepper driver: on is low, safe is high
+cpu m4f
+net en safe=high
+pin pc9 on en out active_low
+run en out
+set en true
+set en false
+= gate c
+= release c
+= push_pull c
+= level pc9=high
+= mode pc9=output
+= pull pc9=none
+= store pc9=low
+= store pc9=high
+
+# the same without `active_low`: `safe(off: high)` says that it is on when it is low
+cpu m4f
+net en safe=high
+pin pc9 on en out
+run en out
+= refused Q07126 pc9
+
+# .. at a timer
+cpu m4f
+net en safe=high
+pin pc9 on en tim3.ch4
+claim en tim3.ch4 drives
+= refused Q07126 pc9
+
+# .. on an RP2040
+cpu m0
+net en safe=high
+pin p9 on en out
+run en out
+= refused Q07126 p9
+
+# no safe level for an output
+cpu m4f
+pin pa5 on led out
+run led out
+= refused Q07103 led low
+
+# .. nor for a pin that a timer drives
+cpu m0
+pin p25 on led pwm4.b
+claim led pwm4.b drives
+= refused Q07103 led low
+
+# .. another timer
+cpu m4f
+pin pa8 on fan tim1.ch1
+claim fan tim1.ch1 drives
+= refused Q07103 fan low
+
+# .. a timer with two digits
+cpu m4f
+pin pb9 on fan tim17.ch1 active_low
+claim fan tim17.ch1 drives
+= refused Q07103 fan high
+
+# .. on an ATmega
+cpu avr
+pin pd6 on fan timer0.a
+claim fan timer0.a drives
+= refused Q07103 fan low
+
+# .. the steps of a motor
+cpu m4f
+net dir safe=low
+pin pb0 on step tim3.ch3
+pin pb1 on dir out
+claim step tim3.ch3 drives
+run dir out
+= refused Q07103 step low
+
+# .. on an RP2040, a second channel
+cpu m0
+net a safe=low
+pin p0 on a pwm0.a
+pin p1 on b pwm0.b
+claim a pwm0.a drives
+claim b pwm0.b drives
+= refused Q07103 b low
+
+# .. a timer that reads a pin needs none: an encoder
+cpu m4f
+pin pa6 on enc_a tim3.ch1 up
+pin pa7 on enc_b tim3.ch2 up
+claim enc_a tim3.ch1 reads
+claim enc_b tim3.ch2 reads
+= gate a
+= release a
+= push_pull a
+= mode pa6=reset pa7=reset
+= pull pa6=reset pa7=reset
+
+# .. nor a fault line at a timer, nor a serial port
+cpu m4f
+pin pa6 on nfault tim1.bkin active_low
+pin pa2 on tx usart2.tx
+claim nfault tim1.bkin reads
+claim tx usart2.tx port
+= gate a
+= release a
+= push_pull a
+= mode pa6=reset pa2=reset
+= pull pa6=reset pa2=reset
+
+# .. a capture on an ATmega
+cpu avr
+pin pb0 on pulse timer1.icp
+claim pulse timer1.icp reads
+= release b
+= latch pb0=low
+= output none
+
+# .. a receiver at a timer
+cpu m4f
+pin pb6 on ppm tim4.ch1
+claim ppm tim4.ch1 reads
+= gate b
+= release b
+= push_pull b
+= mode pb6=reset
+= pull pb6=reset
+
+# .. a converter
+cpu m4f
+pin pa0 on batt adc1.in1
+claim batt adc1.in1 port
+= gate a
+= release a
+= push_pull a
+= mode pa0=reset
+= pull pa0=reset
+
+# .. a bus
+cpu m0
+pin p4 on sda i2c0.sda up
+pin p5 on scl i2c0.scl up
+claim sda i2c0.sda port
+claim scl i2c0.scl port
+= gate bank
+= release bank
+= enable none
+= mode p4=reset p5=reset
+= pull p4=reset p5=reset
+
+# .. a serial port of an ATmega
+cpu avr
+pin pd0 on rx usart0.rxd up
+pin pd1 on tx usart0.txd
+claim rx usart0.rxd port
+claim tx usart0.txd port
+= release d
+= latch pd0=low pd1=low
+= output none
+
+# one net, two pins: the fault line stops the timer, and a task reads it
+cpu m4f
+pin pa6 on nfault tim1.bkin active_low
+pin pb3 on nfault in active_low
+claim nfault tim1.bkin reads
+run nfault in
+read nfault low
+= gate a b
+= release a b
+= push_pull a b
+= mode pa6=reset pb3=input
+= pull pa6=reset pb3=none
+= settle
+= true
+
+# .. the two pins do not agree on what on means
+cpu m4f
+pin pa6 on nfault tim1.bkin active_low
+pin pb3 on nfault in
+claim nfault tim1.bkin reads
+run nfault in
+= refused Q07126 pb3
+
+# .. on an RP2040
+cpu m0
+pin p6 on key in up
+pin p7 on key uart1.rx active_low
+run key in
+= on key
+= gate bank
+= release bank
+= enable none
+= mode p6=input p7=reset
+= pull p6=up p7=reset
+= settle
+
+# .. on an ATmega
+cpu avr
+pin pd2 on key in up active_low
+pin pb0 on key timer1.icp
+arrow key
+claim key timer1.icp reads
+= release d b
+= latch pd2=high pb0=low
+= output none
+= settle
+
+# .. an output
+cpu m4f
+net ring safe=low
+pin pa6 on ring out active_low
+pin pb3 on ring in
+run ring out
+run ring in
+= refused Q07126 pb3
+
+# .. both pins are inputs of the program
+cpu m4f
+pin pa6 on nfault in active_low
+pin pb3 on nfault in active_low
+run nfault in
+= refused C52202 pb3
+
+# .. both are outputs
+cpu m0
+net v safe=low
+pin p6 on v out
+pin p7 on v out
+run v out
+= refused C52202 p7
+
+# .. one reads what the other one drives
+cpu m4f
+net ring safe=low
+pin pa6 on ring out
+pin pb3 on ring in
+run ring out
+run ring in
+set ring true
+read ring high
+= gate a b
+= release a b
+= push_pull a b
+= level pa6=low
+= mode pa6=output pb3=input
+= pull pa6=none pb3=none
+= settle
+= store pa6=high
+= true
+
+# one function stands at two pins of the board
+cpu m4f
+pin pa9 on tx usart1.tx
+pin pb6 on dbg out or usart1.tx
+net dbg safe=low
+claim tx usart1.tx port
+= refused C52202 pb6
+
+# .. also when the program uses neither
+cpu m0
+pin p0 on a uart0.tx
+pin p12 on b in or uart0.tx
+run b in
+= refused C52202 p12
+
+# .. on one net
+cpu avr
+pin pb3 on m timer2.a
+pin pd3 on m timer2.a or in
+run m in
+= refused C52202 pd3
+
+# a pin of the debug port has another use
+cpu m4f
+net x safe=low
+pin pa13 on x out
+boot pa13 pa14
+run x out
+= refused C52202 pa13
+
+# .. the other one
+cpu m4f
+boot pa13 pa14
+pin pa14 on x in
+pin pb0 on y in
+run y in
+= refused C52202 pa14
+
+# .. a function
+cpu m4f
+boot pa13 pa14
+pin pa14 on x usart2.tx
+pin pb0 on y in
+run y in
+= refused C52202 pa14
+
+# .. an output that the program does not use
+cpu m4f
+net x safe=low
+pin pa13 on x out
+boot pa13 pa14
+pin pb5 on btn in up active_low
+run btn in
+= refused C52202 pa13
+
+# .. the debug port has one pin
+cpu m4f
+boot pa14
+pin pa14 on x in
+pin pa13 on y in
+run y in
+= refused C52202 pa14
+
+# .. a converter
+cpu m4f
+boot pa13 pa14
+pin pa13 on x adc1.in9
+claim x adc1.in9 port
+= refused C52202 pa13
+
+# .. without a debug port they are common pins
+cpu m4f
+net x safe=low
+pin pa13 on x out
+pin pa14 on y in up
+run x out
+run y in
+= on y
+= gate a
+= release a
+= push_pull a
+= level pa13=low
+= mode pa13=output pa14=input
+= pull pa13=none pa14=up
+= settle
+
+# the debug port keeps its function, whatever the free pins get
+cpu m4f
+boot pa13 pa14
+unused drive_low
+free pa12
+free pa15
+free pb3
+free pb4
+= gate a b
+= release a b
+= push_pull a b
+= level pa12=low pa15=low pb3=low pb4=low
+= mode pa13=reset pa14=reset pa12=output pa15=output pb3=output pb4=output
+= pull pa13=reset pa14=reset pa12=none pa15=none pb3=none pb4=none
+
+# .. analog
+cpu m4f
+unused analog
+free pa12
+boot pa13 pa14
+free pc13
+= gate a c
+= release a c
+= push_pull a c
+= mode pa12=analog pa13=reset pa14=reset pc13=analog
+= pull pa12=none pa13=reset pa14=reset pc13=none
+
+# .. pulled
+cpu m4f
+unused pull_down
+boot pa13 pa14
+free pa12
+= gate a
+= release a
+= push_pull a
+= mode pa13=reset pa14=reset pa12=input
+= pull pa13=reset pa14=reset pa12=down
+
+# .. alone
+cpu m4f
+unused analog
+boot pa13 pa14
+free pb9
+= gate a b
+= release a b
+= push_pull a b
+= mode pa13=reset pa14=reset pb9=analog
+= pull pa13=reset pa14=reset pb9=none
+
+# an output with a pull
+cpu m4f
+net led safe=low
+pin pa5 on led out up
+run led out
+= refused C52201 pa5
+
+# .. on an ATmega
+cpu avr
+net led safe=low
+pin pb5 on led out up
+run led out
+= refused C52201 pb5
+
+# .. on an RP2040
+cpu m0
+net led safe=low
+pin p5 on led out down
+run led out
+= refused C52201 p5
+
+# .. a converter of a G474: analog mode takes the pull off
+cpu m4f
+pin pa1 on batt adc1.in2 up
+claim batt adc1.in2 port
+= refused C52201 pa1
+
+# .. the other pull
+cpu m4f
+pin pc0 on ntc adc2.in6 down active_low
+claim ntc adc2.in6 port
+= refused C52201 pc0
+
+# .. a digital converter
+cpu m4f
+pin pa5 on tone dac1.out2 down
+claim tone dac1.out2 port
+= refused C52201 pa5
+
+# .. in both uses
+cpu m4f
+net x safe=low
+pin pa4 on x dac1.out1 or out down
+run x out
+= refused C52201 pa4
+
+# .. in a net that nobody uses
+cpu m4f
+pin pa1 on batt adc1.in2 up
+pin pb5 on btn in up active_low
+run btn in
+= refused C52201 pa1
+
+# .. a converter of an RP2040 can have one
+cpu m0
+pin p26 on batt adc.in0 up
+claim batt adc.in0 port
+= gate bank
+= release bank
+= enable none
+= mode p26=reset
+= pull p26=reset
+
+# .. and that of an ATmega
+cpu avr
+pin pc0 on ntc adc.in0 up
+claim ntc adc.in0 port
+= release c
+= latch pc0=low
+= output none
+
+# a pin with two uses has its pull while it is read
+cpu m4f
+net x safe=low
+pin pc4 on x out or in up
+run x in
+read x high
+= on x
+= gate c
+= release c
+= push_pull c
+= mode pc4=input
+= pull pc4=up
+= settle
+= true
+
+# .. and none while it drives
+cpu m4f
+net x safe=low
+pin pc4 on x out or in up
+run x out
+set x true
+= on x
+= gate c
+= release c
+= push_pull c
+= level pc4=low
+= mode pc4=output
+= pull pc4=none
+= store pc4=high
+
+# .. on an RP2040
+cpu m0
+net x safe=low
+pin p4 on x out or in up
+run x out
+set x true
+= on x
+= gate bank
+= release bank
+= level p4=low
+= enable p4
+= mode p4=output
+= pull p4=none
+= store p4=high
+
+# .. on an ATmega
+cpu avr
+net x safe=low
+pin pc4 on x in or out up
+run x out
+set x true
+= on x
+= release c
+= latch pc4=low
+= output pc4
+= store pc4=high
+
+# an ATmega has no pull to ground
+cpu avr
+pin pd2 on btn in down
+run btn in
+= refused Q03501 pd2
+
+# .. also not on a pin that drives
+cpu avr
+net x safe=low
+pin pd4 on x in or out down
+run x out
+= refused Q03501 pd4
+
+# .. nor in a net that nobody uses
+cpu avr
+pin pd4 on x in down
+pin pd2 on btn in up active_low
+run btn in
+= refused Q03501 pd4
+
+# .. and no analog pins
+cpu avr
+free pc1
+unused analog
+= refused Q03501 board
+
+# .. in a program that uses an output
+cpu avr
+net led safe=low
+pin pb5 on led out
+free pc1
+free pc2
+unused analog
+run led out
+= refused Q03501 board
+
+# .. a key
+cpu avr
+pin pd2 on btn in up
+free pd7
+unused analog
+run btn in
+= refused Q03501 board
+
+# .. a claim
+cpu avr
+pin pd1 on tx usart0.txd
+free pd7
+unused analog
+claim tx usart0.txd port
+= refused Q03501 board
+
+# .. nor pulls to ground for free pins
+cpu avr
+free pc1
+unused pull_down
+pin pd2 on btn in up
+run btn in
+= refused Q03501 board
+
+# .. a mode that it lacks does no harm where no pin is free
+cpu avr
+unused pull_down
+pin pd2 on btn in up
+run btn in
+= on btn
+= release d
+= latch pd2=high
+= output none
+= settle
+
+# free pins and no line `unused`
+cpu m4f
+free pc1
+= refused Q07104 board
+
+# .. on an Uno
+cpu avr
+free pc1
+pin pd2 on btn in up
+run btn in
+= refused Q07104 board
+
+# .. on an RP2040
+cpu m0
+pin p2 on btn in up
+free p29
+run btn in
+= refused Q07104 board
+
+# .. many
+cpu m4f
+free pc1
+free pc2
+pin pb5 on btn in up active_low
+run btn in
+= refused Q07104 board
+
+# .. with a debug port
+cpu m4f
+boot pa13 pa14
+free pb4
+= refused Q07104 board
+
+# an Uno: a key, an LED, free pins
+cpu avr
+net led safe=low
+pin pb5 on led out
+pin pd2 on btn in up active_low
+free pb0
+free pc3
+unused pull_up
+run btn in
+run led out
+read btn low
+set led true
+= release b d c
+= latch pb5=low pd2=high pb0=high pc3=high
+= output pb5
+= settle
+= true
+= store pb5=high
+
+# .. free pins drive low
+cpu avr
+net led safe=high
+pin pb5 on led out active_low
+free pb0
+free pc3
+unused drive_low
+run led out
+set led true
+= release b c
+= latch pb5=high pb0=low pc3=low
+= output pb5 pb0 pc3
+= store pb5=low
+
+# .. a serial port and a net that nobody uses stay as behind the reset
+cpu avr
+pin pd1 on tx usart0.txd
+pin pd7 on spare in up
+pin pd2 on btn in up
+claim tx usart0.txd port
+run btn in
+= on spare btn
+= release d
+= latch pd1=low pd7=low pd2=high
+= output none
+= settle
+
+# an ATmega328P has edge lines at pd2 and pd3
+cpu avr
+pin pd2 on a in up
+pin pd3 on b in up
+arrow a
+arrow b
+= on a b
+= release d
+= latch pd2=high pd3=high
+= output none
+= settle
+
+# .. and nowhere else
+cpu avr
+pin pd4 on a in up
+arrow a
+= refused Q03501 a
+
+# .. pb0, and a task reads it
+cpu avr
+pin pb0 on a in up
+run a in
+arrow a
+= refused Q03501 a
+
+# .. a task alone may read it
+cpu avr
+pin pb0 on a in up
+run a in
+read a high
+= on a
+= release b
+= latch pb0=high
+= output none
+= settle
+= true
+
+# .. pc3
+cpu avr
+pin pc3 on a in
+arrow a
+= refused Q03501 a
+
+# .. pb7
+cpu avr
+pin pb7 on a in active_low
+arrow a
+run a in
+= refused Q03501 a
+
+# .. pd5
+cpu avr
+pin pd5 on a in up active_low
+arrow a
+= refused Q03501 a
+
+# .. pb2
+cpu avr
+pin pb2 on a in up
+pin pd2 on b in
+arrow b
+arrow a
+= refused Q03501 a
+
+# two pins of a G474 with one number share an edge line
+cpu m4f
+pin pa3 on a in up
+pin pc3 on b in up
+arrow a
+arrow b
+= refused Q03302 b
+
+# .. a pin with two digits
+cpu m4f
+pin pa13 on a in up
+pin pb13 on b in up
+arrow b
+arrow a
+= refused Q03302 a
+
+# .. a third port
+cpu m4f
+pin pb0 on a in
+pin pf0 on b in active_low
+pin pc1 on c in
+arrow c
+arrow a
+arrow b
+= refused Q03302 b
+
+# .. the third of three
+cpu m4f
+pin pa7 on a in up
+pin pb8 on b in up
+pin pc7 on c in up
+arrow a
+arrow b
+arrow c
+= refused Q03302 c
+
+# .. ten and ten
+cpu m4f
+pin pa10 on a in up
+pin pb10 on b in up
+arrow a
+arrow b
+run a in
+run b in
+= refused Q03302 b
+
+# .. 0 and 10 are two lines
+cpu m4f
+pin pa10 on a in up
+pin pb0 on b in up
+arrow b
+arrow a
+= on a b
+= gate a b
+= release a b
+= push_pull a b
+= mode pa10=input pb0=input
+= pull pa10=up pb0=up
+= settle
+
+# .. 5 and 15
+cpu m4f
+pin pa15 on a in up
+pin pb5 on b in up
+arrow b
+arrow a
+= on a b
+= gate a b
+= release a b
+= push_pull a b
+= mode pa15=input pb5=input
+= pull pa15=up pb5=up
+= settle
+
+# .. 4 and 14
+cpu m4f
+pin pb14 on a in
+pin pc4 on b in
+pin pf4 on c in
+arrow b
+arrow a
+run c in
+= gate b c f
+= release b c f
+= push_pull b c f
+= mode pb14=input pc4=input pf4=input
+= pull pb14=none pc4=none pf4=none
+= settle
+
+# .. 3 and 13 are two lines
+cpu m4f
+pin pa3 on a in up
+pin pb13 on b in up
+arrow b
+arrow a
+= on a b
+= gate a b
+= release a b
+= push_pull a b
+= mode pa3=input pb13=input
+= pull pa3=up pb13=up
+= settle
+
+# .. 2 and 12, 1 and 11 too
+cpu m4f
+pin pa2 on a in up
+pin pb12 on b in up
+pin pc1 on c in
+pin pc11 on d in
+arrow b
+arrow a
+arrow c
+arrow d
+= on a b
+= gate a b c
+= release a b c
+= push_pull a b c
+= mode pa2=input pb12=input pc1=input pc11=input
+= pull pa2=up pb12=up pc1=none pc11=none
+= settle
+
+# .. both edges of one pin are one line
+cpu m4f
+pin pa3 on a in up
+arrow a
+arrow a
+= on a
+= gate a
+= release a
+= push_pull a
+= mode pa3=input
+= pull pa3=up
+= settle
+
+# .. a task that only reads takes no line
+cpu m4f
+pin pa3 on a in up
+pin pc3 on b in up
+arrow a
+run b in
+= on a b
+= gate a c
+= release a c
+= push_pull a c
+= mode pa3=input pc3=input
+= pull pa3=up pc3=up
+= settle
+
+# .. an RP2040 has a line for each pin
+cpu m0
+pin p3 on a in up
+pin p13 on b in up
+arrow a
+arrow b
+run a in
+= on a b
+= gate bank
+= release bank
+= enable none
+= mode p3=input p13=input
+= pull p3=up p13=up
+= settle
+
+# .. also 3 and 19
+cpu m0
+pin p3 on a in up
+pin p19 on b in up
+arrow a
+arrow b
+= on a b
+= gate bank
+= release bank
+= enable none
+= mode p3=input p19=input
+= pull p3=up p19=up
+= settle
+
+# .. 13 and 23
+cpu m0
+pin p13 on a in up
+pin p23 on b in up
+arrow a
+arrow b
+= on a b
+= gate bank
+= release bank
+= enable none
+= mode p13=input p23=input
+= pull p13=up p23=up
+= settle
+
+# .. 5 and 15 and 25
+cpu m0
+pin p5 on a in up
+pin p15 on b in up
+pin p25 on c in up
+arrow a
+arrow b
+arrow c
+= on a b c
+= gate bank
+= release bank
+= enable none
+= mode p5=input p15=input p25=input
+= pull p5=up p15=up p25=up
+= settle
+
+# .. 10 and 20
+cpu m0
+pin p10 on a in down
+pin p20 on b in up
+arrow a
+arrow b
+run b in
+= on b
+= gate bank
+= release bank
+= enable none
+= mode p10=input p20=input
+= pull p10=down p20=up
+= settle
+
+# .. 1 and 17 and 11 and 21
+cpu m0
+pin p1 on a in up
+pin p17 on b in up
+pin p11 on c in up
+pin p21 on d in up
+arrow a
+arrow b
+arrow c
+arrow d
+= on a b c d
+= gate bank
+= release bank
+= enable none
+= mode p1=input p17=input p11=input p21=input
+= pull p1=up p17=up p11=up p21=up
+= settle
+
+# .. 2 and 12 and 22
+cpu m0
+pin p2 on a in up
+pin p12 on b in up
+pin p22 on c in up
+arrow a
+arrow b
+arrow c
+= on a b c
+= gate bank
+= release bank
+= enable none
+= mode p2=input p12=input p22=input
+= pull p2=up p12=up p22=up
+= settle
+
+# an RP2040: the output has its level and may drive before it goes over to the program
+cpu m0
+net led safe=low
+pin p25 on led out
+pin p3 on btn in up active_low
+free p26
+unused analog
+run btn in
+run led out
+set led true
+read btn low
+= gate bank
+= release bank
+= level p25=low
+= enable p25
+= mode p25=output p3=input p26=analog
+= pull p25=none p3=up p26=off
+= settle
+= store p25=high
+= true
+
+# .. a free pin has its input stage off
+cpu m0
+unused analog
+free p0
+free p29
+= gate bank
+= release bank
+= enable none
+= mode p0=analog p29=analog
+= pull p0=off p29=off
+
+# .. no output: nothing may drive
+cpu m0
+pin p3 on btn in up
+run btn in
+= on btn
+= gate bank
+= release bank
+= enable none
+= mode p3=input
+= pull p3=up
+= settle
+
+# a use that the board does not give
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+run led in
+= refused Q07101 led
+
+# .. a net that is not there
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+run lamp out
+= refused Q07101 lamp
+
+# .. a function
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+claim led tim3.ch1 drives
+= refused Q07101 led
+
+# .. an arrow at an output
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+arrow led
+= refused Q07101 led
+
+# `set` on an input
+cpu m4f
+pin pb5 on btn in up active_low
+run btn in
+set btn true
+= refused R20204 btn
+
+# .. on an ATmega
+cpu avr
+pin pd2 on btn in up active_low
+run btn in
+set btn false
+= refused R20204 btn
+
+# .. on an RP2040
+cpu m0
+pin p2 on btn in up active_low
+run btn in
+read btn low
+set btn false
+= refused R20204 btn
+
+# .. that has another use
+cpu m4f
+net x safe=low
+pin pc4 on x out or in up
+run x in
+set x true
+= refused R20204 x
+
+# `pressed` on an output
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+run led out
+read led high
+= refused R20204 led
+
+# `pressed` on a net that only starts something
+cpu m4f
+pin pb5 on btn in up active_low
+arrow btn
+read btn low
+= refused R20204 btn
+
+# `set` on a pin that a timer has
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+claim led tim2.ch1 drives
+set led true
+= refused R20204 led
+
+# two things are wrong: the board comes first
+cpu m4f
+net en safe=high
+pin pc9 on en out
+pin pa1 on b in
+run b out
+run b in
+= refused Q07126 pc9
+
+# .. in the program the use comes before the owner
+cpu m4f
+net led safe=low
+pin pa5 on led out or tim2.ch1
+run led out
+run led out
+run led in
+= refused Q07101 led
+
+# .. and the owner before the safe level
+cpu m4f
+pin pa5 on led out or tim2.ch1
+run led out
+claim led tim2.ch1 drives
+= refused Q43001 led
+
+# more than eight pins
+cpu m4f
+net l safe=low
+pin pc0 on n0 in up
+pin pc1 on n1 in up
+pin pc2 on n2 in up
+pin pc3 on n3 in up
+pin pb12 on l out
+free pa11
+free pa12
+unused analog
+boot pa13 pa14
+pin pf0 on n5 in
+pin pf1 on n6 in down
+run n0 in
+run n1 in
+run n2 in
+run n3 in
+run n5 in
+run n6 in
+run l out
+set l true
+= on n0 n1 n2 n3
+= gate c b a f
+= release c b a f
+= push_pull c b a f
+= level pb12=low
+= mode pc0=input pc1=input pc2=input pc3=input pb12=output pa11=analog pa12=analog pa13=reset pa14=reset pf0=input pf1=input
+= pull pc0=up pc1=up pc2=up pc3=up pb12=none pa11=none pa12=none pa13=reset pa14=reset pf0=none pf1=down
+= settle
+= store pb12=high
+
+# two outputs of one port with different levels
+cpu m4f
+net a safe=low
+net b safe=high
+pin pb14 on a out
+pin pb15 on b out active_low
+run a out
+run b out
+set b true
+set a true
+= gate b
+= release b
+= push_pull b
+= level pb14=low pb15=high
+= mode pb14=output pb15=output
+= pull pb14=none pb15=none
+= store pb15=low
+= store pb14=high
+
+# an arrow at a pin that the program switches: its own `set` would start the handler
+cpu m4f
+net x safe=low
+pin pa0 on x in or out
+run x out
+arrow x
+= refused Q43001 x
+
+# .. the arrow first
+cpu m4f
+net x safe=low
+pin pa0 on x in or out
+arrow x
+run x out
+= refused Q43001 x
+
+# .. at a pin that a timer drives
+cpu m0
+net x safe=low
+pin p4 on x pwm2.a or in
+claim x pwm2.a drives
+arrow x
+= refused Q43001 x
+
+# .. the arrow first
+cpu m4f
+net x safe=low
+pin pa0 on x tim2.ch1 or in
+arrow x
+claim x tim2.ch1 drives
+= refused Q43001 x
+
+# .. at a pin that a port has
+cpu avr
+pin pd2 on x in or usart1.rxd
+claim x usart1.rxd port
+arrow x
+= refused Q43001 x
+
+# .. at the other pin of the net it is accepted
+cpu m4f
+net x safe=low
+pin pa0 on x out
+pin pb1 on x in
+run x out
+arrow x
+= gate a b
+= release a b
+= push_pull a b
+= level pa0=low
+= mode pa0=output pb1=input
+= pull pa0=none pb1=none
+= settle
+
+# .. a port first
+cpu m4f
+pin pa3 on x in or usart2.rx up
+arrow x
+claim x usart2.rx port
+= refused Q43001 x
+
+# .. an output of an ATmega first
+cpu avr
+net x safe=low
+pin pd3 on x in or out
+arrow x
+run x out
+= refused Q43001 x
+
+# .. of an RP2040
+cpu m0
+net x safe=low
+pin p3 on x in or out
+arrow x
+run x out
+= refused Q43001 x
+
+# two pins of a net drive
+cpu m4f
+net led safe=low
+pin pa5 on led out
+pin pb3 on led tim2.ch2
+run led out
+claim led tim2.ch2 drives
+= refused Q43001 led
+
+# .. a program that uses one of them
+cpu m4f
+net led safe=low
+pin pa5 on led out
+pin pb3 on led tim2.ch2
+run led out
+set led true
+= gate a b
+= release a b
+= push_pull a b
+= level pa5=low
+= mode pa5=output pb3=reset
+= pull pa5=none pb3=reset
+= store pa5=high
+
+# .. the timer reads
+cpu m4f
+net led safe=low
+pin pa5 on led out
+pin pb3 on led tim2.ch2
+run led out
+claim led tim2.ch2 reads
+= gate a b
+= release a b
+= push_pull a b
+= level pa5=low
+= mode pa5=output pb3=reset
+= pull pa5=none pb3=reset
+
+# .. a serial port sends
+cpu m4f
+net x safe=low
+pin pa5 on x out
+pin pa2 on x usart2.tx
+run x out
+claim x usart2.tx port
+= refused Q43001 x
+
+# .. it comes first
+cpu m0
+net x safe=low
+pin p5 on x out
+pin p0 on x uart0.tx
+claim x uart0.tx port
+run x out
+= refused Q43001 x
+
+# .. a bus
+cpu m4f
+net x safe=low
+pin pa5 on x out
+pin pb9 on x i2c1.sda
+claim x i2c1.sda port
+run x out
+= refused Q43001 x
+
+# .. a clock
+cpu avr
+net x safe=low
+pin pb1 on x out
+pin pb5 on x spi.sck
+claim x spi.sck port
+run x out
+= refused Q43001 x
+
+# .. a digital converter
+cpu m4f
+net x safe=low
+pin pb0 on x out
+pin pa4 on x dac1.out1
+claim x dac1.out1 port
+run x out
+= refused Q43001 x
+
+# .. another serial port
+cpu avr
+net x safe=low
+pin pb1 on x out
+pin pd1 on x usart0.txd
+run x out
+claim x usart0.txd port
+= refused Q43001 x
+
+# .. that of an RP2040 listens
+cpu m0
+net x safe=low
+pin p5 on x out
+pin p1 on x uart0.rx
+run x out
+claim x uart0.rx port
+= gate bank
+= release bank
+= level p5=low
+= enable p5
+= mode p5=output p1=reset
+= pull p5=none p1=reset
+
+# .. that of an ATmega
+cpu avr
+net x safe=low
+pin pb1 on x out
+pin pd0 on x usart0.rxd
+run x out
+claim x usart0.rxd port
+= release b d
+= latch pb1=low pd0=low
+= output pb1
+
+# .. a serial port listens
+cpu m4f
+net x safe=low
+pin pa5 on x out
+pin pa3 on x usart2.rx
+run x out
+claim x usart2.rx port
+= gate a
+= release a
+= push_pull a
+= level pa5=low
+= mode pa5=output pa3=reset
+= pull pa5=none pa3=reset
+
+# .. a converter measures
+cpu m4f
+net x safe=high
+pin pa5 on x out active_low
+pin pa1 on x adc1.in2
+run x out
+claim x adc1.in2 port
+= gate a
+= release a
+= push_pull a
+= level pa5=high
+= mode pa5=output pa1=reset
+= pull pa5=none pa1=reset
+
+# .. the data output of a chip
+cpu avr
+net x safe=low
+pin pb1 on x out
+pin pb4 on x spi.miso
+claim x spi.miso port
+run x out
+= release b
+= latch pb1=low pb4=low
+= output pb1
+
+# a pull at a pin that can only drive: a serial port
+cpu m4f
+pin pa2 on x usart2.tx up
+claim x usart2.tx port
+= refused C52201 pa2
+
+# .. an ATmega
+cpu avr
+pin pd1 on x usart0.txd up
+claim x usart0.txd port
+= refused C52201 pd1
+
+# .. a clock
+cpu m0
+pin p2 on x spi0.sck down
+= refused C52201 p2
+
+# .. the driver of a line
+cpu m4f
+pin pa1 on x usart2.de down
+= refused C52201 pa1
+
+# .. a data line
+cpu m4f
+pin pa7 on x spi1.mosi up
+= refused C52201 pa7
+
+# .. the second output of a timer
+cpu m4f
+net x safe=low
+pin pb13 on x tim1.ch1n down
+claim x tim1.ch1n drives
+= refused C52201 pb13
+
+# .. the timer of an ATmega
+cpu avr
+net x safe=low
+pin pd3 on x timer2.b up
+claim x timer2.b drives
+= refused C52201 pd3
+
+# .. its other output
+cpu avr
+net x safe=low
+pin pb1 on x timer1.a up
+claim x timer1.a drives
+= refused C52201 pb1
+
+# .. a second one
+cpu avr
+net x safe=low
+pin pb2 on x timer1.b up
+claim x timer1.b drives
+= refused C52201 pb2
+
+# .. a third one
+cpu avr
+pin pd5 on x timer0.b up
+= refused C52201 pd5
+
+# .. beside an output
+cpu avr
+pin pd5 on x timer0.b or out up
+= refused C52201 pd5
+
+# .. in a net that nobody uses
+cpu avr
+pin pb2 on x timer1.b up
+pin pd2 on btn in up active_low
+run btn in
+= refused C52201 pb2
+
+# .. a channel can read as well
+cpu m4f
+pin pb4 on x tim3.ch1 up
+claim x tim3.ch1 reads
+= gate b
+= release b
+= push_pull b
+= mode pb4=reset
+= pull pb4=reset
+
+# .. a second one
+cpu m4f
+pin pb5 on x tim3.ch2 down active_low
+claim x tim3.ch2 reads
+= gate b
+= release b
+= push_pull b
+= mode pb5=reset
+= pull pb5=reset
+
+# .. that of an RP2040
+cpu m0
+pin p5 on x pwm2.b up
+claim x pwm2.b reads
+= gate bank
+= release bank
+= enable none
+= mode p5=reset
+= pull p5=reset
+
+# .. a second one
+cpu m0
+pin p7 on x pwm3.b up
+claim x pwm3.b reads
+= gate bank
+= release bank
+= enable none
+= mode p7=reset
+= pull p7=reset
+
+# .. a port that listens
+cpu m4f
+pin pa3 on x usart2.rx up
+claim x usart2.rx port
+= gate a
+= release a
+= push_pull a
+= mode pa3=reset
+= pull pa3=reset
+
+# .. a bus
+cpu m4f
+pin pb8 on x i2c1.scl up
+claim x i2c1.scl port
+= gate b
+= release b
+= push_pull b
+= mode pb8=reset
+= pull pb8=reset
+
+# a serial port rests high, and high is safe: it is neither on nor off
+cpu m4f
+net x safe=high
+pin pa2 on x usart2.tx
+claim x usart2.tx port
+= gate a
+= release a
+= push_pull a
+= mode pa2=reset
+= pull pa2=reset
+
+# .. a converter
+cpu m4f
+net x safe=high
+pin pa1 on x adc1.in2
+claim x adc1.in2 port
+= gate a
+= release a
+= push_pull a
+= mode pa1=reset
+= pull pa1=reset
+
+# .. a port beside a key
+cpu m4f
+pin pa3 on x usart2.rx
+pin pb0 on x in active_low
+run x in
+= gate a b
+= release a b
+= push_pull a b
+= mode pa3=reset pb0=input
+= pull pa3=reset pb0=none
+= settle
+
+# .. a channel of a timer is
+cpu m0
+net x safe=high
+pin p4 on x pwm2.a
+claim x pwm2.a drives
+= refused Q07126 p4
+
+# .. a second output too
+cpu m4f
+net x safe=high
+pin pb13 on x tim1.ch1n
+claim x tim1.ch1n drives
+= refused Q07126 pb13
+
+# .. a fault line of a timer too
+cpu m4f
+net x safe=high
+pin pa6 on x tim1.bkin
+= refused Q07126 pa6
+
+# .. another one
+cpu m4f
+pin pb12 on x tim1.bkin
+pin pb1 on x in active_low
+run x in
+= refused Q07126 pb1
+
+# .. the word at the timer alone
+cpu m4f
+pin pb12 on x tim1.bkin active_low
+pin pb1 on x in
+run x in
+= refused Q07126 pb1
+
+# .. at another timer
+cpu m4f
+pin pa6 on x tim8.bkin active_low
+pin pb1 on x in up
+arrow x
+= refused Q07126 pb1
+
+# .. a third timer
+cpu m4f
+pin pb1 on x in up
+pin pa6 on x tim8.bkin active_low
+arrow x
+= refused Q07126 pa6
+
+# no safe level at a pin that is on when it is low: high is off
+cpu m4f
+pin pc9 on en out active_low
+run en out
+= refused Q07103 en high
+
+# .. at a timer
+cpu m0
+pin p9 on en pwm4.b active_low
+claim en pwm4.b drives
+= refused Q07103 en high
+
+# .. on an ATmega
+cpu avr
+pin pb0 on en out active_low
+run en out
+= refused Q07103 en high
+
+# .. a second pin of the net reads
+cpu m4f
+pin pb0 on en out active_low
+pin pb1 on en in active_low
+run en out
+run en in
+= refused Q07103 en high
+
+# .. a relay
+cpu m4f
+pin pb0 on en out active_low
+free pb1
+unused analog
+run en out
+= refused Q07103 en high
+
+# a key to ground without `active_low`: the report names it
+cpu m4f
+pin pb5 on btn in up
+run btn in
+= on btn
+= gate b
+= release b
+= push_pull b
+= mode pb5=input
+= pull pb5=up
+= settle
+
+# .. a key to the supply with it
+cpu m4f
+pin pb5 on btn in down active_low
+run btn in
+= on btn
+= gate b
+= release b
+= push_pull b
+= mode pb5=input
+= pull pb5=down
+= settle
+
+# .. without a pull inside nothing can be said
+cpu m4f
+pin pb5 on btn in
+run btn in
+= gate b
+= release b
+= push_pull b
+= mode pb5=input
+= pull pb5=none
+= settle
+
+# the line `boot` of an ATmega names its reset pin
+cpu avr
+boot pc6
+net led safe=low
+pin pb5 on led out
+run led out
+set led true
+= release c b
+= latch pc6=low pb5=low
+= output pb5
+= store pb5=high
+
+# .. it has no other use
+cpu avr
+boot pc6
+pin pc6 on x in up
+run x in
+= refused C52202 pc6
+
+cpu avr
+net n0 safe=low
+net n2 safe=high
+pin pd0 on n0 in or spi.sck
+free pc0
+unused drive_low
+pin pc6 on n2 timer1.icp active_low
+claim n0 spi.sck port
+= release d c
+= latch pd0=low pc0=low pc6=low
+= output pc0
+
+cpu m0
+net n0 safe=low
+pin p7 on n0 out active_low
+unused pull_down
+run n0 out
+set n0 false
+= on n0
+= gate bank
+= release bank
+= level p7=low
+= enable p7
+= mode p7=output
+= pull p7=none
+= store p7=high
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+pin pa15 on n0 in active_low
+pin pb4 on n0 tim1.ch1 active_low
+pin pb15 on n1 in active_low
+unused analog
+pin pf15 on n1 in
+run n1 in
+run n0 in
+claim n0 tim1.ch1 drives
+arrow n1
+arrow n1
+read n0 low
+read n0 low
+read n1 low
+= refused C52202 pf15
+
+cpu m4f
+net n0 safe=low
+unused drive_low
+pin pa6 on n0 out
+pin pc7 on n0 in
+run n0 in
+run n0 out
+set n0 true
+set n0 false
+set n0 true
+= gate a c
+= release a c
+= push_pull a c
+= level pa6=low
+= mode pa6=output pc7=input
+= pull pa6=none pc7=none
+= settle
+= store pa6=high
+= store pa6=low
+= store pa6=high
+
+cpu avr
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+pin pc0 on n0 in up
+pin pc4 on n0 timer0.a
+pin pb5 on n1 out active_low
+unused pull_up
+pin pb3 on n2 in or out
+pin pc3 on n2 twi.sda
+run n0 in
+claim n0 timer0.a drives
+claim n0 timer0.a drives
+run n2 in
+claim n2 twi.sda port
+run n1 out
+set n1 true
+read n0 low
+set n1 false
+read n2 high
+read n0 high
+= refused Q43001 n0
+
+cpu avr
+net n1 safe=low
+unused pull_up
+pin pd3 on n0 in up
+pin pc4 on n1 out or in up
+pin pd5 on n2 in active_low
+boot pc6
+arrow n0
+arrow n0
+run n2 in
+run n1 out
+= on n0 n1
+= release d c
+= latch pd3=high pc4=low pd5=low pc6=low
+= output pc4
+= settle
+
+cpu avr
+net n0 safe=high
+net n1 safe=high
+net n3 safe=low
+net n4 safe=low
+pin pd3 on n0 in or out up active_low
+pin pd2 on n1 in up active_low
+pin pb4 on n2 out or in up active_low
+pin pc0 on n3 out
+unused drive_low
+pin pd6 on n3 in
+pin pc1 on n4 out active_low
+run n4 out
+run n3 out
+run n2 in
+arrow n0
+run n0 in
+run n3 in
+read n2 low
+read n0 high
+= on n4
+= release d b c
+= latch pd3=high pd2=low pb4=high pc0=low pd6=low pc1=low
+= output pc0 pc1
+= settle
+= true
+= false
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+pin p14 on n0 pwm7.a active_low
+pin p24 on n1 spi0.rx down active_low
+pin p11 on n2 out active_low
+unused analog
+run n2 out
+claim n1 spi0.rx port
+set n2 true
+set n2 true
+= on n0 n2
+= gate bank
+= release bank
+= level p11=low
+= enable p11
+= mode p14=reset p24=reset p11=output
+= pull p14=reset p24=reset p11=none
+= store p11=low
+= store p11=low
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+net n4 safe=high
+pin pd3 on n0 in up
+pin pc2 on n0 twi.sda
+pin pb7 on n1 in up
+unused analog
+pin pd4 on n2 out active_low
+pin pc6 on n3 timer0.a
+pin pd5 on n4 out or in up active_low
+pin pd7 on n4 in active_low
+run n0 in
+run n2 out
+arrow n4
+claim n0 twi.sda port
+claim n3 timer0.a drives
+run n4 in
+set n2 false
+read n2 high
+read n0 high
+read n0 low
+= refused C52202 pd7
+
+cpu m0
+unused pull_down
+pin p27 on n0 in
+run n0 in
+= gate bank
+= release bank
+= enable none
+= mode p27=input
+= pull p27=none
+= settle
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+pin p18 on n0 in or out down active_low
+pin p26 on n1 in up
+pin p25 on n1 spi0.rx
+unused drive_low
+pin p13 on n2 out or in down active_low
+arrow n1
+claim n1 spi0.rx port
+= on n0 n1 n2
+= gate bank
+= release bank
+= enable none
+= mode p18=reset p26=input p25=reset p13=reset
+= pull p18=reset p26=up p25=reset p13=reset
+= settle
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+net n4 safe=low
+net n5 safe=low
+pin p11 on n0 out
+unused analog
+pin p2 on n1 out
+pin p29 on n1 in
+pin p17 on n2 out active_low
+pin p3 on n3 spi0.rx up
+pin p26 on n4 in down
+pin p13 on n5 adc.in2 down active_low
+run n1 in
+run n1 out
+claim n5 adc.in2 port
+set n1 false
+read n1 high
+set n1 false
+= gate bank
+= release bank
+= level p2=low
+= enable p2
+= mode p11=reset p2=output p29=input p17=reset p3=reset p26=reset p13=reset
+= pull p11=reset p2=none p29=none p17=reset p3=reset p26=reset p13=reset
+= settle
+= store p2=low
+= true
+= store p2=low
+
+cpu avr
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+unused pull_up
+pin pb5 on n0 out active_low
+pin pc4 on n0 in active_low
+pin pb4 on n1 out or in up active_low
+pin pb6 on n2 usart0.txd or in up
+run n0 in
+claim n2 usart0.txd port
+run n0 out
+set n0 false
+= on n2
+= release b c
+= latch pb5=high pc4=low pb4=low pb6=low
+= output pb5
+= settle
+= store pb5=high
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n3 safe=high
+net n4 safe=low
+pin pd2 on n0 in up
+pin pd6 on n1 out active_low
+pin pd0 on n2 out active_low
+pin pb5 on n3 in up active_low
+pin pd4 on n4 out active_low
+unused drive_low
+run n1 out
+run n0 in
+run n4 out
+run n2 out
+arrow n0
+set n1 false
+set n1 true
+set n1 false
+set n2 true
+read n0 low
+set n2 true
+set n2 true
+= on n0 n1 n4
+= release d b
+= latch pd2=high pd6=low pd0=high pb5=low pd4=low
+= output pd6 pd0 pd4
+= settle
+= store pd6=high
+= store pd6=low
+= store pd6=high
+= store pd0=low
+= false
+= store pd0=low
+= store pd0=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n2 safe=high
+net n3 safe=low
+net n4 safe=low
+pin p4 on n0 pwm4.b
+pin p2 on n1 out or i2c1.sda active_low
+unused drive_low
+pin p24 on n2 pwm0.a active_low
+pin p28 on n3 out
+pin p1 on n4 in or out down
+claim n0 pwm4.b drives
+run n4 out
+run n3 out
+claim n1 i2c1.sda port
+claim n2 pwm0.a drives
+set n4 false
+set n4 true
+set n4 false
+= gate bank
+= release bank
+= level p28=low p1=low
+= enable p28 p1
+= mode p4=reset p2=reset p24=reset p28=output p1=output
+= pull p4=reset p2=reset p24=reset p28=none p1=none
+= store p1=low
+= store p1=high
+= store p1=low
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+pin p26 on n0 out active_low
+pin p7 on n0 in active_low
+free p3
+unused drive_low
+pin p29 on n2 out
+pin p8 on n2 in
+pin p21 on n3 in active_low
+pin p2 on n3 pwm0.a active_low
+pin p23 on n4 in active_low
+arrow n4
+arrow n4
+run n2 out
+arrow n0
+claim n3 pwm0.a drives
+run n2 in
+arrow n3
+run n0 out
+arrow n3
+read n0 low
+= refused R20204 n0
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+pin pd3 on n0 out
+unused drive_low
+pin pb6 on n0 in
+pin pb7 on n1 out or in
+pin pc1 on n1 spi.sck
+pin pb1 on n2 timer1.b active_low
+claim n2 timer1.b drives
+run n1 in
+run n0 out
+claim n1 spi.sck port
+set n0 true
+read n1 low
+= release d b c
+= latch pd3=low pb6=low pb7=low pc1=low pb1=low
+= output pd3
+= settle
+= store pd3=high
+= false
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+pin pf1 on n0 out or in active_low
+pin pf0 on n1 in up active_low
+pin pf14 on n1 usart2.tx active_low
+unused pull_down
+pin pa6 on n2 in
+claim n1 usart2.tx port
+run n0 out
+run n1 in
+read n1 high
+read n1 high
+read n1 high
+set n0 false
+set n0 false
+set n0 false
+= gate f a
+= release f a
+= push_pull f a
+= level pf1=high
+= mode pf1=output pf0=input pf14=reset pa6=reset
+= pull pf1=none pf0=up pf14=reset pa6=reset
+= settle
+= false
+= false
+= false
+= store pf1=high
+= store pf1=high
+= store pf1=high
+
+cpu m4f
+net n0 safe=high
+net n3 safe=low
+pin pa5 on n0 in active_low
+pin pc13 on n1 in or out down
+free pf7
+pin pa8 on n3 in up
+unused analog
+boot pa13 pa14
+run n1 in
+run n0 in
+arrow n1
+read n1 high
+read n1 low
+read n0 high
+read n0 high
+read n1 low
+read n0 high
+= on n3
+= gate a c f
+= release a c f
+= push_pull a c f
+= mode pa5=input pc13=input pf7=analog pa8=reset pa13=reset pa14=reset
+= pull pa5=none pc13=down pf7=none pa8=reset pa13=reset pa14=reset
+= settle
+= true
+= false
+= false
+= false
+= false
+= false
+
+cpu m0
+net n2 safe=low
+net n3 safe=high
+pin p17 on n0 in up
+free p26
+pin p21 on n2 out
+unused analog
+pin p9 on n3 out active_low
+pin p18 on n3 in active_low
+run n3 out
+run n3 in
+run n0 in
+set n3 false
+set n3 true
+set n3 false
+read n0 high
+= on n0
+= gate bank
+= release bank
+= level p9=high
+= enable p9
+= mode p17=input p26=analog p21=reset p9=output p18=input
+= pull p17=up p26=off p21=reset p9=none p18=none
+= settle
+= store p9=high
+= store p9=low
+= store p9=high
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+net n3 safe=low
+unused pull_down
+pin pf9 on n0 out active_low
+pin pc7 on n1 out active_low
+pin pf14 on n2 in down
+pin pc9 on n3 tim17.ch1 or in
+claim n3 tim17.ch1 drives
+run n0 out
+run n1 out
+run n2 in
+set n1 false
+set n1 false
+set n1 false
+= gate f c
+= release f c
+= push_pull f c
+= level pf9=high pc7=high
+= mode pf9=output pc7=output pf14=input pc9=reset
+= pull pf9=none pc7=none pf14=down pc9=reset
+= settle
+= store pc7=high
+= store pc7=high
+= store pc7=high
+
+cpu m0
+net n2 safe=low
+net n3 safe=low
+pin p20 on n0 in down active_low
+free p16
+unused pull_up
+pin p9 on n2 in or i2c1.sda down
+pin p28 on n3 in down
+pin p2 on n3 pwm0.a
+run n3 in
+arrow n3
+claim n3 pwm0.a drives
+run n0 in
+claim n2 i2c1.sda port
+read n3 high
+read n0 low
+= on n0
+= gate bank
+= release bank
+= enable none
+= mode p20=input p16=input p9=reset p28=input p2=reset
+= pull p20=down p16=up p9=reset p28=down p2=reset
+= settle
+= true
+= true
+
+cpu avr
+net n0 safe=low
+unused drive_low
+pin pc2 on n0 in or out
+pin pd1 on n0 timer1.icp
+boot pc6
+claim n0 timer1.icp reads
+run n0 in
+read n0 low
+= release c d
+= latch pc2=low pd1=low pc6=low
+= output none
+= settle
+= false
+
+cpu avr
+net n0 safe=low
+net n2 safe=high
+net n4 safe=low
+net n5 safe=low
+unused drive_low
+pin pc6 on n0 out
+pin pc0 on n0 in
+free pc1
+pin pd3 on n2 out active_low
+pin pd2 on n3 in up active_low
+pin pd5 on n4 out
+pin pb5 on n5 in
+run n0 in
+run n2 out
+run n3 in
+run n4 out
+arrow n3
+run n0 out
+set n0 true
+set n4 true
+set n4 true
+set n0 true
+set n0 true
+set n4 true
+= release c d b
+= latch pc6=low pc0=low pc1=low pd3=high pd2=high pd5=low pb5=low
+= output pc6 pc1 pd3 pd5
+= settle
+= store pc6=high
+= store pd5=high
+= store pd5=high
+= store pc6=high
+= store pc6=high
+= store pd5=high
+
+cpu avr
+net n0 safe=low
+unused pull_up
+pin pc4 on n0 in active_low
+pin pb1 on n0 usart0.txd active_low
+run n0 in
+claim n0 usart0.txd port
+= on n0
+= release c b
+= latch pc4=low pb1=low
+= output none
+= settle
+
+cpu avr
+net n0 safe=low
+pin pb5 on n0 out
+unused drive_low
+run n0 out
+set n0 false
+set n0 true
+= release b
+= latch pb5=low
+= output pb5
+= store pb5=low
+= store pb5=high
+
+cpu avr
+net n0 safe=high
+pin pb7 on n0 in up active_low
+free pc7
+free pb3
+pin pd2 on n3 in
+free pc3
+unused drive_low
+boot pc6
+run n3 in
+arrow n3
+read n3 low
+read n3 high
+read n3 high
+= release b c d
+= latch pb7=low pc7=low pb3=low pd2=low pc3=low pc6=low
+= output pc7 pb3 pc3
+= settle
+= false
+= true
+= true
+
+cpu m4f
+net n1 safe=low
+pin pf10 on n0 in
+pin pb11 on n1 in or out down
+unused analog
+pin pc2 on n1 tim8.ch4
+boot pa13 pa14
+run n0 in
+claim n1 tim8.ch4 drives
+run n1 in
+read n1 low
+read n0 low
+read n1 low
+read n1 low
+= gate f b c a
+= release f b c a
+= push_pull f b c a
+= mode pf10=input pb11=input pc2=reset pa13=reset pa14=reset
+= pull pf10=none pb11=down pc2=reset pa13=reset pa14=reset
+= settle
+= false
+= false
+= false
+= false
+
+cpu m0
+net n1 safe=low
+net n2 safe=high
+free p21
+pin p18 on n1 out
+pin p1 on n2 out active_low
+unused analog
+run n1 out
+run n2 out
+set n1 true
+set n2 true
+set n1 false
+= gate bank
+= release bank
+= level p18=low p1=high
+= enable p18 p1
+= mode p21=analog p18=output p1=output
+= pull p21=off p18=none p1=none
+= store p18=high
+= store p1=low
+= store p18=low
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+pin pd1 on n0 out
+unused pull_up
+pin pd5 on n1 out
+pin pc5 on n1 in
+free pd0
+boot pc6
+run n1 in
+run n1 out
+read n1 high
+set n1 true
+set n1 true
+= release d c
+= latch pd1=low pd5=low pc5=low pd0=high pc6=low
+= output pd5
+= settle
+= true
+= store pd5=high
+= store pd5=high
+
+cpu m4f
+net n0 safe=low
+pin pb10 on n0 in active_low
+pin pf0 on n0 usart2.tx active_low
+unused drive_low
+boot pa13 pa14
+run n0 in
+arrow n0
+claim n0 usart2.tx port
+read n0 high
+read n0 low
+= on n0
+= gate b f a
+= release b f a
+= push_pull b f a
+= mode pb10=input pf0=reset pa13=reset pa14=reset
+= pull pb10=none pf0=reset pa13=reset pa14=reset
+= settle
+= false
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+pin p20 on n0 adc.in2 down active_low
+pin p14 on n1 in down active_low
+unused pull_down
+pin p21 on n1 pwm7.a active_low
+claim n0 adc.in2 port
+claim n1 pwm7.a drives
+run n1 in
+arrow n1
+read n1 low
+read n1 high
+read n1 high
+= on n1
+= gate bank
+= release bank
+= enable none
+= mode p20=reset p14=input p21=reset
+= pull p20=reset p14=down p21=reset
+= settle
+= true
+= false
+= false
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+pin pc10 on n0 in or out down
+pin pf3 on n0 dac1.out1
+pin pf0 on n1 out active_low
+pin pc9 on n1 in active_low
+unused drive_low
+claim n0 dac1.out1 port
+arrow n0
+run n1 out
+run n0 in
+set n1 true
+set n1 false
+= gate c f
+= release c f
+= push_pull c f
+= level pf0=high
+= mode pc10=input pf3=reset pf0=output pc9=reset
+= pull pc10=down pf3=reset pf0=none pc9=reset
+= settle
+= store pf0=low
+= store pf0=high
+
+cpu avr
+net n1 safe=high
+net n2 safe=high
+net n5 safe=low
+net n6 safe=low
+pin pc3 on n0 in up active_low
+pin pb1 on n1 in active_low
+unused drive_low
+pin pc0 on n1 in active_low
+pin pb4 on n2 out active_low
+free pb3
+pin pd3 on n4 in up
+pin pc6 on n5 in or out up
+pin pd1 on n6 usart0.txd active_low
+arrow n4
+run n4 in
+claim n6 usart0.txd port
+run n1 out
+run n5 out
+run n0 in
+run n2 out
+set n2 false
+set n5 true
+read n0 low
+set n2 true
+set n2 false
+= refused C52202 pc0
+
+cpu m0
+net n0 safe=low
+unused pull_up
+pin p27 on n0 out
+run n0 out
+set n0 true
+set n0 false
+set n0 true
+= gate bank
+= release bank
+= level p27=low
+= enable p27
+= mode p27=output
+= pull p27=none
+= store p27=high
+= store p27=low
+= store p27=high
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+pin pc3 on n0 lptim1.in1 active_low
+pin pc14 on n1 in active_low
+unused drive_low
+pin pb3 on n1 adc1.in5 active_low
+pin pb7 on n2 in or out up
+pin pc9 on n2 dac1.out1
+pin pc8 on n3 tim1.ch1 up active_low
+boot pa13 pa14
+claim n1 adc1.in5 port
+claim n1 adc1.in5 port
+run n2 in
+run n1 in
+claim n2 dac1.out1 port
+claim n3 tim1.ch1 drives
+read n1 high
+read n2 low
+read n2 high
+read n1 high
+read n2 high
+= refused Q43001 n1
+
+cpu m4f
+net n0 safe=low
+pin pf10 on n0 tim17.ch1 active_low
+unused pull_up
+boot pa13 pa14
+claim n0 tim17.ch1 reads
+= on n0
+= gate f a
+= release f a
+= push_pull f a
+= mode pf10=reset pa13=reset pa14=reset
+= pull pf10=reset pa13=reset pa14=reset
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin pb0 on n0 out
+unused pull_up
+pin pd2 on n1 in or out up
+pin pd3 on n2 out active_low
+pin pb6 on n3 out or in up active_low
+boot pc6
+run n1 in
+run n0 out
+arrow n1
+run n3 in
+read n1 high
+read n1 high
+read n1 low
+read n3 high
+set n0 false
+set n0 true
+= on n1 n2 n3
+= release b d c
+= latch pb0=low pd2=high pd3=low pb6=high pc6=low
+= output pb0
+= settle
+= true
+= true
+= false
+= false
+= store pb0=low
+= store pb0=high
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pa15 on n0 out or in up
+pin pb0 on n0 adc2.in17
+pin pb10 on n1 in active_low
+pin pb3 on n1 spi1.miso active_low
+pin pa1 on n2 out or in down active_low
+pin pa4 on n3 in active_low
+unused pull_down
+boot pa13 pa14
+run n2 in
+claim n0 adc2.in17 port
+run n1 in
+run n3 in
+arrow n0
+claim n1 spi1.miso port
+run n0 in
+read n3 high
+read n3 high
+read n2 low
+read n1 high
+read n1 high
+read n0 low
+read n0 high
+read n3 low
+= on n0 n1 n2
+= gate a b
+= release a b
+= push_pull a b
+= mode pa15=input pb0=reset pb10=input pb3=reset pa1=input pa4=input pa13=reset pa14=reset
+= pull pa15=up pb0=reset pb10=none pb3=reset pa1=down pa4=none pa13=reset pa14=reset
+= settle
+= false
+= false
+= true
+= false
+= false
+= false
+= true
+= true
+
+cpu m4f
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+unused drive_low
+pin pf6 on n0 in active_low
+pin pf4 on n1 out
+pin pc0 on n2 out
+pin pf5 on n3 out active_low
+free pf1
+run n1 out
+run n0 in
+run n2 out
+arrow n0
+set n2 true
+set n1 true
+set n2 false
+set n2 false
+= gate f c
+= release f c
+= push_pull f c
+= level pf4=low pc0=low pf1=low
+= mode pf6=input pf4=output pc0=output pf5=reset pf1=output
+= pull pf6=none pf4=none pc0=none pf5=reset pf1=none
+= settle
+= store pc0=high
+= store pf4=high
+= store pc0=low
+= store pc0=low
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+pin pb12 on n0 out
+pin pb13 on n1 in up active_low
+pin pc13 on n2 out active_low
+pin pa8 on n2 in active_low
+unused pull_down
+boot pa13 pa14
+pin pa13 on x out
+run n2 out
+run n2 out
+run n0 out
+run n1 in
+run n2 in
+arrow n0
+read n2 high
+= refused C52202 pa13
+
+cpu avr
+net n1 safe=low
+net n2 safe=high
+net n4 safe=high
+unused drive_low
+pin pd2 on n0 out or in up active_low
+pin pd7 on n1 out
+pin pd5 on n2 out or in active_low
+pin pd3 on n3 out or in active_low
+pin pd1 on n4 in up active_low
+arrow n0
+run n1 out
+run n2 out
+arrow n3
+run n0 in
+arrow n3
+set n2 false
+= release d
+= latch pd2=high pd7=low pd5=high pd3=low pd1=low
+= output pd7 pd5
+= settle
+= store pd5=high
+
+cpu m0
+net n0 safe=high
+pin p3 on n0 out or in active_low
+free p22
+unused drive_low
+arrow n0
+= gate bank
+= release bank
+= level p22=low
+= enable p22
+= mode p3=input p22=output
+= pull p3=none p22=none
+= settle
+
+cpu avr
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+pin pd2 on n0 in or out
+pin pd7 on n1 in or out active_low
+pin pd6 on n2 out
+unused pull_up
+pin pb0 on n3 out active_low
+run n1 out
+run n2 out
+run n3 out
+arrow n0
+arrow n0
+set n3 false
+set n2 true
+set n2 false
+set n1 true
+set n3 true
+= on n1
+= release d b
+= latch pd2=low pd7=low pd6=low pb0=high
+= output pd7 pd6 pb0
+= settle
+= store pb0=high
+= store pd6=high
+= store pd6=low
+= store pd7=low
+= store pb0=low
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+unused drive_low
+pin pc7 on n0 usart0.txd active_low
+pin pc0 on n1 timer0.a active_low
+pin pb6 on n2 out
+pin pd2 on n3 in or out up
+run n2 out
+claim n1 timer0.a drives
+run n3 out
+claim n0 usart0.txd port
+set n3 false
+set n2 true
+set n2 false
+set n3 false
+= on n1 n3
+= release c b d
+= latch pc7=low pc0=low pb6=low pd2=low
+= output pb6 pd2
+= store pd2=low
+= store pb6=high
+= store pb6=low
+= store pd2=low
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pc7 on n0 in or out down
+pin pa8 on n1 out active_low
+pin pa12 on n1 in active_low
+run n0 out
+run n1 out
+run n1 in
+set n0 false
+set n0 false
+set n1 true
+read n0 high
+= refused R20204 n0
+
+cpu m4f
+net n1 safe=high
+net n3 safe=low
+pin pa1 on n0 in
+pin pb10 on n1 in or out active_low
+unused pull_down
+pin pc7 on n2 out or tim1.ch1 up
+pin pf3 on n3 tim1.ch1
+run n0 in
+claim n3 tim1.ch1 drives
+claim n2 tim1.ch1 drives
+run n1 out
+set n1 true
+read n0 low
+= refused C52202 pf3
+
+cpu m0
+net n0 safe=high
+net n2 safe=low
+pin p2 on n0 adc.in2 active_low
+pin p26 on n0 adc.in2
+unused analog
+free p8
+pin p21 on n2 out
+pin p29 on n2 in
+run n0 adc.in2
+claim n0 adc.in2 port
+run n2 out
+arrow n0
+set n2 false
+set n2 true
+set n2 false
+read n0 low
+= refused C52202 p26
+
+cpu m0
+net n0 safe=high
+pin p1 on n0 in active_low
+unused pull_down
+pin p10 on n0 i2c1.sda active_low
+run n0 in
+claim n0 i2c1.sda port
+= gate bank
+= release bank
+= enable none
+= mode p1=input p10=reset
+= pull p1=none p10=reset
+= settle
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin pa2 on n0 adc2.in17
+pin pb12 on n1 out
+pin pb5 on n2 in up
+pin pc6 on n2 tim2.ch1
+free pf14
+unused analog
+free pb10
+boot pa13 pa14
+run n1 out
+claim n2 tim2.ch1 drives
+run n2 in
+arrow n2
+set n1 true
+set n1 false
+read n2 high
+read n2 high
+set n1 true
+read n2 low
+= on n2
+= gate a b c f
+= release a b c f
+= push_pull a b c f
+= level pb12=low
+= mode pa2=reset pb12=output pb5=input pc6=reset pf14=analog pb10=analog pa13=reset pa14=reset
+= pull pa2=reset pb12=none pb5=up pc6=reset pf14=none pb10=none pa13=reset pa14=reset
+= settle
+= store pb12=high
+= store pb12=low
+= true
+= true
+= store pb12=high
+= false
+
+cpu avr
+net n0 safe=low
+pin pc4 on n0 out
+unused drive_low
+boot pc6
+run n0 out
+set n0 true
+set n0 false
+= release c
+= latch pc4=low pc6=low
+= output pc4
+= store pc4=high
+= store pc4=low
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n2 safe=high
+pin pb5 on n0 out active_low
+pin pc3 on n1 in
+pin pb0 on n1 spi.sck
+unused drive_low
+pin pc0 on n2 out active_low
+run n0 out
+run n1 in
+claim n1 spi.sck port
+run n2 out
+set n2 false
+= release b c
+= latch pb5=high pc3=low pb0=low pc0=high
+= output pb5 pc0
+= settle
+= store pc0=high
+
+cpu avr
+net n0 safe=low
+pin pb4 on n0 out or in
+unused drive_low
+boot pc6
+= release b c
+= latch pb4=low pc6=low
+= output none
+
+cpu m0
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+unused analog
+free p5
+pin p16 on n1 pwm4.b down active_low
+pin p8 on n2 out or in up active_low
+pin p26 on n3 out
+run n2 out
+claim n1 pwm4.b drives
+= on n1
+= gate bank
+= release bank
+= level p8=high
+= enable p8
+= mode p5=analog p16=reset p8=output p26=reset
+= pull p5=off p16=reset p8=none p26=reset
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+unused analog
+pin p19 on n0 in or adc.in2 up active_low
+pin p26 on n1 out active_low
+claim n0 adc.in2 port
+= on n0
+= gate bank
+= release bank
+= enable none
+= mode p19=reset p26=reset
+= pull p19=reset p26=reset
+
+cpu m0
+net n3 safe=high
+net n4 safe=high
+pin p1 on n0 in down active_low
+free p7
+pin p14 on n2 in or out active_low
+unused pull_down
+pin p15 on n3 out active_low
+pin p0 on n3 in active_low
+pin p8 on n4 uart0.tx or out active_low
+pin p26 on n5 in or out
+arrow n0
+run n3 out
+claim n4 uart0.tx port
+run n2 in
+run n3 in
+run n5 out
+set n5 false
+set n5 true
+set n3 false
+set n5 false
+set n3 false
+= refused Q07103 n5 low
+
+cpu m4f
+unused pull_up
+pin pb9 on n0 out or in up active_low
+boot pa13 pa14
+run n0 in
+read n0 high
+= gate b a
+= release b a
+= push_pull b a
+= mode pb9=input pa13=reset pa14=reset
+= pull pb9=up pa13=reset pa14=reset
+= settle
+= false
+
+cpu avr
+net n0 safe=high
+net n2 safe=low
+net n3 safe=low
+net n4 safe=low
+net n5 safe=low
+pin pd4 on n0 timer1.icp up active_low
+pin pb5 on n1 out
+pin pc0 on n2 out or timer1.icp
+pin pc3 on n3 in up active_low
+pin pd3 on n3 in active_low
+pin pd1 on n4 in down
+pin pb7 on n4 timer1.b
+unused pull_up
+pin pb4 on n5 out active_low
+boot pc6
+run n4 in
+arrow n3
+arrow n3
+claim n4 timer1.b drives
+run n1 out
+claim n0 timer1.icp reads
+arrow n3
+set n1 false
+= refused Q03501 pd1
+
+cpu m0
+net n0 safe=high
+pin p15 on n0 out
+pin p12 on n1 out or in up active_low
+run n1 out
+set n1 true
+set n1 true
+set n1 false
+= refused Q07126 p15
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+pin p12 on n0 in up active_low
+pin p3 on n1 in
+unused drive_low
+pin p17 on n1 pwm2.b
+pin p9 on n2 out or in up
+pin p29 on n2 i2c1.sda
+pin p1 on n3 out active_low
+claim n2 i2c1.sda port
+arrow n1
+run n0 in
+arrow n0
+run n2 in
+run n1 in
+claim n1 pwm2.b reads
+read n0 low
+read n1 low
+= on n2
+= gate bank
+= release bank
+= enable none
+= mode p12=input p3=input p17=reset p9=input p29=reset p1=reset
+= pull p12=up p3=none p17=reset p9=up p29=reset p1=reset
+= settle
+= true
+= false
+
+cpu m0
+net n0 safe=high
+pin p3 on n0 in down active_low
+unused pull_up
+= on n0
+= gate bank
+= release bank
+= enable none
+= mode p3=reset
+= pull p3=reset
+
+cpu m0
+net n1 safe=low
+net n4 safe=low
+net n5 safe=high
+free p16
+pin p21 on n1 in or out active_low
+pin p17 on n2 in or out up
+pin p25 on n3 out
+pin p3 on n4 out active_low
+pin p28 on n4 in active_low
+pin p4 on n5 out active_low
+arrow n1
+run n3 out
+arrow n2
+run n5 out
+run n4 in
+run n1 out
+run n4 out
+set n1 true
+set n5 true
+set n5 false
+set n3 true
+set n4 false
+read n4 high
+set n3 false
+set n1 true
+= refused Q07104 board
+
+cpu m0
+net n1 safe=low
+pin p25 on n0 in down active_low
+pin p15 on n1 out
+unused analog
+run n0 in
+arrow n0
+= on n0
+= gate bank
+= release bank
+= enable none
+= mode p25=input p15=reset
+= pull p25=down p15=reset
+= settle
+
+cpu m4f
+net n0 safe=low
+net n2 safe=high
+net n3 safe=high
+net n4 safe=high
+net n5 safe=low
+pin pf7 on n0 out or in down
+unused pull_up
+free pc6
+pin pf13 on n2 out active_low
+pin pc9 on n3 tim8.ch4 active_low
+pin pb15 on n4 out active_low
+pin pc15 on n4 in active_low
+pin pc14 on n5 out
+run n4 out
+claim n3 tim8.ch4 drives
+run n2 out
+run n5 out
+run n0 out
+set n2 false
+set n4 true
+set n2 false
+set n5 true
+set n5 false
+set n5 true
+= gate f c b
+= release f c b
+= push_pull f c b
+= level pf7=low pf13=high pb15=high pc14=low
+= mode pf7=output pc6=input pf13=output pc9=reset pb15=output pc15=reset pc14=output
+= pull pf7=none pc6=up pf13=none pc9=reset pb15=none pc15=reset pc14=none
+= store pf13=high
+= store pb15=low
+= store pf13=high
+= store pc14=high
+= store pc14=low
+= store pc14=high
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+net n3 safe=low
+pin pc15 on n0 out active_low
+pin pb7 on n0 in active_low
+unused pull_down
+pin pc4 on n1 out or in active_low
+pin pa3 on n2 out or in
+pin pc10 on n3 adc1.in5 active_low
+claim n3 adc1.in5 port
+run n0 out
+run n1 out
+run n0 in
+run n2 out
+set n1 false
+set n1 true
+set n1 true
+= gate c b a
+= release c b a
+= push_pull c b a
+= level pc15=high pc4=high pa3=low
+= mode pc15=output pb7=input pc4=output pa3=output pc10=reset
+= pull pc15=none pb7=none pc4=none pa3=none pc10=reset
+= settle
+= store pc4=high
+= store pc4=low
+= store pc4=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=high
+pin p21 on n0 out
+unused pull_up
+pin p25 on n0 in
+pin p11 on n1 out up active_low
+free p15
+pin p20 on n3 pwm2.b active_low
+run n0 out
+run n0 in
+claim n3 pwm2.b drives
+set n0 true
+= refused C52201 p11
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pc9 on n0 in
+pin pa12 on n0 tim1.ch1
+unused analog
+pin pf15 on n1 in down
+boot pa13 pa14
+run n0 in
+claim n0 tim1.ch1 drives
+read n0 low
+read n0 high
+= gate c a f
+= release c a f
+= push_pull c a f
+= mode pc9=input pa12=reset pf15=reset pa13=reset pa14=reset
+= pull pc9=none pa12=reset pf15=reset pa13=reset pa14=reset
+= settle
+= false
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+pin p5 on n0 i2c1.sda
+pin p2 on n1 adc.in2 down
+unused analog
+claim n0 i2c1.sda port
+claim n1 adc.in2 port
+= gate bank
+= release bank
+= enable none
+= mode p5=reset p2=reset
+= pull p5=reset p2=reset
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n4 safe=high
+unused pull_up
+pin pc10 on n0 lptim1.in1 up
+pin pc5 on n1 out or in down
+pin pa0 on n2 i2c1.sda up
+free pf14
+pin pa9 on n4 out active_low
+claim n2 i2c1.sda port
+= gate c a f
+= release c a f
+= push_pull c a f
+= mode pc10=reset pc5=reset pa0=reset pf14=input pa9=reset
+= pull pc10=reset pc5=reset pa0=reset pf14=up pa9=reset
+
+cpu m0
+net n0 safe=low
+pin p6 on n0 out up
+unused pull_up
+run n0 out
+set n0 false
+set n0 true
+= refused C52201 p6
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+pin p25 on n0 out up active_low
+unused pull_up
+pin p29 on n1 out or i2c1.sda up active_low
+= refused C52201 p25
+
+cpu m4f
+net n0 safe=low
+pin pa9 on n0 tim17.ch1
+unused pull_up
+free pf14
+claim n0 tim17.ch1 drives
+= gate a f
+= release a f
+= push_pull a f
+= mode pa9=reset pf14=input
+= pull pa9=reset pf14=up
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+net n2 safe=high
+unused pull_up
+pin pb12 on n0 out
+pin pa1 on n1 out active_low
+pin pf7 on n2 tim3.ch2 active_low
+free pc5
+boot pa13 pa14
+run n0 out
+run n1 out
+claim n2 tim3.ch2 reads
+set n1 false
+set n1 true
+set n0 false
+set n0 false
+set n1 true
+set n0 false
+= gate b a f c
+= release b a f c
+= push_pull b a f c
+= level pb12=low pa1=high
+= mode pb12=output pa1=output pf7=reset pc5=input pa13=reset pa14=reset
+= pull pb12=none pa1=none pf7=reset pc5=up pa13=reset pa14=reset
+= store pa1=high
+= store pa1=low
+= store pb12=low
+= store pb12=low
+= store pa1=low
+= store pb12=low
+
+cpu m4f
+net n0 safe=low
+pin pf1 on n0 in or out
+pin pb1 on n0 tim17.ch1
+unused pull_down
+free pc13
+claim n0 tim17.ch1 reads
+run n0 in
+read n0 low
+read n0 high
+= gate f b c
+= release f b c
+= push_pull f b c
+= mode pf1=input pb1=reset pc13=input
+= pull pf1=none pb1=reset pc13=down
+= settle
+= false
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=low
+net n4 safe=low
+pin p26 on n0 out active_low
+pin p10 on n0 in active_low
+pin p21 on n1 out active_low
+pin p23 on n1 in active_low
+free p22
+unused pull_up
+pin p12 on n3 pwm4.b down active_low
+pin p11 on n4 out
+run n1 in
+run n0 in
+run n4 out
+run n0 out
+run n1 out
+set n4 true
+set n0 true
+set n0 false
+read n4 high
+set n0 true
+= refused R20204 n4
+
+cpu avr
+free pb1
+pin pd3 on n1 in active_low
+unused drive_low
+boot pc6
+arrow n1
+run n1 in
+read n1 high
+= release b d c
+= latch pb1=low pd3=low pc6=low
+= output pb1
+= settle
+= false
+
+cpu avr
+unused pull_up
+free pc6
+= release c
+= latch pc6=high
+= output none
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+net n4 safe=low
+free p28
+pin p25 on n1 in or out active_low
+pin p2 on n1 pwm2.b active_low
+pin p16 on n2 out
+pin p22 on n2 in
+pin p10 on n3 out or in active_low
+pin p13 on n4 pwm4.b up
+unused analog
+free p15
+arrow n1
+run n1 in
+claim n1 pwm2.b reads
+run n2 out
+run n3 in
+run n2 in
+read n1 low
+= on n1
+= gate bank
+= release bank
+= level p16=low
+= enable p16
+= mode p28=analog p25=input p2=reset p16=output p22=input p10=input p13=reset p15=analog
+= pull p28=off p25=none p2=reset p16=none p22=none p10=none p13=reset p15=off
+= settle
+= true
+
+cpu avr
+net n1 safe=low
+net n2 safe=low
+free pc0
+pin pd0 on n1 out
+unused pull_up
+pin pd4 on n2 in
+pin pb3 on n2 spi.sck
+run n2 in
+run n1 out
+claim n2 spi.sck port
+set n1 false
+read n2 high
+set n1 false
+read n2 high
+= release c d b
+= latch pc0=high pd0=low pd4=low pb3=low
+= output pd0
+= settle
+= store pd0=low
+= true
+= store pd0=low
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+pin pa2 on n0 out active_low
+pin pb1 on n0 in active_low
+pin pf8 on n1 tim2.ch1
+unused pull_down
+run n0 out
+claim n1 tim2.ch1 drives
+= gate a b f
+= release a b f
+= push_pull a b f
+= level pa2=high
+= mode pa2=output pb1=reset pf8=reset
+= pull pa2=none pb1=reset pf8=reset
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+pin p28 on n0 in active_low
+unused analog
+pin p20 on n1 uart0.tx
+pin p1 on n2 out or in active_low
+free p2
+run n2 in
+arrow n0
+read n2 low
+read n2 low
+read n2 high
+= gate bank
+= release bank
+= enable none
+= mode p28=input p20=reset p1=input p2=analog
+= pull p28=none p20=reset p1=none p2=off
+= settle
+= true
+= true
+= false
+
+cpu m0
+net n1 safe=low
+pin p6 on n0 in or out active_low
+unused pull_down
+pin p25 on n1 out or in
+arrow n0
+= gate bank
+= release bank
+= enable none
+= mode p6=input p25=reset
+= pull p6=none p25=reset
+= settle
+
+cpu avr
+net n1 safe=low
+pin pd2 on n0 in active_low
+unused pull_up
+pin pd0 on n1 out or in
+run n0 in
+arrow n0
+run n1 out
+set n1 true
+read n0 high
+set n1 false
+= release d
+= latch pd2=low pd0=low
+= output pd0
+= settle
+= store pd0=high
+= false
+= store pd0=low
+
+cpu avr
+net n0 safe=high
+pin pc6 on n0 twi.sda up active_low
+unused pull_up
+claim n0 twi.sda port
+= release c
+= latch pc6=low
+= output none
+
+cpu m4f
+net n1 safe=low
+net n2 safe=low
+pin pa5 on n0 out
+pin pb14 on n1 out
+pin pb11 on n2 tim2.ch1 or out active_low
+unused pull_down
+boot pa13 pa14
+claim n2 tim2.ch1 drives
+run n0 out
+run n1 out
+set n0 false
+set n0 true
+= refused Q07103 n0 low
+
+cpu m0
+net n0 safe=high
+net n2 safe=low
+net n4 safe=low
+net n5 safe=low
+unused drive_low
+pin p16 on n0 in or out active_low
+free p12
+pin p3 on n2 out
+pin p21 on n3 in
+pin p4 on n4 out or in up
+pin p9 on n5 out
+arrow n0
+arrow n4
+run n4 out
+run n0 in
+arrow n3
+run n2 out
+read n0 high
+set n2 true
+read n0 low
+set n4 true
+set n2 true
+read n0 low
+set n2 true
+set n4 true
+= refused Q43001 n4
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pf11 on n0 in
+pin pa15 on n0 usart2.tx
+unused pull_down
+pin pf6 on n1 out
+boot pa13 pa14
+claim n0 usart2.tx port
+run n0 in
+read n0 high
+read n0 high
+= gate f a
+= release f a
+= push_pull f a
+= mode pf11=input pa15=reset pf6=reset pa13=reset pa14=reset
+= pull pf11=none pa15=reset pf6=reset pa13=reset pa14=reset
+= settle
+= true
+= true
+
+cpu avr
+net n0 safe=high
+net n1 safe=high
+pin pd2 on n0 out active_low
+unused pull_up
+pin pc0 on n0 in active_low
+pin pb7 on n1 out active_low
+run n1 out
+run n1 out
+run n0 out
+set n0 true
+set n0 true
+= refused Q43005 n1
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+net n6 safe=high
+pin pc6 on n0 twi.sda or out active_low
+pin pb1 on n1 timer1.b up
+pin pd4 on n2 spi.sck or out
+unused pull_down
+pin pd5 on n3 out up active_low
+pin pd2 on n4 out active_low
+free pd6
+pin pc4 on n6 in active_low
+run n4 out
+claim n2 spi.sck port
+run n3 out
+claim n0 twi.sda port
+run n3 out
+read n4 low
+set n4 true
+set n4 true
+set n3 true
+set n3 false
+= refused C52201 pb1
+
+cpu avr
+net n1 safe=low
+pin pd2 on n0 in up active_low
+unused drive_low
+pin pb5 on n1 timer1.icp up
+boot pc6
+run n0 in
+arrow n0
+claim n1 timer1.icp reads
+read n0 low
+read n0 low
+read n0 high
+= release d b c
+= latch pd2=high pb5=low pc6=low
+= output none
+= settle
+= true
+= true
+= false
+
+cpu m0
+net n0 safe=low
+unused pull_up
+pin p24 on n0 out
+free p4
+= gate bank
+= release bank
+= enable none
+= mode p24=reset p4=input
+= pull p24=reset p4=up
+
+cpu m0
+net n0 safe=low
+pin p15 on n0 out
+unused pull_up
+pin p8 on n0 in
+run n0 in
+run n0 out
+set n0 false
+set n0 true
+set n0 false
+= gate bank
+= release bank
+= level p15=low
+= enable p15
+= mode p15=output p8=input
+= pull p15=none p8=none
+= settle
+= store p15=low
+= store p15=high
+= store p15=low
+
+cpu avr
+net n0 safe=low
+pin pb4 on n0 out or in up active_low
+unused pull_up
+pin pc3 on n0 adc.in3 active_low
+boot pc6
+claim n0 adc.in3 port
+run n0 in
+read n0 low
+= on n0
+= release b c
+= latch pb4=high pc3=low pc6=low
+= output none
+= settle
+= true
+
+cpu m4f
+unused analog
+pin pb2 on n0 in or out active_low
+boot pa13 pa14
+arrow n0
+run n0 in
+read n0 high
+read n0 low
+= gate b a
+= release b a
+= push_pull b a
+= mode pb2=input pa13=reset pa14=reset
+= pull pb2=none pa13=reset pa14=reset
+= settle
+= false
+= true
+
+cpu m0
+net n1 safe=low
+pin p13 on n0 pwm0.a
+pin p10 on n1 in down
+pin p15 on n1 in
+unused pull_up
+run n1 in
+claim n0 pwm0.a drives
+arrow n1
+arrow n1
+read n1 low
+= refused C52202 p15
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+pin p2 on n0 in up
+free p12
+unused pull_up
+pin p28 on n2 out up
+run n0 in
+read n0 high
+read n0 high
+= refused C52201 p28
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+net n3 safe=low
+net n4 safe=low
+unused analog
+pin p0 on n0 out
+pin p1 on n1 in up active_low
+pin p27 on n2 i2c1.sda or in down
+pin p18 on n3 out
+pin p28 on n3 in
+pin p7 on n4 in up
+pin p19 on n4 in
+arrow n4
+run n3 out
+arrow n2
+run n1 in
+claim n2 i2c1.sda port
+run n0 out
+run n4 in
+arrow n4
+set n3 true
+set n3 true
+set n0 false
+set n3 false
+read n1 low
+= refused C52202 p19
+
+cpu m4f
+net n1 safe=low
+net n2 safe=low
+pin pf13 on n0 out or in up active_low
+pin pb14 on n1 in
+unused analog
+pin pa11 on n2 out
+free pf6
+free pc15
+run n0 in
+run n2 out
+set n2 false
+= gate f b a c
+= release f b a c
+= push_pull f b a c
+= level pa11=low
+= mode pf13=input pb14=reset pa11=output pf6=analog pc15=analog
+= pull pf13=up pb14=reset pa11=none pf6=none pc15=none
+= settle
+= store pa11=low
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pf3 on n0 out up active_low
+pin pf1 on n0 in active_low
+pin pb5 on n1 out
+pin pb0 on n1 in
+unused pull_down
+boot pa13 pa14
+run n1 in
+run n1 out
+run n0 out
+set n1 true
+read n0 high
+set n0 true
+set n1 false
+set n1 false
+= refused C52201 pf3
+
+cpu avr
+net n1 safe=low
+net n2 safe=high
+pin pd3 on n0 in or out up
+pin pc1 on n1 out active_low
+pin pb5 on n2 in or out active_low
+unused drive_low
+pin pb7 on n2 in active_low
+run n0 in
+arrow n0
+run n1 out
+arrow n2
+run n2 out
+set n1 false
+set n1 false
+read n2 low
+read n2 low
+read n2 low
+set n1 true
+= refused C52202 pb7
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+net n4 safe=low
+pin pb10 on n0 out
+pin pb11 on n1 out down
+pin pf12 on n1 in
+pin pc10 on n2 tim2.ch1 or in up
+pin pa8 on n3 out active_low
+pin pa3 on n3 in active_low
+unused analog
+pin pa7 on n4 usart2.tx
+claim n2 tim2.ch1 drives
+run n3 out
+claim n4 usart2.tx port
+run n1 out
+run n0 out
+run n3 in
+set n3 true
+= refused C52201 pb11
+
+cpu avr
+net n2 safe=low
+free pc0
+unused drive_low
+pin pd2 on n1 in
+pin pb5 on n2 timer0.a active_low
+arrow n1
+run n1 in
+= on n2
+= release c d b
+= latch pc0=low pd2=low pb5=low
+= output pc0
+= settle
+
+cpu m0
+unused analog
+pin p8 on n0 in or out
+pin p12 on n1 in active_low
+pin p29 on n2 in
+arrow n2
+claim n1 i2c1.sda drives
+run n1 in
+run n0 in
+run n2 in
+arrow n1
+read n2 high
+read n1 low
+read n0 low
+read n0 high
+read n1 low
+= refused Q07101 n1
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n3 safe=high
+pin pa5 on n0 out
+pin pb8 on n1 out or in down
+pin pa11 on n2 in active_low
+unused analog
+pin pa4 on n2 spi1.sck active_low
+pin pf2 on n3 out active_low
+pin pa0 on n4 in down
+boot pa13 pa14
+run n4 in
+run n3 out
+claim n2 spi1.sck port
+run n0 out
+run n2 in
+set n3 false
+read n4 low
+read n2 high
+= gate a b f
+= release a b f
+= push_pull a b f
+= level pa5=low pf2=high
+= mode pa5=output pb8=reset pa11=input pa4=reset pf2=output pa0=input pa13=reset pa14=reset
+= pull pa5=none pb8=reset pa11=none pa4=reset pf2=none pa0=down pa13=reset pa14=reset
+= settle
+= store pf2=high
+= false
+= false
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+net n4 safe=high
+pin pa11 on n0 usart2.tx
+pin pf1 on n1 out or in
+pin pa9 on n2 out
+pin pa2 on n3 out
+pin pf9 on n4 out active_low
+pin pf13 on n4 in active_low
+unused analog
+boot pa13 pa14
+run n1 out
+run n4 in
+claim n0 usart2.tx port
+run n4 out
+run n3 out
+set n4 true
+set n3 false
+= gate a f
+= release a f
+= push_pull a f
+= level pf1=low pa2=low pf9=high
+= mode pa11=reset pf1=output pa9=reset pa2=output pf9=output pf13=input pa13=reset pa14=reset
+= pull pa11=reset pf1=none pa9=reset pa2=none pf9=none pf13=none pa13=reset pa14=reset
+= settle
+= store pf9=low
+= store pa2=low
+
+cpu avr
+net n0 safe=low
+unused drive_low
+pin pd3 on n0 in
+pin pd1 on n0 timer1.icp
+claim n0 timer1.icp reads
+run n0 in
+read n0 high
+read n0 low
+= release d
+= latch pd3=low pd1=low
+= output none
+= settle
+= true
+= false
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin pb0 on n0 in active_low
+pin pb6 on n0 spi.sck active_low
+pin pc0 on n1 out or in
+unused drive_low
+pin pd7 on n1 timer1.b
+pin pd5 on n2 in
+pin pc7 on n2 usart0.txd
+pin pb3 on n3 twi.sda up
+run n1 in
+run n2 in
+run n0 in
+claim n1 timer1.b drives
+claim n2 usart0.txd port
+claim n0 spi.sck port
+claim n3 twi.sda port
+read n1 low
+read n2 low
+read n2 high
+read n0 low
+= release b c d
+= latch pb0=low pb6=low pc0=low pd7=low pd5=low pc7=low pb3=low
+= output none
+= settle
+= false
+= false
+= true
+= true
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+unused drive_low
+free p11
+pin p17 on n1 out or in up active_low
+pin p2 on n1 pwm0.a active_low
+pin p18 on n2 in
+pin p15 on n2 in
+run n2 in
+claim n1 pwm0.a drives
+arrow n2
+run n1 in
+arrow n2
+read n1 high
+read n2 low
+read n2 low
+read n2 low
+= refused C52202 p15
+
+cpu m4f
+net n0 safe=low
+pin pa6 on n0 out or in
+pin pf1 on n0 adc2.in17
+run n0 out
+arrow n0
+claim n0 adc2.in17 port
+read n0 high
+read n0 high
+= refused Q43001 n0
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+net n3 safe=high
+free p12
+unused pull_up
+pin p28 on n1 out
+pin p19 on n2 in or out up
+pin p6 on n2 spi0.rx
+pin p27 on n3 in or out up active_low
+pin p7 on n4 out or in active_low
+run n2 in
+claim n2 spi0.rx port
+run n4 in
+run n1 out
+read n4 high
+set n1 false
+set n1 false
+read n2 low
+= on n2
+= gate bank
+= release bank
+= level p28=low
+= enable p28
+= mode p12=input p28=output p19=input p6=reset p27=reset p7=input
+= pull p12=up p28=none p19=up p6=reset p27=reset p7=none
+= settle
+= false
+= store p28=low
+= store p28=low
+= false
+
+cpu m0
+net n1 safe=low
+net n3 safe=low
+net n4 safe=low
+pin p8 on n0 spi0.rx
+unused analog
+pin p25 on n1 out active_low
+pin p18 on n2 in down
+pin p2 on n3 in down
+pin p27 on n3 uart0.tx
+pin p6 on n4 out
+run n3 in
+claim n3 uart0.tx drives
+run n4 out
+run n1 out
+run n2 in
+claim n3 uart0.tx port
+set n4 true
+read n3 low
+set n4 true
+set n4 false
+read n3 high
+read n2 high
+set n1 true
+read n1 high
+read n1 low
+= refused Q43001 n3
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin pb2 on n0 out active_low
+pin pd2 on n0 in active_low
+pin pd0 on n1 in or out active_low
+unused drive_low
+pin pc5 on n1 timer1.icp active_low
+pin pc4 on n2 out
+pin pe1 on n2 uart5.tx
+pin pd5 on n2 in
+boot pc6
+run n1 in
+run n2 out
+claim n2 uart5.tx port
+claim n1 timer1.icp reads
+run n2 in
+run n0 in
+run n0 out
+set n2 true
+set n0 false
+= refused Q43001 n2
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+pin p18 on n0 pwm2.b down
+pin p0 on n1 out
+pin p24 on n2 in up active_low
+unused pull_up
+pin p17 on n3 in active_low
+run n3 in
+claim n0 pwm2.b drives
+run n2 in
+run n1 out
+read n3 high
+read n3 high
+read n3 high
+= gate bank
+= release bank
+= level p0=low
+= enable p0
+= mode p18=reset p0=output p24=input p17=input
+= pull p18=reset p0=none p24=up p17=none
+= settle
+= false
+= false
+= false
+
+cpu m0
+net n3 safe=high
+net n4 safe=low
+net n5 safe=low
+pin p3 on n0 in up active_low
+pin p17 on n1 in
+pin p20 on n2 in up active_low
+pin p27 on n3 uart0.tx active_low
+unused analog
+pin p7 on n4 out or pwm0.a
+pin p29 on n5 out
+run n1 in
+run n5 out
+arrow n0
+arrow n0
+run n2 in
+claim n4 pwm0.a drives
+read n1 low
+read n2 low
+read n2 high
+= gate bank
+= release bank
+= level p29=low
+= enable p29
+= mode p3=input p17=input p20=input p27=reset p7=reset p29=output
+= pull p3=up p17=none p20=up p27=reset p7=reset p29=none
+= settle
+= false
+= true
+= false
+
+cpu m4f
+net n0 safe=high
+pin pc3 on n0 out or in up active_low
+pin pa8 on n0 lptim1.in1 active_low
+unused pull_up
+boot pa13 pa14
+arrow n0
+run n0 in
+claim n0 lptim1.in1 reads
+run n0 in
+read n0 low
+read n0 low
+= refused Q43005 n0
+
+cpu m4f
+net n0 safe=high
+pin pf8 on n0 in down active_low
+pin pf9 on n0 tim2.ch1
+run n0 in
+claim n0 tim2.ch1 reads
+= refused Q07126 pf9
+
+cpu m0
+net n0 safe=high
+unused pull_up
+pin p18 on n0 out active_low
+pin p29 on n0 in
+run n0 out
+set n0 false
+= refused Q07126 p29
+
+cpu m0
+net n0 safe=high
+pin p19 on n0 out active_low
+run n0 out
+set n0 false
+read n0 low
+set n0 false
+= refused R20204 n0
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n6 safe=high
+unused pull_up
+pin pb4 on n0 timer1.icp
+pin pd6 on n1 out active_low
+pin pb7 on n1 in active_low
+pin pd7 on n2 in or out up active_low
+free pd5
+free pd0
+free pb1
+pin pb0 on n6 out active_low
+pin pd2 on n6 in active_low
+boot pc6
+run n6 out
+run n1 out
+run n2 out
+run n1 in
+run n6 in
+set n2 true
+set n1 true
+set n2 false
+set n2 true
+= on n1
+= release b d c
+= latch pb4=low pd6=low pb7=low pd7=high pd5=high pd0=high pb1=high pb0=high pd2=low pc6=low
+= output pd6 pd7 pb0
+= settle
+= store pd7=low
+= store pd6=low
+= store pd7=high
+= store pd7=low
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+pin p9 on n0 in or out active_low
+pin p19 on n1 adc.in2 down
+unused pull_down
+pin p17 on n2 out active_low
+pin p3 on n3 out or in down
+arrow n0
+arrow n0
+run n2 out
+claim n1 adc.in2 port
+set n2 true
+= gate bank
+= release bank
+= level p17=high
+= enable p17
+= mode p9=input p19=reset p17=output p3=reset
+= pull p9=none p19=reset p17=none p3=reset
+= settle
+= store p17=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+pin p5 on n0 in up
+pin p14 on n0 uart0.tx
+pin p19 on n1 in active_low
+unused drive_low
+pin p8 on n1 pwm2.b active_low
+pin p29 on n2 out
+pin p23 on n3 in or out active_low
+run n0 in
+claim n1 pwm2.b drives
+claim n0 uart0.tx port
+arrow n1
+run n3 in
+arrow n1
+run n2 out
+read n0 low
+read n0 high
+set n2 false
+read n0 high
+set n2 false
+= on n0
+= gate bank
+= release bank
+= level p29=low
+= enable p29
+= mode p5=input p14=reset p19=input p8=reset p29=output p23=input
+= pull p5=up p14=reset p19=none p8=reset p29=none p23=none
+= settle
+= false
+= true
+= store p29=low
+= true
+= store p29=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+pin p15 on n0 out
+pin p21 on n0 in
+unused drive_low
+pin p11 on n1 out
+pin p1 on n1 in
+run n0 in
+run n0 out
+run n1 out
+set n1 true
+set n1 false
+set n1 false
+= gate bank
+= release bank
+= level p15=low p11=low
+= enable p15 p11
+= mode p15=output p21=input p11=output p1=reset
+= pull p15=none p21=none p11=none p1=reset
+= settle
+= store p11=high
+= store p11=low
+= store p11=low
+
+cpu m0
+net n0 safe=low
+net n4 safe=low
+net n5 safe=high
+net n7 safe=low
+pin p14 on n0 i2c1.sda up
+pin p25 on n1 in down
+free p27
+pin p28 on n3 in down
+pin p13 on n4 pwm4.b
+pin p9 on n5 in or out active_low
+free p6
+pin p11 on n7 in active_low
+unused pull_down
+pin p18 on n7 uart0.tx
+run n7 in
+run n3 in
+run n1 in
+run n5 out
+claim n7 uart0.tx port
+read n1 low
+read n1 low
+read n1 high
+read n3 high
+= on n7
+= gate bank
+= release bank
+= level p9=high
+= enable p9
+= mode p14=reset p25=input p27=input p28=input p13=reset p9=output p6=input p11=input p18=reset
+= pull p14=reset p25=down p27=down p28=down p13=reset p9=none p6=down p11=none p18=reset
+= settle
+= false
+= false
+= true
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+pin p17 on n0 i2c1.sda
+unused drive_low
+pin p26 on n1 in up
+pin p14 on n2 in
+pin p13 on n3 out or in up active_low
+pin p2 on n4 out or in down active_low
+run n4 in
+arrow n4
+run n2 in
+run n3 in
+claim n0 i2c1.sda port
+arrow n2
+read n2 low
+read n3 low
+= on n1 n4
+= gate bank
+= release bank
+= enable none
+= mode p17=reset p26=reset p14=input p13=input p2=input
+= pull p17=reset p26=reset p14=none p13=up p2=down
+= settle
+= false
+= true
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+unused pull_up
+pin pb0 on n0 out or in
+pin pd6 on n1 timer0.a
+run n0 out
+claim n1 timer0.a drives
+= release b d
+= latch pb0=low pd6=low
+= output pb0
+
+cpu m4f
+net n0 safe=low
+pin pc0 on n0 in or out active_low
+pin pb6 on n0 tim3.ch2 active_low
+pin pa12 on n1 in
+unused analog
+claim n0 tim3.ch2 reads
+run n0 in
+run n1 in
+read n0 high
+read n1 high
+read n0 low
+read n1 low
+read n0 high
+read n1 high
+= on n0
+= gate c b a
+= release c b a
+= push_pull c b a
+= mode pc0=input pb6=reset pa12=input
+= pull pc0=none pb6=reset pa12=none
+= settle
+= false
+= true
+= true
+= false
+= false
+= true
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+pin pb6 on n0 out
+pin pc1 on n1 out up active_low
+pin pc5 on n1 in active_low
+unused analog
+pin pb5 on n2 out
+pin pc2 on n2 timer1.b
+boot pc6
+run n2 out
+claim n2 timer1.b drives
+run n1 in
+run n0 out
+run n1 out
+arrow n0
+read n2 low
+set n1 false
+set n1 true
+= refused C52201 pc1
+
+cpu avr
+net n0 safe=low
+net n1 safe=high
+net n2 safe=high
+pin pc7 on n0 twi.sda up
+pin pc4 on n1 out
+unused analog
+pin pc1 on n1 in
+pin pd3 on n2 timer0.a or in up active_low
+run n1 out
+claim n0 twi.sda port
+claim n2 timer0.a drives
+set n1 false
+set n1 false
+= refused Q07126 pc4
+
+cpu m0
+net n1 safe=high
+net n3 safe=low
+net n6 safe=low
+net n8 safe=high
+free p22
+pin p7 on n1 out active_low
+unused pull_down
+free p29
+pin p6 on n3 in
+free p8
+free p19
+pin p18 on n6 in active_low
+pin p1 on n7 in
+pin p9 on n8 in active_low
+pin p12 on n8 adc.in2 active_low
+arrow n8
+claim n8 adc.in2 port
+run n3 out
+run n1 out
+run n7 in
+read n7 high
+set n3 true
+set n3 false
+read n7 low
+read n7 low
+= refused Q07101 n3
+
+cpu m4f
+net n0 safe=low
+pin pc2 on n0 out
+run n0 out
+set n0 false
+= gate c
+= release c
+= push_pull c
+= level pc2=low
+= mode pc2=output
+= pull pc2=none
+= store pc2=low
+
+cpu avr
+net n0 safe=low
+pin pc4 on n0 out
+unused drive_low
+run n0 out
+set n0 true
+set n0 true
+= release c
+= latch pc4=low
+= output pc4
+= store pc4=high
+= store pc4=high
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+pin p1 on n0 in or out active_low
+unused pull_down
+pin p22 on n1 out or in down
+pin p8 on n2 in or out down
+run n1 out
+run n2 out
+set n1 true
+set n2 true
+set n2 false
+set n1 true
+set n2 true
+= refused Q07103 n1 low
+
+cpu m4f
+net n1 safe=high
+pin pc7 on n0 in or out up active_low
+pin pf13 on n1 out active_low
+pin pb3 on n1 in active_low
+unused pull_up
+pin pf6 on n2 in up active_low
+pin pa15 on n3 in active_low
+boot pa13 pa14
+run n3 in
+run n0 in
+run n1 out
+run n2 in
+set n1 true
+read n2 high
+set n1 true
+read n0 low
+read n0 low
+read n0 high
+read n2 high
+= gate c f b a
+= release c f b a
+= push_pull c f b a
+= level pf13=high
+= mode pc7=input pf13=output pb3=reset pf6=input pa15=input pa13=reset pa14=reset
+= pull pc7=up pf13=none pb3=reset pf6=up pa15=none pa13=reset pa14=reset
+= settle
+= store pf13=low
+= false
+= store pf13=low
+= true
+= true
+= false
+= false
+
+cpu avr
+net n0 safe=low
+net n4 safe=low
+net n5 safe=high
+pin pb5 on n0 out
+pin pb4 on n0 in
+free pb0
+pin pd3 on n2 in
+free pd5
+pin pb1 on n4 out
+pin pb6 on n5 out active_low
+pin pc2 on n5 in active_low
+unused pull_up
+run n0 out
+arrow n2
+run n5 in
+run n4 out
+run n0 in
+run n5 out
+run n2 in
+set n4 true
+set n4 true
+set n4 true
+set n5 true
+set n0 true
+= release b d c
+= latch pb5=low pb4=low pb0=high pd3=low pd5=high pb1=low pb6=high pc2=low
+= output pb5 pb1 pb6
+= settle
+= store pb1=high
+= store pb1=high
+= store pb1=high
+= store pb6=low
+= store pb5=high
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+pin pc15 on n0 out
+pin pb3 on n0 in
+pin pa4 on n1 tim3.ch2 down
+pin pb4 on n2 out active_low
+unused drive_low
+pin pb9 on n3 out or in down
+run n3 in
+run n0 out
+run n2 out
+run n0 in
+set n0 true
+read n3 high
+read n3 low
+set n0 true
+= gate c b a
+= release c b a
+= push_pull c b a
+= level pc15=low pb4=high
+= mode pc15=output pb3=input pa4=reset pb4=output pb9=input
+= pull pc15=none pb3=none pa4=reset pb4=none pb9=down
+= settle
+= store pc15=high
+= true
+= false
+= store pc15=high
+
+cpu m0
+net n1 safe=low
+net n2 safe=high
+pin p1 on n0 in up active_low
+pin p4 on n1 out or in down active_low
+pin p11 on n1 pwm4.b active_low
+pin p29 on n2 pwm2.b active_low
+unused pull_down
+pin p22 on n3 in up
+arrow n0
+run n3 in
+arrow n1
+claim n1 pwm4.b drives
+claim n2 pwm2.b drives
+arrow n1
+arrow n3
+run n0 in
+read n0 high
+read n3 low
+read n0 high
+read n3 low
+= on n1 n3
+= gate bank
+= release bank
+= enable none
+= mode p1=input p4=input p11=reset p29=reset p22=input
+= pull p1=up p4=down p11=reset p29=reset p22=up
+= settle
+= false
+= false
+= false
+= false
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=high
+unused pull_down
+pin p22 on n0 out
+pin p4 on n1 out
+pin p29 on n2 in up active_low
+pin p25 on n3 out active_low
+pin p11 on n3 in active_low
+run n3 in
+arrow n3
+run n1 out
+run n0 out
+run n3 out
+run n2 in
+set n1 true
+set n1 true
+read n2 high
+set n1 false
+set n3 false
+= gate bank
+= release bank
+= level p22=low p4=low p25=high
+= enable p22 p4 p25
+= mode p22=output p4=output p29=input p25=output p11=input
+= pull p22=none p4=none p29=up p25=none p11=none
+= settle
+= store p4=high
+= store p4=high
+= false
+= store p4=low
+= store p25=high
+
+cpu m4f
+net n2 safe=high
+net n3 safe=low
+pin pb8 on n0 out or in up
+pin pc3 on n1 in up active_low
+pin pb4 on n2 in or out up active_low
+pin pf12 on n3 out or in up
+free pa5
+unused pull_down
+free pf3
+run n3 out
+run n1 in
+run n0 in
+set n3 true
+read n1 high
+set n3 true
+= on n0 n3
+= gate b c f a
+= release b c f a
+= push_pull b c f a
+= level pf12=low
+= mode pb8=input pc3=input pb4=reset pf12=output pa5=input pf3=input
+= pull pb8=up pc3=up pb4=reset pf12=none pa5=down pf3=down
+= settle
+= store pf12=high
+= false
+= store pf12=high
+
+cpu avr
+net n1 safe=high
+pin pd3 on n0 in
+pin pb5 on n1 in or out active_low
+pin pd2 on n2 out or in active_low
+unused drive_low
+free pd0
+run n0 in
+run n2 in
+arrow n0
+arrow n2
+run n1 in
+read n2 low
+read n2 high
+read n2 high
+read n1 low
+read n1 high
+= release d b
+= latch pd3=low pb5=low pd2=low pd0=low
+= output pd0
+= settle
+= true
+= false
+= false
+= true
+= false
+
+cpu m4f
+net n0 safe=high
+net n2 safe=low
+pin pf3 on n0 out active_low
+pin pf4 on n0 in active_low
+unused analog
+pin pf7 on n1 in up active_low
+pin pf11 on n2 in down
+pin pb6 on n2 dac1.out1
+run n1 in
+run n0 in
+claim n2 dac1.out1 port
+run n2 in
+arrow n2
+run n0 out
+read n2 high
+set n0 true
+set n0 false
+read n2 high
+set n0 false
+read n2 low
+= gate f b
+= release f b
+= push_pull f b
+= level pf3=high
+= mode pf3=output pf4=input pf7=input pf11=input pb6=reset
+= pull pf3=none pf4=none pf7=up pf11=down pb6=reset
+= settle
+= true
+= store pf3=low
+= store pf3=high
+= true
+= store pf3=high
+= false
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+net n4 safe=low
+pin pc1 on n0 out
+pin pd3 on n1 out
+pin pc7 on n1 in
+pin pc6 on n2 out active_low
+pin pd5 on n2 in active_low
+pin pb5 on n3 in up
+unused drive_low
+pin pb4 on n3 adc.in3
+pin pb6 on n4 in
+pin pd2 on n5 in or out
+run n3 in
+run n1 in
+arrow n5
+run n2 out
+run n2 in
+arrow n5
+run n0 out
+claim n3 adc.in3 port
+run n1 out
+set n1 true
+= on n3
+= release c d b
+= latch pc1=low pd3=low pc7=low pc6=high pd5=low pb5=high pb4=low pb6=low pd2=low
+= output pc1 pd3 pc6
+= settle
+= store pd3=high
+
+cpu m0
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+pin p29 on n0 in or out down
+pin p2 on n1 adc.in2
+pin p24 on n2 in or out
+unused analog
+pin p11 on n2 adc.in2
+claim n2 adc.in2 drives
+claim n1 adc.in2 port
+run n0 out
+run n2 in
+read n2 low
+set n2 true
+set n0 true
+read n2 high
+= refused C52202 p11
+
+cpu avr
+free pb2
+unused drive_low
+boot pc6
+= release b c
+= latch pb2=low pc6=low
+= output pb2
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+net n2 safe=high
+unused pull_up
+pin pb4 on n0 out active_low
+pin pa15 on n1 in
+pin pc7 on n1 adc1.in5
+pin pc4 on n2 out active_low
+boot pa13 pa14
+arrow n1
+run n0 out
+claim n1 adc1.in5 port
+run n1 in
+run n2 out
+read n1 low
+set n2 false
+read n1 low
+set n0 false
+read n1 low
+= gate b a c
+= release b a c
+= push_pull b a c
+= level pb4=high pc4=high
+= mode pb4=output pa15=input pc7=reset pc4=output pa13=reset pa14=reset
+= pull pb4=none pa15=none pc7=reset pc4=none pa13=reset pa14=reset
+= settle
+= false
+= store pc4=high
+= false
+= store pb4=high
+= false
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p10 on n0 out active_low
+pin p7 on n1 out
+unused analog
+pin p17 on n1 in
+pin p5 on n2 out active_low
+pin p23 on n3 out
+pin p26 on n3 in
+run n0 out
+run n2 out
+run n1 in
+run n3 in
+run n3 out
+run n1 out
+set n0 false
+set n2 true
+set n0 false
+set n3 true
+set n3 true
+= on n0 n2
+= gate bank
+= release bank
+= level p10=low p7=low p5=low p23=low
+= enable p10 p7 p5 p23
+= mode p10=output p7=output p17=input p5=output p23=output p26=input
+= pull p10=none p7=none p17=none p5=none p23=none p26=none
+= settle
+= store p10=high
+= store p5=low
+= store p10=high
+= store p23=high
+= store p23=high
+
+cpu m4f
+net n1 safe=low
+pin pc12 on n0 in down
+unused pull_down
+pin pb8 on n1 tim17.ch1 up
+pin pf12 on n2 out or in active_low
+pin pb3 on n3 in up
+boot pa13 pa14
+pin pa13 on x out
+arrow n2
+run n3 in
+arrow n3
+run n0 out
+claim n1 tim17.ch1 drives
+run n0 out
+run n2 in
+read n0 low
+read n0 low
+read n3 high
+read n0 high
+read n2 high
+= refused C52202 pa13
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p6 on n0 out or in
+pin p29 on n1 out
+unused drive_low
+pin p26 on n2 uart0.tx or in active_low
+pin p20 on n3 in down
+pin p8 on n3 spi0.rx
+run n0 out
+claim n3 spi0.rx port
+claim n2 uart0.tx port
+run n1 out
+run n3 in
+set n0 true
+set n0 false
+= refused Q07103 n0 low
+
+cpu m0
+net n0 safe=high
+unused pull_down
+pin p14 on n0 in or out up active_low
+pin p22 on n1 in
+pin p19 on n2 in active_low
+run n0 out
+run n2 in
+run n1 in
+read n1 low
+read n2 low
+set n0 true
+read n1 high
+read n1 low
+= gate bank
+= release bank
+= level p14=high
+= enable p14
+= mode p14=output p22=input p19=input
+= pull p14=none p22=none p19=none
+= settle
+= false
+= true
+= store p14=low
+= true
+= false
+
+cpu m0
+net n0 safe=high
+net n2 safe=low
+unused pull_down
+pin p12 on n0 in active_low
+pin p25 on n0 adc.in2 active_low
+pin p2 on n1 in active_low
+pin p1 on n2 spi0.rx or out
+claim n0 adc.in2 port
+run n1 in
+arrow n1
+run n0 in
+read n1 high
+read n0 low
+read n0 low
+= gate bank
+= release bank
+= enable none
+= mode p12=input p25=reset p2=input p1=reset
+= pull p12=none p25=reset p2=none p1=reset
+= settle
+= false
+= true
+= true
+
+cpu avr
+net n0 safe=low
+pin pb2 on n0 out or in up active_low
+unused drive_low
+pin pb0 on n1 timer1.icp or in
+boot pc6
+run n0 out
+set n0 true
+= on n0
+= release b c
+= latch pb2=low pb0=low pc6=low
+= output pb2
+= store pb2=low
+
+cpu m4f
+net n0 safe=high
+pin pb10 on n0 in or out active_low
+unused pull_down
+run n0 out
+set n0 true
+set n0 true
+= gate b
+= release b
+= push_pull b
+= level pb10=high
+= mode pb10=output
+= pull pb10=none
+= store pb10=low
+= store pb10=low
+
+cpu m4f
+net n1 safe=high
+free pf6
+pin pb15 on n1 in up active_low
+unused drive_low
+pin pb3 on n1 dac1.out1 active_low
+claim n1 dac1.out1 port
+arrow n1
+run n1 in
+read n1 low
+read n1 low
+read n1 low
+= gate f b
+= release f b
+= push_pull f b
+= level pf6=low
+= mode pf6=output pb15=input pb3=reset
+= pull pf6=none pb15=up pb3=reset
+= settle
+= true
+= true
+= true
+
+cpu avr
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+net n5 safe=low
+pin pb3 on n0 in or out
+free pb2
+pin pb0 on n2 out active_low
+pin pd4 on n3 out active_low
+pin pd3 on n3 in active_low
+unused drive_low
+free pb4
+pin pd5 on n5 in or out up
+pin pd7 on n5 usart0.txd
+run n5 in
+run n0 in
+claim n5 usart0.txd port
+run n2 out
+run n3 out
+set n2 true
+read n0 high
+read n0 low
+set n2 true
+read n5 low
+read n5 low
+set n2 true
+= on n2 n5
+= release b d
+= latch pb3=low pb2=low pb0=low pd4=high pd3=low pb4=low pd5=high pd7=low
+= output pb2 pb0 pd4 pb4
+= settle
+= store pb0=low
+= true
+= false
+= store pb0=low
+= false
+= false
+= store pb0=low
+
+cpu m0
+net n0 safe=high
+pin p1 on n0 out active_low
+unused pull_up
+run n0 out
+set n0 true
+set n0 false
+= gate bank
+= release bank
+= level p1=high
+= enable p1
+= mode p1=output
+= pull p1=none
+= store p1=low
+= store p1=high
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n4 safe=low
+pin p0 on n0 out or in
+pin p24 on n0 i2c1.sda
+unused analog
+pin p5 on n1 pwm4.b active_low
+pin p13 on n2 out active_low
+free p27
+pin p29 on n4 out active_low
+pin p11 on n4 in active_low
+run n4 in
+run n4 out
+arrow n0
+claim n1 pwm4.b drives
+arrow n0
+claim n0 i2c1.sda port
+run n2 out
+set n2 true
+set n4 true
+set n4 true
+set n4 false
+= on n1 n4
+= gate bank
+= release bank
+= level p13=high p29=low
+= enable p13 p29
+= mode p0=input p24=reset p5=reset p13=output p27=analog p29=output p11=input
+= pull p0=none p24=reset p5=reset p13=none p27=off p29=none p11=none
+= settle
+= store p13=low
+= store p29=low
+= store p29=low
+= store p29=high
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=high
+pin pc15 on n0 in down active_low
+pin pb0 on n1 in up active_low
+pin pb10 on n1 lptim1.in1 active_low
+unused pull_up
+pin pb4 on n2 adc1.in5 or in up active_low
+claim n1 lptim1.in1 reads
+run n0 in
+claim n2 adc1.in5 port
+run n1 in
+read n0 high
+read n0 low
+read n0 low
+= on n0
+= gate c b
+= release c b
+= push_pull c b
+= mode pc15=input pb0=input pb10=reset pb4=reset
+= pull pc15=down pb0=up pb10=reset pb4=reset
+= settle
+= false
+= true
+= true
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+pin p2 on n0 out active_low
+pin p12 on n1 out active_low
+unused analog
+pin p5 on n1 in active_low
+pin p29 on n2 out
+run n2 out
+run n1 out
+run n0 out
+set n0 true
+set n0 false
+set n1 true
+set n2 false
+= on n1
+= gate bank
+= release bank
+= level p2=high p12=low p29=low
+= enable p2 p12 p29
+= mode p2=output p12=output p5=reset p29=output
+= pull p2=none p12=none p5=reset p29=none
+= store p2=low
+= store p2=high
+= store p12=low
+= store p29=low
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p19 on n0 uart0.tx active_low
+pin p28 on n1 i2c1.sda up
+pin p10 on n2 in active_low
+pin p25 on n2 pwm0.a active_low
+pin p22 on n3 adc.in2 or out
+unused pull_down
+claim n2 pwm0.a drives
+arrow n2
+claim n1 i2c1.sda port
+claim n0 uart0.tx port
+arrow n2
+= on n2
+= gate bank
+= release bank
+= enable none
+= mode p19=reset p28=reset p10=input p25=reset p22=reset
+= pull p19=reset p28=reset p10=none p25=reset p22=reset
+= settle
+
+cpu m0
+net n1 safe=high
+unused drive_low
+pin p6 on n0 in active_low
+pin p14 on n1 in active_low
+pin p10 on n1 pwm0.a
+run n0 in
+claim n1 pwm0.a drives
+run n1 in
+read n0 high
+read n0 high
+read n0 low
+read n1 low
+= refused Q07126 p10
+
+cpu avr
+net n0 safe=low
+unused drive_low
+pin pc1 on n0 in or usart0.txd up
+boot pc6
+claim n0 usart0.txd port
+= on n0
+= release c
+= latch pc1=low pc6=low
+= output none
+
+cpu m0
+net n1 safe=high
+pin p20 on n0 out or in
+pin p0 on n1 out
+pin p1 on n2 in down active_low
+run n2 in
+arrow n2
+arrow n0
+run n1 out
+run n0 out
+set n1 false
+set n1 true
+read n2 low
+set n1 true
+= refused Q07126 p0
+
+cpu m4f
+net n2 safe=low
+net n5 safe=high
+pin pc11 on n0 in down active_low
+pin pf5 on n1 in or out active_low
+pin pb7 on n2 out
+free pb13
+free pa7
+pin pc9 on n5 in active_low
+unused drive_low
+pin pb4 on n5 fdcan1.tx active_low
+run n2 out
+run n5 in
+run n1 in
+arrow n5
+claim n5 fdcan1.tx port
+run n0 in
+read n0 low
+read n1 low
+= on n0
+= gate c f b a
+= release c f b a
+= push_pull c f b a
+= level pb7=low pb13=low pa7=low
+= mode pc11=input pf5=input pb7=output pb13=output pa7=output pc9=input pb4=reset
+= pull pc11=down pf5=none pb7=none pb13=none pa7=none pc9=none pb4=reset
+= settle
+= true
+= true
+
+cpu m0
+net n1 safe=high
+net n3 safe=high
+free p18
+pin p24 on n1 out active_low
+free p21
+pin p8 on n3 out active_low
+unused analog
+run n1 out
+run n1 out
+set n1 true
+set n1 false
+read n1 low
+= refused Q43005 n1
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+pin pa5 on n0 in
+pin pa3 on n0 in
+pin pc6 on n1 in active_low
+pin pf14 on n2 out
+pin pc15 on n3 out active_low
+boot pa13 pa14
+run n2 in
+arrow n0
+arrow n0
+run n0 in
+arrow n2
+run n2 in
+run n1 in
+claim n1 adc2.in17 drives
+run n3 out
+set n3 true
+set n3 true
+read n0 low
+set n3 true
+= refused C52202 pa3
+
+cpu avr
+net n0 safe=low
+unused drive_low
+pin pb6 on n0 timer1.icp up
+pin pc5 on n1 twi.sda active_low
+arrow n1
+claim n0 timer1.icp reads
+claim n1 twi.sda port
+= refused Q07101 n1
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+pin pa1 on n0 out
+pin pa11 on n1 tim3.ch2 up active_low
+unused drive_low
+claim n1 tim3.ch2 drives
+run n0 out
+set n0 true
+set n0 false
+set n0 false
+= gate a
+= release a
+= push_pull a
+= level pa1=low
+= mode pa1=output pa11=reset
+= pull pa1=none pa11=reset
+= store pa1=high
+= store pa1=low
+= store pa1=low
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+pin p27 on n0 out or in up active_low
+unused analog
+pin p8 on n1 in down
+run n1 in
+run n0 out
+read n1 low
+= gate bank
+= release bank
+= level p27=high
+= enable p27
+= mode p27=output p8=input
+= pull p27=none p8=down
+= settle
+= false
+
+cpu avr
+net n1 safe=low
+net n3 safe=low
+free pb5
+unused drive_low
+pin pc3 on n1 out or usart0.txd active_low
+free pd4
+pin pc2 on n3 out
+boot pc6
+run n3 out
+claim n1 usart0.txd port
+set n3 true
+set n3 true
+set n3 false
+= on n1
+= release b c d
+= latch pb5=low pc3=low pd4=low pc2=low pc6=low
+= output pb5 pd4 pc2
+= store pc2=high
+= store pc2=high
+= store pc2=low
+
+cpu avr
+unused analog
+pin pc6 on n0 spi.sck up
+pin pb6 on n1 spi.sck or in
+free pc5
+pin pd3 on n3 in active_low
+pin pd6 on n4 in
+pin pd2 on n5 in
+arrow n3
+arrow n5
+claim n1 spi.sck drives
+run n5 in
+claim n0 spi.sck port
+arrow n3
+run n4 in
+read n5 low
+set n4 false
+read n4 low
+set n5 true
+read n4 low
+= refused C52201 pc6
+
+cpu m0
+net n1 safe=low
+pin p26 on n0 in up
+pin p16 on n1 in or out
+pin p4 on n1 pwm4.b
+unused analog
+run n0 in
+run n1 in
+claim n1 pwm4.b drives
+read n0 high
+read n0 low
+read n1 high
+read n0 high
+= on n0
+= gate bank
+= release bank
+= enable none
+= mode p26=input p16=input p4=reset
+= pull p26=up p16=none p4=reset
+= settle
+= true
+= false
+= true
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n4 safe=low
+pin p12 on n0 uart0.tx
+pin p29 on n1 pwm7.a
+pin p1 on n2 in active_low
+pin p17 on n3 in
+pin p3 on n4 out or in
+pin p24 on n5 in down active_low
+unused pull_down
+pin p21 on n6 in down active_low
+pin p22 on n7 in up active_low
+claim n1 pwm7.a drives
+arrow n2
+run n3 in
+run n7 in
+arrow n5
+claim n0 uart0.tx port
+run n4 out
+arrow n6
+read n7 low
+set n4 false
+set n4 true
+= on n5 n6
+= gate bank
+= release bank
+= level p3=low
+= enable p3
+= mode p12=reset p29=reset p1=input p17=input p3=output p24=input p21=input p22=input
+= pull p12=reset p29=reset p1=none p17=none p3=none p24=down p21=down p22=up
+= settle
+= true
+= store p3=low
+= store p3=high
+
+cpu m0
+net n0 safe=high
+net n3 safe=low
+pin p2 on n0 out active_low
+unused pull_down
+pin p23 on n1 in active_low
+pin p4 on n2 out or in down
+pin p1 on n3 out
+run n1 in
+run n2 in
+run n0 out
+set n0 false
+read n1 high
+read n2 low
+read n2 high
+set n0 true
+= gate bank
+= release bank
+= level p2=high
+= enable p2
+= mode p2=output p23=input p4=input p1=reset
+= pull p2=none p23=none p4=down p1=reset
+= settle
+= store p2=high
+= false
+= false
+= true
+= store p2=low
+
+cpu m0
+net n0 safe=low
+unused analog
+pin p11 on n0 out
+pin p21 on n0 in
+run n0 out
+run n0 in
+set n0 true
+set n0 true
+= gate bank
+= release bank
+= level p11=low
+= enable p11
+= mode p11=output p21=input
+= pull p11=none p21=none
+= settle
+= store p11=high
+= store p11=high
+
+cpu avr
+pin pc7 on n0 out or in active_low
+pin pd2 on n1 in down
+unused pull_up
+arrow n1
+run n0 in
+run n1 in
+read n1 high
+read n1 low
+= refused Q03501 pd2
+
+cpu avr
+net n0 safe=low
+pin pd7 on n0 out or timer0.a
+= release d
+= latch pd7=low
+= output none
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+pin pb7 on n0 out
+pin pb8 on n1 in
+unused pull_down
+pin pb14 on n1 spi1.sck
+pin pa3 on n2 in active_low
+boot pa13 pa14
+arrow n1
+run n1 in
+run n0 out
+claim n1 spi1.sck port
+set n0 true
+read n1 low
+set n0 true
+= gate b a
+= release b a
+= push_pull b a
+= level pb7=low
+= mode pb7=output pb8=input pb14=reset pa3=reset pa13=reset pa14=reset
+= pull pb7=none pb8=none pb14=reset pa3=reset pa13=reset pa14=reset
+= settle
+= store pb7=high
+= false
+= store pb7=high
+
+cpu avr
+free pb7
+= refused Q07104 board
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+pin pb1 on n0 in
+unused drive_low
+pin pa0 on n0 dac1.out1
+pin pa8 on n1 out or in up active_low
+pin pb0 on n2 out or tim2.ch1 active_low
+boot pa13 pa14
+run n1 out
+run n0 in
+claim n0 dac1.out1 port
+claim n2 tim2.ch1 drives
+read n0 high
+set n1 false
+= on n1
+= gate b a
+= release b a
+= push_pull b a
+= level pa8=low
+= mode pb1=input pa0=reset pa8=output pb0=reset pa13=reset pa14=reset
+= pull pb1=none pa0=reset pa8=none pb0=reset pa13=reset pa14=reset
+= settle
+= true
+= store pa8=high
+
+cpu m4f
+net n1 safe=low
+pin pb11 on n0 in down active_low
+unused pull_down
+pin pb9 on n1 usart2.tx
+claim n1 usart2.tx port
+arrow n0
+run n0 in
+read n0 low
+read n0 high
+= on n0
+= gate b
+= release b
+= push_pull b
+= mode pb11=input pb9=reset
+= pull pb11=down pb9=reset
+= settle
+= true
+= false
+
+cpu avr
+pin pd3 on n0 in active_low
+free pb1
+free pb6
+unused drive_low
+arrow n0
+run n0 in
+read n0 high
+set n0 false
+read n0 low
+= refused R20204 n0
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+net n4 safe=low
+net n7 safe=high
+free p12
+pin p10 on n1 out active_low
+pin p5 on n2 in or out up
+pin p20 on n3 out or pwm7.a
+pin p15 on n4 out
+pin p4 on n4 in
+free p25
+pin p27 on n6 in active_low
+pin p1 on n7 out active_low
+unused drive_low
+run n1 out
+run n4 in
+run n4 out
+run n6 in
+claim n3 pwm7.a drives
+set n1 true
+set n1 false
+set n4 false
+= on n1 n2
+= gate bank
+= release bank
+= level p12=low p10=low p15=low p25=low
+= enable p12 p10 p15 p25
+= mode p12=output p10=output p5=reset p20=reset p15=output p4=input p25=output p27=input p1=reset
+= pull p12=none p10=none p5=reset p20=reset p15=none p4=none p25=none p27=none p1=reset
+= settle
+= store p10=low
+= store p10=high
+= store p15=low
+
+cpu m0
+net n1 safe=high
+net n2 safe=low
+net n3 safe=high
+pin p7 on n0 in up
+unused analog
+pin p1 on n1 out
+pin p23 on n2 out
+pin p24 on n2 in
+pin p16 on n3 out active_low
+arrow n0
+run n2 in
+run n2 out
+run n1 out
+arrow n3
+arrow n2
+run n0 in
+arrow n0
+run n3 out
+set n3 false
+= refused Q07126 p1
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+unused pull_down
+pin p12 on n0 in or out down
+pin p0 on n1 in active_low
+pin p27 on n1 spi0.rx active_low
+pin p20 on n2 out
+pin p2 on n3 in or out down active_low
+pin p18 on n4 in or out up
+claim n1 spi0.rx port
+run n1 in
+run n2 out
+run n3 in
+run n4 in
+set n2 true
+set n2 false
+= on n1 n3 n4
+= gate bank
+= release bank
+= level p20=low
+= enable p20
+= mode p12=reset p0=input p27=reset p20=output p2=input p18=input
+= pull p12=reset p0=none p27=reset p20=none p2=down p18=up
+= settle
+= store p20=high
+= store p20=low
+
+cpu avr
+net n1 safe=low
+free pc6
+pin pd3 on n1 in or out up active_low
+pin pd2 on n2 in or out up active_low
+unused pull_up
+run n2 in
+arrow n1
+arrow n2
+run n1 in
+read n1 high
+read n2 high
+= on n1
+= release c d
+= latch pc6=high pd3=high pd2=high
+= output none
+= settle
+= false
+= false
+
+cpu m0
+net n0 safe=high
+pin p18 on n0 out or adc.in2 down
+claim n0 adc.in2 port
+= refused Q07126 p18
+
+cpu m0
+net n0 safe=low
+pin p3 on n0 in down
+pin p23 on n0 adc.in2
+unused pull_up
+pin p8 on n1 in active_low
+run n1 in
+claim n0 adc.in2 port
+arrow n0
+run n0 in
+read n0 high
+read n0 high
+read n0 high
+= gate bank
+= release bank
+= enable none
+= mode p3=input p23=reset p8=input
+= pull p3=down p23=reset p8=none
+= settle
+= true
+= true
+= true
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+net n4 safe=low
+net n6 safe=low
+pin pb2 on n0 in
+pin pc2 on n1 usart0.txd or in up
+pin pd2 on n2 out or in active_low
+unused pull_up
+pin pb1 on n2 twi.sda active_low
+pin pd0 on n3 timer1.icp up active_low
+pin pd3 on n4 timer0.a active_low
+pin pc7 on n5 in
+pin pb6 on n6 spi.sck
+boot pc6
+claim n2 twi.sda port
+run n5 in
+claim n3 timer1.icp reads
+run n2 in
+read n2 low
+read n2 low
+read n2 low
+= on n1 n4
+= release b c d
+= latch pb2=low pc2=low pd2=low pb1=low pd0=low pd3=low pc7=low pb6=low pc6=low
+= output none
+= settle
+= true
+= true
+= true
+
+cpu m4f
+net n1 safe=high
+net n3 safe=high
+pin pb0 on n0 in down
+pin pc4 on n1 tim1.ch1
+pin pf1 on n2 in or out
+pin pb14 on n3 in or out down active_low
+boot pa13 pa14
+run n3 out
+claim n1 tim1.ch1 drives
+arrow n2
+run n2 in
+set n3 true
+set n3 false
+read n2 low
+read n2 low
+read n2 high
+= refused Q07126 pc4
+
+cpu avr
+net n0 safe=low
+net n1 safe=high
+pin pb1 on n0 out
+unused pull_up
+pin pc2 on n0 in
+pin pc7 on n1 in active_low
+pin pc6 on n1 twi.sda active_low
+run n0 out
+run n1 in
+run n0 in
+claim n1 twi.sda port
+set n0 false
+set n0 true
+set n0 false
+= release b c
+= latch pb1=low pc2=low pc7=low pc6=low
+= output pb1
+= settle
+= store pb1=low
+= store pb1=high
+= store pb1=low
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+pin p8 on n0 out or in down active_low
+pin p5 on n0 spi0.rx active_low
+unused drive_low
+pin p21 on n1 in up active_low
+pin p24 on n1 pwm0.a active_low
+run n0 in
+arrow n0
+arrow n1
+claim n1 pwm0.a drives
+claim n0 spi0.rx port
+read n0 low
+read n0 high
+read n0 high
+= on n0 n1
+= gate bank
+= release bank
+= enable none
+= mode p8=input p5=reset p21=input p24=reset
+= pull p8=down p5=reset p21=up p24=reset
+= settle
+= true
+= false
+= false
+
+cpu avr
+net n1 safe=high
+net n3 safe=low
+pin pd0 on n0 adc.in3 active_low
+pin pb6 on n1 out active_low
+unused drive_low
+pin pc7 on n1 in active_low
+pin pd3 on n2 in
+pin pd1 on n3 out or in
+pin pd2 on n4 in or out active_low
+boot pc6
+claim n0 adc.in3 port
+arrow n4
+run n1 in
+run n1 out
+arrow n2
+run n4 in
+run n3 out
+arrow n2
+read n4 low
+set n3 true
+read n4 low
+set n3 false
+set n1 false
+set n1 true
+set n1 false
+= release d b c
+= latch pd0=low pb6=high pc7=low pd3=low pd1=low pd2=low pc6=low
+= output pb6 pd1
+= settle
+= true
+= store pd1=high
+= true
+= store pd1=low
+= store pb6=high
+= store pb6=low
+= store pb6=high
+
+cpu m4f
+net n0 safe=high
+unused analog
+pin pb2 on n0 out or in down active_low
+boot pa13 pa14
+run n0 out
+set n0 true
+set n0 true
+set n0 false
+= on n0
+= gate b a
+= release b a
+= push_pull b a
+= level pb2=high
+= mode pb2=output pa13=reset pa14=reset
+= pull pb2=none pa13=reset pa14=reset
+= store pb2=low
+= store pb2=low
+= store pb2=high
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+pin pc5 on n0 out up active_low
+unused analog
+pin pd4 on n0 in active_low
+pin pb1 on n1 in up active_low
+pin pd6 on n1 in
+boot pc6
+arrow n1
+arrow n0
+run n0 out
+run n1 in
+read n1 high
+read n1 low
+= refused C52201 pc5
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+net n4 safe=low
+unused pull_down
+pin pa10 on n0 out
+pin pb15 on n0 in
+pin pf15 on n1 out active_low
+pin pa0 on n2 in or usart1.rx
+pin pc12 on n2 usart1.rx
+pin pb8 on n3 i2c1.sda
+pin pb5 on n4 spi1.sck
+claim n2 usart1.rx port
+claim n4 spi1.sck port
+run n2 usart1.rx
+run n0 out
+run n0 in
+read n2 low
+read n2 high
+= refused C52202 pc12
+
+cpu m4f
+net n0 safe=high
+pin pb3 on n0 in or out active_low
+pin pb10 on n1 in or out active_low
+unused pull_up
+run n1 in
+run n0 in
+read n1 high
+read n0 high
+= gate b
+= release b
+= push_pull b
+= mode pb3=input pb10=input
+= pull pb3=none pb10=none
+= settle
+= false
+= false
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+unused analog
+pin p12 on n0 pwm7.a
+pin p6 on n1 in or out down
+claim n0 pwm7.a drives
+run n1 out
+set n1 true
+= gate bank
+= release bank
+= level p6=low
+= enable p6
+= mode p12=reset p6=output
+= pull p12=reset p6=none
+= store p6=high
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=high
+net n4 safe=low
+pin p6 on n0 out
+pin p1 on n1 out
+pin p25 on n2 in
+pin p15 on n3 in active_low
+pin p5 on n4 out
+pin p3 on n4 in
+unused analog
+run n4 out
+run n4 in
+run n2 in
+run n0 out
+set n4 false
+set n0 true
+set n0 false
+read n2 low
+read n2 high
+set n4 false
+= gate bank
+= release bank
+= level p6=low p5=low
+= enable p6 p5
+= mode p6=output p1=reset p25=input p15=reset p5=output p3=input
+= pull p6=none p1=reset p25=none p15=reset p5=none p3=none
+= settle
+= store p5=low
+= store p6=high
+= store p6=low
+= false
+= true
+= store p5=low
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+net n3 safe=low
+unused drive_low
+pin p7 on n0 in
+pin p22 on n0 spi0.rx
+pin p19 on n1 in active_low
+pin p24 on n2 out active_low
+pin p15 on n2 in active_low
+pin p26 on n3 pwm7.a
+run n0 in
+run n2 in
+run n2 out
+claim n3 pwm7.a drives
+claim n0 spi0.rx port
+set n2 true
+set n2 false
+set n2 true
+read n0 high
+= on n2
+= gate bank
+= release bank
+= level p24=low
+= enable p24
+= mode p7=input p22=reset p19=reset p24=output p15=input p26=reset
+= pull p7=none p22=reset p19=reset p24=none p15=none p26=reset
+= settle
+= store p24=low
+= store p24=high
+= store p24=low
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=high
+pin p22 on n0 out active_low
+pin p14 on n1 out
+unused analog
+pin p25 on n1 in
+free p23
+pin p26 on n3 i2c1.sda down active_low
+run n1 in
+claim n3 i2c1.sda port
+run n0 out
+run n1 out
+set n1 true
+set n0 true
+set n1 true
+set n1 true
+set n0 true
+= on n0
+= gate bank
+= release bank
+= level p22=low p14=low
+= enable p22 p14
+= mode p22=output p14=output p25=input p23=analog p26=reset
+= pull p22=none p14=none p25=none p23=off p26=reset
+= settle
+= store p14=high
+= store p22=low
+= store p14=high
+= store p14=high
+= store p22=low
+
+cpu m0
+net n0 safe=low
+unused drive_low
+pin p15 on n0 out
+pin p0 on n1 in
+run n1 in
+arrow n1
+read n1 high
+read n1 low
+read n1 low
+= gate bank
+= release bank
+= enable none
+= mode p15=reset p0=input
+= pull p15=reset p0=none
+= settle
+= true
+= false
+= false
+
+cpu m4f
+net n2 safe=high
+pin pb8 on n0 in up
+unused pull_up
+free pa15
+pin pa5 on n2 in down active_low
+pin pf7 on n2 dac1.out1 active_low
+boot pa13 pa14
+claim n2 dac1.out1 port
+arrow n0
+run n0 in
+run n2 in
+read n2 low
+read n2 low
+read n0 high
+read n0 low
+read n2 high
+= on n0 n2
+= gate b a f
+= release b a f
+= push_pull b a f
+= mode pb8=input pa15=input pa5=input pf7=reset pa13=reset pa14=reset
+= pull pb8=up pa15=up pa5=down pf7=reset pa13=reset pa14=reset
+= settle
+= true
+= true
+= true
+= false
+= false
+
+cpu m4f
+net n1 safe=high
+pin pa9 on n0 out or in down active_low
+unused analog
+pin pa4 on n1 in or out down active_low
+run n1 out
+run n0 in
+set n1 false
+= on n0 n1
+= gate a
+= release a
+= push_pull a
+= level pa4=high
+= mode pa9=input pa4=output
+= pull pa9=down pa4=none
+= settle
+= store pa4=high
+
+cpu m0
+net n2 safe=low
+net n3 safe=low
+unused drive_low
+pin p24 on n0 in active_low
+pin p28 on n1 in
+pin p4 on n2 pwm4.b
+pin p20 on n3 out or in
+pin p1 on n4 in down active_low
+claim n2 pwm4.b drives
+run n1 in
+run n0 in
+arrow n4
+arrow n3
+read n1 low
+read n0 low
+= on n4
+= gate bank
+= release bank
+= enable none
+= mode p24=input p28=input p4=reset p20=input p1=input
+= pull p24=none p28=none p4=reset p20=none p1=down
+= settle
+= false
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+pin pb6 on n0 out or in active_low
+pin pf10 on n1 tim1.ch1n or out
+unused drive_low
+pin pa5 on n2 out
+pin pf5 on n2 in
+claim n1 tim1.ch1n drives
+run n2 out
+run n0 out
+set n2 false
+set n2 false
+set n0 true
+set n2 false
+set n0 false
+set n0 true
+= gate b f a
+= release b f a
+= push_pull b f a
+= level pb6=high pa5=low
+= mode pb6=output pf10=reset pa5=output pf5=reset
+= pull pb6=none pf10=reset pa5=none pf5=reset
+= store pa5=low
+= store pa5=low
+= store pb6=low
+= store pa5=low
+= store pb6=high
+= store pb6=low
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+pin pb5 on n0 out up active_low
+unused drive_low
+pin pa12 on n0 spi1.miso
+pin pc12 on n1 in or out up active_low
+pin pc1 on n2 adc1.in5
+boot pa13 pa14
+pin pa13 on x out
+claim n0 spi1.miso port
+run n0 out
+claim n2 adc1.in5 port
+run n1 out
+set n1 false
+set n1 false
+= refused C52201 pb5
+
+cpu m0
+net n0 safe=low
+net n2 safe=high
+net n5 safe=high
+net n6 safe=high
+unused drive_low
+pin p1 on n0 pwm2.b up active_low
+pin p24 on n1 in up active_low
+pin p18 on n2 adc.in2 or in up active_low
+pin p0 on n3 out or in active_low
+free p6
+pin p25 on n5 pwm0.a active_low
+pin p9 on n6 pwm4.b down active_low
+claim n6 pwm4.b drives
+run n3 in
+claim n0 pwm2.b drives
+arrow n3
+run n1 in
+arrow n1
+claim n2 adc.in2 port
+read n3 high
+read n3 high
+read n1 high
+read n1 low
+read n1 low
+= on n0
+= gate bank
+= release bank
+= level p6=low
+= enable p6
+= mode p1=reset p24=input p18=reset p0=input p6=output p25=reset p9=reset
+= pull p1=reset p24=up p18=reset p0=none p6=none p25=reset p9=reset
+= settle
+= false
+= false
+= false
+= true
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+unused pull_down
+pin pb6 on n0 in up active_low
+pin pf9 on n1 out
+run n1 out
+= gate b f
+= release b f
+= push_pull b f
+= level pf9=low
+= mode pb6=reset pf9=output
+= pull pb6=reset pf9=none
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+net n4 safe=low
+net n5 safe=low
+pin p20 on n0 out
+pin p19 on n1 in active_low
+pin p22 on n2 pwm0.a
+free p26
+pin p18 on n4 out active_low
+pin p24 on n5 out
+unused analog
+claim n2 pwm0.a drives
+run n4 out
+run n5 out
+run n0 out
+set n4 false
+set n4 true
+= on n4
+= gate bank
+= release bank
+= level p20=low p18=low p24=low
+= enable p20 p18 p24
+= mode p20=output p19=reset p22=reset p26=analog p18=output p24=output
+= pull p20=none p19=reset p22=reset p26=off p18=none p24=none
+= store p18=high
+= store p18=low
+
+cpu m0
+unused drive_low
+free p8
+pin p14 on n1 out or in up
+free p19
+run n1 in
+read n1 low
+read n1 low
+read n1 low
+= on n1
+= gate bank
+= release bank
+= level p8=low p19=low
+= enable p8 p19
+= mode p8=output p14=input p19=output
+= pull p8=none p14=up p19=none
+= settle
+= false
+= false
+= false
+
+cpu m0
+net n1 safe=high
+net n2 safe=low
+net n3 safe=high
+pin p4 on n0 in
+pin p0 on n1 out active_low
+pin p16 on n1 in active_low
+pin p23 on n2 out
+pin p8 on n3 out active_low
+pin p3 on n3 in active_low
+unused analog
+run n3 out
+run n3 in
+run n1 out
+run n0 in
+set n3 false
+set n3 false
+set n1 false
+set n1 true
+set n1 false
+= gate bank
+= release bank
+= level p0=high p8=high
+= enable p0 p8
+= mode p4=input p0=output p16=reset p23=reset p8=output p3=input
+= pull p4=none p0=none p16=reset p23=reset p8=none p3=none
+= settle
+= store p8=high
+= store p8=high
+= store p0=high
+= store p0=low
+= store p0=high
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+pin pa11 on n0 out active_low
+unused pull_down
+pin pb0 on n0 in active_low
+pin pc12 on n1 in active_low
+pin pa8 on n1 spi1.sck active_low
+pin pf13 on n2 out active_low
+run n2 out
+claim n1 spi1.sck port
+run n0 out
+arrow n1
+run n0 in
+run n1 in
+set n2 false
+read n1 low
+set n2 false
+set n2 true
+read n1 high
+= on n2
+= gate a b c f
+= release a b c f
+= push_pull a b c f
+= level pa11=high pf13=low
+= mode pa11=output pb0=input pc12=input pa8=reset pf13=output
+= pull pa11=none pb0=none pc12=none pa8=reset pf13=none
+= settle
+= store pf13=high
+= true
+= store pf13=high
+= store pf13=low
+= false
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n3 safe=high
+net n4 safe=low
+net n6 safe=low
+pin pc11 on n0 tim3.ch2 down
+pin pa15 on n1 tim1.bkin down
+free pc4
+pin pb3 on n3 out active_low
+pin pf8 on n4 out
+pin pb7 on n5 in up
+pin pb15 on n6 in down
+unused pull_down
+free pa9
+run n3 out
+run n5 in
+run n4 out
+claim n1 tim1.bkin reads
+set n3 true
+set n3 true
+= on n5
+= gate c a b f
+= release c a b f
+= push_pull c a b f
+= level pb3=high pf8=low
+= mode pc11=reset pa15=reset pc4=input pb3=output pf8=output pb7=input pb15=reset pa9=input
+= pull pc11=reset pa15=reset pc4=down pb3=none pf8=none pb7=up pb15=reset pa9=down
+= settle
+= store pb3=low
+= store pb3=low
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+net n3 safe=low
+net n5 safe=low
+pin pf7 on n0 tim1.ch1n active_low
+pin pb14 on n1 in or out down
+pin pb3 on n2 in
+pin pf13 on n2 tim17.ch1
+pin pa3 on n3 in active_low
+free pa0
+unused pull_up
+pin pb9 on n5 in down active_low
+run n1 in
+run n2 in
+claim n2 tim17.ch1 drives
+claim n0 tim1.ch1n drives
+read n1 high
+read n1 low
+read n1 low
+= on n0 n3 n5
+= gate f b a
+= release f b a
+= push_pull f b a
+= mode pf7=reset pb14=input pb3=input pf13=reset pa3=reset pa0=input pb9=reset
+= pull pf7=reset pb14=down pb3=none pf13=reset pa3=reset pa0=up pb9=reset
+= settle
+= true
+= false
+= false
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+unused pull_down
+pin pb14 on n0 usart1.rx down
+free pa3
+pin pb9 on n2 out
+claim n0 usart1.rx port
+= gate b a
+= release b a
+= push_pull b a
+= mode pb14=reset pa3=input pb9=reset
+= pull pb14=reset pa3=down pb9=reset
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin pb2 on n0 in up
+pin pb6 on n0 spi.sck
+pin pd2 on n1 timer0.a
+pin pb7 on n2 out
+unused pull_up
+boot pc6
+claim n1 timer0.a drives
+run n0 in
+claim n0 spi.sck port
+read n0 high
+read n0 high
+read n0 low
+= on n0
+= release b d c
+= latch pb2=high pb6=low pd2=low pb7=low pc6=low
+= output none
+= settle
+= true
+= true
+= false
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pc11 on n0 in down
+pin pa7 on n0 usart2.tx
+pin pf9 on n1 in or out up
+unused drive_low
+pin pa1 on n1 spi1.sck
+claim n1 spi1.sck port
+claim n0 usart2.tx port
+run n0 in
+run n1 in
+read n0 low
+read n0 high
+read n0 low
+read n1 low
+read n1 high
+set n1 true
+= refused R20204 n1
+
+cpu avr
+net n1 safe=low
+net n3 safe=low
+pin pd3 on n0 out or in active_low
+pin pd2 on n1 in
+unused analog
+free pb6
+pin pc1 on n3 twi.sda
+boot pc6
+arrow n0
+claim n3 twi.sda port
+arrow n1
+arrow n1
+arrow n0
+= refused Q03501 board
+
+cpu m0
+pin p1 on n0 in
+unused drive_low
+arrow n0
+arrow n0
+= gate bank
+= release bank
+= enable none
+= mode p1=input
+= pull p1=none
+= settle
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+pin pd7 on n0 out or timer1.b
+unused drive_low
+pin pc1 on n1 in up
+pin pb7 on n1 adc.in3
+claim n0 timer1.b drives
+run n1 in
+claim n1 adc.in3 port
+read n1 high
+= on n1
+= release d c b
+= latch pd7=low pc1=high pb7=low
+= output none
+= settle
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=low
+net n4 safe=high
+pin p17 on n0 out or in up
+pin p0 on n0 i2c1.sda
+pin p2 on n1 out
+free p12
+pin p22 on n3 uart0.tx
+unused analog
+pin p15 on n4 in active_low
+claim n0 i2c1.sda port
+arrow n0
+arrow n0
+arrow n4
+= on n0
+= gate bank
+= release bank
+= enable none
+= mode p17=input p0=reset p2=reset p12=analog p22=reset p15=input
+= pull p17=up p0=reset p2=reset p12=off p22=reset p15=none
+= settle
+
+cpu m0
+net n1 safe=high
+unused drive_low
+pin p18 on n0 in up
+pin p17 on n1 out active_low
+run n0 in
+run n1 out
+set n1 true
+read n0 high
+set n0 false
+set n1 true
+set n1 true
+= refused R20204 n0
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+pin p5 on n0 out
+pin p16 on n0 in
+unused analog
+free p1
+pin p25 on n2 out
+pin p13 on n2 in
+run n0 in
+run n0 out
+run n2 in
+run n2 out
+set n2 true
+set n2 false
+set n2 true
+set n0 false
+= gate bank
+= release bank
+= level p5=low p25=low
+= enable p5 p25
+= mode p5=output p16=input p1=analog p25=output p13=input
+= pull p5=none p16=none p1=off p25=none p13=none
+= settle
+= store p25=high
+= store p25=low
+= store p25=high
+= store p5=low
+
+cpu avr
+net n2 safe=low
+net n3 safe=high
+net n4 safe=high
+pin pc6 on n0 timer1.icp up
+pin pb2 on n1 spi.sck active_low
+pin pb5 on n2 out down
+pin pb3 on n3 out
+pin pd1 on n4 in active_low
+unused drive_low
+pin pd5 on n4 in active_low
+run n4 in
+arrow n1
+claim n1 spi.sck port
+run n2 out
+claim n0 timer1.icp reads
+run n3 out
+arrow n4
+read n4 low
+set n3 false
+set n3 true
+= refused Q03501 pb5
+
+cpu m4f
+pin pf1 on n0 out active_low
+pin pa3 on n0 in active_low
+unused pull_up
+boot pa13 pa14
+run n0 in
+run n0 out
+= refused Q07103 n0 high
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+pin p1 on n0 in or pwm4.b active_low
+unused pull_down
+pin p15 on n1 out active_low
+run n1 out
+claim n0 pwm4.b drives
+set n1 true
+= on n0
+= gate bank
+= release bank
+= level p15=high
+= enable p15
+= mode p1=reset p15=output
+= pull p1=reset p15=none
+= store p15=low
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin pf13 on n0 out active_low
+pin pb2 on n0 in active_low
+pin pb8 on n1 out or in down
+pin pb9 on n2 out
+unused analog
+pin pc4 on n2 adc2.in17
+boot pa13 pa14
+arrow n2
+claim n2 adc2.in17 port
+run n2 out
+run n0 out
+run n2 out
+run n1 out
+set n0 false
+read n2 high
+set n0 true
+= refused Q07101 n2
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pa15 on n0 out
+pin pc13 on n0 in
+pin pf10 on n1 out active_low
+unused analog
+boot pa13 pa14
+run n0 in
+run n0 out
+run n1 out
+set n0 true
+set n0 true
+set n0 true
+= on n1
+= gate a c f
+= release a c f
+= push_pull a c f
+= level pa15=low pf10=low
+= mode pa15=output pc13=input pf10=output pa13=reset pa14=reset
+= pull pa15=none pc13=none pf10=none pa13=reset pa14=reset
+= settle
+= store pa15=high
+= store pa15=high
+= store pa15=high
+
+cpu avr
+net n0 safe=low
+net n3 safe=low
+net n4 safe=low
+net n5 safe=high
+pin pd3 on n0 in active_low
+pin pb7 on n0 usart0.txd
+free pc6
+pin pd2 on n2 in
+unused pull_down
+pin pd0 on n3 twi.sda
+pin pb5 on n4 out or in
+pin pc5 on n5 out active_low
+pin pb0 on n5 in active_low
+claim n0 usart0.txd port
+run n4 in
+claim n0 usart0.txd drives
+claim n2 adc.in3 drives
+arrow n5
+run n5 in
+arrow n2
+run n2 out
+run n5 out
+run n0 in
+set n5 true
+read n5 low
+= refused Q03501 board
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=high
+net n3 safe=low
+pin pc8 on n0 in or out active_low
+unused analog
+pin pa10 on n1 out active_low
+pin pa1 on n2 tim1.bkin active_low
+pin pb11 on n3 out
+run n0 out
+claim n2 tim1.bkin reads
+run n3 out
+run n1 out
+run n3 out
+set n0 false
+set n3 false
+set n3 true
+set n0 false
+set n3 true
+set n1 false
+set n0 true
+= refused Q43005 n3
+
+cpu avr
+net n0 safe=low
+unused pull_up
+pin pd5 on n0 out or adc.in3 active_low
+boot pc6
+= on n0
+= release d c
+= latch pd5=low pc6=low
+= output none
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+net n3 safe=low
+net n5 safe=low
+pin p16 on n0 out active_low
+pin p27 on n0 i2c1.sda
+free p18
+pin p20 on n2 uart0.tx
+pin p25 on n3 out active_low
+pin p3 on n3 in active_low
+free p13
+pin p21 on n5 out active_low
+pin p17 on n5 in active_low
+claim n2 uart0.tx port
+run n3 out
+run n3 in
+run n5 in
+run n0 out
+run n5 out
+run n5 out
+claim n0 i2c1.sda port
+set n5 false
+set n5 false
+= refused Q07104 board
+
+cpu avr
+net n1 safe=low
+unused pull_down
+pin pc7 on n0 in up
+pin pb0 on n1 out
+pin pb7 on n1 in
+boot pc6
+run n1 in
+run n1 out
+run n0 in
+set n1 false
+set n0 true
+read n0 high
+= refused R20204 n0
+
+cpu avr
+net n2 safe=low
+net n4 safe=low
+pin pb7 on n0 out or in
+free pd6
+pin pc1 on n2 out
+pin pb0 on n2 in
+unused drive_low
+pin pd3 on n3 in or out active_low
+pin pb5 on n4 out or in up active_low
+run n3 in
+run n4 out
+run n2 out
+run n2 in
+arrow n3
+run n0 out
+set n2 false
+set n4 false
+= refused Q07103 n0 low
+
+cpu m4f
+net n1 safe=high
+net n2 safe=low
+pin pc11 on n0 out or in down
+pin pf12 on n1 out active_low
+pin pc9 on n2 spi1.miso down active_low
+pin pb8 on n3 out active_low
+pin pf13 on n4 out or in
+unused analog
+arrow n0
+run n4 in
+run n1 out
+run n3 out
+run n0 in
+claim n2 spi1.miso port
+set n1 true
+set n3 true
+set n3 true
+read n0 high
+set n3 false
+set n1 true
+read n4 high
+read n4 high
+set n1 true
+read n0 low
+= refused Q07103 n3 high
+
+cpu avr
+net n0 safe=high
+pin pc6 on n0 in up active_low
+unused pull_up
+= release c
+= latch pc6=low
+= output none
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+unused drive_low
+pin pb15 on n0 spi1.miso down
+pin pc1 on n1 in or out
+pin pa12 on n2 out active_low
+pin pf14 on n3 out active_low
+pin pb6 on n3 in active_low
+run n1 in
+run n3 in
+run n3 out
+run n2 out
+set n2 true
+read n1 low
+set n2 false
+set n2 true
+set n3 true
+set n3 true
+set n3 true
+= on n2
+= gate b c a f
+= release b c a f
+= push_pull b c a f
+= level pa12=low pf14=high
+= mode pb15=reset pc1=input pa12=output pf14=output pb6=input
+= pull pb15=reset pc1=none pa12=none pf14=none pb6=none
+= settle
+= store pa12=low
+= false
+= store pa12=high
+= store pa12=low
+= store pf14=low
+= store pf14=low
+= store pf14=low
+
+cpu avr
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+pin pc3 on n0 out
+pin pc4 on n0 in
+pin pd3 on n1 out or in
+pin pc0 on n2 in up
+pin pd7 on n2 timer1.icp
+unused pull_up
+pin pc2 on n3 out or in active_low
+boot pc6
+run n2 in
+run n1 in
+run n3 out
+claim n2 timer1.icp reads
+run n0 out
+arrow n1
+read n2 low
+set n0 true
+set n0 true
+set n3 true
+= on n2
+= release c d
+= latch pc3=low pc4=low pd3=low pc0=high pd7=low pc2=high pc6=low
+= output pc3 pc2
+= settle
+= false
+= store pc3=high
+= store pc3=high
+= store pc2=low
+
+cpu m4f
+net n0 safe=high
+net n2 safe=low
+net n3 safe=low
+unused pull_up
+pin pa11 on n0 out active_low
+pin pf0 on n0 in active_low
+free pf13
+pin pb2 on n2 adc2.in17
+pin pc15 on n3 in or out up
+free pc12
+boot pa13 pa14
+run n0 out
+claim n2 adc2.in17 port
+= on n3
+= gate a f b c
+= release a f b c
+= push_pull a f b c
+= level pa11=high
+= mode pa11=output pf0=reset pf13=input pb2=reset pc15=reset pc12=input pa13=reset pa14=reset
+= pull pa11=none pf0=reset pf13=up pb2=reset pc15=reset pc12=up pa13=reset pa14=reset
+
+cpu avr
+net n3 safe=high
+pin pd2 on n0 out or in active_low
+free pc0
+free pd1
+pin pd6 on n3 out up
+boot pc6
+run n0 in
+arrow n0
+read n0 high
+= refused C52201 pd6
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n4 safe=low
+pin p11 on n0 in down
+pin p23 on n0 pwm0.a
+pin p1 on n1 uart0.tx down
+unused pull_down
+free p5
+pin p9 on n3 in or out up
+pin p24 on n4 out active_low
+claim n0 pwm0.a drives
+run n4 out
+run n3 in
+claim n1 uart0.tx port
+arrow n3
+arrow n0
+read n3 low
+read n3 low
+set n4 true
+read n4 low
+= refused C52201 p1
+
+cpu avr
+net n1 safe=low
+net n2 safe=high
+free pd2
+pin pc6 on n1 in down
+pin pc5 on n1 spi.sck
+pin pc4 on n2 out or in up active_low
+unused pull_up
+run n1 in
+run n2 out
+claim n1 spi.sck port
+read n1 high
+set n2 false
+read n1 high
+read n1 low
+set n2 true
+set n2 true
+= refused Q03501 pc6
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+net n4 safe=high
+pin p9 on n0 i2c1.sda down
+pin p11 on n1 in or out up
+pin p10 on n1 uart0.tx
+pin p15 on n2 in
+pin p7 on n2 spi0.rx
+pin p5 on n3 in or adc.in2 down
+unused pull_down
+pin p29 on n4 out or pwm4.b up active_low
+free p8
+claim n0 i2c1.sda port
+claim n2 spi0.rx port
+claim n1 uart0.tx port
+run n1 in
+run n2 in
+claim n4 pwm4.b reads
+set n1 false
+= refused R20204 n1
+
+cpu avr
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+free pd2
+unused pull_up
+pin pb5 on n1 out
+pin pc3 on n2 out
+pin pb1 on n2 in
+pin pb3 on n3 out or twi.sda
+pin pd3 on n4 in active_low
+arrow n4
+run n2 in
+claim n3 twi.sda port
+run n4 in
+run n1 out
+run n2 out
+set n2 true
+set n2 true
+set n1 true
+read n4 high
+set n2 false
+= release d b c
+= latch pd2=high pb5=low pc3=low pb1=low pb3=low pd3=low
+= output pb5 pc3
+= settle
+= store pc3=high
+= store pc3=high
+= store pb5=high
+= false
+= store pc3=low
+
+cpu m0
+net n0 safe=low
+pin p27 on n0 in
+unused drive_low
+pin p25 on n0 pwm7.a
+run n0 out
+arrow n0
+claim n0 pwm7.a drives
+read n0 high
+= refused Q07101 n0
+
+cpu m0
+unused drive_low
+free p3
+pin p17 on n1 in down
+run n1 in
+read n1 high
+read n1 low
+= gate bank
+= release bank
+= level p3=low
+= enable p3
+= mode p3=output p17=input
+= pull p3=none p17=down
+= settle
+= true
+= false
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+net n3 safe=low
+net n4 safe=low
+pin p11 on n0 out
+unused pull_up
+pin p6 on n1 out or pwm2.b up active_low
+pin p12 on n2 in down active_low
+pin p13 on n3 out
+pin p28 on n3 in
+pin p1 on n4 in
+run n3 in
+run n2 in
+arrow n4
+run n0 out
+run n3 out
+claim n1 pwm2.b drives
+set n0 true
+read n2 high
+set n3 false
+set n3 false
+read n2 low
+set n0 true
+= on n2
+= gate bank
+= release bank
+= level p11=low p13=low
+= enable p11 p13
+= mode p11=output p6=reset p12=input p13=output p28=input p1=input
+= pull p11=none p6=reset p12=down p13=none p28=none p1=none
+= settle
+= store p11=high
+= false
+= store p13=low
+= store p13=low
+= true
+= store p11=high
+
+cpu m0
+net n0 safe=low
+pin p23 on n0 out
+pin p1 on n0 in active_low
+unused drive_low
+pin p22 on n1 in or out
+arrow n0
+run n0 out
+run n1 in
+read n1 high
+read n1 high
+set n1 false
+= refused Q07126 p1
+
+cpu avr
+net n0 safe=low
+pin pc2 on n0 in
+pin pb2 on n0 spi.sck
+unused pull_up
+boot pc6
+run n0 in
+claim n0 spi.sck port
+= release c b
+= latch pc2=low pb2=low pc6=low
+= output none
+= settle
+
+cpu m4f
+net n1 safe=low
+net n2 safe=low
+pin pf2 on n0 in
+pin pf13 on n1 tim1.ch1 down
+unused pull_up
+pin pa12 on n2 out
+run n2 out
+run n0 in
+set n2 true
+read n0 low
+set n2 true
+set n2 false
+read n0 low
+= gate f a
+= release f a
+= push_pull f a
+= level pa12=low
+= mode pf2=input pf13=reset pa12=output
+= pull pf2=none pf13=reset pa12=none
+= settle
+= store pa12=high
+= false
+= store pa12=high
+= store pa12=low
+= false
+
+cpu avr
+net n0 safe=low
+pin pb2 on n0 out
+unused pull_up
+pin pc5 on n0 in
+boot pc6
+run n0 out
+= release b c
+= latch pb2=low pc5=low pc6=low
+= output pb2
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+net n2 safe=high
+unused pull_up
+pin pf8 on n0 out
+pin pc15 on n1 out active_low
+pin pf11 on n2 usart2.tx active_low
+run n0 out
+claim n2 usart2.tx port
+set n0 false
+set n0 true
+= gate f c
+= release f c
+= push_pull f c
+= level pf8=low
+= mode pf8=output pc15=reset pf11=reset
+= pull pf8=none pc15=reset pf11=reset
+= store pf8=low
+= store pf8=high
+
+cpu m4f
+pin pf5 on n0 in up active_low
+pin pb8 on n1 tim1.bkin
+run n0 in
+read n0 low
+read n0 low
+read n0 low
+= gate f b
+= release f b
+= push_pull f b
+= mode pf5=input pb8=reset
+= pull pf5=up pb8=reset
+= settle
+= true
+= true
+= true
+
+cpu m4f
+net n1 safe=high
+net n2 safe=low
+net n4 safe=high
+net n5 safe=high
+free pf6
+pin pa2 on n1 out active_low
+pin pb8 on n2 in down
+pin pb5 on n2 fdcan1.tx
+free pb10
+pin pf0 on n4 out active_low
+pin pb9 on n5 out active_low
+pin pc14 on n5 in active_low
+unused drive_low
+boot pa13 pa14
+run n4 out
+run n5 out
+claim n2 fdcan1.tx port
+run n2 in
+set n4 false
+set n4 true
+= gate f a b c
+= release f a b c
+= push_pull f a b c
+= level pf6=low pb10=low pf0=high pb9=high
+= mode pf6=output pa2=reset pb8=input pb5=reset pb10=output pf0=output pb9=output pc14=reset pa13=reset pa14=reset
+= pull pf6=none pa2=reset pb8=down pb5=reset pb10=none pf0=none pb9=none pc14=reset pa13=reset pa14=reset
+= settle
+= store pf0=high
+= store pf0=low
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+unused drive_low
+pin p10 on n0 in or out up active_low
+pin p6 on n1 in up
+pin p29 on n1 pwm7.a
+pin p11 on n2 out or i2c1.sda up
+pin p16 on n3 uart0.tx active_low
+free p7
+claim n3 uart0.tx port
+run n1 in
+arrow n1
+claim n1 pwm7.a drives
+read n1 low
+read n1 low
+read n1 low
+= on n1
+= gate bank
+= release bank
+= level p7=low
+= enable p7
+= mode p10=reset p6=input p29=reset p11=reset p16=reset p7=output
+= pull p10=reset p6=up p29=reset p11=reset p16=reset p7=none
+= settle
+= false
+= false
+= false
+
+cpu m4f
+free pc11
+unused pull_down
+boot pa13 pa14
+= gate c a
+= release c a
+= push_pull c a
+= mode pc11=input pa13=reset pa14=reset
+= pull pc11=down pa13=reset pa14=reset
+
+cpu m4f
+net n1 safe=high
+net n2 safe=low
+free pf9
+pin pf5 on n1 fdcan1.tx active_low
+pin pc15 on n2 out
+pin pb11 on n3 in active_low
+unused pull_down
+pin pc2 on n4 in
+run n4 in
+run n2 out
+claim n1 fdcan1.tx port
+run n3 in
+read n4 high
+set n2 true
+set n2 true
+read n3 low
+= gate f c b
+= release f c b
+= push_pull f c b
+= level pc15=low
+= mode pf9=input pf5=reset pc15=output pb11=input pc2=input
+= pull pf9=down pf5=reset pc15=none pb11=none pc2=none
+= settle
+= true
+= store pc15=high
+= store pc15=high
+= true
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n3 safe=low
+pin pc4 on n0 out
+pin pd2 on n1 in active_low
+pin pd7 on n1 adc.in3 active_low
+free pb2
+unused drive_low
+pin pc7 on n3 in
+pin pd6 on n3 adc.in3
+claim n1 adc.in3 port
+run n1 in
+claim n1 adc.in3 drives
+run n3 in
+claim n3 adc.in3 port
+run n0 out
+read n1 low
+read n1 low
+set n0 true
+read n3 low
+read n1 low
+= refused C52202 pd6
+
+cpu m0
+net n1 safe=high
+net n4 safe=low
+net n5 safe=low
+net n6 safe=low
+net n7 safe=high
+free p10
+pin p7 on n1 in or out up active_low
+free p22
+free p21
+unused pull_up
+pin p26 on n4 out
+pin p5 on n5 out active_low
+pin p20 on n6 out
+pin p0 on n7 pwm4.b active_low
+run n4 out
+run n6 out
+run n5 out
+claim n7 pwm4.b reads
+set n4 false
+set n6 true
+set n6 false
+set n4 true
+set n6 false
+= on n5
+= gate bank
+= release bank
+= level p26=low p5=low p20=low
+= enable p26 p5 p20
+= mode p10=input p7=reset p22=input p21=input p26=output p5=output p20=output p0=reset
+= pull p10=up p7=reset p22=up p21=up p26=none p5=none p20=none p0=reset
+= store p26=low
+= store p20=high
+= store p20=low
+= store p26=high
+= store p20=low
+
+cpu m4f
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+net n4 safe=high
+free pc15
+pin pb14 on n1 tim17.ch1
+unused drive_low
+pin pb15 on n2 out active_low
+pin pa6 on n3 out
+pin pb2 on n3 in
+pin pc13 on n4 out active_low
+run n2 out
+run n3 out
+claim n1 tim17.ch1 reads
+run n4 out
+set n3 false
+= gate c b a
+= release c b a
+= push_pull c b a
+= level pc15=low pb15=high pa6=low pc13=high
+= mode pc15=output pb14=reset pb15=output pa6=output pb2=reset pc13=output
+= pull pc15=none pb14=reset pb15=none pa6=none pb2=reset pc13=none
+= store pa6=low
+
+cpu m4f
+net n1 safe=high
+net n3 safe=high
+net n4 safe=low
+net n5 safe=low
+free pc14
+pin pb10 on n1 tim1.ch1n active_low
+free pc13
+pin pa9 on n3 out active_low
+pin pa15 on n4 out or in down
+pin pf4 on n5 out
+free pb0
+unused pull_down
+run n4 out
+run n5 out
+run n3 out
+set n4 true
+set n3 true
+set n3 true
+set n3 false
+set n4 false
+set n4 false
+= gate c b a f
+= release c b a f
+= push_pull c b a f
+= level pa9=high pa15=low pf4=low
+= mode pc14=input pb10=reset pc13=input pa9=output pa15=output pf4=output pb0=input
+= pull pc14=down pb10=reset pc13=down pa9=none pa15=none pf4=none pb0=down
+= store pa15=high
+= store pa9=low
+= store pa9=low
+= store pa9=high
+= store pa15=low
+= store pa15=low
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+pin pb0 on n0 out active_low
+pin pf12 on n0 in active_low
+unused pull_up
+pin pb12 on n1 out
+pin pc7 on n1 in
+boot pa13 pa14
+run n1 out
+run n0 in
+run n0 out
+run n1 in
+set n0 false
+set n0 true
+= on n0
+= gate b f c a
+= release b f c a
+= push_pull b f c a
+= level pb0=low pb12=low
+= mode pb0=output pf12=input pb12=output pc7=input pa13=reset pa14=reset
+= pull pb0=none pf12=none pb12=none pc7=none pa13=reset pa14=reset
+= settle
+= store pb0=high
+= store pb0=low
+
+cpu m4f
+unused analog
+free pf9
+= gate f
+= release f
+= push_pull f
+= mode pf9=analog
+= pull pf9=none
+
+cpu avr
+net n1 safe=low
+net n2 safe=low
+pin pd3 on n0 in up active_low
+pin pd6 on n1 out active_low
+unused drive_low
+pin pb6 on n2 in active_low
+boot pc6
+arrow n0
+run n1 out
+arrow n0
+set n1 true
+set n1 true
+= on n1 n2
+= release d b c
+= latch pd3=high pd6=low pb6=low pc6=low
+= output pd6
+= settle
+= store pd6=low
+= store pd6=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+net n3 safe=high
+pin p26 on n0 pwm2.b active_low
+unused analog
+pin p25 on n1 in active_low
+pin p8 on n2 out
+pin p20 on n2 in
+pin p0 on n3 i2c1.sda or out down active_low
+run n2 out
+claim n0 pwm2.b reads
+run n2 in
+set n2 true
+= on n0
+= gate bank
+= release bank
+= level p8=low
+= enable p8
+= mode p26=reset p25=reset p8=output p20=input p0=reset
+= pull p26=reset p25=reset p8=none p20=none p0=reset
+= settle
+= store p8=high
+
+cpu m0
+net n0 safe=low
+pin p6 on n0 out
+unused pull_up
+run n0 out
+set n0 true
+set n0 false
+= gate bank
+= release bank
+= level p6=low
+= enable p6
+= mode p6=output
+= pull p6=none
+= store p6=high
+= store p6=low
+
+cpu avr
+net n0 safe=low
+net n2 safe=high
+net n3 safe=low
+net n5 safe=low
+pin pb0 on n0 out up
+pin pb5 on n0 timer0.a
+free pc0
+pin pc7 on n2 out or in up active_low
+pin pd7 on n3 out active_low
+pin pd3 on n3 in active_low
+unused drive_low
+pin pc6 on n4 spi.sck or in
+pin pd0 on n5 in active_low
+pin pb4 on n5 timer1.icp active_low
+claim n5 timer1.icp reads
+claim n0 timer0.a drives
+run n5 in
+run n3 out
+run n0 out
+run n3 in
+claim n4 spi.sck port
+read n5 high
+read n5 low
+= refused C52201 pb0
+
+cpu avr
+net n1 safe=high
+net n2 safe=high
+net n4 safe=high
+pin pb3 on n0 in active_low
+pin pc5 on n1 adc.in3 or out active_low
+pin pc2 on n1 adc.in3 active_low
+pin pc6 on n2 out or in up active_low
+free pb1
+pin pb6 on n4 out active_low
+pin pb7 on n4 in active_low
+run n0 in
+claim n1 adc.in3 port
+run n0 in
+claim n1 adc.in3 drives
+run n2 out
+run n4 out
+run n1 adc.in3
+run n4 in
+read n1 low
+read n1 low
+read n2 low
+read n1 low
+set n2 false
+set n2 true
+= refused C52202 pc2
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+net n3 safe=low
+pin pb3 on n0 fdcan1.tx active_low
+free pa4
+unused analog
+pin pb1 on n2 out active_low
+pin pc11 on n3 in
+run n3 in
+arrow n3
+run n2 out
+set n2 true
+read n3 low
+read n3 low
+= on n2
+= gate b a c
+= release b a c
+= push_pull b a c
+= level pb1=low
+= mode pb3=reset pa4=analog pb1=output pc11=input
+= pull pb3=reset pa4=none pb1=none pc11=none
+= settle
+= store pb1=low
+= false
+= false
+
+cpu m0
+net n0 safe=low
+unused pull_down
+pin p26 on n0 in down
+pin p29 on n1 in active_low
+arrow n1
+arrow n0
+run n1 in
+read n1 high
+= gate bank
+= release bank
+= enable none
+= mode p26=input p29=input
+= pull p26=down p29=none
+= settle
+= false
+
+cpu m4f
+net n1 safe=high
+net n2 safe=high
+net n3 safe=high
+free pb14
+pin pb8 on n1 tim1.bkin up active_low
+unused drive_low
+pin pb6 on n2 out or in down active_low
+pin pb12 on n2 usart1.rx active_low
+pin pa1 on n3 out active_low
+boot pa13 pa14
+claim n1 tim1.bkin reads
+run n2 in
+arrow n2
+claim n2 usart1.rx port
+run n3 out
+read n2 low
+set n3 false
+read n2 low
+read n2 low
+= on n2
+= gate b a
+= release b a
+= push_pull b a
+= level pb14=low pa1=high
+= mode pb14=output pb8=reset pb6=input pb12=reset pa1=output pa13=reset pa14=reset
+= pull pb14=none pb8=reset pb6=down pb12=reset pa1=none pa13=reset pa14=reset
+= settle
+= true
+= store pa1=high
+= true
+= true
+
+cpu m4f
+net n0 safe=low
+unused pull_down
+pin pf9 on n0 out
+boot pa13 pa14
+run n0 out
+read n0 high
+set n0 true
+set n0 true
+= refused R20204 n0
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+net n2 safe=low
+unused pull_up
+pin pb0 on n0 out or in active_low
+pin pc1 on n1 in or out down active_low
+pin pb14 on n1 tim8.ch4 active_low
+pin pc2 on n2 spi1.miso down
+boot pa13 pa14
+run n0 in
+run n1 in
+claim n1 tim8.ch4 drives
+read n0 high
+read n0 low
+read n1 low
+read n1 high
+read n0 high
+= on n1
+= gate b c a
+= release b c a
+= push_pull b c a
+= mode pb0=input pc1=input pb14=reset pc2=reset pa13=reset pa14=reset
+= pull pb0=none pc1=down pb14=reset pc2=reset pa13=reset pa14=reset
+= settle
+= false
+= true
+= true
+= false
+= false
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n3 safe=low
+pin pd1 on n0 out active_low
+pin pd5 on n0 in active_low
+pin pb3 on n1 out
+unused pull_up
+pin pd2 on n2 in up
+pin pb4 on n3 in or out up
+pin pb7 on n3 usart0.txd
+run n3 in
+run n1 out
+run n0 in
+run n2 in
+claim n3 usart0.txd port
+run n0 out
+arrow n2
+read n2 low
+read n3 high
+set n0 true
+set n1 true
+set n0 false
+= on n2 n3
+= release d b
+= latch pd1=high pd5=low pb3=low pd2=high pb4=high pb7=low
+= output pd1 pb3
+= settle
+= false
+= true
+= store pd1=low
+= store pb3=high
+= store pd1=high
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+net n4 safe=high
+pin pb5 on n0 twi.sda up active_low
+pin pd7 on n1 out
+pin pb0 on n1 in
+pin pb3 on n2 out
+pin pb1 on n2 in
+pin pd3 on n3 in or out
+pin pd5 on n4 in or out up active_low
+unused drive_low
+boot pc6
+run n2 out
+run n1 out
+run n1 in
+run n3 out
+set n1 false
+set n2 false
+set n3 true
+set n1 true
+set n2 true
+set n2 true
+= release b d c
+= latch pb5=low pd7=low pb0=low pb3=low pb1=low pd3=low pd5=low pc6=low
+= output pd7 pb3 pd3
+= settle
+= store pd7=low
+= store pb3=low
+= store pd3=high
+= store pd7=high
+= store pb3=high
+= store pb3=high
+
+cpu avr
+net n1 safe=low
+unused pull_up
+free pc1
+pin pc2 on n1 spi.sck or out
+claim n1 spi.sck port
+= release c
+= latch pc1=high pc2=low
+= output none
+
+cpu avr
+net n0 safe=high
+pin pc3 on n0 out up active_low
+pin pd5 on n0 in active_low
+pin pd2 on n1 in up active_low
+arrow n1
+run n0 out
+arrow n1
+run n0 in
+set n0 true
+set n0 true
+set n0 false
+= refused C52201 pc3
+
+cpu m4f
+net n2 safe=high
+net n3 safe=low
+net n5 safe=low
+net n7 safe=low
+free pb15
+free pa8
+pin pc13 on n2 out or in down active_low
+pin pb5 on n3 out or in up
+pin pa9 on n3 spi1.miso
+free pc9
+pin pb12 on n5 out active_low
+pin pb0 on n6 in up active_low
+pin pa10 on n7 in up active_low
+unused pull_up
+run n6 in
+claim n3 spi1.miso port
+arrow n3
+run n3 in
+arrow n6
+run n5 out
+read n3 high
+set n5 true
+set n5 false
+set n5 false
+= on n2 n3 n5 n7
+= gate b a c
+= release b a c
+= push_pull b a c
+= level pb12=low
+= mode pb15=input pa8=input pc13=reset pb5=input pa9=reset pc9=input pb12=output pb0=input pa10=reset
+= pull pb15=up pa8=up pc13=reset pb5=up pa9=reset pc9=up pb12=none pb0=up pa10=reset
+= settle
+= true
+= store pb12=low
+= store pb12=high
+= store pb12=high
+
+cpu m0
+net n1 safe=low
+net n3 safe=low
+net n4 safe=low
+net n5 safe=low
+pin p1 on n0 pwm7.a
+pin p28 on n1 in
+pin p22 on n1 adc.in2 active_low
+pin p24 on n2 in up
+pin p2 on n3 out
+pin p18 on n3 in
+unused drive_low
+pin p23 on n4 uart0.tx or in down
+pin p14 on n5 out or in
+claim n0 pwm7.a drives
+run n3 out
+arrow n2
+run n4 uart0.tx
+run n5 out
+run n3 in
+claim n1 adc.in2 port
+claim n4 uart0.tx port
+run n1 in
+set n5 false
+set n5 false
+= refused Q43001 n4
+
+cpu avr
+net n1 safe=high
+pin pd2 on n0 in up
+pin pb6 on n1 out active_low
+unused drive_low
+pin pc4 on n1 in active_low
+pin pb2 on n2 in or out up active_low
+pin pd3 on n3 in or out up active_low
+run n0 in
+arrow n3
+run n2 in
+arrow n3
+arrow n0
+run n1 in
+run n1 out
+set n1 false
+set n1 false
+read n0 high
+read n0 low
+read n0 high
+read n2 high
+read n2 high
+= on n0
+= release d b c
+= latch pd2=high pb6=high pc4=low pb2=high pd3=high
+= output pb6
+= settle
+= store pb6=high
+= store pb6=high
+= true
+= false
+= true
+= false
+= false
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p18 on n0 out active_low
+pin p2 on n1 out active_low
+unused analog
+pin p29 on n1 in active_low
+pin p9 on n2 in up
+pin p16 on n3 out up active_low
+run n1 in
+run n1 in
+run n2 in
+run n0 out
+run n3 out
+set n0 false
+= refused C52201 p16
+
+cpu avr
+unused drive_low
+pin pd2 on n0 in or out up active_low
+boot pc6
+arrow n0
+arrow n0
+= release d c
+= latch pd2=high pc6=low
+= output none
+= settle
+
+cpu m4f
+net n1 safe=low
+net n3 safe=high
+net n6 safe=high
+pin pc10 on n0 in active_low
+pin pa15 on n1 out
+free pa8
+pin pf5 on n3 usart1.rx active_low
+pin pc12 on n4 in active_low
+pin pb9 on n5 in
+unused analog
+pin pa3 on n6 i2c1.sda down active_low
+boot pa13 pa14
+run n0 in
+arrow n0
+run n5 in
+run n1 out
+run n4 in
+claim n6 i2c1.sda port
+set n1 false
+set n1 true
+read n0 low
+set n1 true
+= gate c a f b
+= release c a f b
+= push_pull c a f b
+= level pa15=low
+= mode pc10=input pa15=output pa8=analog pf5=reset pc12=input pb9=input pa3=reset pa13=reset pa14=reset
+= pull pc10=none pa15=none pa8=none pf5=reset pc12=none pb9=none pa3=reset pa13=reset pa14=reset
+= settle
+= store pa15=low
+= store pa15=high
+= true
+= store pa15=high
+
+cpu m0
+net n0 safe=low
+net n2 safe=high
+net n3 safe=high
+pin p10 on n0 in down
+pin p7 on n0 pwm7.a
+pin p18 on n1 in up
+pin p8 on n2 out active_low
+unused pull_down
+pin p19 on n3 out active_low
+run n1 in
+run n2 out
+run n3 out
+arrow n1
+run n0 in
+claim n0 pwm7.a drives
+read n1 high
+= on n1
+= gate bank
+= release bank
+= level p8=high p19=high
+= enable p8 p19
+= mode p10=input p7=reset p18=input p8=output p19=output
+= pull p10=down p7=reset p18=up p8=none p19=none
+= settle
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+pin pf7 on n0 out active_low
+pin pb4 on n1 out active_low
+unused pull_down
+run n0 out
+run n0 out
+run n1 out
+set n0 true
+set n1 false
+set n1 false
+set n1 false
+= refused Q43005 n0
+
+cpu m4f
+net n1 safe=low
+net n2 safe=high
+pin pc6 on n0 out or in down
+pin pc8 on n1 in
+pin pf9 on n1 tim3.ch2
+pin pf2 on n2 out or in active_low
+unused drive_low
+pin pf7 on n3 in or out down active_low
+boot pa13 pa14
+run n3 in
+run n1 in
+arrow n1
+run n2 out
+run n0 in
+claim n1 tim3.ch2 reads
+read n1 high
+read n3 high
+read n1 low
+read n3 high
+read n1 high
+= on n3
+= gate c f a
+= release c f a
+= push_pull c f a
+= level pf2=high
+= mode pc6=input pc8=input pf9=reset pf2=output pf7=input pa13=reset pa14=reset
+= pull pc6=down pc8=none pf9=reset pf2=none pf7=down pa13=reset pa14=reset
+= settle
+= true
+= false
+= false
+= false
+= true
+
+cpu m0
+net n0 safe=high
+unused analog
+pin p24 on n0 in active_low
+pin p26 on n0 pwm7.a active_low
+free p28
+arrow n0
+arrow n0
+claim n0 pwm7.a drives
+= gate bank
+= release bank
+= enable none
+= mode p24=input p26=reset p28=analog
+= pull p24=none p26=reset p28=off
+= settle
+
+cpu m0
+net n0 safe=low
+net n4 safe=high
+net n5 safe=low
+pin p9 on n0 out
+pin p21 on n0 in
+unused analog
+free p20
+free p15
+pin p4 on n3 in down active_low
+pin p18 on n4 out active_low
+pin p5 on n5 out active_low
+run n3 in
+run n0 out
+run n5 out
+run n0 in
+run n4 out
+set n0 false
+set n0 true
+set n4 true
+= on n3 n5
+= gate bank
+= release bank
+= level p9=low p18=high p5=low
+= enable p9 p18 p5
+= mode p9=output p21=input p20=analog p15=analog p4=input p18=output p5=output
+= pull p9=none p21=none p20=off p15=off p4=down p18=none p5=none
+= settle
+= store p9=low
+= store p9=high
+= store p18=low
+
+cpu avr
+net n0 safe=low
+pin pb1 on n0 in
+unused pull_up
+pin pb0 on n0 adc.in3
+boot pc6
+claim n0 adc.in3 port
+run n0 in
+read n0 high
+read n0 high
+read n0 high
+= release b c
+= latch pb1=low pb0=low pc6=low
+= output none
+= settle
+= true
+= true
+= true
+
+cpu m4f
+net n2 safe=low
+free pb0
+pin pc5 on n1 in active_low
+pin pb7 on n2 in up active_low
+unused analog
+pin pa0 on n2 usart2.tx active_low
+claim n2 usart2.tx port
+run n2 in
+run n1 in
+read n1 high
+read n1 high
+read n2 high
+read n1 low
+= on n2
+= gate b c a
+= release b c a
+= push_pull b c a
+= mode pb0=analog pc5=input pb7=input pa0=reset
+= pull pb0=none pc5=none pb7=up pa0=reset
+= settle
+= false
+= false
+= false
+= true
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+net n3 safe=low
+net n4 safe=low
+net n5 safe=low
+pin pf6 on n0 out or in
+pin pc10 on n1 in or out up active_low
+free pf9
+pin pa0 on n3 out active_low
+unused drive_low
+pin pb5 on n4 out or in up
+pin pb11 on n4 spi1.sck
+pin pf0 on n5 out
+boot pa13 pa14
+run n5 out
+run n0 out
+run n4 in
+claim n4 spi1.sck port
+read n4 low
+set n0 true
+set n5 true
+set n0 true
+set n0 false
+= on n3 n4
+= gate f c a b
+= release f c a b
+= push_pull f c a b
+= level pf6=low pf9=low pf0=low
+= mode pf6=output pc10=reset pf9=output pa0=reset pb5=input pb11=reset pf0=output pa13=reset pa14=reset
+= pull pf6=none pc10=reset pf9=none pa0=reset pb5=up pb11=reset pf0=none pa13=reset pa14=reset
+= settle
+= false
+= store pf6=high
+= store pf0=high
+= store pf6=high
+= store pf6=low
+
+cpu m4f
+net n2 safe=low
+net n3 safe=high
+pin pb4 on n0 in
+pin pf2 on n1 in active_low
+pin pa1 on n2 out active_low
+unused drive_low
+pin pb9 on n3 in active_low
+pin pf13 on n3 tim17.ch1 active_low
+boot pa13 pa14
+pin pa13 on x out
+run n0 in
+run n3 in
+run n1 in
+run n2 out
+claim n3 tim17.ch1 reads
+read n3 high
+read n1 low
+read n0 low
+read n0 high
+set n2 false
+read n0 high
+read n1 high
+set n2 false
+set n1 false
+set n2 false
+= refused C52202 pa13
+
+cpu avr
+net n1 safe=low
+unused drive_low
+pin pd2 on n0 in up active_low
+pin pd1 on n1 spi.sck active_low
+pin pd3 on n2 in up active_low
+arrow n2
+run n2 in
+arrow n0
+claim n1 spi.sck port
+arrow n0
+= release d
+= latch pd2=high pd1=low pd3=high
+= output none
+= settle
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin p5 on n0 in active_low
+unused analog
+pin p8 on n1 pwm0.a or in
+pin p10 on n2 out
+claim n1 pwm0.a drives
+claim n1 pwm0.a drives
+= refused Q43001 n1
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+unused analog
+pin pb5 on n0 out active_low
+pin pf8 on n1 out
+run n0 out
+run n1 out
+set n0 true
+= gate b f
+= release b f
+= push_pull b f
+= level pb5=high pf8=low
+= mode pb5=output pf8=output
+= pull pb5=none pf8=none
+= store pb5=low
+
+cpu m0
+net n0 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p10 on n0 in down active_low
+free p26
+pin p17 on n2 in up active_low
+pin p1 on n2 spi0.rx active_low
+unused analog
+pin p19 on n3 out active_low
+pin p18 on n3 in active_low
+pin p13 on n4 in
+pin p8 on n5 in down
+run n3 out
+run n5 in
+run n2 in
+arrow n4
+claim n2 spi0.rx port
+run n3 in
+read n2 high
+set n3 true
+set n3 true
+read n2 low
+set n3 false
+read n2 high
+= on n0 n2 n3
+= gate bank
+= release bank
+= level p19=low
+= enable p19
+= mode p10=reset p26=analog p17=input p1=reset p19=output p18=input p13=input p8=input
+= pull p10=reset p26=off p17=up p1=reset p19=none p18=none p13=none p8=down
+= settle
+= false
+= store p19=low
+= store p19=low
+= true
+= store p19=high
+= false
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+net n2 safe=high
+net n3 safe=high
+pin pc14 on n0 out or in up active_low
+pin pf0 on n1 adc2.in17 active_low
+pin pb14 on n2 out or in up active_low
+unused pull_down
+pin pb5 on n2 spi1.sck active_low
+pin pc8 on n3 tim3.ch2 up active_low
+run n2 in
+run n0 in
+arrow n0
+claim n2 spi1.sck port
+read n2 low
+read n0 low
+= on n0
+= gate c f b
+= release c f b
+= push_pull c f b
+= mode pc14=input pf0=reset pb14=input pb5=reset pc8=reset
+= pull pc14=up pf0=reset pb14=up pb5=reset pc8=reset
+= settle
+= true
+= true
+
+cpu m0
+net n0 safe=high
+pin p7 on n0 out
+unused pull_up
+run n0 out
+= refused Q07126 p7
+
+cpu m0
+net n1 safe=high
+net n2 safe=low
+free p29
+pin p12 on n1 pwm7.a or out active_low
+pin p28 on n2 in down
+unused analog
+pin p14 on n2 i2c1.sda
+run n2 in
+claim n1 pwm7.a drives
+claim n2 i2c1.sda port
+arrow n2
+read n2 low
+read n2 low
+= gate bank
+= release bank
+= enable none
+= mode p29=analog p12=reset p28=input p14=reset
+= pull p29=off p12=reset p28=down p14=reset
+= settle
+= false
+= false
+
+cpu avr
+net n0 safe=low
+net n1 safe=high
+net n2 safe=high
+pin pd3 on n0 out down
+pin pc0 on n0 in
+pin pb3 on n1 out active_low
+pin pd1 on n1 in active_low
+pin pd2 on n2 in
+pin pc1 on n3 out
+boot pc6
+run n3 out
+arrow n2
+arrow n2
+run n0 out
+run n1 out
+set n1 false
+set n0 false
+set n3 true
+set n0 true
+set n1 true
+read n0 high
+read n3 high
+= refused Q03501 pd3
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin p12 on n0 in active_low
+pin p25 on n1 out active_low
+unused drive_low
+pin p19 on n2 out active_low
+pin p7 on n3 in up
+run n1 out
+run n2 out
+arrow n3
+= on n0 n1 n2 n3
+= gate bank
+= release bank
+= level p25=low p19=low
+= enable p25 p19
+= mode p12=reset p25=output p19=output p7=input
+= pull p12=reset p25=none p19=none p7=up
+= settle
+
+cpu m0
+net n0 safe=high
+net n1 safe=high
+pin p8 on n0 out or in active_low
+unused pull_down
+pin p0 on n1 out
+pin p26 on n1 i2c1.sda
+pin p9 on n2 in up active_low
+claim n1 i2c1.sda port
+claim n0 pwm7.a drives
+run n1 out
+arrow n1
+run n0 out
+arrow n2
+read n1 high
+read n1 low
+read n1 low
+= refused Q07126 p0
+
+cpu m4f
+net n5 safe=high
+pin pc15 on n0 in up active_low
+free pf11
+pin pf5 on n2 out or in down active_low
+pin pa7 on n3 tim17.ch1 active_low
+pin pf14 on n4 in up
+pin pa3 on n5 in or out down active_low
+pin pa15 on n6 in up
+pin pf10 on n7 out
+run n2 in
+run n7 out
+run n7 out
+run n4 in
+run n6 out
+arrow n4
+run n0 in
+claim n3 tim17.ch1 drives
+read n4 low
+read n4 low
+set n6 false
+read n0 low
+read n6 low
+read n6 low
+= refused Q07104 board
+
+cpu m4f
+net n1 safe=high
+net n2 safe=high
+pin pb4 on n0 out or in active_low
+unused pull_up
+pin pf9 on n1 out or in up active_low
+pin pb0 on n2 in or out up active_low
+run n0 in
+run n1 out
+run n1 out
+read n0 high
+= refused Q43005 n1
+
+cpu m0
+pin p26 on n0 out or in active_low
+unused drive_low
+run n0 out
+= refused Q07103 n0 high
+
+cpu avr
+net n0 safe=high
+net n1 safe=low
+net n3 safe=low
+pin pd4 on n0 out active_low
+pin pd0 on n0 in active_low
+pin pc6 on n1 in up
+pin pd7 on n1 timer0.a
+free pc5
+pin pb2 on n3 in or out up
+pin pd2 on n4 in
+unused pull_up
+claim n1 timer0.a drives
+run n0 out
+run n4 in
+arrow n4
+run n1 in
+set n0 true
+read n4 low
+= on n1 n3
+= release d c b
+= latch pd4=high pd0=low pc6=high pd7=low pc5=high pb2=low pd2=low
+= output pd4
+= settle
+= store pd4=low
+= false
+
+cpu m4f
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+pin pb3 on n0 spi1.sck
+pin pb8 on n1 out
+pin pf14 on n2 out down
+unused analog
+pin pa9 on n3 in down active_low
+boot pa13 pa14
+run n1 out
+arrow n3
+run n2 out
+run n3 out
+claim n0 spi1.sck port
+read n3 low
+set n2 false
+read n3 low
+= refused C52201 pf14
+
+cpu avr
+net n1 safe=low
+pin pd2 on n0 in active_low
+unused pull_up
+pin pb4 on n1 spi.sck active_low
+arrow n0
+run n0 in
+read n0 high
+read n0 low
+= release d b
+= latch pd2=low pb4=low
+= output none
+= settle
+= false
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=low
+net n2 safe=high
+net n3 safe=low
+pin pb8 on n0 adc1.in5 active_low
+pin pb4 on n1 out
+pin pb2 on n2 in up active_low
+pin pb0 on n2 tim2.ch1 active_low
+pin pc1 on n3 in down active_low
+pin pa10 on n3 lptim1.in1 active_low
+unused analog
+boot pa13 pa14
+run n1 out
+run n2 in
+claim n3 lptim1.in1 reads
+claim n2 tim2.ch1 drives
+run n3 in
+read n3 low
+read n2 low
+set n1 false
+set n1 true
+read n3 high
+= on n3
+= gate b c a
+= release b c a
+= push_pull b c a
+= level pb4=low
+= mode pb8=reset pb4=output pb2=input pb0=reset pc1=input pa10=reset pa13=reset pa14=reset
+= pull pb8=reset pb4=none pb2=up pb0=reset pc1=down pa10=reset pa13=reset pa14=reset
+= settle
+= true
+= true
+= store pb4=low
+= store pb4=high
+= false
+
+cpu avr
+net n0 safe=low
+net n1 safe=high
+pin pd1 on n0 in or out up
+pin pc7 on n0 in
+pin pd2 on n1 in or out active_low
+boot pc6
+run n0 out
+arrow n0
+= refused C52202 pc7
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n5 safe=high
+pin p7 on n0 out active_low
+pin p16 on n1 spi0.rx or out up
+pin p21 on n2 in active_low
+pin p27 on n3 in active_low
+unused pull_down
+free p4
+pin p1 on n5 out active_low
+run n2 in
+arrow n2
+run n0 out
+run n5 out
+claim n1 spi0.rx port
+arrow n3
+arrow n3
+set n0 true
+read n2 high
+set n0 true
+set n5 false
+= on n0
+= gate bank
+= release bank
+= level p7=low p1=high
+= enable p7 p1
+= mode p7=output p16=reset p21=input p27=input p4=input p1=output
+= pull p7=none p16=reset p21=none p27=none p4=down p1=none
+= settle
+= store p7=low
+= false
+= store p7=low
+= store p1=high
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+unused pull_down
+pin p19 on n0 adc.in2 up active_low
+pin p25 on n1 out
+pin p0 on n1 in
+run n1 out
+set n1 false
+= gate bank
+= release bank
+= level p25=low
+= enable p25
+= mode p19=reset p25=output p0=reset
+= pull p19=reset p25=none p0=reset
+= store p25=low
+
+cpu m4f
+net n0 safe=high
+net n3 safe=high
+pin pf8 on n0 in active_low
+pin pf4 on n0 tim1.bkin active_low
+pin pc3 on n1 in up
+pin pb10 on n2 in down active_low
+pin pa7 on n3 out or tim2.ch1 up active_low
+unused drive_low
+boot pa13 pa14
+run n2 in
+run n1 in
+claim n0 tim1.bkin reads
+claim n3 tim2.ch1 reads
+run n0 in
+arrow n0
+read n0 low
+read n1 high
+read n2 high
+read n2 low
+read n1 low
+read n2 low
+read n0 low
+read n0 low
+= on n1 n2
+= gate f c b a
+= release f c b a
+= push_pull f c b a
+= mode pf8=input pf4=reset pc3=input pb10=input pa7=reset pa13=reset pa14=reset
+= pull pf8=none pf4=reset pc3=up pb10=down pa7=reset pa13=reset pa14=reset
+= settle
+= true
+= true
+= false
+= true
+= false
+= true
+= true
+= true
+
+cpu m0
+net n1 safe=high
+net n2 safe=low
+net n3 safe=low
+free p7
+unused drive_low
+pin p14 on n1 in or pwm4.b up active_low
+pin p10 on n2 pwm7.a
+pin p1 on n3 in active_low
+pin p27 on n3 uart0.tx active_low
+claim n1 pwm4.b reads
+claim n2 pwm7.a drives
+run n3 in
+claim n3 uart0.tx port
+read n3 low
+= on n3
+= gate bank
+= release bank
+= level p7=low
+= enable p7
+= mode p7=output p14=reset p10=reset p1=input p27=reset
+= pull p7=none p14=reset p10=reset p1=none p27=reset
+= settle
+= true
+
+cpu m4f
+net n1 safe=low
+unused pull_up
+free pc13
+pin pb2 on n1 out
+boot pa13 pa14
+run n1 out
+= gate c b a
+= release c b a
+= push_pull c b a
+= level pb2=low
+= mode pc13=input pb2=output pa13=reset pa14=reset
+= pull pc13=up pb2=none pa13=reset pa14=reset
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n4 safe=low
+net n5 safe=high
+pin p26 on n0 in or out active_low
+pin p10 on n1 out active_low
+pin p1 on n2 in down
+pin p17 on n3 in down active_low
+pin p25 on n4 out active_low
+pin p19 on n5 in active_low
+unused pull_down
+run n3 in
+run n0 out
+arrow n3
+run n1 out
+read n3 low
+set n1 true
+read n3 high
+set n0 false
+set n1 false
+set n0 true
+set n1 false
+read n3 low
+= on n1 n3 n4
+= gate bank
+= release bank
+= level p26=high p10=low
+= enable p26 p10
+= mode p26=output p10=output p1=reset p17=input p25=reset p19=reset
+= pull p26=none p10=none p1=reset p17=down p25=reset p19=reset
+= settle
+= true
+= store p10=low
+= false
+= store p26=high
+= store p10=high
+= store p26=low
+= store p10=high
+= true
+
+cpu m4f
+net n0 safe=high
+net n1 safe=high
+pin pa2 on n0 out active_low
+pin pb11 on n0 in active_low
+pin pb0 on n1 in active_low
+unused drive_low
+run n0 out
+run n1 in
+read n1 high
+set n0 false
+read n1 high
+= gate a b
+= release a b
+= push_pull a b
+= level pa2=high
+= mode pa2=output pb11=reset pb0=input
+= pull pa2=none pb11=reset pb0=none
+= settle
+= false
+= store pa2=high
+= false
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+net n4 safe=low
+pin p21 on n0 in active_low
+pin p26 on n0 pwm7.a active_low
+pin p25 on n1 out active_low
+pin p22 on n2 uart0.tx
+pin p8 on n3 in up
+unused pull_up
+pin p10 on n4 out or in up active_low
+pin p0 on n4 pwm4.b active_low
+claim n4 pwm4.b drives
+arrow n4
+claim n0 pwm7.a drives
+run n1 out
+arrow n0
+= on n1 n3 n4
+= gate bank
+= release bank
+= level p25=low
+= enable p25
+= mode p21=input p26=reset p25=output p22=reset p8=reset p10=input p0=reset
+= pull p21=none p26=reset p25=none p22=reset p8=reset p10=up p0=reset
+= settle
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n3 safe=low
+net n4 safe=low
+pin p15 on n0 in active_low
+pin p6 on n0 pwm2.b active_low
+pin p26 on n1 in or pwm7.a down
+unused pull_down
+pin p7 on n2 out or in
+pin p4 on n3 in down
+pin p20 on n4 in up
+pin p24 on n5 in up active_low
+pin p0 on n6 in or out down
+arrow n6
+run n4 in
+run n0 in
+arrow n2
+arrow n2
+claim n0 pwm2.b drives
+run n5 in
+read n0 low
+read n5 high
+read n5 low
+read n0 low
+read n0 low
+= on n4
+= gate bank
+= release bank
+= enable none
+= mode p15=input p6=reset p26=reset p7=input p4=reset p20=input p24=input p0=input
+= pull p15=none p6=reset p26=reset p7=none p4=reset p20=up p24=up p0=down
+= settle
+= true
+= false
+= true
+= true
+= true
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+unused drive_low
+pin pc4 on n0 in or out
+pin pb3 on n1 out
+pin pb0 on n2 out
+boot pc6
+run n1 out
+run n0 out
+run n2 out
+set n2 false
+set n0 true
+set n1 true
+set n1 true
+= refused Q07103 n2 low
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+unused drive_low
+pin pc5 on n0 in or out
+pin pd5 on n1 in or usart0.txd up
+run n0 out
+claim n1 usart0.txd port
+set n0 false
+= on n1
+= release c d
+= latch pc5=low pd5=low
+= output pc5
+= store pc5=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+pin p11 on n0 out or in down
+pin p18 on n1 out active_low
+unused analog
+pin p26 on n1 in active_low
+pin p19 on n2 in up active_low
+run n1 out
+run n0 out
+run n2 in
+set n1 true
+set n1 true
+set n1 true
+set n0 false
+read n2 high
+= on n1
+= gate bank
+= release bank
+= level p11=low p18=low
+= enable p11 p18
+= mode p11=output p18=output p26=reset p19=input
+= pull p11=none p18=none p26=reset p19=up
+= settle
+= store p18=low
+= store p18=low
+= store p18=low
+= store p11=low
+= false
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+pin pa12 on n0 out
+pin pf6 on n0 in
+unused analog
+free pc14
+pin pf1 on n2 in or out up
+pin pb15 on n3 in up active_low
+pin pa8 on n3 tim2.ch1 active_low
+claim n3 tim2.ch1 drives
+run n0 in
+run n0 out
+run n2 out
+run n3 in
+set n2 true
+set n0 false
+set n0 true
+= on n2
+= gate a f c b
+= release a f c b
+= push_pull a f c b
+= level pa12=low pf1=low
+= mode pa12=output pf6=input pc14=analog pf1=output pb15=input pa8=reset
+= pull pa12=none pf6=none pc14=none pf1=none pb15=up pa8=reset
+= settle
+= store pf1=high
+= store pa12=low
+= store pa12=high
+
+cpu avr
+net n0 safe=high
+unused pull_up
+pin pc4 on n0 out active_low
+boot pc6
+run n0 out
+set n0 true
+= release c
+= latch pc4=high pc6=low
+= output pc4
+= store pc4=low
+
+cpu avr
+net n0 safe=high
+pin pc3 on n0 in up active_low
+unused pull_up
+pin pc5 on n0 timer1.b active_low
+free pd7
+claim n0 timer1.b drives
+run n0 in
+read n0 high
+= release c d
+= latch pc3=high pc5=low pd7=high
+= output none
+= settle
+= false
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+unused pull_down
+pin p25 on n0 uart0.tx active_low
+pin p26 on n1 in
+pin p16 on n1 pwm4.b
+pin p5 on n2 in or out active_low
+pin p28 on n3 out or in active_low
+claim n0 uart0.tx port
+run n3 out
+claim n1 pwm4.b drives
+arrow n1
+run n1 in
+read n1 high
+= on n2 n3
+= gate bank
+= release bank
+= level p28=low
+= enable p28
+= mode p25=reset p26=input p16=reset p5=reset p28=output
+= pull p25=reset p26=none p16=reset p5=reset p28=none
+= settle
+= true
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n3 safe=low
+net n5 safe=low
+pin pb5 on n0 in
+pin pc1 on n1 out
+pin pd3 on n2 in
+pin pb7 on n3 out
+pin pd0 on n3 in
+pin pc4 on n4 in up
+pin pd6 on n5 out active_low
+pin pd2 on n6 in or out active_low
+unused pull_up
+arrow n6
+run n3 out
+arrow n2
+run n2 in
+run n4 in
+run n6 in
+run n5 out
+read n6 high
+read n6 low
+= on n4 n5
+= release b c d
+= latch pb5=low pc1=low pd3=low pb7=low pd0=low pc4=high pd6=low pd2=low
+= output pb7 pd6
+= settle
+= false
+= true
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n4 safe=low
+pin pd5 on n0 out
+pin pd1 on n0 in
+pin pd6 on n1 out
+unused pull_up
+pin pd4 on n2 out or in active_low
+pin pd2 on n3 in or out up
+pin pc1 on n4 twi.sda up
+run n3 in
+run n0 out
+claim n4 twi.sda port
+run n1 out
+arrow n3
+read n0 low
+set n1 false
+set n0 false
+set n0 true
+set n1 true
+= refused R20204 n0
+
+cpu m0
+unused pull_down
+free p14
+pin p7 on n1 out or in
+run n1 in
+read n1 low
+= gate bank
+= release bank
+= enable none
+= mode p14=input p7=input
+= pull p14=down p7=none
+= settle
+= false
+
+cpu m4f
+net n0 safe=low
+pin pf6 on n0 in
+pin pc0 on n0 spi1.miso
+unused pull_up
+free pf4
+claim n0 spi1.miso port
+run n0 in
+read n0 high
+read n0 low
+= gate f c
+= release f c
+= push_pull f c
+= mode pf6=input pc0=reset pf4=input
+= pull pf6=none pc0=reset pf4=up
+= settle
+= true
+= false
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=high
+net n4 safe=high
+pin p11 on n0 pwm0.a active_low
+pin p27 on n1 out
+pin p4 on n1 pwm4.b
+free p2
+pin p9 on n3 pwm4.b up active_low
+pin p19 on n4 in down active_low
+pin p25 on n4 adc.in2 active_low
+unused pull_down
+run n1 out
+claim n4 adc.in2 port
+claim n3 pwm4.b drives
+claim n3 pwm4.b port
+claim n1 pwm4.b drives
+run n4 in
+read n4 high
+read n4 high
+read n1 high
+read n4 high
+read n1 high
+= refused C52202 p9
+
+cpu avr
+net n1 safe=low
+pin pd2 on n0 in up active_low
+pin pc2 on n1 out
+unused pull_down
+pin pb1 on n1 in
+boot pc6
+run n0 in
+arrow n0
+run n1 out
+run n1 in
+read n0 low
+read n0 high
+set n1 false
+set n1 false
+set n1 false
+read n0 high
+= release d c b
+= latch pd2=high pc2=low pb1=low pc6=low
+= output pc2
+= settle
+= true
+= false
+= store pc2=low
+= store pc2=low
+= store pc2=low
+= false
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+pin p17 on n0 out active_low
+pin p10 on n0 in active_low
+unused pull_down
+pin p15 on n1 in down active_low
+pin p26 on n1 adc.in2 active_low
+pin p3 on n2 in or pwm4.b active_low
+claim n1 adc.in2 port
+run n0 out
+claim n2 pwm4.b drives
+arrow n1
+run n0 in
+= on n1 n2
+= gate bank
+= release bank
+= level p17=high
+= enable p17
+= mode p17=output p10=input p15=input p26=reset p3=reset
+= pull p17=none p10=none p15=down p26=reset p3=reset
+= settle
+
+cpu avr
+pin pd2 on n0 in
+unused drive_low
+boot pc6
+arrow n0
+run n0 in
+read n0 high
+read n0 high
+read n0 low
+= release d c
+= latch pd2=low pc6=low
+= output none
+= settle
+= true
+= true
+= false
+
+cpu m0
+net n1 safe=low
+free p16
+pin p29 on n1 in
+pin p6 on n1 pwm0.a
+unused drive_low
+free p11
+claim n1 pwm0.a drives
+arrow n1
+run n1 in
+read n1 low
+= gate bank
+= release bank
+= level p16=low p11=low
+= enable p16 p11
+= mode p16=output p29=input p6=reset p11=output
+= pull p16=none p29=none p6=reset p11=none
+= settle
+= false
+
+cpu avr
+net n1 safe=high
+net n2 safe=low
+net n3 safe=low
+net n4 safe=low
+pin pd2 on n0 in up active_low
+pin pd5 on n1 out active_low
+unused pull_up
+pin pd4 on n2 in or out up active_low
+pin pc0 on n3 in
+pin pd6 on n4 timer1.b
+boot pc6
+run n1 out
+arrow n0
+claim n4 timer1.b drives
+run n0 in
+run n3 in
+run n2 out
+read n3 low
+set n2 false
+read n3 high
+= on n2
+= release d c
+= latch pd2=high pd5=high pd4=low pc0=low pd6=low pc6=low
+= output pd5 pd4
+= settle
+= false
+= store pd4=high
+= true
+
+cpu m0
+net n0 safe=low
+net n1 safe=high
+net n3 safe=low
+pin p4 on n0 out
+pin p1 on n0 in
+unused drive_low
+pin p7 on n1 out active_low
+pin p20 on n2 in or out active_low
+pin p9 on n3 out
+run n2 in
+run n0 out
+run n0 in
+run n1 out
+set n0 true
+read n2 low
+set n0 true
+set n0 true
+= gate bank
+= release bank
+= level p4=low p7=high
+= enable p4 p7
+= mode p4=output p1=input p7=output p20=input p9=reset
+= pull p4=none p1=none p7=none p20=none p9=reset
+= settle
+= store p4=high
+= true
+= store p4=high
+= store p4=high
+
+cpu m0
+net n1 safe=low
+net n2 safe=low
+pin p23 on n0 out or in down
+pin p5 on n1 in up
+pin p22 on n1 uart0.tx
+pin p28 on n2 out active_low
+unused analog
+run n0 in
+run n1 in
+run n2 out
+claim n1 uart0.tx port
+read n0 low
+set n2 false
+read n0 high
+read n0 high
+= on n1 n2
+= gate bank
+= release bank
+= level p28=low
+= enable p28
+= mode p23=input p5=input p22=reset p28=output
+= pull p23=down p5=up p22=reset p28=none
+= settle
+= false
+= store p28=high
+= true
+= true
+
+cpu avr
+net n0 safe=high
+net n1 safe=high
+pin pd6 on n0 out active_low
+pin pb7 on n0 in active_low
+pin pc1 on n1 out active_low
+unused pull_up
+free pd4
+run n0 out
+run n1 out
+set n1 false
+set n1 true
+set n0 true
+= release d b c
+= latch pd6=high pb7=low pc1=high pd4=high
+= output pd6 pc1
+= store pc1=high
+= store pc1=low
+= store pd6=low
+
+cpu avr
+net n1 safe=low
+net n2 safe=low
+free pc7
+unused drive_low
+pin pb2 on n1 timer1.icp up
+pin pd7 on n2 out
+boot pc6
+claim n1 timer1.icp reads
+run n2 out
+= release c b d
+= latch pc7=low pb2=low pd7=low pc6=low
+= output pc7 pd7
+
+cpu m4f
+net n1 safe=high
+pin pf2 on n0 in active_low
+pin pc5 on n1 out active_low
+unused drive_low
+free pa5
+run n0 in
+run n1 out
+set n1 false
+read n1 high
+= refused R20204 n1
+
+cpu avr
+net n0 safe=low
+net n4 safe=high
+pin pb3 on n0 out
+pin pd3 on n1 in
+unused pull_up
+pin pd2 on n2 in active_low
+free pd5
+pin pb2 on n4 in or out active_low
+pin pe1 on n4 uart5.tx active_low
+run n2 in
+run n1 in
+arrow n1
+arrow n2
+claim n4 uart5.tx port
+run n4 out
+run n0 out
+set n0 false
+set n0 true
+set n0 false
+= refused Q43001 n4
+
+cpu m0
+net n0 safe=low
+pin p28 on n0 in up
+run n0 in
+run n0 in
+read n0 high
+= refused Q43005 n0
+
+cpu m0
+net n0 safe=low
+pin p28 on n0 out up active_low
+unused pull_down
+run n0 out
+set n0 false
+set n0 true
+= refused C52201 p28
+
+cpu avr
+unused pull_up
+pin pd2 on n0 in up
+run n0 in
+arrow n0
+read n0 low
+read n0 low
+read n0 low
+= on n0
+= release d
+= latch pd2=high
+= output none
+= settle
+= false
+= false
+= false
+
+cpu avr
+net n0 safe=low
+pin pd6 on n0 out active_low
+unused drive_low
+pin pd3 on n1 in active_low
+run n1 in
+arrow n1
+run n0 out
+read n1 high
+read n1 low
+set n0 true
+read n1 low
+set n0 true
+= on n0
+= release d
+= latch pd6=low pd3=low
+= output pd6
+= settle
+= false
+= true
+= store pd6=low
+= true
+= store pd6=low
+
+cpu m4f
+net n0 safe=low
+net n2 safe=low
+pin pa9 on n0 in down
+free pf0
+unused pull_down
+pin pf14 on n2 fdcan1.tx
+claim n2 fdcan1.tx port
+= gate a f
+= release a f
+= push_pull a f
+= mode pa9=reset pf0=input pf14=reset
+= pull pa9=reset pf0=down pf14=reset
+
+cpu m0
+net n0 safe=low
+unused drive_low
+pin p15 on n0 in down
+free p1
+= gate bank
+= release bank
+= level p1=low
+= enable p1
+= mode p15=reset p1=output
+= pull p15=reset p1=none
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n3 safe=low
+pin p15 on n0 out active_low
+pin p16 on n0 in active_low
+pin p10 on n1 in or i2c1.sda
+free p29
+pin p26 on n3 pwm7.a
+unused analog
+run n0 in
+run n0 out
+claim n1 i2c1.sda port
+set n0 true
+set n0 false
+set n0 false
+= gate bank
+= release bank
+= level p15=high
+= enable p15
+= mode p15=output p16=input p10=reset p29=analog p26=reset
+= pull p15=none p16=none p10=reset p29=off p26=reset
+= settle
+= store p15=low
+= store p15=high
+= store p15=high
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+pin pd7 on n0 out
+unused drive_low
+pin pb0 on n1 out
+pin pc7 on n1 in
+pin pb1 on n2 out or in active_low
+free pc6
+run n0 out
+arrow n2
+run n1 out
+run n2 out
+set n0 true
+set n0 false
+set n1 true
+set n0 false
+set n1 false
+set n1 false
+= refused Q43001 n2
+
+cpu m0
+net n0 safe=low
+pin p19 on n0 out
+pin p21 on n0 in
+unused analog
+pin p14 on n1 in or out down
+run n0 in
+run n1 out
+run n0 out
+read n0 high
+set n0 true
+set n0 false
+= refused Q07103 n1 low
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n3 safe=low
+pin pb3 on n0 in up active_low
+pin pd1 on n0 in
+pin pb6 on n1 out
+unused pull_up
+pin pd2 on n2 in down
+pin pd0 on n3 timer0.a
+run n1 out
+claim n3 timer0.a drives
+arrow n2
+run n0 in
+arrow n0
+run n0 in
+run n2 in
+set n2 true
+read n0 low
+read n0 high
+read n0 low
+read n2 low
+read n2 low
+set n1 false
+= refused Q03501 pd2
+
+cpu avr
+pin pd2 on n0 in
+pin pd3 on n1 out or in active_low
+unused pull_up
+arrow n0
+run n0 in
+run n1 out
+run n1 out
+read n0 high
+= refused Q43005 n1
+
+cpu avr
+net n0 safe=low
+net n2 safe=high
+net n3 safe=low
+unused drive_low
+pin pd2 on n0 in up active_low
+pin pb1 on n1 out or in
+pin pd1 on n1 timer0.a
+pin pc3 on n2 in active_low
+pin pc2 on n2 adc.in3 active_low
+pin pb6 on n3 out or in
+free pc4
+run n0 in
+claim n2 adc.in3 port
+run n1 in
+arrow n0
+claim n1 timer0.a drives
+run n2 in
+read n2 high
+read n2 high
+read n1 high
+read n1 low
+= refused Q07103 n1 low
+
+cpu avr
+net n0 safe=low
+net n3 safe=low
+pin pc3 on n0 twi.sda up active_low
+pin pd2 on n1 in up
+free pb5
+pin pd7 on n3 out
+pin pb1 on n3 in
+unused drive_low
+boot pc6
+run n3 out
+arrow n1
+run n1 in
+claim n0 twi.sda port
+run n3 in
+read n1 low
+set n3 false
+set n3 false
+set n3 false
+= on n1
+= release c d b
+= latch pc3=low pd2=high pb5=low pd7=low pb1=low pc6=low
+= output pb5 pd7
+= settle
+= false
+= store pd7=low
+= store pd7=low
+= store pd7=low
+
+cpu m0
+pin p5 on n0 in or out active_low
+unused pull_up
+run n0 out
+read n0 high
+= refused Q07103 n0 high
+
+cpu avr
+pin pd2 on n0 in or out up
+unused pull_up
+boot pc6
+run n0 in
+arrow n0
+read n0 high
+read n0 high
+read n0 high
+= on n0
+= release d c
+= latch pd2=high pc6=low
+= output none
+= settle
+= true
+= true
+= true
+
+cpu avr
+net n2 safe=low
+net n3 safe=low
+pin pd2 on n0 in
+pin pd3 on n1 out or in active_low
+unused drive_low
+pin pc5 on n2 in up active_low
+pin pd1 on n2 timer1.b active_low
+pin pc2 on n3 spi.sck
+free pc6
+arrow n0
+arrow n1
+run n0 in
+claim n2 timer1.b drives
+run n2 in
+run n1 in
+claim n3 spi.sck port
+read n1 high
+read n1 low
+read n0 high
+read n2 low
+read n1 high
+read n2 high
+read n2 high
+= on n2
+= release d c
+= latch pd2=low pd3=low pc5=high pd1=low pc2=low pc6=low
+= output pc6
+= settle
+= false
+= true
+= true
+= true
+= false
+= false
+= false
+
+cpu m4f
+net n1 safe=low
+net n2 safe=low
+free pc5
+pin pa7 on n1 in or out
+pin pd9 on n1 uart5.rx
+pin pa4 on n2 out or in down
+unused analog
+claim n1 uart5.rx port
+run n1 out
+set n1 false
+set n1 false
+= gate c a d
+= release c a d
+= push_pull c a d
+= level pa7=low
+= mode pc5=analog pa7=output pd9=reset pa4=reset
+= pull pc5=none pa7=none pd9=reset pa4=reset
+= store pa7=low
+= store pa7=low
+
+cpu avr
+net n0 safe=low
+net n2 safe=low
+net n3 safe=high
+net n5 safe=low
+pin pb7 on n0 twi.sda active_low
+pin pd3 on n1 in up active_low
+pin pc7 on n2 out
+pin pd0 on n2 in
+pin pd4 on n3 out active_low
+unused drive_low
+free pb4
+pin pc1 on n5 in or out
+run n2 out
+run n1 in
+run n3 out
+run n5 out
+arrow n1
+claim n0 twi.sda port
+set n3 true
+read n1 high
+set n3 false
+set n2 false
+set n3 false
+set n2 false
+= release b d c
+= latch pb7=low pd3=high pc7=low pd0=low pd4=high pb4=low pc1=low
+= output pc7 pd4 pb4 pc1
+= settle
+= store pd4=low
+= false
+= store pd4=high
+= store pc7=low
+= store pd4=high
+= store pc7=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=high
+net n4 safe=low
+net n5 safe=high
+pin p29 on n0 i2c1.sda down
+pin p25 on n1 out
+pin p16 on n2 in or out active_low
+pin p19 on n3 pwm0.a or in
+pin p14 on n4 out or in
+pin p3 on n5 uart0.tx active_low
+unused drive_low
+run n1 out
+claim n5 uart0.tx port
+run n2 out
+claim n3 pwm0.a drives
+run n4 out
+set n4 true
+set n1 true
+set n1 false
+= refused Q07103 n3 low
+
+cpu m0
+net n0 safe=high
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p2 on n0 out active_low
+pin p29 on n1 out active_low
+unused pull_down
+pin p8 on n1 in active_low
+pin p12 on n2 spi0.rx
+pin p10 on n3 out or in active_low
+run n0 out
+claim n2 spi0.rx port
+run n1 out
+run n3 out
+run n1 in
+set n3 false
+set n0 true
+= on n1 n3
+= gate bank
+= release bank
+= level p2=high p29=low p10=low
+= enable p2 p29 p10
+= mode p2=output p29=output p8=input p12=reset p10=output
+= pull p2=none p29=none p8=none p12=reset p10=none
+= settle
+= store p10=high
+= store p2=low
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n2 safe=low
+net n3 safe=low
+pin p20 on n0 adc.in2
+pin p10 on n1 uart0.tx
+pin p13 on n2 pwm2.b down
+unused pull_up
+pin p22 on n3 out active_low
+pin p1 on n3 in active_low
+claim n1 uart0.tx port
+claim n2 pwm2.b drives
+run n3 out
+set n3 false
+= on n3
+= gate bank
+= release bank
+= level p22=low
+= enable p22
+= mode p20=reset p10=reset p13=reset p22=output p1=reset
+= pull p20=reset p10=reset p13=reset p22=none p1=reset
+= store p22=high
+
+cpu m4f
+pin pb12 on n0 in
+unused drive_low
+arrow n0
+run n0 in
+read n0 high
+set n0 true
+= refused R20204 n0
+
+cpu m0
+net n1 safe=high
+net n2 safe=high
+net n4 safe=low
+pin p23 on n0 in
+pin p21 on n1 in down active_low
+pin p7 on n2 in or out active_low
+pin p12 on n2 i2c1.sda active_low
+free p26
+unused analog
+pin p14 on n4 out
+pin p18 on n4 in
+run n2 in
+claim n2 i2c1.sda port
+run n4 in
+run n0 in
+run n4 out
+read n2 high
+read n0 high
+read n0 high
+read n2 low
+= on n1
+= gate bank
+= release bank
+= level p14=low
+= enable p14
+= mode p23=input p21=reset p7=input p12=reset p26=analog p14=output p18=input
+= pull p23=none p21=reset p7=none p12=reset p26=off p14=none p18=none
+= settle
+= false
+= true
+= true
+= true
+
+cpu m4f
+net n0 safe=low
+net n1 safe=high
+net n2 safe=low
+net n3 safe=high
+pin pb4 on n0 out
+pin pb8 on n1 in active_low
+pin pa4 on n2 in
+pin pa10 on n2 i2c1.sda
+unused analog
+pin pc12 on n3 out active_low
+pin pb14 on n3 in active_low
+boot pa13 pa14
+arrow n1
+run n1 in
+run n3 in
+run n2 in
+run n3 out
+arrow n2
+claim n2 i2c1.sda port
+run n0 out
+read n2 low
+read n2 high
+read n2 high
+= gate b a c
+= release b a c
+= push_pull b a c
+= level pb4=low pc12=high
+= mode pb4=output pb8=input pa4=input pa10=reset pc12=output pb14=input pa13=reset pa14=reset
+= pull pb4=none pb8=none pa4=none pa10=reset pc12=none pb14=none pa13=reset pa14=reset
+= settle
+= false
+= true
+= true
+
+cpu avr
+net n0 safe=low
+net n1 safe=low
+net n4 safe=low
+unused drive_low
+pin pd3 on n0 adc.in3 up
+pin pc7 on n1 spi.sck
+free pc3
+pin pd2 on n3 in up active_low
+pin pd4 on n4 out
+boot pc6
+run n3 in
+claim n1 spi.sck port
+run n4 out
+arrow n3
+claim n0 adc.in3 port
+set n4 false
+= release d c
+= latch pd3=low pc7=low pc3=low pd2=high pd4=low pc6=low
+= output pc3 pd4
+= settle
+= store pd4=low
+
+cpu avr
+net n0 safe=low
+pin pd2 on n0 in or out
+unused pull_up
+boot pc6
+arrow n0
+run n0 in
+arrow n0
+= release d c
+= latch pd2=low pc6=low
+= output none
+= settle
+
+cpu m0
+net n0 safe=low
+net n1 safe=low
+net n3 safe=low
+pin p24 on n0 in or pwm0.a
+pin p3 on n1 pwm2.b active_low
+unused drive_low
+free p13
+pin p29 on n3 out
+pin p1 on n3 in
+run n3 in
+claim n1 pwm2.b reads
+run n3 out
+claim n0 pwm0.a drives
+set n3 false
+set n3 true
+set n3 false
+= on n1
+= gate bank
+= release bank
+= level p13=low p29=low
+= enable p13 p29
+= mode p24=reset p3=reset p13=output p29=output p1=input
+= pull p24=reset p3=reset p13=none p29=none p1=none
+= settle
+= store p29=low
+= store p29=high
+= store p29=low

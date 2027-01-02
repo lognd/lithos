@@ -46,8 +46,8 @@ Numbers. Margins print rounded down and debts rounded up to two significant digi
 | Code | Condition |
 |---|---|
 | `R26342 gating_debt_exceeded` | `gating_debt > max_hil_debt` of the release `envelope` (CANON K35); premise debt never triggers it |
-| `R26343 residual_open_at_release` | a claim named in `requires: ladder` has an open `bench(..)` or `identify(..)` term that its `residuals_closed_except [..]` does not list, including a term reopened by `retire_expired` (CANON K10) |
-| `R26344 waiver_ceiling_exceeded` | the counted exceptions exceed `policy { waivers: n, dep_waivers: k }`, or the retire rows exceed `policy { retire_waivers: m }` (CANON K10) |
+| `R26343 release_refused` | a claim named in `requires: ladder` has an open `bench(..)` or `identify(..)` term that its `residuals_closed_except [..]` does not list, including a term reopened by `retire_expired` (CANON K10) |
+| `R26344 too_many_waivers` | the counted exceptions exceed `policy { waivers: n, dep_waivers: k }`, or the retire rows exceed `policy { retire_waivers: m }` (CANON K10) |
 
 A claim refuted or unproved by its own checker keeps its own code; the quartzite rung breach is `Q44302 release_eps_breach` ([quartzite s27](../../quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md)).
 
@@ -85,7 +85,7 @@ not verifying:
 totals
   hil_debt about 0.42  premise_debt about 0.05  gating_debt 0.37 (max_hil_debt 0.50)
   waivers 0 of 0  dep_waivers 0 of 0  retire_waivers 0 of 0  min_serials 3 (policy 3)
-verdict  refuses release: R26343 residual_open_at_release (dead_time_distortion, offset_drift not in residuals_closed_except)
+verdict  refuses release: R26343 release_refused (dead_time_distortion, offset_drift not in residuals_closed_except)
 ```
 
-Arithmetic (CANON K35): `margin = 2.0A - 1.4A = 0.60A`; the two open bench terms contribute `4.0[A/us] * 0.040us = 0.16A` and `1 * 0.060A = 0.060A`, debts `0.16 / 0.60 = 0.267` (printed `about 0.27`) and `0.060 / 0.60 = 0.100` (printed `about 0.10`); the premise contributes `0.030 / 0.60 = 0.050`; `hil_debt = (0.16 + 0.060 + 0.030) / 0.60 = 0.417`, printed `about 0.42`; `gating_debt = hil_debt - premise_debt = 0.367`, printed `0.37`, under the envelope's `0.50`, so `R26342 gating_debt_exceeded` does not fire. The release is refused only because the two bench terms stay open and are not excepted; listing both in `residuals_closed_except` would need `policy { waivers: 2 }` (else `R26344 waiver_ceiling_exceeded`), and a bench run on the motor article that closes them leaves `gating_debt` 0.
+Arithmetic (CANON K35): `margin = 2.0A - 1.4A = 0.60A`; the two open bench terms contribute `4.0[A/us] * 0.040us = 0.16A` and `1 * 0.060A = 0.060A`, debts `0.16 / 0.60 = 0.267` (printed `about 0.27`) and `0.060 / 0.60 = 0.100` (printed `about 0.10`); the premise contributes `0.030 / 0.60 = 0.050`; `hil_debt = (0.16 + 0.060 + 0.030) / 0.60 = 0.417`, printed `about 0.42`; `gating_debt = hil_debt - premise_debt = 0.367`, printed `0.37`, under the envelope's `0.50`, so `R26342 gating_debt_exceeded` does not fire. The release is refused only because the two bench terms stay open and are not excepted; listing both in `residuals_closed_except` would need `policy { waivers: 2 }` (else `R26344 too_many_waivers`), and a bench run on the motor article that closes them leaves `gating_debt` 0.

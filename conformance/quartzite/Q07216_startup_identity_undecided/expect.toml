@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07216_startup_identity_undecided/
+schema = 1
+code = "Q07216"
+slug = "startup_identity_undecided"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["startup.identity"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C50302_pull_wrong__no_connector/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C50302"
+slug = "pull_wrong"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/1.0/04_signals.md"
+message_contains = []

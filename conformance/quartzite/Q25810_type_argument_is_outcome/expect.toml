@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25810_type_argument_is_outcome/
+schema = 1
+code = "Q25810"
+slug = "type_argument_is_outcome"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:12"
+message_contains = ["first"]
+witness = {}
+[accept]
+allow = []

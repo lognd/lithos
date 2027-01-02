@@ -1,0 +1,585 @@
+# Questions for times.py with their answers. `python3 -I times.py --check times.txt` compares.
+# the numbers of page 06
+converter bits:12 csh:5pF rain:1kohm rsrc:505kohm c:0pF sample:0.5us every:1ms => weak 25.3us
+converter bits:12 csh:5pF rain:1kohm rsrc:505kohm c:5pF..=20pF sample:0.5us every:1ms => weak 126.3us
+converter bits:12 csh:5pF rain:1kohm rsrc:505kohm c:80nF..=120nF sample:0.5us every:20.7ms => fits 1.25
+converter bits:12 csh:5pF rain:1kohm rsrc:505kohm c:80nF..=120nF sample:0.5us every:20ms => weak 606.03ms
+converter bits:12 csh:5pF rain:1kohm rsrc:10kohm c:5pF..=20pF sample:2.6us every:1ms => fits 0.25
+bus v:3.234V..=3.366V r:4.653kohm..=4.747kohm c:50pF..=90pF leak:5uA => 368.07ns
+bus v:3.234V..=3.366V r:4.653kohm..=4.747kohm c:50pF..=90pF => 362ns
+bus v:3.234V..=3.366V r:2.09kohm..=2.31kohm c:50pF..=90pF leak:5uA => 177.58ns
+chain bits:12 vref:3.3V step:1.4V r:1mohm gain:20 slew:9V/us t1:600ns margin:100% => valid 2.2551us range 70A
+chain bits:12 vref:3.3V step:1.4V r:1mohm gain:40 slew:9V/us t1:1200ns margin:100% => valid 4.1991us range 35A
+bridge qg:62nC ioff:2A skew:40ns => 91ns fall 71ns
+window f:20kHz max:88% dead:105ns valid:2.26us end:1.5us => fits
+window f:20kHz max:95% dead:105ns valid:2.26us end:1.5us => early 1.145us
+ripple v:30V f:20kHz l:27uH => 6.9445A
+ntc side:low bits:12 off:7 r:9.9kohm..=10.1kohm count:2048 rows:0degC/31.1kohm..=34.3kohm,10degC/19.2kohm..=20.8kohm,25degC/9.9kohm..=10.1kohm,40degC/5.1kohm..=5.5kohm => 10degC 40degC
+divider top:990kohm..=1010kohm bottom:990kohm..=1010kohm leak:50nA bits:12 vref:3.234V..=3.366V off:1.25 => scale 1.9801 2.0203 offset 52.576mV rsrc 505kohm
+divider top:990kohm..=1010kohm bottom:990kohm..=1010kohm leak:50nA bits:12 vref:3.234V..=3.366V off:8.25 => scale 1.9801 2.0203 offset 64.197mV rsrc 505kohm
+amplifier r:0.99mohm..=1.01mohm gain:19.9..=20.1 voff:0.5mV bits:12 vref:3.234V..=3.366V off:0.25 => scale 49.258 50.759 offset 515.48mA
+# random ones, as times_attack.py makes them
+window f:10kHz max:90% dead:105ns valid:2.4475us end:2.4475us => fits
+divider top:990ohm..=1010ohm bottom:95000ohm..=105000ohm leak:1uA bits:10 vref:4.9V..=5.1V off:0.25 => scale 1.0094 1.0107 offset 2.2684mV rsrc 1.0004kohm
+chain bits:12 vref:3V step:2.2V r:5mohm gain:19.6..=20.4 slew:10V/us t1:600ns margin:100% => valid 2.5266us range 21.568A
+chain bits:10 vref:2.97V..=3.03V step:1.4V r:9.9mohm..=10.1mohm gain:4.975..=5.025 slew:18V/us..=22V/us t1:150ns => valid 279.06ns range 27.584A
+window f:100kHz max:80% dead:50ns valid:1.045us end:0.475us => early 950ns
+chain bits:12 vref:3.267V..=3.333V step:2.2V r:9.9mohm..=10.1mohm gain:4.9..=5.1 slew:8.1V/us..=9.9V/us t1:150ns => valid 529.66ns range 42.71A
+converter bits:12 csh:14pF rain:1000ohm rsrc:470000ohm c:10000pF sample:0.042us every:43122.7us => weak 47.066ms
+ripple v:48V f:20kHz l:100uH => 3A
+ntc side:low bits:10 off:7.25 r:100000ohm count:647 rows:-20degC/1001200ohm..=1106500ohm,0degC/319400ohm..=353020ohm,25degC/95000ohm..=105000ohm,50degC/34088ohm..=37676ohm,60degC/23619ohm..=26105ohm,65degC/19821ohm..=21907ohm,70degC/16718ohm..=18478ohm,90degC/8869ohm..=9802.6ohm,95degC/7651ohm..=8456.4ohm => 0degC 25degC
+divider top:10000ohm bottom:44650ohm..=49350ohm leak:0A bits:8 vref:3.3V off:1.25 => scale 1.2026 1.224 offset 19.723mV rsrc 8.3151kohm
+bus v:2.45V..=2.55V r:1000ohm c:320pF..=480pF leak:50uA => 426.32ns
+ntc side:high bits:10 off:20 r:95000ohm..=105000ohm count:337 rows:0degC/350210ohm..=387070ohm,25degC/95000ohm..=105000ohm,50degC/31535ohm..=34854ohm,55degC/25808ohm..=28525ohm,56degC/24813ohm..=27424ohm,81degC/9972.9ohm..=11023ohm => 0degC 25degC
+divider top:99000ohm..=101000ohm bottom:100000ohm leak:1uA bits:8 vref:1.078V..=1.122V off:1.25 => scale 1.99 2.01 offset 112.02mV rsrc 50.249kohm
+divider top:2090ohm..=2310ohm bottom:990000ohm..=1010000ohm leak:1uA bits:8 vref:5V off:0.25 => scale 1.002 1.0024 offset 7.2043mV rsrc 2.3048kohm
+chain bits:12 vref:3.3V step:1.225V..=1.275V r:1mohm gain:39.2..=40.8 slew:18V/us..=22V/us t1:200ns margin:50% => valid 586.16ns range 30.024A
+amplifier r:4.95mohm..=5.05mohm gain:49.75..=50.25 voff:0V bits:10 vref:3.3V off:0.25 => scale 3.9406 4.0608 offset 3.2716mA
+converter bits:12 csh:5pF rain:100ohm rsrc:10000ohm c:47000pF sample:0.025us every:327.68us => weak 4.7006ms
+window f:100kHz max:80% dead:105ns valid:0.9845us end:0.4475us => early 895ns
+bus v:2.45V..=2.55V r:10000ohm c:8pF..=12pF leak:1uA => 102.62ns
+window f:100kHz max:50% dead:50ns valid:4.41us end:4.41us => early 2.45us
+converter bits:14 csh:5pF rain:1000ohm rsrc:2200ohm c:4pF..=6pF sample:0.2835us every:7208.96us => weak 323.84ns
+ntc side:low bits:10 off:0 r:950ohm..=1050ohm count:839 rows:-20degC/7427.1ohm..=7577.2ohm,-15degC/5734.7ohm..=5850.6ohm,-14degC/5452.2ohm..=5562.3ohm,-4degC/3358.3ohm..=3426.1ohm => -14degC -4degC
+amplifier r:9.5mohm..=10.5mohm gain:98..=102 voff:4mV bits:12 vref:3.234V..=3.366V off:1.25 => scale 0.9337 1.0742 offset 422.16mA
+ripple v:12V f:19.8kHz..=20.2kHz l:24uH..=36uH => 3.1566A
+window f:40kHz max:98% dead:300ns valid:0.01us end:0.01us => early 0s
+chain bits:10 vref:3.3V step:1.25V r:10mohm gain:39.8..=40.2 slew:8.1V/us..=9.9V/us t1:2000ns margin:50% => valid 4.1146us range 3.1094A
+ripple v:48V f:19kHz..=21kHz l:470uH => 671.9mA
+bus v:3.135V..=3.465V r:2200ohm c:45pF..=135pF leak:200uA => 372.54ns
+converter bits:12 csh:5pF rain:100ohm rsrc:220ohm c:8pF..=12pF sample:0.03838us every:9.10131us => weak 42.4ns
+divider top:9900ohm..=10100ohm bottom:95000ohm..=105000ohm leak:5uA bits:8 vref:1.078V..=1.122V off:1.25 => scale 1.0942 1.1064 offset 56.561mV rsrc 9.2138kohm
+bus v:4.75V..=5.25V r:9500ohm..=10500ohm c:400pF leak:200uA => never
+ntc side:high bits:12 off:2 r:100000ohm count:1820 rows:0degC/368640ohm..=368640ohm,25degC/100000ohm..=100000ohm,45degC/40816ohm..=40816ohm,70degC/15423ohm..=15423ohm,90degC/7797.1ohm..=7797.1ohm,91degC/7550.5ohm..=7550.5ohm => 0degC 25degC
+chain bits:12 vref:3.3V step:2.2V r:0.5mohm gain:9.8..=10.2 slew:9V/us..=11V/us t1:300ns margin:50% => valid 1.1399us range 431.37A
+converter bits:12 csh:5pF rain:1500ohm rsrc:4700ohm c:80pF..=120pF sample:0.0225us every:192.705us => weak 5.95us
+ntc side:high bits:10 off:7.25 r:95000ohm..=105000ohm count:738 rows:0degC/364950ohm..=372330ohm,10degC/210660ohm..=214920ohm,15degC/162360ohm..=165640ohm,40degC/50015ohm..=51025ohm,65degC/18337ohm..=18708ohm,70degC/15269ohm..=15577ohm,71degC/14729ohm..=15027ohm,72degC/14211ohm..=14498ohm,92degC/7239.9ohm..=7386.1ohm => 40degC 65degC
+bus v:4.75V..=5.25V r:2200ohm c:100pF..=300pF leak:50uA => 590.04ns
+ntc side:low bits:10 off:20 r:46530ohm..=47470ohm count:384 rows:0degC/36495ohm..=37233ohm,5degC/27591ohm..=28148ohm => none
+ripple v:10.8V..=13.2V f:20kHz l:100uH => 825mA
+amplifier r:0.495mohm..=0.505mohm gain:49..=51 voff:4mV bits:10 vref:3.234V..=3.366V off:1.25 => scale 38.827 41.229 offset 8.2503A
+ripple v:30V f:39.6kHz..=40.4kHz l:470uH => 201.49mA
+amplifier r:10mohm gain:50 voff:0V bits:12 vref:3.3V off:1.25 => scale 2 2 offset 2.0142mA
+bus v:2.45V..=2.55V r:4465ohm..=4935ohm c:50pF leak:1uA => 210.03ns
+chain bits:12 vref:5V step:2.156V..=2.244V r:1mohm gain:39.2..=40.8 slew:0.45V/us..=0.55V/us t1:2000ns margin:100% => valid 16.503us range 52.843A
+ripple v:24V f:39.6kHz..=40.4kHz l:90uH..=110uH => 841.76mA
+ripple v:48V f:9.5kHz..=10.5kHz l:8uH..=12uH => 78.948A
+ripple v:24V f:40kHz l:24uH..=36uH => 3.125A
+converter bits:12 csh:5pF rain:1000ohm rsrc:470000ohm c:18pF..=22pF sample:105.795us every:19443.7us => weak 126.95us
+converter bits:14 csh:5pF rain:1500ohm rsrc:50ohm c:42300pF..=51700pF sample:0.15us every:16.384us => weak 28.755us
+ntc side:low bits:10 off:0 r:20000ohm count:927 rows:0degC/326120ohm..=346290ohm,5degC/251470ohm..=267020ohm,25degC/97000ohm..=103000ohm,35degC/63104ohm..=67007ohm,40degC/51424ohm..=54605ohm,41degC/49400ohm..=52456ohm,66degC/19553ohm..=20762ohm,71degC/16509ohm..=17530ohm,76degC/14007ohm..=14873ohm => 5degC 25degC
+ntc side:low bits:12 off:2 r:9900ohm..=10100ohm count:2821 rows:0degC/27941ohm..=28506ohm,20degC/12012ohm..=12255ohm,21degC/11550ohm..=11783ohm,31degC/7916.1ohm..=8076ohm,56degC/3403.6ohm..=3472.4ohm,81degC/1648.6ohm..=1681.9ohm,106degC/878.65ohm..=896.41ohm,107degC/858.29ohm..=875.63ohm,127degC/550.35ohm..=561.46ohm => 0degC 20degC
+ripple v:48V f:20kHz l:90uH..=110uH => 3.3334A
+amplifier r:0.495mohm..=0.505mohm gain:99.5..=100.5 voff:0.1mV bits:10 vref:3.3V off:1.25 => scale 19.703 20.304 offset 283.81mA
+converter bits:10 csh:14pF rain:1500ohm rsrc:50ohm c:9000pF..=11000pF sample:0.42us every:1.14688us => weak 5.717us
+chain bits:12 vref:3.267V..=3.333V step:1.372V..=1.428V r:1mohm gain:19.9..=20.1 slew:10V/us t1:600ns margin:100% => valid 2.2374us range 68.258A
+bridge qg:3nC ioff:0.9A..=1.1A skew:10ns margin:50ns => 63.334ns fall 13.334ns
+amplifier r:4.75mohm..=5.25mohm gain:5 voff:0V bits:12 vref:3.3V off:1.25 => scale 38.095 42.106 offset 42.404mA
+ripple v:27V..=33V f:40kHz l:80uH..=120uH => 1.2891A
+divider top:465300ohm..=474700ohm bottom:2090ohm..=2310ohm leak:50nA bits:12 vref:1.078V..=1.122V off:0.25 => scale 202.42 228.13 offset 39.358mV rsrc 2.2989kohm
+divider top:990000ohm..=1010000ohm bottom:470000ohm leak:1uA bits:12 vref:4.9V..=5.1V off:0.25 => scale 3.1063 3.149 offset 1.011V rsrc 320.75kohm
+ntc side:low bits:10 off:7.25 r:10000ohm count:712 rows:0degC/33621ohm..=33621ohm,20degC/12535ohm..=12535ohm,30degC/8037.1ohm..=8037.1ohm,40degC/5301.5ohm..=5301.5ohm => 0degC 20degC
+converter bits:10 csh:5pF rain:6000ohm rsrc:1000000ohm c:0pF..=0pF sample:30.18us every:8192us => weak 50.3us
+divider top:470000ohm bottom:46530ohm..=47470ohm leak:50nA bits:10 vref:3.234V..=3.366V off:0.25 => scale 10.9 11.102 offset 32.623mV rsrc 43.116kohm
+window f:100kHz max:50% dead:300ns valid:2.42us end:2.222us => early 2.2us
+bus v:1.764V..=1.836V r:9900ohm..=10100ohm c:160pF..=240pF leak:1uA => 2.0807us
+ntc side:low bits:12 off:20 r:19000ohm..=21000ohm count:4047 rows:-40degC/2240400ohm..=2476200ohm,-39degC/2105900ohm..=2327600ohm,-34degC/1557300ohm..=1721200ohm,-33degC/1468300ohm..=1622800ohm => none
+converter bits:8 csh:14pF rain:1500ohm rsrc:1000000ohm c:0pF..=0pF sample:210.315us every:7239.68us => fits 0.25
+bus v:4.9V..=5.1V r:4700ohm c:90pF leak:1uA => 359.19ns
+ntc side:low bits:12 off:0 r:1980ohm..=2020ohm count:3735 rows:0degC/26813ohm..=29635ohm,5degC/21465ohm..=23725ohm,6degC/20551ohm..=22714ohm,31degC/7596.2ohm..=8395.8ohm,36degC/6346.6ohm..=7014.7ohm,46degC/4505.7ohm..=4980ohm => 5degC 31degC
+converter bits:12 csh:2pF rain:1500ohm rsrc:10ohm c:16pF..=24pF sample:0.01932us every:0.164004us => weak 32.6ns
+bridge qg:3nC ioff:1.8A..=2.2A skew:0ns => 21.667ns fall 1.6667ns
+divider top:46530ohm..=47470ohm bottom:47000ohm leak:5uA bits:12 vref:4.9V..=5.1V off:1.25 => scale 1.99 2.01 offset 240.48mV rsrc 23.617kohm
+converter bits:12 csh:14pF rain:1000ohm rsrc:470000ohm c:0pF..=0pF sample:39.564us every:16171us => weak 65.94us
+converter bits:8 csh:5pF rain:1500ohm rsrc:220ohm c:0pF sample:0.08686us every:0.45056us => fits 0.25
+converter bits:10 csh:2pF rain:6000ohm rsrc:50ohm c:9pF..=11pF sample:0.1323us every:0.205005us => fits 0.25
+window f:20kHz max:90% dead:105ns valid:4.311us end:2.41895us => early 2.395us
+converter bits:12 csh:5pF rain:100ohm rsrc:10000ohm c:9.60525pF..=14.4079pF sample:1.53509us every:819.2us => weak 1.9458us
+ntc side:high bits:12 off:2 r:470000ohm count:3934 rows:-20degC/1022200ohm..=1085500ohm,0degC/326120ohm..=346290ohm,5degC/251470ohm..=267020ohm,30degC/77960ohm..=82783ohm,55degC/28891ohm..=30678ohm,60degC/24116ohm..=25607ohm => none
+converter bits:10 csh:5pF rain:6000ohm rsrc:100ohm c:0pF sample:0.4575us every:20.48us => fits 0.25
+ntc side:high bits:10 off:7.25 r:20000ohm count:16 rows:-20degC/1197200ohm..=1323300ohm,5degC/264760ohm..=292630ohm,30degC/75096ohm..=83001ohm,31degC/71713ohm..=79262ohm => none
+window f:40kHz max:90% dead:50ns valid:1.188us end:1.32us => late 1.2us
+amplifier r:4.95mohm..=5.05mohm gain:49.75..=50.25 voff:4mV bits:12 vref:3.234V..=3.366V off:0.25 => scale 3.9406 4.0608 offset 808.92mA
+bridge qg:120nC ioff:0.5A skew:0ns => 260ns fall 240ns
+ntc side:high bits:12 off:20 r:4653ohm..=4747ohm count:1592 rows:-20degC/7427.1ohm..=7577.2ohm,5degC/2236.9ohm..=2282.1ohm,30degC/821.17ohm..=837.76ohm,50degC/411.85ohm..=420.17ohm => none
+ntc side:low bits:10 off:0 r:200ohm count:959 rows:0degC/3686.4ohm..=3686.4ohm,5degC/2787ohm..=2787ohm => 0degC 5degC
+window f:20kHz max:98% dead:300ns valid:0.1us end:0.18us => fits
+converter bits:14 csh:5pF rain:1000ohm rsrc:100000ohm c:100000pF sample:0.1us every:327680us => weak 110.91ms
+converter bits:14 csh:5pF rain:1000ohm rsrc:4700ohm c:50000pF..=150000pF sample:0.0505us every:1540.1us => weak 7.8191ms
+bus v:1.764V..=1.836V r:4465ohm..=4935ohm c:40pF..=60pF => 250.89ns
+bus v:2.45V..=2.55V r:990ohm..=1010ohm c:200pF leak:1uA => 171.32ns
+converter bits:12 csh:2pF rain:1000ohm rsrc:2200ohm c:9000pF..=11000pF sample:0.1us every:720.896us => weak 242.07us
+chain bits:12 vref:3.267V..=3.333V step:1.225V..=1.275V r:5mohm gain:19.6..=20.4 slew:0.5V/us t1:600ns margin:100% => valid 7.0223us range 12.009A
+bridge qg:120nC ioff:1.4A..=2.6A skew:40ns => 145.72ns fall 125.72ns
+divider top:446500ohm..=493500ohm bottom:990000ohm..=1010000ohm leak:5uA bits:10 vref:5V off:1.25 => scale 1.442 1.4985 offset 2.4767V rsrc 331.52kohm
+converter bits:8 csh:5pF rain:1500ohm rsrc:47000ohm c:10pF sample:7.48125us every:96.256us => fits 0.25
+converter bits:8 csh:2pF rain:6000ohm rsrc:2200ohm c:16.2645pF sample:0.678364us every:2.27533us => fits 0.25
+divider top:465300ohm..=474700ohm bottom:9900ohm..=10100ohm leak:1uA bits:8 vref:3.234V..=3.366V off:1.25 => scale 47.069 48.95 offset 1.2793V rsrc 9.8896kohm
+chain bits:10 vref:3.267V..=3.333V step:1.25V r:1mohm gain:9.8..=10.2 slew:9V/us..=11V/us t1:300ns margin:100% => valid 1.0557us range 122.54A
+amplifier r:0.475mohm..=0.525mohm gain:19.6..=20.4 voff:0.5mV bits:10 vref:3.3V off:0.25 => scale 93.37 107.42 offset 1.1392A
+amplifier r:95mohm..=105mohm gain:4.9..=5.1 voff:4mV bits:12 vref:3.3V off:0.25 => scale 1.8674 2.1483 offset 42.538mA
+converter bits:12 csh:5pF rain:1500ohm rsrc:100000ohm c:800pF..=1200pF sample:0.15us every:4100.1us => weak 1.2051ms
+converter bits:8 csh:14pF rain:6000ohm rsrc:100ohm c:5000pF..=15000pF sample:0.252us every:1.4336us => weak 15.854us
+window f:20kHz max:98% dead:50ns valid:0.4545us end:0.4545us => early 450ns
+chain bits:12 vref:5V step:2.2V r:4.95mohm..=5.05mohm gain:39.2..=40.8 slew:0.5V/us t1:1200ns => valid 6.3535us range 10.677A
+ntc side:high bits:12 off:2 r:47000ohm count:1343 rows:-40degC/505390ohm..=558590ohm,-20degC/119720ohm..=132330ohm,-15degC/86489ohm..=95593ohm,10degC/20215ohm..=22343ohm,35degC/5981.7ohm..=6611.4ohm,55degC/2580.8ohm..=2852.5ohm,80degC/1031.8ohm..=1140.4ohm,90degC/740.73ohm..=818.7ohm,110degC/402.12ohm..=444.44ohm => -20degC -15degC
+bridge qg:62nC ioff:0.45A..=0.55A skew:150ns margin:50ns => 337.78ns fall 287.78ns
+bridge qg:8nC..=12nC ioff:0.35A..=0.65A skew:40ns margin:0ns => 74.286ns fall 74.286ns
+ntc side:high bits:12 off:7.25 r:1980ohm..=2020ohm count:941 rows:0degC/33621ohm..=33621ohm,20degC/12535ohm..=12535ohm,45degC/4348.1ohm..=4348.1ohm,55degC/2978.4ohm..=2978.4ohm,56degC/2871.5ohm..=2871.5ohm,81degC/1230.8ohm..=1230.8ohm => 20degC 45degC
+ntc side:low bits:12 off:20 r:20000ohm count:4074 rows:-40degC/3817700ohm..=4219500ohm,-39degC/3551200ohm..=3925000ohm => none
+bus v:1.764V..=1.836V r:1000ohm c:160pF..=240pF leak:200uA => 274.88ns
+window f:100kHz max:90% dead:300ns valid:0.1us end:0.22us => late 200ns
+chain bits:10 vref:2.97V..=3.03V step:2.2V r:5mohm gain:20 slew:20V/us t1:100ns margin:50% => valid 381ns range 22A
+bus v:4.9V..=5.1V r:950ohm..=1050ohm c:400pF leak:1uA => 356.04ns
+window f:40kHz max:95% dead:105ns valid:0.26us end:0.936us => late 520ns
+window f:100kHz max:98% dead:105ns valid:0.01us end:0.01us => early 0s
+bridge qg:96nC..=144nC ioff:0.35A..=0.65A skew:10ns margin:0ns => 421.43ns fall 421.43ns
+ripple v:30V f:10kHz l:423uH..=517uH => 886.53mA
+amplifier r:4.75mohm..=5.25mohm gain:5 voff:4mV bits:10 vref:3.234V..=3.366V off:0.25 => scale 38.095 42.106 offset 876.71mA
+bus v:1.764V..=1.836V r:9500ohm..=10500ohm c:50pF leak:10uA => 514.29ns
+chain bits:12 vref:2.97V..=3.03V step:1.225V..=1.275V r:1mohm gain:49..=51 slew:9V/us t1:250ns margin:100% => valid 1.0947us range 24.019A
+divider top:2090ohm..=2310ohm bottom:4653ohm..=4747ohm leak:1uA bits:10 vref:1.078V..=1.122V off:0.25 => scale 1.4402 1.4965 offset 2.72mV rsrc 1.5539kohm
+chain bits:12 vref:3.3V step:1.225V..=1.275V r:0.5mohm gain:39.2..=40.8 slew:9V/us t1:2000ns margin:100% => valid 6.6821us range 60.049A
+window f:100kHz max:50% dead:105ns valid:2.41895us end:4.311us => early 2.395us
+ntc side:high bits:12 off:0 r:99000ohm..=101000ohm count:983 rows:0degC/332840ohm..=339570ohm,1degC/315740ohm..=322120ohm,6degC/243920ohm..=248850ohm,31degC/76231ohm..=77771ohm,41degC/50419ohm..=51437ohm,61degC/23755ohm..=24235ohm,81degC/12185ohm..=12431ohm,101degC/6712.8ohm..=6848.4ohm,111degC/5099.8ohm..=5202.8ohm => 0degC 6degC
+ripple v:10.8V..=13.2V f:9.5kHz..=10.5kHz l:27uH..=33uH => 6.4328A
+ntc side:high bits:10 off:2 r:47000ohm count:947 rows:0degC/35758ohm..=37970ohm,25degC/9700ohm..=10300ohm,45degC/3959.2ohm..=4204.1ohm,65degC/1796.7ohm..=1907.8ohm => 45degC 65degC
+chain bits:10 vref:4.95V..=5.05V step:1.25V r:1mohm gain:9.8..=10.2 slew:0.5V/us t1:50ns => valid 2.5604us range 122.54A
+converter bits:12 csh:5pF rain:6000ohm rsrc:4700ohm c:500pF..=1500pF sample:1.5us every:3850.24us => weak 71.035us
+bridge qg:49.6nC..=74.4nC ioff:0.5A skew:40ns => 208.8ns fall 188.8ns
+chain bits:12 vref:5V step:1.4V r:0.99mohm..=1.01mohm gain:4.9..=5.1 slew:8.1V/us..=9.9V/us t1:25ns => valid 211.09ns range 271.79A
+bridge qg:8nC..=12nC ioff:0.45A..=0.55A skew:0ns => 46.667ns fall 26.667ns
+converter bits:14 csh:5pF rain:6000ohm rsrc:470000ohm c:80000pF..=120000pF sample:0.09us every:77774.8us => weak 625.53ms
+bridge qg:96nC..=144nC ioff:0.45A..=0.55A skew:0ns => 340ns fall 320ns
+window f:40kHz max:95% dead:300ns valid:0.32825us end:0.585us => early 325ns
+converter bits:12 csh:14pF rain:100ohm rsrc:10ohm c:4.5pF..=5.5pF sample:0.016695us every:1.14803us => fits 0.25
+window f:40kHz max:90% dead:50ns valid:1.188us end:1.188us => fits
+converter bits:14 csh:14pF rain:1500ohm rsrc:470000ohm c:4.5pF..=5.5pF sample:90.4051us every:431227us => weak 101.88us
+converter bits:12 csh:14pF rain:1500ohm rsrc:2200ohm c:100pF sample:1.05us every:252.566us => weak 2.718us
+bus v:3.234V..=3.366V r:4700ohm c:320pF..=480pF leak:200uA => 8.5287us
+ntc side:high bits:10 off:7.25 r:9900ohm..=10100ohm count:68 rows:-40degC/401860ohm..=401860ohm,-39degC/373810ohm..=373810ohm,-38degC/347930ohm..=347930ohm,-18degC/93252ohm..=93252ohm => -38degC -18degC
+ntc side:low bits:10 off:20 r:990ohm..=1010ohm count:665 rows:0degC/3328.4ohm..=3395.7ohm,25degC/990ohm..=1010ohm,30degC/795.68ohm..=811.75ohm,55degC/294.87ohm..=300.82ohm => 0degC 25degC
+converter bits:8 csh:14pF rain:1000ohm rsrc:470000ohm c:0pF..=0pF sample:19.782us every:3402.65us => weak 65.94us
+window f:10kHz max:80% dead:105ns valid:17.811us end:4.9475us => early 9.895us
+divider top:2178ohm..=2222ohm bottom:9900ohm..=10100ohm leak:5uA bits:12 vref:1.078V..=1.122V off:1.25 => scale 1.2156 1.2245 offset 11.53mV rsrc 1.8214kohm
+bus v:2.45V..=2.55V r:9900ohm..=10100ohm c:50pF leak:200uA => never
+converter bits:12 csh:5pF rain:6000ohm rsrc:100ohm c:90000pF..=110000pF sample:0.6us every:3.2768us => weak 110.31us
+divider top:465300ohm..=474700ohm bottom:100000ohm leak:5uA bits:8 vref:1.1V off:1.25 => scale 5.653 5.747 offset 2.4044V rsrc 82.6kohm
+bridge qg:10nC ioff:0.12A skew:150ns => 253.34ns fall 233.34ns
+converter bits:12 csh:2pF rain:1500ohm rsrc:47000ohm c:0pF..=0pF sample:0.291us every:231.014us => weak 970ns
+ripple v:12V f:9.9kHz..=10.1kHz l:27uH..=33uH => 5.6117A
+converter bits:14 csh:2pF rain:1500ohm rsrc:1000ohm c:9000pF..=11000pF sample:0.15us every:65.6015us => weak 122.05us
+divider top:465300ohm..=474700ohm bottom:990000ohm..=1010000ohm leak:1uA bits:12 vref:4.9V..=5.1V off:1.25 => scale 1.4606 1.4795 offset 477.01mV rsrc 322.93kohm
+ripple v:10.8V..=13.2V f:19.8kHz..=20.2kHz l:100uH => 833.34mA
+ripple v:24V f:19.8kHz..=20.2kHz l:100uH => 1.5152A
+amplifier r:0.475mohm..=0.525mohm gain:49..=51 voff:4mV bits:12 vref:3.3V off:1.25 => scale 37.348 42.965 offset 8.4644A
+converter bits:14 csh:5pF rain:1000ohm rsrc:4700ohm c:5000pF..=15000pF sample:0.0505us every:231.014us => weak 782.19us
+converter bits:14 csh:14pF rain:100ohm rsrc:100000ohm c:50pF..=150pF sample:0.0042us every:917504us => weak 181.9us
+converter bits:10 csh:2pF rain:1000ohm rsrc:220ohm c:0pF..=0pF sample:0.02562us every:18.0224us => fits 0.25
+ntc side:low bits:12 off:0 r:9500ohm..=10500ohm count:3590 rows:-20degC/75022ohm..=75022ohm,0degC/28224ohm..=28224ohm,1degC/26978ohm..=26978ohm,6degC/21632ohm..=21632ohm,11degC/17481ohm..=17481ohm,21degC/11667ohm..=11667ohm,31degC/7996ohm..=7996ohm,32degC/7710.1ohm..=7710.1ohm,37degC/6449.2ohm..=6449.2ohm => -20degC 0degC
+amplifier r:0.99mohm..=1.01mohm gain:20 voff:0.5mV bits:10 vref:3.3V off:1.25 => scale 49.504 50.506 offset 708.51mA
+bus v:3.135V..=3.465V r:326.7ohm..=333.3ohm c:160pF..=240pF leak:200uA => 71.191ns
+ntc side:low bits:10 off:2 r:9500ohm..=10500ohm count:655 rows:0degC/36495ohm..=37233ohm,10degC/21066ohm..=21492ohm,11degC/19982ohm..=20386ohm,36degC/5961.6ohm..=6082ohm,37degC/5703.1ohm..=5818.3ohm,42degC/4588.7ohm..=4681.4ohm,47degC/3717.3ohm..=3792.4ohm,57degC/2486.6ohm..=2536.8ohm,77degC/1192ohm..=1216.1ohm => 11degC 36degC
+converter bits:12 csh:2pF rain:1500ohm rsrc:220ohm c:800000pF..=1200000pF sample:0.009us every:7.20896us => weak 2.6401ms
+converter bits:12 csh:5pF rain:6000ohm rsrc:10ohm c:0pF..=0pF sample:0.45075us every:0.45075us => fits 0.25
+converter bits:10 csh:14pF rain:1500ohm rsrc:10ohm c:4pF..=6pF sample:0.222495us every:0.287007us => fits 0.25
+converter bits:8 csh:5pF rain:100ohm rsrc:100000ohm c:46.8112pF sample:77.7243us every:204.8us => fits 0.25
+ntc side:high bits:12 off:7.25 r:44650ohm..=49350ohm count:2995 rows:0degC/33621ohm..=33621ohm,5degC/25925ohm..=25925ohm,15degC/15837ohm..=15837ohm,20degC/12535ohm..=12535ohm,21degC/11974ohm..=11974ohm,46degC/4182.2ohm..=4182.2ohm,56degC/2871.5ohm..=2871.5ohm,61degC/2399.5ohm..=2399.5ohm,71degC/1701.9ohm..=1701.9ohm => 5degC 15degC
+ntc side:high bits:10 off:20 r:1000ohm count:377 rows:-40degC/40186ohm..=40186ohm,-15degC/7789.8ohm..=7789.8ohm,-5degC/4402.6ohm..=4402.6ohm,20degC/1253.5ohm..=1253.5ohm,25degC/1000ohm..=1000ohm,30degC/803.71ohm..=803.71ohm,31degC/770.01ohm..=770.01ohm,56degC/287.15ohm..=287.15ohm,57degC/276.9ohm..=276.9ohm => -5degC 20degC
+amplifier r:95mohm..=105mohm gain:5 voff:0V bits:12 vref:3.234V..=3.366V off:0.25 => scale 1.9047 2.1053 offset 432.52uA
+converter bits:8 csh:2pF rain:6000ohm rsrc:47000ohm c:18.0949pF..=22.116pF sample:9.45859us every:48.1761us => weak 11.455us
+ntc side:high bits:10 off:0 r:4700ohm count:1002 rows:0degC/3649.5ohm..=3723.3ohm,10degC/2106.6ohm..=2149.2ohm,30degC/782.58ohm..=798.39ohm,50degC/328.63ohm..=335.27ohm,70degC/152.69ohm..=155.77ohm,75degC/127.81ohm..=130.39ohm => none
+converter bits:14 csh:2pF rain:6000ohm rsrc:100000ohm c:36.7954pF sample:50.59us every:13107.2us => fits 0.25
+ntc side:high bits:12 off:2 r:200ohm count:294 rows:0degC/2681.3ohm..=2963.5ohm,1degC/2562.9ohm..=2832.7ohm => none
+chain bits:12 vref:3.267V..=3.333V step:1.25V r:0.5mohm gain:9.8..=10.2 slew:8.1V/us..=9.9V/us t1:300ns => valid 633.59ns range 245.09A
+converter bits:12 csh:5pF rain:100ohm rsrc:2200ohm c:18pF..=22pF sample:0.56055us every:72.0896us => weak 599ns
+converter bits:10 csh:5pF rain:6000ohm rsrc:470000ohm c:0pF..=0pF sample:21.42us every:96256us => weak 23.8us
+chain bits:10 vref:4.95V..=5.05V step:1.25V r:4.95mohm..=5.05mohm gain:4.975..=5.025 slew:18V/us..=22V/us t1:150ns margin:50% => valid 375.59ns range 49.258A
+ntc side:low bits:10 off:7.25 r:20000ohm count:998 rows:-20degC/1053800ohm..=1053800ohm,-19degC/991090ohm..=991090ohm,6degC/246390ohm..=246390ohm,16degC/151040ohm..=151040ohm => none
+ntc side:low bits:12 off:20 r:1000ohm count:2832 rows:0degC/3261.2ohm..=3462.9ohm,1degC/3093.6ohm..=3285ohm,26degC/927.98ohm..=985.38ohm,36degC/605.41ohm..=642.85ohm,46degC/405.68ohm..=430.77ohm,66degC/195.53ohm..=207.62ohm => 1degC 26degC
+converter bits:14 csh:14pF rain:100ohm rsrc:100000ohm c:0pF..=0pF sample:8.4084us every:91750.4us => weak 15.543us
+bridge qg:10nC ioff:0.5A skew:150ns margin:50ns => 220ns fall 170ns
+bus v:2.375V..=2.625V r:990ohm..=1010ohm c:200pF => 171.16ns
+window f:100kHz max:98% dead:300ns valid:0.01us end:0.01us => early 0s
+bus v:2.375V..=2.625V r:9900ohm..=10100ohm c:8pF..=12pF leak:50uA => 208.33ns
+converter bits:12 csh:5pF rain:1500ohm rsrc:470000ohm c:16pF..=24pF sample:123.454us every:19443.7us => weak 136.38us
+ripple v:12V f:9.9kHz..=10.1kHz l:470uH => 322.38mA
+bridge qg:8nC..=12nC ioff:0.12A skew:40ns => 160ns fall 140ns
+window f:40kHz max:90% dead:50ns valid:0.6us end:2.16us => late 1.2us
+window f:20kHz max:80% dead:50ns valid:4.455us end:8.91us => late 4.95us
+ntc side:high bits:10 off:0 r:19800ohm..=20200ohm count:92 rows:0degC/279410ohm..=285060ohm,20degC/120120ohm..=122550ohm,40degC/57518ohm..=58680ohm,45degC/48544ohm..=49524ohm,50degC/41185ohm..=42017ohm,55degC/35118ohm..=35827ohm,65degC/25897ohm..=26420ohm,66degC/25144ohm..=25652ohm,86degC/14435ohm..=14727ohm => 0degC 20degC
+divider top:100000ohm bottom:9900ohm..=10100ohm leak:5uA bits:12 vref:3.234V..=3.366V off:1.25 => scale 10.9 11.102 offset 511.41mV rsrc 9.1735kohm
+window f:40kHz max:90% dead:105ns valid:1.0305us end:1.13355us => fits
+divider top:465300ohm..=474700ohm bottom:99000ohm..=101000ohm leak:5uA bits:12 vref:5V off:0.25 => scale 5.6069 5.795 offset 2.3753V rsrc 83.281kohm
+ntc side:high bits:12 off:2 r:100000ohm count:1106 rows:0degC/282240ohm..=282240ohm,1degC/269780ohm..=269780ohm => none
+ntc side:high bits:12 off:7.25 r:1900ohm..=2100ohm count:236 rows:0degC/33621ohm..=33621ohm,25degC/10000ohm..=10000ohm,35degC/6505.5ohm..=6505.5ohm,45degC/4348.1ohm..=4348.1ohm => none
+ntc side:low bits:10 off:20 r:95000ohm..=105000ohm count:342 rows:0degC/319400ohm..=353020ohm,25degC/95000ohm..=105000ohm,30degC/76353ohm..=84390ohm,40degC/50364ohm..=55665ohm => none
+ntc side:low bits:12 off:0 r:100000ohm count:1525 rows:-20degC/1197200ohm..=1323300ohm,-10degC/632570ohm..=699160ohm,0degC/350210ohm..=387070ohm,1degC/330880ohm..=365710ohm,11degC/191750ohm..=211930ohm,31degC/71713ohm..=79262ohm,41degC/45965ohm..=50803ohm,51degC/30281ohm..=33468ohm,52degC/29084ohm..=32146ohm => 31degC 41degC
+ntc side:high bits:12 off:2 r:10000ohm count:1650 rows:-40degC/235830ohm..=235830ohm,-15degC/57926ohm..=57926ohm,-5degC/35548ohm..=35548ohm,15degC/14820ohm..=14820ohm => none
+converter bits:12 csh:5pF rain:1000ohm rsrc:2200ohm c:500pF..=1500pF sample:0.0505us every:90.2021us => weak 33.16us
+bus v:2.375V..=2.625V r:10000ohm c:10pF leak:10uA => 93.65ns
+divider top:2090ohm..=2310ohm bottom:465300ohm..=474700ohm leak:50nA bits:12 vref:1.1V off:0.25 => scale 1.0044 1.005 offset 182.98uV rsrc 2.2989kohm
+ripple v:12V f:40kHz l:27uH..=33uH => 1.3889A
+bridge qg:96nC..=144nC ioff:0.7A..=1.3A skew:0ns margin:0ns => 205.72ns fall 205.72ns
+converter bits:12 csh:5pF rain:100ohm rsrc:10000ohm c:2.5pF..=7.5pF sample:0.9045us every:122.88us => weak 1.255us
+converter bits:12 csh:2pF rain:1500ohm rsrc:47000ohm c:9pF..=11pF sample:5.7267us every:770.818us => weak 6.14us
+bridge qg:3nC ioff:1A skew:0ns => 23ns fall 3ns
+window f:20kHz max:50% dead:50ns valid:22.41us end:13.695us => early 12.45us
+chain bits:12 vref:2.97V..=3.03V step:2.156V..=2.244V r:10mohm gain:50 slew:0.5V/us t1:250ns margin:100% => valid 9.8487us range 4.312A
+converter bits:12 csh:5pF rain:6000ohm rsrc:2200ohm c:0pF..=0pF sample:0.369us every:180.224us => weak 410ns
+bridge qg:62nC ioff:1A skew:150ns => 232ns fall 212ns
+ripple v:21.6V..=26.4V f:38kHz..=42kHz l:100uH => 868.43mA
+window f:40kHz max:90% dead:300ns valid:0.9595us end:0.855us => early 950ns
+bus v:2.45V..=2.55V r:990ohm..=1010ohm c:160pF..=240pF leak:10uA => 207.31ns
+converter bits:10 csh:14pF rain:1000ohm rsrc:10ohm c:800000pF..=1200000pF sample:0.28us every:0.28us => weak 120.15us
+amplifier r:5mohm gain:4.9..=5.1 voff:0.5mV bits:10 vref:3.3V off:0.25 => scale 39.215 40.817 offset 132.89mA
+chain bits:12 vref:5V step:2.2V r:4.95mohm..=5.05mohm gain:9.95..=10.05 slew:20V/us t1:300ns => valid 598.38ns range 43.347A
+ripple v:12V f:10kHz l:8uH..=12uH => 18.75A
+converter bits:12 csh:5pF rain:6000ohm rsrc:470000ohm c:20.8373pF sample:122.953us every:15401us => fits 0.25
+converter bits:12 csh:5pF rain:1000ohm rsrc:47000ohm c:43.8937pF..=65.8406pF sample:28.4694us every:1540.1us => weak 33.346us
+divider top:99000ohm..=101000ohm bottom:44650ohm..=49350ohm leak:0A bits:12 vref:1.078V..=1.122V off:1.25 => scale 3.006 3.2621 offset 1.117mV rsrc 33.152kohm
+bridge qg:8nC..=12nC ioff:1A skew:150ns margin:50ns => 212ns fall 162ns
+amplifier r:0.99mohm..=1.01mohm gain:49.75..=50.25 voff:0V bits:12 vref:3.234V..=3.366V off:0.25 => scale 19.703 20.304 offset 4.1713mA
+amplifier r:0.495mohm..=0.505mohm gain:19.9..=20.1 voff:0.1mV bits:10 vref:3.3V off:1.25 => scale 98.517 101.52 offset 610.97mA
+ntc side:low bits:12 off:7.25 r:990ohm..=1010ohm count:2897 rows:0degC/3649.5ohm..=3723.3ohm,1degC/3448.2ohm..=3517.8ohm,11degC/1998.2ohm..=2038.6ohm,16degC/1542.9ohm..=1574ohm => 1degC 11degC
+chain bits:12 vref:3.267V..=3.333V step:1.25V r:9.9mohm..=10.1mohm gain:39.8..=40.2 slew:20V/us t1:2000ns => valid 3.2577us range 3.0786A
+converter bits:8 csh:2pF rain:1000ohm rsrc:1000000ohm c:8pF..=12pF sample:156.026us every:819.2us => fits 0.25
+chain bits:12 vref:3.267V..=3.333V step:2.156V..=2.244V r:4.95mohm..=5.05mohm gain:9.8..=10.2 slew:10V/us t1:300ns margin:50% => valid 1.1127us range 41.855A
+divider top:4465ohm..=4935ohm bottom:10000ohm leak:0A bits:12 vref:3.3V off:0.25 => scale 1.4465 1.4935 offset 300.82uV rsrc 3.3044kohm
+converter bits:10 csh:5pF rain:6000ohm rsrc:220ohm c:20pF sample:0.5325us every:1.80224us => fits 0.25
+converter bits:10 csh:14pF rain:1000ohm rsrc:47000ohm c:0pF sample:6.7872us every:1348.93us => fits 0.25
+converter bits:14 csh:5pF rain:6000ohm rsrc:100ohm c:5pF..=15pF sample:0.189us every:327.68us => weak 354.9ns
+divider top:4465ohm..=4935ohm bottom:47000ohm leak:50nA bits:8 vref:4.9V..=5.1V off:1.25 => scale 1.095 1.105 offset 27.764mV rsrc 4.4661kohm
+ntc side:low bits:12 off:20 r:190ohm..=210ohm count:4007 rows:-40degC/53199ohm..=53199ohm,-15degC/9104.1ohm..=9104.1ohm => none
+ntc side:high bits:12 off:0 r:950ohm..=1050ohm count:1572 rows:0degC/2681.3ohm..=2963.5ohm,5degC/2146.5ohm..=2372.5ohm,25degC/950ohm..=1050ohm,30degC/787.99ohm..=870.93ohm => 5degC 25degC
+window f:10kHz max:88% dead:50ns valid:6.545us end:2.975us => early 5.95us
+converter bits:10 csh:5pF rain:1500ohm rsrc:1000000ohm c:0pF..=0pF sample:65.0975us every:20480us => fits 0.25
+ntc side:high bits:10 off:2 r:10000ohm count:32 rows:-40degC/401860ohm..=401860ohm,-35degC/281580ohm..=281580ohm => -40degC -35degC
+amplifier r:10mohm gain:100 voff:0.5mV bits:12 vref:3.234V..=3.366V off:1.25 => scale 1 1 offset 51.028mA
+bus v:3.135V..=3.465V r:326.7ohm..=333.3ohm c:40pF..=60pF leak:200uA => 17.798ns
+converter bits:12 csh:2pF rain:100ohm rsrc:10000ohm c:42300pF..=51700pF sample:0.01us every:131.072us => weak 5.1703ms
+ripple v:10.8V..=13.2V f:39.6kHz..=40.4kHz l:9uH..=11uH => 4.6297A
+chain bits:10 vref:5V step:2.156V..=2.244V r:5mohm gain:9.95..=10.05 slew:20V/us t1:50ns margin:100% => valid 357.52ns range 42.905A
+ripple v:43.2V..=52.8V f:10kHz l:27uH..=33uH => 24.445A
+chain bits:10 vref:4.95V..=5.05V step:2.2V r:9.9mohm..=10.1mohm gain:50 slew:20V/us t1:1500ns => valid 2.1036us range 4.3564A
+converter bits:8 csh:5pF rain:1500ohm rsrc:47000ohm c:500pF..=1500pF sample:0.07575us every:96.256us => weak 707.43us
+ntc side:high bits:12 off:7.25 r:9500ohm..=10500ohm count:1720 rows:0degC/36495ohm..=37233ohm,10degC/21066ohm..=21492ohm,11degC/19982ohm..=20386ohm,36degC/5961.6ohm..=6082ohm => 11degC 36degC
+ntc side:high bits:10 off:20 r:20000ohm count:20 rows:-20degC/1053800ohm..=1053800ohm,-19degC/991090ohm..=991090ohm,-14degC/734320ohm..=734320ohm,11degC/192080ohm..=192080ohm,31degC/77001ohm..=77001ohm,56degC/28715ohm..=28715ohm,57degC/27690ohm..=27690ohm,82degC/11928ohm..=11928ohm,83degC/11561ohm..=11561ohm => none
+ntc side:low bits:10 off:0 r:190ohm..=210ohm count:971 rows:0degC/3686.4ohm..=3686.4ohm,25degC/1000ohm..=1000ohm => none
+ntc side:high bits:12 off:2 r:19000ohm..=21000ohm count:232 rows:0degC/336210ohm..=336210ohm,25degC/100000ohm..=100000ohm => none
+chain bits:12 vref:5V step:2.2V r:10mohm gain:5 slew:9V/us..=11V/us t1:150ns margin:50% => valid 732.95ns range 44A
+amplifier r:0.95mohm..=1.05mohm gain:20 voff:0.1mV bits:12 vref:3.3V off:1.25 => scale 47.619 52.632 offset 158.27mA
+divider top:95000ohm..=105000ohm bottom:99000ohm..=101000ohm leak:0A bits:10 vref:5V off:0.25 => scale 1.9405 2.0607 offset 2.5154mV rsrc 51.481kohm
+window f:20kHz max:90% dead:105ns valid:2.6345us end:1.1975us => early 2.395us
+chain bits:12 vref:3.3V step:1.4V r:0.5mohm gain:49..=51 slew:0.5V/us t1:2500ns margin:100% => valid 13.7us range 54.901A
+window f:40kHz max:50% dead:105ns valid:11.061us end:6.08355us => early 6.145us
+converter bits:12 csh:2pF rain:6000ohm rsrc:2200ohm c:2.5pF..=7.5pF sample:0.1644us every:720.896us => weak 329ns
+converter bits:12 csh:5pF rain:1500ohm rsrc:220ohm c:19.959pF..=29.9385pF sample:0.126799us every:18.0224us => weak 151.87ns
+bridge qg:49.6nC..=74.4nC ioff:0.5A skew:0ns => 168.8ns fall 148.8ns
+bridge qg:8nC..=12nC ioff:0.5A skew:10ns margin:50ns => 84ns fall 34ns
+ntc side:high bits:10 off:7.25 r:10000ohm count:205 rows:0degC/33284ohm..=33957ohm,25degC/9900ohm..=10100ohm,26degC/9471.1ohm..=9662.5ohm,51degC/3420.8ohm..=3489.9ohm,56degC/2842.8ohm..=2900.2ohm,81degC/1218.5ohm..=1243.1ohm => none
+divider top:4700ohm bottom:99000ohm..=101000ohm leak:1uA bits:12 vref:3.234V..=3.366V off:0.25 => scale 1.0465 1.0475 offset 4.9152mV rsrc 4.4911kohm
+window f:40kHz max:80% dead:300ns valid:3.96us end:1.1us => early 2.2us
+divider top:44650ohm..=49350ohm bottom:100000ohm leak:1uA bits:8 vref:4.9V..=5.1V off:0.25 => scale 1.4465 1.4935 offset 56.789mV rsrc 33.044kohm
+bus v:2.45V..=2.55V r:990ohm..=1010ohm c:40pF..=60pF => 51.347ns
+window f:10kHz max:88% dead:105ns valid:5.3055us end:5.95395us => late 5.895us
+converter bits:14 csh:5pF rain:1500ohm rsrc:10000ohm c:50000pF..=150000pF sample:0.375us every:1310.72us => weak 16.637ms
+converter bits:14 csh:2pF rain:1500ohm rsrc:1000000ohm c:0pF..=0pF sample:18.027us every:1310720us => weak 22.214us
+converter bits:14 csh:14pF rain:1500ohm rsrc:2200ohm c:80pF..=120pF sample:0.2121us every:807.404us => weak 3.5024us
+divider top:4700ohm bottom:2178ohm..=2222ohm leak:5uA bits:8 vref:4.9V..=5.1V off:1.25 => scale 3.1152 3.158 offset 102.15mV rsrc 1.5088kohm
+bridge qg:8nC..=12nC ioff:1A skew:40ns margin:0ns => 52ns fall 52ns
+window f:10kHz max:88% dead:300ns valid:5.13us end:6.27us => late 5.7us
+converter bits:12 csh:5pF rain:100ohm rsrc:47000ohm c:20pF sample:7.053us every:1944.37us => weak 11.755us
+converter bits:8 csh:14pF rain:1500ohm rsrc:1000ohm c:4.5pF..=5.5pF sample:0.404us every:5.7344us => weak 405ns
+chain bits:10 vref:3.267V..=3.333V step:1.4V r:1mohm gain:39.2..=40.8 slew:8.1V/us..=9.9V/us t1:200ns margin:50% => valid 655.61ns range 34.313A
+converter bits:12 csh:5pF rain:1000ohm rsrc:10000ohm c:23500pF..=70500pF sample:0.25us every:8192us => weak 7.0506ms
+chain bits:10 vref:5V step:2.2V r:0.495mohm..=0.505mohm gain:50 slew:0.5V/us t1:2500ns margin:50% => valid 11.576us range 87.128A
+bus v:3.135V..=3.465V r:990ohm..=1010ohm c:10pF leak:50uA => 8.88ns
+chain bits:12 vref:3V step:1.372V..=1.428V r:1mohm gain:5 slew:9V/us t1:150ns => valid 405.42ns range 274.4A
+converter bits:14 csh:5pF rain:1500ohm rsrc:47000ohm c:20pF sample:11.9432us every:2310.14us => weak 13.115us
+ntc side:high bits:10 off:20 r:1000ohm count:25 rows:-40degC/53199ohm..=53199ohm,-15degC/9104.1ohm..=9104.1ohm,5degC/2787ohm..=2787ohm,30degC/790.49ohm..=790.49ohm,55degC/271.67ohm..=271.67ohm,80degC/108.61ohm..=108.61ohm => none
+divider top:446500ohm..=493500ohm bottom:2200ohm leak:5uA bits:12 vref:5V off:0.25 => scale 203.95 225.32 offset 2.5363V rsrc 2.1903kohm
+window f:20kHz max:80% dead:105ns valid:2.4475us end:8.811us => late 4.895us
+converter bits:12 csh:5pF rain:1000ohm rsrc:470000ohm c:50pF..=150pF sample:0.1us every:19270.5us => weak 728.55us
+converter bits:12 csh:5pF rain:1000ohm rsrc:47000ohm c:4.5pF..=5.5pF sample:1.425us every:1944.37us => weak 4.985us
+divider top:4465ohm..=4935ohm bottom:95000ohm..=105000ohm leak:1uA bits:8 vref:3.234V..=3.366V off:1.25 => scale 1.0425 1.052 offset 22.225mV rsrc 4.7135kohm
+converter bits:10 csh:2pF rain:6000ohm rsrc:47000ohm c:5pF sample:5.115us every:57.7536us => fits 0.25
+ntc side:high bits:12 off:0 r:4700ohm count:2602 rows:0degC/2794.1ohm..=2850.6ohm,1degC/2670.8ohm..=2724.8ohm => none
+ntc side:low bits:10 off:2 r:200ohm count:977 rows:0degC/3502.1ohm..=3870.7ohm,1degC/3308.8ohm..=3657.1ohm,6degC/2506.6ohm..=2770.5ohm,11degC/1917.5ohm..=2119.3ohm,16degC/1480.5ohm..=1636.4ohm,36degC/572.07ohm..=632.29ohm => none
+ntc side:high bits:12 off:7.25 r:1900ohm..=2100ohm count:248 rows:-20degC/122240ohm..=129810ohm,5degC/27034ohm..=28706ohm,6degC/25594ohm..=27177ohm,16degC/15117ohm..=16052ohm,17degC/14370ohm..=15259ohm,18degC/13665ohm..=14510ohm => -20degC 6degC
+converter bits:14 csh:5pF rain:100ohm rsrc:470000ohm c:0pF..=0pF sample:14.103us every:61603.8us => weak 26.068us
+converter bits:12 csh:5pF rain:6000ohm rsrc:10000ohm c:50000pF..=150000pF sample:0.303us every:413.696us => fits 1.25
+converter bits:12 csh:5pF rain:6000ohm rsrc:1000ohm c:5pF..=15pF sample:0.135us every:81.92us => weak 500ns
+converter bits:12 csh:14pF rain:1000ohm rsrc:220ohm c:80pF..=120pF sample:0.1414us every:25.2566us => weak 434.8ns
+amplifier r:10mohm gain:49..=51 voff:4mV bits:10 vref:3.3V off:1.25 => scale 1.9607 2.0409 offset 408.23mA
+ntc side:low bits:10 off:20 r:9900ohm..=10100ohm count:677 rows:0degC/32612ohm..=34629ohm,10degC/19569ohm..=20780ohm => none
+chain bits:12 vref:5V step:2.2V r:4.95mohm..=5.05mohm gain:9.8..=10.2 slew:8.1V/us..=9.9V/us t1:300ns => valid 759.98ns range 42.71A
+divider top:4465ohm..=4935ohm bottom:9900ohm..=10100ohm leak:50nA bits:8 vref:4.9V..=5.1V off:1.25 => scale 1.442 1.4985 offset 37.563mV rsrc 3.3152kohm
+window f:40kHz max:90% dead:50ns valid:1.212us end:1.212us => early 1.2us
+converter bits:10 csh:2pF rain:1000ohm rsrc:10000ohm c:11.4766pF..=14.027pF sample:1.94373us every:12.288us => fits 0.25
+window f:10kHz max:80% dead:300ns valid:9.603us end:8.73us => fits
+bridge qg:2.4nC..=3.6nC ioff:0.084A..=0.156A skew:0ns margin:50ns => 92.858ns fall 42.858ns
+ripple v:30V f:19kHz..=21kHz l:10uH => 19.737A
+bridge qg:3nC ioff:0.5A skew:40ns margin:0ns => 46ns fall 46ns
+converter bits:10 csh:5pF rain:1500ohm rsrc:10ohm c:20pF sample:0.10075us every:0.10075us => fits 0.25
+converter bits:14 csh:2pF rain:100ohm rsrc:100000ohm c:0pF..=0pF sample:2.6026us every:5242.88us => fits 0.25
+divider top:2200ohm bottom:990ohm..=1010ohm leak:1uA bits:8 vref:4.9V..=5.1V off:1.25 => scale 3.1782 3.2223 offset 82.441mV rsrc 692.22ohm
+window f:20kHz max:80% dead:105ns valid:4.4055us end:4.84605us => fits
+ntc side:low bits:12 off:0 r:990ohm..=1010ohm count:2384 rows:0degC/3261.2ohm..=3462.9ohm,10degC/1956.9ohm..=2078ohm,30degC/779.6ohm..=827.83ohm,31degC/746.91ohm..=793.11ohm => 10degC 30degC
+divider top:4465ohm..=4935ohm bottom:2200ohm leak:50nA bits:8 vref:1.078V..=1.122V off:1.25 => scale 3.0295 3.2432 offset 18.015mV rsrc 1.5217kohm
+ntc side:low bits:12 off:2 r:100000ohm count:1982 rows:0degC/282240ohm..=282240ohm,25degC/100000ohm..=100000ohm,30degC/82946ohm..=82946ohm,55degC/35473ohm..=35473ohm,80degC/17109ohm..=17109ohm,105degC/9087ohm..=9087ohm,115degC/7217.9ohm..=7217.9ohm,140degC/4261.6ohm..=4261.6ohm,141degC/4178.2ohm..=4178.2ohm => 25degC 30degC
+ripple v:48V f:20kHz l:376uH..=564uH => 797.88mA
+bridge qg:96nC..=144nC ioff:1.8A..=2.2A skew:10ns margin:0ns => 90ns fall 90ns
+bridge qg:2.4nC..=3.6nC ioff:0.084A..=0.156A skew:150ns => 212.86ns fall 192.86ns
+bus v:1.764V..=1.836V r:990ohm..=1010ohm c:100pF..=300pF leak:1uA => 257.07ns
+bridge qg:2.4nC..=3.6nC ioff:0.7A..=1.3A skew:0ns => 25.143ns fall 5.1429ns
+window f:10kHz max:98% dead:50ns valid:1.71us end:1.045us => early 950ns
+window f:10kHz max:80% dead:105ns valid:17.811us end:9.79605us => early 9.895us
+converter bits:14 csh:14pF rain:100ohm rsrc:4700ohm c:0pF..=0pF sample:0.4032us every:4312.27us => weak 745.28ns
+ntc side:high bits:10 off:7.25 r:200ohm count:72 rows:0degC/3328.4ohm..=3395.7ohm,1degC/3157.4ohm..=3221.2ohm,11degC/1901.6ohm..=1940ohm,21degC/1185.4ohm..=1209.4ohm,41degC/504.19ohm..=514.37ohm,61degC/237.55ohm..=242.35ohm => 1degC 11degC
+ntc side:low bits:12 off:20 r:99000ohm..=101000ohm count:3161 rows:0degC/368640ohm..=368640ohm,5degC/278700ohm..=278700ohm => 0degC 5degC
+chain bits:12 vref:5V step:2.2V r:5mohm gain:50 slew:9V/us..=11V/us t1:2500ns margin:50% => valid 6.4714us range 8.8A
+bridge qg:49.6nC..=74.4nC ioff:0.9A..=1.1A skew:0ns margin:50ns => 132.67ns fall 82.667ns
+ntc side:high bits:10 off:0 r:44650ohm..=49350ohm count:205 rows:-40degC/233470ohm..=238190ohm,-35degC/172210ohm..=175690ohm => -40degC -35degC
+chain bits:12 vref:5V step:1.25V r:10mohm gain:4.9..=5.1 slew:9V/us..=11V/us t1:250ns margin:100% => valid 1.0304us range 24.509A
+converter bits:8 csh:2pF rain:100ohm rsrc:100ohm c:8pF..=12pF sample:0.01414us every:0.2048us => weak 16ns
+ripple v:24V f:39.6kHz..=40.4kHz l:24uH..=36uH => 3.1566A
+amplifier r:9.5mohm..=10.5mohm gain:50 voff:0V bits:10 vref:3.234V..=3.366V off:1.25 => scale 1.9047 2.1053 offset 8.6503mA
+chain bits:12 vref:3.267V..=3.333V step:1.225V..=1.275V r:1mohm gain:20 slew:8.1V/us..=9.9V/us t1:1000ns margin:100% => valid 3.5186us range 61.25A
+ntc side:high bits:10 off:2 r:95000ohm..=105000ohm count:391 rows:0degC/368640ohm..=368640ohm,5degC/278700ohm..=278700ohm,30degC/79049ohm..=79049ohm,40degC/50520ohm..=50520ohm,65degC/18523ohm..=18523ohm,66degC/17849ohm..=17849ohm,91degC/7550.5ohm..=7550.5ohm,111degC/4112.3ohm..=4112.3ohm,136degC/2091.7ohm..=2091.7ohm => 5degC 30degC
+converter bits:12 csh:5pF rain:1500ohm rsrc:10ohm c:9pF..=11pF sample:0.02295us every:0.413696us => weak 76.6ns
+window f:10kHz max:98% dead:300ns valid:0.35us end:0.35us => fits
+window f:100kHz max:80% dead:50ns valid:0.9405us end:1.71us => late 950ns
+ntc side:low bits:10 off:7.25 r:470000ohm count:496 rows:0degC/368640ohm..=368640ohm,25degC/100000ohm..=100000ohm,35degC/62965ohm..=62965ohm,36degC/60218ohm..=60218ohm => none
+bus v:1.71V..=1.89V r:950ohm..=1050ohm c:50pF leak:10uA => 45.107ns
+ntc side:low bits:12 off:20 r:446500ohm..=493500ohm count:3510 rows:-40degC/4018600ohm..=4018600ohm,-35degC/2815800ohm..=2815800ohm => none
+ntc side:low bits:10 off:0 r:10000ohm count:969 rows:-40degC/381770ohm..=421950ohm,-35degC/267500ohm..=295660ohm,-30degC/190190ohm..=210210ohm,-29degC/177950ohm..=196680ohm,-28degC/166590ohm..=184120ohm,-27degC/156030ohm..=172450ohm => -30degC -27degC
+bus v:3.135V..=3.465V r:330ohm c:45pF..=135pF => 37.748ns
+window f:100kHz max:90% dead:105ns valid:0.711us end:0.711us => early 395ns
+amplifier r:99mohm..=101mohm gain:19.6..=20.4 voff:4mV bits:10 vref:3.234V..=3.366V off:1.25 => scale 0.4853 0.5154 offset 42.522mA
+amplifier r:4.95mohm..=5.05mohm gain:49..=51 voff:0.5mV bits:12 vref:3.3V off:0.25 => scale 3.8827 4.1229 offset 101.85mA
+bridge qg:2.4nC..=3.6nC ioff:2A skew:150ns margin:0ns => 151.8ns fall 151.8ns
+converter bits:10 csh:2pF rain:1500ohm rsrc:100ohm c:4.5pF..=5.5pF sample:0.03737us every:8.192us => weak 37.5ns
+divider top:990ohm..=1010ohm bottom:10000ohm leak:50nA bits:10 vref:4.9V..=5.1V off:0.25 => scale 1.099 1.101 offset 1.4214mV rsrc 917.35ohm
+converter bits:12 csh:5pF rain:1000ohm rsrc:2200ohm c:37600pF..=56400pF sample:0.25us every:27.0336us => weak 1.241ms
+ripple v:12V f:9.9kHz..=10.1kHz l:9uH..=11uH => 16.836A
+divider top:99000ohm..=101000ohm bottom:47000ohm leak:5uA bits:10 vref:3.3V off:0.25 => scale 3.1063 3.149 offset 507.54mV rsrc 32.075kohm
+window f:40kHz max:95% dead:50ns valid:0.6325us end:1.035us => early 575ns
+amplifier r:99mohm..=101mohm gain:20 voff:0V bits:10 vref:3.3V off:0.25 => scale 0.495 0.5051 offset 406.91uA
+chain bits:10 vref:4.95V..=5.05V step:2.156V..=2.244V r:4.95mohm..=5.05mohm gain:39.8..=40.2 slew:0.45V/us..=0.55V/us t1:2000ns margin:50% => valid 11.481us range 10.62A
+amplifier r:5mohm gain:49..=51 voff:4mV bits:12 vref:3.3V off:0.25 => scale 3.9215 4.0817 offset 800.83mA
+chain bits:12 vref:3.3V step:1.372V..=1.428V r:0.5mohm gain:5 slew:0.45V/us..=0.55V/us t1:25ns margin:100% => valid 6.4279us range 548.8A
+ntc side:low bits:12 off:2 r:9500ohm..=10500ohm count:3016 rows:0degC/27941ohm..=28506ohm,10degC/18049ohm..=18414ohm,11degC/17307ohm..=17656ohm,36degC/6613.8ohm..=6747.4ohm,56degC/3403.6ohm..=3472.4ohm,57degC/3299.4ohm..=3366ohm => none
+amplifier r:0.95mohm..=1.05mohm gain:20 voff:0V bits:12 vref:3.234V..=3.366V off:1.25 => scale 47.619 52.632 offset 54.065mA
+bridge qg:3nC ioff:0.35A..=0.65A skew:0ns => 28.572ns fall 8.5715ns
+ripple v:12V f:39.6kHz..=40.4kHz l:10uH => 3.7879A
+ntc side:high bits:10 off:7.25 r:990ohm..=1010ohm count:49 rows:-40degC/23583ohm..=23583ohm,-30degC/12992ohm..=12992ohm,-20degC/7502.2ohm..=7502.2ohm,5degC/2259.5ohm..=2259.5ohm,6degC/2163.2ohm..=2163.2ohm,26degC/962.81ohm..=962.81ohm => none
+converter bits:12 csh:14pF rain:6000ohm rsrc:1000ohm c:9000pF..=11000pF sample:0.8484us every:115.835us => weak 110.98us
+ripple v:30V f:20kHz l:376uH..=564uH => 498.68mA
+bridge qg:3nC ioff:0.9A..=1.1A skew:10ns margin:50ns => 63.334ns fall 13.334ns
+chain bits:10 vref:3.267V..=3.333V step:1.225V..=1.275V r:0.5mohm gain:39.8..=40.2 slew:20V/us t1:1200ns margin:50% => valid 2.4372us range 60.945A
+ntc side:low bits:10 off:20 r:990ohm..=1010ohm count:168 rows:0degC/3502.1ohm..=3870.7ohm,5degC/2647.6ohm..=2926.3ohm,10degC/2021.5ohm..=2234.3ohm,30degC/750.96ohm..=830.01ohm,31degC/717.13ohm..=792.62ohm,56degC/248.13ohm..=274.24ohm,57degC/238.61ohm..=263.73ohm,62degC/196.92ohm..=217.64ohm,72degC/136.37ohm..=150.73ohm => 57degC 72degC
+bus v:3.234V..=3.366V r:4465ohm..=4935ohm c:5pF..=15pF leak:50uA => 75.903ns
+ntc side:low bits:10 off:0 r:9900ohm..=10100ohm count:21 rows:0degC/35021ohm..=38707ohm,5degC/26476ohm..=29263ohm,25degC/9500ohm..=10500ohm,50degC/3153.5ohm..=3485.4ohm,70degC/1465.2ohm..=1619.4ohm,95degC/631.87ohm..=698.38ohm,100degC/541.31ohm..=598.29ohm,105degC/465.64ohm..=514.65ohm,125degC/264.77ohm..=292.64ohm => none
+converter bits:12 csh:2pF rain:1000ohm rsrc:2200ohm c:90000pF..=110000pF sample:0.04us every:36.4052us => fits 1.25
+amplifier r:10mohm gain:19.6..=20.4 voff:4mV bits:10 vref:3.234V..=3.366V off:0.25 => scale 4.9019 5.1021 offset 404.2mA
+amplifier r:95mohm..=105mohm gain:99.5..=100.5 voff:0.1mV bits:10 vref:3.234V..=3.366V off:0.25 => scale 0.0947 0.1058 offset 1.1396mA
+amplifier r:9.9mohm..=10.1mohm gain:20 voff:0V bits:12 vref:3.234V..=3.366V off:1.25 => scale 4.9504 5.0506 offset 5.188mA
+window f:20kHz max:95% dead:300ns valid:1.045us end:0.855us => early 950ns
+window f:20kHz max:50% dead:105ns valid:6.1975us end:11.1555us => fits
+window f:40kHz max:88% dead:50ns valid:1.4355us end:1.595us => late 1.45us
+amplifier r:9.5mohm..=10.5mohm gain:49.75..=50.25 voff:0.5mV bits:10 vref:3.3V off:0.25 => scale 1.8952 2.1159 offset 54.337mA
+divider top:2178ohm..=2222ohm bottom:4700ohm leak:0A bits:8 vref:3.3V off:1.25 => scale 1.4634 1.4728 offset 23.732mV rsrc 1.5088kohm
+converter bits:12 csh:5pF rain:100ohm rsrc:2200ohm c:10pF sample:0.4355us every:90.2021us => fits 0.25
+bridge qg:62nC ioff:0.084A..=0.156A skew:40ns margin:0ns => 778.1ns fall 778.1ns
+converter bits:12 csh:5pF rain:100ohm rsrc:10000ohm c:0pF..=0pF sample:0.1515us every:122.88us => weak 505ns
+window f:100kHz max:98% dead:300ns valid:0.01us end:0.01us => early 0s
+ntc side:high bits:10 off:2 r:950ohm..=1050ohm count:205 rows:-20degC/7502.2ohm..=7502.2ohm,-10degC/4516.8ohm..=4516.8ohm,0degC/2822.4ohm..=2822.4ohm,20degC/1213.3ohm..=1213.3ohm => -10degC 0degC
+ntc side:high bits:10 off:7.25 r:99000ohm..=101000ohm count:390 rows:-20degC/1260300ohm..=1260300ohm,5degC/278700ohm..=278700ohm,15degC/164000ohm..=164000ohm,20degC/127520ohm..=127520ohm,21degC/121390ohm..=121390ohm,31degC/75488ohm..=75488ohm,41degC/48384ohm..=48384ohm,66degC/17849ohm..=17849ohm,86degC/8882.6ohm..=8882.6ohm => 5degC 20degC
+bus v:1.71V..=1.89V r:4465ohm..=4935ohm c:8pF..=12pF leak:200uA => never
+chain bits:10 vref:3V step:1.25V r:9.9mohm..=10.1mohm gain:49.75..=50.25 slew:18V/us..=22V/us t1:1500ns margin:100% => valid 4.0841us range 2.4629A
+converter bits:14 csh:5pF rain:6000ohm rsrc:47000ohm c:4.5pF..=5.5pF sample:5.05us every:154010us => weak 5.8059us
+window f:10kHz max:88% dead:50ns valid:5.8905us end:6.545us => late 5.95us
+bus v:3.234V..=3.366V r:2178ohm..=2222ohm c:40pF..=60pF => 112.97ns
+bus v:2.375V..=2.625V r:4465ohm..=4935ohm c:200pF..=600pF => 2.5089us
+amplifier r:0.99mohm..=1.01mohm gain:99.5..=100.5 voff:0.5mV bits:12 vref:3.234V..=3.366V off:0.25 => scale 9.8517 10.152 offset 507.14mA
+ripple v:10.8V..=13.2V f:19kHz..=21kHz l:27uH..=33uH => 3.2164A
+ntc side:high bits:10 off:20 r:9900ohm..=10100ohm count:59 rows:-40degC/228760ohm..=242910ohm,-35degC/168730ohm..=179160ohm,-15degC/56189ohm..=59664ohm,-5degC/34482ohm..=36615ohm => none
+divider top:44650ohm..=49350ohm bottom:990000ohm..=1010000ohm leak:5uA bits:12 vref:4.9V..=5.1V off:1.25 => scale 1.0442 1.0499 offset 248.39mV rsrc 47.052kohm
+window f:40kHz max:80% dead:300ns valid:1.1us end:3.96us => late 2.2us
+ntc side:low bits:12 off:0 r:990ohm..=1010ohm count:1820 rows:0degC/3362.1ohm..=3362.1ohm,25degC/1000ohm..=1000ohm => none
+converter bits:10 csh:14pF rain:1500ohm rsrc:47000ohm c:4.5pF..=5.5pF sample:2.742us every:404.275us => weak 9.375us
+amplifier r:5mohm gain:99.5..=100.5 voff:0.1mV bits:10 vref:3.3V off:1.25 => scale 1.99 2.0101 offset 28.098mA
+window f:40kHz max:95% dead:50ns valid:0.6325us end:0.58075us => early 575ns
+converter bits:10 csh:5pF rain:100ohm rsrc:100ohm c:16pF..=24pF sample:0.045us every:0.3072us => fits 0.25
+amplifier r:1mohm gain:99.5..=100.5 voff:0V bits:12 vref:3.234V..=3.366V off:0.25 => scale 9.9502 10.051 offset 2.0648mA
+ripple v:10.8V..=13.2V f:19kHz..=21kHz l:24uH..=36uH => 3.6185A
+chain bits:12 vref:4.95V..=5.05V step:1.4V r:4.95mohm..=5.05mohm gain:19.9..=20.1 slew:20V/us t1:100ns => valid 223.2ns range 13.792A
+converter bits:12 csh:5pF rain:100ohm rsrc:1000ohm c:90000pF..=110000pF sample:0.025us every:819.2us => fits 1.25
+converter bits:10 csh:14pF rain:1500ohm rsrc:470000ohm c:0pF..=0pF sample:59.409us every:4042.75us => weak 66.01us
+window f:20kHz max:88% dead:105ns valid:1.4475us end:2.6055us => fits
+converter bits:12 csh:14pF rain:6000ohm rsrc:4700ohm c:500000pF..=1500000pF sample:4.2us every:1078.07us => fits 1.25
+amplifier r:4.95mohm..=5.05mohm gain:5 voff:0.1mV bits:10 vref:3.234V..=3.366V off:0.25 => scale 39.603 40.405 offset 53.406mA
+bridge qg:96nC..=144nC ioff:0.12A skew:40ns margin:50ns => 1.29us fall 1.24us
+ntc side:low bits:12 off:2 r:10000ohm count:3920 rows:-40degC/228760ohm..=242910ohm,-30degC/126020ohm..=133810ohm,-29degC/119040ohm..=126410ohm,-24degC/90168ohm..=95745ohm => -40degC -30degC
+ntc side:high bits:10 off:7.25 r:100000ohm count:324 rows:0degC/268130ohm..=296350ohm,5degC/214650ohm..=237250ohm => none
+window f:40kHz max:90% dead:300ns valid:0.855us end:0.475us => fits
+bridge qg:2.4nC..=3.6nC ioff:1.8A..=2.2A skew:40ns => 62ns fall 42ns
+window f:20kHz max:88% dead:50ns valid:5.31us end:5.31us => early 2.95us
+divider top:470000ohm bottom:9900ohm..=10100ohm leak:50nA bits:10 vref:1.078V..=1.122V off:1.25 => scale 47.534 48.475 offset 89.893mV rsrc 9.8876kohm
+converter bits:8 csh:5pF rain:6000ohm rsrc:100000ohm c:47000pF sample:1.5us every:512us => fits 1.25
+ntc side:high bits:12 off:20 r:1900ohm..=2100ohm count:21 rows:-40degC/381770ohm..=421950ohm,-35degC/267500ohm..=295660ohm => none
+bus v:4.9V..=5.1V r:2178ohm..=2222ohm c:50pF leak:50uA => 99.208ns
+divider top:470000ohm bottom:95000ohm..=105000ohm leak:5uA bits:10 vref:1.1V off:0.25 => scale 5.4761 5.9474 offset 2.3516V rsrc 85.827kohm
+ripple v:27V..=33V f:19kHz..=21kHz l:470uH => 461.93mA
+divider top:4465ohm..=4935ohm bottom:990000ohm..=1010000ohm leak:0A bits:10 vref:1.1V off:1.25 => scale 1.0044 1.005 offset 1.3495mV rsrc 4.9111kohm
+divider top:1000ohm bottom:446500ohm..=493500ohm leak:0A bits:10 vref:1.1V off:1.25 => scale 1.002 1.0023 offset 1.3458mV rsrc 997.98ohm
+amplifier r:1mohm gain:4.975..=5.025 voff:0.5mV bits:10 vref:3.234V..=3.366V off:0.25 => scale 199 201.01 offset 665.19mA
+converter bits:12 csh:5pF rain:100ohm rsrc:470000ohm c:31.1149pF..=46.6723pF sample:216.62us every:385024us => weak 242.87us
+bridge qg:120nC ioff:0.12A skew:40ns margin:0ns => 1.04us fall 1.04us
+bus v:1.764V..=1.836V r:2090ohm..=2310ohm c:320pF..=480pF leak:10uA => 968.04ns
+converter bits:10 csh:14pF rain:6000ohm rsrc:10ohm c:27.6128pF..=33.7489pF sample:0.886691us every:0.886691us => fits 0.25
+window f:40kHz max:90% dead:105ns valid:1.0305us end:1.2595us => late 1.145us
+converter bits:12 csh:5pF rain:100ohm rsrc:47000ohm c:50000pF..=150000pF sample:0.01us every:3850.24us => fits 1.25
+chain bits:12 vref:3.3V step:2.156V..=2.244V r:0.495mohm..=0.505mohm gain:19.6..=20.4 slew:0.45V/us..=0.55V/us t1:600ns margin:100% => valid 12.041us range 209.27A
+ripple v:24V f:19.8kHz..=20.2kHz l:80uH..=120uH => 1.894A
+amplifier r:0.5mohm gain:19.9..=20.1 voff:0.5mV bits:12 vref:3.234V..=3.366V off:0.25 => scale 99.502 100.51 offset 1.0207A
+bridge qg:62nC ioff:2A skew:0ns margin:0ns => 31ns fall 31ns
+amplifier r:95mohm..=105mohm gain:4.975..=5.025 voff:0.1mV bits:10 vref:3.234V..=3.366V off:0.25 => scale 1.8952 2.1159 offset 2.7914mA
+ntc side:high bits:10 off:0 r:19000ohm..=21000ohm count:83 rows:0degC/336210ohm..=336210ohm,25degC/100000ohm..=100000ohm,50degC/35882ohm..=35882ohm,75degC/14917ohm..=14917ohm => 0degC 25degC
+ntc side:high bits:10 off:2 r:446500ohm..=493500ohm count:279 rows:-20degC/1043300ohm..=1064400ohm,-19degC/981180ohm..=1001000ohm,6degC/243920ohm..=248850ohm,31degC/76231ohm..=77771ohm => none
+window f:40kHz max:95% dead:300ns valid:0.2925us end:0.2925us => fits
+ripple v:30V f:9.5kHz..=10.5kHz l:80uH..=120uH => 4.9343A
+ntc side:low bits:10 off:7.25 r:46530ohm..=47470ohm count:937 rows:-40degC/516030ohm..=547950ohm,-15degC/88310ohm..=93772ohm,-14degC/82874ohm..=88001ohm,-9degC/60758ohm..=64516ohm,-4degC/45061ohm..=47848ohm,16degC/15117ohm..=16052ohm,21degC/11775ohm..=12503ohm,31degC/7322.3ohm..=7775.2ohm,51degC/3091.9ohm..=3283.1ohm => none
+bus v:1.764V..=1.836V r:313.5ohm..=346.5ohm c:5pF..=15pF leak:1uA => 4.4058ns
+converter bits:12 csh:14pF rain:1500ohm rsrc:10000ohm c:0pF..=0pF sample:1.449us every:344.064us => weak 1.61us
+converter bits:12 csh:5pF rain:1500ohm rsrc:47000ohm c:0pF sample:2.44925us every:1944.37us => fits 0.25
+converter bits:12 csh:5pF rain:100ohm rsrc:2200ohm c:800pF..=1200pF sample:0.00505us every:27.0336us => weak 26.515us
+bus v:2.45V..=2.55V r:4653ohm..=4747ohm c:320pF..=480pF leak:10uA => 2.0188us
+bridge qg:10nC ioff:0.108A..=0.132A skew:150ns margin:50ns => 292.6ns fall 242.6ns
+ntc side:low bits:10 off:20 r:44650ohm..=49350ohm count:619 rows:-20degC/119720ohm..=132330ohm,5degC/26476ohm..=29263ohm => -20degC 5degC
+window f:10kHz max:98% dead:300ns valid:0.63us end:0.35us => fits
+converter bits:12 csh:14pF rain:1000ohm rsrc:47000ohm c:17.9804pF..=26.9707pF sample:25.9253us every:10780.7us => fits 0.25
+ntc side:low bits:12 off:0 r:1000ohm count:789 rows:0degC/2681.3ohm..=2963.5ohm,5degC/2146.5ohm..=2372.5ohm,25degC/950ohm..=1050ohm,45degC/465.82ohm..=514.86ohm,50degC/395.21ohm..=436.81ohm,75degC/186.48ohm..=206.11ohm,80degC/162.53ohm..=179.64ohm,100degC/97.31ohm..=107.55ohm,125degC/55.1ohm..=60.9ohm => 50degC 75degC
+chain bits:10 vref:3.267V..=3.333V step:1.25V r:0.495mohm..=0.505mohm gain:19.9..=20.1 slew:20V/us t1:1000ns margin:50% => valid 2.0386us range 123.14A
+divider top:990ohm..=1010ohm bottom:9900ohm..=10100ohm leak:50nA bits:8 vref:4.9V..=5.1V off:0.25 => scale 1.098 1.1021 offset 5.5391mV rsrc 918.19ohm
+amplifier r:4.75mohm..=5.25mohm gain:49..=51 voff:4mV bits:10 vref:3.3V off:0.25 => scale 3.7348 4.2965 offset 845.57mA
+converter bits:12 csh:5pF rain:100ohm rsrc:47000ohm c:38.6991pF..=47.2989pF sample:22.7902us every:3850.24us => weak 24.586us
+chain bits:12 vref:2.97V..=3.03V step:1.225V..=1.275V r:9.9mohm..=10.1mohm gain:9.8..=10.2 slew:10V/us t1:500ns => valid 938.78ns range 11.89A
+ripple v:43.2V..=52.8V f:38kHz..=42kHz l:10uH => 17.369A
+ntc side:low bits:10 off:2 r:950ohm..=1050ohm count:495 rows:0degC/3575.8ohm..=3797ohm,5degC/2703.4ohm..=2870.6ohm,10degC/2064.1ohm..=2191.8ohm,11degC/1957.9ohm..=2079ohm,12degC/1857.8ohm..=1972.7ohm,17degC/1437ohm..=1525.9ohm,27degC/882.11ohm..=936.67ohm,47degC/364.22ohm..=386.75ohm,67degC/166.87ohm..=177.19ohm => 17degC 47degC
+converter bits:14 csh:5pF rain:100ohm rsrc:10ohm c:900pF..=1100pF sample:0.01us every:32.768us => weak 128.1ns
+converter bits:8 csh:5pF rain:1500ohm rsrc:47000ohm c:47000pF sample:0.15us every:36.096us => weak 22.093ms
+divider top:100000ohm bottom:950ohm..=1050ohm leak:5uA bits:12 vref:5V off:1.25 => scale 96.238 106.27 offset 662.15mV rsrc 1.0391kohm
+bus v:4.75V..=5.25V r:2178ohm..=2222ohm c:200pF leak:1uA => 376.94ns
+ripple v:24V f:20kHz l:27uH..=33uH => 5.5556A
+ripple v:24V f:19.8kHz..=20.2kHz l:423uH..=517uH => 358.2mA
+bridge qg:10nC ioff:1A skew:10ns => 40ns fall 20ns
+ripple v:30V f:40kHz l:90uH..=110uH => 1.0417A
+bus v:4.9V..=5.1V r:4700ohm c:5pF..=15pF leak:10uA => 61.053ns
+bus v:3.135V..=3.465V r:326.7ohm..=333.3ohm c:10pF => 2.8241ns
+bridge qg:49.6nC..=74.4nC ioff:0.5A skew:10ns => 178.8ns fall 158.8ns
+converter bits:12 csh:2pF rain:6000ohm rsrc:220ohm c:14.465pF..=43.3949pF sample:0.0564138us every:1.08134us => weak 219.87ns
+converter bits:8 csh:5pF rain:1500ohm rsrc:4700ohm c:22.9305pF..=28.0262pF sample:2.26123us every:3.6096us => fits 0.25
+converter bits:12 csh:14pF rain:1000ohm rsrc:1000000ohm c:10000pF sample:0.28us every:2293760us => weak 100.15ms
+chain bits:12 vref:3.3V step:1.25V r:0.495mohm..=0.505mohm gain:4.975..=5.025 slew:18V/us..=22V/us t1:25ns margin:50% => valid 164ns range 492.58A
+converter bits:14 csh:5pF rain:100ohm rsrc:220ohm c:10000pF sample:0.0015us every:36.4052us => weak 24.417us
+ntc side:high bits:12 off:7.25 r:465300ohm..=474700ohm count:1478 rows:-20degC/1053800ohm..=1053800ohm,-15degC/778980ohm..=778980ohm => -20degC -15degC
+divider top:9900ohm..=10100ohm bottom:2178ohm..=2222ohm leak:50nA bits:8 vref:1.078V..=1.122V off:0.25 => scale 5.4554 5.6373 offset 6.6818mV rsrc 1.8214kohm
+window f:10kHz max:95% dead:105ns valid:2.6345us end:4.311us => early 2.395us
+ntc side:low bits:12 off:20 r:95000ohm..=105000ohm count:2994 rows:0degC/336210ohm..=336210ohm,25degC/100000ohm..=100000ohm => 0degC 25degC
+ntc side:low bits:10 off:0 r:1000ohm count:792 rows:-20degC/7127.1ohm..=7877.3ohm,-15degC/5503ohm..=6082.3ohm,-5degC/3377.1ohm..=3732.6ohm,-4degC/3222.6ohm..=3561.8ohm,1degC/2562.9ohm..=2832.7ohm,11degC/1660.7ohm..=1835.5ohm => -15degC 1degC
+divider top:4700ohm bottom:100000ohm leak:50nA bits:10 vref:4.9V..=5.1V off:1.25 => scale 1.047 1.047 offset 6.7532mV rsrc 4.4891kohm
+window f:10kHz max:98% dead:50ns valid:0.9405us end:1.045us => late 950ns
+bus v:4.75V..=5.25V r:4465ohm..=4935ohm c:320pF..=480pF => 2.0071us
+window f:40kHz max:88% dead:50ns valid:1.4645us end:2.61us => early 1.45us
+window f:100kHz max:80% dead:300ns valid:0.63us end:0.77us => late 700ns
+converter bits:14 csh:5pF rain:1500ohm rsrc:10000ohm c:0pF..=0pF sample:0.7475us every:3276.8us => fits 0.25
+converter bits:12 csh:2pF rain:1500ohm rsrc:1000ohm c:16.0048pF sample:0.220551us every:4.9152us => fits 0.25
+converter bits:12 csh:2pF rain:6000ohm rsrc:4700ohm c:8pF..=12pF sample:0.2052us every:61.6038us => weak 778ns
+ripple v:43.2V..=52.8V f:9.9kHz..=10.1kHz l:8uH..=12uH => 83.334A
+window f:20kHz max:80% dead:300ns valid:2.35us end:8.46us => late 4.7us
+# converters with a sample time a little below and above the limit
+converter bits:14 csh:5pF rain:1000ohm rsrc:10000ohm c:0pF sample:0.56117197us every:3.0498476us => weak 609.97ns
+converter bits:14 csh:5pF rain:1000ohm rsrc:10000ohm c:0pF sample:0.60386983us every:3.0498476us => weak 609.97ns
+converter bits:14 csh:5pF rain:1000ohm rsrc:10000ohm c:0pF sample:0.61003052us every:3.0498476us => fits 0.25
+converter bits:14 csh:5pF rain:1000ohm rsrc:100000ohm c:0pF sample:5.152579us every:28.003146us => weak 5.6007us
+converter bits:14 csh:5pF rain:1000ohm rsrc:100000ohm c:0pF sample:5.544623us every:28.003146us => weak 5.6007us
+converter bits:14 csh:5pF rain:1000ohm rsrc:100000ohm c:0pF sample:5.6011894us every:28.003146us => fits 0.25
+converter bits:14 csh:5pF rain:1000ohm rsrc:10000ohm c:10pF sample:1.5814846us every:8.5950252us => weak 1.7191us
+converter bits:14 csh:5pF rain:1000ohm rsrc:10000ohm c:10pF sample:1.701815us every:8.5950252us => weak 1.7191us
+converter bits:14 csh:5pF rain:1000ohm rsrc:10000ohm c:10pF sample:1.7191769us every:8.5950252us => fits 0.25
+converter bits:14 csh:14pF rain:6000ohm rsrc:1000ohm c:5pF sample:1.050922us every:5.7115328us => weak 1.1424us
+converter bits:14 csh:14pF rain:6000ohm rsrc:1000ohm c:5pF sample:1.1308835us every:5.7115328us => weak 1.1424us
+converter bits:14 csh:14pF rain:6000ohm rsrc:1000ohm c:5pF sample:1.1424208us every:5.7115328us => fits 0.25
+converter bits:14 csh:5pF rain:1500ohm rsrc:47000ohm c:2pF sample:3.4333521us every:18.659522us => weak 3.732us
+converter bits:14 csh:5pF rain:1500ohm rsrc:47000ohm c:2pF sample:3.6945854us every:18.659522us => weak 3.732us
+converter bits:14 csh:5pF rain:1500ohm rsrc:47000ohm c:2pF sample:3.7322777us every:18.659522us => fits 0.25
+converter bits:16 csh:5pF rain:1000ohm rsrc:10000ohm c:0pF sample:0.63131846us every:3.4310786us => weak 686.22ns
+converter bits:16 csh:5pF rain:1000ohm rsrc:10000ohm c:0pF sample:0.67935356us every:3.4310786us => weak 686.22ns
+converter bits:16 csh:5pF rain:1000ohm rsrc:10000ohm c:0pF sample:0.68628434us every:3.4310786us => fits 0.25
+converter bits:16 csh:5pF rain:1000ohm rsrc:100000ohm c:0pF sample:5.7966513us every:31.50354us => weak 6.3008us
+converter bits:16 csh:5pF rain:1000ohm rsrc:100000ohm c:0pF sample:6.2377009us every:31.50354us => weak 6.3008us
+converter bits:16 csh:5pF rain:1000ohm rsrc:100000ohm c:0pF sample:6.301338us every:31.50354us => fits 0.25
+converter bits:16 csh:5pF rain:1000ohm rsrc:10000ohm c:10pF sample:1.7791702us every:9.6694033us => weak 1.9339us
+converter bits:16 csh:5pF rain:1000ohm rsrc:10000ohm c:10pF sample:1.9145419us every:9.6694033us => weak 1.9339us
+converter bits:16 csh:5pF rain:1000ohm rsrc:10000ohm c:10pF sample:1.934074us every:9.6694033us => fits 0.25
+converter bits:16 csh:14pF rain:6000ohm rsrc:1000ohm c:5pF sample:1.1822873us every:6.4254745us => weak 1.2851us
+converter bits:16 csh:14pF rain:6000ohm rsrc:1000ohm c:5pF sample:1.2722439us every:6.4254745us => weak 1.2851us
+converter bits:16 csh:14pF rain:6000ohm rsrc:1000ohm c:5pF sample:1.2852234us every:6.4254745us => fits 0.25
+converter bits:16 csh:5pF rain:1500ohm rsrc:47000ohm c:2pF sample:3.8625211us every:20.991963us => weak 4.1984us
+converter bits:16 csh:5pF rain:1500ohm rsrc:47000ohm c:2pF sample:4.1564086us every:20.991963us => weak 4.1984us
+converter bits:16 csh:5pF rain:1500ohm rsrc:47000ohm c:2pF sample:4.1988124us every:20.991963us => fits 0.25
+# thermistors on the side of the reference
+ntc side:high bits:12 off:2 r:446500ohm..=493500ohm count:3825 rows:0degC/282240ohm..=282240ohm,5degC/225950ohm..=225950ohm,25degC/100000ohm..=100000ohm,50degC/41601ohm..=41601ohm => none
+ntc side:high bits:10 off:7.25 r:9500ohm..=10500ohm count:114 rows:-20degC/119720ohm..=132330ohm,-15degC/86489ohm..=95593ohm,-14degC/81166ohm..=89709ohm,-4degC/44131ohm..=48777ohm,-3degC/41626ohm..=46008ohm,2degC/31276ohm..=34568ohm => -20degC -4degC
+ntc side:high bits:10 off:20 r:19800ohm..=20200ohm count:37 rows:-20degC/1247600ohm..=1272900ohm,-10degC/659200ohm..=672520ohm,-9degC/620110ohm..=632640ohm,16degC/154290ohm..=157400ohm,26degC/94393ohm..=96300ohm,27degC/90029ohm..=91848ohm => -20degC 16degC
+ntc side:high bits:12 off:0 r:990ohm..=1010ohm count:1718 rows:0degC/3328.4ohm..=3395.7ohm,20degC/1241ohm..=1266.1ohm => 0degC 20degC
+ntc side:high bits:12 off:2 r:4653ohm..=4747ohm count:3101 rows:0degC/2737.7ohm..=2907ohm,20degC/1176.9ohm..=1249.7ohm => 0degC 20degC
+ntc side:high bits:12 off:7.25 r:950ohm..=1050ohm count:330 rows:-20degC/12603ohm..=12603ohm,-10degC/6658.6ohm..=6658.6ohm,0degC/3686.4ohm..=3686.4ohm,1degC/3483ohm..=3483ohm => -20degC -10degC
+ntc side:high bits:12 off:20 r:465300ohm..=474700ohm count:2444 rows:0degC/350210ohm..=387070ohm,25degC/95000ohm..=105000ohm => 0degC 25degC
+ntc side:high bits:10 off:0 r:990ohm..=1010ohm count:44 rows:-40degC/23347ohm..=23819ohm,-35degC/17221ohm..=17569ohm => -40degC -35degC
+ntc side:high bits:10 off:2 r:99000ohm..=101000ohm count:264 rows:0degC/350210ohm..=387070ohm,10degC/202150ohm..=223430ohm => 0degC 10degC
+ntc side:high bits:10 off:7.25 r:19800ohm..=20200ohm count:11 rows:-40degC/2358300ohm..=2358300ohm,-15degC/579260ohm..=579260ohm => none
+ntc side:high bits:10 off:20 r:950ohm..=1050ohm count:92 rows:-20degC/11972ohm..=13233ohm,-15degC/8648.9ohm..=9559.3ohm,-10degC/6325.7ohm..=6991.6ohm,0degC/3502.1ohm..=3870.7ohm => none
+ntc side:high bits:12 off:0 r:990ohm..=1010ohm count:1137 rows:0degC/3261.2ohm..=3462.9ohm,10degC/1956.9ohm..=2078ohm => 0degC 10degC
+ntc side:high bits:10 off:2 r:19000ohm..=21000ohm count:117 rows:0degC/350210ohm..=387070ohm,1degC/330880ohm..=365710ohm,21degC/115320ohm..=127460ohm,31degC/71713ohm..=79262ohm,56degC/24813ohm..=27424ohm,57degC/23861ohm..=26373ohm => 1degC 21degC
+ntc side:high bits:10 off:7.25 r:9500ohm..=10500ohm count:103 rows:-20degC/100120ohm..=110650ohm,-10degC/55333ohm..=61158ohm,10degC/19166ohm..=21183ohm,30degC/7635.3ohm..=8439ohm => none
+ntc side:high bits:12 off:20 r:9900ohm..=10100ohm count:1359 rows:0degC/27941ohm..=28506ohm,10degC/18049ohm..=18414ohm => 0degC 10degC
+ntc side:high bits:10 off:0 r:9500ohm..=10500ohm count:528 rows:0degC/26813ohm..=29635ohm,10degC/17320ohm..=19143ohm,15degC/14079ohm..=15562ohm,20degC/11527ohm..=12740ohm,21degC/11083ohm..=12250ohm,26degC/9146.7ohm..=10110ohm,51degC/3826.6ohm..=4229.4ohm,56degC/3266.1ohm..=3609.9ohm,76degC/1813.7ohm..=2004.6ohm => 21degC 51degC
+ntc side:high bits:12 off:2 r:198ohm..=202ohm count:74 rows:-20degC/12603ohm..=12603ohm,-10degC/6658.6ohm..=6658.6ohm,-5degC/4927.2ohm..=4927.2ohm,-4degC/4645.4ohm..=4645.4ohm,-3degC/4381.7ohm..=4381.7ohm,7degC/2499ohm..=2499ohm => -20degC -10degC
+ntc side:high bits:10 off:7.25 r:19800ohm..=20200ohm count:27 rows:-40degC/2240400ohm..=2476200ohm,-15degC/550300ohm..=608230ohm,5degC/214650ohm..=237250ohm,25degC/95000ohm..=105000ohm,30degC/78799ohm..=87093ohm,31degC/75962ohm..=83958ohm => -40degC 5degC
+ntc side:high bits:10 off:20 r:9900ohm..=10100ohm count:257 rows:0degC/36864ohm..=36864ohm,10degC/21279ohm..=21279ohm,11degC/20184ohm..=20184ohm,12degC/19153ohm..=19153ohm => 0degC 10degC
+ntc side:high bits:10 off:0 r:1900ohm..=2100ohm count:8 rows:-40degC/531990ohm..=531990ohm,-15degC/91041ohm..=91041ohm,-14degC/85437ohm..=85437ohm,-13degC/80218ohm..=80218ohm,-3degC/43817ohm..=43817ohm,-2degC/41347ohm..=41347ohm => -40degC -15degC
+ntc side:high bits:10 off:2 r:4653ohm..=4747ohm count:421 rows:-20degC/7427.1ohm..=7577.2ohm,0degC/2794.1ohm..=2850.6ohm,10degC/1804.9ohm..=1841.4ohm,15degC/1467.2ohm..=1496.9ohm,25degC/990ohm..=1010ohm,50degC/411.85ohm..=420.17ohm => -20degC 0degC
+ntc side:high bits:12 off:7.25 r:99000ohm..=101000ohm count:594 rows:-20degC/1053800ohm..=1053800ohm,-10degC/582460ohm..=582460ohm,-9degC/550280ohm..=550280ohm,-8degC/520110ohm..=520110ohm => -20degC -9degC
+ntc side:high bits:10 off:20 r:1980ohm..=2020ohm count:9 rows:-40degC/233470ohm..=238190ohm,-39degC/219460ohm..=223890ohm,-19degC/70470ohm..=71894ohm,-9degC/42594ohm..=43455ohm => none
+ntc side:high bits:10 off:0 r:99000ohm..=101000ohm count:308 rows:0degC/273770ohm..=290700ohm,5degC/219170ohm..=232730ohm,6degC/209830ohm..=222810ohm,26degC/93393ohm..=99170ohm,36degC/64802ohm..=68811ohm,61degC/28598ohm..=30367ohm,86degC/14143ohm..=15018ohm,91degC/12429ohm..=13198ohm,111degC/7665.9ohm..=8140.1ohm => 0degC 6degC
+ntc side:high bits:10 off:2 r:950ohm..=1050ohm count:513 rows:0degC/2794.1ohm..=2850.6ohm,5degC/2236.9ohm..=2282.1ohm,6degC/2141.6ohm..=2184.9ohm,11degC/1730.7ohm..=1765.6ohm,16degC/1408.9ohm..=1437.4ohm,36degC/661.38ohm..=674.74ohm,56degC/340.36ohm..=347.24ohm,81degC/164.86ohm..=168.19ohm,82degC/160.49ohm..=163.73ohm => 16degC 36degC
+ntc side:high bits:12 off:7.25 r:9900ohm..=10100ohm count:87 rows:-40degC/516030ohm..=547950ohm,-20degC/122240ohm..=129810ohm,5degC/27034ohm..=28706ohm,15degC/15908ohm..=16892ohm => -40degC -20degC
+ntc side:high bits:10 off:20 r:465300ohm..=474700ohm count:688 rows:0degC/268130ohm..=296350ohm,25degC/95000ohm..=105000ohm,35degC/65758ohm..=72680ohm,40degC/55194ohm..=61004ohm,45degC/46582ohm..=51486ohm,65degC/24850ohm..=27466ohm,85degC/14221ohm..=15717ohm,95degC/11005ohm..=12163ohm,96degC/10735ohm..=11865ohm => 0degC 25degC
+ntc side:high bits:12 off:0 r:99000ohm..=101000ohm count:155 rows:-40degC/5053900ohm..=5585900ohm,-30degC/2388000ohm..=2639400ohm,-10degC/632570ohm..=699160ohm,15degC/155800ohm..=172200ohm => -40degC -10degC
+ntc side:high bits:10 off:2 r:198ohm..=202ohm count:97 rows:0degC/2822.4ohm..=2822.4ohm,1degC/2697.8ohm..=2697.8ohm,26degC/962.81ohm..=962.81ohm,27degC/927.24ohm..=927.24ohm => 1degC 26degC
+ntc side:high bits:10 off:7.25 r:99000ohm..=101000ohm count:541 rows:0degC/368640ohm..=368640ohm,5degC/278700ohm..=278700ohm,30degC/79049ohm..=79049ohm,50degC/33195ohm..=33195ohm,60degC/22368ohm..=22368ohm,61degC/21530ohm..=21530ohm => 5degC 30degC
+ntc side:low bits:10 off:0 r:99000ohm..=101000ohm count:712 rows:0degC/279410ohm..=285060ohm,5degC/223690ohm..=228210ohm,6degC/214160ohm..=218490ohm,7degC/205100ohm..=209250ohm => 0degC 6degC
+ntc side:high bits:12 off:7.25 r:950ohm..=1050ohm count:176 rows:-40degC/23583ohm..=23583ohm,-35degC/17395ohm..=17395ohm,-34degC/16392ohm..=16392ohm,-24degC/9295.7ohm..=9295.7ohm,1degC/2697.8ohm..=2697.8ohm,26degC/962.81ohm..=962.81ohm => none
+ntc side:high bits:10 off:20 r:950ohm..=1050ohm count:180 rows:-20degC/10012ohm..=11065ohm,-10degC/5533.3ohm..=6115.8ohm,-5degC/4182.5ohm..=4622.7ohm,15degC/1504.5ohm..=1662.9ohm,35degC/618.03ohm..=683.08ohm,55degC/282.95ohm..=312.74ohm,56degC/272.79ohm..=301.51ohm,66degC/191.49ohm..=211.65ohm,86degC/100.11ohm..=110.65ohm => -20degC 15degC
+ntc side:high bits:12 off:0 r:19000ohm..=21000ohm count:258 rows:0degC/364950ohm..=372330ohm,5degC/275910ohm..=281480ohm,10degC/210660ohm..=214920ohm,11degC/199820ohm..=203860ohm => 0degC 10degC
+ntc side:high bits:12 off:7.25 r:9500ohm..=10500ohm count:1748 rows:0degC/26813ohm..=29635ohm,10degC/17320ohm..=19143ohm,15degC/14079ohm..=15562ohm,20degC/11527ohm..=12740ohm => none
+ntc side:high bits:10 off:0 r:19800ohm..=20200ohm count:17 rows:-20degC/1222400ohm..=1298100ohm,-10degC/645890ohm..=685840ohm,10degC/206410ohm..=219180ohm,30degC/76677ohm..=81420ohm => none
+ntc side:low bits:10 off:0 r:1900ohm..=2100ohm count:996 rows:-20degC/126030ohm..=126030ohm,-10degC/66586ohm..=66586ohm,-5degC/49272ohm..=49272ohm,-4degC/46454ohm..=46454ohm,16degC/15584ohm..=15584ohm,36degC/6021.8ohm..=6021.8ohm,37degC/5760.7ohm..=5760.7ohm,57degC/2511.7ohm..=2511.7ohm,62degC/2072.8ohm..=2072.8ohm => -20degC -5degC
+ntc side:high bits:10 off:0 r:1000ohm count:219 rows:0degC/3686.4ohm..=3686.4ohm,1degC/3483ohm..=3483ohm => none
+ntc side:high bits:10 off:2 r:190ohm..=210ohm count:19 rows:-20degC/12476ohm..=12729ohm,0degC/3649.5ohm..=3723.3ohm,25degC/990ohm..=1010ohm,30degC/782.58ohm..=798.39ohm,55degC/268.95ohm..=274.38ohm,75degC/127.81ohm..=130.39ohm => none
+ntc side:high bits:12 off:0 r:1980ohm..=2020ohm count:36 rows:-40degC/228760ohm..=242910ohm,-20degC/72771ohm..=77272ohm => none
+ntc side:high bits:10 off:2 r:19000ohm..=21000ohm count:74 rows:-20degC/1260300ohm..=1260300ohm,-15degC/910410ohm..=910410ohm,5degC/278700ohm..=278700ohm,15degC/164000ohm..=164000ohm,16degC/155840ohm..=155840ohm,17degC/148150ohm..=148150ohm,18degC/140880ohm..=140880ohm,43degC/44415ohm..=44415ohm,68degC/16584ohm..=16584ohm => -15degC 15degC
+ntc side:low bits:10 off:0 r:198ohm..=202ohm count:1012 rows:-40degC/23583ohm..=23583ohm,-35degC/17395ohm..=17395ohm,-34degC/16392ohm..=16392ohm,-33degC/15455ohm..=15455ohm => -40degC -33degC
+bridge qg:62nC ioff:2A => missing skew
+bridge qg:62nC skew:40ns => missing ioff
+bridge ioff:2A skew:40ns => missing qg
+bridge skew:40ns => missing qg ioff
+bridge qg:12nC ioff:0.9A..=1.1A => missing skew
+bridge qg:120nC ioff:4A margin:50ns => missing skew
+bridge qg:62nC ioff:2A skew:0ns => 51ns fall 31ns
+bridge qg:3nC ioff:1A => missing skew
+bridge qg:10nC ioff:0.5A => missing skew
+bridge qg:80nC ioff:1A..=2A margin:0ns => missing skew

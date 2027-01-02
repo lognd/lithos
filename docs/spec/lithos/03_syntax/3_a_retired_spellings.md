@@ -50,7 +50,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `fid`, `fid=`, `at fid covers [..]`, `open(fid)` | `fidelity`, `fidelity=`, `at fidelity covers [..]`, `open(fidelity)` | a printed key, spelled out |
 | `#rung=`, `#env=`, `lowering=`, `#fidelity=` subject keys | `#fit=<n>` on `#fit` subjects only; `fidelity=` derived on results | CANON K1 |
 | `gated_debt` | `gating_debt` | CANON K35 |
-| `valid_t:` (hematite), `state_box:` (fluorite) | `valid: { <axis>: a..=b, .. }` on any narrowed record; `R25901 outside_validity_domain` outside it | one validity box |
+| `valid_t:` (hematite), `state_box:` (fluorite) | `valid: { <axis>: a..=b, .. }` on any narrowed record; `R25901 temperature_not_covered` outside it | one validity box |
 | `from: a, to: b` or `path: a -> b` on a network element | element chain `a: K { .. } -> b: K { .. } -> ..;` in the net body | one edge spelling |
 | `assume_access`, `assume_timing`, `assume_persisted` | `assume(access: k, because: "..", expires: "..")`, `assume(persisted, because: "..", expires: "..")` | waiver forms |
 | `evidence: trace`, `evidence derived spice.transient(..)` | `evidence <binding>` (a named `derived` binding; `evidence derived <call>` only for a carry another verb writes, 3.6) | evidence clause |

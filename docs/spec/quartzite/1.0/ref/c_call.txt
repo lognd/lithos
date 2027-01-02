@@ -1,0 +1,673 @@
+# Headers of C functions with the places of their arguments (chapter 19). All answers were compared with those of clang 18.
+
+# ---- the first four words lie in registers, the others on the stack
+m4f fn nothing()
+= nothing
+m4f fn one(u32)
+= r0
+m4f fn four(u32, i32, u32, i32) -> u32
+= r0 r1 r2 r3 -> r0
+m4f fn five(u32, u32, u32, u32, u32)
+= r0 r1 r2 r3 sp+0
+m0 fn six(u32, u32, u32, u32, u32, i32)
+= r0 r1 r2 r3 sp+0 sp+4
+
+# ---- a pair begins with an even register and lies at a multiple of 8; what it leaves empty stays empty
+m4f fn pair(u64) -> u64
+= r0:r1 -> r0:r1
+m4f fn odd(u32, u64)
+= r0 r2:r3
+m0 fn odd(u32, u64)
+= r0 r2:r3
+m4f fn hole(u32, u64, u32)
+= r0 r2:r3 sp+0
+m4f fn no_room(u32, u32, u32, u64)
+= r0 r1 r2 sp+0
+m4f fn closed(u32, u32, u32, u64, u32)
+= r0 r1 r2 sp+0 sp+8
+m0 fn gap(u64, u64, u32, i64)
+= r0:r1 r2:r3 sp+0 sp+8
+
+# ---- floats have registers of their own
+m4f fn gain(f32, f32) -> f32
+= s0 s1 -> s0
+m4f fn mixed(u32, f32, u32, f32)
+= r0 s0 r1 s1
+m4f fn many(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, u32)
+= s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 r0
+m4f fn late(u32, u32, u32, u32, u32, f32, f32)
+= r0 r1 r2 r3 sp+0 s0 s1
+
+# ---- a small value fills its word: with zeros, or with its sign
+m4f fn small(u8, i8, u16, i16) -> i8
+= r0u r1s r2u r3s -> r0s
+m0 fn flag(bool, i32) -> bool
+= r0u r1 -> r0u
+m4f fn far(u32, u32, u32, u32, u8, i8, u16, i16, bool)
+= r0 r1 r2 r3 sp+0u sp+4s sp+8u sp+12s sp+16u
+
+# ---- a slice is an address and a number of elements; an array of a fixed length and one place are an address
+m4f fn fir_q15(&[]i16, &mut i16)
+= r0 r1 r2
+m0 fn sum(&[]u8) -> u32
+= r0 r1 -> r0
+m4f fn copy(&[]u8, &mut []u8)
+= r0 r1 r2 r3
+m4f fn copy_part(&[]u8, &mut []u8, u16)
+= r0 r1 r2 r3 sp+0u
+m4f fn wide(&[]u64, &mut u64, u64)
+= r0 r1 r2 sp+0
+m4f fn filter(&[]f32, f32, &mut f32) -> f32
+= r0 r1 s0 r2 -> s0
+m0 fn store(&mut u64, u64) -> i16
+= r0 r2:r3 -> r0s
+m4f fn frame(&[8]u8) -> u16
+= r0 -> r0u
+m0 fn mix(&[8]i16, &mut [8]i16, &i32, u8)
+= r0 r1 r2 r3u
+m0 fn log(&[]u8, &[4]u8, &mut u16, i8)
+= r0 r1 r2 r3 sp+0s
+
+# ---- random headers
+m0 fn f(u16, u64, u16, u64, &u64, i16, bool, &[8]u32, &u8, i8, i32, i32) -> u16
+= r0u r2:r3 sp+0u sp+8 sp+16 sp+20s sp+24u sp+28 sp+32 sp+36s sp+40 sp+44 -> r0u
+m0 fn f(u16, i64, i32, bool, i8, i64, i32, &[]u16, i32, u8, &[]u16, i64) -> i64
+= r0u r2:r3 sp+0 sp+4u sp+8s sp+16 sp+24 sp+28 sp+32 sp+36 sp+40u sp+44 sp+48 sp+56 -> r0:r1
+m4f fn f(i16, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, i16, f32, f32, f32) -> i16
+= r0s s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 r1s sp+4 sp+8 sp+12 -> r0s
+m0 fn f(&[]u64, i16, u64, i8, u64, i64, bool, i32, &mut [8]u64, &u16, bool, i8) -> u32
+= r0 r1 r2s sp+0 sp+8s sp+16 sp+24 sp+32u sp+36 sp+40 sp+44 sp+48u sp+52s -> r0
+m4f fn f(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, i64, f32, f32, i64, f32) -> i64
+= s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 sp+4 r0:r1 sp+8 sp+12 r2:r3 sp+16 -> r0:r1
+m4f fn f(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, u64, f32, f32, f32) -> u64
+= s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 sp+4 sp+8 r0:r1 sp+12 sp+16 sp+20 -> r0:r1
+m0 fn f(i8, u64, u32, i64, i32, u64, bool, &mut [8]i64) -> i16
+= r0s r2:r3 sp+0 sp+8 sp+16 sp+24 sp+32u sp+36 -> r0s
+m4f fn f(&mut []i64, &mut u64, u64, u32, u32, u64, i8, f32, u16, i8, u64, u8) -> f32
+= r0 r1 r2 sp+0 sp+8 sp+12 sp+16 sp+24s s0 sp+28u sp+32s sp+40 sp+48u -> s0
+m4f fn f(f32, f32, f32, f32, f32, f32, f32, u8, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, u8, f32) -> u8
+= s0 s1 s2 s3 s4 s5 s6 r0u s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 r1u sp+4 -> r0u
+m0 fn f(u32, i64, bool, &mut i64, &[8]i64) -> u64
+= r0 r2:r3 sp+0u sp+4 sp+8 -> r0:r1
+m4f fn f(u16, f32, &[]u64, i64, bool, &mut []i32, i32, i64, i64, u32, i16, &[]u16) -> f32
+= r0u s0 r1 r2 sp+0 sp+8u sp+12 sp+16 sp+20 sp+24 sp+32 sp+40 sp+44s sp+48 sp+52 -> s0
+m4f fn f(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32) -> f32
+= s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 sp+4 -> s0
+m0 fn f(&[]u64, &mut [8]u64, u64, &[8]u32, u64, &mut []u64, u32, u64) -> u64
+= r0 r1 r2 sp+0 sp+8 sp+16 sp+24 sp+28 sp+32 sp+40 -> r0:r1
+m4f fn f(i8, f32, f32, f32, f32, f32, f32, i8, f32, f32, f32, f32, i8, f32, f32, f32, f32, f32, f32, f32, f32, i8) -> i8
+= r0s s0 s1 s2 s3 s4 s5 r1s s6 s7 s8 s9 r2s s10 s11 s12 s13 s14 s15 sp+0 sp+4 r3s -> r0s
+m0 fn f(i32, u64, u16, u64, i8, u64, u8, &[]u8) -> i64
+= r0 r2:r3 sp+0u sp+8 sp+16s sp+24 sp+32u sp+36 sp+40 -> r0:r1
+m4f fn f(i8, bool, u8, i64, u8, i8) -> f32
+= r0s r1u r2u sp+0 sp+8u sp+12s -> s0
+m4f fn f(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, u16, f32, f32, f32) -> u16
+= s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 r0u sp+4 sp+8 sp+12 -> r0u
+m0 fn f(i16, u64, i16, &[]u32) -> i64
+= r0s r2:r3 sp+0s sp+4 sp+8 -> r0:r1
+m4f fn f(i8, bool, i16, u64, u32, i8) -> f32
+= r0s r1u r2s sp+0 sp+8 sp+12s -> s0
+m4f fn f(i16, i64, i8, &f32) -> f32
+= r0s r2:r3 sp+0s sp+4 -> s0
+m4f fn f(&[]u16, i16, u64, i8) -> bool
+= r0 r1 r2s sp+0 sp+8s -> r0u
+m4f fn f(f32, i8, i8, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, i8, f32, f32, f32) -> i8
+= s0 r0s r1s s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 sp+0 r2s sp+4 sp+8 sp+12 -> r0s
+m0 fn f(u16, i64, &mut i8, &mut []i16, i8, bool) -> u8
+= r0u r2:r3 sp+0 sp+4 sp+8 sp+12s sp+16u -> r0u
+m0 fn f(&i16, u64, i8, u8) -> u64
+= r0 r2:r3 sp+0s sp+4u -> r0:r1
+m0 fn f(&mut u64, i64, &mut []i32, i16, u8)
+= r0 r2:r3 sp+0 sp+4 sp+8s sp+12u
+m0 fn f(i8, i64, u8, i64) -> i16
+= r0s r2:r3 sp+0u sp+8 -> r0s
+m0 fn f(bool, i64, u16, i16) -> u8
+= r0u r2:r3 sp+0u sp+4s -> r0u
+m0 fn f(&[]u32, u8, &i16, bool, u16) -> i8
+= r0 r1 r2u r3 sp+0u sp+4u -> r0s
+m0 fn f(i8, u64, u8, u16)
+= r0s r2:r3 sp+0u sp+4u
+m4f fn f(&i64, i64, i16, i64, &[]i64, i16) -> i16
+= r0 r2:r3 sp+0s sp+8 sp+16 sp+20 sp+24s -> r0s
+m0 fn f(u16, u64, i16, u32) -> i64
+= r0u r2:r3 sp+0s sp+4 -> r0:r1
+m0 fn f(i64, i8, u64, &[]i16) -> bool
+= r0:r1 r2s sp+0 sp+8 sp+12 -> r0u
+m0 fn f(u32, i64, i8, u64) -> u16
+= r0 r2:r3 sp+0s sp+8 -> r0u
+m4f fn f(u16, f32, &[]i8, &u64) -> bool
+= r0u s0 r1 r2 r3 -> r0u
+m0 fn f(i16, i64, bool) -> u64
+= r0s r2:r3 sp+0u -> r0:r1
+m0 fn f(&mut [8]u64, u64, &[]i8) -> i16
+= r0 r2:r3 sp+0 sp+4 -> r0s
+m0 fn f(i64, i16, u64, &[]i64)
+= r0:r1 r2s sp+0 sp+8 sp+12
+m4f fn f(&u8, i64, i16, &i32) -> f32
+= r0 r2:r3 sp+0s sp+4 -> s0
+m0 fn f(i8, &mut []u32, i64, &i8) -> i64
+= r0s r1 r2 sp+0 sp+8 -> r0:r1
+m0 fn f(i16, i64, &[]i8, i32) -> u16
+= r0s r2:r3 sp+0 sp+4 sp+8 -> r0u
+m4f fn f(u16, i64, f32, i16, u64)
+= r0u r2:r3 s0 sp+0s sp+8
+m4f fn f(u64, f32, bool, &[]i64, u8, i32) -> i16
+= r0:r1 s0 r2u r3 sp+0 sp+4u sp+8 -> r0s
+m0 fn f(u64, u8, u64, &[]u64)
+= r0:r1 r2u sp+0 sp+8 sp+12
+m0 fn f(i16, u64, u32, u8) -> i64
+= r0s r2:r3 sp+0 sp+4u -> r0:r1
+m4f fn f(u8, u64, u16, &[]u8) -> u16
+= r0u r2:r3 sp+0u sp+4 sp+8 -> r0u
+m4f fn f(f32, &[]f32, bool) -> f32
+= s0 r0 r1 r2u -> s0
+m0 fn f(bool, &u8, u16, u64, bool) -> u64
+= r0u r1 r2u sp+0 sp+8u -> r0:r1
+m0 fn f(u8, u64, i8, i16, i64)
+= r0u r2:r3 sp+0s sp+4s sp+8
+m4f fn f(u16, &i8, &[]u32)
+= r0u r1 r2 r3
+m0 fn f(u16, i64, bool) -> u8
+= r0u r2:r3 sp+0u -> r0u
+m4f fn f(&[]i32, f32, f32, i64, &[8]u8) -> bool
+= r0 r1 s0 s1 r2:r3 sp+0 -> r0u
+m4f fn f(i64, &u16, u64, u16) -> i8
+= r0:r1 r2 sp+0 sp+8u -> r0s
+m0 fn f(i16, i64, u32)
+= r0s r2:r3 sp+0
+m0 fn f(u16, i64, u8) -> u64
+= r0u r2:r3 sp+0u -> r0:r1
+m0 fn f(&[]i8, u64, u16, i16) -> bool
+= r0 r1 r2:r3 sp+0u sp+4s -> r0u
+m0 fn f(&i64, &mut []i8, u64, u32, i8)
+= r0 r1 r2 sp+0 sp+8 sp+12s
+m0 fn f(i16, i64, u32) -> bool
+= r0s r2:r3 sp+0 -> r0u
+m4f fn f(&[]i8, bool, u64)
+= r0 r1 r2u sp+0
+m0 fn f(bool, u64, u32) -> i16
+= r0u r2:r3 sp+0 -> r0s
+m4f fn f(i64, f32, &[]u16)
+= r0:r1 s0 r2 r3
+m0 fn f(i8, u64, u64, i8, i64) -> i64
+= r0s r2:r3 sp+0 sp+8s sp+16 -> r0:r1
+m4f fn f(&i16, i64, i16) -> u16
+= r0 r2:r3 sp+0s -> r0u
+m4f fn f(&[]i8, bool) -> f32
+= r0 r1 r2u -> s0
+m0 fn f(&[]u16, u16, i64)
+= r0 r1 r2u sp+0
+m0 fn f(&[]u16, u16)
+= r0 r1 r2u
+m0 fn f(u8, i64) -> i16
+= r0u r2:r3 -> r0s
+m0 fn f(&mut u32, i64, bool)
+= r0 r2:r3 sp+0u
+m0 fn f(i16)
+= r0s
+m4f fn f(&[]i64)
+= r0 r1
+m0 fn f(u16)
+= r0u
+m0 fn f(i8)
+= r0s
+m4f fn f(&u16, u8, f32, u8, &[8]u32, i16)
+= r0 r1u s0 r2u r3 sp+0s
+m0 fn f(u8)
+= r0u
+m0 fn f(i8, i64) -> u8
+= r0s r2:r3 -> r0u
+m0 fn f(u8, u64) -> i8
+= r0u r2:r3 -> r0s
+m0 fn f(&i16) -> i64
+= r0 -> r0:r1
+m0 fn f(&[]i32) -> bool
+= r0 r1 -> r0u
+m4f fn f(i64, i16, u64, i8)
+= r0:r1 r2s sp+0 sp+8s
+m0 fn f()
+= nothing
+m4f fn f(u16)
+= r0u
+m4f fn f(f32, u16, u8)
+= s0 r0u r1u
+m4f fn f(&i8) -> u8
+= r0 -> r0u
+m4f fn f(i8)
+= r0s
+m0 fn f(&[]i16) -> i16
+= r0 r1 -> r0s
+m0 fn f(&u32)
+= r0
+m0 fn f(&i64) -> u64
+= r0 -> r0:r1
+m0 fn f(u8, u64, u32, u8) -> i8
+= r0u r2:r3 sp+0 sp+4u -> r0s
+m0 fn f(&[]i32) -> i16
+= r0 r1 -> r0s
+m4f fn f(f32)
+= s0
+m4f fn f(&[8]u32)
+= r0
+m4f fn f(u16, u64)
+= r0u r2:r3
+m4f fn f()
+= nothing
+m4f fn f(i16) -> f32
+= r0s -> s0
+m0 fn f(i64, bool, &[]i64)
+= r0:r1 r2u r3 sp+0
+m4f fn f(f32, f32, i8) -> u64
+= s0 s1 r0s -> r0:r1
+m0 fn f(&[]u64) -> u16
+= r0 r1 -> r0u
+m4f fn f(bool, i16)
+= r0u r1s
+m0 fn f(i16, i64, u16, u16, u16)
+= r0s r2:r3 sp+0u sp+4u sp+8u
+m0 fn f(u8, &u8) -> u8
+= r0u r1 -> r0u
+m4f fn f(&i32)
+= r0
+m4f fn f(i8) -> f32
+= r0s -> s0
+m4f fn f(&[]u8) -> u8
+= r0 r1 -> r0u
+m0 fn f(i32)
+= r0
+m0 fn f(u32)
+= r0
+m0 fn f(&[8]u8) -> bool
+= r0 -> r0u
+m4f fn f(u32, i64, u8)
+= r0 r2:r3 sp+0u
+m0 fn f(i8, i8)
+= r0s r1s
+m4f fn f(&u64) -> u16
+= r0 -> r0u
+m4f fn f(u8) -> f32
+= r0u -> s0
+m0 fn f(u32, i16)
+= r0 r1s
+m4f fn f(u64)
+= r0:r1
+m0 fn f(u32, bool)
+= r0 r1u
+m4f fn f(i64)
+= r0:r1
+m4f fn f(&i16) -> u16
+= r0 -> r0u
+m0 fn f(i32, bool)
+= r0 r1u
+m0 fn f(i32, i8)
+= r0 r1s
+m0 fn f(i16, i64, u8, u16) -> i32
+= r0s r2:r3 sp+0u sp+4u -> r0
+m4f fn f() -> f32
+= nothing -> s0
+m0 fn f(i8, u32)
+= r0s r1
+m0 fn f(bool, u32)
+= r0u r1
+m0 fn f(i16) -> i64
+= r0s -> r0:r1
+m0 fn f() -> i16
+= nothing -> r0s
+m0 fn f(&mut []u32)
+= r0 r1
+m0 fn f(u32, i64, u32)
+= r0 r2:r3 sp+0
+m4f fn f(u8, f32)
+= r0u s0
+m4f fn f(u32)
+= r0
+m4f fn f(i32)
+= r0
+m0 fn f(u8, u32)
+= r0u r1
+m0 fn f() -> i8
+= nothing -> r0s
+m0 fn f(&[]u8, u32)
+= r0 r1 r2
+m0 fn f() -> u64
+= nothing -> r0:r1
+m0 fn f() -> bool
+= nothing -> r0u
+m0 fn f() -> u16
+= nothing -> r0u
+m4f fn f(f32) -> f32
+= s0 -> s0
+m0 fn f() -> i64
+= nothing -> r0:r1
+m0 fn f(i64, i32, i64, u8, i32)
+= r0:r1 r2 sp+0 sp+8u sp+12
+m0 fn f() -> u8
+= nothing -> r0u
+m0 fn f(i16) -> bool
+= r0s -> r0u
+m0 fn f(&[8]i8) -> i64
+= r0 -> r0:r1
+m0 fn f(i16) -> u8
+= r0s -> r0u
+m4f fn f(&mut f32)
+= r0
+m0 fn f(u16) -> i8
+= r0u -> r0s
+m0 fn f(u8) -> i8
+= r0u -> r0s
+m0 fn f(i64, i16)
+= r0:r1 r2s
+m0 fn f(i8) -> u8
+= r0s -> r0u
+m0 fn f(i8) -> u16
+= r0s -> r0u
+m0 fn f(i8) -> i64
+= r0s -> r0:r1
+m0 fn f(i8) -> bool
+= r0s -> r0u
+m0 fn f(i32, i64, u8, i32, u16)
+= r0 r2:r3 sp+0u sp+4 sp+8u
+m0 fn f(i8) -> u64
+= r0s -> r0:r1
+m4f fn f(&[]u64) -> i16
+= r0 r1 -> r0s
+m0 fn f(i16) -> u64
+= r0s -> r0:r1
+m4f fn f(f32, u32, f32) -> f32
+= s0 r0 s1 -> s0
+m4f fn f(&[]f32) -> u8
+= r0 r1 -> r0u
+m4f fn f(i8, u64, f32, i8)
+= r0s r2:r3 s0 sp+0s
+m0 fn f(u8) -> u64
+= r0u -> r0:r1
+m0 fn f(u16) -> u64
+= r0u -> r0:r1
+m4f fn f() -> i8
+= nothing -> r0s
+m0 fn f(u64, i64, u8, i16)
+= r0:r1 r2:r3 sp+0u sp+4s
+m0 fn f(u64, i8, u64)
+= r0:r1 r2s sp+0
+m4f fn f() -> i16
+= nothing -> r0s
+m4f fn f() -> u8
+= nothing -> r0u
+m4f fn f() -> bool
+= nothing -> r0u
+m4f fn f() -> u16
+= nothing -> r0u
+m0 fn f(u32, &u32)
+= r0 r1
+m4f fn f(&[8]i32) -> f32
+= r0 -> s0
+m0 fn f(i8) -> i8
+= r0s -> r0s
+m4f fn f(f32, i64, u16, i64)
+= s0 r0:r1 r2u sp+0
+m0 fn f(u8) -> u8
+= r0u -> r0u
+m4f fn f() -> i64
+= nothing -> r0:r1
+m0 fn f(i16) -> i8
+= r0s -> r0s
+m0 fn f(&u32) -> i8
+= r0 -> r0s
+m4f fn f() -> u64
+= nothing -> r0:r1
+m4f fn f(u64, bool)
+= r0:r1 r2u
+m0 fn f(u16) -> u8
+= r0u -> r0u
+m0 fn f(u8) -> u16
+= r0u -> r0u
+m0 fn f(bool) -> u8
+= r0u -> r0u
+m0 fn f(&mut [8]u64)
+= r0
+m0 fn f(u16, i8, u64)
+= r0u r1s r2:r3
+m4f fn f(i8) -> u8
+= r0s -> r0u
+m0 fn f(u32, u64, i8) -> i8
+= r0 r2:r3 sp+0s -> r0s
+m4f fn f(u8) -> i8
+= r0u -> r0s
+m4f fn f(u32, &[]i32)
+= r0 r1 r2
+m4f fn f(f32, i16) -> i8
+= s0 r0s -> r0s
+m4f fn f(&mut i64, bool)
+= r0 r1u
+m0 fn f(i64, u64)
+= r0:r1 r2:r3
+m4f fn f(u64) -> f32
+= r0:r1 -> s0
+m4f fn f(f32) -> i16
+= s0 -> r0s
+m4f fn f(i8) -> u16
+= r0s -> r0u
+m4f fn f(u8) -> i16
+= r0u -> r0s
+m4f fn f(i8) -> i64
+= r0s -> r0:r1
+m0 fn f(u16) -> bool
+= r0u -> r0u
+m0 fn f(&mut i8, u32)
+= r0 r1
+m0 fn f(u16) -> i16
+= r0u -> r0s
+m0 fn f(&[]u32, u64, u32, i8)
+= r0 r1 r2:r3 sp+0 sp+4s
+m0 fn f(i16) -> u16
+= r0s -> r0u
+m0 fn f(bool) -> u16
+= r0u -> r0u
+m0 fn f(&i16) -> u32
+= r0 -> r0
+m0 fn f(u64) -> i8
+= r0:r1 -> r0s
+m4f fn f(f32) -> u64
+= s0 -> r0:r1
+m0 fn f(i64) -> i8
+= r0:r1 -> r0s
+m0 fn f(u32, u32)
+= r0 r1
+m0 fn f() -> u32
+= nothing -> r0
+m0 fn f() -> i32
+= nothing -> r0
+m4f fn f(&[8]i8) -> i8
+= r0 -> r0s
+m4f fn f(u8) -> u64
+= r0u -> r0:r1
+m0 fn f(u64, u32)
+= r0:r1 r2
+m4f fn f(i8) -> bool
+= r0s -> r0u
+m4f fn f(u8) -> i64
+= r0u -> r0:r1
+m0 fn f(i64) -> u8
+= r0:r1 -> r0u
+m0 fn f(u64) -> u8
+= r0:r1 -> r0u
+m4f fn f(f32) -> i64
+= s0 -> r0:r1
+m4f fn f(u32) -> f32
+= r0 -> s0
+m0 fn f(i32, u64) -> i16
+= r0 r2:r3 -> r0s
+m0 fn f(i64) -> i16
+= r0:r1 -> r0s
+m0 fn f(i32, i64) -> i16
+= r0 r2:r3 -> r0s
+m4f fn f(f32, &mut [8]u32)
+= s0 r0
+m4f fn f(bool) -> i16
+= r0u -> r0s
+m0 fn f(i64) -> u16
+= r0:r1 -> r0u
+m4f fn f(u16) -> i64
+= r0u -> r0:r1
+m0 fn f(u32, u64, u32, i16, i16)
+= r0 r2:r3 sp+0 sp+4s sp+8s
+m0 fn f(u64) -> u64
+= r0:r1 -> r0:r1
+m0 fn f(u32) -> u8
+= r0 -> r0u
+m0 fn f(i64) -> i64
+= r0:r1 -> r0:r1
+m0 fn f(&[]u16) -> i32
+= r0 r1 -> r0
+m0 fn f(u64) -> bool
+= r0:r1 -> r0u
+m4f fn f(i64, i64)
+= r0:r1 r2:r3
+m0 fn f(i8) -> u32
+= r0s -> r0
+m0 fn f(i8) -> i32
+= r0s -> r0
+m0 fn f(i64) -> u64
+= r0:r1 -> r0:r1
+m4f fn f(i8) -> i16
+= r0s -> r0s
+m0 fn f(&[]u32) -> u32
+= r0 r1 -> r0
+m0 fn f(u8, u64) -> i32
+= r0u r2:r3 -> r0
+m0 fn f(i16) -> i16
+= r0s -> r0s
+m0 fn f(&[]i32) -> i32
+= r0 r1 -> r0
+m0 fn f(u64, i32, u64, u32)
+= r0:r1 r2 sp+0 sp+8
+m4f fn f(u8) -> u16
+= r0u -> r0u
+m4f fn f(u16) -> u8
+= r0u -> r0u
+m0 fn f(u16) -> u16
+= r0u -> r0u
+m0 fn f(&[]u32) -> i32
+= r0 r1 -> r0
+m4f fn f(&f32, i8) -> u64
+= r0 r1s -> r0:r1
+m4f fn f() -> u32
+= nothing -> r0
+m4f fn f() -> i32
+= nothing -> r0
+m0 fn f(u32) -> u16
+= r0 -> r0u
+m0 fn f(u8, u64, u8) -> u32
+= r0u r2:r3 sp+0u -> r0
+m0 fn f(i32) -> u16
+= r0 -> r0u
+m4f fn f(&mut [8]u32)
+= r0
+m4f fn f(u32, i32)
+= r0 r1
+m4f fn f(u8) -> bool
+= r0u -> r0u
+m4f fn f(u32, u32)
+= r0 r1
+m0 fn f(i16) -> u32
+= r0s -> r0
+m0 fn f(i32) -> i64
+= r0 -> r0:r1
+m0 fn f(&u8, u32) -> i16
+= r0 r1 -> r0s
+m0 fn f(i32) -> bool
+= r0 -> r0u
+m0 fn f(u32) -> u64
+= r0 -> r0:r1
+m0 fn f(u16) -> u32
+= r0u -> r0
+m0 fn f(u16) -> i32
+= r0u -> r0
+m0 fn f(u32) -> bool
+= r0 -> r0u
+m4f fn f(i64, f32, f32, u32)
+= r0:r1 s0 s1 r2
+m4f fn f(u64) -> i8
+= r0:r1 -> r0s
+m4f fn f(&[]i32, i8, i16)
+= r0 r1 r2s r3s
+m4f fn f(&[8]u16, u32)
+= r0 r1
+m0 fn f(i32, i64, i16) -> i8
+= r0 r2:r3 sp+0s -> r0s
+m4f fn f(i16) -> u16
+= r0s -> r0u
+m4f fn f(i64) -> u8
+= r0:r1 -> r0u
+m0 fn f(bool) -> u32
+= r0u -> r0
+m0 fn f(i64, i64, u16)
+= r0:r1 r2:r3 sp+0u
+m0 fn f(i32, u64) -> u64
+= r0 r2:r3 -> r0:r1
+m4f fn f(u16) -> bool
+= r0u -> r0u
+m0 fn f(u32, i64) -> i64
+= r0 r2:r3 -> r0:r1
+m4f fn f(u8, i16) -> f32
+= r0u r1s -> s0
+m4f fn f(u32) -> i8
+= r0 -> r0s
+m0 fn f(i16, u32, i64)
+= r0s r1 r2:r3
+m0 fn f(u64, u32, i16)
+= r0:r1 r2 r3s
+m0 fn f(i32, i64) -> bool
+= r0 r2:r3 -> r0u
+m4f fn f(i8) -> u32
+= r0s -> r0
+m4f fn f(i8) -> i32
+= r0s -> r0
+m4f fn f(u64) -> u16
+= r0:r1 -> r0u
+m0 fn f(i64, &[]i8) -> i64
+= r0:r1 r2 r3 -> r0:r1
+m4f fn f(f32) -> u32
+= s0 -> r0
+m0 fn f(u8, i16, bool)
+= r0u r1s r2u
+m4f fn f(u64) -> u64
+= r0:r1 -> r0:r1
+m0 fn f(i32, i64, u16) -> u8
+= r0 r2:r3 sp+0u -> r0u
+m4f fn f(i64, bool, i8)
+= r0:r1 r2u r3s
+m4f fn f(u64) -> i64
+= r0:r1 -> r0:r1
+m4f fn f(i64) -> i64
+= r0:r1 -> r0:r1
+m4f fn f(u16) -> u16
+= r0u -> r0u
+m4f fn f(i32) -> i16
+= r0 -> r0s
+m4f fn f(f32, i64) -> i64
+= s0 r0:r1 -> r0:r1
+m0 fn f(&i32) -> u32
+= r0 -> r0
+m4f fn f(u32) -> u16
+= r0 -> r0u
+m4f fn f(&[]u16) -> i32
+= r0 r1 -> r0
+m0 fn f(i32, i64, u8) -> u16
+= r0 r2:r3 sp+0u -> r0u
+m0 fn f(i64) -> i32
+= r0:r1 -> r0
+m0 fn f(u64) -> i32
+= r0:r1 -> r0
+m4f fn f(i16) -> u32
+= r0s -> r0
+m4f fn f(&mut []u32, f32)
+= r0 r1 s0
+m4f fn f(u32) -> i64
+= r0 -> r0:r1
+m4f fn f(u64, i16, u64, i8) -> f32
+= r0:r1 r2s sp+0 sp+8s -> s0
+m4f fn f(f32, i32) -> u16
+= s0 r0 -> r0u
+m0 fn f(i16, i8, u32)
+= r0s r1s r2

@@ -59,7 +59,7 @@ C:
 ```c
 if (flags & MASK == MASK) ...     // parsed as flags & (MASK == MASK), i.e. flags & 1
 ```
-Quartzite, naive: `if flags & mask == mask { }` -- `R10205 precedence_undefined_between_groups: bitwise '&' and relational '==' have no defined precedence; parenthesize`.
+Quartzite, naive: `if flags & mask == mask { }` -- `R10205 brackets_missing: bitwise '&' and relational '==' have no defined precedence; parenthesize`.
 
 Quartzite, correct: `if (flags & mask) == mask { }`, or `if mask in flags { }` on a `flags` type.
 

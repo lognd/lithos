@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: the pages of [1.0](1.0/README.md) go before the older text on their topics.
+
 Quartzite is the firmware language of the lithos stack: a program over a typed board import (the cuprite board carry), compiled by `qz` from `.qz` sources to a checked binary, a simulation image and a build report. This tree is the complete normative specification for spec edition 0.1. Start with [00_front/](00_front/README.md): goal, the 21 rules, evidence markers, how to read, and the tiers v0 / v0.5 / v1.
 
 Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) (cited `CANON Kn`). Decision register: [../DECISIONS.md](../DECISIONS.md) (decision ids `Q<n>`, one to three digits). Workspace code list: [../CODES.md](../CODES.md). Glossary: [../GLOSSARY.md](../GLOSSARY.md). Conformance cards: [cards/CARDS.md](cards/CARDS.md) prints the bug-class cards (Part A) and the three-line cards it lists (Part B); a code marked `row` in section 32 has its case built from its table row and is not printed there.

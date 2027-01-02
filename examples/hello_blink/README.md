@@ -22,7 +22,7 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ../../target/debug/qz build
 ```
 
-Run them from this directory (from the repository root they stop with `M00125 manifest_incomplete`), and run
+Run them from this directory (from the repository root they stop with `M00125 project_invalid`), and run
 `cup check` first: `qz` reads the netlist `cup check` writes, and without it stops with `R26003 subject_unresolved`.
 `qz` ends a run it did not build with `qz: not built: ..` and exit 3, even when the summary line says `0 error`:
 exit 3 is not success.
@@ -58,4 +58,4 @@ must be refused as `C50301 driver_contention`. `cup check` lists `test` among th
 watchdog; step 2 tightens the budget; the live file tightens the watchdog. It also lists the ways to break the
 example on purpose (a misspelt pin, a deleted budget, a second driver) with the output each gives. Supervision
 cannot be omitted at any step: a program with an `every` task and no `watchdog` line is refused as
-`Q37202 decision_watchdog_missing`.
+`Q37202 watchdog_missing`.

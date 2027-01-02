@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50401_supply_back_fed__fed_by_an_instance_too/
+schema = 1
+code = "C50401"
+slug = "supply_back_fed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:21:42"
+message_contains = ["v3", "r.o.vin"]
+witness = { rail = "v3", pin = "r.o.vin" }
+[accept]
+allow = []

@@ -1,0 +1,3919 @@
+== 1 one channel
+// the body of 7b.3
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+== 2 one channel
+// a signal from before the arm would decide
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 6:5 Q34716
+== 3 one channel
+// the clear stands in front of the arm: a signal can come between them
+task deploy(sq: OneShot[Safe], go: event) {
+    go.clear();
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 7:5 Q34716
+== 4 one channel
+// another event is cleared
+task deploy(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    alt.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 7:5 Q34716
+== 5 one channel
+// it signals the event itself
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    go.signal();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 8:5 Q34716
+== 6 one channel
+// a function gets the event, and may signal it
+fn signals(e: event);
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    signals(go);
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 9:5 Q34716
+== 7 one channel
+// no decision at all
+task deploy(sq: OneShot[Safe]) {
+    sq.arm(hold: 11s) catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 4:5 Q34716
+== 8 one channel
+// a time that passes decides nothing
+task deploy(sq: OneShot[Safe]) {
+    sq.arm(hold: 11s) catch return;
+    sleep(100ms);
+    sq.fire(for: 50ms) catch return;
+}
+-- 5:5 Q34716
+== 9 one channel
+// a condition decides nothing: it can be true already
+fn low() -> bool;
+task deploy(sq: OneShot[Safe]) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    await low() within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 7:5 Q34716
+== 10 one channel
+// on one way only
+fn ready() -> bool;
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    if ready() { await go within 10s catch return; }
+    sq.fire(for: 50ms) catch return;
+}
+-- 8:5 Q34716
+== 11 one channel
+// nobody has said no for ten seconds: the body says that this is a decision too
+fn note(k: u8);
+task deploy(sq: OneShot[Safe], stop: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    stop.clear();
+    match (await stop within 10s) { ok => return, error(e) => { note(1); } }
+    sq.fire(for: 50ms) catch return;
+}
+== 12 one channel
+// the await in a cleanup of an inner block
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { go.clear(); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 50ms) catch return;
+}
+== 13 one channel
+// a limit around everything, and none at the await
+fn note(k: u8);
+task deploy(sq: OneShot[Safe], go: event) {
+    within 12s {
+        sq.arm(hold: 11s) catch return;
+        defer sq.disarm();
+        go.clear();
+        await go;
+        sq.fire(for: 50ms) catch return;
+    } catch { note(1); }
+}
+== 14 one channel
+// disarmed by hand on the one way that needs it
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    go.clear();
+    await go within 10s catch { sq.disarm(); return; };
+    sq.fire(for: 50ms) catch return;
+}
+== 15 one channel
+// and forgotten there
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 5:31 Q43103 + 3:5 defer sq.disarm();
+== 16 one channel
+// fired without an arm
+task deploy(sq: OneShot[Safe], go: event) {
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 5:5 Q43101
+== 17 one channel
+// a `catch` that goes on: it may be Safe
+fn note(k: u8);
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch { note(1); };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 8:5 Q43101
+== 18 one channel
+// armed twice
+task deploy(sq: OneShot[Safe]) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    sq.arm(hold: 11s) catch return;
+}
+-- 5:5 Q43101
+== 19 one channel
+// the decision of an earlier round does not count for an arm of this one
+task deploy(sq: OneShot[Safe], go: event) {
+    for i in 0..2 {
+        sq.arm(hold: 11s) catch return;
+        defer sq.disarm();
+        if i == 0 { go.clear(); await go within 1s catch return; }
+        sq.fire(for: 50ms) catch return;
+    }
+}
+-- 7:9 Q34716
+== 20 one channel
+// a release that ends armed
+task prepare(sq: OneShot[Safe | Armed]) {
+    sq.disarm();
+    sq.arm(hold: 11s) catch return;
+}
+-- 2:18 Q20001
+== 21 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => { note(2); }, _ => return }
+    for i in 0..2 { defer sq.disarm(); go.clear(); await go within 10s catch return; sq.fire(for: 50ms) catch return;  }
+}
+-- 4:86 Q43101
+-- 5:1 Q43103
+== 22 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    defer sq.disarm();
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    await go within 10s catch { return; };
+}
+== 23 one channel
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    defer sq.disarm();
+    for i in 0..2 { go.clear(); await go within 10s catch { sq.disarm(); return; }; if ready() { continue; } }
+    sq.fire(for: 50ms) catch { note(1); };
+}
+-- 7:5 Q34716
+-- 7:5 Q43101
+== 24 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 8s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 16ms) catch return;
+}
+== 25 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 11s) catch return;
+    go.clear();
+    for i in 0..2 { defer { await go within 1s catch { note(2); }; } }
+    sq.fire(for: 6ms) catch return;
+}
+-- 6:5 Q34716
+== 26 one channel
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if ready() { sq.arm(hold: 10s) catch { sq.disarm(); return; }; defer sq.disarm(); go.clear(); await go within 10s catch { return; }; sq.fire(for: 50ms) catch { note(1); }; }
+}
+== 27 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    sq.fire(for: 50ms) catch { return; };
+}
+== 28 one channel
+fn note(k: u8);
+task check(s: shared OneShot[Safe | Armed]) {
+    lock s { s.disarm(); }
+}
+-- 2:15 Q20001
+== 29 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => {  }, _ => return }
+    errdefer sq.disarm();
+    alt.clear();
+    await go within 10s catch panic(.no);
+    sq.fire(for: 50ms) catch { return; };
+}
+-- 6:5 Q34716
+== 30 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { sq.disarm(); return; };
+    within 12s { sq.fire(for: 50ms) catch return; } catch { return; }
+}
+== 31 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch { note(1); };
+}
+== 32 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    for i in 0..2 { go.clear();  }
+    await go within 10s catch return;
+    match (sq.fire(for: 50ms)) { ok => { note(2); }, error(e) => return }
+}
+-- 7:12 Q34716
+== 33 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 11s) catch return;
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 67ms) catch return;
+}
+-- 5:88 Q43103 + 3:5 defer sq.disarm();
+== 34 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 16s) catch return;
+    go.clear();
+    go.signal();
+    await go within 1s catch return;
+    sq.fire(for: 36ms) catch return;
+}
+-- 5:30 Q43103
+-- 6:5 Q34716
+== 35 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 15s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    go.clear();
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 48ms) catch { note(1); };
+}
+== 36 one channel
+fn signals(e: event);
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 7s) catch return;
+    go.clear();
+    if ready() { signals(go); }
+    await go within 3s catch { sq.disarm(); return; };
+    sq.fire(for: 53ms) catch return;
+}
+-- 8:5 Q34716
+== 37 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    go.clear();
+    sq.arm(hold: 10s) catch { note(1); };
+    errdefer sq.disarm();
+    await go;
+    match (sq.fire(for: 50ms)) { ok => { note(2); }, _ => { note(3); } }
+}
+-- 7:12 Q34716
+-- 7:12 Q43101
+== 38 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 9s) catch return;
+    defer sq.disarm();
+    go.clear();
+    go.signal();
+    await go within 4s catch { sq.disarm(); return; };
+    sq.fire(for: 74ms) catch return;
+}
+-- 7:5 Q34716
+== 39 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { return; };
+}
+== 40 one channel
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => { note(2); }, error(e) => return }
+    for i in 0..2 { defer sq.disarm(); defer sq.disarm(); go.clear(); if ready() { continue; } }
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { note(1); };
+}
+-- 6:31 Q43103
+-- 7:5 Q34716
+-- 7:5 Q43101
+== 41 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    go.signal();
+    await go within 1s catch { sq.disarm(); return; };
+    sq.fire(for: 49ms) catch return;
+}
+-- 7:5 Q34716
+== 42 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { return; };
+}
+== 43 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 12s { await go within 10s catch { return; }; } catch { return; }
+    sq.fire(for: 50ms) catch panic(.no);
+}
+== 44 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { note(1); };
+}
+== 45 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { note(1); };
+    sq.fire(for: 50ms) catch { return; };
+}
+== 46 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 12s) catch return;
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 17ms) catch { note(1); };
+}
+-- 5:88 Q43103 + 3:5 defer sq.disarm();
+== 47 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 14s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 77ms) catch return;
+}
+== 48 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    within 12s { go.clear(); await go within 10s catch return; } catch { return; }
+    sq.fire(for: 50ms) catch return;
+}
+== 49 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+== 50 one channel
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch { return; };
+}
+-- 1:12 Q20001
+-- 2:5 Q43101
+== 51 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch return;
+}
+== 52 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { return; };
+    sq.fire(for: 50ms) catch panic(.no);
+}
+== 53 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => {  }, error(e) => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { sq.disarm(); return; };
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+== 54 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => {  }, _ => { note(3); } }
+    within 12s { await go within 10s catch { note(1); }; sq.fire(for: 50ms) catch return; } catch { note(6); }
+}
+== 55 one channel
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 4s) catch return;
+    go.clear();
+    if ready() { go.signal(); }
+    go.clear();
+    await go within 5s catch { sq.disarm(); return; };
+    sq.fire(for: 66ms) catch return;
+}
+== 56 one channel
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    errdefer sq.disarm();
+    alt.clear();
+    await go within 10s catch { note(1); };
+    if ready() { sq.fire(for: 50ms) catch return; } else { await go within 10s catch return; }
+}
+-- 3:12 Q20001
+-- 4:5 Q43101
+-- 8:18 Q34716
+== 57 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 5s) catch return;
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 38ms) catch return;
+}
+-- 5:88 Q43103 + 3:5 defer sq.disarm();
+== 58 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { sq.disarm(); return; };
+    sq.fire(for: 50ms) catch { return; };
+}
+== 59 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 12s { await go; await go within 10s catch { note(1); }; match (sq.arm(hold: 10s)) { ok => { note(2); }, _ => return } errdefer sq.disarm(); go.clear(); await go within 10s catch return; sq.fire(for: 50ms) catch { return; }; } catch { note(6); }
+}
+-- 3:190 Q43103
+== 60 one channel
+fn signals(e: event);
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 3s) catch return;
+    go.clear();
+    if ready() { signals(go); }
+    await go within 4s catch { sq.disarm(); return; };
+    sq.fire(for: 6ms) catch return;
+}
+-- 8:5 Q34716
+== 61 one channel
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    while ready() bound 2 { go.clear(); } orelse { sq.disarm(); }
+    await go within 10s catch { return; };
+    sq.fire(for: 50ms) catch return;
+    errdefer sq.disarm();
+}
+-- 7:5 Q34716
+-- 7:5 Q43101
+== 62 one channel
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    go.clear();
+    defer sq.disarm();
+    go.clear();
+    while ready() bound 2 { await go within 10s catch { note(1); }; } orelse { return; }
+}
+== 63 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => { note(2); }, _ => return }
+    sq.fire(for: 50ms) catch { return; };
+}
+-- 2:12 Q20001
+-- 3:5 Q43101
+== 64 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 15s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    await go within 1s catch { sq.disarm(); return; };
+    sq.fire(for: 7ms) catch return;
+}
+== 65 one channel
+fn note(k: u8);
+task test(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+== 66 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+== 67 one channel
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => { note(2); }, _ => return }
+    defer sq.disarm();
+    go.clear();
+    if ready() { await go within 10s catch return; match (sq.fire(for: 50ms)) { ok => { note(2); }, _ => return } }
+}
+== 68 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 5s) catch return;
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 88ms) catch return;
+}
+-- 5:88 Q43103 + 3:5 defer sq.disarm();
+== 69 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 6s) catch return;
+    go.clear();
+    await go within 7s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 70 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    await go within 4s catch return;
+    sq.fire(for: 43ms) catch return;
+}
+== 71 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    note(5);
+    go.clear();
+    await go within 10s catch { sq.disarm(); return; };
+    sq.fire(for: 50ms) catch return;
+}
+== 72 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 9s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 22ms) catch return;
+}
+== 73 one channel
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { return; };
+    defer sq.disarm();
+    while ready() bound 2 { go.clear(); await go within 10s catch panic(.no); } orelse { sq.disarm(); }
+    go.clear();
+    sq.fire(for: 50ms) catch return;
+}
+-- 7:5 Q34716
+-- 7:5 Q43101
+== 74 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => {  }, _ => return }
+    sq.fire(for: 50ms) catch return;
+}
+== 75 one channel
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 16s) catch return;
+    go.clear();
+    if ready() { go.signal(); }
+    await go within 6s catch return;
+    sq.fire(for: 86ms) catch return;
+}
+-- 6:30 Q43103
+-- 7:5 Q34716
+== 76 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 18s) catch return;
+    go.clear();
+    await go within 3s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 77 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 14s) catch return;
+    defer sq.disarm();
+    go.clear();
+    go.signal();
+    go.clear();
+    await go within 7s catch { sq.disarm(); return; };
+    sq.fire(for: 26ms) catch return;
+}
+== 78 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    await go within 6s catch return;
+    sq.fire(for: 3ms) catch { note(1); };
+}
+== 79 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 16s) catch return;
+    go.clear();
+    await go within 9s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 80 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 2s) catch return;
+    go.clear();
+    go.signal();
+    await go within 2s catch { sq.disarm(); return; };
+    sq.fire(for: 84ms) catch return;
+}
+-- 6:5 Q34716
+== 81 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 8s) catch return;
+    go.clear();
+    go.signal();
+    await go within 2s catch return;
+    sq.fire(for: 24ms) catch return;
+}
+-- 5:30 Q43103
+-- 6:5 Q34716
+== 82 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 20s) catch return;
+    defer sq.disarm();
+    go.clear();
+    go.signal();
+    go.clear();
+    await go within 3s catch { sq.disarm(); return; };
+    sq.fire(for: 4ms) catch return;
+}
+== 83 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 19s) catch return;
+    go.clear();
+    await go within 2s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 84 one channel
+fn signals(e: event);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 2s) catch return;
+    go.clear();
+    signals(go);
+    await go within 7s catch { sq.disarm(); return; };
+    sq.fire(for: 14ms) catch return;
+}
+-- 7:5 Q34716
+== 85 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 4s) catch return;
+    go.clear();
+    await go within 1s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 86 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 5s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 89ms) catch { note(1); };
+}
+== 87 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 6s) catch return;
+    go.clear();
+    await go within 9s catch { sq.disarm(); return; };
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+== 88 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 5s) catch return;
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 83ms) catch { note(1); };
+}
+-- 5:88 Q43103 + 3:5 defer sq.disarm();
+== 89 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 12s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 10ms) catch return;
+}
+== 90 one channel
+fn signals(e: event);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 15s) catch return;
+    defer sq.disarm();
+    go.clear();
+    signals(go);
+    await go within 9s catch return;
+    sq.fire(for: 44ms) catch return;
+}
+-- 8:5 Q34716
+== 91 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 15s) catch return;
+    go.clear();
+    await go within 3s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 92 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 13s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    await go within 1s catch return;
+    sq.fire(for: 72ms) catch return;
+}
+== 93 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 19s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 33ms) catch return;
+}
+== 94 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 5s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 88ms) catch { note(1); };
+}
+== 95 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 2s) catch return;
+    go.clear();
+    alt.signal();
+    await go within 8s catch { sq.disarm(); return; };
+    sq.fire(for: 21ms) catch { note(1); };
+}
+== 96 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 7s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 65ms) catch return;
+}
+== 97 one channel
+fn note(k: u8);
+fn signals(e: event);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 19s) catch return;
+    go.clear();
+    signals(go);
+    await go within 1s catch return;
+    sq.fire(for: 57ms) catch { note(1); };
+}
+-- 7:30 Q43103
+-- 8:5 Q34716
+== 98 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 16s) catch return;
+    go.clear();
+    await go within 4s catch return;
+    defer { sq.fire(for: 5ms) catch { note(4); }; }
+    note(5);
+}
+-- 5:30 Q43103 + 3:5 defer sq.disarm();
+== 99 one channel
+fn signals(e: event);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 3s) catch return;
+    defer sq.disarm();
+    go.clear();
+    signals(go);
+    await go within 9s catch return;
+    sq.fire(for: 35ms) catch return;
+}
+-- 8:5 Q34716
+== 100 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 12s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    await go within 8s catch return;
+    sq.fire(for: 48ms) catch return;
+}
+== 101 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 6s) catch return;
+    go.clear();
+    go.signal();
+    await go within 3s catch return;
+    sq.fire(for: 2ms) catch return;
+}
+-- 5:30 Q43103
+-- 6:5 Q34716
+== 102 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 18s) catch return;
+    defer sq.disarm();
+    go.clear();
+    alt.signal();
+    await go within 9s catch return;
+    sq.fire(for: 64ms) catch { note(1); };
+}
+== 103 one channel
+fn note(k: u8);
+task check(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+== 104 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 4s) catch return;
+    go.clear();
+    within 1s { defer { await go within 1s catch { note(2); }; } sleep(1ms); } catch { return; }
+    sq.fire(for: 10ms) catch { note(1); };
+}
+-- 5:88 Q43103 + 3:5 defer sq.disarm();
+== 105 one channel
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 18s) catch return;
+    defer sq.disarm();
+    go.clear();
+    go.signal();
+    go.clear();
+    await go within 2s catch return;
+    sq.fire(for: 23ms) catch return;
+}
+== 106 one channel
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 8s) catch return;
+    go.clear();
+    alt.signal();
+    go.clear();
+    await go within 8s catch { sq.disarm(); return; };
+    sq.fire(for: 68ms) catch { note(1); };
+}
+== 107 one channel
+fn signals(e: event);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 16s) catch return;
+    go.clear();
+    signals(go);
+    await go within 6s catch return;
+    sq.fire(for: 65ms) catch return;
+}
+-- 6:30 Q43103
+-- 7:5 Q34716
+== 108 calls
+// a shot in a condition
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task deploy(sq: OneShot[Safe]) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    if shot(&mut sq) { return; }
+}
+-- 6:8 Q34716
+== 109 calls
+// a function that takes it armed and is awaited for
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    if shot(&mut sq) { return; }
+}
+== 110 calls
+// a look through a `&` is no shot
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task deploy(sq: OneShot[Safe]) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    if closed(&sq) { note(1); }
+}
+== 111 calls
+// a function that gives it back armed is an arm
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task deploy(sq: OneShot[Safe], go: event) {
+    go.clear();
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 8:5 Q34716
+== 112 calls
+// what comes in armed was decided about by the caller
+fn shot(s: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed {
+    try s.fire(for: 50ms);
+}
+== 113 calls
+// `return error.Low` leaves it armed, and the header says safe
+error Bad = Low;
+fn low() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe]) -> void!(Used | Low) {
+    try s.arm(hold: 11s);
+    if low() { return error.Low; }
+}
+-- 6:16 Q43103 + 5:5 errdefer s.disarm();
+== 114 calls
+// an `errdefer` opens it there
+error Bad = Low;
+fn low() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe]) -> void!(Used | Low) {
+    try s.arm(hold: 11s);
+    errdefer s.disarm();
+    if low() { return error.Low; }
+}
+== 115 calls
+// a limit of the caller stops the await and leaves it armed
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 11s);
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+-- 5:5 Q43103 + 3:5 errdefer s.disarm();
+== 116 calls
+// a function that does all of it
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 11s);
+    defer s.disarm();
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+== 117 calls
+// a header that forgets a way out
+fn shot(s: &mut OneShot[Armed -> Safe]) -> void!Lapsed {
+    try s.fire(for: 50ms);
+}
+-- 2:12 Q43104
+== 118 calls
+// a handler has it safe only
+fn on_key(sq: OneShot[Armed]) inside interrupt {
+    sq.disarm();
+}
+-- 2:15 Q20001
+-- 4:1 Q43103
+== 119 calls
+// and so has a shared one
+fn check(s: shared OneShot[Safe | Armed]) {
+    lock s { s.disarm(); }
+}
+-- 2:13 Q20001
+== 120 calls
+// a shot waits, and in a lock nothing waits
+fn check(s: shared OneShot[Safe], go: event) {
+    lock s {
+        s.arm(hold: 11s) catch return;
+        go.clear();
+        await go within 1s catch { s.disarm(); return; };
+        s.fire(for: 50ms) catch return;
+    }
+}
+-- 6:9 Q34006
+-- 7:9 Q34006
+== 121 calls
+error Bad = Low;
+fn ready() -> bool;
+fn signals(e: event);
+fn f(sq: &mut OneShot[_ -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    defer sq.disarm();
+    go.clear();
+    await ready() within 1s catch return;
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+    signals(go);
+}
+-- 8:5 Q43101
+== 122 calls
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch { sq.disarm(); return; };
+    errdefer sq.disarm();
+    go.clear();
+    go.clear();
+    match (await go within 10s) { ok => {  }, _ => { note(3); } }
+    sq.fire(for: 50ms) catch return;
+}
+== 123 calls
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 14s) catch return;
+    defer sq.disarm();
+    while closed(&sq) bound 2 { note(1); } orelse { }
+    go.clear();
+    await go within 1s catch return;
+    sq.fire(for: 81ms) catch { note(1); };
+}
+== 124 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    if ready() { errdefer sq.disarm(); go.clear(); await go within 10s catch return; }
+    note(if shot(&mut sq) { 1 } else { 2 });
+}
+-- 6:78 Q43103
+-- 7:13 Q34716
+-- 7:13 Q43101
+== 125 calls
+fn note(k: u8);
+fn test(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+== 126 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { sq.disarm(); return; };
+    errdefer sq.disarm();
+    go.clear();
+    await go;
+    defer sq.disarm();
+    go.signal();
+    within 12s { sq.fire(for: 50ms) catch return; } catch { sq.disarm(); }
+}
+== 127 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn prepare(s: &mut OneShot[Safe -> Armed, on error -> Safe]) -> void!(Used | Low) {
+    try s.arm(hold: 10s);
+    if ready() { s.disarm(); return error.Low; }
+}
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if ready() { sq.arm(hold: 10s) catch return; defer sq.disarm(); go.clear(); await go within 10s catch { return; }; } else { await ready() within 1s catch panic(.no); }
+    sq.fire(for: 50ms) catch { note(1); };
+}
+-- 10:5 Q43101
+== 128 calls
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { note(1); };
+    sq.fire(for: 50ms) catch return;
+}
+== 129 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if ready() { sq.arm(hold: 10s) catch return; errdefer sq.disarm(); go.clear(); await go within 10s catch { sq.disarm(); return; }; } else { note(4); }
+    if ready() and shot(&mut sq) { note(8); }
+}
+-- 6:20 Q43101
+-- 7:1 Q43103
+== 130 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => {  }, _ => return }
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+== 131 calls
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    note(if shot(&mut sq) { 1 } else { 2 });
+}
+== 132 calls
+error Bad = Low;
+fn ready() -> bool;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch panic(.no);
+    while ready() bound 2 { defer sq.disarm(); try await ready() within 1s; } orelse { sq.disarm(); }
+    sq.fire(for: 50ms) catch return;
+}
+-- 6:5 Q34716
+-- 6:5 Q43101
+== 133 calls
+fn note(k: u8);
+fn test(s: shared OneShot[_]) {
+    lock s { s.arm(hold: 1s) catch { note(1); }; }
+}
+-- 2:12 Q20001
+-- 3:14 Q43101
+== 134 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try sq.arm(hold: 10s);
+    defer sq.disarm();
+    if ready() { go.clear(); await go within 10s catch { return; }; } else { note(4); }
+    if ready() and shot(sq) { note(8); }
+}
+-- 9:20 Q34716
+== 135 calls
+error Bad = Low;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+fn f(sq: &mut OneShot[Armed], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    ready_up(sq) within 1s catch return;
+    defer sq.disarm();
+    within 12s { go.clear(); } catch { sq.disarm(); }
+    await go within 10s catch { return; };
+    try sq.fire(for: 50ms);
+}
+-- 7:5 Q43103
+-- 11:5 Q43101
+== 136 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => { sq.disarm(); return; } }
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 86ms) catch return;
+}
+== 137 calls
+fn ready() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    while ready() bound 2 { await go within 10s catch return; go.clear(); } orelse { return; }
+    sq.fire(for: 50ms) catch panic(.no);
+}
+-- 7:5 Q34716
+== 138 calls
+fn ready() -> bool;
+fn note(k: u8);
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { note(1); };
+    while ready() bound 2 { sq.fire(for: 50ms) catch panic(.no); } orelse { sq.disarm(); }
+}
+-- 7:5 Q43103
+-- 15:29 Q43101
+== 139 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch return; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 1s catch return;
+    sq.fire(for: 56ms) catch { note(1); };
+}
+== 140 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch { return; };
+    defer sq.disarm();
+    go.clear();
+    try await go within 10s;
+    try sq.fire(for: 50ms);
+}
+== 141 calls
+error Bad = Low;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch { note(1); };
+    defer sq.disarm();
+    go.clear();
+    await alt within 10s catch return error.Low;
+    if shot(sq) { return; }
+}
+-- 9:8 Q34716
+-- 9:8 Q43101
+== 142 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    for i in 0..2 { try sq.arm(hold: 10s);  }
+    errdefer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+-- 3:25 Q43101
+-- 7:5 Q43101
+== 143 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    defer sq.disarm();
+    if ready() { go.clear(); await go within 10s catch panic(.no); if ready() and shot(&mut sq) { note(8); } }
+}
+-- 7:83 Q43101
+== 144 calls
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 8s) catch return;
+    note(if closed(&sq) { 1 } else { 2 });
+    go.clear();
+    await go within 7s catch return;
+    sq.fire(for: 27ms) catch { note(1); };
+}
+-- 7:30 Q43103 + 4:5 defer sq.disarm();
+== 145 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch return;
+    defer sq.disarm();
+    alt.clear();
+    await go within 10s catch panic(.no);
+    sq.fire(for: 50ms) catch { return; };
+}
+-- 7:5 Q34716
+== 146 calls
+fn closed(s: &OneShot) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 16s) catch return;
+    defer sq.disarm();
+    note(if closed(&sq) { 1 } else { 2 });
+    await go within 2s catch return;
+    sq.fire(for: 82ms) catch return;
+}
+-- 8:5 Q34716
+== 147 calls
+error Bad = Low;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try sq.arm(hold: 10s);
+    defer sq.disarm();
+    go.clear();
+    try await go within 10s;
+    note(if shot(sq) { 1 } else { 2 });
+}
+== 148 calls
+fn closed(s: &OneShot) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 17s) catch return;
+    defer sq.disarm();
+    note(if closed(&sq) { 1 } else { 2 });
+    go.clear();
+    await go within 3s catch return;
+    sq.fire(for: 9ms) catch return;
+}
+== 149 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    for i in 0..2 { match (sq.arm(hold: 10s)) { ok => {  }, _ => return } defer sq.disarm(); match (sq.arm(hold: 10s)) { ok => {  }, error(e) => return } go.clear(); try await go within 10s; if ready() and shot(sq) { note(8); } if ready() { break; } }
+}
+-- 6:66 Q43103
+-- 6:101 Q43101
+-- 7:1 Q43103
+== 150 calls
+fn note(k: u8);
+fn test(s: shared OneShot[Armed]) {
+    lock s { s.disarm(); }
+}
+-- 2:12 Q20001
+-- 3:26 Q43103
+== 151 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if ready() { match (sq.arm(hold: 10s)) { ok => { note(2); }, _ => return } defer sq.disarm(); go.clear(); }
+    await go;
+    if ready() and shot(&mut sq) { note(8); }
+}
+-- 7:20 Q43101
+== 152 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[_ -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    go.signal();
+    try sq.arm(hold: 10s);
+    go.clear();
+    within 12s { errdefer sq.disarm(); await alt within 10s catch { sq.disarm(); return; }; try sq.fire(for: 50ms); } catch { sq.disarm(); }
+}
+-- 4:9 Q43101
+-- 6:97 Q34716
+== 153 calls
+error Bad = Low;
+fn ready() -> bool;
+fn f(sq: &mut OneShot[_ -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    while ready() bound 2 { try await ready() within 1s; } orelse { sq.disarm(); }
+    try sq.fire(for: 50ms);
+}
+-- 4:5 Q43101
+-- 8:9 Q34716
+-- 8:9 Q43101
+== 154 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch return;
+}
+== 155 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    errdefer sq.disarm();
+    go.clear();
+    if ready() { try await go within 10s; match (sq.fire(for: 50ms)) { ok => {  }, _ => { note(3); } } }
+}
+== 156 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try sq.arm(hold: 10s);
+    defer sq.disarm();
+    go.clear();
+    try await go within 10s;
+    for i in 0..2 { sq.fire(for: 50ms) catch return error.Low;  }
+    sq.fire(for: 50ms) catch return;
+    sq.arm(hold: 10s) catch return;
+}
+-- 7:21 Q43101
+-- 8:5 Q43101
+-- 8:30 Q43103
+-- 9:29 Q43103
+-- 10:1 Q43103
+== 157 calls
+fn closed(s: &OneShot) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 8s) catch return;
+    defer sq.disarm();
+    while closed(&sq) bound 2 { note(1); } orelse { }
+    go.clear();
+    await go within 5s catch return;
+    sq.fire(for: 72ms) catch return;
+}
+== 158 calls
+error Bad = Low;
+fn ready() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    ready_up(sq) within 1s catch return error.Low;
+    defer sq.disarm();
+    await go within 10s catch { return; };
+    for i in 0..2 { go.clear(); sq.fire(for: 50ms) catch { return; }; if ready() { continue; } }
+}
+-- 7:33 Q43103
+-- 8:33 Q34716
+-- 9:1 Q43103
+== 159 calls
+error Bad = Low;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try ready_up(sq) within 1s;
+    defer sq.disarm();
+    try await go within 10s;
+    defer { go.clear(); }
+}
+== 160 calls
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { return; };
+    if shot(&mut sq) { return; }
+}
+== 161 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    if ready() { go.clear(); await go within 10s catch return; note(if shot(&mut sq) { 1 } else { 2 }); }
+}
+== 162 calls
+fn note(k: u8);
+fn test(s: shared OneShot[Armed]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+-- 2:12 Q20001
+-- 3:14 Q43101
+== 163 calls
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 17s) catch return;
+    defer sq.disarm();
+    while closed(&sq) bound 2 { note(1); } orelse { }
+    go.clear();
+    await go within 4s catch return;
+    sq.fire(for: 17ms) catch return;
+}
+== 164 calls
+fn note(k: u8);
+fn test(s: shared OneShot[Safe | Armed]) {
+    lock s { s.arm(hold: 1s) catch { note(1); }; }
+}
+-- 2:12 Q20001
+-- 3:14 Q43101
+== 165 calls
+fn note(k: u8);
+fn test(s: shared OneShot[_]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+-- 2:12 Q20001
+-- 3:14 Q43101
+== 166 calls
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 12s) catch return;
+    if closed(&sq) { note(1); }
+    go.clear();
+    await go within 2s catch return;
+    sq.fire(for: 45ms) catch return;
+}
+-- 7:30 Q43103 + 4:5 defer sq.disarm();
+== 167 calls
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 13s) catch return;
+    defer sq.disarm();
+    note(if closed(&sq) { 1 } else { 2 });
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 53ms) catch { note(1); };
+}
+-- 8:5 Q34716
+== 168 calls
+fn note(k: u8);
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch { note(1); };
+}
+-- 6:5 Q43103 + 3:5 errdefer s.disarm();
+== 169 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    await go;
+    ready_up(&mut sq) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch return;
+}
+== 170 calls
+error Bad = Low;
+fn ready() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+fn f(sq: &mut OneShot[Armed -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    for i in 0..2 { ready_up(sq) within 1s catch return; defer sq.disarm(); go.clear(); if ready() { break; } }
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+-- 5:21 Q43101
+-- 6:31 Q43103
+== 171 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 19ms) catch return;
+}
+== 172 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq)) { ok => { note(2); }, _ => return }
+    defer sq.disarm();
+    while ready() bound 2 { go.clear(); await go; } orelse { return; }
+    if ready() and shot(&mut sq) { note(8); }
+}
+-- 9:20 Q34716
+== 173 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(sq: &mut OneShot[_ -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.fire(for: 50ms) catch { note(1); };
+    sq.arm(hold: 10s) catch return error.Low;
+    if ready() { defer sq.disarm(); go.clear(); try await go within 10s; try sq.fire(for: 50ms); } else { note(5); }
+}
+-- 5:5 Q43101
+-- 8:1 Q43103
+== 174 calls
+fn ready() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch return;
+    while ready() bound 2 { defer sq.disarm(); go.clear(); await go within 10s catch { sq.disarm(); return; }; } orelse { sq.disarm(); }
+    sq.fire(for: 50ms) catch return;
+}
+-- 6:5 Q34716
+-- 6:5 Q43101
+== 175 calls
+fn note(k: u8);
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    errdefer sq.disarm();
+    go.clear();
+    await go within 10s catch { note(1); };
+    sq.fire(for: 50ms) catch return;
+}
+-- 6:5 Q43103
+-- 14:5 Q43101
+== 176 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try sq.arm(hold: 10s);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { return; };
+    sq.fire(for: 50ms) catch { return; };
+}
+== 177 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    for i in 0..2 { sq.arm(hold: 10s) catch { return; }; if ready() and shot(&mut sq) { note(8); } defer sq.disarm();  }
+    go.clear();
+    match (await alt within 10s) { ok => { note(2); }, error(e) => return }
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+-- 4:12 Q20001
+-- 5:21 Q43101
+-- 5:73 Q34716
+-- 8:5 Q43101
+== 178 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch return error.Low;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    try sq.fire(for: 50ms);
+}
+-- 8:1 Q43103
+== 179 calls
+error Bad = Low;
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try ready_up(sq);
+    defer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => {  }, _ => { note(3); } }
+    sq.fire(for: 50ms) catch return error.Low;
+}
+-- 10:1 Q43103
+== 180 calls
+fn closed(s: &OneShot) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 2s) catch return;
+    defer sq.disarm();
+    note(if closed(&sq) { 1 } else { 2 });
+    go.clear();
+    await go within 7s catch return;
+    sq.fire(for: 40ms) catch return;
+}
+== 181 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+fn f(sq: &mut OneShot[_ -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    while ready() bound 2 { defer sq.disarm(); match (ready_up(sq) within 1s) { ok => {  }, _ => return } match (sq.arm(hold: 10s)) { ok => { note(2); }, _ => { note(3); } } go.clear(); await go within 10s catch { return; }; sq.fire(for: 50ms) catch return; } orelse { sq.disarm(); }
+    defer sq.disarm();
+}
+-- 9:5 Q43103
+-- 13:55 Q43101
+-- 13:114 Q43101
+== 182 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 4s catch return;
+    sq.fire(for: 35ms) catch return;
+}
+-- 3:39 Q43103
+== 183 calls
+error Bad = Low;
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    try sq.fire(for: 50ms);
+}
+== 184 calls
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => { note(2); }, _ => return }
+    note(if shot(&mut sq) { 1 } else { 2 });
+}
+== 185 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+fn f(sq: &mut OneShot[Armed -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    while ready() bound 2 { try sq.arm(hold: 10s); defer sq.disarm(); go.clear(); await go within 10s catch { return; }; sq.fire(for: 50ms) catch { note(1); }; } orelse { sq.disarm(); }
+    try await go within 10s;
+}
+-- 8:5 Q43103
+-- 12:33 Q43101
+-- 13:5 Q43103
+-- 14:1 Q43103
+== 186 calls
+error Bad = Low;
+fn ready() -> bool;
+fn f(sq: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.arm(hold: 10s) catch return error.Low;
+    go.clear();
+    errdefer sq.disarm();
+    await ready() within 1s catch panic(.no);
+}
+== 187 calls
+error Bad = Low;
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+fn f(sq: &mut OneShot[Armed], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    sq.fire(for: 50ms) catch panic(.no);
+    ready_up(sq) catch { note(1); };
+    errdefer sq.disarm();
+    go.clear();
+    within 12s { try await go within 10s; } catch { sq.disarm(); }
+    try sq.fire(for: 50ms);
+}
+-- 9:18 Q43103
+-- 10:5 Q43103
+-- 10:9 Q43101
+-- 11:1 Q43103
+== 188 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    go.clear();
+    await go within 7s catch { sq.disarm(); return; };
+    sq.fire(for: 24ms) catch { note(1); };
+}
+-- 4:39 Q43103
+== 189 calls
+error Bad = Low;
+fn ready() -> bool;
+fn f(sq: &mut OneShot[_ -> Safe, on error -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    while ready() bound 2 { sq.arm(hold: 10s) catch return; go.clear(); } orelse { sq.disarm(); }
+    errdefer sq.disarm();
+}
+-- 4:29 Q43101
+-- 6:1 Q43103
+== 190 calls
+fn note(k: u8);
+fn look(s: shared OneShot[_]) {
+    lock s { s.arm(hold: 1s) catch { note(1); }; }
+}
+-- 2:12 Q20001
+-- 3:14 Q43101
+== 191 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => { sq.disarm(); return; } }
+    go.clear();
+    await go within 5s catch { sq.disarm(); return; };
+    sq.fire(for: 83ms) catch { note(1); };
+}
+== 192 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => return, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 7s catch return;
+    sq.fire(for: 70ms) catch return;
+}
+== 193 calls
+error Bad = Low;
+fn ready() -> bool;
+fn note(k: u8);
+fn volts() -> void!Low;
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    for i in 0..2 { defer sq.disarm(); volts() catch return; go.clear(); await ready() within 1s catch return; if ready() and shot(&mut sq) { note(8); }  }
+}
+-- 6:12 Q20001
+-- 7:5 Q43101
+-- 8:127 Q34716
+-- 8:127 Q43101
+== 194 calls
+fn closed(s: &OneShot) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 4s) catch return;
+    if closed(&sq) { note(1); }
+    go.clear();
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 35ms) catch return;
+}
+== 195 calls
+fn note(k: u8);
+fn test(s: shared OneShot[Safe]) {
+    lock s { s.disarm(); }
+}
+== 196 calls
+fn closed(s: &OneShot[Armed]) -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 7s) catch return;
+    defer sq.disarm();
+    note(if closed(&sq) { 1 } else { 2 });
+    await go within 1s catch return;
+    sq.fire(for: 1ms) catch { note(1); };
+}
+-- 8:5 Q34716
+== 197 calls
+pub fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    errdefer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 5:5 Q43103
+-- 12:31 Q43103
+== 198 calls
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { return; };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { note(1); };
+}
+== 199 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch return; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 4s catch return;
+    sq.fire(for: 30ms) catch return;
+}
+== 200 calls
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    if shot(&mut sq) { return; }
+    go.clear();
+}
+== 201 calls
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { note(2); }, _ => { note(3); } }
+    defer sq.disarm();
+    go.clear();
+    ready_up(&mut sq) within 1s catch panic(.no);
+    await go;
+    sq.fire(for: 50ms) catch return;
+}
+-- 3:12 Q20001
+-- 4:12 Q43101
+-- 7:5 Q43101
+-- 9:5 Q34716
+== 202 calls
+error Bad = Low;
+fn note(k: u8);
+fn f(sq: &mut OneShot[Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    try sq.arm(hold: 10s);
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    within 12s { sq.fire(for: 50ms) catch return; } catch { note(6); }
+}
+== 203 calls
+fn note(k: u8);
+fn look(s: &OneShot) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    for i in 0..2 { sq.arm(hold: 10s) catch return; errdefer sq.disarm(); if look(&sq) { note(1); } go.clear(); sq.fire(for: 50ms) catch { sq.disarm(); return; }; await go within 10s catch return;  }
+}
+-- 4:113 Q34716
+== 204 calls
+error Bad = Low;
+fn ready() -> bool;
+fn f(sq: &mut OneShot[_ -> Safe, on error | cancelled -> Safe], go: event, alt: event) -> void!(Low | Used | Lapsed | Timeout) {
+    while ready() bound 2 { sq.arm(hold: 10s) catch { return; }; defer sq.disarm(); go.clear(); await go within 10s catch panic(.no); } orelse { sq.disarm(); }
+    sq.fire(for: 50ms) catch panic(.no);
+}
+-- 4:29 Q43101
+-- 5:5 Q43101
+== 205 calls
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => {  }, _ => { note(3); } }
+    defer sq.disarm();
+    go.clear();
+    ready_up(&mut sq) within 1s catch { return; };
+    await go within 10s catch { sq.disarm(); return; };
+    if ready() and shot(&mut sq) { note(8); }
+    sq.disarm();
+}
+-- 9:5 Q43101
+-- 11:20 Q34716
+== 206 calls
+fn note(k: u8);
+fn look(s: shared OneShot[Safe]) {
+    lock s { s.disarm(); }
+}
+== 207 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch return; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 2s catch return;
+    sq.fire(for: 19ms) catch return;
+}
+== 208 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Armed, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => { sq.disarm(); return; } }
+    go.clear();
+    await go within 9s catch { sq.disarm(); return; };
+    sq.fire(for: 40ms) catch return;
+}
+== 209 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 6s catch return;
+    sq.fire(for: 83ms) catch { note(1); };
+}
+== 210 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch { sq.disarm(); return; }; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 9s catch { sq.disarm(); return; };
+    sq.fire(for: 2ms) catch return;
+}
+-- 3:77 Q43103
+== 211 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch return; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 69ms) catch { note(1); };
+}
+== 212 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 49ms) catch return;
+}
+== 213 calls
+fn note(k: u8);
+fn check(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+== 214 calls
+fn note(k: u8);
+fn look(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+== 215 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 7s catch return;
+    sq.fire(for: 28ms) catch return;
+}
+-- 3:39 Q43103
+== 216 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 7s catch return;
+    sq.fire(for: 68ms) catch return;
+}
+-- 3:111 Q43103
+== 217 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch { sq.disarm(); return; }; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 2s catch { sq.disarm(); return; };
+    sq.fire(for: 80ms) catch return;
+}
+== 218 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => return, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 4s catch { sq.disarm(); return; };
+    sq.fire(for: 50ms) catch return;
+}
+== 219 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => return, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 2s catch return;
+    sq.fire(for: 53ms) catch return;
+}
+-- 3:93 Q43103
+== 220 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch return; } catch { return; }
+    go.clear();
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 25ms) catch return;
+}
+== 221 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    go.clear();
+    await go within 6s catch return;
+    sq.fire(for: 78ms) catch return;
+}
+-- 3:39 Q43103
+-- 5:30 Q43103
+== 222 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 6s catch return;
+    sq.fire(for: 8ms) catch { note(1); };
+}
+== 223 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch return; } catch { return; }
+    go.clear();
+    await go within 9s catch return;
+    sq.fire(for: 73ms) catch return;
+}
+-- 3:59 Q43103
+-- 5:30 Q43103
+== 224 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => return, error.Timeout => { sq.disarm(); return; } }
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 79ms) catch return;
+}
+== 225 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Armed, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch { sq.disarm(); return; }; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 4s catch { sq.disarm(); return; };
+    sq.fire(for: 6ms) catch return;
+}
+== 226 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 62ms) catch return;
+}
+== 227 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => return, error.Timeout => { sq.disarm(); return; } }
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 12ms) catch { note(1); };
+}
+== 228 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Armed]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => { sq.disarm(); return; } }
+    defer sq.disarm();
+    go.clear();
+    await go within 6s catch { sq.disarm(); return; };
+    sq.fire(for: 66ms) catch return;
+}
+== 229 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 3s catch { sq.disarm(); return; };
+    sq.fire(for: 10ms) catch { note(1); };
+}
+== 230 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => return, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 5s catch return;
+    sq.fire(for: 81ms) catch return;
+}
+== 231 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => { }, error.Used => { sq.disarm(); return; }, error.Timeout => return }
+    defer sq.disarm();
+    go.clear();
+    await go within 7s catch return;
+    sq.fire(for: 80ms) catch { note(1); };
+}
+== 232 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 5s catch return;
+    sq.fire(for: 64ms) catch { note(1); };
+}
+== 233 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 1s { ready_up(&mut sq) catch { sq.disarm(); return; }; } catch { return; }
+    defer sq.disarm();
+    go.clear();
+    await go within 5s catch return;
+    sq.fire(for: 53ms) catch return;
+}
+== 234 calls
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error -> Safe, on cancelled -> Safe]) -> void!Used waits;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 3s catch return;
+    sq.fire(for: 9ms) catch { note(1); };
+}
+== 235 two channels
+// two channels, one decision
+task deploy(a: OneShot[Safe], b: OneShot[Safe], go: event) {
+    a.arm(hold: 11s) catch return;
+    defer a.disarm();
+    b.arm(hold: 11s) catch return;
+    defer b.disarm();
+    go.clear();
+    await go within 10s catch return;
+    a.fire(for: 50ms) catch return;
+    b.fire(for: 50ms) catch return;
+}
+== 236 two channels
+// the second one is armed behind the clear
+task deploy(a: OneShot[Safe], b: OneShot[Safe], go: event) {
+    a.arm(hold: 11s) catch return;
+    defer a.disarm();
+    go.clear();
+    b.arm(hold: 11s) catch return;
+    defer b.disarm();
+    await go within 10s catch return;
+    a.fire(for: 50ms) catch return;
+    b.fire(for: 50ms) catch return;
+}
+-- 10:5 Q34716
+== 237 two channels
+// one call has both: on an error the first stays closed
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task deploy(a: OneShot[Safe], b: OneShot[Safe], go: event) {
+    a.arm(hold: 11s) catch return;
+    b.arm(hold: 11s) catch { a.disarm(); return; };
+    go.clear();
+    await go within 10s catch { a.disarm(); b.disarm(); return; };
+    both(&mut a, &mut b) catch return;
+}
+-- 8:32 Q43103 + 4:5 defer a.disarm();
+== 238 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Armed]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch { b.disarm(); return; };
+}
+== 239 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Armed]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch return;
+}
+-- 7:33 Q43103 + 3:5 defer sq.disarm();
+== 240 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Armed]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch { sq.disarm(); return; };
+}
+== 241 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch { b.disarm(); return; };
+}
+== 242 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch { sq.disarm(); return; };
+}
+== 243 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch { sq.disarm(); return; };
+}
+-- 7:48 Q43103 + 4:5 defer b.disarm();
+== 244 two channels
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+task f(a: OneShot[Safe], b: OneShot[Safe], go: event, alt: event) {
+    match (a.arm(hold: 10s)) { ok => { note(2); }, _ => { note(3); } }
+    defer a.disarm();
+    go.clear();
+    await go within 10s catch panic(.no);
+    if shot(&mut a) { return; }
+    b.arm(hold: 10s) catch { return; };
+    defer b.disarm();
+    alt.clear();
+    await go within 10s catch { b.disarm(); return; };
+    b.fire(for: 50ms) catch { b.disarm(); return; };
+}
+-- 8:8 Q43101
+-- 13:5 Q34716
+== 245 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch return;
+}
+== 246 two channels
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(a: OneShot[Safe], b: OneShot[Safe], go: event, alt: event) {
+    defer a.disarm();
+    match (a.arm(hold: 10s)) { ok => { note(2); }, error(e) => return }
+    go.clear();
+    ready_up(&mut b) catch { b.disarm(); return; };
+    await go within 10s catch { note(1); };
+    defer b.disarm();
+    note(3);
+    defer b.disarm();
+    go.clear();
+    b.fire(for: 50ms) catch { note(1); };
+}
+-- 13:5 Q34716
+== 247 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch return;
+}
+-- 7:33 Q43103 + 4:5 defer b.disarm();
+== 248 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch { b.disarm(); return; };
+}
+-- 7:47 Q43103 + 3:5 defer sq.disarm();
+== 249 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch { b.disarm(); return; };
+}
+== 250 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut b, &mut sq) catch { sq.disarm(); return; };
+}
+== 251 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch return;
+}
+-- 7:33 Q43103 + 3:5 defer sq.disarm();
+== 252 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch { sq.disarm(); return; };
+}
+== 253 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch return;
+}
+== 254 two channels
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Safe], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    b.arm(hold: 9s) catch { sq.disarm(); return; };
+    go.clear();
+    await go within 1s catch { sq.disarm(); b.disarm(); return; };
+    both(&mut sq, &mut b) catch { b.disarm(); return; };
+}
+== 255 modes
+// the program of 7b.3
+event ready;
+event open_now;
+event launch;
+event landed;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [deploy]; on .launch -> flight; }
+mode flight { arms [drogue]; on .landed -> ground; }
+mode ground { stops [deploy]; }
+task deploy(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+ready -> run deploy(drogue, open_now) deadline 11s budget 50us;
+== 256 modes
+// two modes have `arms` for it, and both may run the task
+event ready;
+event launch;
+event burnout;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [test]; on .launch -> boost; }
+mode boost { arms [drogue]; on .burnout -> coast; }
+mode coast { arms [drogue]; }
+task test(sq: OneShot[Safe]) {
+    sq.arm(hold: 1s) catch return;
+    sq.disarm();
+}
+ready -> run test(drogue) every >= 5s budget 50us;
+== 257 modes
+// the second one does not name it
+event ready;
+event launch;
+event burnout;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [test]; on .launch -> boost; }
+mode boost { arms [drogue]; on .burnout -> coast; }
+mode coast { on .launch -> boost; }
+task test(sq: OneShot[Safe]) {
+    sq.arm(hold: 1s) catch return;
+    sq.disarm();
+}
+ready -> run test(drogue) every >= 5s budget 50us;
+-- 10:5 Q34717
+== 258 modes
+// the entry mode arms nothing
+event ready;
+let drogue = board.pyro_a.claim();
+mode pad entry { arms [drogue]; }
+task test(sq: OneShot[Safe]) {
+    sq.arm(hold: 1s) catch return;
+    sq.disarm();
+}
+ready -> run test(drogue) every >= 5s budget 50us;
+-- 4:24 Q34717
+-- 6:5 Q34717
+== 259 modes
+// a program without modes arms nothing
+event ready;
+let drogue = board.pyro_a.claim();
+task test(sq: OneShot[Safe]) {
+    sq.arm(hold: 1s) catch return;
+    sq.disarm();
+}
+ready -> run test(drogue) every >= 5s budget 50us;
+-- 5:5 Q34717
+== 260 modes
+// the function below arms: the place is the call in the task
+event ready;
+let main = board.pyro_b.claim();
+fn try_out(s: &mut OneShot[Safe]) -> void!Used {
+    try s.arm(hold: 1s);
+    s.disarm();
+}
+mode pad entry { }
+task test(sq: OneShot[Safe]) {
+    try_out(&mut sq) catch return;
+}
+ready -> run test(main) every >= 5s budget 50us;
+-- 10:5 Q34717
+== 261 modes
+// a task that only opens it may run in every mode
+event ready;
+let main = board.pyro_b.claim();
+task open(sq: OneShot[Safe]) { sq.disarm(); }
+ready -> run open(main) every >= 5s budget 50us;
+== 262 modes
+// one channel is claimed twice
+let a = board.pyro_a.claim();
+let b = board.pyro_a.claim();
+-- 3:9 Q43001
+== 263 modes
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    errdefer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch panic(.no);
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+== 264 modes
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    defer sq.disarm();
+    while ready() bound 2 { sq.arm(hold: 10s) catch { return; }; go.clear(); await go within 10s catch panic(.no); } orelse {  }
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:29 Q43101
+-- 5:5 Q43101
+== 265 modes
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 12s { sq.arm(hold: 10s) catch panic(.no); match (ready_up(&mut sq)) { ok => {  }, _ => { note(3); } } defer sq.disarm(); alt.clear(); sq.fire(for: 50ms) catch { note(1); }; await go within 10s catch { return; }; } catch { sq.disarm(); }
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:18 Q34717
+-- 4:61 Q34717
+-- 4:61 Q43101
+== 266 modes
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch { return; };
+    errdefer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+-- 6:31 Q43103
+== 267 modes
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    await go within 10s catch { sq.disarm(); return; };
+    within 12s { defer sq.disarm(); sq.fire(for: 50ms) catch return; } catch { note(6); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 5:37 Q34716
+-- 5:37 Q43101
+== 268 modes
+fn ready() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch { sq.disarm(); return; };
+    while ready() bound 2 { defer sq.disarm(); go.clear(); await go within 10s catch { sq.disarm(); return; }; } orelse {  }
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:5 Q34717
+-- 6:5 Q34716
+-- 6:5 Q43101
+== 269 modes
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if ready() { sq.arm(hold: 10s) catch return; go.clear(); defer sq.disarm(); } else { await go within 10s catch { note(1); }; }
+    await go;
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { stops [f]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 6:5 Q43101
+== 270 modes
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if ready() { sq.arm(hold: 10s) catch { sq.disarm(); return; }; defer sq.disarm(); go.clear(); match (await go within 10s) { ok => {  }, error(e) => return } match (sq.fire(for: 50ms)) { ok => { note(2); }, _ => return } }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:18 Q34717
+== 271 modes
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    while ready() bound 2 { defer sq.disarm(); go.clear(); await go within 10s catch return; } orelse { return; }
+    sq.fire(for: 50ms) catch { return; };
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+-- 4:105 Q43103
+-- 5:5 Q34716
+-- 5:5 Q43101
+== 272 modes
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    defer sq.disarm();
+    sq.arm(hold: 10s) catch return;
+    ready_up(&mut sq) catch return;
+    go.clear();
+    await go within 10s catch { return; };
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:5 Q34717
+-- 5:5 Q34717
+-- 5:5 Q43101
+== 273 modes
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch panic(.no);
+    defer sq.disarm();
+    within 12s { go.clear(); await go within 10s catch return; if shot(&mut sq) { return; } } catch { sq.disarm(); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:5 Q34717
+== 274 modes
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    while ready() bound 2 { defer sq.disarm(); go.clear(); await go within 10s catch { return; }; } orelse { return; }
+    sq.fire(for: 50ms) catch panic(.no);
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+-- 4:110 Q43103
+-- 5:5 Q34716
+-- 5:5 Q43101
+== 275 modes
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    within 12s { sq.arm(hold: 10s) catch { return; }; sq.arm(hold: 10s) catch panic(.no); defer sq.disarm(); go.clear(); await go within 10s catch { return; }; sq.fire(for: 50ms) catch return; } catch { note(6); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:55 Q43101
+== 276 modes
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    defer sq.disarm();
+    go.clear();
+    await go;
+    sq.fire(for: 50ms) catch panic(.no);
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+== 277 modes
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (ready_up(&mut sq) within 1s) { ok => {  }, _ => { note(3); } }
+    defer sq.disarm();
+    alt.clear();
+    await go within 10s catch { return; };
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:12 Q34717
+-- 8:5 Q34716
+-- 8:5 Q43101
+== 278 modes
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    within 12s { go.clear(); } catch { return; }
+    await go within 10s catch { sq.disarm(); return; };
+    sq.fire(for: 50ms) catch { return; };
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 1:12 Q20001
+-- 2:5 Q43101
+== 279 modes
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { note(1); };
+    sq.fire(for: 50ms) catch panic(.no);
+    errdefer sq.disarm();
+    go.clear();
+    await go within 10s catch { note(1); };
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:5 Q34717
+-- 5:5 Q34716
+-- 5:5 Q43101
+== 280 modes
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    errdefer sq.disarm();
+    ready_up(&mut sq) within 1s catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    note(if shot(&mut sq) { 1 } else { 2 });
+    await alt within 10s catch { return; };
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 4:12 Q20001
+-- 6:5 Q34717
+-- 6:5 Q43101
+-- 9:13 Q34716
+== 281 modes
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    match (sq.arm(hold: 10s)) { ok => { note(2); }, error(e) => return }
+    defer sq.disarm();
+    go.clear();
+    within 12s { await go within 10s catch return; sq.fire(for: 50ms) catch { return; }; } catch { note(6); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 12:35 Q34717
+== 282 modes
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { sq.disarm(); return; };
+    errdefer sq.disarm();
+    go.clear();
+    match (await go within 10s) { ok => { note(2); }, error(e) => return }
+    sq.fire(for: 50ms) catch panic(.no);
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 6:67 Q43103
+-- 13:35 Q34717
+== 283 modes
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { return; };
+    sq.disarm();
+    defer sq.disarm();
+    alt.clear();
+    await alt within 10s catch { return; };
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 2:5 Q34717
+-- 7:5 Q43101
+== 284 modes
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch panic(.no);
+    defer sq.disarm();
+    while ready() bound 2 { go.clear(); await go; sq.fire(for: 50ms) catch { return; }; } orelse { return; }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode flight { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 5:51 Q43101
+-- 11:35 Q34717
+== 285 modes
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { return; };
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch { note(1); };
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { arms [drogue]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+-- 13:24 Q34717
+== 286 modes
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { return; };
+    defer sq.disarm();
+    defer { sq.disarm(); }
+    alt.clear();
+    await go within 10s catch panic(.no);
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 8:5 Q34716
+== 287 modes
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    while ready() bound 2 { sq.arm(hold: 10s) catch panic(.no); defer sq.disarm(); go.clear(); await go within 10s catch return; } orelse { sq.disarm(); }
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:29 Q34717
+-- 4:5 Q43101
+== 288 modes
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { return; };
+    errdefer sq.disarm();
+    go.clear();
+    for i in 0..2 { await go; sq.fire(for: 50ms) catch return;  }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 2:5 Q34717
+-- 5:31 Q43101
+-- 6:1 Q43103
+== 289 modes
+fn ready() -> bool;
+fn note(k: u8);
+task f(sq: OneShot[Safe | Armed], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { note(1); };
+    if ready() { defer sq.disarm(); go.clear(); }
+    await go within 10s catch { return; };
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { arms [drogue]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+mode ground { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:12 Q20001
+-- 4:5 Q34717
+-- 4:5 Q43101
+-- 7:5 Q34716
+-- 7:5 Q43101
+-- 13:24 Q34717
+== 290 modes
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    sq.fire(for: 50ms) catch panic(.no);
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 12:35 Q34717
+== 291 modes
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn look(s: &OneShot) -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    if look(&sq) { note(1); }
+    sq.arm(hold: 10s) catch return;
+    for i in 0..2 { defer sq.disarm(); go.clear(); await go;  }
+    if ready() and shot(&mut sq) { note(8); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 7:5 Q34717
+-- 9:20 Q34716
+-- 9:20 Q43101
+-- 10:1 Q43103
+-- 15:35 Q34717
+== 292 modes
+fn ready() -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { sq.disarm(); return; };
+    defer sq.disarm();
+    go.clear();
+    sq.fire(for: 50ms) catch return;
+    await ready() within 1s catch panic(.no);
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+mode ground { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 7:5 Q34716
+== 293 modes
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch return;
+    if ready() { defer sq.disarm(); go.clear(); } else { note(5); }
+    await go;
+    note(if shot(&mut sq) { 1 } else { 2 });
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 9:13 Q34716
+-- 9:13 Q43101
+== 294 modes
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch { return; };
+    defer sq.disarm();
+    within 12s { go.clear(); match (await alt within 10s) { ok => { note(2); }, _ => return } note(if shot(&mut sq) { 1 } else { 2 }); } catch { sq.disarm(); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 7:103 Q34716
+== 295 modes
+fn note(k: u8);
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { return; };
+    errdefer sq.disarm();
+    within 12s { go.clear(); await go; } catch { note(6); }
+    sq.fire(for: 50ms) catch { sq.disarm(); return; };
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+== 296 modes
+fn ready() -> bool;
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) catch panic(.no);
+    if ready() { defer sq.disarm(); go.clear(); match (await ready() within 1s) { ok => { note(2); }, _ => { note(3); } } sq.fire(for: 50ms) catch panic(.no); } else { await go within 10s catch panic(.no); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 5:5 Q34717
+-- 6:123 Q34716
+-- 7:1 Q43103
+== 297 modes
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    await go within 10s catch { note(1); };
+    sq.disarm();
+    ready_up(&mut sq) catch { note(1); };
+    within 12s { errdefer sq.disarm(); go.clear(); await alt within 10s catch { return; }; sq.fire(for: 50ms) catch return; } catch { return; }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+mode ground { stops [f]; arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 7:81 Q43103
+-- 7:92 Q34716
+-- 7:92 Q43101
+== 298 modes
+fn ready() -> bool;
+fn note(k: u8);
+fn shot(s: &mut OneShot[Armed -> Safe]) -> bool;
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { note(1); };
+    while ready() bound 2 { defer sq.disarm(); go.clear(); match (await go within 10s) { ok => { note(2); }, error(e) => return } note(if shot(&mut sq) { 1 } else { 2 }); } orelse { sq.disarm(); }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; arms [drogue]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 7:139 Q43101
+-- 8:1 Q43103
+-- 13:35 Q34717
+== 299 modes
+fn ready() -> bool;
+fn note(k: u8);
+fn ready_up(s: &mut OneShot[Safe -> Armed, on error | cancelled -> Safe]) -> void!Used waits;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    ready_up(&mut sq) within 1s catch { note(1); };
+    if ready() { defer sq.disarm(); go.clear(); await ready() within 1s catch { return; }; sq.fire(for: 50ms) catch return; } else { if ready() { return; } }
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { arms [drogue]; on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 6:92 Q34716
+-- 6:92 Q43101
+-- 6:147 Q43103
+-- 7:1 Q43103
+== 300 modes
+fn ready() -> bool;
+task f(sq: OneShot[Safe], go: event, alt: event) {
+    sq.arm(hold: 10s) catch { return; };
+    while ready() bound 2 { defer sq.disarm(); alt.clear(); await go; } orelse {  }
+    sq.fire(for: 50ms) catch return;
+}
+event start;
+event e1;
+event e2;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; on .e1 -> flight; }
+mode flight { on .e1 -> flight; }
+mode coast { arms [drogue]; on .e1 -> flight; }
+start -> run f(drogue, e1, e2) deadline 11s budget 50us;
+-- 3:5 Q34717
+-- 5:5 Q34716
+-- 5:5 Q43101
+== 301 modes
+fn up(s: OneShot[Safe]) -> OneShot[Armed] {
+    s.arm(hold: 9s) catch panic(.no);
+    return s;
+}
+task t(sq: OneShot[Safe]) {
+    let sq = up(sq);
+    sq.disarm();
+}
+let d = board.pyro_a.claim();
+run t(d) every 1s budget 50us;
+-- 6:14 Q34717
+== 302 modes
+fn up(s: &mut OneShot[Safe -> Armed, on error -> Safe]) -> void!Used { try s.arm(hold: 9s); }
+task t(sq: OneShot[Safe]) {
+    up(&mut sq) catch return;
+    sq.disarm();
+}
+let d = board.pyro_a.claim();
+run t(d) every 1s budget 50us;
+-- 3:5 Q34717
+== 303 modes
+fn bang(s: OneShot[Armed]) -> OneShot[Safe] {
+    s.fire(for: 50ms) catch panic(.no);
+    return s;
+}
+task t(sq: OneShot[Safe]) {
+    sq.arm(hold: 9s) catch return;
+    let sq = bang(sq);
+}
+-- 7:14 Q34716
+== 304 modes
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task t(sq: OneShot[Safe]) {
+    let sq = up(sq);
+    sq.fire(for: 50ms) catch return;
+}
+-- 4:5 Q34716
+== 305 modes
+shared d: OneShot[Safe] = board.pyro_a.claim();
+task t(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+run t(d) every 1s budget 50us;
+-- 3:14 Q34717
+== 306 modes
+task t(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    defer sq.disarm();
+    go.clear();
+    let r = await go within 1ms;
+    sq.fire(for: 50ms) catch { r catch return; return; };
+    r catch return;
+}
+== 307 modes
+task t(a: OneShot[Safe], b: OneShot[Safe], go: event) {
+    a.arm(hold: 9s) catch return;
+    defer a.disarm();
+    go.clear();
+    b.arm(hold: 9s) catch return;
+    defer b.disarm();
+    await go within 8s catch return;
+    b.fire(for: 50ms) catch return;
+}
+-- 8:5 Q34716
+== 308 modes
+fn h(sq: OneShot[Safe]) inside interrupt {
+    sq.arm(hold: 9s) catch { return; };
+    sq.disarm();
+}
+let d = board.pyro_a.claim();
+board.btn.falling -> h(d) every >= 5ms budget 2us;
+-- 2:5 Q34717
+== 309 modes
+task t(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    defer sq.disarm();
+    go.clear();
+    if true { defer go.signal(); }
+    await go within 8s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+-- 7:5 Q34716
+== 310 modes
+event go;
+let d = board.pyro_a.claim();
+task t(sq: OneShot[Safe], e: event) {
+    sq.arm(hold: 9s) catch return;
+    defer sq.disarm();
+    e.clear();
+    await e within 8s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+mode pad entry { stops [t]; }
+mode fl { arms [d]; }
+go -> run t(d, go) deadline 10s budget 50us;
+== 311 modes
+fn note(k: u8);
+task t(sq: OneShot[Safe], go: event) {
+    sq.arm(hold: 9s) catch return;
+    defer sq.disarm();
+    go.clear();
+    within 1ms { await go; } catch { note(1); }
+    sq.fire(for: 50ms) catch return;
+}
+== 312 modes
+task t(sq: OneShot[Safe]) { sq.arm(hold: 1s) catch return; sq.disarm(); }
+let a = board.pyro_a.claim();
+let b = board.pyro_b.claim();
+mode pad entry { stops [t]; }
+mode x { arms [a]; }
+mode y { arms [b]; }
+run t(a) every 1s budget 50us;
+run t(b) every 1s budget 50us;
+-- 1:29 Q34717
+== 313 modes
+event launch;
+event landed;
+event ready;
+event open_now;
+shared missed: bool = false;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [deploy]; on .launch -> flight; }
+mode flight { arms [drogue]; on .landed -> ground; }
+mode ground { stops [deploy]; }
+task deploy(sq: OneShot[Safe], go: event, missed: shared bool) {
+    retained fired: bool = false;
+    if fired { return; }
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    fired = true;
+    sq.fire(for: 50ms) catch { missed.set(true); };
+}
+ready -> run deploy(drogue, open_now, missed) every >= 12s deadline 12s budget 50us;
+== 314 modes
+fn up(s: OneShot[Safe]) -> OneShot[Armed] {
+    s.arm(hold: 9s) catch panic(.no);
+    return s;
+}
+task t(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+event go;
+let d = board.pyro_a.claim();
+mode pad entry { on .launch -> flight; }
+mode flight { }
+event launch;
+run t(d, go) every 20s budget 50us;
+-- 6:14 Q34717
+== 315 modes
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task t(sq: OneShot[Safe]) { let sq = up(sq); sq.disarm(); }
+let d = board.pyro_a.claim();
+run t(d) every 1s budget 50us;
+-- 2:38 Q34717
+== 316 modes
+fn both(a: &mut OneShot[Armed -> Safe, on error -> Armed], b: &mut OneShot[Armed -> Safe, on error -> Safe]) -> void!Lapsed waits to its end;
+task t(a: OneShot[Safe], b: OneShot[Safe], go: event) {
+    a.arm(hold: 10s) catch return;
+    b.arm(hold: 10s) catch { a.disarm(); return; };
+    go.clear();
+    await go within 9s catch { a.disarm(); b.disarm(); return; };
+    both(&mut a, &mut b) catch return;
+}
+-- 7:32 Q43103 + 3:5 defer a.disarm();
+== 317 modes
+error Bad = Low;
+fn ready() -> bool;
+fn f(s: &mut OneShot[Safe], go: event) -> void!(Used | Low | Lapsed | Timeout) {
+    try s.arm(hold: 10s);
+    errdefer s.disarm();
+    if ready() { return error.Low; }
+    go.clear();
+    try await go within 9s;
+    try s.fire(for: 50ms);
+}
+== 318 modes
+fn shoot(s: &mut OneShot[Safe], go: event) -> void!(Used | Lapsed) {
+    try s.arm(hold: 10s);
+    go.clear();
+    await go;
+    try s.fire(for: 50ms);
+}
+task t(sq: OneShot[Safe], go: event) { shoot(&mut sq, go) within 1s catch return; }
+-- 4:5 Q43103 + 2:5 errdefer s.disarm();
+== 319 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    c.arm(hold: 1s) catch return;
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+mode pad entry { stops [f]; }
+mode flight { arms [drogue]; }
+run f(drogue, main, e1) every 20s budget 50us;
+-- 5:5 Q34717
+-- 5:27 Q43007
+-- 7:1 Q43007
+== 320 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    let c = up(c);
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+mode pad entry { stops [f]; }
+mode flight { arms [drogue]; }
+run f(drogue, main, e1) every 20s budget 50us;
+-- 6:13 Q34717
+-- 8:1 Q43007
+== 321 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    c.arm(hold: 1s) catch return;
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+mode pad entry { stops [f]; }
+mode flight { arms [drogue]; }
+mode ground { stops [f]; arms [main]; }
+run f(drogue, main, e1) every 20s budget 50us;
+-- 5:5 Q34717
+-- 5:27 Q43007
+-- 7:1 Q43007
+== 322 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    c.arm(hold: 1s) catch return;
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+mode pad entry { stops [f]; }
+mode flight { arms [drogue]; }
+mode ground { arms [drogue]; }
+run f(drogue, main, e1) every 20s budget 50us;
+-- 5:5 Q34717
+-- 5:27 Q43007
+-- 7:1 Q43007
+== 323 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    c.arm(hold: 1s) catch return;
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+mode pad entry { stops [f]; }
+mode flight { arms [drogue]; }
+mode ground { stops [f]; arms [drogue]; }
+run f(drogue, main, e1) every 20s budget 50us;
+-- 5:5 Q34717
+-- 5:27 Q43007
+-- 7:1 Q43007
+== 324 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    let c = up(c);
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+mode pad entry { stops [f]; }
+mode flight { arms [drogue]; }
+mode ground { stops [f]; arms [drogue, main]; }
+run f(drogue, main, e1) every 20s budget 50us;
+-- 6:13 Q34717
+-- 8:1 Q43007
+== 325 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 326 modes
+event e1;
+fn try_out(s: &mut OneShot[Safe]) { s.arm(hold: 1s) catch return; s.disarm(); }
+fn held(s: shared OneShot[Safe]) {
+    lock s { try_out(s); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+run f(drogue, e1) every 20s budget 50us;
+-- 7:5 Q34717
+== 327 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { }
+mode flight { arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 328 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { }
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 329 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { }
+mode flight { stops [f]; arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 330 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { }
+mode flight { }
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 331 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { }
+mode ground { stops [f]; }
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 332 modes
+event e1;
+fn held(s: shared OneShot[Safe]) {
+    lock s { s.arm(hold: 1s) catch { return; }; s.disarm(); }
+}
+task f(sq: shared OneShot[Safe], go: event) {
+    held(sq);
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { }
+mode flight { }
+mode ground { stops [f]; }
+run f(drogue, e1) every 20s budget 50us;
+-- 6:5 Q34717
+== 333 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    c.arm(hold: 1s) catch return;
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+run f(drogue, main, e1) every 20s budget 50us;
+-- 5:5 Q34717
+-- 5:27 Q43007
+-- 7:1 Q43007
+== 334 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Safe];
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    let c = up(c);
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+run f(drogue, main, e1) every 20s budget 50us;
+-- 6:13 Q34717
+-- 8:1 Q43007
+== 335 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+    defer sq.disarm(); go.clear(); await go within 1s catch return; sq.fire(for: 5ms) catch return;
+}
+let drogue = board.pyro_a.claim();
+run f(drogue, e1) every 20s budget 50us;
+-- 4:14 Q34717
+== 336 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+    sq.disarm();
+}
+let drogue = board.pyro_a.claim();
+run f(drogue, e1) every 20s budget 50us;
+-- 4:14 Q34717
+== 337 modes
+event e1;
+fn one(a: OneShot[Safe], b: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], b: OneShot[Safe], go: event) {
+    let c = one(sq, b);
+    c.disarm();
+    c.disarm();
+}
+let drogue = board.pyro_a.claim();
+let main = board.pyro_b.claim();
+run f(drogue, main, e1) every 20s budget 50us;
+-- 4:13 Q34717
+-- 7:1 Q43007
+== 338 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Armed];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+    sq.disarm();
+}
+let drogue = board.pyro_a.claim();
+mode pad entry { }
+mode flight { stops [f]; arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+-- 4:14 Q34717
+== 339 modes
+event e1;
+
+task f(sq: shared OneShot[Safe], go: event) {
+    lock sq { sq.disarm(); }
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { }
+run f(drogue, e1) every 20s budget 50us;
+== 340 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+}
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { stops [f]; arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+== 341 modes
+event e1;
+
+task f(sq: shared OneShot[Safe], go: event) {
+    lock sq { sq.arm(hold: 1s) catch { return; }; sq.disarm(); }
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { stops [f]; }
+run f(drogue, e1) every 20s budget 50us;
+== 342 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+}
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { stops [f]; }
+run f(drogue, e1) every 20s budget 50us;
+== 343 modes
+event e1;
+fn try_out(s: &mut OneShot[Safe]) { s.arm(hold: 1s) catch return; s.disarm(); }
+task f(sq: shared OneShot[Safe], go: event) {
+    lock sq { try_out(sq); }
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { stops [f]; }
+run f(drogue, e1) every 20s budget 50us;
+== 344 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+}
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { }
+run f(drogue, e1) every 20s budget 50us;
+== 345 modes
+event e1;
+fn try_out(s: &mut OneShot[Safe]) { s.arm(hold: 1s) catch return; s.disarm(); }
+task f(sq: shared OneShot[Safe], go: event) {
+    lock sq { try_out(sq); }
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { stops [f]; }
+mode flight { stops [f]; arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+== 346 modes
+event e1;
+
+task f(sq: shared OneShot[Safe], go: event) {
+    lock sq { sq.disarm(); }
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { }
+mode flight { arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+== 347 modes
+event e1;
+fn up(s: OneShot[Safe]) -> OneShot[Safe];
+task f(sq: OneShot[Safe], go: event) {
+    let sq = up(sq);
+}
+let drogue = board.pyro_a.claim();
+mode pad entry { }
+mode flight { }
+run f(drogue, e1) every 20s budget 50us;
+== 348 modes
+event e1;
+
+task f(sq: shared OneShot[Safe], go: event) {
+    lock sq { sq.disarm(); }
+}
+shared drogue: OneShot[Safe] = board.pyro_a.claim();
+mode pad entry { }
+mode flight { stops [f]; arms [drogue]; }
+run f(drogue, e1) every 20s budget 50us;
+== 349 modes
+error Bad = Low;
+fn up(s: OneShot[Safe]) -> OneShot[Armed]!Low;
+task t(sq: OneShot[Safe], go: event) {
+    let sq = up(sq) catch panic(.no);
+    sq.disarm();
+}
+event go;
+let d = board.pyro_a.claim();
+mode pad entry { stops [t]; }
+mode fl { }
+run t(d, go) every 20s budget 50us;
+-- 4:14 Q34717
+== 350 modes
+error Bad = Low;
+fn up(s: OneShot[Safe]) -> OneShot[Armed]!Low;
+task t(sq: OneShot[Safe], go: event) {
+    let sq = up(sq) catch panic(.no);
+    defer sq.disarm();
+    go.clear();
+    await go within 8s catch return;
+    sq.fire(for: 50ms) catch return;
+}
+event go;
+let d = board.pyro_a.claim();
+mode pad entry { stops [t]; }
+mode fl { arms [d]; }
+run t(d, go) every 20s budget 50us;
+== 351 modes
+error Bad = Low;
+fn up(s: OneShot[Safe]) -> OneShot[Armed]!Low;
+task t(sq: OneShot[Safe]) {
+    let sq = up(sq) catch panic(.no);
+    sq.fire(for: 50ms) catch return;
+}
+-- 5:5 Q34716
+== 352 modes
+error Bad = Low;
+fn up(s: OneShot[Safe]) -> OneShot[Armed]!Low;
+task t(sq: OneShot[Safe]) {
+    let sq = up(sq) catch return;
+    sq.disarm();
+}
+-- 4:27 Q43103
+== 353 modes
+event open_now;
+shared missed: bool = false;
+let drogue = board.pyro_a.claim();
+mode pad entry { stops [deploy]; }
+mode flight { arms [drogue]; }
+task deploy(sq: OneShot[Safe], go: event, missed: shared bool) {
+    retained tries: u8 = 0;
+    if tries >= 2 { sleep(1s); }
+    sq.arm(hold: 11s) catch return;
+    defer sq.disarm();
+    go.clear();
+    await go within 10s catch return;
+    tries = tries +| 1;
+    sq.fire(for: 50ms) catch { missed.set(true); };
+    tries = 0;
+}
+run deploy(drogue, open_now, missed) every 20s deadline 12s budget 50us;

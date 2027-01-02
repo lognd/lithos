@@ -1,4 +1,4 @@
-//! E3 `C50302 pull_path_count`, the zero case (cuprite 7.5 E3, decisions N14-C168, N14-L911,
+//! E3 `C50302 pull_wrong`, the zero case (cuprite 7.5 E3, decisions N14-C168, N14-L911,
 //! N14-L923): an `open_drain` net of two pins or more on which no member is a pull; a net of one
 //! pin has no reader and owes none.
 //!
@@ -417,7 +417,7 @@ impl Unchecked {
 /// in parallel (decisions N14-C168, N14-C176). Names in `board.skipped` what it did not read.
 ///
 /// # Errors
-/// `C50302 pull_path_count` for the first open-drain net, in source order, that has no pull path,
+/// `C50302 pull_wrong` for the first open-drain net, in source order, that has no pull path,
 /// whose pulls exceed the sink ability of a driver, or (two pulls or more) whose limit is not
 /// computable from declared facts.
 pub(crate) fn check_pull_paths(board: &mut Board, pins: &Pins) -> Result<(), Failure> {

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q37210_task_not_watched/
+schema = 1
+code = "Q37210"
+slug = "task_not_watched"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:1"
+message_contains = ["logger", "watch"]
+witness = {}
+[accept]
+allow = []

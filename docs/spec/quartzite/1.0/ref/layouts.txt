@@ -1,0 +1,772 @@
+# enums
+enum Phase { pad, boost, coast, down } ; Phase: .boost => .boost
+enum Phase { pad, boost, coast, down } ; Phase: .bost => R20204
+enum Phase { pad, boost, coast, down } ; Phase: 1 => R25301
+enum Phase { pad, boost, coast, down } ; Phase: .zero => .pad
+enum Phase { pad, boost, coast, down } ; Phase: .coast.bits() => 0x2
+enum Phase { pad, boost, coast, down } ; size Phase => 1 in RAM, at a multiple of 1
+enum Phase { pad, boost, coast, down } ; raw: u8 ; raw.to(Phase) for 3 => R25006
+enum Phase { pad, boost, coast, down } ; raw: u8 ; raw.to(Phase, .check) for 3 => ok .down
+enum Phase { pad, boost, coast, down } ; raw: u8 ; raw.to(Phase) for 4 => R25006
+enum Mode: u2 { off, armed, failsafe } ; Mode: .failsafe.bits() => 0x2
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 ; raw.to(Mode) for 2 => R25006
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 ; raw.to(Mode, .check) for 2 => ok .failsafe
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 ; raw.to(Mode, .check) for 3 => error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 ; raw.to(Mode, .check) for 4 => error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; size Mode => 1 in RAM, at a multiple of 1
+enum E { a, b, c, d, e } ; raw: u8 ; raw.to(E, .check) for 5 => error.RangeError
+enum E { a, b, c, d, e } ; E: .e.bits() => 0x4
+enum E { a = 1, b, c = 7, d } ; E: .b.bits() => 0x2
+enum E { a = 1, b, c = 7, d } ; E: .d.bits() => 0x8
+enum E { a = 1, b, c = 7, d } ; E: .zero => Q25102
+enum E { a = 1, b = 1 } ; size E => Q21303
+enum E { a, b = 0 } ; size E => Q21303
+enum E { a, a } ; size E => R20203
+enum E: u1 { a, b, c } ; size E => Q21303
+enum E: u8 { a = 256 } ; size E => Q21303
+enum E: u16 { a, b } ; size E => 2 in RAM, at a multiple of 2
+enum E { a = 255 } ; size E => 1 in RAM, at a multiple of 1; 1 bytes
+enum E { a = 256 } ; size E => 2 in RAM, at a multiple of 2
+enum E { a = 0x10, b = 0b100000 } ; E: .b.bits() => 0x20
+enum E { a } ; size E => 1 in RAM, at a multiple of 1
+enum E { a } ; enum E { b } ; size E => R20203
+enum E: u8 { a = 5, b, c = 1, d } ; E: .b.bits() => 0x06
+enum E: u8 { a = 5, b, c = 1, d } ; E: .d.bits() => 0x02
+enum E: u8 { a, b, c = 9, d, e } ; E: .e.bits() => 0x0B
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 ; raw.to(E, .check) for 10 => ok .d
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 ; raw.to(E, .check) for 11 => ok .e
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 ; raw.to(E, .check) for 3 => error.RangeError
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 ; raw.to(E) for 3 => R25006
+enum E: u8 { a = 2, b = 1, c } ; size E => Q21303
+enum E: u8 { a = 7, b = 0x7 } ; size E => Q21303
+enum E { a, b, c = 1 } ; size E => Q21303
+enum E: u2 { a, b, c, d, e } ; size E => Q21303
+enum E: u3 { a = 7, b } ; size E => Q21303
+enum E: u4 { a = 16 } ; size E => Q21303
+enum E: u1 { a, b } ; raw: u8 ; raw.to(E) for 1 => R25006
+enum E: u1 { a, b } ; size E => 1 in RAM, at a multiple of 1
+enum E: u2 { a, b, c } ; raw: u8 ; raw.to(E) for 0 => R25006
+enum E: u8 { a, b } ; raw: u8 ; raw.to(E) for 1 => R25006
+enum E: u8 { a, b } ; raw: u8 ; raw.to(E, .check) for 0x01 => ok .b
+enum E: u8 { a, b } ; layout W: u8 { e: E } ; raw: u8 ; raw.to(W) for 1 => R25006
+enum E: u2 { a, b, c } ; layout W: u8 { e: E, _: u6 } ; raw: u8 ; raw.to(W, .check) for 7 => error.RangeError
+enum E: u2 { a, b, c } ; layout W: u8 { e: E, _: u6 } ; raw: u8 ; raw.to(W, .check) for 6 => ok W(e: .c)
+enum E: u2 { a, b, c } ; layout W: u8 { e: E, _: u6 } ; raw: u8 ; raw.to(W) for 6 => R25006
+enum M { a, b } ; M: .a == .b => false
+enum M { a, b } ; M: .a != .b => true
+enum M { a, b } ; M: .a < .b => R25301
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 ; raw.to(Mode, .check) => Mode!RangeError
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 ; raw.to(Mode, .check) for 0 1 2 3 4 200 255 => ok .off | ok .armed | ok .failsafe | error.RangeError | error.RangeError | error.RangeError | error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 in 0..=2 ; raw.to(Mode) for 0 1 2 => .off | .armed | .failsafe
+enum Mode: u2 { off, armed, failsafe } ; raw: u8 in 0..=3 ; raw.to(Mode) => R25006
+enum Mode: u2 { off, armed, failsafe } ; raw: u1 ; raw.to(Mode) for 0 1 => .off | .armed
+enum Mode: u2 { off, armed, failsafe } ; raw: u2 ; raw.to(Mode) => R25006
+enum Mode: u2 { off, armed, failsafe } ; raw: i8 in -1..=2 ; raw.to(Mode) => R25006
+enum Mode: u2 { off, armed, failsafe } ; raw: i8 ; raw.to(Mode, .check) for -1 0 2 3 => error.RangeError | ok .off | ok .failsafe | error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; 2.to(Mode) => Mode
+enum Mode: u2 { off, armed, failsafe } ; 3.to(Mode) => R25006
+enum Phase { pad, boost, coast, down } ; raw: u2 ; raw.to(Phase) for 0 1 2 3 => .pad | .boost | .coast | .down
+enum Phase { pad, boost, coast, down } ; raw: u8 in 1..=4 ; raw.to(Phase) => R25006
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 in 9..=11 ; raw.to(E) for 9 11 => .c | .e
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 in 1..=9 ; raw.to(E) => R25006
+enum E: u8 { a, b, c = 9, d, e } ; raw: u8 in 8..=9 ; raw.to(E) => R25006
+enum Phase { pad, boost, coast, down } ; Phase: Phase.boost => R20204
+enum Phase { pad, boost, coast, down } ; Phase.boost => R20204
+enum Phase { pad, boost, coast, down } ; Phase: boost => R25301
+enum E { a } ; E: .a.bits() => 0x0
+enum E { a = 0xFFFF_FFFF_FFFF_FFFF } ; E: .a.bits() => 0xFFFFFFFFFFFFFFFF
+enum E { a = 0xFFFF_FFFF_FFFF_FFFF, b } ; size E => Q21303
+enum E: u64 { a, b } ; size E => 8 in RAM, at a multiple of 8
+enum E: u65 { a, b } ; size E => R25223
+enum E: u0 { a } ; size E => R25223
+enum E: i4 { a, b } ; size E => R25223
+enum M { minus, zero, plus } ; M: .zero => Q21303
+enum M { minus, zero, plus } ; size M => Q21303
+enum M { a = 1, zero = 5 } ; size M => Q21303
+enum M { zero, plus } ; M: .zero => .zero
+enum M { plus = 1, zero = 0 } ; M: .zero => .zero
+# layouts: values, and types that come from outside
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 5mV, y: -3mV) => Point(x: 0.005 V, y: -0.003 V)
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(y: -3mV, x: 5mV) => Point(x: 0.005 V, y: -0.003 V)
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 5mV) => Q25522
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 5mV, x: 6mV, y: 0V) => Q25522
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 5mV, z: 6mV, y: 0V) => Q25522
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(5mV, 6mV) => Q25522
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 5, y: 0V) => R25201
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 5mA, y: 0V) => R25301
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 40V, y: 0V) => Q25102
+layout Point { x: mV<i16>, y: mV<i16> } ; Point(x: 0.5mV, y: 0V) => R25009
+layout Point { x: mV<i16>, y: mV<i16> } ; Point: .zero => Point(x: 0 V, y: 0 V)
+layout Point { x: mV<i16>, x: mV<i16> } ; size Point => R20203
+layout Point { x: mV<i16>, y: Foo } ; size Point => R25313
+layout Set { goal: degC<i16>, on: bool } ; Set: .zero => Set(goal: 0 degC, on: false)
+layout Set { goal: int<5..=9>, on: bool } ; Set: .zero => Q25102
+enum Mode: u2 { off, armed, failsafe } ; layout Set { mode: Mode, on: bool } ; Set: .zero => Set(mode: .off, on: false)
+enum Mode: u2 { off, armed, failsafe } ; layout Set { mode: Mode, on: bool } ; Set(mode: .armed, on: true) => Set(mode: .armed, on: true)
+enum Mode: u2 { off, armed, failsafe } ; layout Set { mode: Mode, on: bool } ; Set(mode: 1, on: true) => R25301
+enum Mode: u2 { off, armed, failsafe } ; layout Set { mode: Mode, on: bool } ; Set(mode: .armed, on: 1) => R25301
+layout A { b: B } ; layout B { a: u8 } ; size A => R25313
+layout B { a: u8 } ; layout A { b: B, c: [2]B } ; A(b: B(a: 1), c: [B(a: 2), B(a: 3)]) => A(b: B(a: 1), c: [B(a: 2), B(a: 3)])
+layout A { a: u8, next: A } ; size A => Q20329
+layout A { a: [3]u8 } ; A(a: [1, 2, 3]) => A(a: [1, 2, 3])
+layout A { a: [3]u8 } ; A(a: [1, 2]) => R25705
+layout A { a: [3]u8 } ; A(a: [1, 2, 300]) => Q25102
+layout A { a: [3]u8 } ; A(a: .zero) => A(a: [0, 0, 0])
+layout A { a: [0]u8 } ; size A => Q25514
+layout Vec3<T> { x: T, y: T, z: T } ; Vec3<i16>(x: 1, y: 2, z: -3) => Vec3<i16>(x: 1, y: 2, z: -3)
+layout Vec3<T> { x: T, y: T, z: T } ; Vec3<i16>: Vec3(x: 1, y: 2, z: -3) => Vec3<i16>(x: 1, y: 2, z: -3)
+layout Vec3<T> { x: T, y: T, z: T } ; Vec3<be<i16>>(x: 1, y: 2, z: -3).bytes() => 00 01 00 02 FF FD
+layout Vec3<T> { x: T, y: T, z: T } ; bytes 00 01 FF FF 80 00 .parse(Vec3<be<i16>>) => Vec3<be<i16>>(x: 1, y: -1, z: -32768)
+layout Vec3<T> { x: T, y: T, z: T } ; Vec3<[m/s^2]<i16>>: .zero => Vec3<[m/s^2]<i16>>(x: 0 [m/s^2], y: 0 [m/s^2], z: 0 [m/s^2])
+layout Vec3<T> { x: T, y: T, z: T } ; size Vec3<f32> => 12 in RAM, at a multiple of 4
+layout Vec3<T> { x: T, y: T, z: T } ; size Vec3<u8> => 3 in RAM, at a multiple of 1; 3 bytes
+layout Vec3<T> { x: T, y: T, z: T } ; size Vec3<u8, u8> => Q20327
+layout Vec3<T> { x: T, y: T, z: T } ; size Vec3 => Q20327
+layout Vec3<T> { x: T, y: T, z: T } ; layout Burst { rate: Vec3<be<[deg/s]<i16>>>, force: Vec3<be<[m/s^2]<i16>>> } ; size Burst => 12 in RAM, at a multiple of 1; 12 bytes
+layout Pair<A, B> { a: A, b: B } ; Pair<u8, bool>(a: 1, b: true) => Pair<u8, bool>(a: 1, b: true)
+layout Pair<A, B> { a: A, b: B } ; size Pair<u8, u32> => 8 in RAM, at a multiple of 4
+layout L<T> { a: T, next: L<T> } ; size L<u8> => Q20329
+layout Vec3<T> { x: T, y: T, z: T } ; Vec3<u8>(x: 1, y: 2, z: 300) => Q25102
+layout Vec3<T> { x: T, y: T, z: T } ; Vec3<mV<u8>>(x: 1mV, y: 2, z: 3mV) => R25201
+layout Box<T> { a: T, b: Tall } ; size Box<u8> => R25313
+layout Tall { h: u16 } ; layout Box<T> { a: T, b: Tall } ; size Box<u8> => 4 in RAM, at a multiple of 2
+layout Row<T> { a: [3]T, n: u8 } ; Row<be16>(a: [1, 2, 3], n: 3).bytes() => 00 01 00 02 00 03 03
+layout P { x: u8, y: u8 } ; P(x: 1, y: 2) == P(y: 2, x: 1) => true
+layout P { x: u8, y: u8 } ; P(x: 1, y: 2) == P(y: 2, x: 2) => false
+layout P { x: u8, y: u8 } ; P(x: 1, y: 2) < P(y: 2, x: 2) => R25301
+layout P { x: f32, y: u8 } ; P(x: 0.5, y: 2) => P(x: 0.5, y: 2)
+layout P { a: rot2<u16>, y: u8 } ; P(a: 0.25rev, y: 2) => P(a: 0.25 rev, y: 2)
+layout P { t: Instant, y: u8 } ; P: .zero => P(t: 0 s, y: 0)
+layout P { x: u8, y: u8 } ; P() => Q25522
+layout P { x: u8, y: u8 } ; P(y: 1) => Q25522
+layout P { x: u8, y: u8 } ; P(x: 1, y: 1, x: 1) => Q25522
+layout P { x: u8, on: bool } ; P(x: 1) => Q25522
+layout P { x: u8, on: bool } ; P(x: 1, on: .zero) => P(x: 1, on: false)
+layout L { last: ?u8, n: u8 } ; L(last: none, n: 1) => L(last: none, n: 1)
+layout L { last: ?u8, n: u8 } ; L(last: 7, n: 1) => L(last: 7, n: 1)
+layout L { last: ?u8, n: u8 } ; L(last: 300, n: 1) => Q25102
+layout L { last: ?u8, n: u8 } ; L: .zero => L(last: none, n: 0)
+layout L { last: ?u8, n: u8 } ; L(last: 7, n: 1).bytes() => Q21304
+layout Cfg { kp: [V/A], late: duration, on: bool } ; Cfg(kp: 0.2[V/A], late: 5ms, on: true) => Cfg(kp: 0.2 ohm, late: 0.005 s, on: true)
+layout Cfg { kp: [V/A], late: duration, on: bool } ; Cfg(kp: 0.2[A/V], late: 5ms, on: true) => R25301
+layout Cfg { kp: [V/A], late: duration, on: bool } ; Cfg(kp: 1/3 * 1[V/A], late: 5us, on: true) => Cfg(kp: 1/3 ohm, late: 0.000005 s, on: true)
+layout Cfg { kp: [V/A], late: duration, on: bool } ; size Cfg => R20102
+layout Cfg { kp: [V/A], late: duration, on: bool } ; Cfg(kp: 0.2[V/A], late: 5ms, on: true).bytes() => R20102
+layout Cfg { v: V, n: u8 } ; Cfg: .zero => Cfg(v: 0 V, n: 0)
+layout Cfg { v: V, n: u8 } ; size Cfg => R20102
+enum Mode: u2 { off, armed, failsafe } ; layout Set { mode: Mode, on: bool } ; Set(mode: Mode.armed, on: true) => R20204
+layout L { led: Output, n: u8 } ; size L => Q20001
+layout L { led: Pin[Output] } ; size L => Q20001
+layout L { b: &[]u8 } ; size L => Q20001
+layout L { b: &u8, n: u8 } ; L: .zero => Q20001
+layout L { v: mV<u16> +/- 40mV } ; size L => Q20001
+layout L { v: mV<u16> +/- auto, n: u8 } ; L(v: 5mV, n: 0) => Q20001
+layout L { v: ?Output } ; size L => Q20001
+t: [2]Output ; t.len => Q20001
+t: [4]mV<u16> +/- auto ; t.len => Q20001
+t: [4]mV<u16> +/- 40mV ; t[3] => Q20001
+layout L { v: [2]&u8 } ; size L => Q20001
+layout P { x: f32 } ; P(x: 1) == P(x: 1) => R25506
+layout P { x: f32<0..=1>, n: u8 } ; P(x: 1, n: 2) != P(x: 1, n: 3) => R25506
+layout P { v: [2]f32 } ; P(v: [1, 2]) == P(v: [1, 2]) => R25506
+layout P { v: ?V<f32> } ; P(v: 1V) == P(v: none) => R25506
+layout P { x: f32 } ; layout Q { p: P, n: u8 } ; Q(p: P(x: 1), n: 1) == Q(p: P(x: 1), n: 1) => R25506
+layout P { x: f32 } ; P(x: 1) < P(x: 2) => R25301
+layout P { x: mV<u16>, t: [2]u8 } ; P(x: 1mV, t: [1, 2]) == P(x: 1mV, t: [1, 2]) => true
+# what a type says of its numbers
+u8.hi => 255
+i16.lo => -32768
+u8.step => 1
+V<fixed<i16, frac: 11>>.step => 0.00048828125 V
+V<fixed<i16, frac: 11>>.hi => 15.99951171875 V
+degC<i16>.lo => -32768 degC
+degC<i16>.step => 1 K
+Duty.hi => 1
+Duty.step => 0.0001
+bool.hi => R20204
+f32<-1..=1>.lo => -1
+f32<-1..=1>.step => R20204
+enum M { a, b } ; M.hi => R20204
+i8.hi => 127
+int<5..=9>.lo => 5
+int<5..=9>.hi => 9
+pct<u8>.step => 0.01
+mV<u16>.step => 0.001 V
+mV<u16>.hi => 65.535 V
+[mV/K]<i16>.step => 0.001 [V/K]
+degC<fixed<i16, frac: 4>>.step => 0.0625 K
+degC<fixed<i16, frac: 4>>.lo => -2048 degC
+degC<fixed<i16, frac: 4>>.hi => 2047.9375 degC
+degC<fixed<i16, frac: 5>>.step => 0.03125 K
+degC<u8>.step => 1 K
+rot2<u16>.step => 0.0000152587890625 rev
+Instant.step => 0.001 s
+be16.hi => R20204
+degC<u8>.lo => 0 degC
+degC<fixed<i8, frac: 3>>.step => 0.125 K
+degC<pct<u8>>.step => R20102
+degC<fixed<u16, frac: 8>>.step => 0.00390625 K
+degC<f32<0..=100>>.hi => 100 degC
+# sizes in RAM
+layout A { a: u8, b: u32, c: u16 } ; size A => 12 in RAM, at a multiple of 4
+layout A { b: u32, c: u16, a: u8 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: u8, b: u8, c: u8 } ; size A => 3 in RAM, at a multiple of 1; 3 bytes
+layout A { a: u8, b: u64 } ; size A => 16 in RAM, at a multiple of 8
+layout A { a: bool, b: int<0..=300>, c: int<-1..=127>, d: int<0..=70000> } ; size A => 12 in RAM, at a multiple of 4
+layout A { a: u12, b: i17 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: [3]u16, b: u32 } ; size A => 12 in RAM, at a multiple of 4
+layout B { x: u32, y: u8 } ; layout A { b: [2]B, c: u8 } ; size A => 20 in RAM, at a multiple of 4
+layout A { a: be32, b: u8 } ; size A => 5 in RAM, at a multiple of 1; 5 bytes
+layout A { a: u8, b: be32 } ; size A => 5 in RAM, at a multiple of 1; 5 bytes
+enum Phase { pad, boost, coast, down } ; layout A { p: Phase, t: ms<u32> } ; size A => 8 in RAM, at a multiple of 4
+layout W: u16 { a: u16 } ; layout A { a: u8, w: W } ; size A => 4 in RAM, at a multiple of 2
+layout A { a: u24, b: u8 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: [2]u24 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: i24 } ; size A => 4 in RAM, at a multiple of 4
+layout A { a: u17, b: u16 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: be24, b: u8 } ; size A => 4 in RAM, at a multiple of 1; 4 bytes
+layout A { a: be16, b: u32 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: le32, b: u16 } ; size A => 6 in RAM, at a multiple of 2
+layout A { a: be64 } ; size A => 8 in RAM, at a multiple of 1; 8 bytes
+layout A { a: [2]be16, b: bool } ; size A => 5 in RAM, at a multiple of 1; 5 bytes
+layout A { a: u16, b: u8 } ; size A => 4 in RAM, at a multiple of 2
+layout A { a: u32, b: u16 } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: u64, b: bool } ; size A => 16 in RAM, at a multiple of 8
+layout B { a: u16, b: u8 } ; layout A { b: B, c: u8 } ; size A => 6 in RAM, at a multiple of 2
+layout B { a: u16, b: u8 } ; layout A { b: [3]B } ; size A => 12 in RAM, at a multiple of 2
+layout A { a: int<0..=255>, b: int<-1..=255> } ; size A => 4 in RAM, at a multiple of 2
+layout A { a: int<0..=65535>, b: int<0..=65536> } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: int<-128..=127>, b: int<-129..=127> } ; size A => 4 in RAM, at a multiple of 2
+layout A { a: Duty, b: bool } ; size A => 4 in RAM, at a multiple of 2
+layout A { a: degC<fixed<i16, frac: 5>>, b: ms<u32> } ; size A => 8 in RAM, at a multiple of 4
+layout A { a: u32, b: f32, c: bool } ; size A => 12 in RAM, at a multiple of 4
+layout P { x: f32, y: u8 } ; size P => 8 in RAM, at a multiple of 4
+layout P { t: Instant, y: u8 } ; size P => 16 in RAM, at a multiple of 8
+layout L { last: ?u8, n: u8 } ; size L => 3 in RAM, at a multiple of 1
+layout L { last: ?u32, n: u8 } ; size L => 12 in RAM, at a multiple of 4
+layout L { last: ?bool } ; size L => 2 in RAM, at a multiple of 1
+layout L { last: [4]?u16 } ; size L => 16 in RAM, at a multiple of 2
+layout P { x: u16, y: u16 } ; layout L { last: ?P, n: u8 } ; size L => 8 in RAM, at a multiple of 2
+layout L { t: Instant, last: ?u8 } ; size L => 16 in RAM, at a multiple of 8
+size pct<u16, 0%..=0.07%> => 2 in RAM, at a multiple of 2
+size pct<u16, 0%..=1%> => 2 in RAM, at a multiple of 2
+size pct<u8, 0%..=7%> => 1 in RAM, at a multiple of 1; 1 bytes
+layout L { a: pct<u16, 0%..=0.31%>, b: u8 } ; size L => 4 in RAM, at a multiple of 2
+layout L { a: u8, b: [2]pct<u16, 0%..=0.31%> } ; size L => 6 in RAM, at a multiple of 2
+size ?pct<u16, 0%..=0.1%> => 4 in RAM, at a multiple of 2
+size mV<int<0..=300>> => 2 in RAM, at a multiple of 2
+size int<-129..=0> => 2 in RAM, at a multiple of 2
+size int<-128..=0> => 1 in RAM, at a multiple of 1
+size int<-32768..=9> => 2 in RAM, at a multiple of 2
+size int<-32769..=9> => 4 in RAM, at a multiple of 4
+size u12 => 2 in RAM, at a multiple of 2
+size i9 => 2 in RAM, at a multiple of 2
+size fixed<u10, frac: 7> => 2 in RAM, at a multiple of 2
+# words of bits
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; Status(low: true, mode: .armed).bits() => 0x03
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; Status(low: false, mode: .failsafe).bits() => 0x04
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; Status(low: true, mode: .armed) => Status(low: true, mode: .armed)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; Status(low: true) => Q25522
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; Status(low: true, mode: .armed, _: 0) => Q25522
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; Status: .zero => Status(low: false, mode: .off)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 ; raw.to(Status, .check) for 0x03 => ok Status(low: true, mode: .armed)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 ; raw.to(Status) for 0x03 => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 ; raw.to(Status, .check) for 0x07 => error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 ; raw.to(Status, .check) for 0xF8 => ok Status(low: false, mode: .off)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u16 ; raw.to(Status, .check) for 0x103 => error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; size Status => 1 in RAM, at a multiple of 1; 1 bytes
+layout T: u16 { _: u4, t: i12 } ; T(t: -1).bits() => 0xFFF0
+layout T: u16 { _: u4, t: i12 } ; raw: u16 ; raw.to(T) for 0xFFF0 => T(t: -1)
+layout T: u16 { _: u4, t: i12 } ; raw: u16 ; raw.to(T) for 0x7FFF => T(t: 2047)
+layout T: u16 { t: i12, _: u4 } ; raw: u16 ; raw.to(T) for 0xF800 => T(t: -2048)
+layout T: u16 { t: i12, _: u4 } ; T(t: 2047).bits() => 0x07FF
+layout T: u16 { t: i12, _: u4 } ; T(t: 2048).bits() => Q25102
+layout T: u16 { t: i12, _: u3 } ; size T => Q21302
+layout T: u16 { t: i12, _: u5 } ; size T => Q21302
+layout T: u16 { t: u8 } ; size T => Q21302
+layout T: u16 { t: int<0..=5>, _: u13 } ; size T => Q21302
+layout T: u32 { f: f32 } ; size T => Q21302
+layout T: u8 { v: mV<u5>, up: bool, _: u2 } ; T(v: 17mV, up: true).bits() => 0x31
+layout T: u8 { hi: u4, lo: u4 } ; T(hi: 0xA, lo: 0x5).bits() => 0x5A
+layout N: u4 { a: u3, b: bool } ; layout T: u8 { n: N, m: N } ; T(n: N(a: 5, b: true), m: N(a: 2, b: false)).bits() => 0x2D
+layout N: u4 { a: u3, b: bool } ; layout T: u8 { n: N, m: N } ; raw: u8 ; raw.to(T) for 0x2D => T(n: N(a: 5, b: true), m: N(a: 2, b: false))
+layout N { a: u3, b: bool } ; layout T: u8 { n: N, _: u4 } ; size T => Q21302
+layout T: u12 { a: u12 } ; size T => 2 in RAM, at a multiple of 2
+layout T: u8 { a: [2]u4 } ; size T => Q21302
+layout Point { x: u8 } ; raw: u8 ; raw.to(Point) for 5 => R25301
+layout Point { x: u8 } ; Point(x: 1).bits() => R20204
+layout T: u8 { a: u2, _: u3, b: i3 } ; T(a: 1, b: -1).bits() => 0xE1
+layout T: u8 { a: u2, _: u3, b: i3 } ; raw: u8 ; raw.to(T) for 0xFF => T(a: 3, b: -1)
+layout T: u8 { a: u2, _: u3, b: i3 } ; raw: u8 ; raw.to(T) for 0x1D => T(a: 1, b: 0)
+layout T: u8 { a: u2, _: u3, b: i3 } ; raw: u8 ; raw.to(T) for 0x83 => T(a: 3, b: -4)
+layout T: u8 { a: u2, _: u3, b: i3 } ; T(a: 3, b: 3) == T(b: 3, a: 3) => true
+layout T: u8 { _: u3, a: i5 } ; T(a: -16).bits() => 0x80
+layout T: u8 { _: u3, a: i5 } ; T(a: 15).bits() => 0x78
+layout T: u8 { _: u3, a: i5 } ; raw: u8 ; raw.to(T) for 0x87 => T(a: -16)
+layout T: u8 { on: bool, _: u7 } ; T(on: true).bits() => 0x01
+layout T: u8 { on: bool, _: u7 } ; raw: u8 ; raw.to(T) for 0xFE => T(on: false)
+layout T: u8 { on: bool, _: u6 } ; size T => Q21302
+layout T: u8 { on: bool, _: u5 } ; size T => Q21302
+layout T: u8 { on: bool } ; T(on: true).bits() => Q21302
+layout T: u16 { on: bool, a: u8, _: u5 } ; size T => Q21302
+layout T: u16 { on: bool, a: u8, _: u8 } ; size T => Q21302
+layout T: u32 { a: u8, b: u16 } ; size T => Q21302
+layout T: u16 { t: i12, _: u4 } ; raw: u16 ; raw.to(T) for 0x0800 => T(t: -2048)
+layout T: u16 { angle: u14, odd: bool, bad: bool } ; raw: u16 ; raw.to(T) for 0xBFFF => T(angle: 16383, odd: false, bad: true)
+layout T: u16 { angle: u14, odd: bool, bad: bool } ; T(angle: 0x1234, odd: true, bad: false).bits() => 0x5234
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 ; raw.to(Status, .check) for 0 1 2 5 6 7 0x0D 0xFE => ok Status(low: false, mode: .off) | ok Status(low: true, mode: .off) | ok Status(low: false, mode: .armed) | ok Status(low: true, mode: .failsafe) | error.RangeError | error.RangeError | ok Status(low: true, mode: .failsafe) | error.RangeError
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 in 0..=5 ; raw.to(Status) for 0 5 => Status(low: false, mode: .off) | Status(low: true, mode: .failsafe)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 in 0..=6 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 in 8..=13 ; raw.to(Status) for 8 13 => Status(low: false, mode: .off) | Status(low: true, mode: .failsafe)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; raw: u8 in 5..=8 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 4..=6 ; raw.to(Status) for 4 6 => Status(mode: .off, low: true) | Status(mode: .failsafe, low: true)
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 2..=4 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 4..=5 ; raw.to(Status) for 4 5 => Status(mode: .off, low: true) | Status(mode: .armed, low: true)
+enum Mode: u2 { armed = 1, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 6..=9 ; raw.to(Status) => R25006
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 3..=4 ; raw.to(Status) for 3 4 => Status(mode: .failsafe, low: false) | Status(mode: .off, low: true)
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 7..=8 ; raw.to(Status) for 7 8 => Status(mode: .failsafe, low: true) | Status(mode: .off, low: false)
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 3..=5 ; raw.to(Status) => R25006
+layout T: u8 { d: pct<u7, 0%..=100%>, on: bool } ; size T => Q25511
+layout T: u16 { d: pct<u8, 0%..=100%>, on: bool, _: u7 } ; raw: u16 in 256..=356 ; raw.to(T) for 256 356 => T(d: 0, on: true) | T(d: 1, on: true)
+layout T: u16 { d: pct<u8, 0%..=100%>, on: bool, _: u7 } ; raw: u16 in 256..=357 ; raw.to(T) => R25006
+layout T: u16 { a: u8, b: u8 } ; raw: u16 ; raw.to(T) for 0 0x1234 0xFFFF => T(a: 0, b: 0) | T(a: 52, b: 18) | T(a: 255, b: 255)
+layout T: u16 { a: u8, b: u8 } ; raw: u8 ; raw.to(T) for 0 0x12 0xFF => T(a: 0, b: 0) | T(a: 18, b: 0) | T(a: 255, b: 0)
+layout T: u8 { a: u8 } ; raw: u16 ; raw.to(T) => R25006
+layout T: u8 { a: u8 } ; raw: u16 ; raw.to(T, .check) for 255 256 => ok T(a: 255) | error.RangeError
+layout T: u8 { a: u8 } ; 5.to(T) => T
+layout T: u8 { a: u8 } ; 256.to(T) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 4..=10 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 0..=4 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 0..=6 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 1..=9 ; raw.to(Status) => R25006
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 16..=18 ; raw.to(Status) => Status
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 0..=3 ; raw.to(Status) => R25006
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 3..=8 ; raw.to(Status) => R25006
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 7..=12 ; raw.to(Status) => R25006
+enum Mode: u2 { off, failsafe = 3 } ; layout Status: u8 { mode: Mode, low: bool, _: u5 } ; raw: u8 in 11..=12 ; raw.to(Status) => Status
+enum K: u3 { a, b, c, h = 7 } ; layout Word: u8 { on: bool, k: K, _: u4 } ; raw: u8 in 0..=5 ; raw.to(Word) => Word
+enum K: u3 { a, b, c, h = 7 } ; layout Word: u8 { on: bool, k: K, _: u4 } ; raw: u8 in 14..=21 ; raw.to(Word) => Word
+enum K: u3 { a, b, c, h = 7 } ; layout Word: u8 { on: bool, k: K, _: u4 } ; raw: u8 in 15..=16 ; raw.to(Word) => Word
+enum K: u3 { a, b, c, h = 7 } ; layout Word: u8 { on: bool, k: K, _: u4 } ; raw: u8 in 14..=22 ; raw.to(Word) => R25006
+enum K: u3 { a, b, c, h = 7 } ; layout Word: u8 { on: bool, k: K, _: u4 } ; raw: u8 in 2..=36 ; raw.to(Word) => R25006
+enum K: u3 { a, b, c, h = 7 } ; layout Word: u8 { on: bool, k: K, _: u4 } ; raw: u8 in 30..=36 ; raw.to(Word) => Word
+layout T: u8 { a: int<0..=7>, b: int<-16..=15> } ; T(a: 1, b: -1).bits() => 0xF9
+layout T: u8 { a: int<0..=6>, b: u5 } ; size T => Q21302
+layout T: u64 { t: Instant, on: bool } ; size T => Q21302
+layout T: u16 { a: Duty } ; raw: u16 ; raw.to(T, .check) for 0 10000 10001 => ok T(a: 0) | ok T(a: 1) | error.RangeError
+layout T: u8 { d: pct<u8, 0%..=7%> } ; T(d: 5%).bits() => 0x05
+layout T: u8 { d: pct<u8, 0%..=7%>, _: u5 } ; size T => Q21302
+layout T: u16 { d: pct<u8, 0%..=31%>, e: pct<u8, 0%..=1%> } ; T(d: 5%, e: 1%).bits() => 0x0105
+layout T: u16 { d: pct<u16, 0%..=2.55%> } ; T(d: 1.01%).bits() => 0x0065
+layout W: u65 { a: u64, b: bool } ; size W => R25223
+layout W: i8 { a: u8 } ; size W => R25223
+layout W: u64 { a: u63, b: bool } ; size W => 8 in RAM, at a multiple of 8
+# bytes
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; Req(addr: 1, func: 3, start: 0x1234, crc: 0x00FF).bytes() => 01 03 12 34 FF 00
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; bytes 01 03 12 34 FF 00 .parse(Req) => Req(addr: 1, func: 3, start: 4660, crc: 255)
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; slice 01 03 12 34 FF 00 .parse(Req) => ok Req(addr: 1, func: 3, start: 4660, crc: 255)
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; slice 01 03 12 34 FF .parse(Req) => error.Malformed
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; slice 01 03 12 34 FF 00 00 .parse(Req) => error.Malformed
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; slice .parse(Req) => error.Malformed
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; bytes 01 03 12 34 FF .parse(Req) => R25705
+layout Req { addr: u8, func: u8, start: be16, crc: le16 } ; size Req => 6 in RAM, at a multiple of 1; 6 bytes
+layout A { a: u8, b: u16 } ; A(a: 1, b: 2).bytes() => Q21301
+layout A { a: u8, b: u16 } ; bytes 01 02 03 .parse(A) => Q21301
+layout A { a: be8 } ; size A => R25313
+layout A { a: be<u8> } ; size A => 1 in RAM, at a multiple of 1; 1 bytes
+layout A { a: be<u12> } ; size A => Q21304
+layout A { a: be<bool> } ; size A => Q21304
+layout A { a: be<i16>, b: le<i16> } ; A(a: -2, b: -2).bytes() => FF FE FE FF
+layout A { a: be<i16>, b: le<i16> } ; bytes FF FE FE FF .parse(A) => A(a: -2, b: -2)
+layout A { a: be24, b: le24 } ; A(a: 0x123456, b: 0x123456).bytes() => 12 34 56 56 34 12
+layout A { a: be<i24> } ; bytes FF FF 85 .parse(A) => A(a: -123)
+layout A { a: be32, b: le32 } ; A(a: 0x12345678, b: 0x12345678).bytes() => 12 34 56 78 78 56 34 12
+layout A { a: be64 } ; A(a: 0x0102030405060708).bytes() => 01 02 03 04 05 06 07 08
+layout A { a: be<mV<i16>>, b: u8 } ; A(a: -1mV, b: 7).bytes() => FF FF 07
+layout A { a: be<degC<fixed<i16, frac: 4>>> } ; bytes 01 55 .parse(A) => A(a: 21.3125 degC)
+layout A { a: be<pct<u16, 0%..=100%>> } ; slice 27 10 .parse(A) => ok A(a: 1)
+layout A { a: be<pct<u16, 0%..=100%>> } ; slice 27 11 .parse(A) => error.Malformed
+layout A { a: be<pct<u16, 0%..=100%>> } ; bytes 27 10 .parse(A) => ok A(a: 1)
+layout A { on: bool, b: u8 } ; slice 01 07 .parse(A) => ok A(on: true, b: 7)
+layout A { on: bool, b: u8 } ; slice 02 07 .parse(A) => error.Malformed
+layout A { on: bool, b: u8 } ; bytes 00 07 .parse(A) => ok A(on: false, b: 7)
+layout A { on: bool, b: u8 } ; A(on: true, b: 7).bytes() => 01 07
+enum Mode: u2 { off, armed, failsafe } ; layout A { m: Mode, b: u8 } ; A(m: .armed, b: 7).bytes() => Q21304
+enum Mode: u8 { off, armed, failsafe } ; layout A { m: Mode, b: u8 } ; A(m: .armed, b: 7).bytes() => 01 07
+enum Mode: u8 { off, armed, failsafe } ; layout A { m: Mode, b: u8 } ; slice 03 07 .parse(A) => error.Malformed
+enum Mode: u8 { off, armed, failsafe } ; layout A { m: Mode, b: u8 } ; bytes 02 07 .parse(A) => ok A(m: .failsafe, b: 7)
+enum Kind: u16 { ask = 0x0103, tell = 0x0203 } ; layout A { k: be<Kind> } ; A(k: .tell).bytes() => 02 03
+enum Kind: u16 { ask = 0x0103, tell = 0x0203 } ; layout A { k: le<Kind> } ; slice 03 01 .parse(A) => ok A(k: .ask)
+enum Kind: u16 { ask = 0x0103, tell = 0x0203 } ; layout A { k: Kind } ; A(k: .tell).bytes() => Q21301
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; layout A { s: Status, b: u8 } ; A(s: Status(low: true, mode: .armed), b: 7).bytes() => 03 07
+enum Mode: u2 { off, armed, failsafe } ; layout Status: u8 { low: bool, mode: Mode, _: u5 } ; layout A { s: Status, b: u8 } ; slice 07 07 .parse(A) => error.Malformed
+layout T: u16 { t: i12, _: u4 } ; layout A { t: be<T> } ; A(t: T(t: -2)).bytes() => 0F FE
+layout T: u16 { t: i12, _: u4 } ; layout A { t: le<T> } ; A(t: T(t: -2)).bytes() => FE 0F
+layout T: u16 { t: i12, _: u4 } ; layout A { t: T } ; A(t: T(t: -2)).bytes() => Q21301
+layout A { a: [3]be<i16> } ; A(a: [1, -1, 256]).bytes() => 00 01 FF FF 01 00
+layout A { a: [3]be<i16> } ; bytes 00 01 FF FF 01 00 .parse(A) => A(a: [1, -1, 256])
+layout A { a: [2]u16 } ; A(a: [1, 2]).bytes() => Q21301
+layout H { a: u8, n: be16 } ; layout A { h: H, d: [2]u8 } ; A(h: H(a: 1, n: 2), d: [3, 4]).bytes() => 01 00 02 03 04
+layout H { a: u8, n: be16 } ; layout A { h: H, d: [2]u8 } ; bytes 01 00 02 03 04 .parse(A) => A(h: H(a: 1, n: 2), d: [3, 4])
+layout A { a: int<0..=9> } ; A(a: 5).bytes() => Q21304
+layout A { a: u4 } ; A(a: 5).bytes() => Q21304
+layout A { _: u8, a: u8 } ; A(a: 5).bytes() => 00 05
+layout A { on: bool } ; bytes 01 .parse(A) => ok A(on: true)
+layout A { on: bool } ; bytes 80 .parse(A) => error.Malformed
+layout A { on: bool } ; slice FF .parse(A) => error.Malformed
+layout A { on: [2]bool } ; bytes 01 00 .parse(A) => ok A(on: [true, false])
+layout A { on: [2]bool } ; bytes 01 03 .parse(A) => error.Malformed
+enum K: u8 { a, b } ; layout A { k: K } ; bytes 01 .parse(A) => ok A(k: .b)
+enum K: u8 { a, b } ; layout A { k: K } ; bytes 02 .parse(A) => error.Malformed
+enum K: u8 { a, b } ; layout A { k: [2]K } ; slice 01 02 .parse(A) => error.Malformed
+enum K: u8 { a = 1, b } ; layout A { k: K, n: u8 } ; slice 00 02 .parse(A) => error.Malformed
+enum K: u8 { a = 1, b } ; layout A { k: K, n: u8 } ; bytes 02 02 .parse(A) => ok A(k: .b, n: 2)
+layout A { d: pct<u8, 0%..=100%> } ; bytes 64 .parse(A) => ok A(d: 1)
+layout A { d: pct<u8, 0%..=100%> } ; bytes 65 .parse(A) => error.Malformed
+layout A { d: pct<u8, 0%..=100%> } ; slice FF .parse(A) => error.Malformed
+layout A { d: Duty } ; bytes 00 01 .parse(A) => Q21301
+layout A { d: le<Duty> } ; bytes 10 27 .parse(A) => ok A(d: 1)
+layout A { d: le<Duty> } ; bytes 11 27 .parse(A) => error.Malformed
+layout A { d: le<Duty> } ; A(d: 50%).bytes() => 88 13
+layout A { a: u16 } ; bytes 00 01 .parse(A) => Q21301
+layout A { a: i32 } ; A(a: 1).bytes() => Q21301
+layout A { a: [2]u24 } ; A(a: [1, 2]).bytes() => Q21301
+layout A { a: V<u16> } ; slice 00 01 .parse(A) => Q21301
+layout A { a: u16 } ; layout B { a: A, b: u8 } ; B(a: A(a: 1), b: 2).bytes() => Q21301
+layout T: u16 { t: i12, _: u4 } ; layout A { t: T } ; slice 00 01 .parse(A) => Q21301
+layout T: u12 { t: i12 } ; layout A { t: be<T> } ; size A => Q21304
+layout T: u24 { t: i20, _: u4 } ; layout A { t: be<T> } ; A(t: T(t: -2)).bytes() => 0F FF FE
+layout T: u24 { t: i20, _: u4 } ; layout A { t: be<T> } ; bytes F8 00 00 .parse(A) => A(t: T(t: -524288))
+slice 12 34 .parse(be16) => ok 4660
+bytes 12 34 .parse(be16) => 4660
+bytes 12 34 .parse(le16) => 13330
+bytes FF FE .parse(be<i16>) => -2
+bytes FF FE .parse(le<i16>) => -257
+bytes 12 34 .parse(u16) => Q21301
+bytes 12 .parse(be16) => R25705
+bytes 01 02 03 04 .parse([2]le16) => [513, 1027]
+slice 01 02 03 .parse([2]le16) => error.Malformed
+bytes FF .parse(u8) => 255
+layout A { a: be16, b: u8 } ; slice 00 01 02 03 .parse(A) => error.Malformed
+layout A { a: be16, b: u8 } ; slice 00 01 02 .parse(A) => ok A(a: 1, b: 2)
+layout A { a: be16, b: u8 } ; slice 00 01 .parse(A) => error.Malformed
+layout A { a: u8 } ; slice 01 02 .parse(A) => error.Malformed
+layout A { a: u8 } ; slice 01 02 03 04 05 06 07 08 .parse(A) => error.Malformed
+layout A { a: [4]u8 } ; slice 01 02 03 04 05 .parse(A) => error.Malformed
+layout P { x: f32, y: u8 } ; P(x: 0.5, y: 2).bytes() => Q21304
+layout P { a: be<rot2<u16>>, y: u8 } ; P(a: 0.25rev, y: 2).bytes() => 40 00 02
+layout A { d: pct<u8, 10%..=20%> } ; slice 09 .parse(A) => error.Malformed
+layout A { d: pct<u8, 10%..=20%> } ; slice 0A .parse(A) => ok A(d: 0.1)
+layout A { d: pct<u8, 10%..=20%> } ; slice 14 .parse(A) => ok A(d: 0.2)
+layout A { d: pct<u8, 10%..=20%> } ; slice 15 .parse(A) => error.Malformed
+layout A { d: be<pct<u16, 1%..=99.99%>>, n: u8 } ; bytes 00 00 01 .parse(A) => error.Malformed
+layout T: u8 { d: pct<u8, 0%..=100%> } ; raw: u8 ; raw.to(T, .check) for 0x65 => error.RangeError
+layout T: u8 { d: pct<u8, 0%..=100%> } ; raw: u8 ; raw.to(T, .check) for 0x64 => ok T(d: 1)
+layout T: u8 { d: pct<u8, 0%..=100%> } ; raw: u8 ; raw.to(T) for 0x64 => R25006
+layout A { a: int<0..=255>, b: be<int<0..=65535>> } ; A(a: 5, b: 6).bytes() => 05 00 06
+layout A { a: int<0..=254> } ; A(a: 5).bytes() => Q21304
+layout A { t: Instant } ; A(t: .zero).bytes() => Q21304
+layout A { d: be<pct<u16, 0%..=2.55%>> } ; bytes 00 09 .parse(A) => ok A(d: 0.0009)
+layout A { d: be<pct<u16, 0%..=655.35%>> } ; bytes 00 09 .parse(A) => A(d: 0.0009)
+layout A { d: pct<u8> } ; bytes FF .parse(A) => A(d: 2.55)
+layout A { d: pct<u8, 0%..=1%>, n: u8 } ; slice 01 05 .parse(A) => ok A(d: 0.01, n: 5)
+layout A { d: le<pct<u16, 0%..=0.01%>> } ; slice 01 00 .parse(A) => ok A(d: 0.0001)
+# elements and parts of arrays and slices
+t: [8]u8 ; t[2..6] => [4]u8
+t: [8]u8 ; t[..6] => [6]u8
+t: [8]u8 ; t[2..] => [6]u8
+t: [8]u8 ; t[0..8] => [8]u8
+t: [8]u8 ; t[0..9] => Q45302
+t: [8]u8 ; t[6..2] => Q45302
+t: [8]u8 ; t[3..3] => []u8
+t: [8]u8, n: u8 ; t[..n] => Q45302
+t: [8]u8, n: u8 in 0..=8 ; t[..n] => []u8
+t: [8]u8, n: u8 in 2..=8 ; t[..n - 2] => []u8
+t: [8]u8, n: u8 in 1..=8 ; t[..n - 2] => Q45302
+t: [8]u8, n: u8 in 0..=8 ; t[n..] => []u8
+t: [8]u8, i: u8 in 0..=4 ; t[i..i + 4] => [4]u8
+t: [8]u8, i: u8 in 0..=5 ; t[i..i + 4] => Q45302
+t: [8]u8, i: u8 in 0..=2 ; t[2 * i..2 * i + 4] => [4]u8
+t: [8]u8, i: u8 in 0..=2 ; t[2 * i + 4..2 * i] => Q45302
+t: [8]u8, i: u8 in 0..=4, j: u8 in 4..=8 ; t[i..j] => []u8
+t: [8]u8, i: u8 in 0..=5, j: u8 in 4..=8 ; t[i..j] => Q45302
+t: [8]u8, i: i8 in -1..=4 ; t[i..8] => Q45302
+t: [8]mV<u16>, i: u8 in 0..=6 ; t[i..i + 2] => [2]mV<u16>
+t: [8]u8, x: fixed<u8, frac: 1> ; t[x..8] => R25414
+const t: [4]u8 = [1, 200, 3, 9], i: u8 in 0..=3 ; t[i] => u8 in 1..=200
+const t: [4]u8 = [1, 200, 3, 9], i: u8 ; t[i] => Q45302
+t: [8]u8, i: u8 in 0..=7 ; t[i] => u8
+t: [8]u8, i: u8 in 0..=8 ; t[i] => Q45302
+t: [8]u8, i: i8 in -1..=7 ; t[i] => Q45302
+t: [8]u8, i: u8 in 0..=6 ; t[i + 1] => u8
+t: [8]u8 ; t[t.len - 1] => u8
+t: [8]u8 ; t[t.len] => Q45302
+t: [8]u8 ; t[2..=5] => [4]u8
+t: [8]u8 ; t[..=7] => [8]u8
+t: [8]u8 ; t[..=8] => Q45302
+s: &[]u8 ; s[0] => Q45302
+s: &[]u8, s.len in 2..=64 ; s[0] => u8
+s: &[]u8, s.len in 2..=64 ; s[1] => u8
+s: &[]u8, s.len in 2..=64 ; s[2] => Q45302
+s: &[]u8, s.len in 2..=64 ; s[..2] => [2]u8
+s: &[]u8, s.len in 2..=64 ; s[..s.len - 2] => []u8
+s: &[]u8, s.len in 2..=64 ; s[s.len - 2..] => [2]u8
+s: &[]u8, s.len in 2..=64 ; s[s.len - 3..] => Q45302
+s: &[]u8, s.len in 2..=64 ; s[1..] => []u8
+s: &[]u8, s.len in 2..=64 ; s[3..] => Q45302
+s: &[]u8, i in 0..s.len ; s[i] => u8
+s: &[]u8, i in 0..s.len ; s[i + 1] => Q45302
+s: &[]u8, i in 0..s.len - 1 ; s[i + 1] => u8
+s: &[]u8, i in 1..s.len ; s[i - 1] => u8
+s: &[]u8, i in 0..s.len ; s[i - 1] => Q45302
+s: &[]u8, i in 0..s.len ; s[i..] => []u8
+s: &[]u8, i in 0..s.len ; s[..i] => []u8
+s: &[]u8, i in 0..s.len ; s[i + 1..] => []u8
+s: &[]u8, i in 0..s.len ; s[i + 2..] => Q45302
+s: &[]u8, i in 0..s.len - 3 ; s[i..i + 4] => [4]u8
+s: &[]u8, i in 0..s.len - 2 ; s[i..i + 4] => Q45302
+s: &[]u8, p: &[]u8, i in 0..s.len ; p[i] => Q45302
+s: &[]u8, s.len in 8..=8 ; s[..6] => [6]u8
+s: &[]u8, s.len in 8..=8 ; s[6..] => [2]u8
+s: &[]u8, i in 0..s.len ; s[2 * i] => Q45302
+t: [8]u8 ; t[1:3] => Q25707
+x: u8 ; x[1..3] => Q25707
+x: u8 ; x[2] => Q25707
+t: [8]u8 ; t[8] => Q45302
+t: [8]u8 ; t[7] => u8
+t: [1]u8 ; t[0] => u8
+t: [8]u8, i: u8 in 0..=8 ; t[i..8] => []u8
+t: [8]u8, i: u8 in 0..=8 ; t[..i] => []u8
+t: [8]u8, i: u8 in 0..=9 ; t[..i] => Q45302
+t: [8]u8, i: u8 in 0..=9 ; t[i..] => Q45302
+t: [8]u8, i: u8 in 0..=3 ; t[i..=i + 4] => [5]u8
+t: [8]u8, i: u8 in 0..=4 ; t[i..=i + 4] => Q45302
+t: [8]u8, i: u8 in 0..=4 ; t[i..=3] => []u8
+t: [8]u8, i: u8 in 0..=5 ; t[i..=3] => Q45302
+t: [8]u8, i: u8 in 1..=4 ; t[i - 1..i + 3] => [4]u8
+t: [8]u8, i: u8 in 0..=4 ; t[i - 1..i + 3] => Q45302
+t: [8]u8, i: u8 in 0..=3 ; t[i..2 * i] => Q45302
+t: [8]u8, i: u8 in 0..=3 ; t[2 * i + 1] => u8
+t: [8]u8, i: u8 in 0..=4 ; t[2 * i] => Q45302
+t: [8]u8, i: i8 in -3..=3 ; t[i + 3] => u8
+t: [8]u8, i: i8 in -3..=3 ; t[i + 2] => Q45302
+t: [8]u8, i: i8 in -3..=3 ; t[i + 2..] => Q45302
+s: &[]u8, s.len in 4..=4 ; s[4] => Q45302
+s: &[]u8, s.len in 4..=4 ; s[3] => u8
+s: &[]u8, s.len in 4..=9 ; s[s.len] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[s.len - 1] => u8
+s: &[]u8, s.len in 0..=9 ; s[s.len - 1] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[s.len - 4] => u8
+s: &[]u8, s.len in 4..=9 ; s[s.len - 5] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[..s.len + 1] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[..=s.len] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[..=s.len - 1] => []u8
+s: &[]u8, s.len in 4..=9 ; s[..=s.len - 3] => []u8
+s: &[]u8, s.len in 4..=9 ; s[1..s.len - 2] => []u8
+s: &[]u8, s.len in 4..=9 ; s[1..s.len - 3] => []u8
+s: &[]u8, s.len in 4..=9 ; s[1..s.len - 4] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[s.len - 4..s.len - 1] => [3]u8
+s: &[]u8, s.len in 4..=9 ; s[s.len - 1..s.len - 4] => Q45302
+s: &[]u8, s.len in 4..=9, i: u8 in 0..=3 ; s[i] => u8
+s: &[]u8, s.len in 4..=9, i: u8 in 0..=4 ; s[i] => Q45302
+s: &[]u8, s.len in 4..=9, i: u8 in 0..=4 ; s[..i] => []u8
+s: &[]u8, s.len in 4..=9, i: u8 in 0..=5 ; s[..i] => Q45302
+s: &[]u8, i in 0..s.len - 1 ; s[i..=i + 1] => [2]u8
+s: &[]u8, i in 0..s.len - 1 ; s[i..i + 3] => Q45302
+s: &[]u8, i in 0..s.len - 1 ; s[i + 2] => Q45302
+s: &[]u8, i in 0..s.len - 1 ; s[i + 2..] => []u8
+s: &[]u8, i in 0..s.len - 1 ; s[i + 3..] => Q45302
+s: &[]u8, i in 2..s.len ; s[i - 2..i] => [2]u8
+s: &[]u8, i in 2..s.len ; s[i - 3..i] => Q45302
+s: &[]u8, i in 2..s.len ; s[i - 2..=i] => [3]u8
+s: &[]u8, i in 0..s.len ; s[i..=i] => [1]u8
+s: &[]u8, i in 0..s.len ; s[..=i] => []u8
+s: &[]u8, i in 0..s.len ; s[..=i + 1] => Q45302
+s: &[]u8, i in 0..s.len ; s[i..s.len - 1] => []u8
+s: &[]u8, i in 0..s.len ; s[i..s.len - 2] => Q45302
+s: &[]u8, i in 0..s.len - 2 ; s[i..s.len - 2] => []u8
+s: &[]u8, i in 0..s.len - 2 ; s[i..s.len - 4] => Q45302
+s: &[]u8, p: &[]u8, i in 0..s.len ; p[..i] => Q45302
+s: &[]u8, p: &[]u8, i in 0..s.len ; p[i..] => Q45302
+s: &[]u8, p: &[]u8, i in 0..p.len ; p[i] => u8
+s: &[]u8, p: &[]u8, i in 0..p.len ; s[i] => Q45302
+s: &[]u8, p: &[]u8 ; s[..p.len] => Q45302
+s: &[]u8, p: &[]u8, i in 0..s.len, j in 0..p.len ; p[j] => u8
+s: &[]u8, p: &[]u8, i in 0..s.len, j in 0..p.len ; s[j] => Q45302
+s: &[]mV<u16>, i in 0..s.len ; s[i] => mV<u16>
+const t: [3]mV<u16> = [5mV, 0.3V, 20mV], i: u8 in 0..=2 ; t[i] => mV<u16> in 0.005 V..=0.3 V
+const t: [3]u8 = [7, 7, 7], i: u8 in 0..=2 ; t[i] => u8 in 7..=7
+const t: [3]bool = [true, false, true], i: u8 in 0..=2 ; t[i] => bool
+t: [16]u8, i: u8 in 0..=4 ; t[i..2 * i] => Q45302
+t: [16]u8, i: u8 in 0..=4 ; t[2 * i..i] => Q45302
+t: [16]u8, i: u8 in 0..=4 ; t[2 * i..i + 4] => Q45302
+t: [16]u8, i: u8 in 0..=4 ; t[2 * i..i + 8] => []u8
+t: [16]u8, i: u8 in 1..=4 ; t[2 * i - 1..i + 1] => Q45302
+t: [16]u8, i: u8 in 0..=4 ; t[2 * i..3 * i + 2] => Q45302
+t: [16]u8, i: u8 in 0..=4 ; t[2 * i..2 * i + 2] => [2]u8
+s: &[]u8, i in 0..s.len ; s[2 * i..i + 1] => Q45302
+s: &[]u8, s.len in 4..=9 ; s[2 * s.len - 8..] => Q45302
+t: [8]u8 ; t.len => 8
+t: [300]u16 ; t.len => 300
+s: &[]u8 ; s.len => u32
+t: [8]u8, i: u8 ; t.get(i) => ?u8
+t: [8]mV<u16>, i: i8 ; t.get(i - 3) => ?mV<u16>
+s: &[]u8, i: u32 ; s.get(i) => ?u8
+s: &[]bool ; s.get(100) => ?bool
+s: &[]u8, i: fixed<u8, frac: 1> ; s.get(i) => R25414
+# random lines
+layout W2: u8 { f0: u3, f1: bool, f2: u1, f3: u3 } ; layout L1 { f0: i8, f1: [1]bool, f2: [3]be16, f3: W2, f4: le<i64> } ; size L1 => 17 in RAM, at a multiple of 1; 17 bytes
+enum E3: u16 { m8 = 8, m9 = 9, m14 = 14, m27 = 27, m31 = 31, m37 = 37, m52 = 52, m57 = 57 } ; layout L2 { f0: be<E3> } ; enum E4: u8 { m6 = 6, m29 = 29, m39 = 39, m60 = 60 } ; layout L1 { f0: pct<u8, 0%..=145%>, f1: L2, f2: E4 } ; bytes 48 00 34 06 .parse(L1) => ok L1(f0: 0.72, f1: L2(f0: .m52), f2: .m6)
+enum E3: u5 { m1 = 1, m10 = 10, m12 = 12, m13 = 13, m16 = 16, m21 = 21, m26 = 26 } ; layout W2: u32 { f0: i6, _: u1, f2: E3, f3: i10, f4: i9, f5: u1 } ; layout L1 { f0: i8, f1: be<W2>, f2: bool, f3: pct<u8, 0%..=220%> } ; L1(f0: 0, f1: W2(f0: 31, f2: .m26, f3: 0, f4: -256, f5: 1), f2: false, f3: 116%).bytes() => 00 C0 00 0D 1F 00 74
+layout L1 { f0: i8, f1: i8, f2: le<u64>, f3: be<u64> } ; bytes B1 00 B3 89 4C 04 C4 21 BB 21 00 00 00 00 00 00 00 00 .parse(L1) => L1(f0: -79, f1: 0, f2: 2430573549665946035, f3: 0)
+enum E4: u1 { m0 = 0 } ; enum E5: u3 { m3 = 3 } ; enum E6: u1 { m0 = 0 } ; layout W3: u16 { f0: u1, f1: i7, f2: bool, _: u1, _: u1, f5: E5, f6: bool, f7: E6 } ; layout W7: u8 { f0: u3, f1: u3, f2: u1, f3: bool } ; layout L2 { f0: le<W3>, f1: W7 } ; layout L1 { f0: L2 } ; slice 80 18 BF .parse(L1) => ok L1(f0: L2(f0: W3(f0: 0, f1: -64, f2: false, f5: .m3, f6: false, f7: .m0), f1: W7(f0: 7, f1: 7, f2: 0, f3: true)))
+layout W2: u8 { f0: u8 } ; layout L1 { f0: W2 } ; L1(f0: W2(f0: 239)).bytes() => EF
+enum E2: u8 { m5 = 5, m22 = 22, m26 = 26, m55 = 55 } ; layout L1 { f0: u8, f1: E2, f2: [2]bool, f3: bool } ; L1(f0: 0, f1: .m5, f2: [true, false], f3: false).bytes() => 00 05 01 00 00
+layout L1 { f0: pct<u8, 0%..=158%>, f1: i8, f2: u8 } ; bytes 00 F0 FF .parse(L1) => ok L1(f0: 0, f1: -16, f2: 255)
+enum E3: u2 { m0 = 0, m2 = 2 } ; layout W2: u8 { _: u6, f1: E3 } ; layout L1 { f0: bool, f1: i8, f2: bool, f3: W2, f4: pct<u8, 0%..=61%> } ; slice 01 7F 00 00 3F .parse(L1) => error.Malformed
+layout L1 { f0: pct<u8, 0%..=249%>, f1: u8, f2: u8, f3: bool } ; L1(f0: 249%, f1: 241, f2: 63, f3: false).bytes() => F9 F1 3F 00
+enum E2: u8 { m0 = 0, m35 = 35, m59 = 59, m61 = 61 } ; layout L1 { f0: [1]E2 } ; L1(f0: [.m59]).bytes() => 3B
+enum E4: u1 { m1 = 1 } ; layout W3: u8 { f0: E4, f1: bool, f2: i4, f3: u2 } ; layout L2 { f0: be32, f1: W3 } ; layout L1 { f0: L2 } ; slice FF FF FF FF 83 .parse(L1) => ok L1(f0: L2(f0: 4294967295, f1: W3(f0: .m1, f1: true, f2: 0, f3: 2)))
+layout W2: u16 { f0: u14, f1: u1, f2: u1 } ; enum E3: u8 { m23 = 23, m25 = 25, m32 = 32, m37 = 37, m39 = 39, m45 = 45 } ; enum E4: u8 { m16 = 16, m18 = 18, m20 = 20, m26 = 26, m31 = 31, m32 = 32, m40 = 40, m47 = 47 } ; layout L1 { f0: be<W2>, f1: bool, f2: E3, f3: E4, f4: i8 } ; L1(f0: W2(f0: 0, f1: 0, f2: 0), f1: true, f2: .m25, f3: .m47, f4: -128).bytes() => 00 00 01 19 2F 80
+layout L1 { f0: pct<u8, 0%..=228%>, f1: be<u16> } ; L1(f0: 228%, f1: 65535).bytes() => E4 FF FF
+layout L1 { f0: [3]i8 } ; L1(f0: [0, -128, -128]).bytes() => 00 80 80
+enum E3: u1 { m0 = 0, m1 = 1 } ; layout W2: u8 { f0: i7, f1: E3 } ; enum E4: u8 { m1 = 1, m18 = 18, m28 = 28, m29 = 29, m41 = 41, m46 = 46, m47 = 47, m58 = 58 } ; layout L1 { f0: W2, f1: u8, f2: E4, f3: [2]u8 } ; slice 80 A4 12 00 67 .parse(L1) => ok L1(f0: W2(f0: 0, f1: .m1), f1: 164, f2: .m18, f3: [0, 103])
+layout L1 { f0: u8 } ; bytes 04 .parse(L1) => L1(f0: 4)
+layout L1 { f0: be<u64>, f1: be16, f2: i8 } ; bytes 00 00 00 00 00 00 00 00 F9 6F 80 .parse(L1) => L1(f0: 0, f1: 63855, f2: -128)
+layout W2: u8 { f0: i7, f1: u1 } ; layout L1 { f0: W2, f1: i8 } ; slice 3F 1C .parse(L1) => ok L1(f0: W2(f0: 63, f1: 0), f1: 28)
+enum E2: u8 { m2 = 2, m3 = 3, m20 = 20, m27 = 27, m30 = 30, m41 = 41, m47 = 47, m53 = 53 } ; layout L1 { f0: E2 } ; L1(f0: .m3).bytes() => 03
+layout L1 { f0: [2]bool, f1: bool } ; L1(f0: [false, false], f1: false).bytes() => 00 00 00
+enum E2: u8 { m23 = 23, m25 = 25, m38 = 38, m49 = 49 } ; layout L1 { f0: pct<u16, 0%..=630.12%>, f1: E2 } ; size L1 => 4 in RAM, at a multiple of 2
+layout W2: u8 { f0: u1, f1: u3, f2: u4 } ; enum E3: u8 { m1 = 1, m53 = 53 } ; layout L1 { f0: W2, f1: [2]E3, f2: be<pct<u16, 0%..=653.10%>>, f3: bool, f4: be<u24> } ; L1(f0: W2(f0: 0, f1: 0, f2: 14), f1: [.m1, .m1], f2: 0.00%, f3: true, f4: 16777215).bytes() => E0 01 01 00 00 01 FF FF FF
+layout L1 { f0: le24 } ; L1(f0: 7159603).bytes() => 33 3F 6D
+enum E2: u8 { m1 = 1, m16 = 16, m26 = 26, m50 = 50, m56 = 56 } ; layout L1 { f0: [1]be16, f1: [3]E2, f2: u8, f3: le16 } ; L1(f0: [65535], f1: [.m26, .m50, .m50], f2: 0, f3: 0).bytes() => FF FF 1A 32 32 00 00 00
+layout W2: u8 { _: u4, f1: bool, _: u1, f3: u2 } ; layout L3 { f0: bool, f1: u8, f2: bool, f3: i8, f4: bool } ; layout L1 { f0: i8, f1: le16, f2: W2, f3: i8, f4: L3 } ; slice 7F 66 06 10 00 00 00 01 7F B8 .parse(L1) => error.Malformed
+layout W2: u8 { f0: bool, f1: u6, f2: u1 } ; layout L1 { f0: W2 } ; bytes FF .parse(L1) => L1(f0: W2(f0: true, f1: 63, f2: 1))
+layout L1 { f0: i8, f1: i8 } ; slice AF 7F .parse(L1) => ok L1(f0: -81, f1: 127)
+layout L1 { f0: le<u16> } ; size L1 => 2 in RAM, at a multiple of 1; 2 bytes
+layout L1 { f0: bool, f1: i8 } ; slice 01 80 .parse(L1) => ok L1(f0: true, f1: -128)
+enum E3: u1 { m0 = 0, m1 = 1 } ; layout W2: u8 { f0: i2, f1: u2, f2: i2, f3: E3, f4: u1 } ; enum E4: u8 { m1 = 1, m12 = 12, m21 = 21, m29 = 29, m36 = 36 } ; enum E6: u4 { m13 = 13, m14 = 14 } ; layout W5: u8 { f0: bool, f1: E6, f2: i2, f3: bool } ; layout L1 { f0: be<u24>, f1: W2, f2: E4, f3: [1]i8, f4: [1]W5 } ; slice 00 00 00 61 BE E0 DB .parse(L1) => error.Malformed
+layout L1 { f0: i8, f1: bool, f2: bool, f3: bool, f4: u8 } ; bytes 80 01 00 01 FF .parse(L1) => ok L1(f0: -128, f1: true, f2: false, f3: true, f4: 255)
+enum E3: u8 { m4 = 4, m7 = 7, m11 = 11, m18 = 18, m21 = 21, m26 = 26, m36 = 36, m54 = 54 } ; enum E4: u8 { m5 = 5, m8 = 8, m22 = 22, m28 = 28, m31 = 31, m51 = 51, m62 = 62 } ; layout L2 { f0: E3, f1: be<i16>, f2: [1]u8, f3: E4 } ; layout L1 { f0: bool, f1: [1]L2, f2: bool } ; slice E2 1A 00 00 C4 05 00 .parse(L1) => error.Malformed
+enum E2: u8 { m24 = 24, m31 = 31, m35 = 35, m45 = 45, m49 = 49, m58 = 58 } ; enum E3: u16 { m9 = 9 } ; layout L1 { f0: E2, f1: bool, f2: [3]be<E3>, f3: u8, f4: u8 } ; slice 23 00 00 09 00 09 00 09 BE 42 .parse(L1) => ok L1(f0: .m35, f1: false, f2: [.m9, .m9, .m9], f3: 190, f4: 66)
+layout L1 { f0: u8, f1: le<i24>, f2: bool } ; L1(f0: 40, f1: -6151295, f2: false).bytes() => 28 81 23 A2 00
+layout L1 { f0: le<i24> } ; L1(f0: 6919143).bytes() => E7 93 69
+enum E2: u8 { m43 = 43, m49 = 49, m50 = 50, m51 = 51, m56 = 56 } ; layout L1 { f0: E2, f1: [1]be<i16>, f2: [1]be<u32>, f3: [2]i8, f4: [1]bool } ; slice 32 80 00 16 10 A5 F8 7F B9 01 .parse(L1) => ok L1(f0: .m50, f1: [-32768], f2: [370189816], f3: [127, -71], f4: [true])
+layout L1 { f0: bool, f1: u8 } ; size L1 => 2 in RAM, at a multiple of 1; 2 bytes
+enum E2: u8 { m31 = 31, m51 = 51 } ; layout L1 { f0: E2, f1: pct<u8, 0%..=250%>, f2: i16, f3: u8 } ; size L1 => 6 in RAM, at a multiple of 2
+enum E2: u8 { m1 = 1, m7 = 7, m23 = 23, m26 = 26, m28 = 28, m42 = 42, m47 = 47 } ; enum E3: u8 { m15 = 15, m31 = 31, m42 = 42, m44 = 44, m46 = 46, m55 = 55, m59 = 59 } ; layout L1 { f0: u8, f1: E2, f2: E3 } ; slice 00 D9 2A .parse(L1) => error.Malformed
+layout L1 { f0: be<u24>, f1: be<u24> } ; L1(f0: 901908, f1: 1400354).bytes() => 0D C3 14 15 5E 22
+layout W2: u8 { f0: i2, f1: u6 } ; enum E3: u8 { m8 = 8, m22 = 22, m30 = 30, m39 = 39, m50 = 50 } ; layout L1 { f0: i8, f1: W2, f2: E3 } ; size L1 => 3 in RAM, at a multiple of 1; 3 bytes
+enum E3: u1 { m0 = 0 } ; layout W2: u8 { f0: bool, f1: bool, f2: u2, _: u1, f4: bool, f5: u2 } ; layout L1 { f0: u8, f1: [3]u8, f2: [3]i8, f3: W2 } ; L1(f0: 0, f1: [14, 0, 25], f2: [-128, 127, 54], f3: W2(f0: true, f1: true, f2: 3, f4: false, f5: 0)).bytes() => 00 0E 00 19 80 7F 36 0F
+layout L1 { f0: u8, f1: bool } ; slice E8 00 .parse(L1) => ok L1(f0: 232, f1: false)
+layout L1 { f0: [2]bool } ; L1(f0: [true, true]).bytes() => 01 01
+layout L1 { f0: i8, f1: bool, f2: u8, f3: le<u32> } ; L1(f0: -128, f1: false, f2: 255, f3: 0).bytes() => 80 00 FF 00 00 00 00
+layout L1 { f0: u8, f1: bool, f2: bool, f3: be<i24> } ; L1(f0: 255, f1: true, f2: false, f3: 7563525).bytes() => FF 01 00 73 69 05
+enum E2: u8 { m13 = 13, m22 = 22, m56 = 56, m58 = 58 } ; layout L1 { f0: E2 } ; L1(f0: .m58).bytes() => 3A
+layout W3: u8 { f0: u5, f1: u2, f2: bool } ; layout L2 { f0: u24, f1: i16, f2: i8, f3: [2]W3, f4: le<i24> } ; layout L1 { f0: le<i32>, f1: L2, f2: le24 } ; size L1 => 20 in RAM, at a multiple of 4
+layout L2 { f0: i8, f1: be<u16>, f2: be24 } ; enum E4: u1 { m0 = 0, m1 = 1 } ; enum E5: u1 { m0 = 0, m1 = 1 } ; layout W3: u8 { f0: E4, f1: bool, _: u1, f3: i3, f4: i2 } ; layout L1 { f0: be64, f1: i8, f2: L2, f3: [1]W3 } ; L1(f0: 18446744073709551615, f1: -35, f2: L2(f0: -128, f1: 38888, f2: 0), f3: [W3(f0: .m1, f1: true, f3: -4, f4: -2)]).bytes() => FF FF FF FF FF FF FF FF DD 80 97 E8 00 00 00 A3
+enum E3: u3 { m0 = 0, m2 = 2, m7 = 7 } ; layout W2: u8 { f0: u2, _: u3, f2: E3 } ; layout W4: u8 { f0: bool, f1: bool, f2: u5, f3: u1 } ; enum E6: u1 { m0 = 0 } ; layout W5: u8 { f0: u6, f1: bool, f2: E6 } ; layout L1 { f0: W2, f1: W4, f2: u8, f3: pct<u8, 0%..=123%>, f4: W5 } ; bytes E3 7D FF 4E 08 .parse(L1) => ok L1(f0: W2(f0: 3, f2: .m7), f1: W4(f0: true, f1: false, f2: 31, f3: 0), f2: 255, f3: 0.78, f4: W5(f0: 8, f1: false, f2: .m0))
+layout L1 { f0: le16, f1: le16, f2: bool, f3: bool, f4: [1]u8 } ; bytes 00 00 FF FF 01 01 00 .parse(L1) => ok L1(f0: 0, f1: 65535, f2: true, f3: true, f4: [0])
+enum E2: u16 { m14 = 14, m16 = 16, m24 = 24, m25 = 25, m28 = 28, m54 = 54 } ; layout L1 { f0: le<i32>, f1: le64, f2: le<E2> } ; L1(f0: 0, f1: 0, f2: .m24).bytes() => 00 00 00 00 00 00 00 00 00 00 00 00 18 00
+enum E2: u8 { m17 = 17, m26 = 26, m29 = 29 } ; enum E3: u8 { m49 = 49, m63 = 63 } ; layout L1 { f0: E2, f1: E3, f2: pct<u8, 0%..=93%>, f3: pct<u8, 0%..=211%>, f4: i8 } ; size L1 => 5 in RAM, at a multiple of 1; 5 bytes
+layout L1 { f0: bool } ; bytes E6 .parse(L1) => error.Malformed
+enum E3: u4 { m0 = 0, m5 = 5, m6 = 6, m10 = 10, m11 = 11, m12 = 12 } ; layout W2: u8 { f0: E3, _: u3, _: u1 } ; layout L1 { f0: [1]W2, f1: i8 } ; size L1 => 2 in RAM, at a multiple of 1; 2 bytes
+enum E2: u8 { m15 = 15 } ; enum E4: u4 { m0 = 0, m7 = 7, m12 = 12, m14 = 14, m15 = 15 } ; layout W3: u8 { _: u4, f1: E4 } ; layout L1 { f0: E2, f1: W3, f2: pct<u8, 0%..=127%> } ; size L1 => 3 in RAM, at a multiple of 1; 3 bytes
+enum E3: u2 { m2 = 2, m3 = 3 } ; layout W2: u8 { _: u2, _: u1, f2: i2, f3: u3 } ; layout L1 { f0: u8, f1: W2 } ; L1(f0: 24, f1: W2(f2: -2, f3: 0)).bytes() => 18 10
+enum E3: u8 { m15 = 15, m21 = 21, m25 = 25, m49 = 49, m53 = 53, m56 = 56 } ; layout L2 { f0: i8, f1: E3, f2: u8 } ; enum E5: u1 { m1 = 1 } ; layout W4: u8 { f0: E5, f1: i2, f2: bool, f3: i2, f4: bool, _: u1 } ; layout L1 { f0: L2, f1: u8, f2: [3]W4, f3: bool, f4: u8 } ; slice 38 0F FF C2 53 70 13 00 48 .parse(L1) => error.Malformed
+enum E2: u8 { m36 = 36, m44 = 44 } ; layout L1 { f0: u8, f1: [3]u8, f2: bool, f3: E2 } ; bytes 00 FF FF 00 00 24 .parse(L1) => ok L1(f0: 0, f1: [255, 255, 0], f2: false, f3: .m36)
+enum E2: u16 { m8 = 8, m30 = 30, m56 = 56, m63 = 63 } ; layout L1 { f0: le<E2>, f1: i64 } ; size L1 => 16 in RAM, at a multiple of 8
+layout L1 { f0: i8, f1: le<i16>, f2: u8, f3: [2]pct<u16, 0%..=393.65%> } ; size L1 => 8 in RAM, at a multiple of 2
+enum E3: u3 { m5 = 5 } ; enum E4: u1 { m0 = 0 } ; layout W2: u16 { f0: bool, f1: E3, f2: u6, f3: E4, f4: u3, f5: u1, f6: bool } ; layout W5: u8 { f0: bool, _: u6, _: u1 } ; enum E6: u16 { m32 = 32, m39 = 39 } ; layout L1 { f0: be<u24>, f1: le<W2>, f2: W5, f3: le<E6> } ; slice DA 9A 71 0B 38 00 20 00 .parse(L1) => ok L1(f0: 14326385, f1: W2(f0: true, f1: .m5, f2: 0, f3: .m0, f4: 7, f5: 0, f6: false), f2: W5(f0: false), f3: .m32)
+layout W2: u8 { f0: u1, f1: bool, f2: u1, f3: u1, _: u3, f5: u1 } ; layout L1 { f0: le16, f1: W2, f2: be<u32> } ; slice FF FF 88 00 00 00 00 .parse(L1) => ok L1(f0: 65535, f1: W2(f0: 0, f1: false, f2: 0, f3: 1, f5: 1), f2: 0)
+enum E3: u8 { m19 = 19, m25 = 25, m33 = 33, m44 = 44 } ; enum E4: u8 { m2 = 2, m7 = 7, m31 = 31, m50 = 50, m57 = 57 } ; layout L2 { f0: pct<u8, 0%..=50%>, f1: E3, f2: [2]u8, f3: E4 } ; layout L1 { f0: bool, f1: i8, f2: L2, f3: i8, f4: bool } ; L1(f0: false, f1: -2, f2: L2(f0: 1%, f1: .m33, f2: [0, 113], f3: .m50), f3: -128, f4: true).bytes() => 00 FE 01 21 00 71 32 80 01
+layout L1 { f0: bool, f1: [1]u8 } ; bytes 00 FF .parse(L1) => ok L1(f0: false, f1: [255])
+enum E2: u8 { m20 = 20, m45 = 45, m50 = 50 } ; layout L1 { f0: bool, f1: E2, f2: be<u64>, f3: pct<u8, 0%..=154%> } ; L1(f0: false, f1: .m50, f2: 18446744073709551615, f3: 100%).bytes() => 00 32 FF FF FF FF FF FF FF FF 64
+enum E3: u4 { m10 = 10, m13 = 13 } ; enum E4: u2 { m1 = 1 } ; layout W2: u24 { _: u3, f1: E3, f2: i15, f3: E4 } ; layout L1 { f0: be<W2>, f1: u8, f2: u8, f3: be<i64> } ; slice 76 00 50 D7 00 00 00 00 00 00 00 00 00 .parse(L1) => ok L1(f0: W2(f1: .m10, f2: -5120, f3: .m1), f1: 215, f2: 0, f3: 0)
+enum E2: u8 { m1 = 1 } ; layout L1 { f0: E2, f1: [1]i8, f2: [2]pct<u8, 0%..=129%>, f3: u8, f4: le32 } ; size L1 => 9 in RAM, at a multiple of 1; 9 bytes
+enum E2: u8 { m14 = 14, m37 = 37, m40 = 40, m41 = 41, m44 = 44, m48 = 48, m52 = 52 } ; layout L1 { f0: E2, f1: bool, f2: bool } ; L1(f0: .m52, f1: true, f2: false).bytes() => 34 01 00
+layout L1<Of> { f0: be<i32>, f1: rot2<u16>, f2: degC<f32<0..=100>>, f3: Of } ; size L1<i8> => 16 in RAM, at a multiple of 4
+enum E2: u8 { m10 = 10, m49 = 49, m53 = 53, m61 = 61 } ; layout L1<Of> { f0: Of, f1: E2 } ; size L1<pct<u8, 0%..=49%>> => 2 in RAM, at a multiple of 1; 2 bytes
+layout L2 { f0: bool } ; layout L1<Of> { f0: be16, f1: be24, f2: L2, f3: Of, f4: i8 } ; size L1<i8> => 8 in RAM, at a multiple of 1; 8 bytes
+layout W2: u8 { f0: i5, _: u1, _: u1, f3: bool } ; layout L1<Of> { f0: [3]be16, f1: Of, f2: le<pct<u16, 0%..=468.08%>> } ; size L1<W2> => 9 in RAM, at a multiple of 1; 9 bytes
+enum E2: u16 { m5 = 5, m12 = 12, m18 = 18, m59 = 59 } ; layout L1<Of> { f0: le<E2>, f1: Of } ; size L1<u12> => 4 in RAM, at a multiple of 2
+enum E3: u1 { m0 = 0, m1 = 1 } ; layout W2: u8 { f0: u3, f1: u1, f2: bool, f3: bool, f4: u1, f5: E3 } ; layout L1<Of> { f0: W2, f1: Of } ; size L1<u8> => 2 in RAM, at a multiple of 1; 2 bytes
+layout L1<Of> { f0: Of, f1: be<u64> } ; size L1<u8> => 9 in RAM, at a multiple of 1; 9 bytes
+enum E3: u3 { m1 = 1, m5 = 5, m6 = 6, m7 = 7 } ; layout W2: u8 { f0: bool, f1: E3, f2: u4 } ; layout W4: u8 { f0: i7, f1: bool } ; layout L1<Of> { f0: W2, f1: Of, f2: W4 } ; size L1<i16> => 6 in RAM, at a multiple of 2
+enum E2: u8 { m5 = 5, m18 = 18, m58 = 58 } ; layout L1<Of> { f0: Of } ; size L1<E2> => 1 in RAM, at a multiple of 1; 1 bytes
+layout W3: u8 { f0: bool, f1: i4, f2: u3 } ; layout L2 { f0: i8, f1: u8, f2: le<u16>, f3: W3 } ; layout L1<Of> { f0: u8, f1: bool, f2: Of, f3: L2, f4: be24 } ; size L1<u8> => 11 in RAM, at a multiple of 1; 11 bytes
+enum E3: u8 { m34 = 34, m51 = 51 } ; layout L2<Of> { f0: le<u64>, f1: Of } ; layout L1 { f0: u8, f1: L2<E3> } ; size L1 => 10 in RAM, at a multiple of 1; 10 bytes
+layout L2<Of> { f0: Of } ; layout L3 { f0: u8 } ; layout L1 { f0: L2<[3]u8>, f1: L3 } ; size L1 => 4 in RAM, at a multiple of 1; 4 bytes
+enum E2: u8 { m15 = 15, m19 = 19, m55 = 55, m59 = 59, m60 = 60 } ; layout L1<Of> { f0: Of } ; size L1<E2> => 1 in RAM, at a multiple of 1; 1 bytes
+layout L1<Of> { f0: le<i64>, f1: Of, f2: u8 } ; size L1<i8> => 10 in RAM, at a multiple of 1; 10 bytes
+enum E3: u3 { m2 = 2, m3 = 3, m6 = 6 } ; layout W2: u8 { f0: i2, f1: u1, f2: E3, f3: bool, f4: u1 } ; layout L1<Of> { f0: Of, f1: f32, f2: pct<u8, 0%..=9%> } ; size L1<W2> => 12 in RAM, at a multiple of 4
+layout W2: u8 { f0: u2, _: u1, f2: u1, f3: bool, f4: i2, f5: u1 } ; layout L1<Of> { f0: Of, f1: bool } ; size L1<W2> => 2 in RAM, at a multiple of 1; 2 bytes
+layout W2: u8 { f0: i7, _: u1 } ; layout L1<Of> { f0: Of, f1: i8 } ; size L1<W2> => 2 in RAM, at a multiple of 1; 2 bytes
+layout L1<Of> { f0: Of } ; size L1<[2]bool> => 2 in RAM, at a multiple of 1; 2 bytes
+layout W2: u8 { f0: i6, f1: u1, f2: bool } ; layout W4: u8 { f0: u7, f1: u1 } ; layout L3<Of> { f0: Of, f1: be<u32>, f2: rot2<u16> } ; layout L1 { f0: W2, f1: bool, f2: [2]L3<W4> } ; size L1 => 18 in RAM, at a multiple of 2
+layout L1<Of> { f0: u8, f1: Of } ; size L1<i24> => 8 in RAM, at a multiple of 4
+enum E2: u8 { m3 = 3, m5 = 5, m9 = 9, m47 = 47, m52 = 52, m55 = 55, m56 = 56 } ; layout L1<Of> { f0: Of } ; size L1<E2> => 1 in RAM, at a multiple of 1; 1 bytes
+layout L1<Of> { f0: Of } ; size L1<le<u16>> => 2 in RAM, at a multiple of 1; 2 bytes
+layout L1<Of> { f0: bool, f1: be16, f2: u8, f3: Of } ; size L1<i8> => 5 in RAM, at a multiple of 1; 5 bytes
+layout L1<Of> { f0: Of } ; size L1<le24> => 3 in RAM, at a multiple of 1; 3 bytes
+layout L1<Of> { f0: Of, f1: [2]be<i16>, f2: i3, f3: u8 } ; size L1<u8> => 7 in RAM, at a multiple of 1
+s: &[]u8, s.len in 4..=5, i in 1..s.len - 3, j: u8 in 3..=6 ; s[2..=i + 1] => [1]u8
+s: [5]u8, i: u8 in 0..=4, j: u8 in 6..=12 ; s[7] => Q45302
+s: &[]u8, s.len in 2..=2, i: u8 in 5..=8, j: u8 in 1..=4 ; s[s.len - 2..2 * j - 1] => Q45302
+s: &[]u8, s.len in 4..=8, i in 2..s.len - 3, j: u8 in 1..=12 ; s[i] => u8
+s: &[]u8, s.len in 3..=4, i: u8 in 8..=9, j: u8 in 0..=2 ; s[s.len] => Q45302
+s: &[]u8, s.len in 4..=7, i in 0..s.len - 2, j: u8 in 7..=9 ; s[s.len..] => []u8
+s: &[]u8, s.len in 0..=2, i in 2..s.len - 1, j: u8 in 2..=7 ; s[i + 1..i + 1] => []u8
+s: [11]u8, i: u8 in 0..=2, j: u8 in 7..=9 ; s[6] => u8
+s: &[]u8, s.len in 0..=2, i in 0..s.len - 2, j: u8 in 4..=10 ; s[..i + 1] => [1]u8
+s: &[]u8, s.len in 0..=1, i in 2..s.len - 1, j: u8 in 2..=10 ; s[i + 2..] => []u8
+s: [5]u8, i: u8 in 8..=12, j: u8 in 1..=7 ; s[i] => Q45302
+s: [7]u8, i: u8 in 1..=2, j: u8 in 11..=11 ; s[i + 2] => u8
+s: &[]u8, s.len in 0..=7, i in 1..s.len - 2, j: u8 in 0..=1 ; s[i] => u8
+s: &[]u8, s.len in 0..=7, i: u8 in 1..=5, j: u8 in 1..=4 ; s[2 * i - 2..1] => Q45302
+s: [7]u8, i: u8 in 6..=7, j: u8 in 4..=6 ; s[i..2 * i - 2] => Q45302
+s: [2]u8, i: u8 in 4..=6, j: u8 in 4..=9 ; s[0] => u8
+s: [11]u8, i: u8 in 0..=6, j: u8 in 0..=10 ; s[2 * s.len - 1..] => Q45302
+s: &[]u8, s.len in 0..=2, i in 1..s.len - 1, j: u8 in 5..=6 ; s[i - 1..s.len] => []u8
+s: [6]u8, i: u8 in 2..=12, j: u8 in 1..=10 ; s[3] => u8
+s: &[]u8, s.len in 0..=4, i in 2..s.len, j: u8 in 6..=9 ; s[i - 1] => u8
+s: &[]u8, s.len in 2..=3, i in 2..s.len, j: u8 in 8..=12 ; s[..i + 2] => Q45302
+s: &[]u8, s.len in 0..=0, i in 0..s.len - 2, j: u8 in 0..=5 ; s[2 * j + 2..j - 3] => Q45302
+s: &[]u8, s.len in 0..=6, i in 1..s.len, j: u8 in 0..=8 ; s[i - 1] => u8
+s: [7]u8, i: u8 in 3..=7, j: u8 in 0..=1 ; s[..=i] => Q45302
+s: [7]u8, i: u8 in 0..=3, j: u8 in 6..=11 ; s[5..s.len + 2] => Q45302
+s: &[]u8, s.len in 1..=6, i: u8 in 9..=12, j: u8 in 5..=5 ; s[s.len..] => []u8
+s: [11]u8, i: u8 in 8..=10, j: u8 in 5..=9 ; s[5] => u8
+s: &[]u8, s.len in 2..=7, i in 0..s.len - 3, j: u8 in 9..=12 ; s[i..i + 1] => [1]u8
+s: &[]u8, s.len in 1..=4, i in 1..s.len, j: u8 in 4..=11 ; s[i + 1..s.len] => []u8
+s: &[]u8, s.len in 2..=7, i: u8 in 10..=12, j: u8 in 0..=11 ; s[i - 1..=2 * i - 1] => Q45302
+s: &[]u8, s.len in 2..=4, i in 1..s.len - 3, j: u8 in 9..=11 ; s[2 * i + 2] => Q45302
+s: &[]u8, s.len in 1..=5, i in 1..s.len - 3, j: u8 in 3..=6 ; s[i - 1] => u8
+s: [7]u8, i: u8 in 1..=2, j: u8 in 3..=10 ; s[s.len] => Q45302
+s: [6]u8, i: u8 in 0..=11, j: u8 in 7..=10 ; s[i] => Q45302
+s: &[]u8, s.len in 0..=5, i: u8 in 3..=4, j: u8 in 10..=12 ; s[5..=s.len - 3] => Q45302
+s: &[]u8, s.len in 0..=1, i in 1..s.len - 2, j: u8 in 0..=1 ; s[i - 1..0] => []u8
+s: &[]u8, s.len in 2..=2, i in 2..s.len - 2, j: u8 in 2..=8 ; s[i - 3..1] => Q45302
+s: &[]u8, s.len in 1..=7, i in 0..s.len - 1, j: u8 in 1..=7 ; s[0..2 * j + 4] => Q45302
+s: &[]u8, s.len in 0..=7, i in 2..s.len - 3, j: u8 in 0..=9 ; s[i] => u8
+s: &[]u8, s.len in 2..=4, i in 2..s.len - 1, j: u8 in 3..=3 ; s[i] => u8
+s: &[]u8, s.len in 0..=5, i in 1..s.len - 2, j: u8 in 0..=10 ; s[2 * i + 4..8] => Q45302
+s: [7]u8, i: u8 in 5..=7, j: u8 in 3..=5 ; s[i - 2] => u8
+s: [7]u8, i: u8 in 2..=2, j: u8 in 3..=3 ; s[j - 2] => u8
+s: &[]u8, s.len in 0..=0, i: u8 in 4..=11, j: u8 in 6..=7 ; s[j - 1] => Q45302
+s: [9]u8, i: u8 in 1..=6, j: u8 in 0..=8 ; s[3..6] => [3]u8
+s: [10]u8, i: u8 in 4..=5, j: u8 in 2..=12 ; s[7] => u8
+s: &[]u8, s.len in 3..=4, i in 0..s.len, j: u8 in 4..=12 ; s[s.len - 1] => u8
+s: &[]u8, s.len in 3..=4, i in 0..s.len - 1, j: u8 in 10..=11 ; s[i..=i - 1] => []u8
+s: &[]u8, s.len in 1..=3, i in 2..s.len, j: u8 in 5..=8 ; s[i + 4] => Q45302
+s: &[]u8, s.len in 2..=7, i: u8 in 0..=2, j: u8 in 3..=8 ; s[i + 1..=2 * j + 2] => Q45302
+s: &[]u8, s.len in 1..=2, i: u8 in 2..=5, j: u8 in 9..=10 ; s[j] => Q45302
+s: [9]u8, i: u8 in 1..=5, j: u8 in 10..=12 ; s[i + 2] => u8
+s: [10]u8, i: u8 in 3..=9, j: u8 in 0..=7 ; s[i] => u8
+s: [6]u8, i: u8 in 3..=7, j: u8 in 2..=9 ; s[s.len..i + 1] => Q45302
+s: [2]u8, i: u8 in 9..=10, j: u8 in 8..=9 ; s[0] => u8
+s: [4]u8, i: u8 in 7..=10, j: u8 in 8..=8 ; s[s.len - 1..] => [1]u8
+s: &[]u8, s.len in 1..=2, i: u8 in 4..=11, j: u8 in 0..=8 ; s[3..i + 1] => Q45302
+s: [6]u8, i: u8 in 1..=6, j: u8 in 2..=6 ; s[0..=s.len - 1] => [6]u8
+s: &[]u8, s.len in 0..=5, i in 2..s.len - 3, j: u8 in 2..=12 ; s[0..i + 1] => [3]u8
+s: [9]u8, i: u8 in 1..=3, j: u8 in 0..=9 ; s[2 * i + 1] => u8

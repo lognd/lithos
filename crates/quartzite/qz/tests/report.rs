@@ -146,7 +146,7 @@ fn a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code() {
         ),
         (
             manifest(),
-            "M00125 manifest_incomplete: ",
+            "M00125 project_invalid: ",
             "  --> lithos.toml:1:1",
         ),
     ] {

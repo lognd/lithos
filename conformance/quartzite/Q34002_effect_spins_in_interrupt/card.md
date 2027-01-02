@@ -14,6 +14,6 @@ Expected: `Q34002 effect_spins_in_interrupt` at `src/main.qz:3:26`.
 
 Fix (`accept/`): bound the callee's loop (a `for` over an interval), so `settle` has no `spins` effect (15.1).
 
-Why this source: 15.1, 21.3 (decision N14-Q169): the effect codes are for `spins` reached through a call; `settle` holds a loop with no C6 trip bound, so it has `spins`, and `interrupt fn` forbids it. The loop is not written in the handler, so `Q34203 loop_unbounded_in_budgeted` does not apply. Source line 1 is the `Q34001 effect_waits_in_interrupt` case's.
+Why this source: 15.1, 21.3 (decision N14-Q169): the effect codes are for `spins` reached through a call; `settle` holds a loop with no C6 trip bound, so it has `spins`, and `interrupt fn` forbids it. The loop is not written in the handler, so `Q34203 loop_without_bound` does not apply. Source line 1 is the `Q34001 effect_waits_in_interrupt` case's.
 
 Source authored from the defining section (ticket ~C2NSS8F); nothing here has been run.

@@ -112,7 +112,7 @@ fn an_unresolved_name_is_refused_by_check_and_by_test_with_its_place() {
         (
             "an expect on program state",
             "    expect e: blink.on == 1;\n",
-            "Q18212 expect_not_probe",
+            "Q18212 expect_inside_program",
             "blink.on",
             "blink_toggles.qz:5:15",
         ),

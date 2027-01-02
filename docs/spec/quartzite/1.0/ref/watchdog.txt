@@ -1,0 +1,4575 @@
+# the motor controller: STM32G474, its watchdog clock 29.5 to 34 kHz
+clock 29500..34000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1ms off 1%
+start 20ms
+watchdog every 250ms startup 1.5s window 50%
+watch control
+watch console within 10s
+task control every 1ms deadline 1ms
+task console background
+= ok, run 4x2157..4x3634 open 1080..1818, start 16x3189, still 292475, control 255556 295505, console 10455556 10495505
+
+# the same without a window
+clock 29500..34000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1ms off 1%
+start 20ms
+watchdog every 250ms startup 1.5s
+watch control
+watch console within 10s
+task control every 1ms deadline 1ms
+task console background
+= ok, run 4x2157..256x4096, start 16x3189, still 292475, control 255556 295505, console 10455556 10495505
+
+# a window as wide as this does not fit between a slow and a fast clock
+clock 29500..34000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1ms off 1%
+watchdog every 250ms startup 1.5s window 85%
+watch control
+task control every 1ms deadline 1ms
+= Q33108 window
+
+clock 29500..34000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1ms off 1%
+watchdog every 250ms startup 1.5s window 84%
+watch control
+task control every 1ms deadline 1ms
+= ok, run 4x2157..4x2163 open 1813..1818, start 16x3189, still 292475, control 255556 295505
+
+# an ATmega328P: ten times and no window
+clock 110000..150000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1ms off 0.5%
+start 5ms
+watchdog every 250ms startup 1s
+watch button
+task button every 5ms
+= ok, run 1x65536..1x1048576, start 1x262144, still 595782, button 262312 606838
+
+clock 110000..150000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1ms off 0.5%
+watchdog every 250ms startup 1s window 50%
+watch button
+task button every 5ms
+= Q07009 window
+
+# a kick each 8 s comes too late for it
+clock 110000..150000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1ms off 0.5%
+watchdog every 8s startup 1s
+watch button
+task button every 5ms
+= Q33108 long
+
+clock 110000..150000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1ms off 0.5%
+watchdog every 250ms startup 9s
+watch button
+task button every 5ms
+= Q33108 start
+
+# an RP2040: a clock from the crystal, at most 8.3 s
+clock 999900..1000100
+step 1
+count 1..8388607
+tick 1ms off 0.01%
+start 5ms
+watchdog every 250ms startup 1s
+watch blink
+task blink every 500ms errors 3
+= ok, run 1x251052..1x8388607, start 1x1000101, still 251078, blink 2251226 2252278
+
+# the bound follows from period, deadline and the errors that the run line allows
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch b
+watch c
+task a every 1s deadline 100ms
+task b every 1s deadline 100ms errors 3
+task c every 1s errors 3
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 1201000 1202001, b 3201000 3202001, c 4101000 4102001
+
+# a written time may be longer than the bound, not shorter
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a within 4s
+task a every 1s deadline 100ms errors 3
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 4101000 4102001
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a within 3s
+task a every 1s deadline 100ms errors 3
+= Q34301 a
+
+# a task that an event starts, and one in the background, need a written time
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch pedal
+watch console
+task pedal event
+task console background
+= Q34311 pedal, Q34311 console
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch pedal within 5s
+watch console within 10s
+task pedal event
+task console background
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, pedal 5101000 5102001, console 10101000 10102001
+
+# who has a period is named; a task that an event starts and one in the background may be left out
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+task a every 10ms
+task b every 20ms
+task pedal event
+task console background
+= Q37210 b
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch b
+watch a
+watch pedal within 5s
+task a every 10ms
+task b every 20ms
+task pedal event
+task console background
+= Q34303 a
+
+# no watchdog at all
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+task a every 10ms
+= Q37202
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+task console background
+= Q37202
+
+# in each mode a task that is watched runs
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch b
+task a every 10ms
+task b every 20ms
+mode day
+mode night stops a
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 121000 122001, b 141000 142001
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch b
+task a every 10ms
+task b every 20ms
+mode day
+mode night stops a b
+= Q37223 night
+
+# the period of the watchdog is a whole number of ticks
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 2.5ms startup 1s
+watch a
+task a every 10ms
+= Q34808 every
+
+# the start takes less than it says
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+start 712ms
+watchdog every 100ms startup 700ms
+watch a
+task a every 10ms
+= Q34308
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+start 712ms
+watchdog every 100ms startup 750ms
+watch a
+task a every 10ms
+= ok, run 1x101001..1x8388607, start 1x750001, still 101001, a 121000 122001
+
+# the age of data in ticks
+tick 1ms
+age fix 200ms
+= ok, age fix 199
+
+tick 1ms
+age fix 200ms from 100ms
+= ok, age fix 199
+
+tick 1ms
+age fix 200ms from 200ms
+= Q34801 fix
+
+tick 1ms
+age fix 200ms from 250ms
+= Q34801 fix
+
+tick 1ms
+age fix 2ms
+= ok, age fix 1
+
+tick 1ms
+age fix 1.9ms
+= Q34801 fix
+
+tick 10ms
+age fix 45ms
+= ok, age fix 3
+
+tick 50us
+age a 125us
+age b 3s
+= ok, age a 1, age b 59999
+
+# nobody is watched: only the policy can want that
+tick 1ms
+task pedal event
+task console background
+= Q37202
+
+tick 1ms
+task pedal event
+task console background
+optional
+= ok, unwatched pedal console
+
+tick 1ms
+task blink every 500ms
+optional
+= ok, unwatched blink
+
+# the event of a limit switch may never come: no line, and the report names the task
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+task a every 10ms
+task limit event
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 121000 122001, unwatched limit
+
+# in a mode somebody has to be asked, and a task without a line is not
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+task a every 10ms
+task limit event
+mode day
+mode night stops a
+= Q37223 night
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch limit within 60s
+task a every 10ms
+task limit event
+mode day
+mode night stops a
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 121000 122001, limit 60101000 60102001
+
+# a receiver has to come: its task is named, with a time, once
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch radio within 300ms
+watch radio within 500ms
+task a every 10ms
+task radio event
+= Q34303 radio
+
+# the converter starts it every 50us: when that stops no release is late, so it is watched
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch care
+task current rate 50us deadline 40us
+task care every 10ms
+= Q37210 current
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch care
+watch current
+task current rate 50us deadline 40us
+task care every 10ms
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, care 121000 122001, current 102000 103001
+
+# a source has a clock of its own, a period is counted in ticks
+clock 29500..34000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1ms off 1%
+path 20us
+watchdog every 250ms startup 1.5s
+watch a
+watch b
+task a every 1s deadline 100ms
+task b rate 1s deadline 100ms
+= ok, run 4x2157..256x4096, start 16x3189, still 292475, a 1364647 1404596, b 1374748 1414697
+
+# page 13.1 and 13.6
+clock 29500..34000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1ms off 1%
+path 20us
+watchdog every 250ms startup 1.5s window 50%
+watch drive
+watch console within 10s
+task drive every 10ms deadline 10ms
+task console background
+age want 200ms
+= ok, run 4x2157..4x3634 open 1080..1818, start 16x3189, still 292475, drive 273738 313687, console 10455556 10495505, age want 197
+
+# two run lines of one task: each has its own bound
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch blink
+task blink every 10ms
+task blink every 1s
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, blink 121000 122001, blink 2101000 2102001
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch blink within 500ms
+task blink every 10ms
+task blink every 1s
+= Q34301 blink
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch console
+task console background
+task console background
+= Q34311 console
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch console within 5s
+task console background sleeps 10ms
+task console background sleeps 6s
+= Q34301 console
+
+# a time that is shorter than the sleeps of a round, or as long: a healthy program would be ended
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch logger within 10s
+task logger background sleeps 60s
+= Q34301 logger
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch logger within 60s
+task logger background sleeps 60s
+= Q34301 logger
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch logger within 61s
+task logger background sleeps 60s
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, logger 61101000 61102001
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch logger within 61s
+task logger background sleeps 40s 30s
+= Q34301 logger
+
+# the start takes less than it says, not as long
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+start 1s
+watchdog every 100ms startup 1s
+watch a
+task a every 10ms
+= Q34308
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+start 0.999s
+watchdog every 100ms startup 1s
+watch a
+task a every 10ms
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 121000 122001
+
+# an age: the period of who sets it and the longest response, in whole ticks
+tick 1ms
+age v 200ms from 200ms response 5ms
+= Q34801 v
+
+tick 1ms
+age v 204.9ms from 200ms response 5ms
+= Q34801 v
+
+tick 1ms
+age v 205ms from 200ms response 5ms
+= ok, age v 204
+
+tick 1ms
+age v 205ms rate 200ms response 5ms
+= Q34801 v
+
+tick 1ms
+age v 206ms rate 200ms response 5ms
+= ok, age v 205
+
+# no tick is longer than 1.0102ms: the value is not older in real time either
+tick 1ms off 1%
+age v 200ms
+= ok, age v 197
+
+tick 1ms off 10%
+age v 200ms
+= ok, age v 179
+
+# long times: neither 32 bits of microseconds nor 32 bits of ticks are enough
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a within 100h
+watch b within 72min
+task a background
+task b event
+age day 100h
+age year 2000h
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 360000101000 360000102001, b 4320101000 4320102001, age day 359999999, age year 7199999999
+
+tick 1ms
+age minute 66s
+age month 1200h
+= ok, age minute 65999, age month 4319999999
+
+# in the night only one of the background is asked
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a
+watch talk within 1h
+task a every 10ms
+task talk background
+mode day
+mode night stops a
+= ok, run 1x101001..1x8388607, start 1x1000001, still 101001, a 121000 122001, talk 3600101000 3600102001
+
+# less than one tick too short is too short
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a within 1099.5ms
+task a every 1s deadline 100ms
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 50ms startup 1s
+watch a within 24.2ms
+task a every 20ms deadline 5ms
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 2ms
+watchdog every 100ms startup 1s
+watch a within 999ms
+task a every 500ms deadline 500ms
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 10ms
+watchdog every 200ms startup 1s
+watch a within 1995ms
+task a every 1s deadline 1s
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 100us
+watchdog every 10ms startup 1s
+watch a within 9.95ms
+task a every 7ms deadline 3ms
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 100ms startup 1s
+watch a within 2s
+task a background sleeps 2s
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 2ms
+watchdog every 100ms startup 1s
+watch a within 500ms
+task a background sleeps 500ms
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 10ms
+watchdog every 200ms startup 1s
+watch a within 95ms
+task a background sleeps 90ms
+= ok, run 1x210001..1x8388607, start 1x1000001, still 210001, a 310000 320001
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 100us
+watchdog every 10ms startup 1s
+watch a within 10.1ms
+task a background sleeps 5ms 5ms
+= Q34301 a
+
+clock 1000000..1000000
+step 1
+count 1..8388607
+tick 1ms
+watchdog every 20ms startup 1s
+watch a within 30ms
+task a background sleeps 30ms
+= Q34301 a
+
+clock 27200..32000
+step 1
+count 1..4096
+window
+tick 500us
+watchdog every 72500us startup 72500us window 82%
+= ok, run 1x2337..1x2386 open 1918..1958, start 1x2321, still 85920
+
+clock 32735..32768
+step 1
+count 1..4096
+window
+tick 500us
+watchdog every 1001us startup 5000us window 53%
+= Q34808 every, Q33108 window
+
+clock 32000..32640
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us
+watchdog every 1000us startup 6000us window 41%
+= Q33108 window
+
+clock 27200..32000
+step 1
+count 1..4096
+window
+tick 500us off 0.1%
+watchdog every 72500us startup 72500us window 82%
+= ok, run 1x2340..1x2384 open 1920..1956, start 1x2321, still 86030
+
+clock 1000000..1020000
+step 2 16 128
+count 1..4096
+window
+tick 100us off 5.0%
+watchdog every 4100us startup 20500us window 38%
+= ok, run 2x2256..16x623 open 859..238, start 16x1308, still 4512
+
+clock 1000000..1020000
+step 2 16 128
+count 1..4096
+tick 100us off 5.0%
+watchdog every 4100us startup 20500us
+= ok, run 2x2256..128x4096, start 16x1308, still 4512
+
+clock 920000..1000000
+step 4 8 16 32 64 128 256
+count 1..4096
+tick 1000us off 1.0%
+watchdog every 127000us startup 127000us
+= ok, run 32x4042..256x4096, start 32x3970, still 140592
+
+clock 117760..135680
+step 4
+count 1..4096
+tick 1000us off 2.0%
+watchdog every 3000us startup 3000us
+= ok, run 4x140..4x4096, start 4x103, still 4756
+
+clock 10000..10010
+step 2
+count 1..256
+tick 1000us
+path 300us
+watchdog every 9000us startup 36000us
+= ok, run 2x53..2x256, start 2x182, still 10600
+
+clock 1000000..1020000
+step 2 16 128
+count 1..4096
+tick 100us
+path 300us
+watchdog every 4100us startup 20500us
+= ok, run 2x2296..128x4096, start 16x1308, still 4592
+
+clock 27200..32640
+step 1
+count 1..4096
+tick 50us
+path 20us
+watchdog every 500us startup 1500us
+= ok, run 1x20..1x4096, start 1x50, still 736
+
+clock 27200..32032
+step 4
+count 1..4096
+tick 500us
+path 300us
+watchdog every 2000us startup 4000us
+= ok, run 4x24..4x4096, start 4x34, still 3530
+
+clock 9800..11500
+step 1
+count 1..4096
+tick 1000us
+path 300us
+watchdog every 36000us startup 144000us
+= ok, run 1x430..1x4096, start 1x1657, still 43878
+
+clock 920000..1000000
+step 4 8 16 32 64 128 256
+count 1..4096
+tick 1000us
+path 20us
+watchdog every 127000us startup 127000us
+= ok, run 32x4002..256x4096, start 32x3970, still 139200
+
+clock 9800..10600
+step 2
+count 1..256
+tick 100us
+watchdog every 300us startup 1800us
+watch t2
+task t2 every 1765.7us deadline 1765.7us errors 2
+= ok, run 2x4..2x256, start 2x11, still 817, t2 5700 6217
+
+clock 27200..33920
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 100us
+watchdog every 300us startup 2100us
+watch t0
+task t0 every 2522.2us deadline 2522.2us errors 3
+= ok, run 2x2048..2x1048576, start 2x2048, still 150589, t0 10500 160789
+
+clock 8500..10000
+step 1
+count 1..256
+tick 50us
+watchdog every 350us startup 2450us
+watch t1 within 4587us
+task t1 rate 1750us deadline 1750us errors 2
+= Q34301 t1
+
+clock 128000..135680
+step 4 8 16 32 64 128 256
+count 1..4096
+tick 10000us off 1.0%
+watchdog every 450000us startup 2700000us
+watch t0
+task t0 rate 370000us deadline 370000us errors 2
+= ok, run 16x3942..256x4096, start 128x2863, still 492750, t0 1595960 1634165
+
+clock 10000..10600
+step 1
+count 1..4096
+tick 100us off 0.5%
+watchdog every 800us startup 6400us
+watch t0
+task t0 rate 3600us deadline 3600us errors 5
+= ok, run 1x11..1x4096, start 1x69, still 1100, t0 22714 23010
+
+clock 27852..32768
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+tick 1000us off 0.1%
+watchdog every 21000us startup 126000us
+watch t1
+task t1 rate 12000us deadline 12000us errors 1
+= ok, run 2x512..128x2048, start 16x512, still 36766, t1 47048 62792
+
+clock 108800..130560
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+tick 100us off 1.0%
+watchdog every 22300us startup 156100us
+watch t1
+task t1 rate 800us deadline 800us errors 5
+= ok, run 2x2048..128x2048, start 16x2048, still 37648, t1 27576 42698
+
+clock 850000..1020000
+step 4 8 16 32 64 128 256
+count 1..256
+tick 50us off 1.0%
+watchdog every 10400us startup 41600us
+watch t0
+task t0 rate 1066.3us deadline 80.5us errors 1
+= ok, run 64x170..256x256, start 256x167, still 12800, t0 11768 14063
+
+clock 117760..135680
+step 4
+count 1..4096
+tick 1000us off 2.0%
+watchdog every 3000us startup 3000us
+watch t0 within 71005us
+task t0 background
+= ok, run 4x140..4x4096, start 4x103, still 4756, t0 78572 80266
+
+clock 27200..32640
+step 1
+count 1..4096
+tick 10000us off 0.5%
+watchdog every 30000us startup 90000us
+watch t0 within 538740us
+task t0 event
+= ok, run 1x1314..1x4096, start 1x2939, still 48309, t0 592965 611123
+
+clock 8500..10600
+step 1
+count 1..256
+tick 50us off 2.0%
+watchdog every 450us startup 900us
+watch t1 within 2470.35us
+task t1 every 434.05us deadline 434.05us errors 3
+= ok, run 1x7..1x256, start 1x11, still 824, t1 3113 3477
+
+clock 10000..10010
+step 2
+count 1..256
+tick 1000us
+watchdog every 9000us startup 36000us
+watch t0 within 24586us
+task t0 every 10000us deadline 10000us errors 1
+= ok, run 2x52..2x256, start 2x182, still 10400, t0 35000 36400
+
+clock 920000..1150000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 50us
+watchdog every 2400us startup 7200us
+watch t0 within 3282.5us
+task t0 every 1050us deadline 1050us errors 1
+= ok, run 1x4096..1x1048576, start 1x16384, still 4453, t0 5750 7803
+
+clock 8500..10600
+step 1
+count 1..256
+tick 50us
+watchdog every 450us startup 900us
+watch t1 within 2470.35us
+task t1 every 434.05us deadline 434.05us errors 3
+= ok, run 1x7..1x256, start 1x11, still 824, t1 3000 3374
+
+clock 27852..33423
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1000us
+watchdog every 5000us startup 10000us
+watch t0 within 64336us
+task t0 every 14289us deadline 14289us errors 2
+= ok, run 2x2048..2x1048576, start 2x2048, still 147064, t0 71000 213064
+
+clock 125440..147200
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 2000us off 5.0%
+watchdog every 2001us startup 10000us
+watch t0 within 161330us
+task t0 background sleeps 84000us 82000us
+= Q34301 t0, Q34808 every
+
+clock 125440..147200
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 2000us
+watchdog every 2001us startup 10000us
+watch t0 within 161330us
+task t0 background sleeps 84000us 82000us
+= Q34301 t0, Q34808 every
+
+clock 125440..128000
+step 1
+count 1..64
+tick 10000us
+watchdog every 20000us startup 100000us
+watch t0 within 455450us
+task t0 background sleeps 440000us 240000us
+= Q34301 t0, Q33108 long, Q33108 start
+
+clock 31968..33920
+step 1
+count 1..4096
+tick 1000us
+watchdog every 3000us startup 3000us
+watch t0 within 55495us
+task t0 background sleeps 29000us 31000us
+= Q34301 t0
+
+tick 1000us off 2.0%
+age x 38336715us rate 21740787us response 292us
+= ok, age x 37568
+
+tick 2000us off 0.5%
+age x 105467166us rate 48998030us response 1664us
+= ok, age x 52468
+
+tick 100us off 0.1%
+age y 30h
+= ok, age y 1078919999
+
+tick 100us
+age x 1054.6us from 900us response 220.8us
+= Q34801 x
+
+tick 100us
+age x 2272.9us from 2000us response 324us
+= Q34801 x
+
+tick 1000us
+age x 11807us from 11000us response 4628us
+= Q34801 x
+
+tick 1000us
+age x 39575us from 38000us response 1649us
+= Q34801 x
+
+tick 500us
+age x 11811.5us from 11000us response 1329us
+= Q34801 x
+
+tick 2000us
+age x 46474us from 40000us response 6190us
+= Q34801 x
+
+tick 1000us off 0.5%
+age x 17052us from 14000us response 200us
+= ok, age x 15
+
+tick 1000us
+age x 25756us from 20000us response 4799us
+= ok, age x 24
+
+tick 100us off 5.0%
+age x 3499.1us from 3100us response 24.1us
+= ok, age x 32
+
+tick 100us
+age x 226.6us from 100us response 71.4us
+= ok, age x 1
+
+tick 10000us
+age x 262440us from 240000us response 7540us
+= ok, age x 25
+
+tick 500us off 5.0%
+age x 16846us rate 14490.5us response 441us
+= Q34801 x
+
+tick 2000us
+age x 42756us rate 41886us response 88us
+= Q34801 x
+
+tick 2000us off 0.5%
+age x 61248us rate 56246us response 1560us
+= Q34801 x
+
+tick 1000us
+age x 47942us rate 42568us response 3725us
+= Q34801 x
+
+tick 100us
+age x 289.3us rate 158.3us response 7.5us
+= Q34801 x
+
+tick 1000us
+age x 9343us rate 5956us response 2625us
+= Q34801 x
+
+tick 10000us off 5.0%
+age x 543930us rate 458920us response 21200us
+= Q34801 x
+
+tick 10000us off 5.0%
+age x 895438000us rate 825575340us response 2730us
+= Q34801 x
+
+tick 500us off 1.0%
+age x 7040428.5us rate 6939583us response 1344us
+= Q34801 x
+
+clock 31968..32032
+step 2
+count 16 32 64 128 256 512 1024 2048
+tick 10000us
+watchdog every 500000us startup 3000000us
+task t1 rate 348980us deadline 290360us errors 1
+= Q37210 t1, Q33108 long, Q33108 start
+
+clock 32112..32768
+step 1
+count 1..4096
+tick 50us
+watchdog every 8950us startup 17900us
+task t0 rate 1600us deadline 1600us errors 1
+= Q37210 t0
+
+clock 8500..10010
+step 4
+count 1..64
+tick 10000us
+watchdog every 460000us startup 1840000us
+task t0 rate 304970us deadline 58930us errors 1
+= Q37210 t0, Q33108 long, Q33108 start
+
+clock 32735..32768
+step 1
+count 1..4096
+tick 50us
+watchdog every 8900us startup 35600us
+task t0 rate 200us deadline 200us errors 1
+= Q37210 t0
+
+clock 850000..1150000
+step 1
+count 1..64
+tick 2000us
+watchdog every 18000us startup 54000us
+task t1 rate 80000us deadline 60530us errors 1
+= Q37210 t1, Q33108 long, Q33108 start
+
+clock 9200..10600
+step 1
+count 1..64
+tick 1000us
+watchdog every 5000us startup 15000us
+task t0 event
+= Q33108 long, Q33108 start
+
+clock 27852..32800
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 100us
+watchdog every 900us startup 900us
+task t0 event
+= ok, run 2x2048..2x1048576, start 2x2048, still 147064, unwatched t0
+
+clock 32735..33423
+step 4
+count 16 32 64 128 256 512 1024 2048
+tick 100us
+watchdog every 600us startup 4800us
+task t1 event
+= ok, run 4x16..4x2048, start 4x64, still 1956, unwatched t1
+
+clock 27200..32032
+step 1
+count 1..64
+tick 2000us
+watchdog every 36000us startup 180000us
+watch t1 within 52582us
+task t1 every 32000us deadline 32000us errors 1
+task t1 background sleeps 16000us
+= Q34301 t1, Q33108 long, Q33108 start
+
+clock 127872..147200
+step 4
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 2000us
+watchdog every 270000us startup 1350000us
+watch t1 within 174368us
+task t1 every 44620us deadline 44620us errors 3
+task t1 event
+= Q34301 t1
+
+clock 8500..10200
+step 2
+count 1..4096
+tick 50us
+watchdog every 2650us startup 21200us
+watch t0
+task t0 event
+task t0 rate 1300us deadline 175.85us errors 2
+= Q34311 t0
+
+clock 32735..34734
+step 1
+count 16 32 64 128 256 512 1024 2048
+tick 1000us
+watchdog every 3000us startup 12000us
+watch t0 within 58974us
+task t0 every 37931us deadline 37931us errors 3
+task t0 rate 14000us deadline 14000us errors 2
+= Q34301 t0
+
+clock 920000..1000000
+step 4 8 16 32 64 128 256
+count 1..4096
+tick 1000us
+watchdog every 127000us startup 127000us
+watch t0
+task t0 every 23000us deadline 5599us errors 2
+task t0 rate 10373us deadline 10373us errors 1
+= ok, run 32x4001..256x4096, start 32x3970, still 139166, t0 180000 192166, t0 149000 161166
+
+clock 29440..32640
+step 4 8 16 32 64 128 256
+count 1..4096
+tick 10000us
+watchdog every 270000us startup 540000us
+watch t0
+task t0 every 139190us deadline 139190us errors 5
+task t0 rate 257680us deadline 257680us errors 1
+= ok, run 4x2286..256x4096, start 8x2205, still 310598, t0 1120000 1160598, t0 800000 840598
+
+clock 850000..1020000
+step 4 8 16 32 64 128 256
+count 1..256
+tick 50us
+watchdog every 10400us startup 41600us
+watch t0
+task t0 every 1242.55us deadline 878.4us errors 2
+task t0 rate 1066.3us deadline 80.5us errors 1
+= ok, run 64x168..256x256, start 256x167, still 12650, t0 13850 16100, t0 11600 13850
+
+clock 32112..33423
+step 4
+count 1..4096
+tick 1000us
+watchdog every 10000us startup 80000us
+watch t0
+task t0 every 31032us deadline 258us errors 5
+task t0 every 40000us deadline 40000us errors 5
+= ok, run 4x93..4x4096, start 4x670, still 11585, t0 167000 168585, t0 251000 252585
+
+clock 30146..33423
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 10000us
+watchdog every 2480000us startup 19840000us
+watch t1
+task t1 rate 126890us deadline 108210us errors 5
+task t1 rate 270000us deadline 55150us errors 5
+= ok, run 1x131072..1x1048576, start 1x1048576, still 4347907, t1 3240000 5107907, t1 3900000 5767907
+
+clock 8500..10600
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1000us
+watchdog every 21000us startup 168000us
+mode night stops t0
+= Q37223 night
+
+clock 32735..34734
+step 4
+count 1..4096
+tick 10000us
+watchdog every 80000us startup 480000us
+mode night stops t1 t2
+= Q37223 night, Q33108 start
+
+clock 30146..32768
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1000us
+watchdog every 23000us startup 161000us
+mode night stops t0
+= Q37223 night
+
+clock 8500..10000
+step 2
+count 1..256
+tick 10000us
+watchdog every 2130000us startup 17040000us
+mode night stops t0
+= Q37223 night, Q33108 long, Q33108 start
+
+clock 920000..1150000
+step 4
+count 1..256
+tick 1000us
+watchdog every 3000us startup 12000us
+watch t0 within 25800us
+task t0 every 13000us deadline 13000us errors 1
+= Q34301 t0, Q33108 long, Q33108 start
+
+clock 32735..33423
+step 4
+count 16 32 64 128 256 512 1024 2048
+tick 100us
+watchdog every 600us startup 4800us
+watch talk within 768min
+task talk background
+= ok, run 4x16..4x2048, start 4x64, still 1956, talk 46080000700 46080002056
+
+clock 27200..32032
+step 4
+count 1..4096
+tick 500us
+watchdog every 2000us startup 4000us
+watch talk within 531min
+task talk background
+= ok, run 4x22..4x4096, start 4x34, still 3236, talk 31860002500 31860003736
+
+clock 9800..10000
+step 1
+count 1..4096
+tick 100us
+watchdog every 16700us startup 100200us
+watch talk within 807min
+task talk background
+= ok, run 1x169..1x4096, start 1x1003, still 17245, talk 48420016800 48420017345
+
+clock 32000..32640
+step 1
+count 1..64
+tick 100us
+watchdog every 300us startup 1800us
+watch talk within 151min
+task talk background
+= ok, run 1x15..1x64, start 1x60, still 469, talk 9060000400 9060000569
+
+clock 32000..32032
+step 4
+count 1..4096
+tick 500us
+watchdog every 17000us startup 34000us
+watch talk within 606min
+task talk background
+= ok, run 4x142..4x4096, start 4x274, still 17750, talk 36360017500 36360018250
+
+tick 100us
+age y 30h
+= ok, age y 1079999999
+
+tick 100us
+age x 8101169.5us rate 4709652.8us response 88.1us
+= ok, age x 81010
+
+tick 50us
+age x 4531126.85us
+= ok, age x 90621
+
+tick 1000us
+age y 1300h
+= ok, age y 4679999999
+
+tick 100us
+age y 3000h
+= ok, age y 107999999999
+
+tick 50us
+age y 1300h
+= ok, age y 93599999999
+
+tick 500us
+age y 1300h
+= ok, age y 9359999999
+
+clock 29440..32000
+step 4
+count 1..64
+tick 1000us
+start 24000us
+watchdog every 8000us startup 24000us
+= Q34308, Q33108 long, Q33108 start
+
+clock 31968..32032
+step 2
+count 16 32 64 128 256 512 1024 2048
+tick 10000us
+start 3000000us
+watchdog every 500000us startup 3000000us
+= Q34308, Q33108 long, Q33108 start
+
+clock 128000..128000
+step 4
+count 1..256
+tick 500us
+start 714000us
+watchdog every 102000us startup 714000us
+= Q34308, Q33108 long, Q33108 start
+
+clock 128000..128000
+step 1
+count 1..4096
+tick 10000us
+start 2720000us
+watchdog every 340000us startup 2720000us
+= Q34308, Q33108 long, Q33108 start
+
+clock 9800..10600
+step 4
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1000us
+start 21000us
+watchdog every 7000us startup 21000us
+= Q34308
+
+clock 32735..33423
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+tick 100us
+watchdog every 600us startup 4800us
+= ok, run 4x16..32x2048, start 4x64, still 1956
+
+clock 27852..32768
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+tick 1000us
+watchdog every 21000us startup 126000us
+= ok, run 2x512..128x2048, start 16x512, still 36766
+
+clock 108800..130560
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+tick 100us
+watchdog every 22300us startup 156100us
+= ok, run 2x2048..128x2048, start 16x2048, still 37648
+
+clock 980000..1150000
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1000us
+watchdog every 3000us startup 24000us
+= ok, run 2x4096..128x1048576, start 2x16384, still 8360
+
+clock 9990..10600
+step 1
+count 1..4096
+tick 500us
+watchdog every 10500us startup 21000us
+watch t0
+watch t0
+= Q34303 t0
+
+clock 920000..1150000
+step 2
+count 1..4096
+tick 2000us
+watchdog every 118000us startup 944000us
+watch t0
+watch t0
+= Q34303 t0, Q33108 long, Q33108 start
+
+clock 8500..10000
+step 4
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 1000us
+watchdog every 1000us startup 3000us
+watch t0
+watch t0
+= Q34303 t0
+
+clock 108800..135680
+step 1
+count 16 32 64 128 256 512 1024 2048
+tick 100us
+watchdog every 11000us startup 88000us
+watch t0 within 4763.8us
+watch t0 within 4763.8us
+= Q34303 t0, Q33108 start
+
+clock 27852..32768
+step 2
+count 1..64
+tick 1000us
+watchdog every 77000us startup 539000us
+watch t2
+task t2 event
+= Q34311 t2, Q33108 long, Q33108 start
+
+clock 30146..33423
+step 4
+count 1..256
+tick 50us
+watchdog every 1350us startup 6750us
+watch t1
+task t1 background
+= Q34311 t1
+
+clock 30146..32768
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 2000us
+watchdog every 382000us startup 2674000us
+watch t0
+task t0 event
+= Q34311 t0
+
+clock 108800..130560
+step 1
+count 1..4096
+tick 50us
+watchdog every 501us startup 500us
+= Q34808 every
+
+clock 32112..37683
+step 1
+count 16 32 64 128 256 512 1024 2048
+tick 100us
+watchdog every 17801us startup 106800us
+= Q34808 every, Q33108 start
+
+clock 125440..135680
+step 4
+count 1..4096
+tick 500us
+watchdog every 500us startup 2000us window 60%
+= Q07009 window
+
+clock 1000000..1001000
+step 1
+count 1..64
+tick 100us
+watchdog every 18100us startup 126700us window 59%
+= Q07009 window, Q33108 start
+
+clock 117760..130560
+step 1
+count 1..4096
+tick 50us
+watchdog every 1850us startup 5550us window 63%
+= Q07009 window
+
+clock 999000..1060000
+step 2
+count 1..64
+tick 1000us
+watchdog every 40000us startup 200000us window 69%
+= Q07009 window, Q33108 start
+
+clock 32112..34734
+step 1
+count 1..4096
+tick 500us
+watchdog every 16500us startup 33000us window 66%
+= Q07009 window
+
+task t0 background sleeps 3000us 13000us
+= Q37202
+
+task t1 background sleeps 6000us
+= Q37202
+
+task t2 event
+= Q37202
+
+task t0 background
+= Q37202
+
+task t0 every 72000us deadline 72000us errors 3
+optional
+= ok, unwatched t0
+
+task t2 background
+optional
+= ok, unwatched t2
+
+task t1 every 3363.5us deadline 3032.1us errors 2
+optional
+= ok, unwatched t1
+
+task t2 event
+optional
+= ok, unwatched t2
+
+clock 920000..1150000
+step 2
+count 1..4096
+tick 2000us
+watchdog every 118000us startup 944000us
+watch t1 within 11862us
+mode night stops t0
+= Q33108 long, Q33108 start
+
+clock 9800..10600
+step 2
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 50us
+watchdog every 2700us startup 18900us
+watch t0 within 3385.2us
+mode night stops 
+= ok, run 2x2048..2x1048576, start 2x2048, still 417960
+
+clock 1000000..1001000
+step 1
+count 1..64
+tick 100us
+watchdog every 18100us startup 126700us
+watch t1 within 7120.3us
+mode night stops t0
+= Q33108 long, Q33108 start
+
+clock 31360..32032
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+tick 100us
+watchdog every 5200us startup 36400us
+mode night stops t0 t1
+watch talk within 530min
+= ok, run 1x2048..1x1048576, start 1x2048, still 65307
+
+clock 1000000..1020000
+step 2
+count 1..4096
+tick 100us
+watchdog every 4100us startup 20500us
+watch t1 within 7730.3us
+mode night stops t0
+= Q33108 start
+
+clock 999000..1020000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 100us off 1.0%
+path 0us
+start 3601us
+watchdog every 3600us startup 3600us
+watch t0 within 2087.3us
+task t0 background
+age x 1054.6us from 900us response 220.8us
+= Q34801 x, Q34308
+
+clock 117760..135680
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1000us off 2.0%
+path 0us
+watchdog every 3000us startup 3000us
+watch t0 within 71005us
+task t0 background
+watch t1
+task t1 every 2878us deadline 1146us errors 1
+age x 38336715us rate 21740787us response 292us
+= ok, run 4x140..256x4096, start 4x103, still 4756, t0 78572 80266, t1 9184 10878, age x 37568
+
+clock 128000..130560
+step 1
+count 1..4096
+window
+tick 1000us off 5.0%
+path 20us
+task t0 background sleeps 3000us 13000us
+age x 41668us from 22000us response 2483us
+= Q37202
+
+clock 108800..130560
+step 1
+count 1..4096
+window
+tick 50us off 5.0%
+path 0us
+watchdog every 501us startup 500us window 82%
+watch t0 within 843.95us
+task t0 every 1205.3us deadline 997.6us errors 2
+watch t1 within 3991.65us
+task t1 background sleeps 2450us
+watch t2 within 911.25us
+task t2 event
+age x 3420808.05us rate 1465822.45us response 246.1us
+= Q34301 t0, Q34808 every, Q33108 window
+
+clock 29440..32032
+step 1
+count 1..4096
+tick 500us off 2.0%
+path 20us
+watchdog every 37500us startup 300000us
+watch t0 within 22789us
+task t0 event
+age x 4299.5us rate 4684.5us response 1111us
+= Q34801 x, Q33108 start
+
+clock 125440..135680
+step 4 8 16 32 64 128 256
+count 1..4096
+tick 500us off 2.0%
+path 20us
+watchdog every 500us startup 2000us window 60%
+watch t0
+task t0 every 17507us deadline 9471.5us errors 2
+age x 3982us
+= Q07009 window
+
+clock 9200..10000
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.0%
+path 300us
+watchdog every 5000us startup 35000us
+watch t0 within 32250us
+task t0 every 35000us deadline 35000us errors 2
+task t0 every 18000us deadline 18000us errors 3
+mode night stops 
+age x 3440us
+= Q34301 t0
+
+clock 10000..11500
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 50us off 0.5%
+path 0us
+watchdog every 300us startup 1800us window 71%
+watch t0
+task t0 every 1100us deadline 1100us errors 1
+watch t1
+task t1 rate 1907.05us deadline 1907.05us errors 2
+age x 2046.2us from 1700us response 129.05us
+= Q33108 window
+
+clock 128000..128128
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 2000us off 0.5%
+path 300us
+task t0 every 72000us deadline 72000us errors 3
+age x 105467166us rate 48998030us response 1664us
+optional
+= ok, age x 52468, unwatched t0
+
+clock 29440..32000
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 1000us off 0.0%
+path 0us
+start 24000us
+watchdog every 8000us startup 24000us
+task t0 every 19644us deadline 19644us errors 1
+age x 23410157us
+= Q37210 t0, Q34308
+
+clock 31968..32032
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 0.0%
+path 0us
+start 3000000us
+watchdog every 500000us startup 3000000us window 77%
+watch t0
+task t0 every 160000us deadline 160000us errors 1
+task t1 event
+task t1 rate 348980us deadline 290360us errors 1
+age x 453940us rate 422100us response 47890us
+= Q34801 x, Q37210 t1, Q34308
+
+clock 9800..10600
+step 2 16 128
+count 1..256
+window
+tick 100us off 0.1%
+path 0us
+watchdog every 300us startup 1800us
+task t0 background
+watch t1 within 3109.4us
+task t1 background
+watch t2
+task t2 every 1765.7us deadline 1765.7us errors 2
+mode night stops 
+age x 5679.5us from 2400us response 74.7us
+age y 30h
+= ok, run 2x4..128x256, start 2x11, still 817, t1 3604 4120, t2 5706 6222, age x 55, age y 1078919999, unwatched t0
+
+clock 32768..33423
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 50us off 0.1%
+path 20us
+watchdog every 600us startup 600us window 51%
+watch t0 within 3651.35us
+task t0 rate 1900us deadline 1900us errors 1
+watch t1
+task t1 every 418.7us deadline 359.2us errors 2
+task t1 every 1018.4us deadline 1018.4us errors 2
+age x 2475843.6us rate 1435904us response 33.1us
+= Q34301 t0, Q33108 window
+
+clock 128000..128000
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 500us off 2.0%
+path 0us
+start 714000us
+watchdog every 102000us startup 714000us
+watch t0
+task t0 rate 6000us deadline 6000us errors 1
+watch t1 within 18249.5us
+task t1 event
+watch t2
+task t2 every 9000us deadline 4050.5us errors 5
+age x 11613us from 5500us response 349us
+= Q34308, Q33108 start
+
+clock 27200..33920
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 100us off 2.0%
+path 20us
+watchdog every 300us startup 2100us
+watch t0
+task t0 every 2522.2us deadline 2522.2us errors 3
+age x 8101169.5us rate 4709652.8us response 88.1us
+= ok, run 2x2048..128x1048576, start 2x2048, still 150589, t0 10715 160997, age x 79390
+
+clock 10000..10010
+step 2 16 128
+count 1..256
+window
+tick 1000us off 0.0%
+path 300us
+watchdog every 9000us startup 36000us
+watch t0 within 24586us
+task t0 every 10000us deadline 10000us errors 1
+watch t1 within 45516us
+task t1 event
+watch t2 within 46035us
+task t2 background sleeps 13000us
+age x 7251us
+= ok, run 2x53..128x256, start 2x182, still 10600, t0 35000 36600, t1 56000 57600, t2 57000 58600, age x 6
+
+clock 8500..10600
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.5%
+path 0us
+watchdog every 21000us startup 168000us window 55%
+watch t0
+task t0 rate 17818us deadline 17818us errors 3
+mode night stops t0
+age x 17052us from 14000us response 200us
+= Q37223 night, Q33108 window
+
+clock 920000..1150000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 50us off 0.0%
+path 0us
+watchdog every 2400us startup 7200us
+watch t0 within 3282.5us
+task t0 every 1050us deadline 1050us errors 1
+mode night stops 
+age x 313.9us
+= ok, run 1x4096..1x1048576, start 1x16384, still 4453, t0 5750 7803, age x 5
+
+clock 9800..10200
+step 2 16 128
+count 1..4096
+window
+tick 50us off 1.0%
+path 300us
+watchdog every 850us startup 850us window 44%
+task t0 every 1400us deadline 146.45us errors 5
+watch t1
+task t1 every 150us deadline 150us errors 1
+age x 2638.15us rate 991.45us response 124.85us
+= Q37210 t0, Q33108 window
+
+clock 29440..32000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 50us off 0.1%
+path 0us
+age x 4531126.85us
+= ok, age x 90530
+
+clock 9990..10600
+step 1
+count 1..4096
+window
+tick 500us off 0.0%
+path 300us
+watchdog every 10500us startup 21000us
+watch t0
+task t0 every 5188.5us deadline 5188.5us errors 1
+mode night stops 
+age x 25646.5us rate 14714us response 239.5us
+watch t0
+= Q34303 t0
+
+clock 8500..10000
+step 1
+count 1..256
+window
+tick 50us off 5.0%
+path 20us
+watchdog every 350us startup 2450us
+watch t0 within 1962.75us
+task t0 background
+watch t1 within 4587us
+task t1 rate 1750us deadline 1750us errors 2
+watch t2
+task t2 every 1244.85us deadline 692.85us errors 1
+age x 778.75us from 400us response 16.55us
+age y 3000h
+= Q34301 t1
+
+clock 920000..1150000
+step 2 16 128
+count 1..4096
+window
+tick 2000us off 0.0%
+path 20us
+watchdog every 118000us startup 944000us
+watch t0
+task t0 every 14000us deadline 464us errors 1
+watch t1 within 11862us
+task t1 background
+mode night stops t0
+age x 119274us
+watch t0
+= Q34303 t0, Q33108 start
+
+clock 32735..34734
+step 4 8 16 32
+count 1..4096
+window
+tick 10000us off 2.0%
+path 0us
+watchdog every 80000us startup 480000us
+task t0 every 204900us deadline 79500us errors 1
+watch t1
+task t1 every 110000us deadline 110000us errors 1
+task t2 every 33010us deadline 33010us errors 1
+mode night stops t1 t2
+age x 526680us rate 346180us response 3480us
+= Q37210 t0, Q37210 t2, Q37223 night
+
+clock 27200..32032
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 300us
+watchdog every 34000us startup 102000us
+watch t0
+task t0 every 4000us deadline 4000us errors 3
+age x 24417us from 14000us response 76us
+= ok, run 1x2048..1x1048576, start 1x4096, still 75295, t0 51000 92295, age x 23
+
+clock 30146..34734
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 5.0%
+path 20us
+watchdog every 8000us startup 48000us
+watch t0
+task t0 rate 31076us deadline 30518us errors 5
+task t0 every 32000us deadline 32000us errors 2
+watch t2
+task t2 every 29000us deadline 29000us errors 2
+age x 2582us rate 1663us response 569us
+= Q34801 x
+
+clock 30146..32768
+step 2 16 128
+count 1..256
+window
+tick 100us off 0.5%
+path 20us
+watchdog every 4000us startup 8000us
+task t0 background sleeps 1000us
+watch t1 within 815.3us
+task t1 every 1265.9us deadline 1265.9us errors 3
+age x 1252.5us
+= Q34301 t1
+
+clock 9200..10600
+step 1
+count 1..64
+window
+tick 1000us off 5.0%
+path 300us
+watchdog every 5000us startup 15000us window 38%
+task t0 event
+watch t1
+task t1 every 32000us deadline 3402us errors 2
+age x 72286175us rate 44587430us response 1222us
+= Q33108 long, Q33108 start
+
+clock 27200..32640
+step 1
+count 1..4096
+window
+tick 10000us off 0.5%
+path 0us
+watchdog every 30000us startup 90000us
+watch t0 within 538740us
+task t0 event
+task t1 background
+watch t2 within 460900us
+task t2 event
+mode night stops t2
+age x 397029980us from 376900000us response 20370us
+= ok, run 1x1314..1x4096, start 1x2939, still 48309, t0 592965 611123, t2 512563 530721, age x 39503, unwatched t1
+
+clock 127872..135680
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.1%
+path 0us
+watchdog every 155000us startup 1240000us
+watch t0
+task t0 rate 40000us deadline 40000us errors 1
+watch t1
+task t1 every 14000us deadline 907us errors 3
+watch t2 within 58573us
+task t2 background
+age x 14512us
+= Q33108 start
+
+clock 125440..128128
+step 1
+count 1..64
+window
+tick 100us off 0.1%
+path 20us
+watchdog every 10000us startup 80000us
+watch t0
+task t0 every 891.2us deadline 891.2us errors 1
+watch t1
+task t1 every 800us deadline 800us errors 5
+watch t2
+task t2 rate 1200us deadline 1200us errors 1
+age x 2302427.6us rate 1047799.7us response 361.9us
+= Q33108 long, Q33108 start
+
+clock 9800..10600
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 50us off 5.0%
+path 0us
+watchdog every 2700us startup 18900us window 75%
+watch t0 within 3385.2us
+task t0 background
+mode night stops 
+age x 1541.05us from 1050us response 23.35us
+= Q33108 window
+
+clock 32112..37683
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 1.0%
+path 0us
+watchdog every 17801us startup 106800us
+watch t0
+task t0 every 2145.3us deadline 2145.3us errors 3
+watch t1
+task t1 every 884.6us deadline 884.6us errors 1
+watch t2
+task t2 every 400us deadline 400us errors 2
+mode night stops t1 t2
+age x 3320921.6us
+= Q34808 every, Q33108 start
+
+clock 27852..32800
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 10000us off 2.0%
+path 20us
+watchdog every 1730000us startup 12110000us window 77%
+watch t0
+task t0 every 350000us deadline 350000us errors 1
+watch t1
+task t1 rate 155410us deadline 63760us errors 3
+task t1 every 270000us deadline 111050us errors 1
+mode night stops 
+age x 28430us rate 17780us response 7670us
+watch talk within 747min
+task talk background
+= Q34801 x, Q33108 window
+
+clock 27852..33423
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 2.0%
+path 300us
+watchdog every 20000us startup 120000us window 55%
+watch t0
+task t0 every 13000us deadline 13000us errors 1
+age x 35566us
+watch talk within 402min
+task talk background
+= Q33108 window
+
+clock 8500..10600
+step 1
+count 1..256
+window
+tick 50us off 2.0%
+path 0us
+watchdog every 450us startup 900us
+watch t0 within 1861.1us
+task t0 event
+watch t1 within 2470.35us
+task t1 every 434.05us deadline 434.05us errors 3
+watch t2
+task t2 every 1650us deadline 653.8us errors 1
+age x 327.9us
+= ok, run 1x7..1x256, start 1x11, still 824, t0 2449 2814, t1 3113 3477, t2 2909 3273, age x 5
+
+clock 31968..32000
+step 2 16 128
+count 1..4096
+window
+tick 10000us off 5.0%
+path 20us
+watchdog every 100000us startup 700000us window 66%
+task t0 every 180000us deadline 180000us errors 1
+watch t1
+task t1 every 90000us deadline 82730us errors 1
+watch t2
+task t2 every 379400us deadline 379400us errors 1
+age x 77500us rate 75290us response 13210us
+= Q34801 x, Q37210 t0
+
+clock 1000000..1001000
+step 1
+count 1..64
+tick 100us off 0.0%
+path 0us
+watchdog every 18100us startup 126700us window 59%
+watch t0 within 524.5us
+task t0 every 112.9us deadline 112.9us errors 3
+watch t1 within 7120.3us
+task t1 background
+mode night stops t0
+age x 2272.9us from 2000us response 324us
+= Q34801 x, Q07009 window, Q33108 start
+
+clock 850000..1001000
+step 4 8 16 32
+count 1..64
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 26000us startup 156000us window 42%
+watch t0 within 56911us
+task t0 background
+task t0 every 33774us deadline 33774us errors 5
+age x 24102us
+= Q34301 t0, Q33108 long, Q33108 start
+
+clock 128000..128000
+step 1
+count 1..4096
+window
+tick 10000us off 0.0%
+path 0us
+start 2720000us
+watchdog every 340000us startup 2720000us window 2%
+watch t0
+task t0 every 332050us deadline 332050us errors 1
+watch t1
+task t1 rate 38720us deadline 4660us errors 1
+age x 210972070us from 156290000us response 8750us
+= Q34308, Q33108 long, Q33108 start
+
+clock 30146..32768
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 0us
+start 161001us
+watchdog every 23000us startup 161000us
+watch t0 within 35307us
+task t0 every 17000us deadline 15505us errors 2
+task t1 background
+mode night stops t0
+age x 11807us from 11000us response 4628us
+= Q34801 x, Q34301 t0, Q37223 night, Q34308
+
+clock 9800..10600
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.5%
+path 300us
+start 21000us
+watchdog every 7000us startup 21000us
+watch t0 within 74208us
+task t0 background sleeps 4000us
+task t0 background sleeps 8000us 8000us
+watch t2 within 57504us
+task t2 every 20203us deadline 20203us errors 3
+age x 69446493us
+= Q34301 t2, Q34308
+
+clock 127872..128000
+step 4 8 16 32
+count 1..256
+window
+tick 500us off 1.0%
+path 20us
+age x 26792.5us from 28000us response 1025.5us
+= Q34801 x
+
+clock 31360..32032
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 100us off 0.1%
+path 0us
+watchdog every 5200us startup 36400us window 33%
+watch t0 within 4178.2us
+task t0 event
+watch t1
+task t1 every 2600us deadline 2600us errors 5
+mode night stops t0 t1
+age x 1475.1us from 1400us response 55.8us
+watch talk within 530min
+task talk background
+= Q34801 x, Q33108 window
+
+clock 32768..34734
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 1.0%
+path 0us
+task t1 background sleeps 6000us
+age x 24196.5us
+= Q37202
+
+clock 8500..10000
+step 2 16 128
+count 1..256
+window
+tick 10000us off 0.1%
+path 20us
+watchdog every 2130000us startup 17040000us window 77%
+watch t0
+task t0 rate 369450us deadline 369450us errors 1
+mode night stops t0
+age x 19750us rate 15590us response 390us
+= Q34801 x, Q37223 night, Q33108 start
+
+clock 108800..130560
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 2.0%
+path 20us
+start 34501us
+watchdog every 34500us startup 34500us window 78%
+watch t0 within 9447us
+task t0 background
+age x 16070044.5us from 12705500us response 413us
+= Q34308, Q33108 window
+
+clock 980000..1020000
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 2.0%
+path 20us
+task t0 rate 34438us deadline 34438us errors 1
+task t1 rate 31027us deadline 17360us errors 5
+task t2 background
+age x 36794228us
+optional
+= ok, age x 36057, unwatched t0 t1 t2
+
+clock 27200..32000
+step 1
+count 1..4096
+window
+tick 500us off 0.1%
+path 0us
+watchdog every 72500us startup 72500us window 82%
+task t0 background
+age x 11434us
+= ok, run 1x2340..1x2384 open 1920..1956, start 1x2321, still 86030, age x 21, unwatched t0
+
+clock 27852..32800
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 100us off 5.0%
+path 300us
+start 900us
+watchdog every 900us startup 900us window 70%
+task t0 event
+age x 389.5us rate 415.9us response 66.1us
+= Q34801 x, Q34308, Q33108 window
+
+clock 32768..32768
+step 1
+count 1..64
+window
+tick 1000us off 0.1%
+path 300us
+watchdog every 49000us startup 343000us
+watch t0
+task t0 every 25156us deadline 25156us errors 2
+watch t1
+task t1 every 24362us deadline 24362us errors 3
+watch t2
+task t2 every 1000us deadline 251us errors 1
+age x 58201us from 44000us response 4694us
+= Q33108 long, Q33108 start
+
+clock 128000..128128
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 50us off 0.0%
+path 0us
+watchdog every 4850us startup 33950us window 65%
+watch t0 within 1873.3us
+task t0 background sleeps 1300us 2100us
+age x 3005505.75us from 2507650us response 12.65us
+= Q34301 t0
+
+clock 8500..10600
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 1.0%
+path 0us
+watchdog every 39000us startup 234000us
+watch t0
+task t0 every 31988us deadline 25204us errors 3
+watch t1 within 75073us
+task t1 background
+age x 25756us from 20000us response 4799us
+= Q33108 start
+
+clock 127872..128000
+step 4 8 16 32
+count 1..4096
+window
+tick 10000us off 0.0%
+path 300us
+start 1749000us
+watchdog every 870000us startup 1740000us window 31%
+task t0 background sleeps 420000us
+task t0 every 110000us deadline 110000us errors 1
+mode night stops 
+age x 515870us
+= Q37210 t0, Q37223 night, Q34308, Q33108 start
+
+clock 31968..33920
+step 1
+count 1..64
+window
+tick 2000us off 5.0%
+path 0us
+watchdog every 48000us startup 144000us
+watch t0
+task t0 every 8000us deadline 8000us errors 5
+watch t1
+task t1 every 22902us deadline 20540us errors 1
+task t1 every 19564us deadline 19564us errors 1
+mode night stops t0 t1
+age x 86872us
+= Q37223 night, Q33108 long, Q33108 start
+
+clock 9990..11500
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.5%
+path 0us
+start 7001us
+watchdog every 7000us startup 7000us window 23%
+watch t0
+task t0 rate 31091us deadline 31091us errors 1
+task t0 every 23000us deadline 23000us errors 1
+mode night stops 
+age x 66547472us from 25546000us response 258us
+= Q34308, Q33108 window
+
+clock 32735..32768
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 1.0%
+path 20us
+start 14770001us
+watchdog every 2110000us startup 14770000us window 20%
+watch t0 within 103760us
+task t0 background
+age x 448310us rate 407320us response 4750us
+= Q34308, Q33108 long, Q33108 start
+
+clock 1000000..1001000
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 2.0%
+path 300us
+watchdog every 20800us startup 145600us window 55%
+watch t0
+task t0 rate 2000us deadline 257.1us errors 5
+watch t1
+task t1 every 2500us deadline 2500us errors 2
+age x 2451927.3us from 2480700us response 358.5us
+= Q34801 x, Q33108 long, Q33108 start
+
+clock 980000..1020000
+step 1
+count 1..256
+window
+tick 50us off 2.0%
+path 0us
+watchdog every 3400us startup 3400us window 60%
+watch t0 within 81.2us
+task t0 event
+watch t1 within 1204.4us
+task t1 rate 800us deadline 145.6us errors 1
+task t2 background sleeps 700us
+age x 2888.5us
+= Q33108 long, Q33108 start
+
+clock 128000..135680
+step 1
+count 1..4096
+window
+tick 1000us off 2.0%
+path 0us
+watchdog every 8000us startup 56000us window 39%
+watch t0
+task t0 every 8000us deadline 8000us errors 1
+age x 14944us
+= Q33108 start
+
+clock 32735..33423
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 5.0%
+path 0us
+watchdog every 600us startup 4800us
+watch t0
+task t0 every 900us deadline 769.5us errors 2
+task t1 event
+age x 8680941.3us
+watch talk within 768min
+task talk background
+= ok, run 4x16..32x2048, start 4x64, still 1956, t0 3474 4798, talk 50930527053 50930528377, age x 82467, unwatched t1
+
+clock 32735..32768
+step 1
+count 1..4096
+window
+tick 500us off 2.0%
+path 0us
+watchdog every 1001us startup 5000us window 53%
+watch t0
+task t0 every 11000us deadline 11000us errors 5
+watch t1
+task t1 every 6883.5us deadline 5718.5us errors 2
+age x 22743.5us from 11000us response 262us
+= Q34808 every, Q33108 window
+
+clock 32000..32640
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 2.0%
+path 0us
+watchdog every 1000us startup 6000us window 41%
+watch t0
+task t0 every 12000us deadline 9753us errors 5
+age x 20641806.5us
+= Q33108 window
+
+clock 117760..130560
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 122000us startup 244000us window 37%
+watch t0 within 36823us
+task t0 event
+age x 15820us rate 14366us response 2318us
+= Q34801 x
+
+clock 32768..32800
+step 1
+count 1..256
+window
+tick 100us off 5.0%
+path 20us
+task t0 background sleeps 3800us
+task t1 every 3900us deadline 3900us errors 5
+task t1 every 3363.5us deadline 3032.1us errors 2
+age x 3499.1us from 3100us response 24.1us
+optional
+= ok, age x 32, unwatched t0 t1
+
+clock 1000000..1020000
+step 2 16 128
+count 1..4096
+window
+tick 100us off 5.0%
+path 300us
+watchdog every 4100us startup 20500us window 38%
+watch t0
+task t0 every 2346.1us deadline 2346.1us errors 3
+watch t1 within 7730.3us
+task t1 background sleeps 2500us 1800us
+task t2 background
+mode night stops t0
+age x 5329775.7us
+= ok, run 2x2409..16x623 open 917..238, start 16x1308, still 4818, t0 14316 14818, t1 13053 13555, age x 50631, unwatched t2
+
+clock 980000..1060000
+step 1
+count 1..256
+window
+tick 50us off 0.1%
+path 0us
+watchdog every 2300us startup 4600us
+watch t0 within 2056.85us
+task t0 background
+age x 1231.5us from 850us response 78.05us
+= Q33108 long, Q33108 start
+
+clock 117760..128000
+step 1
+count 1..64
+window
+tick 1000us off 0.1%
+path 300us
+watchdog every 44000us startup 352000us window 48%
+task t0 every 11418us deadline 11418us errors 1
+watch t1
+task t1 rate 38000us deadline 38000us errors 1
+age x 39575us from 38000us response 1649us
+= Q34801 x, Q37210 t0, Q33108 long, Q33108 start
+
+clock 27200..32032
+step 1
+count 1..64
+window
+tick 2000us off 0.0%
+path 0us
+watchdog every 36000us startup 180000us
+watch t0
+task t0 every 50000us deadline 50000us errors 2
+watch t1 within 52582us
+task t1 every 32000us deadline 32000us errors 1
+task t1 background sleeps 16000us
+mode night stops 
+age x 12612us rate 5356us response 974us
+= Q34301 t1, Q33108 long, Q33108 start
+
+clock 128000..128000
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 1.0%
+path 0us
+start 399000us
+watchdog every 57000us startup 399000us
+watch t0
+task t0 every 16000us deadline 13781us errors 5
+watch t1
+task t1 every 17190us deadline 12205us errors 1
+age x 34820us rate 35612us response 4605us
+= Q34801 x, Q34308
+
+clock 8500..10000
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 1.0%
+path 0us
+watchdog every 33000us startup 198000us window 45%
+watch t0 within 27279us
+task t0 background sleeps 49000us
+age x 22499us rate 22740us response 2197us
+= Q34801 x, Q34301 t0
+
+clock 30146..34734
+step 4 8 16 32 64 128 256
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.1%
+path 20us
+watchdog every 27000us startup 135000us window 55%
+watch t0
+task t0 every 35000us deadline 35000us errors 1
+watch t1
+task t1 every 18838us deadline 6977us errors 1
+age x 76093991us
+= Q33108 window
+
+clock 108800..128128
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 2.0%
+path 0us
+watchdog every 2500us startup 7500us window 30%
+watch t0
+task t0 every 13242.5us deadline 13242.5us errors 1
+age x 21277433us rate 21588351us response 185us
+= Q34801 x
+
+clock 1000000..1000000
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 1.0%
+path 20us
+age x 294374660us from 321410000us response 36230us
+= Q34801 x
+
+clock 27852..33423
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 5.0%
+path 20us
+watchdog every 5000us startup 10000us
+watch t0 within 64336us
+task t0 every 14289us deadline 14289us errors 2
+mode night stops 
+age x 97070192us
+= ok, run 2x2048..128x1048576, start 2x2048, still 147064, t0 77895 219695, age x 92215
+
+clock 108800..128128
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.1%
+path 0us
+watchdog every 1000us startup 5000us window 34%
+watch t0
+task t0 every 33234us deadline 14296us errors 2
+task t1 background sleeps 45000us 12000us
+watch t2 within 20654us
+task t2 event
+age x 47395us rate 45325us response 4448us
+= Q34801 x, Q33108 window
+
+clock 8500..10000
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 1.0%
+path 0us
+watchdog every 1000us startup 3000us
+watch t0
+task t0 every 40000us deadline 40000us errors 3
+mode night stops 
+age x 69458995us rate 62832712us response 307us
+watch t0
+= Q34303 t0
+
+clock 30146..34734
+step 1
+count 1..4096
+window
+tick 2000us off 0.0%
+path 0us
+task t0 every 30870us deadline 30870us errors 5
+task t1 every 36000us deadline 36000us errors 2
+task t2 event
+age x 47292us from 18000us response 1366us
+optional
+= ok, age x 22, unwatched t0 t1 t2
+
+clock 128000..128000
+step 1
+count 1..256
+window
+tick 500us off 5.0%
+path 300us
+watchdog every 5500us startup 22000us window 93%
+watch t0 within 3554.5us
+task t0 event
+task t1 background
+mode night stops t0
+age x 42912494.5us rate 35809300us response 1791.5us
+= Q37223 night, Q33108 long, Q33108 start
+
+clock 125440..130560
+step 1
+count 1..64
+window
+tick 2000us off 2.0%
+path 0us
+watchdog every 64000us startup 448000us
+task t0 event
+mode night stops t0
+age x 96033468us from 79824000us response 134us
+= Q37223 night, Q33108 long, Q33108 start
+
+clock 27852..37683
+step 4 8 16 32
+count 1..64
+window
+tick 1000us off 5.0%
+path 0us
+watchdog every 228001us startup 1824000us
+watch t0
+task t0 every 11658us deadline 11658us errors 3
+mode night stops 
+age x 20636727us from 13843000us response 740us
+= Q34808 every, Q33108 long, Q33108 start
+
+clock 999000..1000000
+step 4 8 16 32 64 128 256
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 2.0%
+path 20us
+watchdog every 1470000us startup 2940000us window 63%
+watch t0 within 771700us
+task t0 event
+age x 170860us rate 108820us response 6970us
+= Q33108 long, Q33108 start
+
+clock 108800..135680
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 0.0%
+path 0us
+watchdog every 11000us startup 88000us window 77%
+watch t0 within 4763.8us
+task t0 rate 1733.9us deadline 1733.9us errors 1
+mode night stops t0
+age x 991.3us
+watch t0 within 4763.8us
+= Q34303 t0, Q37223 night, Q33108 window, Q33108 start
+
+clock 999000..1000000
+step 1
+count 1..4096
+window
+tick 100us off 1.0%
+path 0us
+watchdog every 8100us startup 16200us
+task t0 every 3608.7us deadline 3608.7us errors 1
+watch t1
+task t1 every 1700us deadline 23.5us errors 1
+watch t2
+task t2 rate 847.7us deadline 403.1us errors 3
+age x 3100.2us rate 1863.2us response 193.8us
+= Q37210 t0, Q33108 long, Q33108 start
+
+clock 27852..33423
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 0.5%
+path 300us
+watchdog every 120001us startup 840000us window 55%
+watch t0
+task t0 every 240000us deadline 240000us errors 3
+task t1 background sleeps 360000us
+watch t2 within 766420us
+task t2 rate 350000us deadline 350000us errors 1
+age x 430079610us
+= Q34808 every, Q33108 window
+
+clock 31968..36800
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.0%
+path 20us
+start 44001us
+watchdog every 22000us startup 44000us
+watch t0 within 43071us
+task t0 event
+task t1 background sleeps 35000us
+watch t2
+task t2 every 32000us deadline 32000us errors 1
+age x 49242us from 42000us response 648us
+= Q34308
+
+clock 32735..37683
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 1.0%
+path 300us
+watchdog every 8000us startup 8000us
+watch t0
+task t0 rate 26000us deadline 26000us errors 5
+watch t1
+task t1 every 29000us deadline 29000us errors 2
+task t2 background
+mode night stops 
+age x 1724us from 1000us response 656us
+= Q34801 x
+
+clock 32768..37683
+step 1
+count 1..4096
+window
+tick 500us off 1.0%
+path 0us
+watchdog every 5500us startup 27500us
+watch t0 within 37806.5us
+task t0 every 12835us deadline 11292us errors 1
+age x 27710.5us from 25000us response 229us
+= ok, run 1x230..1x4096, start 1x1038, still 7020, t0 44950 46413, age x 53
+
+clock 31968..33920
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.0%
+path 0us
+task t0 every 16500us deadline 11673.5us errors 1
+age x 25871.5us rate 9100us response 944.5us
+optional
+= ok, age x 50, unwatched t0
+
+clock 9200..10600
+step 4 8 16 32
+count 1..64
+window
+tick 1000us off 0.1%
+path 0us
+watchdog every 131000us startup 393000us
+watch t0 within 16645us
+task t0 event
+watch t1
+task t1 every 28747us deadline 28747us errors 1
+watch t2
+task t2 every 8000us deadline 8000us errors 1
+mode night stops t2
+age x 68335433us from 27977000us response 2us
+watch t0 within 16645us
+= Q34303 t0, Q33108 start
+
+clock 32000..36800
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 2000us off 0.1%
+path 300us
+watchdog every 2000us startup 8000us
+watch t0
+task t0 every 6802us deadline 6802us errors 5
+mode night stops t0
+age x 40985772us from 16772000us response 1248us
+= Q37223 night
+
+clock 9800..10000
+step 4 8 16 32
+count 1..256
+window
+tick 500us off 2.0%
+path 0us
+start 150050us
+watchdog every 30000us startup 150000us window 74%
+watch t0
+task t0 every 15500us deadline 12945.5us errors 1
+task t1 background sleeps 25000us 9000us
+mode night stops t0
+age x 11811.5us from 11000us response 1329us
+= Q34801 x, Q37223 night, Q34308
+
+clock 32112..32768
+step 1
+count 1..4096
+window
+tick 50us off 0.5%
+path 300us
+watchdog every 8950us startup 17900us
+task t0 rate 1600us deadline 1600us errors 1
+task t1 event
+age x 3848860.35us from 3113100us response 183.45us
+= Q37210 t0
+
+clock 1000000..1000000
+step 4 8 16 32
+count 1..4096
+window
+tick 100us off 0.0%
+path 0us
+watchdog every 11300us startup 67800us
+watch t0 within 4510.9us
+task t0 event
+task t1 event
+age x 1894.8us
+= ok, run 4x2851..32x4096, start 32x2120, still 11404, t0 16000 16104, age x 17, unwatched t1
+
+clock 29440..32000
+step 2 16 128
+count 1..64
+window
+tick 2000us off 0.0%
+path 0us
+watchdog every 114000us startup 456000us window 8%
+watch t0
+task t0 rate 14000us deadline 14000us errors 1
+task t0 every 56000us deadline 19170us errors 1
+watch t2
+task t2 every 22000us deadline 8434us errors 3
+age x 46474us from 40000us response 6190us
+= Q34801 x, Q33108 start
+
+clock 30146..33423
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 1000us off 0.0%
+path 300us
+watchdog every 230000us startup 230000us window 31%
+watch t0
+task t0 every 18000us deadline 18000us errors 1
+watch t1
+task t1 every 1000us deadline 1000us errors 5
+mode night stops t0
+age x 79651448us
+= ok, run 128x62..256x64 open 21..21, start 128x62, still 263253, t0 267000 300253, t1 237000 270253, age x 79650
+
+clock 30146..34734
+step 4 8 16 32 64 128 256
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.1%
+path 300us
+watchdog every 30000us startup 120000us window 72%
+task t0 event
+mode night stops t0
+age x 175us rate 190us response 171us
+= Q34801 x, Q37223 night, Q33108 window
+
+clock 32112..37683
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 1000us off 0.5%
+path 0us
+watchdog every 48000us startup 192000us window 78%
+watch t0 within 82887us
+task t0 event
+age x 14272us from 10000us response 4552us
+= Q34801 x
+
+clock 27200..32640
+step 1
+count 1..4096
+window
+tick 10000us off 0.0%
+path 0us
+age x 83210us from 80000us response 31340us
+= Q34801 x
+
+clock 32000..33920
+step 1
+count 1..64
+window
+tick 1000us off 5.0%
+path 300us
+watchdog every 30000us startup 30000us
+watch t0
+task t0 rate 5000us deadline 5000us errors 1
+task t1 background
+watch t2 within 3337us
+task t2 background sleeps 37000us
+age x 3732us
+= Q34301 t2, Q33108 long, Q33108 start
+
+clock 27200..32640
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 100us off 0.0%
+path 20us
+start 20600us
+watchdog every 20600us startup 20600us
+watch t0
+task t0 every 1400us deadline 1400us errors 1
+watch t1
+task t1 every 2873.5us deadline 2873.5us errors 1
+age x 5583715.1us rate 5949837.2us response 409.2us
+= Q34801 x, Q34308
+
+clock 27200..32640
+step 1
+count 1..4096
+window
+tick 50us off 0.0%
+path 20us
+watchdog every 500us startup 1500us window 18%
+watch t0 within 4404.7us
+task t0 background
+mode night stops 
+age x 2115.05us
+= ok, run 1x20..1x61 open 5..12, start 1x50, still 736, t0 5000 5236, age x 41
+
+clock 125440..135680
+step 1
+count 1..4096
+window
+tick 10000us off 0.0%
+path 300us
+task t0 rate 262650us deadline 262650us errors 2
+task t1 every 278110us deadline 154390us errors 3
+task t2 rate 94540us deadline 94540us errors 3
+age x 510820us
+optional
+= ok, age x 50, unwatched t0 t1 t2
+
+clock 9200..10010
+step 2 16 128
+count 1..4096
+window
+tick 50us off 0.0%
+path 0us
+watchdog every 4300us startup 8600us
+watch t0 within 3648.9us
+task t0 event
+age x 2572400.95us rate 1857970.55us response 25us
+= ok, run 2x23..128x4096, start 2x45, still 5000, t0 8000 8700, age x 51447
+
+clock 128000..128128
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 100us off 2.0%
+path 0us
+watchdog every 100us startup 800us window 52%
+task t0 background
+watch t1
+task t1 every 3300us deadline 3300us errors 1
+task t2 event
+mode night stops t1
+age x 6794550.7us from 3372700us response 32.8us
+= Q37223 night, Q33108 window
+
+clock 31360..36800
+step 1
+count 1..4096
+window
+tick 2000us off 0.1%
+path 20us
+watchdog every 80000us startup 240000us window 55%
+task t0 every 38000us deadline 38000us errors 1
+age x 70828us from 28000us response 1658us
+age y 1300h
+= Q37210 t0, Q33108 start
+
+clock 108800..130560
+step 2 16 128
+count 1..256
+window
+tick 100us off 5.0%
+path 0us
+watchdog every 5000us startup 35000us window 64%
+watch t0
+task t0 every 500us deadline 500us errors 2
+watch t1
+task t1 every 900us deadline 834.1us errors 3
+watch t2 within 3809.9us
+task t2 background
+mode night stops 
+age x 615us rate 606.2us response 187.3us
+age y 30h
+= Q34801 x
+
+clock 31968..36800
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.1%
+path 300us
+watchdog every 89000us startup 267000us
+watch t0 within 50414us
+task t0 every 15864us deadline 15864us errors 1
+watch t1 within 34481us
+task t1 event
+mode night stops 
+age x 62547810us rate 44619536us response 4019us
+= ok, run 2x2048..128x1048576, start 2x8192, still 128129, t0 141142 180181, t1 125126 164165, age x 62484
+
+clock 32112..32800
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 500us off 5.0%
+path 0us
+start 9001us
+watchdog every 4500us startup 9000us
+watch t0
+task t0 every 19500us deadline 19500us errors 5
+watch t1
+task t1 every 19000us deadline 19000us errors 1
+age x 16846us rate 14490.5us response 441us
+= Q34801 x, Q34308
+
+clock 9800..10200
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 5.0%
+path 0us
+watchdog every 24300us startup 24300us
+watch t0 within 2126.8us
+task t0 every 1447.5us deadline 1447.5us errors 1
+watch t1
+task t1 every 3797.5us deadline 3797.5us errors 2
+task t1 every 500us deadline 500us errors 1
+age x 226.6us from 100us response 71.4us
+watch t1
+= Q34301 t0, Q34303 t1
+
+clock 32768..32768
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 10000us off 5.0%
+path 0us
+start 180000us
+watchdog every 30000us startup 180000us
+watch t0
+task t0 every 30000us deadline 4330us errors 1
+watch t1
+task t1 rate 350000us deadline 350000us errors 1
+task t1 rate 49750us deadline 26750us errors 5
+mode night stops t1
+age x 334300us from 200000us response 25690us
+= Q34308
+
+clock 125440..128128
+step 4 8 16 32
+count 1..4096
+window
+tick 50us off 0.1%
+path 20us
+watchdog every 300us startup 1500us
+watch t0
+task t0 every 1199.75us deadline 1199.75us errors 1
+watch t1
+task t1 every 950us deadline 950us errors 3
+age x 1019.5us from 600us response 60.15us
+= ok, run 4x13..32x4096, start 4x50, still 415, t0 2753 2867, t1 4155 4269, age x 19
+
+clock 31968..32032
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.1%
+path 0us
+watchdog every 22000us startup 154000us
+watch t0
+task t0 rate 4000us deadline 3292.5us errors 3
+age x 25734635.5us
+= ok, run 2x2048..128x1048576, start 2x4096, still 128129, t0 38039 144145, age x 51416
+
+clock 32735..32800
+step 2 16 128
+count 1..4096
+window
+tick 50us off 5.0%
+path 0us
+watchdog every 1150us startup 3450us window 6%
+watch t0 within 4063.5us
+task t0 background
+watch t1
+task t1 every 550us deadline 550us errors 1
+watch t2
+task t2 every 1700us deadline 1700us errors 1
+mode night stops t1
+age x 1461.95us from 1500us response 154.35us
+= Q34801 x
+
+clock 27200..32000
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 10000us off 0.0%
+path 300us
+task t0 event
+age x 166180us from 90000us response 38330us
+optional
+= ok, age x 15, unwatched t0
+
+clock 8500..10200
+step 1
+count 1..4096
+window
+tick 50us off 5.0%
+path 20us
+watchdog every 350us startup 1050us window 67%
+task t0 background sleeps 550us
+mode night stops 
+age x 689.35us rate 451.3us response 37.85us
+= Q37223 night, Q33108 window
+
+clock 125440..128128
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 10000us off 2.0%
+path 0us
+watchdog every 560000us startup 3360000us window 32%
+watch t0
+task t0 every 209900us deadline 209900us errors 1
+task t1 event
+mode night stops t0 t1
+age x 766349940us from 786000000us response 6860us
+= Q34801 x, Q37223 night
+
+clock 32112..34734
+step 1
+count 1..4096
+window
+tick 50us off 0.0%
+path 300us
+age x 2372966.75us
+= ok, age x 47458
+
+clock 9990..10600
+step 1
+count 1..256
+window
+tick 10000us off 0.5%
+path 300us
+task t1 event
+task t2 event
+= Q37202
+
+clock 9990..10010
+step 1
+count 1..4096
+window
+tick 50us off 2.0%
+path 0us
+watchdog every 400us startup 400us window 56%
+watch t0 within 516.5us
+task t0 rate 800us deadline 569.8us errors 1
+task t0 every 1720.05us deadline 96.9us errors 1
+watch t2
+task t2 every 900us deadline 900us errors 3
+age x 2176.85us rate 1906.6us response 0.8us
+age y 1300h
+= Q34301 t0, Q33108 window
+
+clock 125440..147200
+step 2 16 128
+count 1..256
+window
+tick 1000us off 5.0%
+path 300us
+watchdog every 246001us startup 1230000us
+watch t0 within 43818us
+task t0 event
+watch t1 within 72640us
+task t1 event
+watch t2 within 32352us
+task t2 rate 19000us deadline 19000us errors 1
+age x 1510us rate 1124us response 1011us
+= Q34801 x, Q34301 t2, Q34808 every, Q33108 long, Q33108 start
+
+clock 8500..10010
+step 1
+count 1..64
+window
+tick 100us off 2.0%
+path 20us
+watchdog every 200us startup 1200us window 23%
+watch t0
+task t0 every 3532.5us deadline 3277.2us errors 1
+mode night stops t0
+age x 2924.4us from 2400us response 145.7us
+= Q37223 night, Q33108 window
+
+clock 8500..10010
+step 4 8 16 32 64 128 256
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 0.5%
+path 0us
+watchdog every 5700us startup 39900us
+watch t0 within 4863.2us
+task t0 background
+mode night stops 
+age x 993.2us rate 859.5us response 68.3us
+= Q34801 x
+
+clock 27200..32032
+step 4 8 16 32
+count 1..4096
+window
+tick 500us off 0.1%
+path 300us
+watchdog every 2000us startup 4000us
+watch t0
+task t0 every 500us deadline 500us errors 1
+mode night stops t0
+age x 13563.5us from 6500us response 231us
+watch talk within 531min
+task talk background
+= ok, run 4x24..32x4096, start 4x34, still 3530, t0 3504 5031, talk 31923786287 31923787814, age x 26
+
+clock 27200..36800
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 50us off 0.0%
+path 20us
+watchdog every 11200us startup 22400us
+watch t0
+task t0 rate 1350us deadline 1350us errors 1
+task t1 every 1056.25us deadline 1056.25us errors 1
+age x 2030541.25us from 916850us response 18.2us
+= Q37210 t1
+
+clock 27852..32768
+step 2 16 128
+count 1..64
+window
+tick 1000us off 0.1%
+path 0us
+watchdog every 77000us startup 539000us window 70%
+watch t0
+task t0 every 32000us deadline 4881us errors 2
+watch t1
+task t1 every 11000us deadline 11000us errors 3
+watch t2
+task t2 event
+age x 70757260us rate 43910672us response 158us
+= Q34311 t2, Q33108 start
+
+clock 32735..32800
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 56000us startup 280000us
+watch t0
+task t0 every 33000us deadline 33000us errors 3
+watch t1
+task t1 every 17000us deadline 13228us errors 5
+mode night stops t1
+age x 12096us rate 6687us response 606us
+age y 30h
+= ok, run 1x2048..1x1048576, start 1x16384, still 62564, t0 189000 195564, t1 156000 162564, age x 11, age y 107999999
+
+clock 999000..1001000
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 50us off 1.0%
+path 300us
+watchdog every 2300us startup 9200us
+watch t0 within 3800.1us
+task t0 every 900us deadline 315.6us errors 5
+watch t1
+task t1 every 150us deadline 150us errors 1
+task t2 background
+age x 2995724.35us from 2837400us response 9.15us
+= Q34301 t0
+
+clock 127872..147200
+step 4 8 16 32 64 128 256
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 2000us off 0.0%
+path 0us
+watchdog every 270000us startup 1350000us window 3%
+watch t0
+task t0 rate 14000us deadline 14000us errors 1
+watch t1 within 174368us
+task t1 every 44620us deadline 44620us errors 3
+task t1 event
+age x 19202us from 6000us response 2us
+= Q34301 t1
+
+clock 108800..128000
+step 4 8 16 32
+count 1..4096
+window
+tick 2000us off 0.0%
+path 300us
+task t0 event
+age x 33498us
+optional
+= ok, age x 15, unwatched t0
+
+clock 10000..11500
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 8000us startup 48000us window 57%
+task t0 event
+age x 57300us
+= ok, run 4x27..4x28 open 17..17, start 4x139, still 10800, age x 56, unwatched t0
+
+clock 9800..11500
+step 1
+count 1..4096
+tick 1000us off 0.1%
+path 300us
+watchdog every 36000us startup 144000us
+task t0 background
+age x 33376us rate 13820us response 2198us
+= ok, run 1x431..1x4096, start 1x1657, still 43980, age x 32, unwatched t0
+
+clock 117760..128128
+step 4 8 16 32 64 128 256
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 0.1%
+path 0us
+task t0 background
+age x 398846440us from 294940000us response 2260us
+= Q37202
+
+clock 31360..32032
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 1.0%
+path 20us
+watchdog every 173000us startup 519000us window 37%
+task t0 event
+watch t1 within 27939us
+task t1 rate 28193us deadline 3148us errors 1
+age x 1842us rate 1311us response 554us
+= Q34801 x, Q34301 t1
+
+clock 999000..1001000
+step 2 16 128
+count 1..64
+window
+tick 500us off 5.0%
+path 0us
+watchdog every 5000us startup 25000us window 33%
+watch t0
+task t0 every 19500us deadline 19500us errors 1
+watch t1
+task t1 every 2754us deadline 441us errors 1
+mode night stops t0 t1
+age x 22145us
+= Q37223 night, Q33108 start
+
+clock 117760..130560
+step 1
+count 1..4096
+tick 50us off 5.0%
+path 0us
+watchdog every 1850us startup 5550us window 63%
+watch t0
+task t0 every 336.55us deadline 114.9us errors 2
+task t0 every 1000us deadline 288.95us errors 3
+watch t2
+task t2 every 1750us deadline 1750us errors 1
+mode night stops t2
+age x 987.65us
+= Q07009 window
+
+clock 9800..10000
+step 1
+count 1..4096
+window
+tick 100us off 0.0%
+path 0us
+watchdog every 16700us startup 100200us
+watch t0
+task t0 every 2900us deadline 2900us errors 3
+watch t1
+task t1 every 2500us deadline 1561.9us errors 3
+watch t2
+task t2 every 3277.8us deadline 1048.6us errors 3
+age x 8281439.8us rate 5126376.7us response 333.8us
+watch talk within 807min
+task talk background
+= ok, run 1x169..1x4096, start 1x1003, still 17245, t0 28400 28945, t1 25900 26445, t2 27700 28245, talk 48420016800 48420017345, age x 82813
+
+clock 32735..34734
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 1.0%
+path 300us
+watchdog every 66001us startup 66000us
+watch t0
+task t0 rate 3860.5us deadline 3860.5us errors 5
+watch t1
+task t1 every 2228.5us deadline 1852.5us errors 2
+age x 13157us from 8500us response 260us
+= Q34808 every
+
+clock 850000..1060000
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 50us off 0.1%
+path 20us
+watchdog every 1250us startup 2500us
+watch t0 within 2351.6us
+task t0 rate 400us deadline 181.5us errors 3
+watch t1 within 153.2us
+task t1 background
+watch t2
+task t2 every 363.95us deadline 363.95us errors 5
+age x 2188.2us from 1400us response 35.35us
+watch talk within 9s
+task talk background
+mode night stops t0 t2
+= ok, run 4x2048..32x1048576, start 4x2048, still 9638, t0 3704 12091, t1 1502 9888, t2 3504 11890, talk 9019320 9027706, age x 42
+
+clock 920000..1000000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1000us off 1.0%
+path 20us
+watchdog every 127000us startup 127000us
+watch t0
+task t0 every 23000us deadline 5599us errors 2
+task t0 rate 10373us deadline 10373us errors 1
+age x 35232us rate 13130us response 932us
+age y 1300h
+= ok, run 32x4043..256x4096, start 32x3970, still 140627, t0 181819 194162, t0 150506 162849, age x 33, age y 4633199999
+
+clock 8500..11500
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 2000us off 0.0%
+path 0us
+watchdog every 62000us startup 496000us
+task t0 every 22000us deadline 18914us errors 3
+watch t1
+task t1 every 46000us deadline 27804us errors 2
+age x 115044us from 60000us response 880us
+= Q37210 t0
+
+clock 1000000..1000000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.1%
+path 0us
+watchdog every 7000us startup 42000us
+watch t0 within 21128us
+task t0 every 3194us deadline 3194us errors 5
+watch t1
+task t1 every 33000us deadline 33000us errors 3
+age x 41435us
+= ok, run 1x8192..1x1048576, start 1x65536, still 8192, t0 30031 31216, t1 140141 141326, age x 40
+
+clock 850000..1020000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.0%
+path 0us
+watchdog every 50500us startup 303000us
+watch t0 within 30874.5us
+task t0 event
+age x 14016us from 12000us response 22us
+= ok, run 1x65536..1x1048576, start 1x524288, still 77102, t0 82000 108602, age x 27
+
+clock 9990..11500
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 143000us startup 572000us window 55%
+watch t0
+task t0 rate 4734us deadline 264us errors 1
+age x 43288us rate 42490us response 3058us
+= Q34801 x
+
+clock 31360..33920
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 50us off 0.5%
+path 300us
+watchdog every 2850us startup 8550us
+watch t0 within 10062.85us
+task t0 every 1650us deadline 690.75us errors 3
+task t0 background sleeps 1800us
+age x 4608175.45us rate 4925282.55us response 1.3us
+= Q34801 x
+
+clock 125440..128128
+step 4 8 16 32
+count 1..64
+window
+tick 10000us off 0.0%
+path 0us
+start 7129000us
+watchdog every 890000us startup 7120000us window 71%
+watch t0
+task t0 every 325860us deadline 325860us errors 5
+watch t1
+task t1 every 327850us deadline 327850us errors 1
+age x 262440us from 240000us response 7540us
+= Q34308, Q33108 long, Q33108 start
+
+clock 128000..135680
+step 2 16 128
+count 1..256
+window
+tick 100us off 0.0%
+path 300us
+watchdog every 7900us startup 7900us window 48%
+watch t0
+task t0 every 328.3us deadline 328.3us errors 1
+age x 2145.1us
+= ok, run 16x72..16x127 open 36..62, start 16x68, still 9000, t0 8700 9800, age x 20
+
+clock 9200..11500
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 5.0%
+path 300us
+watchdog every 21000us startup 63000us
+watch t0
+task t0 every 200us deadline 65.2us errors 1
+watch t1
+task t1 every 394.8us deadline 394.8us errors 3
+age x 1576.2us from 1300us response 369us
+= Q34801 x
+
+clock 1000000..1150000
+step 1
+count 1..4096
+window
+tick 500us off 0.0%
+path 20us
+watchdog every 8000us startup 24000us window 33%
+watch t0
+task t0 every 3500us deadline 1806.5us errors 2
+age x 25316us rate 27645us response 40.5us
+age y 100h
+= Q34801 x, Q33108 long, Q33108 start
+
+clock 30146..33423
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 50us off 1.0%
+path 300us
+watchdog every 1350us startup 6750us
+watch t0
+task t0 every 1700us deadline 638.4us errors 5
+watch t1
+task t1 background
+age x 2491.95us
+= Q34311 t1
+
+clock 128000..147200
+step 4 8 16 32
+count 1..256
+window
+tick 1000us off 2.0%
+path 300us
+start 20000us
+watchdog every 10000us startup 20000us window 46%
+watch t0
+task t0 rate 7000us deadline 7000us errors 2
+age x 22660us from 10000us response 4490us
+= Q34308
+
+clock 128000..135680
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 10000us off 1.0%
+path 20us
+watchdog every 450000us startup 2700000us window 14%
+watch t0
+task t0 rate 370000us deadline 370000us errors 2
+age x 622966280us
+age y 100h
+= ok, run 16x3942..128x3100 open 553..435, start 128x2863, still 492750, t0 1595960 1634165, age x 61672, age y 35639999
+
+clock 27852..37683
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1000us off 1.0%
+path 300us
+watchdog every 1000us startup 6000us
+watch t0 within 59292us
+task t0 event
+watch t1
+task t1 every 39709us deadline 39709us errors 1
+age x 13516us rate 8234us response 723us
+= ok, run 4x23..256x4096, start 4x58, still 3304, t0 62627 64920, t1 82829 85122, age x 12
+
+clock 125440..128000
+step 4 8 16 32 64 128 256
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 0.1%
+path 0us
+watchdog every 20000us startup 120000us
+watch t0
+task t0 every 13932us deadline 13932us errors 1
+watch t1 within 752.5us
+task t1 every 500us deadline 404us errors 2
+watch t2 within 7793.5us
+task t2 rate 2000us deadline 2000us errors 1
+age x 25101.5us rate 22388us response 1356.5us
+= Q34301 t1
+
+clock 1000000..1000000
+step 1
+count 1..4096
+window
+tick 500us off 2.0%
+path 0us
+watchdog every 27000us startup 135000us
+watch t0 within 23409.5us
+task t0 rate 15500us deadline 15500us errors 2
+watch t1
+task t1 rate 6500us deadline 6500us errors 5
+task t1 every 16000us deadline 1855.5us errors 1
+age x 29036705us
+watch talk within 9s
+task talk background
+mode night stops t0 t1
+= Q34301 t0, Q33108 long, Q33108 start
+
+clock 32000..32640
+step 1
+count 1..64
+window
+tick 100us off 1.0%
+path 300us
+watchdog every 300us startup 1800us
+watch t0
+task t0 every 800us deadline 800us errors 1
+watch t1 within 4643.7us
+task t1 event
+watch t2
+task t2 every 2715.3us deadline 2715.3us errors 2
+age x 1217.6us rate 611.9us response 42.7us
+watch talk within 151min
+task talk background
+= ok, run 1x24..1x64, start 1x60, still 750, t0 2021 2468, t1 5152 5599, t2 8687 9134, talk 9243030708 9243031155, age x 11
+
+clock 10000..10600
+step 1
+count 1..4096
+window
+tick 100us off 0.5%
+path 0us
+watchdog every 800us startup 6400us
+watch t0
+task t0 rate 3600us deadline 3600us errors 5
+watch t1
+task t1 every 600us deadline 600us errors 5
+age x 6453668.7us rate 4508768.4us response 267.1us
+= ok, run 1x11..1x4096, start 1x69, still 1100, t0 22714 23010, t1 4523 4819, age x 64213
+
+clock 32735..32768
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 5.0%
+path 0us
+watchdog every 1700us startup 6800us window 20%
+watch t0
+task t0 every 947.9us deadline 947.9us errors 5
+age x 820.6us
+= ok, run 1x64..1x128 open 14..27, start 1x256, still 1956, t0 7895 8061, age x 6
+
+clock 31360..32000
+step 1
+count 1..4096
+window
+tick 1000us off 0.5%
+path 0us
+watchdog every 3000us startup 24000us window 63%
+task t0 event
+mode night stops 
+age x 56815036us rate 40382895us response 857us
+= Q37223 night, Q33108 window
+
+clock 31360..36800
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.5%
+path 20us
+watchdog every 248000us startup 248000us
+watch t0 within 47072us
+task t0 event
+watch t1
+task t1 every 23000us deadline 7008us errors 3
+watch t2
+task t2 every 25535us deadline 14167us errors 5
+age x 55478us rate 39916us response 332us
+age y 100h
+= ok, run 1x16384..1x1048576, start 1x16384, still 522449, t0 298493 571696, t1 327639 600841, t2 392965 666168, age x 54, age y 358199999
+
+clock 32768..33423
+step 1
+count 1..4096
+window
+tick 100us off 1.0%
+path 0us
+watchdog every 1200us startup 9600us
+watch t0
+task t0 every 3500us deadline 2652.7us errors 2
+watch t1
+task t1 rate 2700us deadline 2700us errors 3
+watch t2 within 3718.6us
+task t2 event
+age x 643.1us
+watch t1
+= Q34303 t1
+
+clock 8500..10010
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 10000us off 5.0%
+path 20us
+watchdog every 460000us startup 1840000us
+task t0 rate 304970us deadline 58930us errors 1
+watch t1
+task t1 every 230000us deadline 230000us errors 5
+age x 425190us
+age y 30h
+= Q37210 t0, Q33108 start
+
+clock 9990..10000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 2000us off 1.0%
+path 300us
+watchdog every 12000us startup 48000us
+watch t0 within 114698us
+task t0 event
+watch t1
+task t1 every 70000us deadline 70000us errors 1
+age x 15584us
+= ok, run 4x38..256x4096, start 4x121, still 15216, t0 131314 134408, t1 155556 158650, age x 6
+
+clock 27200..32000
+step 2 16 128
+count 1..4096
+window
+tick 10000us off 0.0%
+path 0us
+age x 295660us from 180000us response 8800us
+= ok, age x 28
+
+clock 29440..36800
+step 4 8 16 32
+count 1..64
+window
+tick 50us off 1.0%
+path 20us
+watchdog every 3850us startup 26950us
+watch t0
+task t0 every 1050us deadline 812.9us errors 1
+age x 1453.6us
+= ok, run 4x38..32x64, start 16x63, still 5164, t0 5859 7133, age x 27
+
+clock 920000..1001000
+step 2 16 128
+count 1..4096
+window
+tick 10000us off 5.0%
+path 0us
+age x 788699210us
+= ok, age x 74925
+
+clock 108800..128000
+step 2 16 128
+count 1..4096
+tick 500us off 0.0%
+path 20us
+watchdog every 5500us startup 33000us
+watch t0 within 9475us
+task t0 event
+watch t1 within 18578.5us
+task t1 event
+watch t2
+task t2 every 12000us deadline 12000us errors 1
+age x 9773us from 4500us response 11us
+= ok, run 2x387..128x4096, start 2x2113, still 7114, t0 15500 17114, t1 25000 26614, t2 30000 31614, age x 18
+
+clock 108800..128000
+step 1
+count 1..64
+window
+tick 100us off 0.5%
+path 20us
+watchdog every 4000us startup 8000us window 35%
+watch t0
+task t0 every 1400us deadline 1244.3us errors 2
+watch t1
+task t1 rate 600us deadline 600us errors 1
+watch t2
+task t2 every 100us deadline 74.3us errors 1
+age x 1139240.8us rate 470716.3us response 381.8us
+watch t2
+= Q34303 t2, Q33108 long, Q33108 start
+
+clock 27852..32768
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+tick 1000us off 0.1%
+path 20us
+watchdog every 21000us startup 126000us
+task t0 background sleeps 37000us
+watch t1
+task t1 rate 12000us deadline 12000us errors 1
+watch t2 within 42163us
+task t2 background sleeps 4000us
+age x 36478us from 22000us response 3281us
+= ok, run 2x512..128x2048, start 16x512, still 36766, t1 47048 62792, t2 65066 80810, age x 35, unwatched t0
+
+clock 31360..33920
+step 1
+count 1..4096
+window
+tick 1000us off 2.0%
+path 0us
+start 287000us
+watchdog every 41000us startup 287000us
+watch t0
+task t0 every 1511us deadline 1511us errors 5
+age x 59490us from 56000us response 890us
+= Q34308, Q33108 start
+
+clock 127872..147200
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 500us off 0.1%
+path 0us
+watchdog every 3000us startup 15000us window 23%
+watch t0
+task t0 rate 9975.5us deadline 9975.5us errors 3
+watch t1
+task t1 every 5428.5us deadline 5428.5us errors 3
+age x 19650us
+= ok, run 16x34..32x34 open 9..9, start 64x36, still 4255, t0 43544 44795, t1 25526 26777, age x 38
+
+clock 128000..130560
+step 1
+count 1..256
+window
+tick 50us off 5.0%
+path 300us
+start 1901us
+watchdog every 1900us startup 1900us window 60%
+watch t0 within 2168.85us
+task t0 event
+age x 1180.85us
+= Q34308, Q33108 long
+
+clock 999000..1000000
+step 1
+count 1..4096
+window
+tick 2000us off 0.0%
+path 300us
+watchdog every 26000us startup 182000us
+watch t0 within 176068us
+task t0 background
+watch t1
+task t1 every 41484us deadline 41484us errors 1
+watch t2
+task t2 rate 50000us deadline 50000us errors 3
+age x 42756us rate 41886us response 88us
+watch t1
+= Q34801 x, Q34303 t1, Q33108 long, Q33108 start
+
+clock 108800..130560
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 1.0%
+path 0us
+watchdog every 22300us startup 156100us
+watch t0
+task t0 rate 1421.7us deadline 1421.7us errors 2
+watch t1
+task t1 rate 800us deadline 800us errors 5
+watch t2
+task t2 every 3622.2us deadline 3622.2us errors 1
+mode night stops 
+age x 3333.8us rate 1266.8us response 81.2us
+= ok, run 2x2048..128x2048, start 16x2048, still 37648, t0 26970 42092, t1 27576 42698, t2 30000 45122, age x 32
+
+clock 29440..32640
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 10000us off 0.0%
+path 0us
+watchdog every 270000us startup 540000us
+watch t0
+task t0 every 139190us deadline 139190us errors 5
+task t0 rate 257680us deadline 257680us errors 1
+age x 576084080us rate 460413440us response 5690us
+= ok, run 4x2286..256x4096, start 8x2205, still 310598, t0 1120000 1160598, t0 800000 840598, age x 57607
+
+clock 31968..32032
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 500us off 0.5%
+path 0us
+watchdog every 1000us startup 8000us window 35%
+watch t0
+task t0 every 7000.5us deadline 7000.5us errors 1
+age x 14998us from 15000us response 923.5us
+= Q34801 x, Q33108 window
+
+clock 9990..10000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1000us off 0.5%
+path 0us
+watchdog every 10000us startup 30000us window 58%
+task t0 event
+age x 6112us rate 3243us response 573us
+= ok, run 4x29..4x36 open 18..22, start 4x76, still 11612, age x 5, unwatched t0
+
+clock 999000..1020000
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 51000us startup 51000us
+watch t0 within 48704us
+task t0 background
+watch t1 within 8756us
+task t1 every 10133us deadline 993us errors 1
+mode night stops 
+age x 27155us rate 15269us response 4943us
+= Q34301 t1
+
+clock 850000..1020000
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 50us off 1.0%
+path 300us
+watchdog every 10400us startup 41600us window 60%
+watch t0
+task t0 every 1242.55us deadline 878.4us errors 2
+task t0 rate 1066.3us deadline 80.5us errors 1
+age x 3920746.8us from 1440800us response 97.7us
+= ok, run 64x175..64x225 open 106..136, start 256x167, still 13177, t0 13990 16662, t0 11768 14440, age x 77629
+
+clock 850000..1000000
+step 4 8 16 32
+count 1..64
+window
+tick 10000us off 5.0%
+path 20us
+watchdog every 170000us startup 1020000us window 72%
+watch t0
+task t0 every 30580us deadline 30580us errors 3
+task t1 every 50000us deadline 39210us errors 1
+task t2 every 130000us deadline 130000us errors 3
+age x 455420us rate 459710us response 8360us
+= Q34801 x, Q37210 t1, Q37210 t2, Q33108 long, Q33108 start
+
+clock 9200..10000
+step 1
+count 1..4096
+window
+tick 500us off 0.0%
+path 20us
+watchdog every 32501us startup 162500us
+watch t0
+task t0 every 12000us deadline 12000us errors 1
+watch t1
+task t1 rate 500us deadline 500us errors 2
+watch t2
+task t2 every 4500us deadline 4500us errors 2
+age x 7626us
+= Q34808 every
+
+clock 27852..33423
+step 4 8 16 32
+count 1..64
+window
+tick 50us off 0.0%
+path 20us
+watchdog every 600us startup 1200us
+watch t0
+task t0 every 1750us deadline 1750us errors 1
+watch t1
+task t1 every 1004.15us deadline 1004.15us errors 5
+watch t2
+task t2 rate 1496.55us deadline 1496.55us errors 3
+age x 2016.7us from 1900us response 39.4us
+= ok, run 4x7..32x64, start 4x12, still 1006, t0 4150 4556, t1 6700 7106, t2 6650 7056, age x 39
+
+clock 125440..130560
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 5.0%
+path 300us
+watchdog every 13000us startup 13000us
+task t0 every 12971us deadline 1733us errors 1
+task t1 every 8500us deadline 2020.5us errors 2
+age x 49153722us
+= Q37210 t0, Q37210 t1
+
+clock 1000000..1001000
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 0.1%
+path 300us
+start 147000us
+watchdog every 24500us startup 147000us window 38%
+watch t0
+task t0 every 2500us deadline 2500us errors 1
+age x 10907us
+= Q34308, Q33108 long, Q33108 start
+
+clock 127872..147200
+step 1
+count 1..4096
+window
+tick 100us off 5.0%
+path 20us
+watchdog every 21101us startup 105500us window 74%
+watch t0 within 3687.7us
+task t0 event
+age x 7978223.7us from 3540200us response 84.3us
+= Q34808 every, Q33108 start
+
+clock 999000..1060000
+step 2 16 128
+count 1..64
+tick 1000us off 0.0%
+path 300us
+watchdog every 40000us startup 200000us window 69%
+watch t0
+task t0 every 32000us deadline 18461us errors 2
+task t0 every 25620us deadline 12975us errors 5
+mode night stops 
+age x 16709964us
+= Q07009 window, Q33108 start
+
+clock 32768..32768
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 0us
+= ok
+
+clock 1000000..1150000
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 2000us off 1.0%
+path 20us
+watchdog every 60000us startup 180000us window 37%
+watch t0
+task t0 every 58000us deadline 58000us errors 1
+mode night stops t0
+age x 31888us rate 32964us response 6384us
+= Q34801 x, Q37223 night
+
+clock 128000..135680
+step 4 8 16 32
+count 1..4096
+window
+tick 500us off 2.0%
+path 0us
+= ok
+
+clock 125440..128128
+step 2 16 128
+count 1..4096
+window
+tick 100us off 0.5%
+path 20us
+watchdog every 900us startup 3600us
+watch t0 within 2067us
+task t0 every 3500us deadline 2817.7us errors 3
+mode night stops t0
+age x 3570711.4us from 1213600us response 75.3us
+= Q34301 t0, Q37223 night
+
+clock 999000..1001000
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.5%
+path 0us
+task t1 background sleeps 13500us
+age x 2152.5us from 1500us response 145us
+= Q37202
+
+clock 32768..34734
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.1%
+path 0us
+watchdog every 63501us startup 63500us
+watch t0
+task t0 every 6025.5us deadline 6025.5us errors 3
+age x 23209us from 17500us response 213.5us
+= Q34808 every
+
+clock 125440..130560
+step 4 8 16 32
+count 1..4096
+window
+tick 2000us off 2.0%
+path 20us
+watchdog every 428000us startup 428000us
+watch t0
+task t0 rate 2000us deadline 2000us errors 1
+mode night stops t0
+age x 31021400us rate 32188176us response 9676us
+= Q34801 x, Q37223 night
+
+clock 32112..34734
+step 1
+count 1..4096
+tick 500us off 0.0%
+path 0us
+watchdog every 16500us startup 33000us window 66%
+watch t0 within 11417.5us
+task t0 background
+task t0 background
+mode night stops 
+age x 12049us
+= Q07009 window
+
+clock 30146..33423
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 35000us startup 175000us
+watch t0
+task t0 rate 26071us deadline 26071us errors 1
+watch t1
+task t1 every 24000us deadline 24000us errors 5
+watch t2 within 21265us
+task t2 every 5769us deadline 5769us errors 1
+mode night stops t0 t1 t2
+age x 66608017us rate 45212999us response 786us
+= Q37223 night
+
+clock 32735..32800
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 100us off 2.0%
+path 0us
+start 1201us
+watchdog every 300us startup 1200us
+watch t0
+task t0 rate 2121.4us deadline 1607.6us errors 1
+watch t1
+task t1 every 2200us deadline 2200us errors 5
+age x 4902.3us from 3700us response 5.4us
+= Q34308
+
+clock 8500..11500
+step 1
+count 16 32 64 128 256 512 1024 2048
+window
+tick 500us off 2.0%
+path 20us
+watchdog every 32000us startup 64000us window 44%
+watch t0
+task t0 rate 14035.5us deadline 14035.5us errors 1
+watch t1 within 8595.5us
+task t1 every 19464.5us deadline 7492us errors 1
+task t2 background sleeps 6000us
+age x 15334us
+= Q34301 t1
+
+clock 999000..1000000
+step 4 8 16 32
+count 1..4096
+window
+tick 1000us off 5.0%
+path 0us
+watchdog every 35000us startup 175000us
+watch t0 within 87255us
+task t0 event
+task t1 event
+age x 34084us rate 31077us response 264us
+= Q34801 x, Q33108 start
+
+clock 31360..36800
+step 2 16 128
+count 1..4096
+window
+tick 1000us off 5.0%
+path 300us
+watchdog every 9000us startup 45000us window 4%
+task t0 event
+age x 18924us
+= ok, run 2x201..2x2950 open 10..119, start 2x829, still 12819, age x 16, unwatched t0
+
+clock 125440..147200
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 2000us off 2.0%
+path 20us
+watchdog every 18000us startup 126000us window 21%
+watch t0
+task t0 every 34896us deadline 25210us errors 1
+age x 86010us rate 33342us response 1598us
+watch talk within 9s
+task talk background
+mode night stops t0
+= ok, run 1x4096..1x8192 open 862..1722, start 1x32768, still 32654, t0 83674 97960, talk 9387756 9402041, age x 41
+
+clock 32735..33423
+step 1
+count 1..256
+window
+tick 10000us off 5.0%
+path 0us
+watchdog every 120000us startup 480000us
+watch t0 within 363640us
+task t0 background
+age x 574660us rate 626310us response 28360us
+= Q34801 x, Q33108 long, Q33108 start
+
+clock 980000..1020000
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.5%
+path 20us
+watchdog every 103000us startup 309000us window 89%
+watch t0
+task t0 every 18447us deadline 18447us errors 1
+watch t1
+task t1 every 15817us deadline 15817us errors 1
+watch t2 within 57123us
+task t2 event
+mode night stops t0 t2
+age x 47942us rate 42568us response 3725us
+= Q34801 x, Q33108 long, Q33108 start
+
+clock 117760..147200
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 500us off 0.1%
+path 0us
+start 105000us
+watchdog every 15000us startup 105000us window 6%
+watch t0
+task t0 rate 3019.5us deadline 3019.5us errors 2
+watch t1
+task t1 rate 17800us deadline 17800us errors 2
+mode night stops 
+age x 15850us
+= Q34308
+
+clock 1000000..1000000
+step 1
+count 1..256
+window
+tick 500us off 1.0%
+path 300us
+watchdog every 5500us startup 16500us
+task t0 background
+age x 46232621us rate 48597628.5us response 380us
+age y 1s
+= Q34801 x, Q33108 long, Q33108 start
+
+clock 31968..36800
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 10000us off 0.0%
+path 20us
+watchdog every 470000us startup 470000us window 58%
+watch t0
+task t0 every 90000us deadline 90000us errors 3
+age x 159960us from 160000us response 34310us
+watch talk within 130min
+task talk background
+= Q34801 x, Q33108 window
+
+clock 1000000..1001000
+step 2 16 128
+count 16 32 64 128 256 512 1024 2048
+window
+tick 1000us off 0.1%
+path 20us
+watchdog every 147000us startup 735000us
+watch t0
+task t0 rate 37000us deadline 759us errors 1
+age x 11174us from 9000us response 4041us
+= Q34801 x, Q33108 start
+
+clock 30146..32800
+step 4 8 16 32 64 128 256
+count 1..4096
+window
+tick 1000us off 1.0%
+path 20us
+task t1 background
+age x 41486us
+= Q37202
+
+clock 31968..36800
+step 2 16 128
+count 1..64
+window
+tick 2000us off 2.0%
+path 0us
+start 1112000us
+watchdog every 278000us startup 1112000us
+task t0 event
+age x 94332us from 68000us response 8524us
+= Q34308, Q33108 long, Q33108 start
+
+clock 9800..11500
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.1%
+path 0us
+task t0 every 12430.5us deadline 7885us errors 3
+age x 18452us
+optional
+= ok, age x 35, unwatched t0
+
+clock 980000..1150000
+step 2 16 128
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 20us
+watchdog every 3000us startup 24000us
+watch t0
+task t0 every 13869us deadline 13869us errors 1
+watch t1
+task t1 every 15442us deadline 2us errors 1
+age x 4060us from 2000us response 677us
+age y 1300h
+= ok, run 2x4096..128x1048576, start 2x16384, still 8360, t0 32000 37360, t1 20000 25360, age x 3, age y 4679999999
+
+clock 9990..10200
+step 4 8 16 32
+count 16 32 64 128 256 512 1024 2048
+window
+tick 50us off 1.0%
+path 0us
+age x 1176542.7us from 1002250us response 23.25us
+= ok, age x 23294
+
+clock 32768..37683
+step 2 16 128
+count 1..4096
+window
+tick 50us off 0.5%
+path 20us
+age x 902927.35us from 630300us response 37.55us
+= ok, age x 17967
+
+clock 127872..135680
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 1000us off 0.0%
+path 0us
+watchdog every 30000us startup 180000us
+task t0 background sleeps 19000us
+age x 89742392us from 34457000us response 3995us
+= ok, run 1x8192..1x1048576, start 1x32768, still 64065, age x 89741, unwatched t0
+
+clock 30146..32768
+step 1
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 2000us off 2.0%
+path 0us
+watchdog every 382000us startup 2674000us
+watch t0
+task t0 event
+mode night stops 
+age x 71898228us rate 39284302us response 1300us
+= Q34311 t0
+
+clock 9200..10600
+step 1
+count 1..4096
+window
+tick 500us off 0.0%
+path 300us
+watchdog every 4500us startup 9000us
+watch t0 within 32072.5us
+task t0 background
+mode night stops 
+age x 38801229.5us
+= ok, run 1x58..1x4096, start 1x97, still 6305, t0 37500 39305, age x 77601
+
+clock 32735..34734
+step 4 8 16 32
+count 1..256
+window
+tick 2000us off 0.1%
+path 0us
+watchdog every 4000us startup 16000us window 61%
+task t0 every 72926us deadline 72926us errors 2
+task t1 background
+age x 144857642us rate 98177408us response 6148us
+= Q37210 t0, Q33108 window
+
+clock 850000..1150000
+step 4 8 16 32 64 128 256
+count 1..256
+window
+tick 50us off 2.0%
+path 0us
+watchdog every 550us startup 1650us window 82%
+watch t0
+task t0 rate 1322.65us deadline 686.4us errors 2
+task t1 every 300us deadline 218.9us errors 2
+watch t2 within 2650.2us
+task t2 background sleeps 650us 800us
+age x 637031.25us
+= Q37210 t1, Q33108 window
+
+clock 31968..32032
+step 4 8 16 32 64 128 256
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 500us off 0.1%
+path 0us
+watchdog every 5000us startup 5000us
+task t0 background
+task t0 every 4455us deadline 4455us errors 5
+task t2 background
+age x 25413053us
+age y 3000h
+= Q37210 t0
+
+clock 980000..1001000
+step 4 8 16 32
+count 2048 4096 8192 16384 32768 65536 131072 262144 524288 1048576
+window
+tick 100us off 0.0%
+path 300us
+watchdog every 300us startup 1800us
+task t0 every 1400us deadline 1400us errors 2
+watch t1 within 5986.7us
+task t1 event
+watch t2
+task t2 every 1000us deadline 1000us errors 1
+mode night stops t0
+age x 289.3us rate 158.3us response 7.5us
+= Q34801 x, Q37210 t0
+
+clock 27852..37683
+step 2 16 128
+count 1..256
+window
+tick 10000us off 0.1%
+path 0us
+task t1 event
+age x 551968000us from 374950000us response 26630us
+= Q37202
+
+clock 32000..33920
+step 4 8 16 32
+count 1..4096
+window
+tick 100us off 0.0%
+path 0us
+watchdog every 13900us startup 41700us
+watch t0
+task t0 rate 3600us deadline 3600us errors 3
+age x 1068.5us from 500us response 218.7us
+watch t0
+= Q34303 t0
+
+clock 9800..10010
+step 4 8 16 32 64 128 256
+count 1..64
+window
+tick 50us off 0.5%
+path 300us
+watchdog every 6200us startup 12400us
+watch t0 within 8855.2us
+task t0 every 1721.55us deadline 1721.55us errors 5
+age x 895.05us from 600us response 31.1us
+watch talk within 493min
+task talk background
+= Q34301 t0
+

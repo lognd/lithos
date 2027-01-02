@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25512_percent_sign_missing__pct_into_constant/
+schema = 1
+code = "Q25512"
+slug = "percent_sign_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:22"
+message_contains = ["%"]
+witness = {}
+[accept]
+allow = []

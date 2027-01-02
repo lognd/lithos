@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R10218"
+slug = "line_belongs_to_program"
+stage = 1
+emitter = "kernel(syntax)"
+tier = "v0"
+section = "quartzite/1.0/01_programs.md"
+message_contains = []

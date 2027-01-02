@@ -1,0 +1,3260 @@
+# What a task does with a one-shot, and when its pins close and open (page 7b). Check: python3 -I one_shot.py --check <this file>
+
+# armed, a second decision 17 units later, 15 units of current
+channel tick=10 start=3
+arm hold=40 => ok 3
+wait 17
+fire for=15 => ok 50
+end 20 => 50
+= arm 3..50
+= fire 20..50
+
+# the decision comes just in time, and just too late
+channel tick=10
+arm hold=40 => ok 0
+wait 39
+fire for=20 => ok 60
+end 1 => 60
+= arm 0..60
+= fire 39..60
+
+# the decision comes just when the hold time ends
+channel tick=10
+arm hold=40 => ok 0
+wait 40
+fire for=20 => ok 70
+end 1 => 70
+= arm 0..70
+= fire 40..70
+
+# the tick opens the arm pin while the body waits
+channel tick=10
+arm hold=40 => ok 0
+wait 90
+fire for=20 => Lapsed 90
+end 1 => 90
+= arm 0..50
+= fire -
+
+# a spent channel is never armed again
+channel tick=10
+arm hold=40 => ok 0
+wait 1
+fire for=20 => ok 30
+end 5 => 30
+arm hold=40 => Used 35
+wait 1 => skipped
+fire for=20 => skipped
+end 1 => 35
+= arm 0..30
+= fire 1..30
+
+# fire ends the hold time: it may last longer
+channel tick=10
+arm hold=20 => ok 0
+wait 19
+fire for=50 => ok 70
+end 1 => 70
+= arm 0..70
+= fire 19..70
+
+# the event for another mode comes while the channel is armed: the change waits for the release
+channel tick=10 mode=12
+arm hold=40 => ok 0
+wait 17
+fire for=15 => ok 40
+end 20 => 40
+arm hold=40 => -
+disarm => -
+end 1 => -
+= arm 0..40
+= fire 17..40
+= mode 50
+
+# it comes between two releases
+channel tick=10 mode=52
+arm hold=40 => ok 0
+wait 17
+disarm => 17
+end 100 => 17
+arm hold=40 => -
+disarm => -
+end 1 => -
+= arm 0..17
+= fire -
+= mode 60
+
+# a fault while the channel is armed
+channel tick=10 fault=13
+arm hold=40 => ok 0
+wait 17 => reset 13
+fire for=15 => -
+end 1 => -
+= arm 0..13
+= fire -
+
+# and while the current flows
+channel tick=10 fault=33
+arm hold=40 => ok 0
+wait 17
+fire for=15 => reset 33
+end 1 => -
+= arm 0..33
+= fire 17..33
+
+# the program of 7b.3 in microseconds, with a tick of 1kHz +/- 1%: the second signal comes after 4.2s
+channel tick=1000 band=100 start=250
+arm hold=11000000 => ok 250
+wait 4200000
+fire for=50000 => ok 4252000
+end 1 => 4252000
+= arm 250..4252000
+= fire 4200250..4252000
+
+# it does not come, and the limit of 10s ends the wait
+channel tick=1000 band=100 start=250
+arm hold=11000000 => ok 250
+wait 10101750
+disarm => 10102000
+end 1 => 10102000
+= arm 250..10102000
+= fire -
+
+# the signal comes in the last tick of the hold time
+channel tick=1000 band=100
+arm hold=11000000 => ok 0
+wait 11110999
+fire for=50000 => ok 11162000
+end 1 => 11162000
+= arm 0..11162000
+= fire 11110999..11162000
+
+# and just behind it
+channel tick=1000 band=100
+arm hold=11000000 => ok 0
+wait 11111000
+fire for=50000 => Lapsed 11111000
+end 1 => 11111000
+= arm 0..11111000
+= fire -
+
+# an hour and more behind the start: the time needs more than 32 bits
+channel tick=1000 band=100 start=5000000123
+arm hold=70000000 => ok 5000000123
+wait 66000000
+fire for=300000 => ok 5066304000
+end 1 => 5066304000
+= arm 5000000123..5066304000
+= fire 5066000123..5066304000
+
+# a hold time of more than 65,536 ticks, disarmed late
+channel tick=1000 start=4294967290
+arm hold=70000000 => ok 4294967290
+wait 90000000
+disarm => 4384967290
+end 1 => 4384967290
+= arm 4294967290..4364968000
+= fire -
+
+# the same with a tick of 10ms, and a second shot
+channel tick=10000 band=200 start=8589934592
+arm hold=900000000 => ok 8589934592
+wait 890000000
+fire for=3000000 => ok 9483000000
+end 5 => 9483000000
+arm hold=900000000 => Used 9483000005
+wait 1 => skipped
+fire for=1 => skipped
+end 1 => 9483000005
+= arm 8589934592..9483000000
+= fire 9479934592..9483000000
+
+# more than 32 bits, and a fault in the shot
+channel tick=1000 band=100 start=6000000000 fault=6070020500
+arm hold=80000000 => ok 6000000000
+wait 70000000
+fire for=70000 => reset 6070020500
+end 1 => -
+= arm 6000000000..6070020500
+= fire 6070000000..6070020500
+
+# more than 32 bits, and another mode
+channel tick=1000 start=4300000000 mode=4370000500
+arm hold=80000000 => ok 4300000000
+wait 70000000
+fire for=400000 => ok 4370401000
+end 7 => 4370401000
+arm hold=1 => -
+disarm => -
+end 1 => -
+= arm 4300000000..4370401000
+= fire 4370000000..4370401000
+= mode 4370402000
+
+# two hours behind the start a channel is armed and disarmed twice
+channel tick=1000 band=50 start=7200000000
+arm hold=5000000 => ok 7200000000
+wait 1000000
+disarm => 7201000000
+end 300000000 => 7201000000
+arm hold=5000000 => ok 7501000000
+wait 6000000
+disarm => 7507000000
+end 1 => 7507000000
+= arm 7200000000..7201000000 7501000000..7506026000
+= fire -
+
+# and a shot of 70 seconds
+channel tick=1000 start=7200000500
+arm hold=5000000 => ok 7200000500
+wait 1
+fire for=70000000 => ok 7270001000
+end 1 => 7270001000
+= arm 7200000500..7270001000
+= fire 7200000501..7270001000
+
+# a release that is due at the tick that sees the event does not begin
+channel tick=10 mode=12
+arm hold=5 => ok 0
+wait 3
+disarm => 3
+end 17 => 3
+arm hold=40 => -
+disarm => -
+end 1 => -
+= arm 0..3
+= fire -
+= mode 20
+
+# the same at the time of the event
+channel tick=10 mode=30
+arm hold=5 => ok 0
+fire for=5 => ok 20
+end 10 => 20
+arm hold=40 => -
+disarm => -
+end 1 => -
+= arm 0..20
+= fire 0..20
+= mode 30
+
+# and for the first release
+channel tick=10 start=20 mode=15
+arm hold=5 => -
+disarm => -
+end 1 => -
+= arm -
+= fire -
+= mode 20
+
+# with a tick of 1ms in units of a microsecond
+channel tick=1000 band=100 start=5000 mode=4001
+arm hold=7000 => -
+wait 100 => -
+fire for=3000 => -
+end 1 => -
+= arm -
+= fire -
+= mode 5000
+
+# the third one
+channel tick=5 mode=33
+arm hold=5 => ok 0
+disarm => 0
+end 15 => 0
+arm hold=5 => ok 15
+disarm => 15
+end 20 => 15
+arm hold=5 => -
+disarm => -
+end 1 => -
+= arm -
+= fire -
+= mode 35
+
+# a unit later it would be gone as well
+channel tick=10 mode=12
+arm hold=5 => ok 0
+disarm => 0
+end 21 => 0
+arm hold=5 => -
+disarm => -
+end 1 => -
+= arm -
+= fire -
+= mode 20
+
+# the next mode has `arms` for it too: the change comes at once, and the task goes on
+channel tick=10 mode=12 stays
+arm hold=40 => ok 0
+wait 17
+disarm => 17
+end 1 => 17
+arm hold=40 => ok 18
+wait 3
+fire for=15 => ok 50
+end 1 => 50
+= arm 0..17 18..50
+= fire 21..50
+= mode 20
+
+# and no release of it is held up
+channel tick=10 mode=12 stays
+arm hold=40 => ok 0
+wait 21
+disarm => 21
+end 2 => 21
+arm hold=40 => ok 23
+disarm => 23
+end 1 => 23
+= arm 0..21
+= fire -
+= mode 20
+
+# a switch in the place of the arm pin
+channel tick=10 switch
+arm hold=40 => ok 0
+wait 17
+fire for=15 => ok 40
+end 1 => 40
+= arm -
+= fire 17..40
+
+channel tick=2 band=200 switch
+arm hold=1 => ok 0
+fire for=1 => ok 4
+end 1 => 4
+= arm -
+= fire 0..4
+
+channel tick=10 start=18 mode=56 stays fault=34
+arm hold=36 => ok 18
+wait 6
+wait 50 => reset 34
+fire for=20 => -
+end 17 => -
+= arm 18..34
+= fire -
+= mode -
+
+channel tick=10 band=100 start=13
+arm hold=29 => ok 13
+fire for=10 => ok 40
+arm hold=5 => Used 40
+disarm => skipped
+end 3 => 40
+= arm 13..40
+= fire 13..40
+
+channel tick=10 band=100 start=10 mode=20 stays fault=89
+arm hold=25 => ok 10
+wait 0
+wait 30
+fire for=18 => ok 70
+end 6 => 70
+= arm 10..70
+= fire 40..70
+= mode 20
+
+channel tick=10 start=20
+arm hold=5 => ok 20
+disarm => 20
+arm hold=22 => ok 20
+wait 0
+fire for=11 => ok 50
+end 0 => 50
+= arm 20..50
+= fire 20..50
+
+channel tick=10 band=2500 start=7
+arm hold=19 => ok 7
+wait 17
+fire for=8 => ok 40
+wait 15
+end 18 => 55
+= arm 7..40
+= fire 24..40
+
+channel tick=5 start=8 fault=59
+wait 7
+arm hold=2 => ok 15
+wait 0
+wait 10
+disarm => 25
+end 2 => 25
+= arm 15..25
+= fire -
+
+channel tick=10 mode=29 stays
+arm hold=9 => ok 0
+wait 20
+fire for=30 => Lapsed 20
+end 18 => 20
+arm hold=10 => ok 38
+wait 1
+fire for=16 => ok 60
+end 1 => 60
+= arm 0..20 38..60
+= fire 39..60
+= mode 30
+
+channel tick=10 band=100 start=14 switch
+arm hold=21 => ok 14
+wait 1
+fire for=9 => ok 30
+end 12 => 30
+= arm -
+= fire 15..30
+
+channel tick=1 band=2500 start=1
+arm hold=7 => ok 1
+disarm => 1
+end 1 => 1
+arm hold=5 => ok 2
+wait 1
+disarm => 3
+wait 0
+end 1 => 3
+= arm 2..3
+= fire -
+
+channel tick=10 band=1000 start=20 switch fault=77
+wait 20
+arm hold=43 => ok 40
+fire for=10 => ok 70
+end 1 => 70
+arm hold=29 => Used 71
+wait 13 => skipped
+fire for=29 => skipped
+end 2 => 71
+= arm -
+= fire 40..70
+
+channel tick=5 band=2500 start=2 mode=71 stays
+arm hold=23 => ok 2
+wait 35
+disarm => 37
+end 1 => 37
+arm hold=16 => ok 38
+disarm => 38
+end 1 => 38
+= arm 2..35
+= fire -
+= mode 75
+
+channel tick=1 band=100 start=2
+arm hold=5 => ok 2
+wait 0
+fire for=3 => ok 7
+end 3 => 7
+arm hold=8 => Used 10
+wait 0 => skipped
+fire for=1 => skipped
+end 1 => 10
+= arm 2..7
+= fire 2..7
+
+channel tick=5 band=200 start=1
+wait 1
+arm hold=13 => ok 2
+wait 20
+fire for=15 => Lapsed 22
+end 1 => 22
+= arm 2..20
+= fire -
+
+channel tick=1 band=1000 start=2 mode=13 fault=42
+arm hold=1 => ok 2
+fire for=1 => ok 5
+end 2 => 5
+= arm 2..5
+= fire 2..5
+= mode 13
+
+channel tick=10 fault=170
+wait 1
+arm hold=37 => ok 1
+disarm => 1
+end 2 => 1
+arm hold=25 => ok 3
+fire for=24 => ok 40
+end 1 => 40
+= arm 3..40
+= fire 3..40
+
+channel tick=10 band=1000 start=16 switch fault=92
+arm hold=28 => ok 16
+wait 25
+disarm => 41
+end 0 => 41
+arm hold=5 => ok 41
+wait 0
+fire for=13 => ok 70
+end 0 => 70
+= arm -
+= fire 41..70
+
+channel tick=5 band=2500 start=1
+arm hold=5 => ok 1
+wait 19
+fire for=16 => Lapsed 20
+end 1 => 20
+= arm 1..15
+= fire -
+
+channel tick=2 band=1000 start=3 fault=47
+wait 1
+arm hold=8 => ok 4
+wait 1
+disarm => 5
+end 1 => 5
+arm hold=3 => ok 6
+fire for=7 => ok 16
+end 1 => 16
+= arm 4..5 6..16
+= fire 6..16
+
+channel tick=10 band=1000 start=1 fault=81
+arm hold=6 => ok 1
+wait 25
+wait 33
+fire for=30 => Lapsed 59
+end 23 => 59
+= arm 1..20
+= fire -
+
+channel tick=2 band=200 start=4
+wait 1
+arm hold=13 => ok 5
+wait 1
+fire for=3 => ok 12
+end 1 => 12
+= arm 5..12
+= fire 6..12
+
+channel tick=5 band=2500 start=9 mode=45 stays fault=47
+arm hold=8 => ok 9
+wait 10
+disarm => 19
+end 6 => 19
+arm hold=20 => ok 25
+wait 30 => reset 47
+fire for=15 => -
+end 0 => -
+= arm 9..19 25..47
+= fire -
+= mode 45
+
+channel tick=10 band=200 start=3 fault=66
+wait 1
+arm hold=35 => ok 4
+wait 0
+fire for=17 => ok 30
+end 0 => 30
+= arm 4..30
+= fire 4..30
+
+channel tick=10 band=200 start=15
+arm hold=24 => ok 15
+wait 33
+fire for=2 => ok 60
+end 23 => 60
+= arm 15..60
+= fire 48..60
+
+channel tick=10 band=200 start=11
+wait 1
+arm hold=18 => ok 12
+wait 17
+wait 1
+fire for=18 => ok 60
+end 6 => 60
+= arm 12..60
+= fire 30..60
+
+channel tick=5 start=1 switch fault=54
+wait 0
+arm hold=16 => ok 1
+fire for=8 => ok 15
+end 1 => 15
+= arm -
+= fire 1..15
+
+channel tick=10000 band=0 start=0
+arm hold=61605807 => ok 0
+wait 21858158
+fire for=73957 => ok 21940000
+end 1 => 21940000
+= arm 0..21940000
+= fire 21858158..21940000
+
+channel tick=10 band=200 start=11 switch
+arm hold=23 => ok 11
+wait 1
+disarm => 12
+end 1 => 12
+arm hold=6 => ok 13
+wait 25
+wait 0
+fire for=15 => Lapsed 38
+end 13 => 38
+= arm -
+= fire -
+
+channel tick=5 start=1 mode=63 stays fault=69
+wait 0
+arm hold=12 => ok 1
+wait 1
+disarm => 2
+end 1 => 2
+arm hold=4 => ok 3
+disarm => 3
+end 1 => 3
+= arm 1..2
+= fire -
+= mode 65
+
+channel tick=2 start=2
+wait 1
+arm hold=4 => ok 3
+fire for=3 => ok 8
+end 1 => 8
+= arm 3..8
+= fire 3..8
+
+channel tick=10 band=2500 start=15 switch
+arm hold=28 => ok 15
+wait 0
+wait 1
+fire for=18 => ok 50
+end 0 => 50
+= arm -
+= fire 16..50
+
+channel tick=10 band=2500 start=12 switch fault=106
+arm hold=29 => ok 12
+wait 18
+fire for=13 => ok 60
+end 1 => 60
+= arm -
+= fire 30..60
+
+channel tick=1 start=2 switch fault=32
+arm hold=1 => ok 2
+wait 0
+disarm => 2
+wait 1
+arm hold=5 => ok 3
+wait 0
+fire for=1 => ok 5
+end 5 => 5
+= arm -
+= fire 3..5
+
+channel tick=5 band=2500 start=4
+arm hold=5 => ok 4
+wait 1
+fire for=10 => ok 25
+end 4 => 25
+= arm 4..25
+= fire 5..25
+
+channel tick=5 band=100 start=2 mode=66
+wait 2
+arm hold=17 => ok 4
+fire for=14 => ok 20
+end 9 => 20
+arm hold=5 => Used 29
+wait 0 => skipped
+disarm => skipped
+end 10 => 29
+= arm 4..20
+= fire 4..20
+= mode 70
+
+channel tick=10 band=200 start=19 fault=103
+wait 0
+arm hold=13 => ok 19
+wait 16
+disarm => 35
+arm hold=40 => ok 35
+wait 60
+fire for=27 => Lapsed 95
+end 23 => 95
+= arm 19..35 35..90
+= fire -
+
+channel tick=10 band=1000 start=9
+wait 1
+arm hold=42 => ok 10
+wait 0
+fire for=4 => ok 30
+wait 0
+end 11 => 30
+= arm 10..30
+= fire 10..30
+
+channel tick=10 start=5
+arm hold=18 => ok 5
+wait 0
+fire for=12 => ok 30
+end 1 => 30
+arm hold=35 => Used 31
+wait 6 => skipped
+fire for=3 => skipped
+end 1 => 31
+= arm 5..30
+= fire 5..30
+
+channel tick=10 start=1
+wait 18
+arm hold=23 => ok 19
+wait 1
+disarm => 20
+end 0 => 20
+= arm 19..20
+= fire -
+
+channel tick=10 band=1000 start=12 switch
+arm hold=14 => ok 12
+wait 29
+fire for=31 => Lapsed 41
+end 0 => 41
+= arm -
+= fire -
+
+channel tick=5 start=3 fault=90
+arm hold=17 => ok 3
+disarm => 3
+end 0 => 3
+arm hold=25 => ok 3
+wait 19
+wait 4
+disarm => 26
+end 1 => 26
+= arm 3..26
+= fire -
+
+channel tick=10000 band=200 start=0
+arm hold=69568764 => ok 0
+wait 42147814
+fire for=67553858 => ok 111060000
+end 1 => 111060000
+= arm 0..111060000
+= fire 42147814..111060000
+
+channel tick=10000 band=0 start=6725162755
+arm hold=88630928 => ok 6725162755
+wait 88630928
+fire for=89157 => ok 6813890000
+end 1 => 6813890000
+= arm 6725162755..6813890000
+= fire 6813793683..6813890000
+
+channel tick=1 band=2500 start=2 switch fault=20
+arm hold=3 => ok 2
+wait 3
+wait 3
+fire for=2 => Lapsed 8
+end 2 => 8
+= arm -
+= fire -
+
+channel tick=5 start=3 fault=65
+arm hold=21 => ok 3
+fire for=11 => ok 20
+arm hold=12 => Used 20
+wait 1 => skipped
+fire for=6 => skipped
+end 1 => 20
+= arm 3..20
+= fire 3..20
+
+channel tick=2 start=2 fault=7
+arm hold=12 => ok 2
+wait 6 => reset 7
+wait 13 => -
+fire for=1 => -
+end 1 => -
+= arm 2..7
+= fire -
+
+channel tick=5 band=100 start=8
+wait 10
+arm hold=11 => ok 18
+wait 1
+fire for=15 => ok 40
+end 1 => 40
+= arm 18..40
+= fire 19..40
+
+channel tick=2 band=1000 mode=23 stays
+arm hold=6 => ok 0
+wait 8
+fire for=2 => ok 14
+end 5 => 14
+arm hold=6 => Used 19
+fire for=3 => skipped
+end 7 => 19
+= arm 0..14
+= fire 8..14
+= mode 24
+
+channel tick=10 band=1000 start=5 switch mode=45 stays
+arm hold=38 => ok 5
+wait 0
+wait 50
+fire for=24 => ok 90
+end 4 => 90
+= arm -
+= fire 55..90
+= mode 50
+
+channel tick=1
+arm hold=9 => ok 0
+wait 5
+fire for=2 => ok 8
+wait 1
+end 0 => 9
+= arm 0..8
+= fire 5..8
+
+channel tick=10 band=200 start=17 fault=35
+arm hold=16 => ok 17
+wait 5
+fire for=16 => reset 35
+end 0 => -
+= arm 17..35
+= fire 22..35
+
+channel tick=10 start=1 mode=17 stays fault=198
+arm hold=28 => ok 1
+wait 32
+fire for=10 => ok 50
+end 22 => 50
+= arm 1..50
+= fire 33..50
+= mode 20
+
+channel tick=10 start=15 switch
+arm hold=19 => ok 15
+fire for=24 => ok 50
+end 16 => 50
+= arm -
+= fire 15..50
+
+channel tick=2 band=200 start=2 mode=29 fault=28
+wait 1
+arm hold=6 => ok 3
+wait 4
+fire for=6 => ok 16
+end 0 => 16
+= arm 3..16
+= fire 7..16
+= mode -
+
+channel tick=5 start=7 mode=11 stays
+arm hold=22 => ok 7
+wait 3
+wait 30
+fire for=2 => Lapsed 40
+end 1 => 40
+= arm 7..35
+= fire -
+= mode 15
+
+channel tick=5 band=200 start=7 mode=19 stays
+arm hold=22 => ok 7
+wait 1
+fire for=7 => ok 20
+wait 0
+end 4 => 20
+= arm 7..20
+= fire 8..20
+= mode 20
+
+channel tick=10 band=100 mode=2 stays
+arm hold=40 => ok 0
+wait 1
+fire for=28 => ok 40
+end 7 => 40
+arm hold=8 => Used 47
+fire for=28 => skipped
+end 0 => 47
+= arm 0..40
+= fire 1..40
+= mode 10
+
+channel tick=5 band=1000 switch
+arm hold=2 => ok 0
+wait 9
+disarm => 9
+end 7 => 9
+= arm -
+= fire -
+
+channel tick=10 band=200 start=8 switch mode=48 fault=150
+arm hold=7 => ok 8
+disarm => 8
+arm hold=42 => ok 8
+fire for=25 => ok 40
+end 1 => 40
+arm hold=42 => Used 41
+wait 6 => skipped
+disarm => skipped
+wait 19 => skipped
+end 0 => 41
+= arm -
+= fire 8..40
+= mode 50
+
+channel tick=10 start=6 mode=64 stays
+wait 1
+arm hold=16 => ok 7
+wait 0
+wait 0
+fire for=1 => ok 20
+end 0 => 20
+= arm 7..20
+= fire 7..20
+= mode 70
+
+channel tick=10 band=200 start=3
+arm hold=37 => ok 3
+wait 27
+wait 9
+fire for=23 => ok 70
+end 1 => 70
+arm hold=16 => Used 71
+fire for=9 => skipped
+end 12 => 71
+= arm 3..70
+= fire 39..70
+
+channel tick=2 start=1
+arm hold=9 => ok 1
+wait 5
+fire for=1 => ok 10
+wait 0
+end 0 => 10
+= arm 1..10
+= fire 6..10
+
+channel tick=1 start=1
+arm hold=5 => ok 1
+wait 1
+fire for=3 => ok 6
+end 1 => 6
+wait 7
+arm hold=9 => Used 14
+disarm => skipped
+end 1 => 14
+= arm 1..6
+= fire 2..6
+
+channel tick=10 band=1000 start=4 switch
+arm hold=38 => ok 4
+wait 1
+fire for=15 => ok 30
+end 5 => 30
+= arm -
+= fire 5..30
+
+channel tick=1 band=100 start=2 switch mode=11 stays
+arm hold=9 => ok 2
+wait 1
+fire for=3 => ok 8
+end 2 => 8
+= arm -
+= fire 3..8
+= mode 11
+
+channel tick=2 band=100 start=2 mode=38 stays fault=24
+arm hold=7 => ok 2
+wait 7
+wait 9
+disarm => 18
+end 4 => 18
+= arm 2..12
+= fire -
+= mode -
+
+channel tick=10 band=100 start=4 switch
+arm hold=9 => ok 4
+wait 21
+wait 10
+fire for=31 => Lapsed 35
+end 6 => 35
+arm hold=39 => ok 41
+wait 18
+fire for=2 => ok 70
+end 0 => 70
+= arm -
+= fire 59..70
+
+channel tick=10 start=1 mode=81 stays
+arm hold=20 => ok 1
+wait 1
+fire for=5 => ok 20
+end 1 => 20
+= arm 1..20
+= fire 2..20
+= mode 90
+
+channel tick=10 band=100 start=16
+arm hold=6 => ok 16
+disarm => 16
+wait 1
+end 13 => 17
+arm hold=44 => ok 30
+fire for=5 => ok 50
+end 1 => 50
+= arm 30..50
+= fire 30..50
+
+channel tick=10 band=200 start=4 fault=118
+arm hold=22 => ok 4
+wait 1
+disarm => 5
+end 15 => 5
+arm hold=14 => ok 20
+wait 0
+wait 30
+fire for=24 => Lapsed 50
+end 0 => 50
+= arm 4..5 20..50
+= fire -
+
+channel tick=5 start=1 mode=56 stays
+arm hold=3 => ok 1
+fire for=8 => ok 15
+arm hold=8 => Used 15
+fire for=14 => skipped
+end 1 => 15
+arm hold=3 => Used 16
+wait 1 => skipped
+fire for=2 => skipped
+end 2 => 16
+= arm 1..15
+= fire 1..15
+= mode 60
+
+channel tick=5 band=100 start=6 fault=16
+arm hold=13 => ok 6
+wait 4
+fire for=2 => reset 16
+end 1 => -
+= arm 6..16
+= fire 10..16
+
+channel tick=5 band=100 start=9 mode=45 fault=69
+arm hold=9 => ok 9
+fire for=8 => ok 20
+wait 12
+end 4 => 32
+arm hold=18 => Used 36
+wait 0 => skipped
+fire for=12 => skipped
+end 1 => 36
+= arm 9..20
+= fire 9..20
+= mode 45
+
+channel tick=10 band=1000 start=16
+arm hold=36 => ok 16
+wait 0
+wait 1
+disarm => 17
+wait 3
+end 1 => 20
+= arm 16..17
+= fire -
+
+channel tick=10 start=17 mode=71
+arm hold=3 => ok 17
+fire for=18 => ok 40
+end 1 => 40
+arm hold=25 => Used 41
+wait 1 => skipped
+fire for=21 => skipped
+wait 5 => skipped
+end 3 => 41
+= arm 17..40
+= fire 17..40
+= mode 80
+
+channel tick=10 band=1000 start=2 fault=174
+arm hold=17 => ok 2
+wait 1
+wait 0
+disarm => 3
+end 14 => 3
+= arm 2..3
+= fire -
+
+channel tick=5 start=9 mode=9
+arm hold=1 => ok 9
+wait 0
+fire for=3 => ok 15
+wait 1
+end 0 => 16
+= arm 9..15
+= fire 9..15
+= mode 20
+
+channel tick=1 start=2
+wait 0
+arm hold=8 => ok 2
+wait 5
+wait 8
+fire for=3 => Lapsed 15
+end 0 => 15
+= arm 2..11
+= fire -
+
+channel tick=2 band=2500 start=2 switch
+arm hold=8 => ok 2
+fire for=1 => ok 6
+end 0 => 6
+arm hold=3 => Used 6
+disarm => skipped
+end 1 => 6
+= arm -
+= fire 2..6
+
+channel tick=10 band=2500 start=13
+arm hold=1 => ok 13
+fire for=6 => ok 30
+end 4 => 30
+= arm 13..30
+= fire 13..30
+
+channel tick=1 band=100 mode=8 fault=39
+arm hold=9 => ok 0
+wait 0
+wait 11
+fire for=2 => Lapsed 11
+end 0 => 11
+= arm 0..11
+= fire -
+= mode 12
+
+channel tick=1 start=2 mode=30
+arm hold=2 => ok 2
+fire for=3 => ok 6
+end 0 => 6
+= arm 2..6
+= fire 2..6
+= mode 30
+
+channel tick=10 band=1000 start=9
+arm hold=32 => ok 9
+wait 29
+fire for=15 => ok 60
+end 0 => 60
+= arm 9..60
+= fire 38..60
+
+channel tick=10 band=100 start=11
+arm hold=42 => ok 11
+wait 0
+wait 7
+fire for=21 => ok 50
+end 1 => 50
+= arm 11..50
+= fire 18..50
+
+channel tick=1
+wait 0
+arm hold=8 => ok 0
+wait 5
+wait 8
+disarm => 13
+end 0 => 13
+= arm 0..9
+= fire -
+
+channel tick=5 band=200 start=2 fault=42
+arm hold=11 => ok 2
+wait 15
+disarm => 17
+end 0 => 17
+= arm 2..17
+= fire -
+
+channel tick=1 start=2 mode=9
+arm hold=7 => ok 2
+wait 7
+disarm => 9
+end 2 => 9
+= arm 2..9
+= fire -
+= mode 10
+
+channel tick=5 band=2500 start=10
+arm hold=19 => ok 10
+wait 0
+wait 7
+fire for=2 => ok 25
+end 12 => 25
+arm hold=25 => Used 37
+disarm => skipped
+end 10 => 37
+= arm 10..25
+= fire 17..25
+
+channel tick=2 fault=54
+arm hold=3 => ok 0
+disarm => 0
+end 1 => 0
+wait 2
+arm hold=12 => ok 3
+fire for=4 => ok 8
+wait 1
+end 6 => 9
+= arm 3..8
+= fire 3..8
+
+channel tick=10 start=5 mode=133
+wait 15
+arm hold=13 => ok 20
+disarm => 20
+end 18 => 20
+wait 18
+arm hold=31 => ok 56
+wait 12
+fire for=12 => ok 90
+end 2 => 90
+= arm 56..90
+= fire 68..90
+= mode 140
+
+channel tick=1 band=2500 start=2 switch mode=17 stays
+arm hold=2 => ok 2
+wait 0
+wait 3
+disarm => 5
+arm hold=6 => ok 5
+wait 1
+disarm => 6
+end 3 => 6
+= arm -
+= fire -
+= mode 17
+
+channel tick=1 band=1000 start=2 mode=26 stays fault=30
+arm hold=8 => ok 2
+wait 0
+wait 1
+disarm => 3
+wait 5
+end 4 => 8
+= arm 2..3
+= fire -
+= mode 26
+
+channel tick=10 band=2500 start=3 mode=68 stays fault=155
+arm hold=22 => ok 3
+wait 1
+fire for=12 => ok 30
+arm hold=34 => Used 30
+wait 60 => skipped
+fire for=10 => skipped
+end 11 => 30
+= arm 3..30
+= fire 4..30
+= mode 70
+
+channel tick=10 band=1000 start=12
+arm hold=24 => ok 12
+fire for=24 => ok 50
+arm hold=17 => Used 50
+wait 1 => skipped
+fire for=6 => skipped
+end 20 => 50
+= arm 12..50
+= fire 12..50
+
+channel tick=10 band=1000 start=7
+arm hold=14 => ok 7
+wait 11
+wait 1
+wait 29
+fire for=6 => Lapsed 48
+end 0 => 48
+= arm 7..30
+= fire -
+
+channel tick=2 start=1
+arm hold=13 => ok 1
+fire for=3 => ok 6
+wait 9
+end 1 => 15
+= arm 1..6
+= fire 1..6
+
+channel tick=2 band=1000 mode=29 stays
+arm hold=2 => ok 0
+disarm => 0
+end 0 => 0
+wait 4
+arm hold=6 => ok 4
+wait 1
+wait 10
+disarm => 15
+end 0 => 15
+= arm 4..14
+= fire -
+= mode 30
+
+channel tick=1 start=2 fault=47
+arm hold=2 => ok 2
+wait 2
+fire for=4 => ok 9
+end 0 => 9
+arm hold=4 => Used 9
+wait 0 => skipped
+fire for=4 => skipped
+end 1 => 9
+= arm 2..9
+= fire 4..9
+
+channel tick=5 band=200 start=6
+arm hold=2 => ok 6
+wait 14
+wait 0
+fire for=12 => Lapsed 20
+end 1 => 20
+arm hold=15 => ok 21
+wait 1
+fire for=3 => ok 30
+end 5 => 30
+= arm 6..15 21..30
+= fire 22..30
+
+channel tick=2 start=2 mode=12 stays fault=26
+arm hold=10 => ok 2
+wait 3
+wait 1
+fire for=7 => ok 16
+end 1 => 16
+= arm 2..16
+= fire 6..16
+= mode 12
+
+channel tick=10 band=100 start=15
+arm hold=32 => ok 15
+wait 50
+fire for=19 => Lapsed 65
+end 0 => 65
+= arm 15..60
+= fire -
+
+channel tick=2 band=100 start=4 mode=32 stays fault=41
+wait 7
+arm hold=2 => ok 11
+wait 8
+fire for=3 => Lapsed 19
+end 6 => 19
+= arm 11..16
+= fire -
+= mode 32
+
+channel tick=1 band=200 start=1 mode=9
+wait 2
+arm hold=5 => ok 3
+wait 6
+fire for=2 => ok 13
+end 1 => 13
+= arm 3..13
+= fire 9..13
+= mode 14
+
+channel tick=5 band=2500 start=1
+arm hold=10 => ok 1
+wait 18
+fire for=4 => ok 25
+wait 3
+end 2 => 28
+= arm 1..25
+= fire 19..25
+
+channel tick=10 start=8
+wait 1
+arm hold=15 => ok 9
+wait 24
+wait 23
+fire for=14 => Lapsed 56
+end 1 => 56
+= arm 9..30
+= fire -
+
+channel tick=2 start=2 mode=40 stays
+wait 3
+arm hold=11 => ok 5
+wait 14
+fire for=6 => Lapsed 19
+end 7 => 19
+= arm 5..18
+= fire -
+= mode 40
+
+channel tick=1000 band=0 start=13718497788
+arm hold=742586 => ok 13718497788
+wait 743522
+disarm => 13719241310
+end 1 => 13719241310
+= arm 13718497788..13719241000
+= fire -
+
+channel tick=1 band=200 switch fault=55
+wait 3
+arm hold=1 => ok 3
+wait 6
+wait 0
+disarm => 9
+end 0 => 9
+arm hold=3 => ok 9
+fire for=2 => ok 13
+end 0 => 13
+= arm -
+= fire 9..13
+
+channel tick=1 band=100 start=2
+arm hold=8 => ok 2
+wait 6
+fire for=4 => ok 14
+end 0 => 14
+= arm 2..14
+= fire 8..14
+
+channel tick=5 band=200 start=4
+arm hold=6 => ok 4
+wait 4
+fire for=15 => ok 30
+wait 19
+end 4 => 49
+= arm 4..30
+= fire 8..30
+
+channel tick=10 start=12
+arm hold=28 => ok 12
+fire for=6 => ok 30
+end 17 => 30
+= arm 12..30
+= fire 12..30
+
+channel tick=1 band=2500 start=1 mode=9
+wait 1
+arm hold=1 => ok 2
+wait 2
+fire for=3 => ok 9
+end 0 => 9
+= arm 2..9
+= fire 4..9
+= mode 10
+
+channel tick=1 band=1000 start=1
+arm hold=7 => ok 1
+wait 0
+wait 0
+fire for=4 => ok 7
+end 1 => 7
+= arm 1..7
+= fire 1..7
+
+channel tick=1
+wait 0
+arm hold=5 => ok 0
+disarm => 0
+arm hold=2 => ok 0
+fire for=2 => ok 3
+wait 4
+end 0 => 7
+= arm 0..3
+= fire 0..3
+
+channel tick=1 start=1 mode=18 stays
+wait 0
+arm hold=8 => ok 1
+wait 1
+fire for=4 => ok 7
+end 1 => 7
+= arm 1..7
+= fire 2..7
+= mode 18
+
+channel tick=5 band=100 start=5 switch
+wait 17
+arm hold=2 => ok 22
+wait 1
+fire for=10 => ok 40
+end 1 => 40
+= arm -
+= fire 23..40
+
+channel tick=10 start=4 mode=13
+wait 14
+arm hold=21 => ok 18
+wait 14
+fire for=28 => ok 70
+wait 14
+end 1 => 84
+= arm 18..70
+= fire 32..70
+= mode 90
+
+channel tick=5 band=100 mode=58
+arm hold=7 => ok 0
+wait 10
+disarm => 10
+end 2 => 10
+= arm 0..10
+= fire -
+= mode 60
+
+channel tick=1000 band=200 start=2879869358
+arm hold=598624 => ok 2879869358
+wait 600810
+fire for=55049 => ok 2880528000
+end 1 => 2880528000
+= arm 2879869358..2880528000
+= fire 2880470168..2880528000
+
+channel tick=10 band=200 start=16 fault=195
+arm hold=39 => ok 16
+wait 1
+wait 40
+fire for=3 => ok 70
+end 11 => 70
+= arm 16..70
+= fire 57..70
+
+channel tick=5 band=200 start=3 mode=38 stays fault=16
+arm hold=5 => ok 3
+wait 0
+disarm => 3
+end 8 => 3
+= arm -
+= fire -
+= mode -
+
+channel tick=1 mode=2 stays
+wait 3
+arm hold=6 => ok 3
+wait 5
+wait 1
+disarm => 9
+end 0 => 9
+= arm 3..9
+= fire -
+= mode 2
+
+channel tick=10 band=100 start=10 mode=58 stays
+arm hold=25 => ok 10
+wait 8
+fire for=28 => ok 50
+end 1 => 50
+= arm 10..50
+= fire 18..50
+= mode 60
+
+channel tick=10 band=200 start=9
+arm hold=17 => ok 9
+fire for=26 => ok 40
+end 0 => 40
+= arm 9..40
+= fire 9..40
+
+channel tick=10 start=6
+wait 0
+arm hold=27 => ok 6
+wait 1
+disarm => 7
+end 1 => 7
+= arm 6..7
+= fire -
+
+channel tick=5 start=5 mode=48
+wait 12
+arm hold=20 => ok 17
+fire for=11 => ok 35
+end 5 => 35
+arm hold=19 => Used 40
+wait 15 => skipped
+disarm => skipped
+end 6 => 40
+= arm 17..35
+= fire 17..35
+= mode 50
+
+channel tick=2 band=1000 switch
+wait 3
+arm hold=8 => ok 3
+fire for=6 => ok 12
+end 1 => 12
+= arm -
+= fire 3..12
+
+channel tick=2 band=2500 start=3
+wait 1
+arm hold=3 => ok 4
+wait 5
+fire for=7 => ok 20
+end 6 => 20
+= arm 4..20
+= fire 9..20
+
+channel tick=1 start=2
+arm hold=8 => ok 2
+wait 1
+fire for=3 => ok 7
+end 0 => 7
+= arm 2..7
+= fire 3..7
+
+channel tick=5 start=4 fault=106
+arm hold=4 => ok 4
+wait 1
+fire for=13 => ok 25
+end 1 => 25
+= arm 4..25
+= fire 5..25
+
+channel tick=10 start=16
+arm hold=43 => ok 16
+wait 1
+wait 7
+fire for=22 => ok 60
+end 9 => 60
+= arm 16..60
+= fire 24..60
+
+channel tick=10 band=100 start=4 switch mode=82
+wait 32
+arm hold=12 => ok 36
+wait 0
+fire for=25 => ok 70
+end 17 => 70
+= arm -
+= fire 36..70
+= mode 90
+
+channel tick=1 band=1000 start=1 fault=12
+arm hold=6 => ok 1
+wait 4
+fire for=1 => ok 8
+end 0 => 8
+= arm 1..8
+= fire 5..8
+
+channel tick=10 band=200 start=8 switch
+arm hold=9 => ok 8
+disarm => 8
+end 11 => 8
+wait 8
+arm hold=34 => ok 27
+wait 11
+fire for=1 => ok 50
+end 0 => 50
+= arm -
+= fire 38..50
+
+channel tick=10 start=6 switch
+arm hold=26 => ok 6
+wait 0
+disarm => 6
+end 10 => 6
+arm hold=34 => ok 16
+fire for=20 => ok 40
+end 3 => 40
+= arm -
+= fire 16..40
+
+channel tick=2 band=200 start=3
+arm hold=8 => ok 3
+wait 5
+disarm => 8
+end 6 => 8
+= arm 3..8
+= fire -
+
+channel tick=10000 band=100 start=9758170492
+arm hold=666238 => ok 9758170492
+wait 132717
+disarm => 9758303209
+end 1 => 9758303209
+= arm 9758170492..9758303209
+= fire -
+
+channel tick=2 start=1
+arm hold=8 => ok 1
+wait 1
+fire for=6 => ok 10
+end 2 => 10
+arm hold=5 => Used 12
+disarm => skipped
+wait 3 => skipped
+end 0 => 12
+= arm 1..10
+= fire 2..10
+
+channel tick=10000 band=100 start=0 fault=287027
+arm hold=465386 => ok 0
+wait 468343 => reset 287027
+fire for=80760 => -
+end 1 => -
+= arm 0..287027
+= fire -
+
+channel tick=5 band=2500 start=10
+wait 0
+arm hold=13 => ok 10
+fire for=16 => ok 35
+end 2 => 35
+= arm 10..35
+= fire 10..35
+
+channel tick=10 band=2500 start=14 mode=86
+arm hold=30 => ok 14
+wait 10
+fire for=6 => ok 40
+end 0 => 40
+= arm 14..40
+= fire 24..40
+= mode 90
+
+channel tick=1 band=100
+wait 1
+arm hold=4 => ok 1
+wait 0
+disarm => 1
+end 1 => 1
+= arm -
+= fire -
+
+channel tick=2 band=2500 start=2 fault=46
+arm hold=8 => ok 2
+wait 0
+fire for=6 => ok 12
+end 0 => 12
+arm hold=8 => Used 12
+wait 8 => skipped
+fire for=5 => skipped
+end 2 => 12
+= arm 2..12
+= fire 2..12
+
+channel tick=10 start=10
+arm hold=38 => ok 10
+wait 10
+wait 1
+fire for=3 => ok 40
+end 16 => 40
+= arm 10..40
+= fire 21..40
+
+channel tick=1 band=2500 start=2 switch fault=26
+arm hold=9 => ok 2
+fire for=2 => ok 6
+end 1 => 6
+wait 0
+arm hold=2 => Used 7
+fire for=1 => skipped
+end 0 => 7
+= arm -
+= fire 2..6
+
+channel tick=1 band=200 start=2 fault=13
+arm hold=2 => ok 2
+disarm => 2
+end 5 => 2
+wait 0
+arm hold=3 => ok 7
+wait 0
+wait 0
+fire for=2 => ok 11
+end 0 => 11
+= arm 7..11
+= fire 7..11
+
+channel tick=10000 band=0 start=16293389714
+arm hold=536464 => ok 16293389714
+wait 545958
+fire for=547670 => Lapsed 16293935672
+end 1 => 16293935672
+= arm 16293389714..16293930000
+= fire -
+
+channel tick=10 band=100 start=20
+arm hold=26 => ok 20
+wait 0
+fire for=22 => ok 60
+end 18 => 60
+arm hold=20 => Used 78
+wait 30 => skipped
+fire for=14 => skipped
+end 1 => 78
+= arm 20..60
+= fire 20..60
+
+channel tick=10 band=2500 start=7 fault=33
+arm hold=34 => ok 7
+wait 0
+disarm => 7
+end 0 => 7
+= arm -
+= fire -
+
+channel tick=10000 band=100 start=3967693967
+arm hold=62414839 => ok 3967693967
+wait 25203163
+disarm => 3992897130
+end 1 => 3992897130
+= arm 3967693967..3992897130
+= fire -
+
+channel tick=1000 band=100 start=0
+arm hold=87461318 => ok 0
+wait 87461318
+fire for=743874 => ok 88214000
+end 1 => 88214000
+= arm 0..88214000
+= fire 87461318..88214000
+
+channel tick=1 band=200 start=1
+arm hold=1 => ok 1
+wait 4
+wait 0
+fire for=2 => Lapsed 5
+end 1 => 5
+= arm 1..4
+= fire -
+
+channel tick=10000 band=0 start=15457018811
+arm hold=86734488 => ok 15457018811
+wait 86734488
+disarm => 15543753299
+end 1 => 15543753299
+= arm 15457018811..15543753299
+= fire -
+
+channel tick=2 band=100 start=1
+wait 1
+arm hold=6 => ok 2
+wait 4
+wait 3
+disarm => 9
+end 4 => 9
+= arm 2..9
+= fire -
+
+channel tick=5 band=100
+wait 2
+arm hold=25 => ok 2
+disarm => 2
+arm hold=24 => ok 2
+disarm => 2
+end 0 => 2
+= arm -
+= fire -
+
+channel tick=10 band=200 start=14 switch mode=96
+arm hold=10 => ok 14
+wait 1
+wait 29
+fire for=7 => Lapsed 44
+wait 1 => skipped
+end 19 => 44
+= arm -
+= fire -
+= mode 100
+
+channel tick=1 band=100 mode=10 stays
+wait 1
+arm hold=1 => ok 1
+wait 7
+wait 3
+fire for=4 => Lapsed 11
+end 4 => 11
+= arm 1..4
+= fire -
+= mode 10
+
+channel tick=10 start=7 mode=128 stays
+arm hold=15 => ok 7
+wait 28
+wait 23
+disarm => 58
+end 0 => 58
+= arm 7..30
+= fire -
+= mode 130
+
+channel tick=1 start=1 mode=14
+arm hold=3 => ok 1
+fire for=2 => ok 4
+arm hold=2 => Used 4
+wait 5 => skipped
+disarm => skipped
+end 0 => 4
+= arm 1..4
+= fire 1..4
+= mode 14
+
+channel tick=5 start=9
+arm hold=8 => ok 9
+fire for=13 => ok 25
+end 1 => 25
+= arm 9..25
+= fire 9..25
+
+channel tick=1 band=2500 start=2 switch
+wait 5
+arm hold=2 => ok 7
+wait 0
+fire for=3 => ok 12
+end 2 => 12
+= arm -
+= fire 7..12
+
+channel tick=10000 band=100 start=0 mode=73951116 fault=83929927
+arm hold=71192303 => ok 0
+wait 29114802
+fire for=68906715 => reset 83929927
+end 1 => -
+= arm 0..83929927
+= fire 29114802..83929927
+= mode -
+
+channel tick=10000 band=100 start=0
+arm hold=64857264 => ok 0
+wait 14960902
+disarm => 14960902
+end 1 => 14960902
+= arm 0..14960902
+= fire -
+
+channel tick=1 band=2500 start=1
+arm hold=5 => ok 1
+wait 0
+wait 1
+disarm => 2
+end 1 => 2
+= arm 1..2
+= fire -
+
+channel tick=1 band=2500 start=1
+wait 1
+arm hold=7 => ok 2
+wait 1
+wait 9
+disarm => 12
+end 0 => 12
+= arm 2..12
+= fire -
+
+channel tick=10000 band=0 start=0 fault=1083
+arm hold=296284 => ok 0
+wait 296284 => reset 1083
+fire for=65141036 => -
+end 1 => -
+= arm 0..1083
+= fire -
+
+channel tick=1 band=2500 start=1 mode=13 stays fault=4
+wait 1
+arm hold=7 => ok 2
+disarm => 2
+wait 1
+end 1 => 3
+= arm -
+= fire -
+= mode -
+
+channel tick=10 band=2500 start=2
+arm hold=45 => ok 2
+wait 27
+fire for=15 => ok 50
+wait 15
+end 23 => 65
+= arm 2..50
+= fire 29..50
+
+channel tick=5 start=7 switch fault=93
+arm hold=5 => ok 7
+disarm => 7
+end 8 => 7
+arm hold=13 => ok 15
+fire for=9 => ok 30
+wait 1
+end 0 => 31
+= arm -
+= fire 15..30
+
+channel tick=10 start=10
+arm hold=45 => ok 10
+wait 13
+fire for=27 => ok 60
+end 1 => 60
+wait 0
+arm hold=29 => Used 61
+disarm => skipped
+end 13 => 61
+= arm 10..60
+= fire 23..60
+
+channel tick=5 start=10
+arm hold=1 => ok 10
+wait 16
+disarm => 26
+end 11 => 26
+= arm 10..20
+= fire -
+
+channel tick=1 start=1 mode=10 stays fault=35
+arm hold=6 => ok 1
+wait 6
+wait 3
+fire for=1 => Lapsed 10
+end 1 => 10
+= arm 1..8
+= fire -
+= mode 10
+
+channel tick=5 band=100 start=6
+arm hold=20 => ok 6
+wait 10
+wait 29
+fire for=1 => Lapsed 45
+end 7 => 45
+= arm 6..35
+= fire -
+
+channel tick=5 band=1000 start=7
+arm hold=4 => ok 7
+fire for=13 => ok 25
+end 10 => 25
+arm hold=23 => Used 35
+disarm => skipped
+end 0 => 35
+= arm 7..25
+= fire 7..25
+
+channel tick=2 band=200 start=2 switch fault=20
+arm hold=6 => ok 2
+wait 0
+wait 10
+fire for=6 => Lapsed 12
+end 1 => 12
+= arm -
+= fire -
+
+channel tick=10 band=2500 start=14 mode=117 stays
+wait 11
+arm hold=13 => ok 25
+wait 30
+disarm => 55
+end 15 => 55
+= arm 25..50
+= fire -
+= mode 120
+
+channel tick=2 band=2500 start=3
+arm hold=5 => ok 3
+wait 0
+wait 9
+fire for=1 => Lapsed 12
+end 1 => 12
+= arm 3..12
+= fire -
+
+channel tick=10 band=2500 start=7
+arm hold=36 => ok 7
+wait 20
+disarm => 27
+arm hold=42 => ok 27
+wait 1
+wait 0
+fire for=6 => ok 40
+end 1 => 40
+= arm 7..27 27..40
+= fire 28..40
+
+channel tick=10 band=100 start=17
+arm hold=13 => ok 17
+wait 21
+disarm => 38
+arm hold=34 => ok 38
+wait 1
+fire for=19 => ok 60
+end 0 => 60
+= arm 17..38 38..60
+= fire 39..60
+
+channel tick=10 start=10
+arm hold=22 => ok 10
+wait 8
+fire for=26 => ok 50
+wait 8
+end 1 => 58
+= arm 10..50
+= fire 18..50
+
+channel tick=2 band=200 start=1
+arm hold=1 => ok 1
+wait 0
+wait 4
+disarm => 5
+end 0 => 5
+= arm 1..4
+= fire -
+
+channel tick=2 band=1000 start=2 switch mode=8
+arm hold=1 => ok 2
+fire for=2 => ok 8
+end 4 => 8
+= arm -
+= fire 2..8
+= mode 10
+
+channel tick=10 start=20 fault=129
+wait 6
+arm hold=11 => ok 26
+wait 12
+fire for=8 => ok 50
+wait 0
+end 0 => 50
+= arm 26..50
+= fire 38..50
+
+channel tick=5 band=2500 start=3 mode=38 stays
+arm hold=5 => ok 3
+fire for=11 => ok 20
+wait 1
+end 0 => 21
+= arm 3..20
+= fire 3..20
+= mode 40
+
+channel tick=10 band=2500 start=10
+wait 16
+arm hold=43 => ok 26
+fire for=18 => ok 60
+wait 0
+end 11 => 60
+= arm 26..60
+= fire 26..60
+
+channel tick=2 start=4
+wait 6
+arm hold=7 => ok 10
+disarm => 10
+end 5 => 10
+= arm -
+= fire -
+
+channel tick=10 start=14 mode=69 stays
+wait 1
+arm hold=22 => ok 15
+wait 24
+wait 0
+disarm => 39
+end 1 => 39
+= arm 15..39
+= fire -
+= mode 70
+
+channel tick=10 band=1000 start=14 mode=16
+wait 0
+arm hold=32 => ok 14
+wait 19
+wait 49
+fire for=22 => Lapsed 82
+end 0 => 82
+= arm 14..60
+= fire -
+= mode 90
+
+channel tick=2 band=200 start=2 fault=38
+arm hold=3 => ok 2
+wait 7
+wait 10
+disarm => 19
+end 0 => 19
+= arm 2..8
+= fire -
+
+channel tick=5 band=100
+arm hold=16 => ok 0
+wait 3
+fire for=13 => ok 20
+end 8 => 20
+= arm 0..20
+= fire 3..20
+
+channel tick=5 band=200 start=5 fault=98
+wait 3
+arm hold=10 => ok 8
+fire for=1 => ok 15
+arm hold=20 => Used 15
+fire for=4 => skipped
+end 1 => 15
+= arm 8..15
+= fire 8..15
+
+channel tick=1 start=2 fault=9
+arm hold=8 => ok 2
+wait 2
+fire for=1 => ok 6
+end 3 => 6
+= arm 2..6
+= fire 4..6
+
+channel tick=10 start=3 fault=109
+arm hold=16 => ok 3
+wait 7
+wait 10
+fire for=4 => ok 40
+end 8 => 40
+= arm 3..40
+= fire 20..40
+
+channel tick=10 band=100 start=8 fault=83
+arm hold=3 => ok 8
+wait 20
+disarm => 28
+arm hold=37 => ok 28
+wait 1
+disarm => 29
+end 8 => 29
+= arm 8..20 28..29
+= fire -
+
+channel tick=10 band=200 start=7
+arm hold=4 => ok 7
+fire for=10 => ok 30
+wait 20
+end 1 => 50
+= arm 7..30
+= fire 7..30
+
+channel tick=5 band=100 start=4 mode=43
+arm hold=15 => ok 4
+wait 3
+disarm => 7
+wait 0
+arm hold=23 => ok 7
+wait 4
+disarm => 11
+end 1 => 11
+= arm 4..7 7..11
+= fire -
+= mode 45
+
+channel tick=10 band=200 start=10
+arm hold=8 => ok 10
+wait 1
+fire for=4 => ok 30
+end 0 => 30
+= arm 10..30
+= fire 11..30
+
+channel tick=2
+arm hold=2 => ok 0
+disarm => 0
+end 1 => 0
+arm hold=8 => ok 1
+wait 0
+wait 0
+fire for=7 => ok 10
+end 0 => 10
+= arm 1..10
+= fire 1..10
+
+channel tick=2 start=4
+arm hold=9 => ok 4
+fire for=4 => ok 10
+end 0 => 10
+= arm 4..10
+= fire 4..10
+
+channel tick=1000 band=0 start=4090553920
+arm hold=68693029 => ok 4090553920
+wait 19507588
+fire for=71206 => ok 4110134000
+end 1 => 4110134000
+= arm 4090553920..4110134000
+= fire 4110061508..4110134000
+
+channel tick=10 band=1000 start=10 fault=123
+arm hold=33 => ok 10
+wait 0
+disarm => 10
+end 8 => 10
+arm hold=32 => ok 18
+wait 9
+wait 50
+fire for=4 => Lapsed 77
+end 1 => 77
+= arm 18..60
+= fire -
+
+channel tick=10 band=100 start=4 mode=9 stays fault=176
+arm hold=3 => ok 4
+wait 0
+wait 20
+disarm => 24
+wait 10
+arm hold=29 => ok 34
+disarm => 34
+end 23 => 34
+= arm 4..20
+= fire -
+= mode 10
+
+channel tick=2
+arm hold=10 => ok 0
+wait 1
+wait 8
+disarm => 9
+wait 1
+end 4 => 10
+= arm 0..9
+= fire -
+
+channel tick=10 band=1000 start=6
+wait 1
+arm hold=20 => ok 7
+wait 0
+wait 28
+disarm => 35
+end 0 => 35
+= arm 7..35
+= fire -
+
+channel tick=10 start=1 fault=133
+arm hold=39 => ok 1
+wait 1
+fire for=9 => ok 20
+end 1 => 20
+= arm 1..20
+= fire 2..20
+
+channel tick=10 start=6 fault=97
+arm hold=16 => ok 6
+wait 10
+fire for=3 => ok 30
+end 1 => 30
+= arm 6..30
+= fire 16..30
+
+channel tick=10 band=1000 start=15 switch
+arm hold=44 => ok 15
+wait 1
+disarm => 16
+wait 1
+arm hold=29 => ok 17
+disarm => 17
+end 21 => 17
+= arm -
+= fire -
+
+channel tick=10 band=200 start=12
+arm hold=34 => ok 12
+fire for=10 => ok 40
+end 13 => 40
+= arm 12..40
+= fire 12..40
+
+channel tick=10 band=200 start=14
+arm hold=42 => ok 14
+disarm => 14
+end 6 => 14
+= arm -
+= fire -
+
+channel tick=10 start=17 mode=71 stays
+arm hold=40 => ok 17
+fire for=18 => ok 40
+arm hold=8 => Used 40
+wait 0 => skipped
+fire for=14 => skipped
+end 0 => 40
+= arm 17..40
+= fire 17..40
+= mode 80
+
+channel tick=2 start=4 fault=51
+wait 1
+arm hold=1 => ok 5
+wait 3
+fire for=7 => Lapsed 8
+end 6 => 8
+arm hold=8 => ok 14
+wait 1
+fire for=2 => ok 18
+end 4 => 18
+= arm 5..8 14..18
+= fire 15..18
+
+channel tick=1 band=200 start=1 mode=21 stays
+arm hold=9 => ok 1
+wait 5
+wait 1
+fire for=2 => ok 11
+end 3 => 11
+= arm 1..11
+= fire 7..11
+= mode 21
+
+channel tick=2 band=200 start=2 fault=37
+arm hold=10 => ok 2
+wait 0
+disarm => 2
+wait 0
+end 1 => 2
+arm hold=2 => ok 3
+wait 1
+fire for=4 => ok 12
+end 5 => 12
+= arm 3..12
+= fire 4..12
+
+channel tick=5 band=2500 start=4 mode=44 stays fault=95
+arm hold=16 => ok 4
+fire for=15 => ok 25
+end 1 => 25
+= arm 4..25
+= fire 4..25
+= mode 45
+
+channel tick=1 band=2500 start=2 fault=21
+arm hold=1 => ok 2
+wait 1
+fire for=3 => ok 8
+end 0 => 8
+wait 0
+arm hold=5 => Used 8
+fire for=3 => skipped
+end 4 => 8
+= arm 2..8
+= fire 3..8
+
+channel tick=1000 band=100 start=9286662879 mode=9443591122 fault=9334052069
+arm hold=82890135 => ok 9286662879
+wait 82893049 => reset 9334052069
+fire for=68647448 => -
+end 1 => -
+= arm 9286662879..9334052069
+= fire -
+= mode -
+
+channel tick=5 band=100
+arm hold=14 => ok 0
+wait 1
+fire for=11 => ok 20
+end 12 => 20
+= arm 0..20
+= fire 1..20
+
+channel tick=10 band=100 start=14
+arm hold=13 => ok 14
+wait 29
+disarm => 43
+end 0 => 43
+= arm 14..40
+= fire -
+
+channel tick=5 band=1000 fault=105
+arm hold=16 => ok 0
+wait 15
+wait 18
+disarm => 33
+arm hold=7 => ok 33
+wait 0
+fire for=15 => ok 55
+end 1 => 55
+= arm 0..25 33..55
+= fire 33..55
+
+channel tick=10000 band=200 start=0
+arm hold=86158124 => ok 0
+wait 86169577
+disarm => 86169577
+end 1 => 86169577
+= arm 0..86169577
+= fire -
+
+channel tick=5 band=200 start=1
+wait 0
+arm hold=6 => ok 1
+fire for=12 => ok 20
+end 1 => 20
+= arm 1..20
+= fire 1..20
+
+channel tick=1 band=2500 start=2 mode=29 stays fault=20
+wait 1
+arm hold=5 => ok 3
+fire for=2 => ok 7
+end 1 => 7
+arm hold=5 => Used 8
+disarm => skipped
+wait 6 => skipped
+end 0 => 8
+= arm 3..7
+= fire 3..7
+= mode -
+
+channel tick=5 start=3 fault=17
+arm hold=14 => ok 3
+wait 0
+fire for=15 => reset 17
+end 9 => -
+= arm 3..17
+= fire 3..17
+
+channel tick=1000 band=200 start=0
+arm hold=671231 => ok 0
+wait 671231
+disarm => 671231
+end 1 => 671231
+= arm 0..671231
+= fire -
+
+channel tick=1 band=1000 start=2
+wait 0
+arm hold=6 => ok 2
+fire for=4 => ok 8
+end 0 => 8
+= arm 2..8
+= fire 2..8
+
+channel tick=1 fault=30
+wait 3
+arm hold=9 => ok 3
+wait 3
+disarm => 6
+end 0 => 6
+= arm 3..6
+= fire -
+
+channel tick=1 band=100
+arm hold=8 => ok 0
+wait 2
+fire for=3 => ok 7
+end 1 => 7
+= arm 0..7
+= fire 2..7
+
+channel tick=1 band=2500
+arm hold=2 => ok 0
+wait 0
+disarm => 0
+end 0 => 0
+arm hold=7 => ok 0
+fire for=4 => ok 6
+end 0 => 6
+= arm 0..6
+= fire 0..6
+
+channel tick=5 band=1000 start=1
+arm hold=8 => ok 1
+wait 8
+disarm => 9
+end 13 => 9
+arm hold=14 => ok 22
+wait 1
+wait 5
+disarm => 28
+end 11 => 28
+= arm 1..9 22..28
+= fire -
+
+channel tick=2 start=2 mode=25
+arm hold=2 => ok 2
+disarm => 2
+end 0 => 2
+= arm -
+= fire -
+= mode 26
+
+channel tick=1 band=1000 start=2 fault=53
+arm hold=4 => ok 2
+wait 1
+fire for=4 => ok 9
+end 0 => 9
+= arm 2..9
+= fire 3..9
+
+channel tick=1 start=1
+arm hold=9 => ok 1
+fire for=2 => ok 4
+end 1 => 4
+= arm 1..4
+= fire 1..4
+
+channel tick=10 band=1000 start=20 switch fault=98
+arm hold=39 => ok 20
+wait 1
+wait 0
+wait 60
+disarm => 81
+end 1 => 81
+= arm -
+= fire -
+
+channel tick=2 band=2500 start=4 mode=0 stays fault=67
+wait 0
+arm hold=1 => ok 4
+wait 1
+disarm => 5
+end 0 => 5
+= arm 4..5
+= fire -
+= mode 0
+
+channel tick=1000 band=0 start=8042718310
+arm hold=444622 => ok 8042718310
+wait 445580
+disarm => 8043163890
+end 1 => 8043163890
+= arm 8042718310..8043163890
+= fire -
+
+channel tick=10 band=100 start=4 fault=8
+arm hold=24 => ok 4
+wait 32 => reset 8
+fire for=1 => -
+end 3 => -
+= arm 4..8
+= fire -
+
+channel tick=2 band=200 fault=48
+wait 1
+arm hold=12 => ok 1
+wait 16
+fire for=6 => Lapsed 17
+end 0 => 17
+arm hold=11 => ok 17
+fire for=3 => ok 22
+arm hold=9 => Used 22
+disarm => skipped
+end 0 => 22
+= arm 1..16 17..22
+= fire 17..22
+
+channel tick=5 band=1000 mode=64 stays
+arm hold=20 => ok 0
+disarm => 0
+wait 15
+end 4 => 15
+arm hold=13 => ok 19
+wait 1
+fire for=15 => ok 45
+end 0 => 45
+= arm 19..45
+= fire 20..45
+= mode 65
+
+channel tick=10 band=1000 start=10 mode=53
+arm hold=5 => ok 10
+wait 1
+disarm => 11
+end 12 => 11
+arm hold=12 => ok 23
+fire for=4 => ok 40
+end 21 => 40
+= arm 10..11 23..40
+= fire 23..40
+= mode 60
+
+channel tick=10 band=2500 start=15 switch
+wait 10
+arm hold=8 => ok 25
+fire for=30 => ok 70
+end 5 => 70
+= arm -
+= fire 25..70
+
+channel tick=10 fault=190
+arm hold=40 => ok 0
+wait 29
+disarm => 29
+end 1 => 29
+= arm 0..29
+= fire -
+
+channel tick=10 band=200 start=7 switch
+arm hold=4 => ok 7
+wait 19
+disarm => 26
+wait 1
+end 0 => 27
+= arm -
+= fire -
+
+channel tick=2 band=2500 start=1 fault=68
+arm hold=12 => ok 1
+wait 1
+fire for=6 => ok 12
+end 5 => 12
+= arm 1..12
+= fire 2..12
+
+channel tick=10 band=100 start=10
+arm hold=40 => ok 10
+fire for=15 => ok 40
+end 2 => 40
+= arm 10..40
+= fire 10..40
+
+channel tick=5 band=2500 mode=20 fault=41
+arm hold=12 => ok 0
+wait 0
+fire for=10 => ok 20
+end 1 => 20
+= arm 0..20
+= fire 0..20
+= mode 25
+
+channel tick=5 start=2
+arm hold=18 => ok 2
+wait 1
+wait 1
+wait 25
+fire for=5 => Lapsed 29
+end 0 => 29
+= arm 2..25
+= fire -
+
+channel tick=5 band=1000 start=8
+arm hold=23 => ok 8
+wait 13
+wait 35
+disarm => 56
+wait 3
+end 0 => 59
+= arm 8..40
+= fire -
+
+channel tick=10000 band=0 start=16875155503 mode=16876352729
+arm hold=762877 => ok 16875155503
+wait 773346
+fire for=69360137 => ok 16945300000
+end 1 => 16945300000
+= arm 16875155503..16945300000
+= fire 16875928849..16945300000
+= mode 16945310000
+
+channel tick=10 start=15
+wait 18
+arm hold=35 => ok 33
+wait 15
+wait 18
+fire for=29 => ok 100
+end 0 => 100
+= arm 33..100
+= fire 66..100
+
+channel tick=2 start=4 mode=12 stays
+wait 2
+arm hold=13 => ok 6
+wait 0
+disarm => 6
+end 5 => 6
+= arm -
+= fire -
+= mode 12
+
+channel tick=2 start=3
+arm hold=9 => ok 3
+wait 10
+fire for=7 => ok 22
+end 2 => 22
+= arm 3..22
+= fire 13..22
+
+channel tick=5 band=1000 start=2
+arm hold=5 => ok 2
+wait 1
+fire for=6 => ok 15
+end 1 => 15
+arm hold=24 => Used 16
+wait 30 => skipped
+fire for=3 => skipped
+end 0 => 16
+= arm 2..15
+= fire 3..15
+
+channel tick=10 band=2500 start=17
+arm hold=21 => ok 17
+wait 1
+wait 40
+disarm => 58
+end 1 => 58
+= arm 17..50
+= fire -
+
+channel tick=10000 band=0 start=0
+arm hold=665593 => ok 0
+wait 665593
+fire for=30667 => ok 710000
+end 1 => 710000
+= arm 0..710000
+= fire 665593..710000
+
+channel tick=5 band=2500 start=9
+arm hold=20 => ok 9
+wait 0
+wait 0
+disarm => 9
+arm hold=6 => ok 9
+disarm => 9
+end 1 => 9
+= arm -
+= fire -
+
+channel tick=10 band=100 start=11 switch
+arm hold=30 => ok 11
+wait 15
+wait 40
+disarm => 66
+end 4 => 66
+arm hold=45 => ok 70
+wait 1
+fire for=3 => ok 90
+end 12 => 90
+= arm -
+= fire 71..90
+
+channel tick=5 start=1 fault=93
+arm hold=4 => ok 1
+wait 0
+disarm => 1
+end 1 => 1
+= arm -
+= fire -
+
+channel tick=2 band=2500 start=1 mode=22 stays
+arm hold=11 => ok 1
+wait 0
+fire for=6 => ok 10
+arm hold=3 => Used 10
+wait 0 => skipped
+disarm => skipped
+end 6 => 10
+= arm 1..10
+= fire 1..10
+= mode 22
+
+channel tick=5 band=200 start=1 mode=18
+arm hold=19 => ok 1
+wait 1
+wait 0
+fire for=15 => ok 25
+end 1 => 25
+= arm 1..25
+= fire 2..25
+= mode 30
+
+channel tick=5 band=100 start=5
+arm hold=19 => ok 5
+wait 12
+wait 0
+fire for=8 => ok 30
+wait 0
+end 1 => 30
+= arm 5..30
+= fire 17..30
+
+channel tick=10 band=200 start=14
+arm hold=42 => ok 14
+wait 1
+fire for=13 => ok 40
+arm hold=10 => Used 40
+wait 1 => skipped
+disarm => skipped
+end 1 => 40
+= arm 14..40
+= fire 15..40
+
+channel tick=2 band=100 start=2 fault=38
+arm hold=12 => ok 2
+disarm => 2
+end 0 => 2
+= arm -
+= fire -
+
+channel tick=2
+arm hold=6 => ok 0
+fire for=3 => ok 6
+end 0 => 6
+= arm 0..6
+= fire 0..6
+
+channel tick=10 band=2500 start=6
+arm hold=39 => ok 6
+fire for=12 => ok 30
+end 3 => 30
+= arm 6..30
+= fire 6..30
+
+channel tick=1 band=200 start=2 mode=27
+arm hold=6 => ok 2
+wait 0
+wait 0
+wait 8
+fire for=4 => Lapsed 10
+end 0 => 10
+= arm 2..10
+= fire -
+= mode 27
+
+channel tick=2 band=2500
+arm hold=5 => ok 0
+disarm => 0
+end 7 => 0
+arm hold=11 => ok 7
+wait 1
+fire for=2 => ok 14
+end 3 => 14
+= arm 7..14
+= fire 8..14
+
+channel tick=5 band=1000 switch
+wait 16
+arm hold=11 => ok 16
+wait 8
+wait 0
+fire for=9 => ok 35
+end 0 => 35
+= arm -
+= fire 24..35
+
+channel tick=10 band=100 start=1 mode=46
+wait 0
+arm hold=43 => ok 1
+wait 1
+disarm => 2
+end 19 => 2
+= arm 1..2
+= fire -
+= mode 50
+
+channel tick=2 band=200 start=3 switch
+wait 0
+arm hold=6 => ok 3
+fire for=5 => ok 10
+end 1 => 10
+arm hold=2 => Used 11
+fire for=5 => skipped
+end 2 => 11
+= arm -
+= fire 3..10
+
+channel tick=10 start=4
+arm hold=41 => ok 4
+wait 0
+wait 59
+fire for=13 => Lapsed 63
+end 1 => 63
+arm hold=11 => ok 64
+wait 34
+fire for=28 => Lapsed 98
+end 15 => 98
+= arm 4..60 64..90
+= fire -
+
+channel tick=1 band=100 start=1 fault=20
+arm hold=1 => ok 1
+wait 4
+wait 2
+fire for=4 => Lapsed 7
+wait 1 => skipped
+end 5 => 7
+= arm 1..4
+= fire -
+
+channel tick=5 start=4 switch fault=18
+arm hold=9 => ok 4
+wait 13
+fire for=3 => Lapsed 17
+wait 0 => skipped
+end 0 => 17
+= arm -
+= fire -
+
+channel tick=5 start=10
+arm hold=17 => ok 10
+fire for=3 => ok 20
+end 0 => 20
+= arm 10..20
+= fire 10..20
+
+channel tick=10 band=200 start=16 mode=21 stays fault=69
+arm hold=1 => ok 16
+wait 13
+disarm => 29
+end 1 => 29
+arm hold=10 => ok 30
+wait 15
+disarm => 45
+wait 1
+end 1 => 46
+= arm 16..29 30..45
+= fire -
+= mode 30
+
+channel tick=5 band=200 start=10 fault=109
+arm hold=21 => ok 10
+fire for=13 => ok 30
+end 7 => 30
+arm hold=24 => Used 37
+wait 0 => skipped
+wait 29 => skipped
+fire for=12 => skipped
+end 2 => 37
+= arm 10..30
+= fire 10..30
+
+channel tick=10 band=2500 start=14 mode=3 stays
+arm hold=1 => ok 14
+disarm => 14
+end 1 => 14
+= arm -
+= fire -
+= mode 10
+
+channel tick=2 start=2 mode=6 stays fault=70
+arm hold=4 => ok 2
+wait 1
+wait 6
+fire for=1 => Lapsed 9
+end 2 => 9
+arm hold=4 => ok 11
+fire for=3 => ok 16
+wait 4
+end 3 => 20
+= arm 2..8 11..16
+= fire 11..16
+= mode 6
+
+channel tick=10 band=1000 start=20
+arm hold=45 => ok 20
+wait 60
+disarm => 80
+end 1 => 80
+arm hold=15 => ok 81
+wait 25
+wait 30
+fire for=31 => Lapsed 136
+end 1 => 136
+= arm 20..80 81..110
+= fire -
+
+channel tick=2 start=3 fault=63
+wait 3
+arm hold=8 => ok 6
+fire for=5 => ok 14
+end 0 => 14
+= arm 6..14
+= fire 6..14
+
+channel tick=1 band=200 fault=28
+arm hold=9 => ok 0
+wait 1
+fire for=1 => ok 4
+end 2 => 4
+arm hold=1 => Used 6
+wait 1 => skipped
+disarm => skipped
+end 4 => 6
+= arm 0..4
+= fire 1..4
+
+channel tick=1 band=100 start=2 mode=2
+arm hold=3 => -
+fire for=1 => -
+end 5 => -
+= arm -
+= fire -
+= mode 2
+
+channel tick=5 band=200 start=7
+arm hold=4 => ok 7
+wait 1
+wait 10
+fire for=9 => Lapsed 18
+end 7 => 18
+arm hold=1 => ok 25
+disarm => 25
+wait 7
+end 8 => 32
+= arm 7..15
+= fire -
+
+channel tick=2 band=200 start=3 switch
+wait 10
+arm hold=10 => ok 13
+wait 6
+wait 14
+fire for=5 => Lapsed 33
+end 5 => 33
+= arm -
+= fire -
+
+channel tick=2 start=1
+arm hold=5 => ok 1
+wait 10
+fire for=3 => Lapsed 11
+wait 2 => skipped
+end 1 => 11
+= arm 1..8
+= fire -
+
+channel tick=10 band=2500 start=11 mode=113 stays
+arm hold=32 => ok 11
+wait 8
+wait 49
+fire for=3 => Lapsed 68
+wait 1 => skipped
+end 18 => 68
+= arm 11..60
+= fire -
+= mode 120
+
+channel tick=10 band=1000 start=4 mode=120 stays
+arm hold=6 => ok 4
+wait 0
+wait 20
+fire for=19 => Lapsed 24
+wait 24 => skipped
+end 1 => 24
+= arm 4..20
+= fire -
+= mode 120
+
+channel tick=5 start=3
+arm hold=10 => ok 3
+wait 0
+wait 15
+fire for=9 => Lapsed 18
+wait 1 => skipped
+end 1 => 18
+= arm 3..15
+= fire -
+
+channel tick=5 start=3 mode=0 stays
+arm hold=21 => ok 3
+wait 1
+wait 30
+disarm => 34
+end 12 => 34
+= arm 3..30
+= fire -
+= mode 0
+
+channel tick=1 start=2 mode=0 fault=37
+arm hold=9 => -
+fire for=4 => -
+end 2 => -
+= arm -
+= fire -
+= mode 0
+
+channel tick=1 start=2 switch
+arm hold=5 => ok 2
+wait 1
+wait 6
+fire for=1 => Lapsed 9
+wait 1 => skipped
+end 0 => 9
+= arm -
+= fire -
+
+channel tick=2 band=2500 start=3 fault=9
+arm hold=2 => ok 3
+wait 6 => reset 9
+wait 1 => -
+fire for=4 => -
+end 1 => -
+= arm 3..8
+= fire -
+
+channel tick=2 start=1 fault=10
+arm hold=8 => ok 1
+wait 4
+fire for=3 => reset 10
+wait 0 => -
+end 5 => -
+= arm 1..10
+= fire 5..10
+
+channel tick=2 band=200 fault=9
+arm hold=8 => ok 0
+disarm => 0
+end 6 => 0
+arm hold=12 => ok 6
+wait 3 => reset 9
+wait 15 => -
+disarm => -
+end 7 => -
+= arm 6..9
+= fire -
+
+channel tick=10 band=1000 fault=21
+arm hold=40 => ok 0
+wait 21 => reset 21
+wait 12 => -
+fire for=2 => -
+end 5 => -
+= arm 0..21
+= fire -
+
+channel tick=2 band=2500 start=1 fault=8
+wait 1
+arm hold=4 => ok 2
+wait 0
+fire for=2 => reset 8
+end 1 => -
+= arm 2..8
+= fire 2..8
+
+channel tick=2 band=100 start=2 mode=1 fault=39
+arm hold=12 => -
+fire for=5 => -
+end 5 => -
+= arm -
+= fire -
+= mode 2
+
+channel tick=5 band=1000 start=4 mode=48 stays fault=10
+arm hold=5 => ok 4
+wait 0
+disarm => 4
+wait 6 => reset 10
+end 6 => -
+= arm -
+= fire -
+= mode -
+
+channel tick=2 fault=8
+arm hold=3 => ok 0
+wait 0
+wait 0
+disarm => 0
+wait 8 => reset 8
+end 3 => -
+= arm -
+= fire -
+
+channel tick=5 band=2500 start=10 mode=62 fault=20
+arm hold=12 => ok 10
+wait 1
+fire for=1 => reset 20
+end 1 => -
+= arm 10..20
+= fire 11..20
+= mode -

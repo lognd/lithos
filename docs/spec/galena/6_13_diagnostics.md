@@ -143,7 +143,7 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 | `G70309 heartbeat_ports` | `<module>` declares `<n>` ports with `role: .heartbeat` (two or more); keep one heartbeat port per bridge module (6.10) | error, not waivable | galena stage 7 (safe off, CANON K37) | 6.10, 6.11.1.2 | GA-66 |
 | `G70310 beat_source` | the `beat:` of the `std.heartbeat_watchdog` of `<module>` is `<expr>`, not its heartbeat port; bind `beat:` to the port marked `{ role: .heartbeat }` (6.10) | error, not waivable | galena stage 7 (safe off, CANON K37) | 6.10, 6.11.1.4 | GA-66 |
 | `G70311 duty_cone_leaf_unchecked` | release build of `<top>`: `<inst>` in the duty cone of `<bridge>` is a leaf wrapped without a model, so its safe-off behaviour is unchecked; give the module a `model` (6.4), so the cone walk enters it (a check build prints the same finding as `duty_cone_unchecked: <inst> (no_model)` at `report`, 6.9; decisions GA-65, GA-67) | error, not waivable | galena stage 7 (release gate, CANON K37) | 6.9, 6.11.1.5 | GA-67 |
-| `C53701 settle_window` | K2 `duty_max` row of `<chain>` refuted: window `<w>` < `t_valid.hi + t_sample.hi` = `<need>` at duty `<d>` | error, not waivable | galena stage 7, prover of the CANON K2 row when PWM is RTL (cuprite-owned code, CANON K3) | 6.11.1.2 | A15 |
+| `C53701 current_sampled_early` | K2 `duty_max` row of `<chain>` refuted: window `<w>` < `t_valid.hi + t_sample.hi` = `<need>` at duty `<d>` | error, not waivable | galena stage 7, prover of the CANON K2 row when PWM is RTL (cuprite-owned code, CANON K3) | 6.11.1.2 | A15 |
 | `C53703 dead_time_short` | K6b `dead_time` row of `<bridge>` refuted: `t_dead_ctl.lo + t_dead_drv.lo` = `<lhs>` < `<rhs>` | error, not waivable | galena stage 7, prover of the CANON K6b row when PWM is RTL (cuprite-owned code) | 6.11.1.3 | A16 |
 | `C53807 panic_path_slow` | CU-B2 row 1 refuted: `<inequality>` fails (`wd.t_trip` = `<band>`) | error, not waivable | galena stage 7, prover of CU-B2 row 1 when PWM is RTL (cuprite-owned code, CANON K37) | 6.11.1.2 | A17 |
 | `C53706 sense_fact_restated` | `<field>` of `SenseChain` `<chain>` authored by a reader; read the carry | error, not waivable | galena stage 7, reader role (cuprite-owned code, CANON K3) | 6.11.1.2, 6.11.1.6 | A80 |
@@ -204,7 +204,7 @@ An `R` or `T` code here keeps its case in the code's letter directory (lithos 11
 | `R26336 premise_reason_unchecked` | `retire: premise(<reason>)` on term `<t>`: the reason is outside `destructive`, `one_shot`, `unsafe_to_excite`, `unobservable`, or its kernel check fails (CANON K10) | error, not waivable | kernel premise check (CANON K10) | lithos 4.6 | A37 |
 | `R26301 export_unproved` | exported obligation `<id>` (not an `Obligation@1` row) has no proof from `<prover>` | not waivable; a report in plain `check` and an error under `--release` when the proof is `unproved: missing_evidence` or `no_prover` (lithos 4.6, 6.10), else an error | kernel ledger join | 6.10 | A90 |
 | `R26306 unspecified_at_release` | impl-only unit `<u>` named by policy grades `unspecified` | error, not waivable | kernel release check | 6.4 | A91 |
-| `T10103 test_unbounded` | test `<t>` has no run length | error, not waivable | test runner | 6.9 | A92 |
+| `T10103 duration_missing` | test `<t>` has no run length | error, not waivable | test runner | 6.9 | A92 |
 | `T20103 wave_args_unbound` | bare wave `<w>` in `drive`; apply its transaction arguments | error, not waivable | test runner (waves) | 6.5 | A93 |
 | `R10320 wave_lanes_ragged` | wave `<w>` lanes have unequal lengths | error, not waivable | parse (waves) | 6.5 | A94 |
 | `R10208 unit_type_parens` | `()` in a type or value position; write `void` (a type) or leave the list out | error, not waivable | parse | 6.2 | lithos 13.11 |
@@ -215,7 +215,7 @@ An `R` or `T` code here keeps its case in the code's letter directory (lithos 11
 | `R25301 kind_mismatch` | same dimension, different kind, or unequal dimensions | error, not waivable | regolith kinds | 6.4 | lithos |
 | `R26341 ledger_not_released` | release build whose `ledger@release` record is absent, refused or stale | error, not waivable | kernel release check | 6.9 | lithos |
 | `M00120 engine_missing` | the lock lacks a line of pinned engine `<id>` | error, not waivable | engine lock | 6.4, 6.9 | lithos |
-| `M00122 engine_absent` | engine `<id>` is not installed at its pinned version and hash | error, not waivable | engine lock | 6.4, 6.9 | lithos |
+| `M00122 program_missing` | engine `<id>` is not installed at its pinned version and hash | error, not waivable | engine lock | 6.4, 6.9 | lithos |
 
 ## Safe-off findings: `G70301 safe_off_unproved` and the codes split from it
 

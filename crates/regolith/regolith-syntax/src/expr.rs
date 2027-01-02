@@ -6,13 +6,13 @@
 //! entry grammar around it (clauses, keys, tails) is not parsed here: a stop is never an error,
 //! so the parser only diagnoses operator sequences the grammar refuses:
 //!
-//! - `R10205 precedence_undefined_between_groups`: `and` beside `or` (at the first operator of
+//! - `R10205 brackets_missing`: `and` beside `or` (at the first operator of
 //!   the other kind), `implies` or `until` chained or mixed (at the second), a bitwise chain as
 //!   the left operand of a comparison (at the chain's first character; `refuse_bitmix`);
 //! - `R10206 comparison_chained`: a comparison operand of a comparison, at the second operator;
 //! - `R10201 syntax_unexpected`: any other bitwise mix (`a | b & c`, `a + b & c`, `c == a & b`),
 //!   at the operator the PEG stops before;
-//! - `R10207 operator_whitespace_asymmetric` (CST check 12): trivia on one side of a binary
+//! - `R10207 blanks_uneven` (CST check 12): trivia on one side of a binary
 //!   operator only.
 
 use crate::cst::{Element, Node, NodeKind};

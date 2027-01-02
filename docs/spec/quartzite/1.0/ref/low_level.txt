@@ -1,0 +1,9183 @@
+# Texts of the low-level form, each with the answer (page 23). Usage: python3 -I low_level.py --check low_level.txt
+case the_example_of_the_page
+lir 1 thumbv7em priority_bits 4
+unit ctx.report context report
+data @rt.shared.refs bss default align 4 = zero 8
+fn @ctx.report.step() -> void { ; esc.qz:31:1
+b0():
+    v0: i32 = addr @rt.shared.refs ; esc.qz:32:14
+    v1: mask = mask_raise 64
+    v2: i32 = load plain v0
+    v3: i32 = iconst 4
+    v4: i32 = add v0, v3
+    v5: i32 = load plain v4
+    mask_restore v1
+    v6: i32 = sub v2, v5 ; esc.qz:33:18
+    v7: i32 = iconst 0x40013834
+    store volatile v7, v6 ; esc.qz:34:5
+    ret
+}
+= accepted
+case without_its_mask_restore
+lir 1 thumbv7em priority_bits 4
+unit ctx.report context report
+data @rt.shared.refs bss default align 4 = zero 8
+fn @ctx.report.step() -> void { ; esc.qz:31:1
+b0():
+    v0: i32 = addr @rt.shared.refs ; esc.qz:32:14
+    v1: mask = mask_raise 64
+    v2: i32 = load plain v0
+    v3: i32 = iconst 4
+    v4: i32 = add v0, v3
+    v5: i32 = load plain v4
+    v6: i32 = sub v2, v5 ; esc.qz:33:18
+    v7: i32 = iconst 0x40013834
+    store volatile v7, v6 ; esc.qz:34:5
+    ret
+}
+= refused mask @ctx.report.step
+case the_example_of_page_23b
+lir 1 thumbv6m
+unit startup context start
+data @start.table rodata default vectors align 128 = addr @__lk.stack.hi, addr @start.begin, addr @panic.fault, addr @panic.fault
+data @panic.place retained default align 4 = zero 4
+fn @start.begin() -> void noreturn { ; generated(start)
+b0():
+    trap #1
+}
+fn @panic.fault() -> void noreturn handler { ; generated(panic)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = iconst 24
+    v2: i32 = add v0, v1
+    v3: i32 = load volatile v2
+    v4: i32 = addr @panic.place
+    store volatile v4, v3
+    v5: i32 = addr @__lk.stack.hi
+    sp_set v5
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case the_stack_moved_above_the_store
+lir 1 thumbv6m
+unit startup context start
+data @start.table rodata default vectors align 128 = addr @__lk.stack.hi, addr @start.begin, addr @panic.fault, addr @panic.fault
+data @panic.place retained default align 4 = zero 4
+fn @start.begin() -> void noreturn { ; generated(start)
+b0():
+    trap #1
+}
+fn @panic.fault() -> void noreturn handler { ; generated(panic)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = iconst 24
+    v2: i32 = add v0, v1
+    v3: i32 = load volatile v2
+    v4: i32 = addr @panic.place
+    v5: i32 = addr @__lk.stack.hi
+    sp_set v5
+    store volatile v4, v3
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @panic.fault
+case smallest
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= accepted
+case no_unit
+= refused text line_1
+case old_header
+lir 1
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_1
+lir 1 thumbv7em
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_2
+lir 1 thumbv7em priority_bits 2
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_3
+lir 1 thumbv7em priority_bits 8
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_4
+lir 1 thumbv7em priority_bits 9
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_5
+lir 1 thumbv7em priority_bits 04
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_6
+lir 1 thumbv7em 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_7
+lir 1 thumbv6m priority_bits 2
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_8
+lir 1 avr priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_9
+lir 1 thumbv7em  priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_10
+lir 1 thumbv7m priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_1
+case header_with_3_bits
+lir 1 thumbv7em priority_bits 3
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= accepted
+case header_with_5_bits
+lir 1 thumbv7em priority_bits 5
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= accepted
+case header_with_6_bits
+lir 1 thumbv7em priority_bits 6
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= accepted
+case header_with_7_bits
+lir 1 thumbv7em priority_bits 7
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= accepted
+case two_blanks
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0:  i32 = iconst 7
+    ret
+}
+= refused text line_5
+case blank_at_the_end
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 
+    ret
+}
+= refused text line_5
+case leading_zero
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 07
+    ret
+}
+= refused text line_5
+case decimal_65535
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 65535
+    ret
+}
+= accepted
+case decimal_65536
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 65536
+    ret
+}
+= refused text line_5
+case hexadecimal_65536
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x10000
+    ret
+}
+= accepted
+case hexadecimal_65535
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0xffff
+    ret
+}
+= refused text line_5
+case 100000_is_a_second_spelling
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 100000
+    ret
+}
+= refused text line_5
+case 4294967296_is_a_second_spelling
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 4294967296
+    ret
+}
+= refused text line_5
+case 0xffff_is_a_second_spelling
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 0xffff
+    ret
+}
+= refused text line_5
+case 0x1_is_a_second_spelling
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x1
+    ret
+}
+= refused text line_5
+case 0xff_is_a_second_spelling
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 0xff
+    ret
+}
+= refused text line_5
+case 2_as_an_i1
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 2
+    ret
+}
+= refused type @f
+case 256_as_an_i8
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 256
+    ret
+}
+= refused type @f
+case 0x10000_as_an_i8
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 0x10000
+    ret
+}
+= refused type @f
+case 0x10000_as_an_i16
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 0x10000
+    ret
+}
+= refused type @f
+case 0x100000000_as_an_i32
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x100000000
+    ret
+}
+= refused type @f
+case 0x10000000000000000_as_an_i64
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0x10000000000000000
+    ret
+}
+= refused type @f
+case capital_digits
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0xABCDE
+    ret
+}
+= refused text line_5
+case minus_one
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst -1
+    ret
+}
+= refused text line_5
+case value_not_counted
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v1: i32 = iconst 7
+    ret
+}
+= refused text line_5
+case block_not_counted
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b1():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_4
+case place_repeated
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; a.qz:1:1
+    ret
+}
+= refused text line_5
+case place_new
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; a.qz:1:2
+    ret
+}
+= accepted
+case place_with_blanks
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; my part/a.qz:1:2
+    ret
+}
+= accepted
+case place_without_column
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; a.qz:1
+    ret
+}
+= refused text line_5
+case no_place_at_the_function
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void {
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+= refused text line_3
+case result_of_a_store
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    v1: i32 = store volatile v0, v0
+    ret
+}
+= refused text line_6
+case result_not_taken
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    iconst 7
+    ret
+}
+= refused text line_5
+case plain_within
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    store plain v0, v0 within 4
+    ret
+}
+= refused text line_6
+case offset_zero
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @x + 0
+    ret
+}
+= refused text line_6
+case old_operation
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = add.wrap v0, v0
+    ret
+}
+= refused text line_5
+case lines_behind_the_end
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+    ret
+}
+}
+= refused text line_8
+case no_end
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7
+= refused text line_6
+case two_functions_of_one_name
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @f
+case function_and_item_of_one_name
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @f bss default align 4 = zero 4
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @f
+case two_items_of_one_name
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @x
+case two_units_of_one_name
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name unit_u
+case one_name_in_two_units
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+lir 1 thumbv7em priority_bits 4
+unit w context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @f
+case call_of_nothing
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    ret
+}
+= refused name @f
+case call_into_another_unit
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    ret
+}
+lir 1 thumbv7em priority_bits 4
+unit w context c
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case address_of_nothing
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @y
+    ret
+}
+= refused name @f
+case c_function_told_twice
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c() -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @c()
+    ret
+}
+lir 1 thumbv7em priority_bits 4
+unit w context c
+extern @c() -> void
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case c_function_told_twice_in_a_unit_1
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c() -> void
+extern @c() -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @c
+case c_function_told_twice_in_a_unit_2
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32) -> void
+extern @c(i32) -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @c
+case c_function_told_twice_in_a_unit_3
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c() -> i32
+extern @c() -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @c
+case c_function_told_twice_in_a_unit_4
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32, i32) -> i32
+extern @c(i32, i32) -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @c
+case c_function_told_twice_in_a_unit_5
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i64) -> void
+extern @c(i64) -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @c
+case c_function_told_otherwise
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c() -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @c()
+    ret
+}
+lir 1 thumbv7em priority_bits 4
+unit w context c
+extern @c(i32) -> void
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @c
+case name_of_the_linker_given
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @__lk.x bss default align 4 = zero 4
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused name @__lk.x
+case name_of_the_linker_used
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.ram.bss.lo
+    ret
+}
+= refused name @f
+case name_of_the_linker_in_startup
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.ram.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case area_without_items
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.ccm.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused name @f
+case alignment_of_three
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 3 = zero 4
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @x
+case alignment_of_zero
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 0 = zero 4
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @x
+case bss_with_bytes
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 4 = 00000000
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @x
+case retained_with_two_pieces
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x retained default align 4 = zero 4, zero 4
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @x
+case data_with_all_pieces
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x data default align 4 = 01020304, zero 4, addr @x + 4
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case address_of_the_end
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @x + 8
+    ret
+}
+= accepted
+case address_past_the_end
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @x + 9
+    ret
+}
+= refused item @f
+case address_past_the_end_in_an_item
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+data @y rodata default align 4 = addr @x + 9
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @y
+case address_far_past_the_end
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @x + 65536
+    ret
+}
+= refused item @f
+case address_past_the_end_on_an_avr
+lir 1 avr
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = addr @x + 9
+    ret
+}
+= refused item @f
+case address_past_the_end_of_a_shorter_item
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @y rodata default align 1 = 010203
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @y + 4
+    ret
+}
+= refused item @f
+case address_of_the_end_of_two_pieces
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @y rodata default align 1 = 010203, addr @x
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @y + 7
+    ret
+}
+= accepted
+case address_past_the_end_of_two_pieces_on_an_avr
+lir 1 avr
+unit u context c
+data @y rodata default align 1 = 010203, addr @x
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = addr @y + 6
+    ret
+}
+= refused item @f
+case address_of_a_function
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @f
+    ret
+}
+= refused item @f
+case function_in_an_item
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x rodata default align 4 = addr @f
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @x
+case table_of_the_interrupts
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12, zero 36, addr @isr, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case table_with_the_faults_alone
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case table_with_gaps
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, zero 4, addr @stop, zero 56
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case table_with_the_start_alone
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_gaps_only
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, zero 56
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_that_ends_where_a_trap_arrives
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_gap_where_a_trap_arrives
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, zero 4, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_long_gap_where_a_trap_arrives
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, zero 20, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_in_another_unit
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = zero 4, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_in_ram
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec data default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_without_the_end_of_the_stack
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @start, addr @stop, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_of_an_item
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @x + 4, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_plain_function
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12, addr @g
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_without_a_start
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @stop, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_start_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @g, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_start_that_wants_a_number
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @g, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g(v0: i32) -> void noreturn { ; a.qz:1:1
+b0():
+    trap #1
+}
+= refused item @vec
+case table_with_a_start_that_wants_a_float
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @g, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g(v0: f32) -> void noreturn { ; a.qz:1:1
+b0():
+    trap #1
+}
+= refused item @vec
+case table_with_a_start_that_wants_two_numbers
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 256 = addr @__lk.stack.hi, addr @g, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g(v0: i32, v1: i32) -> void noreturn { ; a.qz:1:1
+b0():
+    trap #1
+}
+= refused item @vec
+case table_with_a_start_that_wants_a_number_on_an_avr
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g(v0: i16) -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused item @vec
+case table_that_begins_with_what_trap_enters
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @panic, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused item @vec
+case table_of_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, 00000000
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_gap_of_two_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 2
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_fault_1_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @isr, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_2_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_3_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_4_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, zero 4, addr @stop, zero 4, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_5_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 8, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_an_interrupt_that_returns
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case table_at_4_with_16_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 4 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_at_64_with_16_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 64 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_at_128_with_132_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 116
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_at_128_with_132_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_at_256_with_260_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 256 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 244
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_at_1_with_16_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_at_256_with_132_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 256 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 116
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case two_tables_1
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+data @other rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case two_tables_2
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 4
+data @other rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case two_tables_3
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12
+data @other rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case two_tables_4
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 20
+data @other rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case two_tables_5
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 40
+data @other rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_of_an_avr
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, addr @isr, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= accepted
+case table_of_an_avr_with_the_start_alone
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= accepted
+case table_of_an_avr_where_a_trap_goes_nowhere_1
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_of_an_avr_where_a_trap_goes_nowhere_2
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_of_an_avr_where_a_trap_goes_nowhere_3
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_of_an_avr_where_a_trap_goes_nowhere_4
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_of_an_avr_where_a_trap_goes_nowhere_5
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, addr @isr, addr @isr, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_of_an_avr_with_a_gap
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, zero 4
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused item @vec
+case table_of_an_avr_with_the_stack
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @__lk.stack.hi, addr @start
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused item @vec
+case table_of_an_avr_begins_with_a_handler
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @isr, addr @start
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused item @vec
+case the_end_of_the_stack_outside_of_startup
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.stack.hi
+    ret
+}
+= refused name @f
+case address_of_a_c_function
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c() -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @c
+    ret
+}
+= refused item @f
+case loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound 9:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+= accepted
+case loop_without_bound
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32):
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+= refused flow @f
+case bound_at_another_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound 9:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2() bound 9:
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+= refused flow @f
+case unbounded_and_returns
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) unbounded:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+= refused flow @f
+case bound_by_an_area
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound ram.bss / 4:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+= refused flow @f
+case bound_by_an_area_in_startup
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound ram.bss / 4:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case bound_by_no_area
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound ccm.bss / 4:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused name @f
+case nothing_leads_to_a_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+b1():
+    ret
+}
+= refused flow @f
+case jump_to_the_first_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0() bound 3:
+    v0: i1 = iconst 1
+    br v0, b0(), b1()
+b1():
+    ret
+}
+= refused flow @f
+case jump_to_no_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    jump b1()
+}
+= refused flow @f
+case parameters_of_the_first_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0(v0: i32):
+    ret
+}
+= refused flow @f
+case loop_with_two_ways_in
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    jump b2()
+b2() bound 3:
+    br v0, b1(), b3()
+b3():
+    ret
+}
+= refused flow @f
+case loop_with_two_ways_in_and_two_bounds
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1() bound 3:
+    jump b2()
+b2() bound 3:
+    br v0, b1(), b3()
+b3():
+    ret
+}
+= refused flow @f
+case loop_in_a_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 0
+    jump b1()
+b1() bound 3:
+    jump b2()
+b2() bound 4:
+    br v0, b2(), b3()
+b3():
+    br v0, b1(), b4()
+b4():
+    ret
+}
+= accepted
+case one_bound_for_two_loops
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 0
+    jump b1()
+b1() bound 3:
+    jump b2()
+b2():
+    br v0, b2(), b3()
+b3():
+    br v0, b1(), b4()
+b4():
+    ret
+}
+= refused flow @f
+case loop_of_one_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 0
+    jump b1()
+b1() bound 0:
+    br v0, b1(), b2()
+b2():
+    ret
+}
+= accepted
+case used_on_the_line_above
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = not v1
+    v1: i32 = iconst 1
+    ret
+}
+= refused value @f
+case used_by_itself
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = not v0
+    ret
+}
+= refused value @f
+case used_and_never_given
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = not v9
+    ret
+}
+= refused value @f
+case given_on_one_side_only
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    v1: i32 = iconst 5
+    jump b3()
+b2():
+    v2: i32 = iconst 6
+    jump b3()
+b3():
+    v3: i32 = not v1
+    ret
+}
+= refused value @f
+case given_on_both_sides
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    v1: i32 = iconst 5
+    jump b3(v1)
+b2():
+    v2: i32 = iconst 6
+    jump b3(v2)
+b3(v3: i32):
+    v4: i32 = not v3
+    ret
+}
+= accepted
+case given_in_the_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound 9:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    v6: i32 = not v5
+    ret
+}
+= refused value @f
+case given_above_the_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    jump b1(v0)
+b1(v1: i32) bound 9:
+    v2: i32 = iconst 9
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 1
+    v5: i32 = add v1, v4
+    jump b1(v5)
+b3():
+    v6: i32 = not v0
+    ret
+}
+= accepted
+case argument_of_a_jump
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    jump b1(v0)
+b1(v0: i32):
+    ret
+}
+= refused value @f
+case two_types
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i16 = iconst 1
+    v2: i32 = add v0, v1
+    ret
+}
+= refused type @f
+case result_of_another_type
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i16 = add v0, v0
+    ret
+}
+= refused type @f
+case sum_of_truth_values
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: i1 = add v0, v0
+    ret
+}
+= refused type @f
+case and_of_truth_values
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: i1 = and v0, v0
+    ret
+}
+= accepted
+case comparison_of_truth_values
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: i1 = icmp.eq v0, v0
+    ret
+}
+= refused type @f
+case comparison_gives_a_byte
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i8 = icmp.eq v0, v0
+    ret
+}
+= refused type @f
+case wider_to_the_same
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i32 = zext v0
+    ret
+}
+= refused type @f
+case wider_by_trunc
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    v1: i32 = trunc v0
+    ret
+}
+= refused type @f
+case truth_value_to_a_word
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: i32 = sext v0
+    ret
+}
+= accepted
+case byte_256
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 256
+    ret
+}
+= refused type @f
+case byte_255
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 255
+    ret
+}
+= accepted
+case float_sum_of_integers
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i32 = fadd v0, v0
+    ret
+}
+= refused type @f
+case integer_sum_of_floats
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: f32 = fconst 3f800000
+    v1: f32 = add v0, v0
+    ret
+}
+= refused type @f
+case bits_of_a_float
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: f32 = fconst 3f800000
+    v1: i32 = bitcast v0
+    v2: f32 = bitcast v1
+    ret
+}
+= accepted
+case bits_of_an_integer
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i32 = bitcast v0
+    ret
+}
+= refused type @f
+case float_from_a_short
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    v1: f32 = itof.s v0
+    ret
+}
+= refused type @f
+case select_by_a_byte
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 1
+    v1: i8 = select v0, v0, v0
+    ret
+}
+= refused type @f
+case select_of_a_mask
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    v2: mask = select v0, v1, v1
+    mask_restore v1
+    ret
+}
+= refused type @f
+case branch_on_a_word
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    br v0, b1(), b1()
+b1():
+    ret
+}
+= refused type @f
+case arguments_of_a_jump
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    jump b1(v0)
+b1(v1: i16):
+    ret
+}
+= refused type @f
+case too_few_arguments_of_a_jump
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    jump b1()
+b1(v0: i16):
+    ret
+}
+= refused type @f
+case return_of_nothing
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> i32 { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @f
+case return_of_another_type
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> i32 { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    ret v0
+}
+= refused type @f
+case argument_of_a_call
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    call @g(v0)
+    ret
+}
+fn @g(v0: i32) -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @f
+case result_of_a_call_dropped
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    ret
+}
+fn @g() -> i8 { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 1
+    ret v0
+}
+= refused type @f
+case address_of_a_short
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    v1: i8 = load volatile v0
+    ret
+}
+= refused type @f
+case volatile_of_eight_bytes
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i64 = load volatile v0
+    ret
+}
+= refused type @f
+case volatile_float
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: f32 = load volatile v0
+    ret
+}
+= refused type @f
+case load_of_a_truth_value
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @x
+    v1: i1 = load plain v0
+    ret
+}
+= refused type @f
+case mask_as_a_parameter
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f(v0: mask) -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @f
+case mask_as_a_word
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = mask_raise all
+    ret
+}
+= refused type @f
+case handler_with_a_parameter
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f(v0: i32) -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @f
+case handler_with_a_result
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> i8 handler { ; a.qz:1:1
+b0():
+    v0: i8 = iconst 1
+    ret v0
+}
+= refused type @f
+case trap_65535
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    trap #65535
+}
+= accepted
+case c_function_with_words
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32, i64, f32) -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case c_function_that_takes_an_i1
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32, i1) -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_that_gives_an_i1
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32) -> i1
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_that_takes_an_i8
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32, i8) -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_that_gives_an_i8
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32) -> i8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_that_takes_an_i16
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32, i16) -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_that_gives_an_i16
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(i32) -> i16
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_with_a_mask
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c(mask) -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case c_function_that_gives_a_mask
+lir 1 thumbv7em priority_bits 4
+unit u context c
+extern @c() -> mask
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @c
+case the_function_that_trap_enters
+lir 1 avr
+unit u context c
+fn @f(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= accepted
+case trap_enters_without_a_number
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused type @f
+case trap_enters_with_a_word
+lir 1 avr
+unit u context c
+fn @f(v0: i32) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused type @f
+case trap_enters_and_returns
+lir 1 avr
+unit u context c
+fn @f(v0: i16) -> void trap { ; a.qz:1:1
+b0():
+    ret
+}
+= refused type @f
+case trap_65536
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    trap #65536
+}
+= refused type @f
+case level_on_a_small_core
+lir 1 thumbv6m
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_on_a_large_core
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    mask_restore v0
+    ret
+}
+= accepted
+case level_0
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 0
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_16
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 16
+    mask_restore v0
+    ret
+}
+= accepted
+case level_32
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 32
+    mask_restore v0
+    ret
+}
+= accepted
+case level_48
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 48
+    mask_restore v0
+    ret
+}
+= accepted
+case level_128
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 128
+    mask_restore v0
+    ret
+}
+= accepted
+case level_240
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 240
+    mask_restore v0
+    ret
+}
+= accepted
+case level_1
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 1
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_8
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 8
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_15
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 15
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_17
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 17
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_65
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 65
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_100
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 100
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_241
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 241
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_255
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 255
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_16_with_3_bits
+lir 1 thumbv7em priority_bits 3
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 16
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_32_with_3_bits
+lir 1 thumbv7em priority_bits 3
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 32
+    mask_restore v0
+    ret
+}
+= accepted
+case level_48_with_3_bits
+lir 1 thumbv7em priority_bits 3
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 48
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_224_with_3_bits
+lir 1 thumbv7em priority_bits 3
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 224
+    mask_restore v0
+    ret
+}
+= accepted
+case level_240_with_3_bits
+lir 1 thumbv7em priority_bits 3
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 240
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_8_with_4_bits
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 8
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_8_with_5_bits
+lir 1 thumbv7em priority_bits 5
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 8
+    mask_restore v0
+    ret
+}
+= accepted
+case level_4_with_5_bits
+lir 1 thumbv7em priority_bits 5
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 4
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_248_with_5_bits
+lir 1 thumbv7em priority_bits 5
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 248
+    mask_restore v0
+    ret
+}
+= accepted
+case level_8_with_6_bits
+lir 1 thumbv7em priority_bits 6
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 8
+    mask_restore v0
+    ret
+}
+= accepted
+case level_3_with_7_bits
+lir 1 thumbv7em priority_bits 7
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 3
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_2_with_7_bits
+lir 1 thumbv7em priority_bits 7
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 2
+    mask_restore v0
+    ret
+}
+= accepted
+case level_254_with_7_bits
+lir 1 thumbv7em priority_bits 7
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 254
+    mask_restore v0
+    ret
+}
+= accepted
+case level_255_with_7_bits
+lir 1 thumbv7em priority_bits 7
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 255
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_0_with_7_bits
+lir 1 thumbv7em priority_bits 7
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 0
+    mask_restore v0
+    ret
+}
+= refused core @f
+case four_values_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i1 = icmp.eq v0, v1
+    v5: i1 = icmp.eq v2, v3
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case five_values_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i32 = iconst 4
+    v5: i1 = icmp.eq v0, v1
+    v6: i1 = icmp.eq v2, v3
+    v7: i1 = icmp.eq v4, v4
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case 2_values_of_eight_bytes_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i64 = iconst 1
+    v2: i1 = icmp.eq v0, v1
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case 3_values_of_eight_bytes_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i64 = iconst 1
+    v2: i64 = iconst 2
+    v3: i1 = icmp.eq v1, v2
+    v4: i1 = icmp.eq v0, v0
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case 4_values_of_eight_bytes_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i64 = iconst 1
+    v2: i64 = iconst 2
+    v3: i64 = iconst 3
+    v4: i1 = icmp.eq v2, v3
+    v5: i1 = icmp.eq v0, v0
+    v6: i1 = icmp.eq v1, v1
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case two_wide_values_and_a_small_one
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i64 = iconst 1
+    v2: i32 = iconst 1
+    v3: i1 = icmp.eq v0, v1
+    v4: i1 = icmp.eq v2, v2
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case four_values_and_a_result
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i32 = add v0, v1
+    v5: i1 = icmp.eq v0, v1
+    v6: i1 = icmp.eq v2, v3
+    v7: i1 = icmp.eq v4, v4
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case five_values_below_the_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i32 = iconst 4
+    v5: i32 = iconst 5
+    v6: i32 = iconst 6
+    v7: i1 = icmp.eq v1, v1
+    v8: i1 = icmp.eq v2, v2
+    v9: i1 = icmp.eq v3, v3
+    v10: i1 = icmp.eq v4, v4
+    v11: i1 = icmp.eq v5, v5
+    v12: i1 = icmp.eq v6, v6
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case a_slot_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+slot s0 4 align 4
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case a_call_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    call @g()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused stack @h
+case a_call_below_the_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case a_stack_moved_on_one_way_and_a_call
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: i32 = iconst 512
+    br v0, b1(), b2()
+b1():
+    sp_set v1
+    jump b2()
+b2():
+    call @g()
+    jump b3()
+b3() unbounded:
+    jump b3()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused stack @h
+case a_handler_that_moves_the_stack_outside_of_the_table
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; a.qz:1:1
+b0():
+    call @g()
+    v0: i32 = iconst 512
+    sp_set v0
+    trap #1
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused stack @f
+case five_values_in_another_handler
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i32 = iconst 4
+    v5: i1 = icmp.eq v0, v0
+    v6: i1 = icmp.eq v1, v1
+    v7: i1 = icmp.eq v2, v2
+    v8: i1 = icmp.eq v3, v3
+    v9: i1 = icmp.eq v4, v4
+    ret
+}
+= accepted
+case a_trap_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @h
+case a_trap_in_the_handler_of_an_interrupt
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    trap #2
+}
+= accepted
+case a_trap_below_a_call_in_the_panic_path
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    trap #2
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case a_trap_in_what_the_panic_path_calls
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    trap #2
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #3
+}
+= refused call @g
+case a_trap_two_calls_down_the_panic_path
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    call @k()
+    ret
+}
+fn @k() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    trap #3
+b2():
+    ret
+}
+= refused call @k
+case a_trap_below_a_call_two_calls_down
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    trap #2
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    call @k()
+    trap #4
+}
+fn @k() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case a_trap_below_a_call_on_one_way
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    v1: i1 = iconst 1
+    br v1, b1(), b2()
+b1():
+    call @g()
+    trap #2
+b2():
+    jump b3()
+b3() unbounded:
+    jump b3()
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case a_trap_below_a_call_in_what_a_trap_enters
+lir 1 avr
+unit u context c
+fn @f(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    call @g()
+    trap #2
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case a_trap_in_the_second_function_of_the_panic_path
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    call @k()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+fn @k() -> void { ; a.qz:1:1
+b0():
+    trap #3
+}
+= refused call @k
+case a_trap_three_calls_down_the_panic_path
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    call @g()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    call @k()
+    ret
+}
+fn @k() -> void { ; a.qz:1:1
+b0():
+    call @m()
+    ret
+}
+fn @m() -> void { ; a.qz:1:1
+b0():
+    trap #3
+}
+= refused call @m
+case a_call_above_the_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    call @g()
+    v0: i32 = iconst 512
+    sp_set v0
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused stack @h
+case a_call_in_a_handler_that_moves_the_stack_later
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1():
+    call @g()
+    v0: i32 = iconst 512
+    sp_set v0
+    trap #1
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused stack @f
+case a_call_of_a_noreturn_function_in_the_handler_of_a_fault
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    call @g()
+    trap #1
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case five_values_from_the_memory
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = load volatile v0
+    v2: i32 = load volatile v0
+    v3: i32 = load volatile v0
+    v4: i32 = load volatile v0
+    store volatile v0, v1
+    store volatile v0, v2
+    store volatile v0, v3
+    store volatile v0, v4
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case four_values_from_the_memory
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = load volatile v0
+    v2: i32 = load volatile v0
+    v3: i32 = load volatile v0
+    store volatile v0, v1
+    store volatile v0, v2
+    store volatile v0, v3
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case five_values_for_two_ways
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i32 = iconst 4
+    v5: i1 = icmp.eq v4, v4
+    br v5, b1(), b2()
+b1():
+    v6: i1 = icmp.eq v0, v1
+    jump b3()
+b2():
+    v7: i32 = add v2, v3
+    v8: i1 = icmp.eq v7, v0
+    jump b3()
+b3() unbounded:
+    jump b3()
+}
+= refused stack @h
+case five_values_in_a_handler_that_moves_the_stack_later
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i32 = iconst 4
+    v5: i1 = icmp.eq v0, v0
+    v6: i1 = icmp.eq v1, v1
+    v7: i1 = icmp.eq v2, v2
+    v8: i1 = icmp.eq v3, v3
+    v9: i1 = icmp.eq v4, v4
+    v10: i32 = iconst 512
+    sp_set v10
+    trap #1
+}
+= refused stack @f
+case a_wide_value_and_three_others
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i32 = iconst 3
+    v4: i1 = icmp.eq v0, v0
+    v5: i1 = icmp.eq v1, v2
+    v6: i1 = icmp.eq v3, v3
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case a_wide_value_and_two_others
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i32 = iconst 1
+    v2: i32 = iconst 2
+    v3: i1 = icmp.eq v1, v2
+    v4: i1 = icmp.eq v0, v0
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case a_trap_in_what_a_trap_enters
+lir 1 avr
+unit u context c
+fn @f(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @f
+case a_trap_in_what_the_trap_function_calls
+lir 1 avr
+unit u context c
+fn @f(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    call @g()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    trap #3
+b2():
+    ret
+}
+= refused call @g
+case a_startup_without_a_table
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item unit_startup
+case a_startup_of_an_avr_without_a_table
+lir 1 avr
+unit startup context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item unit_startup
+case a_startup_without_a_table_beside_another_unit
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+= refused item unit_startup
+case a_startup_without_a_table_1
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = addr @x
+    ret
+}
+= refused item unit_startup
+case a_startup_without_a_table_2
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    trap #1
+}
+= refused item unit_startup
+case the_start_of_an_avr_opens
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    mask_open
+    jump b1()
+b1() unbounded:
+    wait
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= accepted
+case the_start_of_an_avr_sleeps_for_ever
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    wait
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused mask @g
+case the_start_of_an_avr_sleeps_and_opens
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    wait_open
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= accepted
+case the_start_of_an_avr_opens_twice
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    mask_open
+    mask_open
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused mask @g
+case the_start_of_an_avr_calls_what_sleeps
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    call @w()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @w() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @g
+case the_start_of_an_avr_opens_and_calls_what_sleeps
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @g, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    mask_open
+    call @w()
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @w() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= accepted
+case the_start_of_an_arm_opens
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @g, addr @stop, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    mask_open
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused mask @g
+case the_area_my_default_as_my_default
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss my_default align 4 = zero 4
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.my_default.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case the_area_my_default_as_my_ram
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss my_default align 4 = zero 4
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.my_ram.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused name @f
+case the_area_default_2_as_default_2
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default_2 align 4 = zero 4
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.default_2.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case the_area_default_as_ram
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 4 = zero 4
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.ram.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= accepted
+case the_area_default_as_default
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 4 = zero 4
+data @t.vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @t.start, zero 4, addr @t.fault
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = addr @__lk.default.bss.lo
+    ret
+}
+fn @t.start() -> void noreturn { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @t.fault() -> void noreturn handler { ; generated(t)
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused name @f
+case table_with_a_fault_1_that_returns_among_five
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @isr, addr @stop, addr @stop, addr @stop, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_2_that_returns_among_five
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @isr, addr @stop, addr @stop, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_3_that_returns_among_five
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, addr @isr, addr @stop, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_4_that_returns_among_five
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, addr @stop, addr @isr, addr @stop, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_fault_5_that_returns_among_five
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, addr @stop, addr @stop, addr @isr, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_at_64_with_all_places
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 64 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 12, addr @isr
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused item @vec
+case table_with_a_gap_of_six_bytes
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 6
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_with_a_gap_of_six_bytes_in_the_middle
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @stop, addr @stop, zero 6, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused item @vec
+case table_of_an_avr_with_a_gap_in_the_middle
+lir 1 avr
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 1 = addr @start, addr @isr, zero 4, addr @stop
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @stop() -> void noreturn handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @isr() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @panic(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused item @vec
+case a_moved_stack_and_a_slot_on_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+slot s0 2 align 1
+b0():
+    v0: i16 = iconst 512
+    sp_set v0
+    trap #1
+}
+= refused stack @f
+case a_moved_stack_and_two_slots
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+slot s0 4 align 4
+slot s1 4 align 4
+b0():
+    v0: i32 = iconst 512
+    sp_set v0
+    trap #1
+}
+= refused stack @f
+case a_handler_calls_what_trap_enters
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    call @t(v0)
+    trap #1
+}
+fn @t(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused call @f
+case two_units_with_other_bits
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+lir 1 thumbv7em priority_bits 3
+unit w context c
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core unit_w
+case level_256
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 256
+    mask_restore v0
+    ret
+}
+= refused core @f
+case level_on_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 1
+    mask_restore v0
+    ret
+}
+= refused core @f
+case float_on_a_small_core
+lir 1 thumbv6m
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: f32 = fconst 3f800000
+    ret
+}
+= refused core @f
+case float_parameter_on_an_avr
+lir 1 avr
+unit u context c
+fn @f(v0: f32) -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @f
+case watchdog_of_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    core wdr
+    ret
+}
+= accepted
+case watchdog_of_an_arm
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    core wdr
+    ret
+}
+= refused core @f
+case other_instruction_of_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    core nop
+    ret
+}
+= refused core @f
+case short_register_of_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i16 = load volatile v0
+    ret
+}
+= refused core @f
+case byte_register_of_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = load volatile v0
+    store volatile v0, v1
+    ret
+}
+= accepted
+case plain_long_on_an_avr
+lir 1 avr
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = addr @x
+    v1: i64 = load plain v0
+    ret
+}
+= accepted
+case slot_of_sixteen
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 16 align 16
+b0():
+    ret
+}
+= refused core @f
+case slot_of_eight
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 16 align 8
+b0():
+    ret
+}
+= accepted
+case slot_of_two_on_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 16 align 2
+b0():
+    ret
+}
+= refused core @f
+case c_function_on_an_avr_1
+lir 1 avr
+unit u context c
+extern @c() -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @c
+case c_function_on_an_avr_2
+lir 1 avr
+unit u context c
+extern @c(i32) -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @c
+case c_function_on_an_avr_3
+lir 1 avr
+unit u context c
+extern @c() -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @c
+case c_function_on_an_avr_4
+lir 1 avr
+unit u context c
+extern @c(i32, i32) -> i32
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @c
+case c_function_on_an_avr_5
+lir 1 avr
+unit u context c
+extern @c(i64) -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @c
+case c_function_with_a_float_on_a_small_core
+lir 1 thumbv6m
+unit u context c
+extern @c(f32) -> void
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core @c
+case the_function_that_trap_enters_on_an_arm
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    trap #1
+}
+= refused core @f
+case two_functions_that_trap_enters
+lir 1 avr
+unit u context c
+fn @f(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @g(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused core @f
+case three_functions_that_trap_enters
+lir 1 avr
+unit u context c
+fn @a(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @b(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @c(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused core @a
+case two_functions_that_trap_enters_and_a_trap
+lir 1 avr
+unit u context c
+fn @a(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+fn @b(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    trap #2
+}
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #1
+}
+= refused core @a
+case two_functions_that_trap_enters_and_a_handler
+lir 1 avr
+unit u context c
+fn @h() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+fn @a(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    trap #2
+}
+fn @b(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused core @a
+case two_functions_that_trap_enters_in_two_units
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+fn @g(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+lir 1 avr
+unit w context c
+fn @h(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused core @g
+case timed_pair_on_an_arm_1
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused core @f
+case timed_pair_on_an_arm_2
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i16 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused core @f
+case timed_pair_on_an_arm_3
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i32 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 1
+    mask_restore v2
+    ret
+}
+= refused core @f
+case timed_pair_on_an_arm_4
+lir 1 thumbv6m
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 9
+    mask_restore v2
+    ret
+}
+= refused core @f
+case timed_pair_on_an_arm_5
+lir 1 thumbv6m
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i32 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 100
+    mask_restore v2
+    ret
+}
+= refused core @f
+case entry_sp_on_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: i16 = entry_sp
+    ret
+}
+= refused core @f
+case two_cores
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+lir 1 thumbv6m
+unit w context c
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused core unit_w
+case calls_itself
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @f()
+    ret
+}
+= refused call @f
+case calls_itself_by_a_detour
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    call @f()
+    ret
+}
+= refused call @f
+case calls_a_handler
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @h()
+    ret
+}
+fn @h() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= refused call @f
+case calls_what_trap_enters
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    call @t(v0)
+    trap #1
+}
+fn @t(v0: i16) -> void noreturn trap { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    core wdr
+    jump b1()
+}
+= refused call @f
+case noreturn_and_a_trap
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    trap #1
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #2
+}
+= accepted
+case noreturn_and_a_return
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    ret
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @f
+case noreturn_and_a_line
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    v0: i8 = iconst 1
+    trap #1
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @f
+case noreturn_returns
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    ret
+}
+= refused call @f
+case slot_used_well
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 4
+    v2: i32 = add v0, v1
+    store plain v2, v1
+    v3: i32 = load plain v2
+    ret
+}
+= accepted
+case no_such_slot
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s1
+    ret
+}
+= refused slot @f
+case slot_address_stored
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    store plain v0, v0
+    ret
+}
+= refused slot @f
+case slot_address_into_a_register
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 0x40000000
+    store volatile v1, v0
+    ret
+}
+= refused slot @f
+case volatile_line_to_a_slot
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 1
+    store volatile v0, v1
+    ret
+}
+= refused slot @f
+case slot_address_compared
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i1 = icmp.eq v0, v0
+    ret
+}
+= refused slot @f
+case slot_address_returned
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> i32 { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    ret v0
+}
+= refused slot @f
+case slot_address_through_a_sum
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 1
+    v2: i32 = add v1, v0
+    v3: i32 = mul v2, v1
+    ret
+}
+= refused slot @f
+case slot_address_through_a_jump
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    jump b1(v0)
+b1(v1: i32):
+    v2: i32 = not v1
+    ret
+}
+= refused slot @f
+case slot_address_through_a_select
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i1 = iconst 1
+    v2: i32 = iconst 1
+    v3: i32 = select v1, v2, v0
+    v4: i32 = not v3
+    ret
+}
+= refused slot @f
+case slot_address_into_a_call
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    call @g(v0)
+    ret
+}
+fn @g(v0: i32) -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case mask_up_and_down
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_restore v0
+    ret
+}
+= accepted
+case mask_down_twice
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_restore v0
+    mask_restore v0
+    ret
+}
+= refused mask @f
+case masks_in_order
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    v1: mask = mask_raise all
+    mask_restore v1
+    mask_restore v0
+    ret
+}
+= accepted
+case masks_crossed
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    v1: mask = mask_raise all
+    mask_restore v0
+    mask_restore v1
+    ret
+}
+= refused mask @f
+case mask_open
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_open
+    ret
+}
+= accepted
+case mask_open_with_nothing_up
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    mask_open
+    ret
+}
+= refused mask @f
+case mask_open_with_a_level_up
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    mask_open
+    ret
+}
+= refused mask @f
+case mask_open_with_two_up
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    v1: mask = mask_raise all
+    mask_open
+    mask_restore v0
+    ret
+}
+= refused mask @f
+case wait_under_all
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    wait
+    mask_restore v0
+    ret
+}
+= accepted
+case wait_under_all_on_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    wait
+    mask_restore v0
+    ret
+}
+= refused mask @f
+case wait_under_a_level
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    wait
+    mask_restore v0
+    ret
+}
+= refused mask @f
+case wait_under_two
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    v1: mask = mask_raise all
+    wait
+    mask_restore v1
+    mask_restore v0
+    ret
+}
+= refused mask @f
+case wait_under_all_twice
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    v1: mask = mask_raise all
+    wait
+    mask_restore v1
+    mask_restore v0
+    ret
+}
+= refused mask @f
+case wait_in_a_loop_under_a_level
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 16
+    jump b1()
+b1() unbounded:
+    wait
+    jump b1()
+}
+= refused mask @f
+case wait_in_a_handler_of_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case wait_and_open
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    wait_open
+    ret
+}
+= accepted
+case wait_and_open_with_nothing_up
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    wait_open
+    ret
+}
+= refused mask @f
+case call_that_waits_under_a_mask
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g()
+    mask_restore v0
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case call_that_calls_what_waits
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g()
+    mask_restore v0
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    call @h()
+    ret
+}
+fn @h() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case a_function_that_waits_2_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case a_function_that_waits_3_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case a_function_that_waits_4_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    call @g3()
+    ret
+}
+fn @g3() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case a_function_that_opens_2_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_open
+    ret
+}
+= refused mask @f
+case a_function_that_sleeps_3_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    wait_open
+    ret
+}
+= refused mask @f
+case a_function_that_opens_5_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    call @g3()
+    ret
+}
+fn @g3() -> void { ; a.qz:1:1
+b0():
+    call @g4()
+    ret
+}
+fn @g4() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_open
+    ret
+}
+= refused mask @f
+case a_function_that_waits_6_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    call @g3()
+    ret
+}
+fn @g3() -> void { ; a.qz:1:1
+b0():
+    call @g4()
+    ret
+}
+fn @g4() -> void { ; a.qz:1:1
+b0():
+    call @g5()
+    ret
+}
+fn @g5() -> void { ; a.qz:1:1
+b0():
+    wait
+    ret
+}
+= refused mask @f
+case a_function_that_sleeps_5_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    call @g3()
+    ret
+}
+fn @g3() -> void { ; a.qz:1:1
+b0():
+    call @g4()
+    ret
+}
+fn @g4() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    wait_open
+    ret
+}
+= refused mask @f
+case a_function_that_does_not_wait_4_calls_deep
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g0()
+    mask_restore v0
+    ret
+}
+fn @g0() -> void { ; a.qz:1:1
+b0():
+    call @g1()
+    ret
+}
+fn @g1() -> void { ; a.qz:1:1
+b0():
+    call @g2()
+    ret
+}
+fn @g2() -> void { ; a.qz:1:1
+b0():
+    call @g3()
+    ret
+}
+fn @g3() -> void { ; a.qz:1:1
+b0():
+    barrier
+    ret
+}
+= accepted
+case call_that_opens_under_a_mask
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g()
+    mask_restore v0
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_open
+    ret
+}
+= refused mask @f
+case call_with_a_mask_of_its_own
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g()
+    mask_restore v0
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    mask_restore v0
+    ret
+}
+= accepted
+case mask_down_on_one_side
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    br v0, b1(), b2()
+b1():
+    jump b3()
+b2():
+    mask_restore v1
+    jump b3()
+b3():
+    ret
+}
+= refused mask @f
+case mask_down_on_both_sides
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    br v0, b1(), b2()
+b1():
+    mask_restore v1
+    jump b3()
+b2():
+    mask_restore v1
+    jump b3()
+b3():
+    ret
+}
+= accepted
+case return_in_a_lock
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    br v0, b1(), b2()
+b1():
+    ret
+b2():
+    mask_restore v1
+    ret
+}
+= refused mask @f
+case return_in_a_lock_of_a_level
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise 64
+    br v0, b1(), b2()
+b1():
+    ret
+b2():
+    mask_restore v1
+    ret
+}
+= refused mask @f
+case return_in_a_lock_with_its_restore
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    br v0, b1(), b2()
+b1():
+    mask_restore v1
+    ret
+b2():
+    mask_restore v1
+    ret
+}
+= accepted
+case trap_in_a_lock
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    br v0, b1(), b2()
+b1():
+    trap #3
+b2():
+    mask_restore v1
+    ret
+}
+= accepted
+case jump_out_of_a_lock_in_a_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    v1: mask = mask_raise all
+    br v0, b3(), b2()
+b2():
+    mask_restore v1
+    br v0, b1(), b3()
+b3():
+    ret
+}
+= refused mask @f
+case mask_up_in_a_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 0
+    jump b1()
+b1() bound 3:
+    v1: mask = mask_raise all
+    br v0, b1(), b2()
+b2():
+    mask_restore v1
+    ret
+}
+= refused mask @f
+case mask_up_at_a_trap
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    trap #1
+}
+= accepted
+case handler_of_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    ret
+}
+= accepted
+case handler_of_an_avr_that_opens
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    mask_open
+    v0: mask = mask_raise all
+    ret
+}
+= accepted
+case handler_of_an_avr_left_open
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    mask_open
+    ret
+}
+= refused mask @f
+case handler_of_an_arm_that_opens
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    mask_open
+    v0: mask = mask_raise all
+    ret
+}
+= refused mask @f
+case handler_of_an_avr_with_two_up
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    ret
+}
+= refused mask @f
+case stack_moved
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    sp_set v0
+    trap #1
+}
+= accepted
+case stack_moved_and_returned
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    sp_set v0
+    ret
+}
+= refused stack @f
+case stack_moved_with_a_slot
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = iconst 0x20000400
+    sp_set v0
+    trap #1
+}
+= refused stack @f
+case value_over_a_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    sp_set v0
+    v1: i32 = not v0
+    trap #1
+}
+= refused stack @f
+case value_over_a_moved_stack_in_a_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    jump b1()
+b1() unbounded:
+    sp_set v0
+    jump b1()
+}
+= refused stack @f
+case value_behind_a_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    sp_set v0
+    v1: i32 = iconst 1
+    v2: i32 = not v1
+    trap #1
+}
+= accepted
+case parameter_over_a_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f(v0: i32) -> void noreturn { ; a.qz:1:1
+b0():
+    sp_set v0
+    v1: i32 = not v0
+    trap #1
+}
+= refused stack @f
+case entry_sp_first_in_a_handler
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = load volatile v0
+    ret
+}
+= accepted
+case entry_sp_first_in_the_panic_path
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = addr @x
+    store volatile v1, v0
+    v2: i32 = iconst 0x20000400
+    sp_set v2
+    trap #1
+}
+= accepted
+case entry_sp_over_a_moved_stack
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = iconst 0x20000400
+    sp_set v1
+    v2: i32 = not v0
+    trap #1
+}
+= refused stack @f
+case entry_sp_in_a_function
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    ret
+}
+= refused stack @f
+case entry_sp_in_the_start
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    trap #1
+}
+= refused stack @f
+case entry_sp_second
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    barrier
+    v0: i32 = entry_sp
+    ret
+}
+= refused stack @f
+case entry_sp_behind_a_number
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 1
+    v1: i32 = entry_sp
+    ret
+}
+= refused stack @f
+case entry_sp_twice
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = entry_sp
+    ret
+}
+= refused stack @f
+case entry_sp_in_the_second_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    jump b1()
+b1():
+    v0: i32 = entry_sp
+    ret
+}
+= refused stack @f
+case entry_sp_under_a_mask
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    v1: i32 = entry_sp
+    mask_restore v0
+    ret
+}
+= refused stack @f
+case entry_sp_behind_a_call
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    call @g()
+    v0: i32 = entry_sp
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused stack @f
+case timed_pair
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= accepted
+case timed_pair_without_the_first
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_pair_with_a_line_between
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    core wdr
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_pair_with_no_mask
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    store volatile v0, v1
+    store volatile v0, v1 within 4
+    ret
+}
+= refused window @f
+case timed_store_below_a_plain_one_1
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store plain v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_store_below_a_plain_one_2
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store plain v0, v1
+    store plain v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_store_below_a_plain_one_3
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store plain v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_store_below_a_plain_one_4
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 4
+    store plain v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_store_below_a_plain_one_5
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    core wdr
+    store plain v0, v1
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case timed_pair_within_1
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 1
+    mask_restore v2
+    ret
+}
+= accepted
+case timed_pair_within_0
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 0
+    mask_restore v2
+    ret
+}
+= refused text line_9
+case timed_pair_within_1_spelled_wrong
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 00
+    mask_restore v2
+    ret
+}
+= refused text line_9
+case timed_pair_within_2_spelled_wrong
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 04
+    mask_restore v2
+    ret
+}
+= refused text line_9
+case timed_pair_within_3_spelled_wrong
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 007
+    mask_restore v2
+    ret
+}
+= refused text line_9
+case timed_pair_within_4_spelled_wrong
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 0x4
+    mask_restore v2
+    ret
+}
+= refused text line_9
+case timed_pair_within_0_on_an_arm
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x40000000
+    v1: i32 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 0
+    mask_restore v2
+    ret
+}
+= refused text line_9
+case timed_pair_behind_a_load
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    v3: i8 = load volatile v0
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= refused window @f
+case three_timed
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 24
+    v2: mask = mask_raise all
+    store volatile v0, v1
+    store volatile v0, v1 within 4
+    store volatile v0, v1 within 4
+    mask_restore v2
+    ret
+}
+= accepted
+case place_repeated_further_down
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; b.qz:1:1
+    ret ; b.qz:1:1
+}
+= refused text line_6
+case place_repeated_behind_a_line_without
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; b.qz:1:1
+    v1: i32 = iconst 7
+    ret ; b.qz:1:1
+}
+= refused text line_7
+case place_repeated_generated
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    ret ; generated(u)
+}
+= refused text line_5
+case place_repeated_over_a_block
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    jump b1() ; b.qz:1:1
+b1():
+    ret ; b.qz:1:1
+}
+= refused text line_7
+case place_there_and_back
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 7 ; b.qz:1:1
+    ret ; a.qz:1:1
+}
+= accepted
+case ring_without_bounds
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    jump b2()
+b2():
+    br v0, b1(), b3()
+b3():
+    ret
+}
+= refused flow @f
+case ring_of_three
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b3()
+b1():
+    jump b2()
+b2():
+    jump b3()
+b3():
+    br v0, b1(), b4()
+b4():
+    ret
+}
+= refused flow @f
+case ring_entered_late
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    jump b3()
+b2():
+    jump b4()
+b3():
+    jump b4()
+b4():
+    br v0, b3(), b5()
+b5():
+    ret
+}
+= refused flow @f
+case ring_in_a_loop
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    br v0, b2(), b3()
+b2():
+    jump b3()
+b3():
+    br v0, b2(), b4()
+b4():
+    br v0, b1(), b5()
+b5():
+    ret
+}
+= refused flow @f
+case ring_that_never_ends
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    jump b2()
+b2():
+    jump b1()
+}
+= refused flow @f
+case noreturn_and_a_jump
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    jump b1()
+b1():
+    trap #1
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @f
+case noreturn_and_a_branch
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    call @g()
+    br v0, b1(), b1()
+b1():
+    trap #1
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @f
+case noreturn_and_a_second_call
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    call @g()
+    call @g()
+    trap #1
+}
+fn @g() -> void noreturn { ; a.qz:1:1
+b0():
+    trap #2
+}
+= refused call @f
+case slot_address_behind_a_number
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 4
+    v2: i32 = add v1, v0
+    store plain v0, v2
+    ret
+}
+= refused slot @f
+case slot_address_less_a_number
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> i32 { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 4
+    v2: i32 = sub v0, v1
+    ret v2
+}
+= refused slot @f
+case slot_address_through_two_sums
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 4
+    v2: i32 = add v0, v1
+    v3: i32 = add v2, v1
+    v4: i32 = and v3, v1
+    ret
+}
+= refused slot @f
+case slot_address_on_an_avr
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 1
+b0():
+    v0: i16 = slot_addr s0
+    v1: i16 = iconst 4
+    v2: i16 = add v0, v1
+    v3: i8 = trunc v2
+    ret
+}
+= refused slot @f
+case slot_address_into_an_item
+lir 1 thumbv7em priority_bits 4
+unit u context c
+data @x bss default align 8 = zero 8
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = addr @x
+    store plain v1, v0
+    ret
+}
+= refused slot @f
+case slot_address_into_the_other_slot
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+slot s1 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = slot_addr s1
+    store plain v1, v0
+    ret
+}
+= refused slot @f
+case slot_address_of_a_loop_stored
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i1 = iconst 0
+    jump b1(v0)
+b1(v2: i32) bound 2:
+    store plain v2, v2
+    br v1, b1(v2), b2()
+b2():
+    ret
+}
+= refused slot @f
+case sum_of_a_slot_address_stored
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+slot s0 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 4
+    v2: i32 = add v0, v1
+    store plain v0, v2
+    ret
+}
+= refused slot @f
+case stack_moved_and_a_branch
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    v1: i1 = iconst 1
+    sp_set v0
+    br v1, b1(), b1()
+b1():
+    trap #1
+}
+= refused stack @f
+case stack_moved_on_one_way
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; a.qz:1:1
+b0():
+    v0: i32 = iconst 0x20000400
+    v1: i1 = iconst 1
+    br v1, b1(), b2()
+b1():
+    sp_set v0
+    jump b2()
+b2():
+    v2: i32 = not v0
+    trap #1
+}
+= refused stack @f
+case three_masks_crossed
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    v1: mask = mask_raise all
+    v2: mask = mask_raise all
+    mask_restore v2
+    mask_restore v0
+    mask_restore v1
+    ret
+}
+= refused mask @f
+case masks_crossed_on_one_way
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 1
+    v1: mask = mask_raise all
+    v2: mask = mask_raise all
+    br v0, b1(), b2()
+b1():
+    mask_restore v2
+    mask_restore v1
+    ret
+b2():
+    mask_restore v1
+    mask_restore v2
+    ret
+}
+= refused mask @f
+case masks_crossed_in_a_handler
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    v1: mask = mask_raise all
+    mask_restore v0
+    mask_restore v1
+    ret
+}
+= refused mask @f
+case masks_crossed_around_a_call
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    v1: mask = mask_raise 32
+    call @g()
+    mask_restore v0
+    mask_restore v1
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    ret
+}
+= refused mask @f
+case call_that_sleeps_under_a_level
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise 64
+    call @g()
+    mask_restore v0
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    wait_open
+    ret
+}
+= refused mask @f
+case call_that_waits_on_one_way
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    call @g()
+    mask_restore v0
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    v0: i1 = iconst 0
+    br v0, b1(), b2()
+b1():
+    wait
+    jump b2()
+b2():
+    ret
+}
+= refused mask @f
+case mask_before_window
+lir 1 avr
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 96
+    v1: i8 = iconst 1
+    v2: mask = mask_raise all
+    store volatile v0, v1 within 4
+    ret
+}
+= refused mask @f
+case value_before_type
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: i16 = iconst 1
+    v1: i32 = add v0, v2
+    v2: i32 = iconst 1
+    ret
+}
+= refused value @f
+case the_first_function
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    ret
+}
+= refused mask @f
+case the_first_rule_in_the_second_function
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; a.qz:1:1
+b0():
+    v0: mask = mask_raise all
+    ret
+}
+fn @g() -> void { ; a.qz:1:1
+b0():
+    trap #65536
+}
+= refused type @g
+case random_1
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1() bound 3:
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    jump b2()
+b2() bound 3:
+    v3: i8 = iconst 9
+    v4: i1 = iconst 1
+    br v4, b2(), b1()
+}
+= refused mask @f
+case random_2
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = add v0, v0
+    v2: mask = mask_raise all
+    v3: i32 = add v0, v0
+    v4: i1 = iconst 1
+    br v4, b1(), b1()
+b1():
+    store plain v3, v0
+    v5: mask = mask_raise all
+    v6: mask = mask_raise 64
+    v7: i32 = iconst 7
+    sp_set v0
+    v8: i1 = iconst 1
+    br v8, b2(), b2()
+b2():
+    v9: i8 = iconst 9
+    v10: i8 = iconst 9
+    mask_restore v2
+    v11: i32 = load plain v7
+    v12: i1 = iconst 1
+    trap #1
+}
+= refused mask @f
+case random_3
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    v1: mask = mask_raise 64
+    wait
+    v2: i1 = iconst 1
+    trap #1
+b2():
+    v3: mask = mask_raise all
+    v4: i32 = iconst 7
+    v5: mask = mask_raise 64
+    v6: i32 = add v4, v4
+    v7: i32 = slot_addr s0
+    v8: i1 = iconst 1
+    trap #1
+}
+= refused mask @f
+case random_4
+lir 1 thumbv6m
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 4e340c24e655497cf03a58e748040a6c
+data @it.x1 retained default align 8 = zero 16
+extern @c_fill(i32) -> void
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i64, v1: i64) -> i8 { ; esc.qz:3:1
+b0():
+    v2: i32 = addr @it.x1 + 9
+    v3: i8 = iconst 2
+    store volatile v2, v3 ; generated(pool)
+    v4: i64 = iconst 0xfffffffbcd4d3a95
+    v5: i64 = sub v0, v4
+    v6: i32 = addr @it.x1 + 12 ; a b/c.qz:12:5
+    store volatile v6, v2
+    v7: i64 = iconst 0x47ac5e99164b25e6
+    v8: i64 = sub v7, v1
+    ret v3
+}
+= refused name @c_fill
+case random_5
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise 64
+    v1: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    mask_restore v0
+    v2: i32 = iconst 7
+    v3: i32 = not v2
+    v4: i1 = iconst 1
+    jump b1()
+}
+= refused mask @f
+case random_6
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i16 = iconst 7
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    v2: i16 = not v0
+    v3: i16 = load plain v0
+    store plain v0, v0
+    v4: i1 = iconst 1
+    jump b1()
+}
+= refused flow @f
+case random_7
+lir 1 avr
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 77260108, zero 12
+fn @u.main(v0: i64) -> i1 { ; a b/c.qz:12:5
+b0():
+    v1: i32 = iconst 0
+    v2: i64 = iconst 64
+    jump b1(v1, v2)
+b1(v3: i32, v4: i64) bound 4:
+    v5: i32 = iconst 4
+    v6: i1 = icmp.ult v3, v5
+    br v6, b2(), b3()
+b2():
+    v7: i16 = iconst 45426
+    v8: i16 = add v8, v7
+    v9: i64 = iconst 0x4e8c726c76d5
+    v10: i32 = iconst 1
+    v11: i32 = add v3, v10
+    jump b1(v11, v9)
+b3():
+    v12: i8 = trunc v1
+    ret v6
+}
+= refused value @u.main
+case random_8
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b2(), b1()
+b1():
+    v1: i32 = iconst 7
+    v2: i32 = slot_addr s0
+    store plain v2, v2
+    v3: i1 = iconst 1
+    br v3, b2(), b2()
+b2():
+    store plain v2, v1
+    v4: i1 = iconst 1
+    ret
+}
+= refused value @f
+case random_9
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @g() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() unbounded:
+    v1: mask = mask_raise all
+    v2: i8 = iconst 9
+    v3: i1 = iconst 1
+    jump b1()
+}
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    call @g()
+    v0: i1 = iconst 1
+    trap #1
+}
+= refused call @f
+case random_10
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1() unbounded:
+    v1: mask = mask_raise 64
+    v2: i32 = iconst 7
+    v3: i1 = iconst 1
+    br v3, b1(), b1()
+}
+= refused mask @f
+case random_11
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    v1: mask = mask_raise 64
+    v2: i1 = iconst 1
+    jump b1()
+}
+= refused mask @f
+case random_12
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    mask_open
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    jump b1()
+}
+fn @g() -> void noreturn { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    sp_set v1
+    v1: i16 = slot_addr s0
+    mask_restore v0
+    wait
+    v2: i1 = iconst 1
+    trap #1
+}
+= refused flow @f
+case random_13
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: mask = mask_raise all
+    v1: mask = mask_raise all
+    wait
+    v2: i1 = iconst 1
+    trap #1
+}
+= refused mask @f
+case random_14
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    v1: i8 = iconst 9
+    wait_open
+    v2: mask = mask_raise 64
+    v3: i1 = iconst 1
+    jump b2()
+b2():
+    sp_set v999
+    v4: i1 = iconst 1
+    br v4, b3(), b1()
+b3():
+    v5: i32 = add v999, v999
+    v6: i1 = iconst 1
+    ret
+}
+= refused flow @f
+case random_15
+lir 1 thumbv7em priority_bits 7
+unit ctx.u context u
+data @it.x0 data default align 8 = 5c8bf292, zero 4
+data @it.x1 bss default align 8 = zero 24
+data @it.x2 bss default align 8 = zero 8
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main() -> i8 { ; generated(pool)
+b0():
+    v0: mask = mask_raise 60 ; a b/c.qz:12:5
+    v1: i32 = addr @it.x1 + 19
+    v2: i8 = load plain v1
+    mask_restore v0
+    v3: i32 = addr @it.x1 + 16
+    v4: f32 = fconst 7fc00000
+    store plain v3, v4 ; generated(pool)
+    v5: i8 = iconst 89 ; generated(pool)
+    ret v5
+}
+= refused text line_17
+case random_16
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: mask = mask_raise all
+    v1: i32 = load plain v999
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    v3: i1 = iconst 1
+    br v3, b1(), b2()
+b2() bound 3:
+    v4: i32 = iconst 7
+    v5: i1 = iconst 1
+    jump b2()
+}
+= refused flow @f
+case random_17
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i8 = iconst 9
+    v1: i1 = iconst 1
+    br v1, b2(), b1()
+b1():
+    v2: mask = mask_raise 64
+    v3: mask = mask_raise all
+    v4: mask = mask_raise all
+    mask_restore v4
+    v5: i1 = iconst 1
+    jump b2()
+b2() unbounded:
+    v6: i32 = not v8
+    v7: i32 = add v6, v6
+    v8: i32 = iconst 7
+    v9: i8 = iconst 9
+    v10: i1 = iconst 1
+    br v10, b2(), b2()
+}
+= refused value @f
+case random_18
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: mask = mask_raise all
+    v1: i1 = iconst 1
+    br v1, b1(), b1()
+b1() bound 3:
+    v2: mask = mask_raise all
+    v3: i1 = iconst 1
+    br v3, b1(), b2()
+b2():
+    sp_set v4
+    wait_open
+    v4: i32 = iconst 7
+    mask_restore v0
+    v5: mask = mask_raise 64
+    v6: i1 = iconst 1
+    br v6, b3(), b1()
+b3():
+    v7: i1 = iconst 1
+    trap #1
+}
+= refused value @f
+case random_19
+lir 1 thumbv6m
+unit ctx.u context u
+data @__lk.x rodata default align 8 = ec1eab5b, zero 12
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i16, v1: i32) -> i64 { ; generated(pool)
+slot s0 8 align 4
+slot s1 8 align 8
+b0():
+    v2: i64 = iconst 0xf8821a9
+    v3: i32 = call @c_mean(v1, v2)
+    v4: i64 = iconst 0xfffffffffffab73b
+    ret v4
+}
+= refused name @__lk.x
+case random_20
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+= accepted
+case random_21
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    v1: i1 = iconst 1
+    br v1, b1(), b2()
+b1():
+    v2: i32 = not v0
+    sp_set v0
+    v3: i1 = iconst 1
+    br v3, b2(), b2()
+b2() bound 3:
+    v4: i8 = iconst 9
+    mask_open
+    v5: i32 = iconst 7
+    v6: i1 = iconst 1
+    jump b2()
+}
+= refused mask @f
+case random_22
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i32 = slot_addr s0
+    wait_open
+    v1: i1 = iconst 1
+    trap #1
+}
+= refused slot @f
+case random_23
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = not v0
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1() bound 3:
+    mask_open
+    mask_open
+    v3: i1 = iconst 1
+    br v3, b2(), b1()
+b2():
+    v4: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_24
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_25
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    wait_open
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1() bound 3:
+    v1: mask = mask_raise all
+    v2: mask = mask_raise all
+    v3: i1 = iconst 1
+    jump b1()
+b2():
+    wait_open
+    v4: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_26
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1() bound 3:
+    v1: i1 = iconst 1
+    jump b1()
+}
+fn @g() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+= accepted
+case random_27
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    v1: i16 = not v0
+    wait_open
+    v2: mask = mask_raise all
+    v3: i1 = iconst 1
+    br v3, b1(), b1()
+b1() bound 3:
+    v4: i1 = iconst 1
+    br v4, b2(), b1()
+b2():
+    mask_restore v2
+    v5: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_28
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @g() -> void handler { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = load plain v0
+    v2: i32 = iconst 7
+    v3: i1 = iconst 1
+    trap #1
+}
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    v1: i32 = not v0
+    v2: i8 = iconst 9
+    v3: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_29
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: i1 = iconst 1
+    br v1, b2(), b2()
+b2():
+    v2: i32 = iconst 7
+    v3: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_30
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i32 = not v999
+    v1: i32 = add v0, v999
+    v2: i1 = iconst 1
+    ret
+}
+= refused value @f
+case random_31
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i16 = iconst 7
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    sp_set v0
+    v2: i16 = load plain v0
+    v3: i16 = load plain v0
+    v4: i1 = iconst 1
+    ret
+}
+= refused stack @f
+case random_32
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    wait
+    v0: i32 = not v999
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    v3: i32 = iconst 7
+    v4: i32 = iconst 7
+    v5: i1 = iconst 1
+    trap #1
+}
+= refused value @f
+case random_33
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    store plain v0, v0
+    v1: i8 = iconst 9
+    v2: mask = mask_raise all
+    v3: i1 = iconst 1
+    br v3, b1(), b1()
+b1():
+    wait_open
+    v4: i1 = iconst 1
+    br v4, b2(), b2()
+b2():
+    v5: i1 = iconst 1
+    ret
+}
+= accepted
+case random_34
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    v1: i1 = iconst 1
+    ret
+}
+= refused core @f
+case random_35
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    v1: i32 = load plain v0
+    call @g()
+    v2: i1 = iconst 1
+    trap #1
+}
+fn @g() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+= accepted
+case random_36
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    v1: i1 = iconst 1
+    br v1, b1(), b1()
+b1():
+    v2: mask = mask_raise all
+    v3: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_37
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    v1: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_38
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    v1: i1 = iconst 1
+    br v1, b1(), b2()
+b1():
+    v2: i1 = iconst 1
+    jump b2()
+b2():
+    v3: mask = mask_raise all
+    v4: i16 = entry_sp
+    v5: i16 = add v0, v4
+    v6: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_39
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0() bound 3:
+    mask_open
+    v0: mask = mask_raise 64
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    v2: i32 = load plain v999
+    v3: i1 = iconst 1
+    ret
+}
+= refused flow @f
+case random_40
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i16 = iconst 7
+    v1: i16 = slot_addr s0
+    v2: i16 = iconst 7
+    v3: i16 = not v1
+    sp_set v0
+    v4: i1 = iconst 1
+    ret
+}
+= refused slot @f
+case random_41
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    v1: i32 = iconst 7
+    v2: i1 = iconst 1
+    br v2, b2(), b1()
+b2() bound 3:
+    wait
+    v3: i32 = iconst 7
+    mask_open
+    v4: i32 = add v3, v1
+    v5: i1 = iconst 1
+    jump b2()
+}
+= refused mask @f
+case random_42
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: mask = mask_raise 64
+    v1: i32 = not v999
+    v2: mask = mask_raise 64
+    v3: i1 = iconst 1
+    jump b1()
+b1():
+    v4: i1 = iconst 1
+    jump b2()
+b2() bound 3:
+    wait
+    v5: i32 = iconst 7
+    v6: i1 = iconst 1
+    jump b2()
+}
+= refused value @f
+case random_43
+lir 1 avr
+unit u context c
+fn @g() -> void noreturn handler { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    trap #1
+}
+fn @f() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    call @g()
+    trap #1
+}
+= refused call @f
+case random_44
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i8 = iconst 9
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_45
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    wait_open
+    v1: i16 = iconst 7
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    v3: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_46
+lir 1 thumbv7em priority_bits 3
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 24
+data @it.x1 retained default align 8 = zero 24
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main() -> i16 { ; esc.qz:3:1
+b0():
+    v0: i16 = iconst 16194
+    v1: i16 = xor v0, v0
+    v2: i32 = iconst 2
+    v3: i64 = sext v2
+    barrier
+    v4: i64 = or v3, v3
+    core wdr
+    ret v0
+}
+= refused core @u.main
+case random_47
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_48
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @g() -> void handler { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i32 = not v999
+    sp_set v999
+    v1: i1 = iconst 1
+    trap #1
+}
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: mask = mask_raise 64
+    v1: i1 = iconst 1
+    trap #1
+}
+= refused value @g
+case random_49
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    v1: i16 = iconst 7
+    v2: i1 = iconst 1
+    ret
+}
+= refused flow @f
+case random_50
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_51
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i32 = iconst 7
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    v2: i1 = iconst 1
+    trap #1
+}
+= accepted
+case random_52
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: i1 = iconst 1
+    br v1, b2(), b2()
+b2() unbounded:
+    v2: i1 = iconst 1
+    jump b2()
+}
+= accepted
+case random_53
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0() bound 3:
+    v0: i32 = slot_addr s0
+    v1: i1 = iconst 1
+    trap #1
+}
+= refused flow @f
+case random_54
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1() bound 3:
+    v1: mask = mask_raise all
+    v2: mask = mask_raise all
+    mask_restore v2
+    v3: i32 = not v999
+    mask_open
+    v4: i1 = iconst 1
+    jump b1()
+b2():
+    v5: i1 = iconst 1
+    trap #1
+}
+= refused value @f
+case random_55
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: mask = mask_raise all
+    wait
+    v2: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_56
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i8 = iconst 9
+    mask_open
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    mask_restore v1
+    v3: mask = mask_raise all
+    v4: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_57
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    v1: i8 = iconst 9
+    v2: i8 = iconst 9
+    wait_open
+    v3: i1 = iconst 1
+    trap #1
+}
+= refused mask @f
+case random_58
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: mask = mask_raise all
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    v2: i32 = iconst 7
+    sp_set v2
+    v3: i1 = iconst 1
+    br v3, b2(), b2()
+b2():
+    wait
+    v4: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_59
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    wait_open
+    v1: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_60
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i16 = iconst 7
+    v1: i16 = entry_sp
+    v2: mask = mask_raise all
+    wait_open
+    v3: mask = mask_raise all
+    v4: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_61
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    wait_open
+    v1: i1 = iconst 1
+    br v1, b2(), b1()
+b1() bound 3:
+    v2: mask = mask_raise all
+    v3: i16 = iconst 7
+    v4: mask = mask_raise all
+    v5: i16 = not v0
+    v6: i16 = iconst 7
+    v7: i1 = iconst 1
+    br v7, b1(), b2()
+b2():
+    v8: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_62
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @g() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    trap #1
+}
+fn @f() -> void { ; generated(u)
+b0() bound 3:
+    mask_open
+    v0: i8 = iconst 9
+    v1: i1 = iconst 1
+    jump b0()
+}
+= refused flow @f
+case random_63
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+slot s0 4 align 1
+b0() bound 3:
+    v0: i32 = entry_sp
+    v1: i1 = iconst 1
+    br v1, b1(), b1()
+b1() bound 3:
+    v2: i32 = iconst 7
+    wait_open
+    v3: i32 = add v0, v0
+    v4: i32 = not v3
+    v5: i1 = iconst 1
+    br v5, b1(), b1()
+}
+= refused flow @f
+case random_64
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i8 = iconst 9
+    v1: i32 = slot_addr s0
+    v2: i8 = iconst 9
+    v3: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_65
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    v1: i1 = iconst 1
+    br v1, b2(), b2()
+b2():
+    v2: i16 = entry_sp
+    v3: i1 = iconst 1
+    ret
+}
+fn @g() -> void handler { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_66
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    v2: i32 = not v3
+    v3: i32 = iconst 7
+    mask_restore v0
+    store plain v3, v2
+    v4: mask = mask_raise 64
+    v5: i1 = iconst 1
+    ret
+}
+= refused value @f
+case random_67
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: i1 = iconst 1
+    jump b2()
+b2():
+    wait_open
+    wait
+    v2: mask = mask_raise 64
+    v3: i1 = iconst 1
+    trap #1
+}
+= refused mask @f
+case random_68
+lir 1 thumbv7em priority_bits 3
+unit ctx.u context u
+data @it.x0 data default align 8 = a05674a1be7ae934dd3d3e26267950c6
+data @it.x0 data default align 8 = a05674a1be7ae934dd3d3e26267950c6
+data @it.x1 bss default align 8 = zero 8
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main() -> i64 { ; generated(pool)
+b0():
+    v0: i32 = addr @it.x1 ; esc.qz:3:1
+    v1: f32 = fconst 7fc00000
+    store plain v0, v1
+    v2: i8 = iconst 4
+    v3: i8 = or v2, v2 ; generated(pool)
+    v4: i64 = iconst 0x6475304859daaca
+    ret v4 ; esc.qz:3:1
+}
+= refused name @it.x0
+case random_69
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = iconst 7
+    v2: i32 = not v0
+    v3: mask = mask_raise 64
+    v4: i1 = iconst 1
+    br v4, b1(), b1()
+b1():
+    v5: i32 = load plain v2
+    v6: i1 = iconst 1
+    ret
+}
+= refused mask @f
+case random_70
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    wait
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    v1: i1 = iconst 1
+    jump b2()
+b2():
+    v2: i32 = add v999, v999
+    v3: i1 = iconst 1
+    ret
+}
+= refused value @f
+case random_71
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    wait
+    v1: i16 = iconst 7
+    v2: i1 = iconst 1
+    jump b1()
+b1():
+    sp_set v1
+    v3: i16 = slot_addr s0
+    v4: i16 = slot_addr s0
+    v5: i16 = iconst 7
+    v6: i1 = iconst 1
+    ret
+}
+= refused core @f
+case random_72
+lir 1 avr
+unit u context c
+fn @g() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    mask_restore v0
+    v1: i1 = iconst 1
+    trap #1
+}
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i16 = iconst 7
+    sp_set v0
+    store plain v0, v0
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    trap #1
+}
+= refused stack @f
+case random_73
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i16 = entry_sp
+    v1: i16 = iconst 7
+    v2: i16 = slot_addr s0
+    v3: i1 = iconst 1
+    br v3, b1(), b1()
+b1():
+    sp_set v2
+    v4: i1 = iconst 1
+    trap #1
+}
+= refused core @f
+case random_74
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = add v0, v0
+    v2: i1 = iconst 1
+    br v2, b1(), b2()
+b1():
+    v3: i32 = add v0, v1
+    v4: i1 = iconst 1
+    trap #1
+b2():
+    v5: i32 = slot_addr s0
+    v6: i8 = iconst 9
+    wait_open
+    v7: i1 = iconst 1
+    ret
+}
+= refused slot @f
+case random_75
+lir 1 avr
+unit ctx.u context u
+data @it.x0 data default align 12 = ecbe043a454306f3887498e1b71c7e1d2307224ca4ceef16
+data @it.x1 rodata default align 8 = a2e627ae310a14ec940ed90efba4126f8d297dfdf9872b3a
+fn @u.main(v0: i64) -> void { ; a b/c.qz:12:5
+slot s0 16 align 1
+b0():
+    v1: i16 = iconst 137
+    v2: i8 = iconst 16
+    store volatile v1, v2
+    v3: i8 = iconst 183
+    v4: i8 = sub v3, v3
+    v5: i16 = addr @it.x0 + 16
+    v6: i64 = load plain v5
+    v7: i32 = iconst 0x90d67
+    v8: i32 = lshr v7, v7
+    ret
+}
+= refused item @it.x0
+case random_76
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    v1: i16 = load plain v999
+    wait
+    v2: i1 = iconst 1
+    br v2, b2(), b1()
+b2() bound 3:
+    v3: i16 = add v1, v999
+    v4: i1 = iconst 1
+    br v4, b1(), b2()
+}
+= refused value @f
+case random_77
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b2(), b1()
+b1():
+    v1: i16 = slot_addr s0
+    v2: i16 = not v1
+    v3: i1 = iconst 1
+    br v3, b2(), b2()
+b2():
+    v4: mask = mask_raise all
+    v5: i16 = iconst 7
+    mask_restore v4
+    v6: i1 = iconst 1
+    trap #1
+}
+= refused slot @f
+case random_78
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_79
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise 64
+    mask_restore v0
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    br v2, b2(), b1()
+b1():
+    mask_restore v1
+    v3: i32 = iconst 7
+    v4: mask = mask_raise all
+    v5: i1 = iconst 1
+    br v5, b2(), b2()
+b2():
+    store plain v999, v999
+    v6: i1 = iconst 1
+    ret
+}
+= refused value @f
+case random_80
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    sp_set v1
+    v1: i32 = iconst 7
+    v2: i1 = iconst 1
+    ret
+}
+= refused value @f
+case random_81
+lir 1 thumbv7em priority_bits 8
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 31faf51ceab91d2c14782119910c81c89882708b2d27ba5f
+data @it.x1 data default align 8 = 5d1151d40c41c690e59205cb98d3a1da3b81bcd238c7573d
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i1) -> i16 { ; esc.qz:3:1
+b0():
+    v1: i8 = iconst 80
+    v2: i8 = shl v1, v1
+    v3: i32 = iconst 0x40000050
+    store volatile v3, v3
+    v4: i16 = iconst 17 ; a b/c.qz:12:5
+    ret v4 ; esc.qz:3:1
+}
+= refused text line_1
+case random_82
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+fn @g() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+= refused call @g
+case random_83
+lir 1 thumbv7em priority_bits 3
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 16
+data @it.x1 retained default align 8 = zero 24
+data @it.x2 retained default align 8 = zero 24
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i1) -> void { ; generated(pool)
+b0():
+    v1: i32 = iconst 0x40000060
+    v2: i8 = iconst 162
+    store volatile v1, v2
+    v3: i64 = iconst 0
+    v4: i64 = srem v3, v3
+    v5: i64 = fadd v3, v4
+    v6: i32 = addr @it.x0
+    v7: i64 = load plain v6
+    ret ; a b/c.qz:12:5
+}
+= refused type @u.main
+case random_84
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b2()
+b1():
+    store plain v999, v999
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    ret
+b2() bound 3:
+    v3: i1 = iconst 1
+    br v3, b2(), b1()
+}
+= refused value @f
+case random_85
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+fn @g() -> void { ; generated(u)
+b0():
+    v0: i32 = slot_addr s0
+    v1: i1 = iconst 1
+    jump b2()
+b1():
+    wait_open
+    v2: i1 = iconst 1
+    ret
+b2():
+    v3: i1 = iconst 1
+    br v3, b1(), b1()
+}
+= refused slot @g
+case random_86
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i8 = iconst 9
+    mask_open
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    v2: mask = mask_raise all
+    v3: i32 = not v999
+    v4: i1 = iconst 1
+    br v4, b2(), b2()
+b2() bound 3:
+    v5: i32 = add v3, v999
+    v6: i1 = iconst 1
+    jump b2()
+}
+= refused value @f
+case random_87
+lir 1 thumbv7em priority_bits 7
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 7df714c070db4902
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i64) -> i64 { ; a b/c.qz:12:5
+b0():
+    core wdr
+    ret v0
+}
+fn @u.isr() -> void handler { ; generated(pool)
+b0():
+    v0: i64 = iconst 255
+    v1: i64 = or v0, v0
+    ret
+}
+= refused core @u.main
+case random_88
+lir 1 thumbv7em priority_bits 4
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 24
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> i8
+fn @u.main() -> f32 { ; a b/c.qz:12:5
+slot s0 8 align 4
+b0():
+    v0: i32 = iconst 0x40000078 ; esc.qz:3:1
+    v1: i16 = iconst 32767 ; generated(pool)
+    store volatile v0, v1
+    v2: i32 = iconst 17373
+    v3: i32 = mul v0, v2
+    v4: i64 = iconst 0xffffffffffffffff ; esc.qz:3:1
+    v5: i64 = not v4
+    v6: i32 = addr @it.x0 + 12 ; generated(pool)
+    v7: i16 = load volatile v6
+    v8: f32 = fconst 3f800000
+    ret v8 ; esc.qz:3:1
+}
+= refused type @c_fill
+case random_89
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    v1: i8 = iconst 9
+    sp_set v0
+    v2: i32 = iconst 7
+    v3: i1 = iconst 1
+    trap #1
+}
+fn @g() -> void { ; generated(u)
+b0():
+    v0: i8 = iconst 9
+    v1: i1 = iconst 1
+    trap #1
+}
+= refused stack @f
+case random_90
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @g() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i8 = iconst 9
+    v1: i32 = iconst 7
+    v2: i1 = iconst 1
+    trap #1
+}
+fn @f() -> void { ; generated(u)
+b0() bound 3:
+    v0: i1 = iconst 1
+    br v0, b0(), b0()
+}
+= refused flow @f
+case random_91
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i16 = slot_addr s0
+    v1: i1 = iconst 1
+    ret
+}
+= refused slot @f
+case random_92
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    wait
+    v0: i16 = slot_addr s0
+    v1: i16 = add v0, v0
+    v2: i16 = iconst 7
+    v3: i1 = iconst 1
+    br v3, b1(), b1()
+b1() bound 3:
+    v4: i16 = load plain v1
+    v5: i1 = iconst 1
+    jump b1()
+}
+= refused slot @f
+case random_93
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0() unbounded:
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: i1 = iconst 1
+    jump b2()
+b2():
+    wait
+    v2: i1 = iconst 1
+    jump b3()
+b3() unbounded:
+    v3: i32 = iconst 7
+    v4: i32 = add v3, v3
+    mask_open
+    v5: i1 = iconst 1
+    jump b3()
+}
+= refused flow @f
+case random_94
+lir 1 avr
+unit u context c
+fn @g() -> void handler { ; generated(u)
+b0():
+    v0: i16 = entry_sp
+    v1: i16 = not v0
+    wait_open
+    v2: i16 = not v1
+    v3: i1 = iconst 1
+    ret
+}
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i16 = iconst 7
+    v1: i1 = iconst 1
+    ret
+}
+= refused core @g
+case random_95
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0() bound 3:
+    mask_open
+    v0: mask = mask_raise all
+    v1: i32 = add v999, v999
+    mask_restore v0
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    v3: i32 = iconst 7
+    mask_restore v0
+    v4: mask = mask_raise all
+    sp_set v1
+    v5: i1 = iconst 1
+    ret
+}
+= refused flow @f
+case random_96
+lir 1 avr
+unit ctx.u context u
+data @it.x0 rodata default align 8 = ded75076, zero 12
+data @it.x1 retained default align 8 = zero 16
+fn @u.main() -> i1 { ; esc.qz:3:1
+b0():
+    v0: i32 = iconst 4051285873
+    v1: i16 = trunc v0
+    v2: i64 = iconst 2 ; a b/c.qz:12:5
+    v3: i64 = lshr v2, v2
+    v4: i16 = addr @it.x0 + 8
+    v5: i16 = load const v4
+    v6: i1 = icmp.ule v1, v4
+    ret v6
+}
+= refused text line_7
+case random_97
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: mask = mask_raise all
+    wait
+    v1: i8 = iconst 9
+    v2: i8 = iconst 9
+    v3: i1 = iconst 1
+    trap #1
+b1():
+    v4: i16 = not v999
+    v5: i1 = iconst 1
+    trap #1
+}
+= refused flow @f
+case random_98
+lir 1 avr
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0() bound 3:
+    v0: mask = mask_raise all
+    mask_restore v0
+    v1: i1 = iconst 1
+    ret
+}
+= refused flow @f
+case random_99
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    mask_open
+    v1: i1 = iconst 1
+    jump b2()
+b2() unbounded:
+    v2: i1 = iconst 1
+    trap #1
+}
+fn @g() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    trap #1
+}
+= refused flow @f
+case random_100
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    wait
+    v0: i1 = iconst 1
+    br v0, b3(), b1()
+b1():
+    v1: i1 = iconst 1
+    jump b2()
+b2():
+    v2: mask = mask_raise all
+    v3: i1 = iconst 1
+    trap #1
+b3() bound 3:
+    v4: i1 = iconst 1
+    trap #1
+}
+= refused flow @f
+case random_101
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i8 = iconst 9
+    v1: i16 = iconst 7
+    v2: i1 = iconst 1
+    br v2, b1(), b2()
+b1():
+    v3: i16 = iconst 7
+    v4: mask = mask_raise all
+    v5: i1 = iconst 1
+    ret
+b2():
+    v6: i16 = add v1, v1
+    v7: i1 = iconst 1
+    trap #1
+}
+= refused call @f
+case random_102
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1() bound 3:
+    v1: mask = mask_raise all
+    mask_restore v1
+    v2: i16 = slot_addr s0
+    v3: mask = mask_raise all
+    mask_restore v3
+    v4: i1 = iconst 1
+    br v4, b1(), b1()
+}
+= refused slot @f
+case random_103
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: mask = mask_raise 64
+    v1: i1 = iconst 1
+    br v1, b2(), b1()
+b1():
+    v2: i8 = iconst 9
+    v3: i32 = slot_addr s0
+    v4: mask = mask_raise all
+    v5: i1 = iconst 1
+    br v5, b2(), b2()
+b2():
+    v6: i1 = iconst 1
+    ret
+}
+= refused slot @f
+case random_104
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = add v0, v0
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    v3: mask = mask_raise all
+    v4: mask = mask_raise all
+    mask_open
+    v5: i1 = iconst 1
+    trap #1
+}
+= refused slot @f
+case random_105
+lir 1 thumbv6m
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 347b0c8931e0e1397beca338730850ea
+data @it.x1 retained default align 8 = zero 8
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i8) -> i1 { ; generated(pool)
+b1():
+    v1: i32 = addr @it.x0 + 2
+    v2: i8 = load const v1
+    v3: i64 = iconst 0x12d0e908e56ead3
+    v4: i64 = sdiv v3, v3
+    v5: i16 = iconst 47972 ; a b/c.qz:12:5
+    v6: i16 = iconst 256 ; esc.qz:3:1
+    v7: i16 = sdiv v5, v6 ; a b/c.qz:12:5
+    call @c_fill(v1)
+    v8: i1 = iconst 1
+    ret v8 ; generated(pool)
+}
+= refused text line_8
+case random_106
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1() bound 3:
+    v1: i16 = slot_addr s0
+    v2: i16 = not v1
+    v3: i1 = iconst 1
+    jump b1()
+}
+= refused slot @f
+case random_107
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b2()
+b1():
+    v1: i32 = slot_addr s0
+    sp_set v1
+    v2: mask = mask_raise all
+    mask_open
+    v3: i1 = iconst 1
+    br v3, b2(), b2()
+b2():
+    v4: i1 = iconst 1
+    trap #1
+}
+= refused slot @f
+case random_108
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+slot s1 4 align 1
+b0():
+    v0: i1 = iconst 1
+    br v0, b1(), b1()
+b1():
+    v1: i32 = iconst 7
+    v2: i32 = add v1, v1
+    v3: i1 = iconst 1
+    jump b2()
+b2():
+    sp_set v1
+    v4: i32 = not v1
+    v5: i1 = iconst 1
+    trap #1
+}
+= refused stack @f
+case random_109
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    call @f()
+    v0: i16 = iconst 7
+    v1: i16 = add v0, v0
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1() bound 3:
+    v3: i1 = iconst 1
+    jump b1()
+}
+= refused call @f
+case random_110
+lir 1 avr
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: mask = mask_raise all
+    mask_open
+    mask_restore v0
+    v1: i16 = iconst 7
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    v3: i1 = iconst 1
+    br v3, b2(), b2()
+b2():
+    v4: i16 = iconst 7
+    v5: i16 = slot_addr s0
+    v6: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_111
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: mask = mask_raise 64
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1():
+    wait
+    wait
+    v3: i1 = iconst 1
+    jump b2()
+b2():
+    v4: i32 = slot_addr s0
+    v5: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_112
+lir 1 avr
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 16
+data @it.x1 retained default align 8 = zero 8
+data @it.x2 data default align 8 = 75f6567b3528319c29b72eaa27899f3ca091eed598b039c6
+fn @u.main(v0: i32, v1: i32) -> i32 { ; esc.qz:3:1
+slot s0 16 align 1
+slot s1 8 align 1
+b0():
+    v2: i16 = addr @it.x1 + 4
+    v3: i32 = load plain v2
+    v4: i8 = iconst 256 ; generated(pool)
+    v5: i8 = not v4
+    v6: i16 = addr @it.x2 + 8
+    v7: i64 = iconst 0xfffa23ff9ff7c3f7
+    store plain v6, v7
+    ret v3
+}
+= refused type @u.main
+case random_113
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_114
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    call @f()
+    v0: mask = mask_raise all
+    v1: mask = mask_raise all
+    v2: i1 = iconst 1
+    br v2, b1(), b1()
+b1() bound 3:
+    v3: i16 = slot_addr s0
+    v4: i16 = iconst 7
+    v5: i1 = iconst 1
+    jump b1()
+}
+= refused call @f
+case random_115
+lir 1 thumbv6m
+unit ctx.u context u
+data @it.x0 bss default align 8 = zero 16
+data @it.x1 retained default align 12 = zero 24
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i32) -> i1 { ; generated(pool)
+slot s0 8 align 4
+b0():
+    v1: i1 = iconst 0
+    v2: i8 = iconst 9
+    v3: i8 = select v1, v2, v2
+    call @c_fill(v0)
+    v4: i8 = sub v3, v2
+    v5: i32 = iconst 1
+    call @c_fill(v5)
+    v6: i32 = not v0
+    call @c_fill(v5)
+    ret v1
+}
+= refused item @it.x1
+case random_116
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    v1: mask = mask_raise 64
+    v2: i32 = iconst 7
+    v3: i1 = iconst 1
+    ret
+}
+= refused call @f
+case random_117
+lir 1 thumbv7em priority_bits 4
+unit ctx.u context u
+data @it.x0 data default align 8 = 1af0562d9bfe67384b97e2d99ced3ad5b1e133d2b4b1113d
+data @it.x1 data default align 8 = df38b710, zero 4
+data @it.x2 data default align 8 = 05f13bf4, zero 20
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main() -> i32 trap { ; generated(pool)
+b0():
+    v0: i32 = iconst 0x4000009c
+    v1: i16 = iconst 2
+    store volatile v0, v1
+    v2: f32 = fconst 3f800000
+    v3: i32 = ftoi.s v2 ; esc.qz:3:1
+    ret v0
+}
+= refused type @u.main
+case random_118
+lir 1 thumbv7em priority_bits 4
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 2ab2b0f7, zero 12
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> i8
+fn @u.main() -> void { ; generated(pool)
+slot s0 8 align 8
+slot s1 16 align 8
+b0():
+    v0: i32 = addr @it.x0 + 8
+    v1: i8 = load const v0
+    v2: i32 = iconst 256
+    v3: i32 = xor v0, v2
+    v4: i32 = addr @it.x0 + 8 ; a b/c.qz:12:5
+    v5: i64 = load const v4
+    ret
+}
+= refused type @c_fill
+case random_119
+lir 1 thumbv6m
+unit ctx.u context u
+data @it.x0 bss default align 8 = zero 24
+data @it.x1 data default align 8 = 8b48b14956e1d647f34670ef6383b4073fc75215160b70ad
+data @it.x2 rodata default align 8 = 39391c71f9d5f10574045cf7625ad7cb55f7afa4846cdd84
+extern @c_mean(i32,i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i8) -> i8 { ; generated(pool)
+b0():
+    v1: i32 = iconst 2
+    call @c_fill(v1)
+    call @c_fill(v1)
+    v2: i32 = addr @it.x1
+    v3: i64 = iconst 0xdbca3d55103a3238
+    store plain v2, v3
+    v4: i32 = sdiv v2, v2
+    v5: i16 = iconst 0
+    v6: i16 = xor v5, v5
+    ret v0
+}
+= refused text line_6
+case random_120
+lir 1 thumbv7em priority_bits 7
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 16
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i1) -> void { ; a b/c.qz:12:5
+b0():
+    v1: i16 = iconst 1 ; generated(pool)
+    v2: i8 = trunc v1
+    v3: i8 = add v2, v2
+    v4: mask = mask_raise 50
+    barrier
+    mask_restore v4
+    v6: i64 = sext v1
+    ret ; esc.qz:3:1
+}
+= refused text line_14
+case random_121
+lir 1 thumbv7em priority_bits 4
+unit ctx.u context u
+data @it.x0 bss default align 8 = zero 24
+data @it.x1 data default align 8 = fd50bbd2, zero 20
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i16) -> i32 { ; generated(pool)
+slot s0 8 align 8
+b0():
+    v1: i32 = addr @it.x1 + 16
+    v2: i64 = iconst 0xffffffffffffffff ; a b/c.qz:12:5
+    store plain v1, v2
+    v3: i8 = iconst 1
+    v4: i8 = add v3, v3
+    v5: i32 = addr @it.y + 16
+    v6: f32 = fconst c0490fdb ; generated(pool)
+    store plain v5, v6
+    ret v5
+}
+= refused name @u.main
+case random_122
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void { ; generated(u)
+b0():
+    v0: i32 = iconst 7
+    store plain v0, v0
+    v1: i1 = iconst 1
+    jump b1()
+b1():
+    sp_set v0
+    v2: i1 = iconst 1
+    jump b2()
+b2() bound 3:
+    sp_set v0
+    v3: i1 = iconst 1
+    jump b2()
+}
+= refused stack @f
+case random_123
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = iconst 7
+    v2: i32 = entry_sp
+    v3: i1 = iconst 1
+    ret
+}
+fn @g() -> void noreturn { ; generated(u)
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: i1 = iconst 1
+    trap #1
+}
+= refused stack @f
+case random_124
+lir 1 thumbv7em priority_bits 4
+unit u context c
+fn @f() -> void noreturn handler { ; generated(u)
+b0():
+    v0: i32 = entry_sp
+    v1: i32 = iconst 7
+    wait
+    v2: i32 = entry_sp
+    sp_set v2
+    v3: i1 = iconst 1
+    trap #1
+}
+= refused stack @f
+case random_125
+lir 1 avr
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 8
+data @it.x0 retained default align 8 = zero 8
+data @it.x1 retained default align 8 = zero 24
+data @it.x2 bss default align 8 = zero 8
+fn @u.main() -> i32 { ; generated(pool)
+slot s0 8 align 1
+b0():
+    v0: i64 = iconst 0xffffe86245b3b083
+    v1: i64 = add v0, v0
+    v2: i16 = iconst 112
+    v3: i8 = load volatile v2
+    v4: i32 = iconst 0
+    ret v4
+}
+= refused name @it.x0
+case random_126
+lir 1 thumbv7em priority_bits 3
+unit ctx.u context u
+data @it.x0 rodata default align 8 = 4f8b0af1, zero 4
+data @it.x1 retained default align 8 = zero 8
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v1: f32, v1: i8) -> void { ; generated(pool)
+b0():
+    v2: i32 = addr @it.x1 + 2
+    v3: i16 = load plain v2
+    v4: i64 = iconst 235
+    v5: i64 = shl v4, v4
+    ret
+}
+= refused text line_7
+case random_127
+lir 1 avr
+unit u context c
+fn @f() -> void { ; generated(u)
+slot s0 4 align 1
+b0():
+    v0: i1 = iconst 1
+    jump b1()
+b1():
+    v1: i16 = iconst 7
+    v2: i1 = iconst 1
+    jump b2()
+b2() bound 3:
+    v3: i8 = iconst 9
+    sp_set v1
+    sp_set v1
+    v4: i1 = iconst 1
+    jump b2()
+}
+= refused stack @f
+case random_128
+lir 1 thumbv7em priority_bits 5
+unit ctx.u context u
+data @it.x0 data default align 8 = b514f8bb, zero 4
+data @it.x1 data default align 8 = f0bc3e69, zero 12
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main(v0: i32, v1: i16) -> i8 { ; a b/c.qz:12:5
+b0():
+    v2: i32 = addr @it.x1 + 12
+    v3: f32 = fconst c0490fdb
+    store plain v2, v3
+    v4: i32 = iconst 0x400000fc
+    v5: i8 = iconst 8
+    store volatile v4, v5 
+    ret v5
+}
+= refused text line_14
+case random_129
+lir 1 thumbv7em priority_bits 4
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 8
+data @it.x1 rodata default align 8 = 4cdd429b383aa4b4413264c6f876ce1d
+data @it.x2 rodata default align 8 = d70affdcee7d0c6f9c298202bc23e7da3843e4f39d8088cd
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main() -> i32 { ; a b/c.qz:12:5
+b0(): 
+    v0: i32 = addr @it.x1 + 8
+    v1: i64 = load const v0
+    v2: i32 = addr @it.x2 + 16
+    v3: i8 = load const v2
+    v4: i64 = iconst 0x1697e42890c9d51c ; esc.qz:3:1
+    v5: i32 = call @c_mean(v0, v4)
+    v6: i32 = iconst 115 ; a b/c.qz:12:5
+    ret v6
+}
+= refused text line_9
+case random_130
+lir 1 thumbv7em priority_bits 3
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 16
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> i8
+fn @u.main(v0: i64, v1: i16) -> i16 { ; generated(pool)
+b0():
+    v2: i32 = iconst 0x40000000 ; esc.qz:3:1
+    v3: i8 = load volatile v2
+    v4: i32 = addr @it.x0 + 4
+    store volatile v4, v2
+    v5: i32 = addr @it.x0 + 9
+    v6: i8 = load volatile v5
+    v7: i32 = add v5, v4
+    v8: i32 = addr @it.x0 + 12
+    v9: i32 = load plain v8 ; generated(pool)
+    ret v1
+}
+= refused type @c_fill
+case random_131
+lir 1 thumbv6m
+unit ctx.u context u
+data @it.x0 retained default align 8 = zero 16
+data @it.x1 data default align 8 = 5ab488545bd00fe3b6cfc4cadc2fc663
+extern @c_mean(i32, i64) -> i32
+extern @c_fill(i32) -> void
+fn @u.main() -> i32 { ; a b/c.qz:12:5
+slot s0 16 align 8
+b0():
+    v0: i32 = iconst 33
+    v1: i32 = srem v0, v0
+    v2: i16 = iconst 0
+    v3: i16 = add v2, v2
+    v4: i16 = add v2, v3
+    v5: i32 = addr @it.x1 + 25
+    v6: i8 = load plain v5
+    ret v0
+}
+= refused item @u.main
+case two_wide_values_and_another_1
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i64 = iconst 1
+    v2: i8 = iconst 2
+    v3: i1 = icmp.eq v0, v1
+    v4: i1 = icmp.eq v2, v2
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h
+case two_wide_values_and_another_2
+lir 1 thumbv7em priority_bits 4
+unit startup context c
+data @x bss default align 8 = zero 8
+data @vec rodata default vectors align 128 = addr @__lk.stack.hi, addr @start, addr @h, addr @h
+fn @start() -> void noreturn { ; a.qz:1:1
+b0():
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+fn @h() -> void noreturn handler { ; a.qz:1:1
+b0():
+    v0: i64 = iconst 0
+    v1: i64 = iconst 1
+    v2: i8 = iconst 2
+    v3: i64 = add v0, v1
+    v4: i1 = icmp.eq v3, v3
+    v5: i1 = icmp.eq v2, v2
+    jump b1()
+b1() unbounded:
+    jump b1()
+}
+= refused stack @h

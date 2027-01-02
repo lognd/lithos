@@ -59,6 +59,7 @@ def main():
     # 1a. CST words
     nblocks = 0
     for dp, dn, fn in os.walk(H):
+        dn[:] = [d for d in dn if d != '1.0']   # the pages of 1.0 have a grammar of their own: tools/reference_grammar.py
         for f in sorted(fn):
             if not f.endswith('.md'): continue
             p = os.path.join(dp, f); rel = os.path.relpath(p, H)

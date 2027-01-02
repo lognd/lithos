@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53813_bridge_off_time_missing/
+schema = 1
+code = "C53813"
+slug = "bridge_off_time_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:5"
+message_contains = ["br", "hard_fault"]
+witness = { board = "t", bridge = "br" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

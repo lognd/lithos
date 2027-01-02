@@ -8,7 +8,7 @@ Every bug class quartzite is built to catch has a card, and every code quartzite
 
 - Path: `conformance/quartzite/<code>_<slug>/` holding `refuse/` (a minimal workspace that `lithos check` refuses with exactly the expected diagnostic), `accept/` (the same workspace with the one fix applied; `lithos check` emits no diagnostic of that code), `expect.toml` (the stanza below) and `card.md` (the card text).
 - Source: `refuse/src/main.qz` is exactly the fence headed "Naive quartzite" (or "Refusing source"), and `accept/src/main.qz` is the fence headed "Correct quartzite" (or "Fix" applied to it). Line and column in `at` count from the first line of that fence. The workspace compiles `src/prelude.qz` before `main.qz`. A case whose predicate is over a profile fact writes the fact files it changes in `refuse/profile/` (and `accept/profile/`): a `.qzp` or `.qzf` file there replaces, for that workspace only, the shipped fact file of the same name (`stm32g474.qzf`, `cortex_m4.qzp`, `drv8323rs.qzf`), and a `.qzpatch` there applies over the shipped file it names, with its `because:` (16.1); every other fact file is the shipped one of the pinned toolchain release (decision N14-Q167).
-- Prelude (`src/prelude.qz`, generated per workspace by the conformance tool from this list and that workspace's `main.qz`; the list is shared, the file is not): the lines `use cuprite:esc_a@r1.board_netlist as board;`, `policy { ..std.policy, task.deadline: period, startup.identity: check, pins.unused: pull_down }`, `let cause = board.reset_cause;`, the G.1 `runtime { .. }` block with its tick entry written `tick: periodic(board.tim6, at: 100kHz)` (10 us, so every `every`, `deadline` and `within` a card writes is a whole number of ticks, 13.1) and `watchdog board.iwdg every 250ms startup 1.5s { .. }` whose leaves the conformance author fills from the case's run lines (a task released by an event or an event source for which 21.4 derives no maximum inter-arrival, such as `injection` of the `Q34815 event_rate_unbounded` case, is filled as a counted waiver, `watch injection within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31")`, never as a bare `watch`, which would raise `Q34311 wdt_event_task_window_missing`, and never left out, which would raise `Q37210 unsupervised_context`; lithos 4.6 sets no horizon on `expires:`; decision N14-Q64), then naming the fixture board carry `refuse/carries/esc_a.json` (the cuprite `esc_a` example board with its netlist, chains `i_a`, `i_b`, `v_bus`, bridges `bridge_a`, `brake_a`, parts, `adc1`, `adc2`, `tim1` at a 170 MHz timer clock, `iwdg`, and no `require` row); the consts `cfg_d` (a `PidCfg`, 34.0, with `aw: back_calc(2Hz)` and `limits: -12V..=12V`), `kp`, `ki_ts`, `id_ref`, `theta`; the helpers a fence calls or names and does not define, bodiless as in G.1 (prelude): `fn svm(v: V<fixed<i16, frac: 11>>) -> Duty3;`, `fn slerp(a: rot3<f32, repr: quat>, b: rot3<f32, repr: quat>, t: f32) -> rot3<f32, repr: quat>;`, `fn use_alt(alt: m<f32>);`, `fn refine(e: A<f32>) -> A<f32>;`, `layout Stamped<T> { value: T, t: Instant<tick> }` and `layout QuatMsg { att: rot3<ieee f32, repr: quat> }`, and in its `policy` line `rot3.err_bound: 8ulp` (14); the input ports a task parameter names, with the element type the card states. No mode is declared (the program is the implicit single mode) unless `main.qz` declares modes. The prelude adapts to `main.qz`: it omits its `policy` line when `main.qz` writes a `policy` block (which then spreads `..std.policy` itself), its `runtime { .. }` block when `main.qz` writes a `runtime` block, the `pins.unused` entry of its `policy` line when the stanza comment says `# prelude: no unused` (decision N14-Q167; N14-Q195 made the former `unused pins:` line this policy entry), and it writes the runtime's `budget_timer` entry as `budget_timer: none assumed(because: "conformance fixture", expires: "2099-12-31")` when the stanza comment says `# prelude: no budget_timer` (a case under `policy { release.panic_sites: 0 }`, which 23.3 says a program with a `budget_timer` cannot reach), and its `watchdog` line when `main.qz` writes one, when `main.qz` has no `every` or `on e` task and no handler that has to be watched (21.4: the line would name nothing, `Q37223 mode_without_watched_task` on the implicit mode), or when the stanza comment says `# prelude: no watchdog` (both runs); when `main.qz` declares modes it adds `task keepalive() { }`, `run keepalive() every 250ms budget 2us;` and `watch keepalive;` in its `watchdog` line, so that no mode is without a live watched task except in the `Q37223 mode_without_watched_task` case, and one `event <e>;` for each event that an `on` or `ignore` item of `main.qz` names, other than `fault_clear`. The mode fences write no `power` clause: no case writes `budget { duty: }` or an `energy` claim (20.6).
+- Prelude (`src/prelude.qz`, generated per workspace by the conformance tool from this list and that workspace's `main.qz`; the list is shared, the file is not): the lines `use cuprite:esc_a@r1.board_netlist as board;`, `policy { ..std.policy, task.deadline: period, startup.identity: check, pins.unused: pull_down }`, `let cause = board.reset_cause;`, the G.1 `runtime { .. }` block with its tick entry written `tick: periodic(board.tim6, at: 100kHz)` (10 us, so every `every`, `deadline` and `within` a card writes is a whole number of ticks, 13.1) and `watchdog board.iwdg every 250ms startup 1.5s { .. }` whose leaves the conformance author fills from the case's run lines (a task released by an event or an event source for which 21.4 derives no maximum inter-arrival, such as `injection` of the `Q34815 event_rate_unbounded` case, is filled as a counted waiver, `watch injection within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31")`, never as a bare `watch`, which would raise `Q34311 watch_time_missing`, and never left out, which would raise `Q37210 task_not_watched`; lithos 4.6 sets no horizon on `expires:`; decision N14-Q64), then naming the fixture board carry `refuse/carries/esc_a.json` (the cuprite `esc_a` example board with its netlist, chains `i_a`, `i_b`, `v_bus`, bridges `bridge_a`, `brake_a`, parts, `adc1`, `adc2`, `tim1` at a 170 MHz timer clock, `iwdg`, and no `require` row); the consts `cfg_d` (a `PidCfg`, 34.0, with `aw: back_calc(2Hz)` and `limits: -12V..=12V`), `kp`, `ki_ts`, `id_ref`, `theta`; the helpers a fence calls or names and does not define, bodiless as in G.1 (prelude): `fn svm(v: V<fixed<i16, frac: 11>>) -> Duty3;`, `fn slerp(a: rot3<f32, repr: quat>, b: rot3<f32, repr: quat>, t: f32) -> rot3<f32, repr: quat>;`, `fn use_alt(alt: m<f32>);`, `fn refine(e: A<f32>) -> A<f32>;`, `layout Stamped<T> { value: T, t: Instant<tick> }` and `layout QuatMsg { att: rot3<ieee f32, repr: quat> }`, and in its `policy` line `rot3.err_bound: 8ulp` (14); the input ports a task parameter names, with the element type the card states. No mode is declared (the program is the implicit single mode) unless `main.qz` declares modes. The prelude adapts to `main.qz`: it omits its `policy` line when `main.qz` writes a `policy` block (which then spreads `..std.policy` itself), its `runtime { .. }` block when `main.qz` writes a `runtime` block, the `pins.unused` entry of its `policy` line when the stanza comment says `# prelude: no unused` (decision N14-Q167; N14-Q195 made the former `unused pins:` line this policy entry), and it writes the runtime's `budget_timer` entry as `budget_timer: none assumed(because: "conformance fixture", expires: "2099-12-31")` when the stanza comment says `# prelude: no budget_timer` (a case under `policy { release.panic_sites: 0 }`, which 23.3 says a program with a `budget_timer` cannot reach), and its `watchdog` line when `main.qz` writes one, when `main.qz` has no `every` or `on e` task and no handler that has to be watched (21.4: the line would name nothing, `Q37223 mode_without_watched_task` on the implicit mode), or when the stanza comment says `# prelude: no watchdog` (both runs); when `main.qz` declares modes it adds `task keepalive() { }`, `run keepalive() every 250ms budget 2us;` and `watch keepalive;` in its `watchdog` line, so that no mode is without a live watched task except in the `Q37223 mode_without_watched_task` case, and one `event <e>;` for each event that an `on` or `ignore` item of `main.qz` names, other than `fault_clear`. The mode fences write no `power` clause: no case writes `budget { duty: }` or an `energy` claim (20.6).
 - Prelude `pwm` (named in the stanza comment `# prelude: pwm`): the prelude plus, in this order, `let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);`, `let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);` and the same for `ph_b` (`g_bh`, `g_bl`, ch 2) and `ph_c` (`g_ch`, `g_cl`, ch 3), `let adc1 = board.adc1.claim(trigger: tim1.update, min_sample_time: 0.5us);`, `let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);`, `let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);` (the G.1 lines).
 - Board variants: a case that needs another board or a row names it in the stanza comment `# board: <board> + <row id>`; `<board>` is `esc_a` (default), `esc_a_io` (`esc_a` plus one peripheral of each kind on pins its `unused` line covers, which that line then no longer covers; decisions N14-Q165, N14-Q167): a push button `sw1` to ground on net `btn`, bound `as gpio.in_pu`; a push-pull LED net `led` bound `as gpio.out` with `safe(off: low)`; USART nets `uart1_tx`, `uart1_rx` to a header; an I2C bus `i2c1` (`sda1`, `scl1`, pull-ups on the logic rail) to a sensor part `imu` whose `level` interrupt output is net `imu_int` on an EXTI pin; the `drv` SPI nets `drv_sck`, `drv_mosi`, `drv_miso`, `drv_cs_n`; CAN nets `can1_tx`, `can1_rx` to a transceiver `xcvr`; a 32.768 kHz crystal `lse` on the LSE pins (the RTC clock); an analog input net `aux_in` (a divider from the logic rail) on an `adc2` pin with no `SenseChain`, the non-chain sensor whose `rails`, `noise`, `map` and `range` a program writes (decision N14-Q169); and one MCU pin in a `unused { }: nc;` line (so a program whose policy has no `pins.unused` is `Q07104 fact_unused_pin_policy_missing`). The fixture board file under `conformance/quartzite/_fixtures/` names the pins, each a row of the stm32g474 `af` table; a case cites nets, never pins, `esc_f` (the cuprite example with gates on FPGA pins and heartbeat net `board.hb`, t_hb_max 2.1 ms, t_hb_hold_off 20 ms) or `chiller_a` (a two-pump board for the fluorite `twin_pump` example (fluorite 8.5), timer `tim3`, net `pump_pwm` with `safe(off: low)`), and the fixture adds exactly that row with `proved_by quartzite:case.<unit>` (the case program is named `case`). A case whose source names `board.tim2` uses the `esc_a` variant that adds a capture timer `tim2`.
 - Layer names the compiler stage of the base stage table (29.1: 0 fact DB, 1 CST/AST, 2 THIR typed, 3 context graph, 4 QMIR, 5 HAIR, 6 LIR, 8 link, 9 binary verifier) or the proving step of a CANON K3 role. `stage` in the stanza is the code's stage digit (CANON K30).
@@ -392,7 +392,7 @@ witness = {}
 allow = []
 ```
 
-### Q34712 storm_unhandled -- the interrupt storm that starved the monitor
+### Q34712 edge_spacing_missing -- the interrupt storm that starved the monitor
 Evidence: [A] ArduPilot@17800322 (2026-10-03: a 4 MHz clock on a soft-serial EXTI line starved the RTOS timer, so the monitor thread never ran), [A] Betaflight@e5071ce4e (a latched NVIC IRQ re-entered without bound).
 
 C bug:
@@ -405,7 +405,7 @@ source rx_edge: event(board.exti5) rate ..=9.6kHz;
 fn on_edge() inside interrupt { }
 rx_edge -> on_edge() budget 2us;
 ```
-Expected: `Q34712 storm_unhandled`, layer: quartzite stage 3 (context graph: tasks, sources, modes, supervision), at `src/main.qz:1:1`.
+Expected: `Q34712 edge_spacing_missing`, layer: quartzite stage 3 (context graph: tasks, sources, modes, supervision), at `src/main.qz:1:1`.
 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
@@ -435,7 +435,7 @@ Test:
 ```toml
 schema = 1
 code = "Q34712"
-slug = "storm_unhandled"
+slug = "edge_spacing_missing"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
@@ -446,7 +446,7 @@ witness = {}
 allow = []
 ```
 
-### C53701 settle_window -- the current sample taken before the amplifier settled
+### C53701 current_sampled_early -- the current sample taken before the amplifier settled
 Evidence: [A] moteus@cfc363d (2026-05-07: reducing the sample time without the CSA settling regressed the default modulation depth).
 
 C bug:
@@ -463,7 +463,7 @@ task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
 ```
-Expected: `C53701 settle_window`, layer: quartzite proving step as the CANON K6a commit owner (cuprite-owned row; the code's stage digit is cuprite's), CANON K2, at `src/main.qz:1:43`.
+Expected: `C53701 current_sampled_early`, layer: quartzite proving step as the CANON K6a commit owner (cuprite-owned row; the code's stage digit is cuprite's), CANON K2, at `src/main.qz:1:43`.
 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
@@ -487,7 +487,7 @@ Test:
 # board: esc_a + cuprite:esc_a.duty_max.i_a
 schema = 1
 code = "C53701"
-slug = "settle_window"
+slug = "current_sampled_early"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
@@ -1265,7 +1265,7 @@ witness = {}
 allow = []
 ```
 
-### Q43016 pwm_rate_unrepresentable
+### Q43016 rate_unreachable
 Rule: no representable carrier frequency inside the claim's `at:` interval (5.1a rule 1; fixture timer clock 170 MHz, center counting: 20000.0 Hz and 20004.7 Hz are the neighbours). Layer: quartzite stage 4 (QMIR: resources and claims).
 
 Refusing source (`refuse/src/main.qz`):
@@ -1278,7 +1278,7 @@ Test:
 ```toml
 schema = 1
 code = "Q43016"
-slug = "pwm_rate_unrepresentable"
+slug = "rate_unreachable"
 emitter = "quartzite"
 stage = 4
 [[refuse]]
@@ -1314,7 +1314,7 @@ witness = {}
 allow = []
 ```
 
-### Q43018 sample_time_not_in_facet
+### Q43018 sample_time_too_long
 Rule: an ADC claim whose `min_sample_time:` is not one of the facet's `t_sample_options` (5.1a rule 8). Layer: quartzite stage 4 (QMIR: resources and claims).
 
 Refusing source (`refuse/src/main.qz`):
@@ -1328,7 +1328,7 @@ Test:
 ```toml
 schema = 1
 code = "Q43018"
-slug = "sample_time_not_in_facet"
+slug = "sample_time_too_long"
 emitter = "quartzite"
 stage = 4
 [[refuse]]
@@ -1339,8 +1339,8 @@ witness = {}
 allow = []
 ```
 
-### Q37202 decision_watchdog_missing
-Rule: `every` tasks and no `watchdog` line while `std.policy` sets `supervision.watchdog: required` (21.4); a program with a line that does not name a task is `Q37210 unsupervised_context` instead. Layer: quartzite stage 3 (context graph: tasks, sources, modes, supervision).
+### Q37202 watchdog_missing
+Rule: `every` tasks and no `watchdog` line while `std.policy` sets `supervision.watchdog: required` (21.4); a program with a line that does not name a task is `Q37210 task_not_watched` instead. Layer: quartzite stage 3 (context graph: tasks, sources, modes, supervision).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
@@ -1354,7 +1354,7 @@ Test:
 schema = 1
 # prelude: no watchdog
 code = "Q37202"
-slug = "decision_watchdog_missing"
+slug = "watchdog_missing"
 emitter = "quartzite"
 stage = 3
 [[refuse]]

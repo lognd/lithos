@@ -6,5 +6,5 @@ status = "stub"
 emitter = "quartzite"
 stage = 0
 tier = "v0"
-section = "16.3"
+section = "quartzite/1.0/09b_ports_and_buses.md"
 message_contains = []

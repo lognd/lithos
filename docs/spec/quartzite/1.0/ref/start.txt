@@ -1,0 +1,7781 @@
+# Starts: what a program is told about the end of its last run, and the order of the actions (page 15). Check: python3 -I start.py --check <this file>
+
+# the supply comes on
+chip g474
+run power
+start
+= .power | none
+
+# a panic, and the next start tells it
+chip g474
+run power
+start
+run panic late 3
+start
+= .power | none
+= .panic | late 3 starts 1
+
+# a second start later the record is still there, and the cause is another one
+chip g474
+run power
+start
+run panic late 3
+start
+run pin
+start
+= .power | none
+= .panic | late 3 starts 1
+= .pin | late 3 starts 2
+
+# the first start behind the panic is cut off by the key: the second one tells the panic
+chip g474
+run power
+start
+run panic late 3
+start 5 pin
+start
+= .power | none
+= .panic | late 3 starts 2
+
+# .. by the watchdog: the record of the panic stays
+chip g474
+run power
+start
+run panic late 3
+start 5 watchdog
+start
+= .power | none
+= .panic | late 3 starts 2
+
+# .. a wait of the start gives up: the record of the panic stays
+chip g474
+run power
+start
+run panic late 3
+start 5 fails
+start 5 fails
+start
+= .power | none
+= .panic | late 3 starts 3
+
+# .. by a dip of the supply
+chip g474
+run power
+start
+run panic late 3
+start 7 dip
+start
+= .power | none
+= .panic | late 3 starts 2
+
+# .. by a loss of power: the RAM is empty
+chip g474
+run power
+start
+run panic late 3
+start 7 power
+start
+= .power | none
+= .power | none
+
+# a wait of the first start gives up: a record of its own, and the program was started by the supply
+chip g474
+run power
+start 5 fails
+start
+= .power | place 5 starts 1
+
+# the watchdog ends a start that stands still: the next one writes the record
+chip g474
+run power
+start 5 watchdog
+start
+= .power | place 5 starts 1
+
+# .. two starts, at different steps: the first one counts
+chip g474
+run power
+start 7 watchdog
+start 5 watchdog
+start
+= .power | place 7 starts 2
+
+# .. a start that the key ends leaves no record
+chip g474
+run power
+start 5 pin
+start 8 probe
+start
+= .power | none
+
+# an old record gives way to a start that stands still
+chip g474
+run power
+start
+run panic late 3
+start
+run pin
+start 5 watchdog
+start
+= .power | none
+= .panic | late 3 starts 1
+= .pin | place 5 starts 1
+
+# .. and to one that gives up
+chip g474
+run power
+start
+run panic late 3
+start
+run pin
+start 5 fails
+start
+= .power | none
+= .panic | late 3 starts 1
+= .pin | place 5 starts 1
+
+# the watchdog ends the run: no record, for the tick stood still
+chip g474
+run power
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+
+# the watchdog ended the run, then the key the first start
+chip g474
+run power
+start
+run watchdog
+start 6 pin
+start
+= .power | none
+= .watchdog | none
+
+# the key ended the run, then the watchdog the first start
+chip g474
+run power
+start
+run pin
+start 6 watchdog
+start
+= .power | none
+= .pin | place 6 starts 1
+
+# a debug probe asks for a reset as the panic path does, and there is no new record
+chip g474
+run power
+start
+run panic index 9
+start
+run probe
+start
+= .power | none
+= .panic | index 9 starts 1
+= .pin | index 9 starts 2
+
+# a panic whose path is cut off by the watchdog before the mark: no record, and the watchdog is the cause
+chip g474
+run power
+start
+run panic late 3 behind words watchdog
+start
+= .power | none
+= .watchdog | none
+
+# .. it takes an old record with it
+chip g474
+run power
+start
+run panic index 1
+start
+run panic late 3 behind words watchdog
+start
+= .power | none
+= .panic | index 1 starts 1
+= .watchdog | none
+
+# .. behind the mark the record counts
+chip g474
+run power
+start
+run panic late 3 behind mark watchdog
+start
+= .power | none
+= .panic | late 3 starts 1
+
+# .. also when an old one had been told before
+chip g474
+run power
+start
+run panic index 1
+start
+run panic late 3 behind mark pin
+start
+= .power | none
+= .panic | index 1 starts 1
+= .panic | late 3 starts 1
+
+# .. twice
+chip atmega
+run power
+start
+run panic index 1
+start
+run pin
+start
+run panic late 3 behind mark watchdog
+start
+= .power | none
+= .panic | index 1 starts 1
+= .pin | index 1 starts 2
+= .panic | late 3 starts 1
+
+# .. an RP2040
+chip rp2040
+run power
+start
+run panic index 1
+start
+run panic late 3 behind mark probe
+start
+= .power | none
+= .panic | index 1 starts 1
+= .panic | late 3 starts 1
+
+# .. an Uno
+chip uno
+run power
+start
+run panic index 1
+start
+run panic late 3 behind mark pin
+start
+= .unknown | none
+= .panic | index 1 starts 1
+= .panic | late 3 starts 1
+
+# a second reset behind the first stores of a start: the panic is told all the same
+chip g474
+run power
+start
+run panic late 3
+start 1 behind nothing pin
+start
+= .power | none
+= .panic | late 3 starts 1
+
+# .. behind the note: this start is not counted
+chip g474
+run power
+start
+run panic late 3
+start 1 behind note pin
+start
+= .power | none
+= .panic | late 3 starts 1
+
+# .. behind the count
+chip g474
+run power
+start
+run panic late 3
+start 1 behind count pin
+start
+= .power | none
+= .panic | late 3 starts 2
+
+# .. an ATmega
+chip atmega
+run power
+start
+run panic late 3
+start 1 behind note pin
+start
+= .power | none
+= .panic | late 3 starts 1
+
+# .. an RP2040
+chip rp2040
+run power
+start
+run panic late 3
+start 1 behind note probe
+start
+= .power | none
+= .panic | late 3 starts 1
+
+# .. an Uno
+chip uno
+run power
+start
+run panic late 3
+start 1 behind note pin
+start
+= .unknown | none
+= .panic | late 3 starts 1
+
+# .. no panic: the flags of both resets lie one over the other
+chip g474
+run power
+start
+run watchdog
+start 1 behind record dip
+start
+= .power | none
+= .power | none
+
+# .. behind the note the first one counts
+chip g474
+run power
+start
+run watchdog
+start 1 behind note dip
+start
+= .power | none
+= .watchdog | none
+
+# .. and behind the count
+chip g474
+run power
+start
+run watchdog
+start 1 behind count dip
+start
+= .power | none
+= .watchdog | none
+
+# .. an ATmega
+chip atmega
+run power
+start
+run watchdog
+start 1 behind note dip
+start
+= .power | none
+= .watchdog | none
+
+# .. a probe
+chip g474
+run power
+start
+run watchdog
+start 1 behind note probe
+start
+= .power | none
+= .watchdog | none
+
+# a start stood still, and the next one is cut off before it has written the record
+chip g474
+run power
+start 5 watchdog
+start 1 behind nothing pin
+start
+= .power | place 5 starts 1
+
+# .. behind the record
+chip g474
+run power
+start 5 watchdog
+start 1 behind record pin
+start
+= .power | place 5 starts 1
+
+# .. behind the note
+chip g474
+run power
+start 5 watchdog
+start 1 behind note pin
+start
+= .power | place 5 starts 1
+
+# a second reset behind the flags, the last store of step 1: the first one counts
+chip g474
+run power
+start
+run watchdog
+start 1 behind flags pin
+start
+= .power | none
+= .watchdog | none
+
+# .. a dip
+chip g474
+run power
+start
+run pin
+start 1 behind flags dip
+start
+= .power | none
+= .pin | none
+
+# .. an ATmega
+chip atmega
+run power
+start
+run watchdog
+start 1 behind flags pin
+start
+= .power | none
+= .watchdog | none
+
+# .. an ATmega, a dip
+chip atmega
+run power
+start
+run pin
+start 1 behind flags dip
+start
+= .power | none
+= .pin | none
+
+# .. the options
+chip g474
+run power
+start
+run other
+start 1 behind flags pin
+start
+= .power | none
+= .unknown | none
+
+# .. a start that stood still
+chip g474
+run power
+start 6 watchdog
+start 1 behind flags pin
+start
+= .power | place 6 starts 2
+
+# an RP2040: the key wipes out what the watchdog left
+chip rp2040
+run power
+start 5 watchdog
+start 1 behind nothing pin
+start
+= .power | none
+
+# .. an RP2040 behind the record
+chip rp2040
+run power
+start 5 watchdog
+start 1 behind record pin
+start
+= .power | place 5 starts 1
+
+# without records a reset that was asked for is a panic
+chip g474
+no record
+run power
+start
+run panic index 9
+start
+run probe
+start
+= .power | none
+= .panic | none
+= .panic | none
+
+# .. behind an old panic
+chip g474
+no record
+run power
+start
+run panic late 2
+start
+run pin
+start
+run panic late 2
+start
+= .power | none
+= .panic | none
+= .pin | none
+= .panic | none
+
+# .. a start that gives up in between
+chip g474
+no record
+run power
+start
+run panic late 2
+start 5 fails
+start
+= .power | none
+= .panic | none
+
+# .. a start that the key ends
+chip g474
+no record
+run power
+start
+run panic late 2
+start 5 pin
+start
+= .power | none
+= .panic | none
+
+# .. and a start that stands still leaves nothing
+chip g474
+no record
+run power
+start
+run pin
+start 5 watchdog
+start 5 fails
+start
+= .power | none
+= .pin | none
+
+# .. on an ATmega the watchdog does the reset of the panic path
+chip atmega
+no record
+run power
+start
+run panic index 9
+start
+= .power | none
+= .watchdog | none
+
+# .. on an RP2040
+chip rp2040
+no record
+run power
+start
+run panic index 9
+start
+run watchdog
+start
+= .power | none
+= .panic | none
+= .watchdog | none
+
+# the options are loaded anew: none of the causes
+chip g474
+run power
+start
+run other
+start
+= .power | none
+= .unknown | none
+
+# the count of starts stays at 255
+chip g474
+run power
+start
+run panic late 3
+repeat 253 start 5 pin
+start
+= .power | none
+= .panic | late 3 starts 254
+
+# .. 255
+chip g474
+run power
+start
+run panic late 3
+repeat 254 start 5 pin
+start
+= .power | none
+= .panic | late 3 starts 255
+
+# .. 256
+chip g474
+run power
+start
+run panic late 3
+repeat 255 start 5 pin
+start
+= .power | none
+= .panic | late 3 starts 255
+
+# .. 257
+chip g474
+run power
+start
+run panic late 3
+repeat 256 start 5 pin
+start
+run pin
+start
+= .power | none
+= .panic | late 3 starts 255
+= .pin | late 3 starts 255
+
+# .. 513
+chip g474
+run power
+start
+run panic late 3
+repeat 512 start 5 watchdog
+start
+= .power | none
+= .panic | late 3 starts 255
+
+# an Uno: its loader has cleared the flags
+chip uno
+run power
+start
+run watchdog
+start
+run pin
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+
+# .. a panic is known by its record
+chip uno
+run power
+start
+run panic stack_full 0
+start
+= .unknown | none
+= .panic | stack_full 0 starts 1
+
+# .. a start that was ended by something
+chip uno
+run power
+start
+run pin
+start 7 pin
+start
+= .unknown | none
+= .unknown | place 7 starts 1
+
+# an ATmega: the watchdog does the reset of a panic
+chip atmega
+run power
+start
+run panic late 1
+start
+run watchdog
+start
+run pin
+start
+run dip
+start
+= .power | none
+= .panic | late 1 starts 1
+= .watchdog | late 1 starts 2
+= .pin | late 1 starts 3
+= .power | late 1 starts 4
+
+# an RP2040: the flag of the supply outlives a reset by the watchdog
+chip rp2040
+run power
+start
+run watchdog
+start
+run pin
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+= .pin | none
+= .watchdog | none
+
+# .. a panic, then a start that stands still
+chip rp2040
+run power
+start
+run panic not_alive 2
+start 3 watchdog
+start
+run probe
+start
+= .power | none
+= .panic | not_alive 2 starts 2
+= .pin | not_alive 2 starts 3
+
+# .. the watchdog, then the key
+chip rp2040
+run power
+start
+run watchdog
+start
+run pin
+start 5 pin
+start
+= .power | none
+= .watchdog | none
+= .pin | none
+
+# each block gets its clock in the step that touches it first
+chip g474
+watchdog
+identity pc13 pc14
+input pc2
+output pa5
+pin pa8 tim1
+pin pa9 tim1
+block dma1
+pin pc6 tim3
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpioc
+= 4 compare chip pc13 pc14
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 pins pc2 pa5
+= 7 clock tim1
+= 7 set tim1
+= 7 pins pa8 pa9 of tim1
+= 7 clock dma1
+= 7 set dma1
+= 7 clock tim3
+= 7 set tim3
+= 7 pins pc6 of tim3
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+# nothing but a lamp
+chip g474
+output pa5
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 pins pa5
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+# .. on an Uno: the watchdog of a panic is switched off
+chip uno
+output pb5
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb5
+= 9 tick
+= 9 sources
+= 9 tasks
+
+# .. on an RP2040
+chip rp2040
+output gp25
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp25
+= 9 tick
+= 9 sources
+= 9 tasks
+
+# an Uno with a store: a byte that the reset met is finished first
+chip uno
+watchdog
+input pd2
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd2
+= 7 store
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+# an RP2040 with identity pins
+chip rp2040
+watchdog
+identity gp20 gp21
+pin gp26 adc
+block dma
+pin gp0 uart0
+pin gp1 uart0
+output gp25
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp20 gp21
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp25
+= 7 clock adc
+= 7 set adc
+= 7 pins gp26 of adc
+= 7 clock dma
+= 7 set dma
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp0 gp1 of uart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+# the blocks come in the order of the text
+chip g474
+block dma1
+pin pb6 tim3
+pin pa0 adc1
+pin pb7 tim3
+output pb0
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pb0
+= 7 clock dma1
+= 7 set dma1
+= 7 clock tim3
+= 7 set tim3
+= 7 pins pb6 pb7 of tim3
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpioa
+= 7 pins pa0 of adc1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+output pb6
+output pc4
+input pb2
+output pd3
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb6 pc4 pb2 pd3
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start
+run pin
+start 4 fails
+start
+run power
+start
+run panic stack_full 41799
+start
+= .power | none
+= .pin | place 4 starts 1
+= .power | none
+= .panic | stack_full 41799 starts 1
+
+chip rp2040
+watchdog
+output gp16
+block spi0
+pin gp1 pwm
+pin gp8 pwm
+block dma
+pin gp26 uart0
+pin gp11 uart0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp16
+= 7 clock spi0
+= 7 set spi0
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp1 gp8 of pwm
+= 7 clock dma
+= 7 set dma
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp26 gp11 of uart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run panic index 2416 behind mark pin
+start
+run watchdog
+start 5 power
+start 4 watchdog
+start 7 watchdog
+start
+= .power | none
+= .panic | index 2416 starts 1
+= .power | place 4 starts 2
+
+chip g474
+identity pb3
+output pf14
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiob
+= 4 compare chip pb3
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 pins pf14
+= 7 store
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start
+run panic index 40209 behind mark pin
+start
+run panic processor_fault 45087 behind words watchdog
+start
+run panic index 60867
+start 2 probe
+start
+= .power | none
+= .panic | index 40209 starts 1
+= .watchdog | none
+= .panic | index 60867 starts 2
+
+chip g474
+watchdog
+pin pc10 tim3
+pin pd0 tim3
+pin pd15 tim3
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpioc
+= 7 clock gpiod
+= 7 pins pc10 pd0 pd15 of tim3
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 4 watchdog
+start
+run watchdog
+start
+run watchdog
+start 5 watchdog
+start 2 other
+start 1 behind flags probe
+start 6 fails
+start
+= .power | place 4 starts 1
+= .watchdog | place 4 starts 2
+= .watchdog | place 5 starts 4
+
+chip atmega
+watchdog
+pin pd0 timer1
+pin pd4 timer1
+output pb4
+identity pb3 pd3 pd2
+pin pd6 timer1
+input pc5
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pb3 pd3 pd2
+= 5 speed
+= 6 pins pb4 pc5
+= 7 set timer1
+= 7 pins pd0 pd4 pd6 of timer1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+identity pb10
+output pd12
+block dma1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiob
+= 4 compare chip pb10
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 pins pd12
+= 7 clock dma1
+= 7 set dma1
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+block timer1
+input pd0
+pin pc2 spi
+pin pd4 spi
+input pd7
+output pd1
+pin pc3 spi
+pin pb0 adc
+pin pb3 adc
+input pd6
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd0 pd7 pd1 pd6
+= 7 set timer1
+= 7 set spi
+= 7 pins pc2 pd4 pc3 of spi
+= 7 set adc
+= 7 pins pb0 pb3 of adc
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+no record
+run power
+start
+run watchdog
+start 5 dip
+start 5 fails
+start
+run watchdog
+start
+run power
+start
+= .power | none
+= .watchdog | none
+= .watchdog | none
+= .power | none
+
+chip atmega
+identity pd4
+store
+output pc6
+input pb5
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip pd4
+= 5 speed
+= 6 pins pc6 pb5
+= 7 store
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+input pd10
+output pc0
+output pc4
+input pc7
+pin pd9 usart2
+pin pf11 usart2
+pin pf10 usart2
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 clock gpioc
+= 6 pins pd10 pc0 pc4 pc7
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiof
+= 7 pins pd9 pf11 pf10 of usart2
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 1 behind count dip
+start
+run watchdog
+start 7 fails
+start
+= .unknown | none
+= .unknown | place 7 starts 1
+
+chip uno
+run power
+start
+run watchdog
+start
+= .unknown | none
+= .unknown | none
+
+chip uno
+watchdog
+identity pd6 pd1 pd7
+input pc4
+pin pc7 twi
+pin pb3 twi
+pin pd2 twi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pd6 pd1 pd7
+= 5 speed
+= 6 pins pc4
+= 7 set twi
+= 7 pins pc7 pb3 pd2 of twi
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+pin pd7 adc
+pin pc1 twi
+pin pd3 adc
+pin pb6 twi
+pin pd2 twi
+watchdog
+output pb1
+pin pc3 spi
+pin pb7 adc
+identity pd4
+block timer1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pd4
+= 5 speed
+= 6 pins pb1
+= 7 set adc
+= 7 pins pd7 pd3 pb7 of adc
+= 7 set twi
+= 7 pins pc1 pb6 pd2 of twi
+= 7 set spi
+= 7 pins pc3 of spi
+= 7 set timer1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start 9 fails
+start 8 probe
+start
+run panic processor_fault 37467
+repeat 253 start 6 pin
+start
+= .power | place 9 starts 2
+= .panic | processor_fault 37467 starts 254
+
+chip atmega
+run power
+start 2 dip
+start
+= .power | none
+
+chip g474
+input pb14
+output pc2
+watchdog
+input pb2
+input pc0
+identity pf8 pb8 pb0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiof
+= 4 clock gpiob
+= 4 compare chip pf8 pb8 pb0
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pb14 pc2 pb2 pc0
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 7 fails
+start
+= .power | place 7 starts 1
+
+chip atmega
+run power
+start 2 power
+start
+= .power | none
+
+chip atmega
+run power
+start 3 probe
+start
+run panic processor_fault 32534
+start 2 probe
+start
+run probe
+start
+= .power | none
+= .panic | processor_fault 32534 starts 2
+= .pin | processor_fault 32534 starts 3
+
+chip g474
+input pa6
+input pf0
+input pd9
+input pa0
+block spi1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiof
+= 6 clock gpiod
+= 6 pins pa6 pf0 pd9 pa0
+= 7 clock spi1
+= 7 set spi1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+pin pf9 spi1
+pin pf11 spi1
+pin pb15 usart2
+pin pf2 usart2
+pin pd7 tim3
+pin pc5 usart2
+pin pc11 spi1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiof
+= 7 clock gpioc
+= 7 pins pf9 pf11 pc11 of spi1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiob
+= 7 pins pb15 pf2 pc5 of usart2
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiod
+= 7 pins pd7 of tim3
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+watchdog
+output pc6
+input pc2
+input pd6
+store
+input pb4
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc6 pc2 pd6 pb4
+= 7 store
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 4 fails
+start 8 dip
+start 6 dip
+start 2 power
+start
+run probe
+start
+run probe
+start
+= .power | none
+= .pin | none
+= .pin | none
+
+chip g474
+run power
+start
+run dip
+start 5 watchdog
+start 2 pin
+start
+run watchdog
+start
+run panic late 8511 behind mark other
+start 1 behind note dip
+start
+= .power | none
+= .power | place 5 starts 2
+= .watchdog | place 5 starts 3
+= .panic | late 8511 starts 1
+
+chip uno
+watchdog
+input pd6
+output pb5
+block adc
+pin pb2 timer1
+pin pd4 spi
+pin pd7 spi
+pin pb1 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd6 pb5
+= 7 set adc
+= 7 set timer1
+= 7 pins pb2 of timer1
+= 7 set spi
+= 7 pins pd4 pd7 pb1 of spi
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pd2
+input pc7
+pin pd3 i2c1
+pin pb13 tim3
+pin pd4 adc1
+pin pb12 adc1
+pin pc2 tim3
+pin pd14 adc1
+watchdog
+pin pd10 tim3
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 clock gpioc
+= 6 pins pd2 pc7
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins pd3 of i2c1
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiob
+= 7 pins pb13 pc2 pd10 of tim3
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pd4 pb12 pd14 of adc1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+input pd5
+output pc2
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd5 pc2
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start
+run watchdog
+start 5 watchdog
+start
+run panic late 41633
+start 6 pin
+start
+= .unknown | none
+= .unknown | place 5 starts 1
+= .panic | late 41633 starts 2
+
+chip g474
+identity pf1
+output pf5
+pin pf10 dma1
+pin pa0 dma1
+pin pc3 tim3
+pin pd9 tim3
+pin pf3 tim3
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiof
+= 4 compare chip pf1
+= 5 clock pwr
+= 5 speed
+= 6 pins pf5
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpioa
+= 7 pins pf10 pa0 of dma1
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpioc
+= 7 clock gpiod
+= 7 pins pc3 pd9 pf3 of tim3
+= 7 store
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 6 other
+start
+= .power | none
+
+chip rp2040
+run power
+start 8 dip
+start
+= .power | none
+
+chip g474
+run power
+start 6 power
+start
+run panic stack_full 47860
+start
+run panic processor_fault 62108
+start 1 behind count probe
+start
+run dip
+start 6 pin
+start
+= .power | none
+= .panic | stack_full 47860 starts 1
+= .panic | processor_fault 62108 starts 2
+= .power | processor_fault 62108 starts 4
+
+chip atmega
+output pc1
+block timer1
+output pd6
+pin pd3 adc
+pin pb0 adc
+pin pc3 adc
+pin pb3 twi
+pin pc5 usart0
+input pc4
+input pc7
+pin pd5 usart0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc1 pd6 pc4 pc7
+= 7 set timer1
+= 7 set adc
+= 7 pins pd3 pb0 pc3 of adc
+= 7 set twi
+= 7 pins pb3 of twi
+= 7 set usart0
+= 7 pins pc5 pd5 of usart0
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+pin pc3 timer1
+block twi
+watchdog
+pin pb6 spi
+output pd7
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd7
+= 7 set timer1
+= 7 pins pc3 of timer1
+= 7 set twi
+= 7 set spi
+= 7 pins pb6 of spi
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 4 pin
+start 3 pin
+start 5 fails
+start
+= .power | place 5 starts 1
+
+chip g474
+run power
+start 9 dip
+start 4 dip
+start
+= .power | none
+
+chip uno
+pin pd6 twi
+pin pc3 twi
+input pc2
+pin pc1 twi
+store
+output pb6
+block adc
+watchdog
+input pb4
+output pb5
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc2 pb6 pb4 pb5
+= 7 set twi
+= 7 pins pd6 pc3 pc1 of twi
+= 7 set adc
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 2 dip
+start
+run probe
+start
+= .power | none
+= .pin | none
+
+chip rp2040
+run power
+start 6 watchdog
+start
+run panic not_alive 3505
+start
+= .power | place 6 starts 1
+= .panic | not_alive 3505 starts 1
+
+chip g474
+input pb6
+input pa6
+input pc5
+input pd14
+pin pf14 spi1
+pin pd1 spi1
+pin pb14 spi1
+pin pf15 tim1
+pin pb1 tim1
+pin pa4 usart2
+pin pf2 usart2
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 clock gpioa
+= 6 clock gpioc
+= 6 clock gpiod
+= 6 pins pb6 pa6 pc5 pd14
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiof
+= 7 pins pf14 pd1 pb14 of spi1
+= 7 clock tim1
+= 7 set tim1
+= 7 pins pf15 pb1 of tim1
+= 7 clock usart2
+= 7 set usart2
+= 7 pins pa4 pf2 of usart2
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pa9
+input pc4
+identity pc13
+output pb10
+pin pc7 tim1
+output pa8
+pin pf8 tim1
+pin pf7 dma1
+pin pc5 tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpioc
+= 4 compare chip pc13
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiob
+= 6 pins pa9 pc4 pb10 pa8
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpiof
+= 7 pins pc7 pf8 pc5 of tim1
+= 7 clock dma1
+= 7 set dma1
+= 7 pins pf7 of dma1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 4 fails
+start
+run pin
+start 2 other
+start 4 probe
+start 8 dip
+start 1 behind flags probe
+start
+= .unknown | place 4 starts 1
+= .unknown | place 2 starts 4
+
+chip atmega
+run power
+start 3 dip
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+
+chip atmega
+run power
+start 2 power
+start
+run probe
+start
+run power
+start
+run panic stack_full 58151
+start
+run panic late 3926 behind words probe
+start 9 power
+start
+= .power | none
+= .pin | none
+= .power | none
+= .panic | stack_full 58151 starts 1
+= .power | none
+
+chip g474
+watchdog
+output pb5
+output pa14
+input pf12
+output pc7
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 clock gpioa
+= 6 clock gpiof
+= 6 clock gpioc
+= 6 pins pb5 pa14 pf12 pc7
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start 9 watchdog
+start
+= .power | place 9 starts 1
+
+chip atmega
+no record
+run power
+start
+run power
+start 6 probe
+start
+run power
+start
+= .power | none
+= .power | none
+= .power | none
+
+chip rp2040
+output gp16
+output gp14
+input gp1
+input gp25
+pin gp5 pwm
+pin gp29 spi0
+pin gp20 adc
+block dma
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp16 gp14 gp1 gp25
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp5 of pwm
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp29 of spi0
+= 7 clock adc
+= 7 set adc
+= 7 pins gp20 of adc
+= 7 clock dma
+= 7 set dma
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+output pa4
+pin pf4 tim3
+pin pc0 dma1
+pin pf7 usart2
+block adc1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 pins pa4
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiof
+= 7 pins pf4 of tim3
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpioc
+= 7 pins pc0 of dma1
+= 7 clock usart2
+= 7 set usart2
+= 7 pins pf7 of usart2
+= 7 clock adc1
+= 7 set adc1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+store
+watchdog
+pin pf8 tim3
+input pf12
+pin pb2 tim3
+output pb8
+pin pa6 tim1
+pin pf2 tim1
+parts
+block i2c1
+pin pa9 tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpiob
+= 6 pins pf12 pb8
+= 7 clock tim3
+= 7 set tim3
+= 7 pins pf8 pb2 of tim3
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpioa
+= 7 pins pa6 pf2 pa9 of tim1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+pin pb4 usart2
+pin pb0 i2c1
+pin pa14 usart2
+output pa9
+output pd9
+pin pb3 i2c1
+store
+pin pd15 tim3
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiod
+= 6 pins pa9 pd9
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiob
+= 7 pins pb4 pa14 of usart2
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins pb0 pb3 of i2c1
+= 7 clock tim3
+= 7 set tim3
+= 7 pins pd15 of tim3
+= 7 store
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start 5 watchdog
+start 2 watchdog
+start 6 dip
+start
+run power
+start 9 power
+start 2 watchdog
+start
+= .power | place 5 starts 3
+= .power | place 2 starts 1
+
+chip g474
+run power
+start
+run watchdog
+start 7 pin
+start 8 probe
+start
+= .power | none
+= .watchdog | none
+
+chip rp2040
+run power
+start 7 watchdog
+start
+run panic index 40839
+start 3 probe
+start
+run panic not_alive 21183
+start
+= .power | place 7 starts 1
+= .panic | index 40839 starts 2
+= .panic | not_alive 21183 starts 1
+
+chip g474
+run power
+start
+run watchdog
+start 1 behind record pin
+start 7 fails
+start
+run other
+start
+= .power | none
+= .watchdog | place 7 starts 1
+= .unknown | place 7 starts 2
+
+chip g474
+run power
+start
+run panic not_alive 45227
+start
+= .power | none
+= .panic | not_alive 45227 starts 1
+
+chip atmega
+run power
+start 3 probe
+start
+run watchdog
+repeat 254 start 9 probe
+start
+= .power | none
+= .watchdog | none
+
+chip g474
+pin pf12 dma1
+pin pb15 spi1
+output pa0
+pin pd6 dma1
+pin pa1 spi1
+pin pa4 spi1
+pin pf8 i2c1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 pins pa0
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpiof
+= 7 clock gpiod
+= 7 pins pf12 pd6 of dma1
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiob
+= 7 pins pb15 pa1 pa4 of spi1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins pf8 of i2c1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+output pf1
+input pa11
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpioa
+= 6 pins pf1 pa11
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+identity pc0 pa11 pd15
+block usart2
+pin pf15 i2c1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpioc
+= 4 clock gpioa
+= 4 clock gpiod
+= 4 compare chip pc0 pa11 pd15
+= 5 clock pwr
+= 5 speed
+= 7 clock usart2
+= 7 set usart2
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock gpiof
+= 7 pins pf15 of i2c1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+pin pd5 timer1
+store
+pin pb5 twi
+watchdog
+parts
+pin pb0 twi
+output pc6
+pin pd7 timer1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc6
+= 7 set timer1
+= 7 pins pd5 pd7 of timer1
+= 7 set twi
+= 7 pins pb5 pb0 of twi
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run probe
+start
+run pin
+start 7 fails
+repeat 257 start 7 dip
+start 2 watchdog
+start
+run panic index 24850
+start
+= .power | none
+= .pin | none
+= .pin | place 7 starts 255
+= .panic | index 24850 starts 1
+
+chip rp2040
+watchdog
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+identity gp25 gp4
+output gp2
+output gp8
+input gp9
+input gp26
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp25 gp4
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp2 gp8 gp9 gp26
+= 8 parts
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+output pc14
+input pc12
+pin pa2 dma1
+pin pc7 dma1
+pin pd6 dma1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc14 pc12
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpioa
+= 7 clock gpiod
+= 7 pins pa2 pc7 pd6 of dma1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start
+run watchdog
+start 4 dip
+start
+run panic stack_full 42357 behind words watchdog
+start 2 pin
+start
+= .power | none
+= .watchdog | none
+= .watchdog | none
+
+chip uno
+run power
+start 1 behind note pin
+start
+run panic late 58573
+start 1 behind record other
+start 8 fails
+start 2 fails
+start 9 dip
+start
+run dip
+start
+= .unknown | none
+= .panic | late 58573 starts 4
+= .unknown | late 58573 starts 5
+
+chip g474
+run power
+start 6 fails
+start
+run pin
+start
+run panic stack_full 45809
+start
+run probe
+start
+run pin
+start 9 pin
+start
+= .power | place 6 starts 1
+= .pin | place 6 starts 2
+= .panic | stack_full 45809 starts 1
+= .pin | stack_full 45809 starts 2
+= .pin | stack_full 45809 starts 4
+
+chip g474
+run power
+start 1 behind note probe
+start 7 watchdog
+start
+= .power | place 7 starts 1
+
+chip g474
+run power
+start 4 power
+start
+run panic stack_full 5209
+start 4 dip
+start 3 other
+start 3 fails
+start
+run power
+start
+= .power | none
+= .panic | stack_full 5209 starts 4
+= .power | none
+
+chip g474
+watchdog
+pin pd1 adc1
+pin pf6 adc1
+pin pa10 adc1
+pin pb13 spi1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiod
+= 7 clock gpiof
+= 7 clock gpioa
+= 7 pins pd1 pf6 pa10 of adc1
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiob
+= 7 pins pb13 of spi1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+identity pc15
+output pb1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpioc
+= 4 compare chip pc15
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pb1
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+input gp18
+pin gp16 spi0
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp18
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp16 of spi0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run panic stack_full 2678 behind words pin
+start
+run panic processor_fault 48139
+start
+run pin
+start
+= .power | none
+= .pin | none
+= .panic | processor_fault 48139 starts 1
+= .pin | processor_fault 48139 starts 2
+
+chip g474
+run power
+start 1 behind nothing other
+start
+= .power | none
+
+chip atmega
+watchdog
+identity pc6
+output pc1
+pin pb6 adc
+pin pd3 adc
+block usart0
+block twi
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pc6
+= 5 speed
+= 6 pins pc1
+= 7 set adc
+= 7 pins pb6 pd3 of adc
+= 7 set usart0
+= 7 set twi
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+input pd5
+input pa6
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 clock gpioa
+= 6 pins pd5 pa6
+= 7 store
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run panic processor_fault 55670
+start
+= .power | none
+= .panic | processor_fault 55670 starts 1
+
+chip g474
+run power
+start
+run panic stack_full 13427
+start
+run panic not_alive 38184 behind words watchdog
+start
+run watchdog
+start
+= .power | none
+= .panic | stack_full 13427 starts 1
+= .watchdog | none
+= .watchdog | none
+
+chip atmega
+pin pd1 spi
+parts
+pin pc0 adc
+watchdog
+pin pc2 adc
+pin pc1 spi
+block timer1
+pin pb3 adc
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set spi
+= 7 pins pd1 pc1 of spi
+= 7 set adc
+= 7 pins pc0 pc2 pb3 of adc
+= 7 set timer1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+identity pc2 pd3
+output pb2
+pin pc0 twi
+pin pd5 twi
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip pc2 pd3
+= 5 speed
+= 6 pins pb2
+= 7 set twi
+= 7 pins pc0 pd5 of twi
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+input pa9
+output pb1
+output pa13
+output pd1
+pin pa12 dma1
+pin pf15 usart2
+pin pa3 tim1
+pin pb15 tim1
+pin pf4 tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiob
+= 6 clock gpiod
+= 6 pins pa9 pb1 pa13 pd1
+= 7 clock dma1
+= 7 set dma1
+= 7 pins pa12 of dma1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiof
+= 7 pins pf15 of usart2
+= 7 clock tim1
+= 7 set tim1
+= 7 pins pa3 pb15 pf4 of tim1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+= .power | none
+
+chip uno
+run power
+start
+run probe
+start
+run dip
+start
+run dip
+start 3 pin
+start
+run power
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+= .unknown | place 3 starts 1
+= .unknown | none
+
+chip uno
+watchdog
+block twi
+pin pb3 adc
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set twi
+= 7 set adc
+= 7 pins pb3 of adc
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+input pb15
+input pf5
+input pa7
+input pb7
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 clock gpiof
+= 6 clock gpioa
+= 6 pins pb15 pf5 pa7 pb7
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 3 pin
+start 5 power
+start 6 fails
+start 6 fails
+start
+run watchdog
+start 1 behind count probe
+start
+run watchdog
+start 7 watchdog
+start
+= .power | place 6 starts 2
+= .watchdog | place 6 starts 4
+= .watchdog | place 7 starts 1
+
+chip atmega
+run power
+start 1 probe
+start 2 pin
+start
+= .power | none
+
+chip rp2040
+no record
+run power
+start
+run panic not_alive 13311 behind mark watchdog
+start
+run watchdog
+start 3 power
+start
+= .power | none
+= .watchdog | none
+= .power | none
+
+chip atmega
+watchdog
+output pd1
+input pc1
+output pd6
+input pd5
+pin pb4 twi
+pin pd7 twi
+pin pb5 adc
+pin pc6 adc
+pin pc0 timer1
+pin pb0 timer1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd1 pc1 pd6 pd5
+= 7 set twi
+= 7 pins pb4 pd7 of twi
+= 7 set adc
+= 7 pins pb5 pc6 of adc
+= 7 set timer1
+= 7 pins pc0 pb0 of timer1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+no record
+run power
+start 2 other
+start
+run panic not_alive 11751
+start
+= .power | none
+= .panic | none
+
+chip rp2040
+pin gp19 i2c1
+pin gp25 adc
+pin gp22 adc
+input gp24
+pin gp21 i2c1
+pin gp6 i2c1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp24
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins gp19 gp21 gp6 of i2c1
+= 7 clock adc
+= 7 set adc
+= 7 pins gp25 gp22 of adc
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start
+run dip
+start
+run power
+start
+run panic processor_fault 35010
+start
+run other
+start
+run power
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+= .panic | processor_fault 35010 starts 1
+= .unknown | processor_fault 35010 starts 2
+= .unknown | none
+
+chip uno
+run power
+start 6 dip
+start
+run watchdog
+start 1 probe
+start
+= .unknown | place 6 starts 1
+= .unknown | place 6 starts 3
+
+chip g474
+pin pf11 tim3
+identity pc3 pa11
+pin pa5 adc1
+pin pa6 adc1
+pin pa3 tim3
+block i2c1
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpioc
+= 4 clock gpioa
+= 4 compare chip pc3 pa11
+= 5 clock pwr
+= 5 speed
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiof
+= 7 pins pf11 pa3 of tim3
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pa5 pa6 of adc1
+= 7 clock i2c1
+= 7 set i2c1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+parts
+input pc1
+output pd2
+output pb1
+watchdog
+output pb0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc1 pd2 pb1 pb0
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+pin gp24 adc
+input gp11
+output gp14
+input gp18
+pin gp29 uart0
+output gp7
+pin gp20 pwm
+block i2c1
+pin gp12 pwm
+identity gp28
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp28
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp11 gp14 gp18 gp7
+= 7 clock adc
+= 7 set adc
+= 7 pins gp24 of adc
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp29 of uart0
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp20 gp12 of pwm
+= 7 clock i2c1
+= 7 set i2c1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+pin gp2 dma
+pin gp26 pwm
+pin gp12 pwm
+pin gp27 pwm
+pin gp29 spi0
+pin gp21 spi0
+pin gp25 spi0
+watchdog
+output gp8
+parts
+block uart0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp8
+= 7 clock dma
+= 7 set dma
+= 7 pins gp2 of dma
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp26 gp12 gp27 of pwm
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp29 gp21 gp25 of spi0
+= 7 clock uart0
+= 7 set uart0
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+parts
+identity pb2 pc8
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiob
+= 4 clock gpioc
+= 4 compare chip pb2 pc8
+= 5 clock pwr
+= 5 speed
+= 7 store
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+identity pd2
+input pd4
+pin pd5 spi
+pin pb5 spi
+block timer1
+block adc
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip pd2
+= 5 speed
+= 6 pins pd4
+= 7 set spi
+= 7 pins pd5 pb5 of spi
+= 7 set timer1
+= 7 set adc
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run watchdog
+start 6 fails
+start
+run probe
+start
+= .power | none
+= .watchdog | place 6 starts 1
+= .pin | place 6 starts 2
+
+chip atmega
+pin pd3 timer1
+pin pb4 timer1
+pin pb6 timer1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set timer1
+= 7 pins pd3 pb4 pb6 of timer1
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 4 power
+start
+run watchdog
+start
+run power
+repeat 2 start 4 watchdog
+start 3 watchdog
+start
+= .power | none
+= .watchdog | none
+= .power | place 4 starts 3
+
+chip g474
+watchdog
+identity pf4 pd6
+output pb2
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiof
+= 4 clock gpiod
+= 4 compare chip pf4 pd6
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pb2
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run panic late 2291
+start 8 other
+start 3 power
+start
+= .power | none
+= .power | none
+
+chip g474
+no record
+run power
+start 6 pin
+start
+run dip
+start
+run dip
+start
+run panic processor_fault 35100 behind words watchdog
+start
+= .power | none
+= .power | none
+= .power | none
+= .watchdog | none
+
+chip g474
+identity pd1 pa13 pf0
+pin pf14 i2c1
+input pc10
+input pd5
+pin pd12 i2c1
+pin pa6 i2c1
+pin pb14 adc1
+input pf6
+parts
+output pf3
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiod
+= 4 clock gpioa
+= 4 clock gpiof
+= 4 compare chip pd1 pa13 pf0
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc10 pd5 pf6 pf3
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins pf14 pd12 pa6 of i2c1
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiob
+= 7 pins pb14 of adc1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run panic index 49276
+start
+run watchdog
+start
+= .power | none
+= .panic | index 49276 starts 1
+= .watchdog | index 49276 starts 2
+
+chip g474
+output pb4
+input pa7
+pin pf12 spi1
+pin pd7 spi1
+pin pf9 spi1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 clock gpioa
+= 6 pins pb4 pa7
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiof
+= 7 clock gpiod
+= 7 pins pf12 pd7 pf9 of spi1
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+watchdog
+identity pd1 pb2 pc0
+output pc5
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pd1 pb2 pc0
+= 5 speed
+= 6 pins pc5
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+output gp7
+pin gp5 adc
+pin gp2 adc
+pin gp17 adc
+pin gp25 uart0
+pin gp12 spi0
+pin gp14 spi0
+pin gp22 i2c1
+pin gp18 i2c1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp7
+= 7 clock adc
+= 7 set adc
+= 7 pins gp5 gp2 gp17 of adc
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp25 of uart0
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp12 gp14 of spi0
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins gp22 gp18 of i2c1
+= 8 drivers
+= 8 parts
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 2 pin
+start 9 fails
+start
+run other
+start
+= .power | place 9 starts 1
+= .unknown | place 9 starts 2
+
+chip atmega
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 store
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 4 watchdog
+start
+run other
+start
+run dip
+start
+= .unknown | place 4 starts 1
+= .unknown | place 4 starts 2
+= .unknown | place 4 starts 3
+
+chip uno
+run power
+start
+run power
+start
+= .unknown | none
+= .unknown | none
+
+chip g474
+run power
+start
+run panic not_alive 59792
+start
+run pin
+start
+= .power | none
+= .panic | not_alive 59792 starts 1
+= .pin | not_alive 59792 starts 2
+
+chip g474
+pin pb7 spi1
+output pc5
+input pf0
+output pd0
+pin pb0 spi1
+pin pa2 spi1
+identity pb8 pc13 pb12
+input pb4
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiob
+= 4 clock gpioc
+= 4 compare chip pb8 pc13 pb12
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpiod
+= 6 pins pc5 pf0 pd0 pb4
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpioa
+= 7 pins pb7 pb0 pa2 of spi1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 8 watchdog
+start
+run other
+start 1 behind flags dip
+start 7 other
+start
+run panic index 63705
+start 9 pin
+start
+= .power | place 8 starts 1
+= .unknown | place 8 starts 4
+= .panic | index 63705 starts 2
+
+chip g474
+run power
+start 6 dip
+start 4 fails
+start
+run watchdog
+start
+run watchdog
+start
+run probe
+start
+= .power | place 4 starts 1
+= .watchdog | place 4 starts 2
+= .watchdog | place 4 starts 3
+= .pin | place 4 starts 4
+
+chip rp2040
+watchdog
+input gp0
+pin gp24 adc
+pin gp25 adc
+pin gp19 adc
+pin gp26 pwm
+pin gp10 pwm
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp0
+= 7 clock adc
+= 7 set adc
+= 7 pins gp24 gp25 gp19 of adc
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp26 gp10 of pwm
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run probe
+start 4 probe
+start 3 other
+start
+= .power | none
+= .pin | none
+
+chip uno
+run power
+start 3 fails
+start
+= .unknown | place 3 starts 1
+
+chip uno
+watchdog
+identity pc4 pb1 pd7
+output pc2
+output pb0
+input pd5
+output pb3
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pc4 pb1 pd7
+= 5 speed
+= 6 pins pc2 pb0 pd5 pb3
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+pin pb0 twi
+block timer1
+pin pc6 twi
+store
+pin pb3 twi
+pin pb5 spi
+parts
+pin pc2 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set twi
+= 7 pins pb0 pc6 pb3 of twi
+= 7 set timer1
+= 7 set spi
+= 7 pins pb5 pc2 of spi
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+output pf5
+input pb3
+pin pa9 spi1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpiob
+= 6 pins pf5 pb3
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpioa
+= 7 pins pa9 of spi1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start
+run dip
+start
+run panic processor_fault 48092
+start
+run probe
+start
+run dip
+start 5 power
+start
+= .power | none
+= .power | none
+= .panic | processor_fault 48092 starts 1
+= .pin | processor_fault 48092 starts 2
+= .power | none
+
+chip uno
+run power
+start
+run panic index 23606
+start 7 fails
+start
+run dip
+start 2 fails
+start 9 fails
+start 7 other
+start
+run panic not_alive 21246
+start
+= .unknown | none
+= .panic | index 23606 starts 2
+= .unknown | place 2 starts 3
+= .panic | not_alive 21246 starts 1
+
+chip uno
+watchdog
+identity pc6 pd1 pb5
+block twi
+block usart0
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pc6 pd1 pb5
+= 5 speed
+= 7 set twi
+= 7 set usart0
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 3 probe
+start
+run power
+start 5 other
+start
+= .power | none
+= .power | none
+
+chip g474
+run power
+start 2 fails
+start 8 pin
+start
+= .power | place 2 starts 2
+
+chip uno
+run power
+start
+run watchdog
+start
+run power
+start
+run panic processor_fault 14894
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+= .panic | processor_fault 14894 starts 1
+
+chip g474
+run power
+start
+run dip
+start 6 other
+start
+run dip
+start
+run probe
+start
+= .power | none
+= .power | none
+= .power | none
+= .pin | none
+
+chip uno
+no record
+run power
+start
+run panic stack_full 61505 behind words watchdog
+start
+= .unknown | none
+= .unknown | none
+
+chip atmega
+run power
+start
+run power
+start
+run panic stack_full 59223
+start
+= .power | none
+= .power | none
+= .panic | stack_full 59223 starts 1
+
+chip uno
+run power
+start 6 watchdog
+start
+run panic late 2909
+start 8 fails
+start
+= .unknown | place 6 starts 1
+= .panic | late 2909 starts 2
+
+chip g474
+run power
+start
+run panic not_alive 29514
+start 9 watchdog
+start
+= .power | none
+= .panic | not_alive 29514 starts 2
+
+chip atmega
+run power
+start 6 probe
+start
+run pin
+start
+run pin
+start 7 watchdog
+start 5 fails
+start
+run pin
+start
+= .power | none
+= .pin | none
+= .pin | place 7 starts 2
+= .pin | place 7 starts 3
+
+chip uno
+watchdog
+input pc4
+input pd5
+pin pc6 usart0
+pin pb5 spi
+block timer1
+block adc
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc4 pd5
+= 7 set usart0
+= 7 pins pc6 of usart0
+= 7 set spi
+= 7 pins pb5 of spi
+= 7 set timer1
+= 7 set adc
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 6 watchdog
+start
+= .unknown | place 6 starts 1
+
+chip g474
+run power
+start 8 power
+start
+= .power | none
+
+chip atmega
+no record
+run power
+start
+= .power | none
+
+chip atmega
+no record
+run power
+start 2 power
+start 1 behind count probe
+start 6 watchdog
+start 8 power
+start
+= .power | none
+
+chip g474
+run power
+start 3 watchdog
+start 5 probe
+start 4 fails
+start
+run pin
+start 4 fails
+start
+run panic not_alive 23911
+start
+= .power | place 3 starts 3
+= .pin | place 4 starts 1
+= .panic | not_alive 23911 starts 1
+
+chip g474
+input pc2
+input pf1
+block i2c1
+block tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 clock gpiof
+= 6 pins pc2 pf1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock tim1
+= 7 set tim1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+identity pb12
+block tim1
+pin pd13 adc1
+pin pb15 adc1
+block tim3
+pin pd9 spi1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiob
+= 4 compare chip pb12
+= 5 clock pwr
+= 5 speed
+= 7 clock tim1
+= 7 set tim1
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiod
+= 7 pins pd13 pb15 of adc1
+= 7 clock tim3
+= 7 set tim3
+= 7 clock spi1
+= 7 set spi1
+= 7 pins pd9 of spi1
+= 7 store
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+identity pd5 pa15
+pin pa5 usart2
+pin pd3 usart2
+output pa13
+block dma1
+pin pb12 adc1
+watchdog
+block spi1
+pin pb4 usart2
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiod
+= 4 clock gpioa
+= 4 compare chip pd5 pa15
+= 5 clock pwr
+= 5 speed
+= 6 pins pa13
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiob
+= 7 pins pa5 pd3 pb4 of usart2
+= 7 clock dma1
+= 7 set dma1
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pb12 of adc1
+= 7 clock spi1
+= 7 set spi1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+identity pc6
+input pd7
+input pc5
+output pc3
+output pd5
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip pc6
+= 5 speed
+= 6 pins pd7 pc5 pc3 pd5
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 5 other
+start 5 other
+start 3 fails
+start 9 probe
+start 4 probe
+start 6 fails
+start
+run power
+start
+= .unknown | place 5 starts 6
+= .unknown | none
+
+chip rp2040
+run power
+start 7 watchdog
+start
+= .power | place 7 starts 1
+
+chip atmega
+no record
+run power
+start
+run panic stack_full 52121
+start
+run panic index 35397
+start 5 fails
+start 5 dip
+start
+run dip
+start 3 fails
+start
+= .power | none
+= .watchdog | none
+= .watchdog | none
+= .power | none
+
+chip g474
+run power
+start 2 fails
+start 8 probe
+start 5 dip
+start
+run probe
+start
+run panic index 34916
+start
+= .power | place 2 starts 3
+= .pin | place 2 starts 4
+= .panic | index 34916 starts 1
+
+chip g474
+input pb3
+input pc3
+pin pd13 usart2
+pin pc9 usart2
+pin pd0 usart2
+pin pa13 adc1
+pin pc0 adc1
+pin pa6 adc1
+pin pf15 i2c1
+pin pc11 i2c1
+pin pf2 i2c1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 clock gpioc
+= 6 pins pb3 pc3
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiod
+= 7 pins pd13 pc9 pd0 of usart2
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpioa
+= 7 pins pa13 pc0 pa6 of adc1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock gpiof
+= 7 pins pf15 pc11 pf2 of i2c1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pf0
+pin pa0 dma1
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 pins pf0
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpioa
+= 7 pins pa0 of dma1
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+parts
+block i2c1
+watchdog
+block dma1
+block adc1
+input pd0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 pins pd0
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock dma1
+= 7 set dma1
+= 7 clock adc1
+= 7 set adc1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+watchdog
+output pc1
+input pc6
+input pd7
+output pc7
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc1 pc6 pd7 pc7
+= 7 store
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 6 watchdog
+start 7 other
+start
+run panic not_alive 63265
+start
+run panic stack_full 58434
+start
+= .unknown | place 6 starts 2
+= .panic | not_alive 63265 starts 1
+= .panic | stack_full 58434 starts 1
+
+chip atmega
+run power
+repeat 254 start 3 watchdog
+start
+run watchdog
+start
+run panic index 42091
+start
+= .power | place 3 starts 254
+= .watchdog | place 3 starts 255
+= .panic | index 42091 starts 1
+
+chip g474
+run power
+start
+run probe
+start 1 behind record probe
+start
+= .power | none
+= .pin | none
+
+chip uno
+watchdog
+output pd2
+pin pd3 spi
+pin pc1 spi
+pin pb0 spi
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd2
+= 7 set spi
+= 7 pins pd3 pc1 pb0 of spi
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 3 power
+start 6 dip
+repeat 256 start 7 watchdog
+start 5 pin
+start
+= .power | place 7 starts 255
+
+chip g474
+watchdog
+pin pb6 adc1
+pin pc4 i2c1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiob
+= 7 pins pb6 of adc1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock gpioc
+= 7 pins pc4 of i2c1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+store
+pin pf15 tim1
+pin pc13 tim3
+pin pd6 usart2
+pin pf7 tim3
+pin pc10 tim1
+pin pa10 usart2
+watchdog
+pin pc14 tim3
+pin pb0 tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpiof
+= 7 clock gpioc
+= 7 clock gpiob
+= 7 pins pf15 pc10 pb0 of tim1
+= 7 clock tim3
+= 7 set tim3
+= 7 pins pc13 pf7 pc14 of tim3
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiod
+= 7 clock gpioa
+= 7 pins pd6 pa10 of usart2
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 3 other
+start 2 watchdog
+start
+run panic processor_fault 26821
+start
+run panic processor_fault 1529
+start
+= .unknown | place 3 starts 2
+= .panic | processor_fault 26821 starts 1
+= .panic | processor_fault 1529 starts 1
+
+chip atmega
+no record
+run power
+start 2 fails
+start
+run pin
+start
+= .power | none
+= .pin | none
+
+chip atmega
+output pd7
+pin pb6 twi
+pin pb1 twi
+watchdog
+pin pc3 spi
+pin pd2 usart0
+pin pd4 twi
+input pb5
+pin pc0 usart0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd7 pb5
+= 7 set twi
+= 7 pins pb6 pb1 pd4 of twi
+= 7 set spi
+= 7 pins pc3 of spi
+= 7 set usart0
+= 7 pins pd2 pc0 of usart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+= .power | none
+
+chip uno
+no record
+run power
+start 7 fails
+start 7 pin
+start
+run dip
+start 1 behind nothing pin
+start 3 fails
+start 3 watchdog
+start
+= .unknown | none
+= .unknown | none
+
+chip rp2040
+watchdog
+input gp17
+output gp18
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp17 gp18
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run pin
+start
+run panic index 57245
+start
+= .power | none
+= .pin | none
+= .panic | index 57245 starts 1
+
+chip g474
+no record
+run power
+start 1 other
+start
+run other
+start 5 fails
+start
+run probe
+start 2 probe
+start 9 fails
+start
+= .power | none
+= .unknown | none
+= .panic | none
+
+chip rp2040
+run power
+start
+run probe
+repeat 257 start 5 pin
+start
+run watchdog
+start 2 probe
+start
+= .power | none
+= .pin | none
+= .watchdog | none
+
+chip rp2040
+no record
+run power
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+
+chip uno
+run power
+start 8 probe
+start 5 other
+start
+= .unknown | place 8 starts 2
+
+chip g474
+run power
+start
+run panic stack_full 48534
+repeat 3 start 7 dip
+start 5 power
+start
+= .power | none
+= .power | none
+
+chip uno
+run power
+start
+run dip
+repeat 2 start 5 watchdog
+start 5 dip
+start 6 fails
+start
+run panic stack_full 57135
+start 3 fails
+start
+run other
+start
+= .unknown | none
+= .unknown | place 5 starts 4
+= .panic | stack_full 57135 starts 2
+= .unknown | stack_full 57135 starts 3
+
+chip uno
+watchdog
+output pb4
+output pc7
+input pb6
+input pd2
+pin pb2 spi
+pin pc0 spi
+pin pb5 spi
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb4 pc7 pb6 pd2
+= 7 set spi
+= 7 pins pb2 pc0 pb5 of spi
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+pin pc7 twi
+block adc
+store
+pin pd3 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set twi
+= 7 pins pc7 of twi
+= 7 set adc
+= 7 set spi
+= 7 pins pd3 of spi
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+input gp23
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp23
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 8 watchdog
+start
+run pin
+start
+= .power | place 8 starts 1
+= .pin | place 8 starts 2
+
+chip g474
+block usart2
+block tim3
+output pc2
+parts
+output pd0
+output pa12
+input pa14
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 clock gpiod
+= 6 clock gpioa
+= 6 pins pc2 pd0 pa12 pa14
+= 7 clock usart2
+= 7 set usart2
+= 7 clock tim3
+= 7 set tim3
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 7 fails
+start
+run pin
+start
+= .power | place 7 starts 1
+= .pin | place 7 starts 2
+
+chip g474
+store
+output pf3
+output pc9
+output pa2
+output pc13
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpioc
+= 6 clock gpioa
+= 6 pins pf3 pc9 pa2 pc13
+= 7 store
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 8 fails
+start
+run panic not_alive 48823
+start
+run watchdog
+start
+= .power | place 8 starts 1
+= .panic | not_alive 48823 starts 1
+= .watchdog | not_alive 48823 starts 2
+
+chip uno
+identity pd4 pb7
+output pd5
+output pc7
+input pc4
+output pb0
+block timer1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip pd4 pb7
+= 5 speed
+= 6 pins pd5 pc7 pc4 pb0
+= 7 set timer1
+= 8 drivers
+= 8 parts
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+no record
+run power
+start
+run panic index 64352
+start 5 fails
+start
+run pin
+start
+run panic index 13786 behind mark watchdog
+start 2 fails
+start
+= .power | none
+= .panic | none
+= .pin | none
+= .watchdog | none
+
+chip g474
+run power
+start
+run panic processor_fault 2168
+start 7 fails
+start 1 behind count pin
+start 4 pin
+start
+run power
+start
+= .power | none
+= .panic | processor_fault 2168 starts 4
+= .power | none
+
+chip g474
+pin pa3 spi1
+block usart2
+pin pd10 spi1
+output pb10
+watchdog
+pin pf12 spi1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pb10
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpioa
+= 7 clock gpiod
+= 7 clock gpiof
+= 7 pins pa3 pd10 pf12 of spi1
+= 7 clock usart2
+= 7 set usart2
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+identity pb0 pa7 pf9
+pin pf8 i2c1
+pin pd15 i2c1
+pin pd13 adc1
+pin pb15 adc1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiob
+= 4 clock gpioa
+= 4 clock gpiof
+= 4 compare chip pb0 pa7 pf9
+= 5 clock pwr
+= 5 speed
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock gpiod
+= 7 pins pf8 pd15 of i2c1
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pd13 pb15 of adc1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+input pc6
+block i2c1
+pin pf5 tim1
+pin pa0 tim1
+pin pb12 usart2
+pin pf4 usart2
+pin pd12 usart2
+pin pd6 adc1
+pin pb10 adc1
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc6
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpiof
+= 7 clock gpioa
+= 7 pins pf5 pa0 of tim1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiob
+= 7 clock gpiod
+= 7 pins pb12 pf4 pd12 of usart2
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pd6 pb10 of adc1
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 8 fails
+start 2 other
+start
+run other
+repeat 2 start 1 behind note dip
+start
+run power
+start
+run panic stack_full 32721
+start
+= .unknown | place 8 starts 2
+= .unknown | place 8 starts 3
+= .unknown | none
+= .panic | stack_full 32721 starts 1
+
+chip g474
+run power
+start 1 behind count pin
+start
+= .power | none
+
+chip rp2040
+run power
+start 5 fails
+start 4 power
+start 8 watchdog
+start 3 power
+start 8 pin
+start
+= .power | none
+
+chip rp2040
+input gp29
+input gp27
+pin gp28 spi0
+pin gp25 spi0
+pin gp16 spi0
+pin gp18 adc
+pin gp11 adc
+pin gp26 uart0
+pin gp17 uart0
+pin gp2 pwm
+pin gp4 pwm
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp29 gp27
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp28 gp25 gp16 of spi0
+= 7 clock adc
+= 7 set adc
+= 7 pins gp18 gp11 of adc
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp26 gp17 of uart0
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp2 gp4 of pwm
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+input pf8
+pin pf14 adc1
+output pd15
+input pc11
+pin pf2 adc1
+input pd8
+pin pf4 adc1
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpiod
+= 6 clock gpioc
+= 6 pins pf8 pd15 pc11 pd8
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pf14 pf2 pf4 of adc1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+watchdog
+input pd2
+input pb4
+block twi
+pin pb0 usart0
+pin pd3 spi
+pin pc1 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd2 pb4
+= 7 set twi
+= 7 set usart0
+= 7 pins pb0 of usart0
+= 7 set spi
+= 7 pins pd3 pc1 of spi
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pc13
+input pb3
+output pb6
+input pa8
+block i2c1
+pin pa7 adc1
+pin pa10 adc1
+block usart2
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 clock gpiob
+= 6 clock gpioa
+= 6 pins pc13 pb3 pb6 pa8
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pa7 pa10 of adc1
+= 7 clock usart2
+= 7 set usart2
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+no record
+run power
+start
+run other
+repeat 256 start 5 fails
+start
+run panic stack_full 2750
+start
+run panic index 8273
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+= .unknown | none
+
+chip g474
+run power
+start
+run panic late 27189
+start
+run panic index 62388 behind mark other
+start
+= .power | none
+= .panic | late 27189 starts 1
+= .panic | index 62388 starts 1
+
+chip g474
+output pb15
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pb15
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+input pb7
+block usart0
+pin pd3 adc
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb7
+= 7 set usart0
+= 7 set adc
+= 7 pins pd3 of adc
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+identity pc13 pb5 pf10
+output pf11
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpioc
+= 4 clock gpiob
+= 4 clock gpiof
+= 4 compare chip pc13 pb5 pf10
+= 5 clock pwr
+= 5 speed
+= 6 pins pf11
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 2 watchdog
+start
+run panic stack_full 248
+start
+run panic processor_fault 51760 behind mark other
+start
+run panic not_alive 46205 behind words dip
+start
+= .power | place 2 starts 1
+= .panic | stack_full 248 starts 1
+= .panic | processor_fault 51760 starts 1
+= .power | none
+
+chip g474
+run power
+start
+run panic processor_fault 1270
+start 8 pin
+start 5 pin
+start
+run pin
+start
+run power
+start
+= .power | none
+= .panic | processor_fault 1270 starts 3
+= .pin | processor_fault 1270 starts 4
+= .power | none
+
+chip g474
+no record
+run power
+start 5 probe
+start 3 other
+start
+run power
+start 1 behind flags dip
+start
+run other
+start 8 watchdog
+start
+= .power | none
+= .power | none
+= .unknown | none
+
+chip rp2040
+run power
+start 4 probe
+start
+= .power | none
+
+chip g474
+watchdog
+identity pc12 pa11
+block tim1
+pin pb7 spi1
+pin pd10 spi1
+pin pd6 dma1
+pin pd7 dma1
+pin pc9 dma1
+pin pb15 i2c1
+pin pa6 i2c1
+pin pc7 i2c1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpioc
+= 4 clock gpioa
+= 4 compare chip pc12 pa11
+= 5 clock pwr
+= 5 speed
+= 7 clock tim1
+= 7 set tim1
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiob
+= 7 clock gpiod
+= 7 pins pb7 pd10 of spi1
+= 7 clock dma1
+= 7 set dma1
+= 7 pins pd6 pd7 pc9 of dma1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins pb15 pa6 pc7 of i2c1
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+watchdog
+identity gp6 gp19 gp1
+output gp21
+block pwm
+pin gp25 uart0
+pin gp11 uart0
+pin gp13 uart0
+block dma
+pin gp2 adc
+pin gp8 adc
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp6 gp19 gp1
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp21
+= 7 clock pwm
+= 7 set pwm
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp25 gp11 gp13 of uart0
+= 7 clock dma
+= 7 set dma
+= 7 clock adc
+= 7 set adc
+= 7 pins gp2 gp8 of adc
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 3 pin
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+
+chip uno
+pin pc1 twi
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set twi
+= 7 pins pc1 of twi
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 7 power
+start
+= .unknown | none
+
+chip g474
+run power
+start 9 watchdog
+start 1 behind record dip
+start
+run panic late 21294
+start 2 pin
+start 9 fails
+start 4 watchdog
+start
+run watchdog
+start
+= .power | place 9 starts 1
+= .panic | late 21294 starts 4
+= .watchdog | late 21294 starts 5
+
+chip g474
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+pin pd4 spi
+pin pd1 twi
+watchdog
+input pb1
+pin pc0 spi
+pin pb0 usart0
+pin pb4 spi
+output pc5
+output pb2
+output pd0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb1 pc5 pb2 pd0
+= 7 set spi
+= 7 pins pd4 pc0 pb4 of spi
+= 7 set twi
+= 7 pins pd1 of twi
+= 7 set usart0
+= 7 pins pb0 of usart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+output pb4
+output pc6
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb4 pc6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start 2 watchdog
+start 1 behind record pin
+start
+run power
+repeat 257 start 1 behind nothing pin
+start
+run panic stack_full 64546
+start
+= .power | place 2 starts 1
+= .pin | none
+= .panic | stack_full 64546 starts 1
+
+chip g474
+run power
+start 8 fails
+repeat 253 start 3 fails
+start 1 dip
+start
+= .power | place 8 starts 255
+
+chip atmega
+watchdog
+pin pb2 spi
+pin pc3 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set spi
+= 7 pins pb2 pc3 of spi
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+repeat 256 start 6 power
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+
+chip uno
+input pc2
+watchdog
+parts
+input pb0
+input pc1
+input pd4
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc2 pb0 pc1 pd4
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+identity pd0
+pin pc6 spi
+pin pc4 adc
+pin pd6 adc
+watchdog
+pin pd1 spi
+pin pd5 adc
+input pb7
+store
+pin pb5 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pd0
+= 5 speed
+= 6 pins pb7
+= 7 set spi
+= 7 pins pc6 pd1 pb5 of spi
+= 7 set adc
+= 7 pins pc4 pd6 pd5 of adc
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pf11
+pin pd4 adc1
+pin pd10 adc1
+pin pa5 tim3
+pin pb7 tim3
+pin pb5 tim3
+pin pc0 usart2
+pin pf12 usart2
+pin pf5 usart2
+store
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 pins pf11
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiod
+= 7 pins pd4 pd10 of adc1
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpioa
+= 7 clock gpiob
+= 7 pins pa5 pb7 pb5 of tim3
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpioc
+= 7 pins pc0 pf12 pf5 of usart2
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run power
+start
+run panic processor_fault 20956
+start 4 dip
+start
+run power
+start 6 fails
+start
+run power
+start
+= .power | none
+= .power | none
+= .panic | processor_fault 20956 starts 2
+= .power | place 6 starts 1
+= .power | none
+
+chip g474
+run power
+start 7 probe
+start 5 fails
+start 4 pin
+start 2 pin
+start
+run panic not_alive 41139
+start
+= .power | place 5 starts 3
+= .panic | not_alive 41139 starts 1
+
+chip rp2040
+run power
+start
+run watchdog
+start
+= .power | none
+= .watchdog | none
+
+chip g474
+pin pd12 tim3
+pin pa10 tim1
+pin pf4 tim3
+identity pf13
+watchdog
+pin pd15 tim1
+pin pb15 tim3
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiof
+= 4 compare chip pf13
+= 5 clock pwr
+= 5 speed
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiod
+= 7 clock gpiob
+= 7 pins pd12 pf4 pb15 of tim3
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpioa
+= 7 pins pa10 pd15 of tim1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+pin gp2 dma
+parts
+pin gp1 spi0
+pin gp7 dma
+input gp5
+pin gp29 spi0
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp5
+= 7 clock dma
+= 7 set dma
+= 7 pins gp2 gp7 of dma
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp1 gp29 of spi0
+= 8 drivers
+= 8 parts
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run panic late 41722 behind mark probe
+start
+= .power | none
+= .panic | late 41722 starts 1
+
+chip uno
+watchdog
+identity pb0
+pin pc6 usart0
+pin pc0 usart0
+pin pb1 usart0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pb0
+= 5 speed
+= 7 set usart0
+= 7 pins pc6 pc0 pb1 of usart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+watchdog
+output pc7
+input pb5
+pin pc1 adc
+pin pb1 adc
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc7 pb5
+= 7 set adc
+= 7 pins pc1 pb1 of adc
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run watchdog
+start 6 other
+start 3 watchdog
+start
+run other
+start
+run panic stack_full 13578
+repeat 257 start 8 fails
+start
+= .power | none
+= .watchdog | place 3 starts 1
+= .unknown | place 3 starts 2
+= .panic | stack_full 13578 starts 255
+
+chip rp2040
+run power
+start
+run power
+start 1 behind count dip
+start
+= .power | none
+= .power | none
+
+chip g474
+run power
+start
+run panic late 55281
+repeat 3 start 1 behind flags probe
+start
+= .power | none
+= .panic | late 55281 starts 4
+
+chip rp2040
+run power
+start 9 watchdog
+start
+run panic stack_full 33553
+start 7 power
+start
+= .power | place 9 starts 1
+= .power | none
+
+chip atmega
+run power
+start
+run power
+start
+run panic index 4001
+repeat 2 start 2 fails
+start 5 power
+start
+= .power | none
+= .power | none
+= .power | none
+
+chip atmega
+block spi
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set spi
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 1 behind flags pin
+start
+run power
+start
+run power
+start 2 fails
+start
+run pin
+start
+run watchdog
+start
+= .unknown | none
+= .unknown | none
+= .unknown | place 2 starts 1
+= .unknown | place 2 starts 2
+= .unknown | place 2 starts 3
+
+chip g474
+run power
+start
+run panic not_alive 59403
+start
+run dip
+start
+run panic not_alive 65165 behind words other
+start 9 watchdog
+start 3 watchdog
+start 5 dip
+start
+= .power | none
+= .panic | not_alive 59403 starts 1
+= .power | not_alive 59403 starts 2
+= .unknown | place 9 starts 3
+
+chip rp2040
+no record
+run power
+start 1 behind flags pin
+start
+run panic processor_fault 54308
+start
+run probe
+start
+run probe
+start
+run pin
+start
+= .power | none
+= .panic | none
+= .pin | none
+= .pin | none
+= .pin | none
+
+chip g474
+pin pa12 tim1
+input pa4
+block dma1
+output pb12
+pin pd15 usart2
+pin pb3 usart2
+identity pa7 pf8 pc9
+pin pc14 usart2
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpioa
+= 4 clock gpiof
+= 4 clock gpioc
+= 4 compare chip pa7 pf8 pc9
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pa4 pb12
+= 7 clock tim1
+= 7 set tim1
+= 7 pins pa12 of tim1
+= 7 clock dma1
+= 7 set dma1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpiod
+= 7 pins pd15 pb3 pc14 of usart2
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run pin
+start
+run power
+repeat 3 start 9 other
+start 3 probe
+start 5 fails
+start
+= .power | none
+= .pin | none
+= .power | place 5 starts 1
+
+chip rp2040
+watchdog
+input gp29
+pin gp15 uart0
+input gp25
+pin gp13 dma
+input gp0
+parts
+pin gp24 dma
+pin gp22 uart0
+pin gp16 dma
+pin gp27 pwm
+output gp11
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp29 gp25 gp0 gp11
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp15 gp22 of uart0
+= 7 clock dma
+= 7 set dma
+= 7 pins gp13 gp24 gp16 of dma
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp27 of pwm
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 3 fails
+start 6 dip
+start
+run panic stack_full 53784
+start 5 fails
+start
+run watchdog
+start 5 pin
+start
+= .power | place 3 starts 2
+= .panic | stack_full 53784 starts 2
+= .watchdog | stack_full 53784 starts 4
+
+chip rp2040
+run power
+start
+run panic processor_fault 60776
+start
+= .power | none
+= .panic | processor_fault 60776 starts 1
+
+chip uno
+run power
+start 9 probe
+start
+run watchdog
+start
+run watchdog
+start
+run watchdog
+start 9 watchdog
+start
+= .unknown | place 9 starts 1
+= .unknown | place 9 starts 2
+= .unknown | place 9 starts 3
+= .unknown | place 9 starts 1
+
+chip g474
+watchdog
+identity pb14
+output pf5
+input pc2
+pin pa2 tim3
+pin pa7 tim3
+block tim1
+block usart2
+block adc1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiob
+= 4 compare chip pb14
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 clock gpioc
+= 6 pins pf5 pc2
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpioa
+= 7 pins pa2 pa7 of tim3
+= 7 clock tim1
+= 7 set tim1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock adc1
+= 7 set adc1
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+no record
+run power
+start 5 pin
+start
+run watchdog
+start
+= .unknown | none
+= .unknown | none
+
+chip rp2040
+pin gp22 adc
+pin gp4 adc
+pin gp6 spi0
+output gp1
+block pwm
+pin gp10 spi0
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp1
+= 7 clock adc
+= 7 set adc
+= 7 pins gp22 gp4 of adc
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp6 gp10 of spi0
+= 7 clock pwm
+= 7 set pwm
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+pin pd14 adc1
+pin pf1 adc1
+watchdog
+identity pb0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiob
+= 4 compare chip pb0
+= 5 clock pwr
+= 5 speed
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiod
+= 7 clock gpiof
+= 7 pins pd14 pf1 of adc1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 8 watchdog
+start
+run pin
+start 5 fails
+start
+run watchdog
+start
+= .unknown | place 8 starts 1
+= .unknown | place 5 starts 1
+= .unknown | place 5 starts 2
+
+chip rp2040
+run power
+start
+run panic processor_fault 18799
+start
+run panic stack_full 2036
+start 4 watchdog
+start 9 dip
+start
+run panic index 43420
+start
+= .power | none
+= .panic | processor_fault 18799 starts 1
+= .panic | stack_full 2036 starts 3
+= .panic | index 43420 starts 1
+
+chip uno
+run power
+start
+run panic processor_fault 45349
+start
+run panic late 6032
+start 2 dip
+start 2 other
+start
+run dip
+start 9 fails
+start
+= .unknown | none
+= .panic | processor_fault 45349 starts 1
+= .panic | late 6032 starts 3
+= .unknown | place 9 starts 1
+
+chip uno
+output pc3
+input pc5
+parts
+output pd4
+store
+watchdog
+identity pb2
+output pc1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pb2
+= 5 speed
+= 6 pins pc3 pc5 pd4 pc1
+= 7 store
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run panic late 35907
+start
+run panic index 57831
+start
+= .power | none
+= .panic | late 35907 starts 1
+= .panic | index 57831 starts 1
+
+chip g474
+run power
+start 1 behind note other
+start 2 other
+start
+run probe
+start 7 other
+start 1 behind nothing probe
+start 9 other
+start 7 watchdog
+start 9 watchdog
+start
+= .power | none
+= .pin | place 7 starts 2
+
+chip uno
+run power
+start
+= .unknown | none
+
+chip uno
+input pd7
+input pb6
+input pd3
+input pd0
+identity pc4
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip pc4
+= 5 speed
+= 6 pins pd7 pb6 pd3 pd0
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run pin
+start
+run panic index 33986
+start
+run watchdog
+start
+= .power | none
+= .pin | none
+= .panic | index 33986 starts 1
+= .watchdog | index 33986 starts 2
+
+chip g474
+run power
+start 2 probe
+start 4 fails
+start
+run other
+start
+= .power | place 4 starts 1
+= .unknown | place 4 starts 2
+
+chip atmega
+run power
+start
+run panic processor_fault 58103
+start
+run probe
+start 7 power
+start 9 fails
+start
+run panic late 51261
+start
+= .power | none
+= .panic | processor_fault 58103 starts 1
+= .power | place 9 starts 1
+= .panic | late 51261 starts 1
+
+chip uno
+output pb1
+pin pb3 usart0
+input pd4
+pin pd2 adc
+pin pd6 spi
+pin pc3 adc
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb1 pd4
+= 7 set usart0
+= 7 pins pb3 of usart0
+= 7 set adc
+= 7 pins pd2 pc3 of adc
+= 7 set spi
+= 7 pins pd6 of spi
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start
+run panic not_alive 59424
+start
+= .unknown | none
+= .panic | not_alive 59424 starts 1
+
+chip rp2040
+output gp25
+output gp0
+pin gp23 pwm
+pin gp3 pwm
+pin gp18 pwm
+pin gp12 spi0
+pin gp2 spi0
+pin gp16 dma
+pin gp28 dma
+pin gp17 i2c1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp25 gp0
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp23 gp3 gp18 of pwm
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp12 gp2 of spi0
+= 7 clock dma
+= 7 set dma
+= 7 pins gp16 gp28 of dma
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins gp17 of i2c1
+= 8 drivers
+= 8 parts
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 4 dip
+start 4 watchdog
+start 6 power
+start
+= .unknown | none
+
+chip rp2040
+run power
+start 5 power
+start 1 pin
+start 1 behind flags pin
+start
+run panic stack_full 58224
+start
+= .power | none
+= .panic | stack_full 58224 starts 1
+
+chip rp2040
+pin gp23 uart0
+pin gp8 i2c1
+watchdog
+pin gp27 uart0
+pin gp11 dma
+identity gp12
+block spi0
+pin gp16 uart0
+pin gp1 i2c1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp12
+= 5 clock pll_sys
+= 5 speed
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp23 gp27 gp16 of uart0
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins gp8 gp1 of i2c1
+= 7 clock dma
+= 7 set dma
+= 7 pins gp11 of dma
+= 7 clock spi0
+= 7 set spi0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pc4
+identity pf0
+pin pd9 tim3
+pin pb14 usart2
+pin pa11 dma1
+parts
+pin pc5 tim3
+pin pa2 dma1
+pin pb2 tim3
+pin pd10 tim1
+pin pa8 tim1
+pin pa7 dma1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiof
+= 4 compare chip pf0
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc4
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiod
+= 7 clock gpiob
+= 7 pins pd9 pc5 pb2 of tim3
+= 7 clock usart2
+= 7 set usart2
+= 7 pins pb14 of usart2
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpioa
+= 7 pins pa11 pa2 pa7 of dma1
+= 7 clock tim1
+= 7 set tim1
+= 7 pins pd10 pa8 of tim1
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+input gp12
+block i2c1
+identity gp29 gp9 gp19
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp29 gp9 gp19
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp12
+= 7 clock i2c1
+= 7 set i2c1
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+identity pa2
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpioa
+= 4 compare chip pa2
+= 5 clock pwr
+= 5 speed
+= 7 store
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+input pc6
+input pc14
+pin pa10 tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc6 pc14
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpioa
+= 7 pins pa10 of tim1
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run panic processor_fault 21948
+start 2 power
+start
+= .power | none
+= .power | none
+
+chip rp2040
+watchdog
+block uart0
+pin gp19 spi0
+input gp0
+pin gp9 spi0
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp0
+= 7 clock uart0
+= 7 set uart0
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp19 gp9 of spi0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+pin pa3 usart2
+identity pf12 pd11
+parts
+pin pa6 usart2
+pin pa14 usart2
+input pc1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiof
+= 4 clock gpiod
+= 4 compare chip pf12 pd11
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock gpioa
+= 7 pins pa3 pa6 pa14 of usart2
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 4 fails
+start 3 probe
+start
+= .power | place 4 starts 2
+
+chip g474
+pin pa9 dma1
+pin pd15 spi1
+block usart2
+pin pf15 adc1
+pin pf7 dma1
+pin pc8 adc1
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpioa
+= 7 clock gpiof
+= 7 pins pa9 pf7 of dma1
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiod
+= 7 pins pd15 of spi1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpioc
+= 7 pins pf15 pc8 of adc1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+input gp16
+pin gp10 uart0
+pin gp29 dma
+pin gp26 dma
+watchdog
+output gp8
+pin gp5 dma
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp16 gp8
+= 7 clock uart0
+= 7 set uart0
+= 7 pins gp10 of uart0
+= 7 clock dma
+= 7 set dma
+= 7 pins gp29 gp26 gp5 of dma
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+watchdog
+identity gp1 gp19 gp22
+output gp13
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp1 gp19 gp22
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp13
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+input pf9
+input pa4
+identity pf10
+input pd6
+watchdog
+output pd7
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiof
+= 4 compare chip pf10
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiod
+= 6 pins pf9 pa4 pd6 pd7
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+input pc6
+pin pc0 timer1
+output pc7
+watchdog
+block adc
+pin pb7 timer1
+pin pd3 usart0
+output pb2
+pin pc5 timer1
+output pd6
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc6 pc7 pb2 pd6
+= 7 set timer1
+= 7 pins pc0 pb7 pc5 of timer1
+= 7 set adc
+= 7 set usart0
+= 7 pins pd3 of usart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 4 dip
+start
+= .power | none
+
+chip atmega
+run power
+start
+run power
+start
+run panic late 16985 behind words probe
+start
+run probe
+start
+= .power | none
+= .power | none
+= .pin | none
+= .pin | none
+
+chip uno
+run power
+start
+run panic stack_full 52874 behind words dip
+start
+run dip
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+
+chip g474
+run power
+start 1 behind note dip
+start
+= .power | none
+
+chip uno
+run power
+start 6 power
+start
+run other
+start
+= .unknown | none
+= .unknown | none
+
+chip g474
+watchdog
+input pa11
+block tim1
+block usart2
+pin pf4 adc1
+pin pc14 adc1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 pins pa11
+= 7 clock tim1
+= 7 set tim1
+= 7 clock usart2
+= 7 set usart2
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiof
+= 7 clock gpioc
+= 7 pins pf4 pc14 of adc1
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+pin pb3 usart0
+pin pc5 adc
+pin pb6 adc
+pin pc2 usart0
+pin pb4 adc
+pin pd0 timer1
+pin pc7 spi
+pin pb2 usart0
+pin pd6 spi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set usart0
+= 7 pins pb3 pc2 pb2 of usart0
+= 7 set adc
+= 7 pins pc5 pb6 pb4 of adc
+= 7 set timer1
+= 7 pins pd0 of timer1
+= 7 set spi
+= 7 pins pc7 pd6 of spi
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 9 watchdog
+start
+run probe
+start 2 probe
+start
+run other
+start
+run power
+start 2 fails
+start
+= .power | place 9 starts 1
+= .pin | place 9 starts 3
+= .unknown | place 9 starts 4
+= .power | place 2 starts 1
+
+chip atmega
+watchdog
+input pb1
+output pc5
+input pd5
+input pb7
+block usart0
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pb1 pc5 pd5 pb7
+= 7 set usart0
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+no record
+run power
+start 3 watchdog
+start
+= .unknown | none
+
+chip g474
+block tim3
+pin pd13 adc1
+output pd0
+input pc10
+pin pc12 adc1
+block tim1
+parts
+output pc6
+output pd6
+pin pd14 adc1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 clock gpioc
+= 6 pins pd0 pc10 pc6 pd6
+= 7 clock tim3
+= 7 set tim3
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pd13 pc12 pd14 of adc1
+= 7 clock tim1
+= 7 set tim1
+= 8 drivers
+= 8 parts
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+output pa3
+input pd10
+output pf3
+input pb9
+pin pd9 spi1
+pin pc1 spi1
+pin pf10 spi1
+pin pd3 i2c1
+pin pa15 tim1
+pin pc11 tim1
+pin pc5 tim1
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiod
+= 6 clock gpiof
+= 6 clock gpiob
+= 6 pins pa3 pd10 pf3 pb9
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpioc
+= 7 pins pd9 pc1 pf10 of spi1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins pd3 of i2c1
+= 7 clock tim1
+= 7 set tim1
+= 7 pins pa15 pc11 pc5 of tim1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+pin pc0 i2c1
+pin pa3 i2c1
+pin pa7 i2c1
+block dma1
+pin pf7 adc1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock gpioc
+= 7 clock gpioa
+= 7 pins pc0 pa3 pa7 of i2c1
+= 7 clock dma1
+= 7 set dma1
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiof
+= 7 pins pf7 of adc1
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start 4 probe
+start
+= .power | none
+
+chip rp2040
+watchdog
+parts
+pin gp22 i2c1
+output gp29
+pin gp20 i2c1
+pin gp14 i2c1
+identity gp18 gp13 gp15
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp18 gp13 gp15
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp29
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins gp22 gp20 gp14 of i2c1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+repeat 254 start 2 watchdog
+start 7 other
+start
+run probe
+start
+run panic late 35934 behind mark dip
+start 9 fails
+start 1 behind record pin
+start 9 other
+start
+= .power | place 2 starts 255
+= .pin | place 2 starts 255
+= .panic | late 35934 starts 3
+
+chip uno
+pin pd4 usart0
+pin pb0 usart0
+pin pb6 usart0
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 7 set usart0
+= 7 pins pd4 pb0 pb6 of usart0
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start
+run panic index 24042
+start
+= .power | none
+= .panic | index 24042 starts 1
+
+chip rp2040
+run power
+start 5 dip
+start
+run dip
+repeat 2 start 1 behind record probe
+start
+run watchdog
+start 4 power
+start
+= .power | none
+= .pin | none
+= .power | none
+
+chip uno
+pin pb4 timer1
+output pc4
+input pd0
+pin pd6 adc
+pin pd7 adc
+pin pd3 usart0
+store
+block twi
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog off
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pc4 pd0
+= 7 set timer1
+= 7 pins pb4 of timer1
+= 7 set adc
+= 7 pins pd6 pd7 of adc
+= 7 set usart0
+= 7 pins pd3 of usart0
+= 7 set twi
+= 7 store
+= 8 drivers
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+repeat 600 start 7 fails
+start
+run other
+start 2 probe
+start 5 fails
+start
+run probe
+start
+run probe
+start
+= .unknown | place 7 starts 255
+= .unknown | place 2 starts 2
+= .unknown | place 2 starts 3
+= .unknown | place 2 starts 4
+
+chip uno
+run power
+repeat 254 start 9 watchdog
+start
+= .unknown | place 9 starts 254
+
+chip uno
+run power
+start
+run watchdog
+start 9 probe
+start 1 behind count probe
+repeat 253 start 6 other
+start 2 probe
+start
+= .unknown | none
+= .unknown | place 9 starts 255
+
+chip uno
+no record
+run power
+start
+run pin
+start
+run probe
+start 7 watchdog
+start
+run panic late 25224
+start
+run power
+start
+= .unknown | none
+= .unknown | none
+= .unknown | none
+= .unknown | none
+= .unknown | none
+
+chip g474
+run power
+repeat 253 start 3 other
+start
+= .power | none
+
+chip rp2040
+run power
+start
+run panic processor_fault 52097
+start 6 pin
+start
+run power
+start 5 watchdog
+start
+= .power | none
+= .panic | processor_fault 52097 starts 2
+= .power | place 5 starts 1
+
+chip g474
+run power
+start 5 other
+repeat 254 start 2 other
+start 7 watchdog
+start 2 fails
+start
+= .power | place 7 starts 2
+
+chip g474
+run power
+start 6 watchdog
+start
+= .power | place 6 starts 1
+
+chip g474
+run power
+start
+run watchdog
+start
+run watchdog
+start
+run power
+start 4 fails
+start
+= .power | none
+= .watchdog | none
+= .watchdog | none
+= .power | place 4 starts 1
+
+chip uno
+run power
+start
+run power
+start
+run panic processor_fault 64827
+start
+= .unknown | none
+= .unknown | none
+= .panic | processor_fault 64827 starts 1
+
+chip rp2040
+run power
+start 5 probe
+start
+= .power | none
+
+chip atmega
+run power
+repeat 255 start 4 power
+start
+= .power | none
+
+chip rp2040
+watchdog
+identity gp23 gp4 gp15
+output gp8
+input gp28
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 clock io
+= 4 compare chip gp23 gp4 gp15
+= 5 clock pll_sys
+= 5 speed
+= 6 pins gp8 gp28
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pf7
+pin pd14 spi1
+pin pa11 tim3
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiof
+= 6 pins pf7
+= 7 clock spi1
+= 7 set spi1
+= 7 clock gpiod
+= 7 pins pd14 of spi1
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpioa
+= 7 pins pa11 of tim3
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+run power
+start
+run power
+start 1 behind flags pin
+start
+run dip
+start
+run watchdog
+start 4 power
+start
+run other
+start
+= .power | none
+= .power | none
+= .power | none
+= .power | none
+= .unknown | none
+
+chip g474
+run power
+start
+run panic index 23469
+start 9 fails
+start
+= .power | none
+= .panic | index 23469 starts 2
+
+chip atmega
+run power
+start 6 watchdog
+start
+= .power | place 6 starts 1
+
+chip g474
+store
+watchdog
+identity pf4 pb13
+pin pf15 tim3
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiof
+= 4 clock gpiob
+= 4 compare chip pf4 pb13
+= 5 clock pwr
+= 5 speed
+= 7 clock tim3
+= 7 set tim3
+= 7 pins pf15 of tim3
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 7 probe
+start 3 fails
+start
+= .power | place 3 starts 1
+
+chip g474
+watchdog
+identity pb14 pb3
+input pb7
+input pa10
+block dma1
+pin pa12 adc1
+pin pd5 adc1
+pin pb11 adc1
+block i2c1
+parts
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpiob
+= 4 compare chip pb14 pb3
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 pins pb7 pa10
+= 7 clock dma1
+= 7 set dma1
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiod
+= 7 pins pa12 pd5 pb11 of adc1
+= 7 clock i2c1
+= 7 set i2c1
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 5 fails
+start 5 power
+repeat 254 start 3 power
+start 5 pin
+start
+run probe
+start 4 fails
+start
+= .unknown | place 5 starts 1
+= .unknown | place 4 starts 1
+
+chip g474
+run power
+start
+run power
+start 6 watchdog
+repeat 2 start 4 watchdog
+start
+run pin
+start 1 behind record probe
+start
+run dip
+start 7 power
+start
+= .power | none
+= .power | place 6 starts 3
+= .pin | place 6 starts 4
+= .power | none
+
+chip rp2040
+run power
+start 6 power
+start
+= .power | none
+
+chip g474
+run power
+start
+run power
+start 9 watchdog
+start
+run dip
+start
+= .power | none
+= .power | place 9 starts 1
+= .power | place 9 starts 2
+
+chip g474
+run power
+start
+run panic processor_fault 9878 behind mark watchdog
+start
+= .power | none
+= .panic | processor_fault 9878 starts 1
+
+chip g474
+input pb3
+block usart2
+pin pd15 tim1
+pin pd7 tim1
+watchdog
+input pa12
+pin pf7 adc1
+identity pa2 pf13
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock gpioa
+= 4 clock gpiof
+= 4 compare chip pa2 pf13
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiob
+= 6 pins pb3 pa12
+= 7 clock usart2
+= 7 set usart2
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpiod
+= 7 pins pd15 pd7 of tim1
+= 7 clock adc1
+= 7 set adc1
+= 7 pins pf7 of adc1
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+pin gp11 spi0
+watchdog
+pin gp1 dma
+output gp7
+pin gp18 i2c1
+output gp22
+pin gp9 dma
+pin gp21 spi0
+pin gp16 pwm
+pin gp0 pwm
+pin gp24 dma
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 clock sysinfo
+= 4 compare chip
+= 5 clock pll_sys
+= 5 speed
+= 6 clock io
+= 6 pins gp7 gp22
+= 7 clock spi0
+= 7 set spi0
+= 7 pins gp11 gp21 of spi0
+= 7 clock dma
+= 7 set dma
+= 7 pins gp1 gp9 gp24 of dma
+= 7 clock i2c1
+= 7 set i2c1
+= 7 pins gp18 of i2c1
+= 7 clock pwm
+= 7 set pwm
+= 7 pins gp16 gp0 of pwm
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start
+run dip
+start 9 probe
+start 7 watchdog
+start
+run watchdog
+start
+run probe
+start
+= .power | none
+= .power | place 7 starts 1
+= .watchdog | place 7 starts 2
+= .pin | place 7 starts 3
+
+chip g474
+pin pd9 tim3
+pin pb0 tim3
+store
+parts
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 7 clock tim3
+= 7 set tim3
+= 7 clock gpiod
+= 7 clock gpiob
+= 7 pins pd9 pb0 of tim3
+= 7 store
+= 8 drivers
+= 8 parts
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+output pc5
+store
+pin pb7 tim1
+pin pd7 dma1
+pin pb13 dma1
+pin pc14 tim1
+pin pc12 i2c1
+pin pf14 i2c1
+pin pc11 i2c1
+pin pd2 dma1
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc5
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpiob
+= 7 pins pb7 pc14 of tim1
+= 7 clock dma1
+= 7 set dma1
+= 7 clock gpiod
+= 7 pins pd7 pb13 pd2 of dma1
+= 7 clock i2c1
+= 7 set i2c1
+= 7 clock gpiof
+= 7 pins pc12 pf14 pc11 of i2c1
+= 7 store
+= 8 drivers
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+input pf15
+identity pd0 pf4
+output pc5
+input pc13
+output pb13
+= 1 stack
+= 1 stop
+= 1 cause
+= 3 values
+= 4 clock gpiod
+= 4 clock gpiof
+= 4 compare chip pd0 pf4
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 clock gpiob
+= 6 pins pf15 pc5 pc13 pb13
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip atmega
+run power
+start 9 watchdog
+start
+run panic late 34674
+start
+= .power | place 9 starts 1
+= .panic | late 34674 starts 1
+
+chip rp2040
+run power
+repeat 257 start 1 behind flags pin
+start 7 fails
+start
+run watchdog
+start 2 watchdog
+start
+= .power | place 7 starts 1
+= .watchdog | place 2 starts 1
+
+chip uno
+watchdog
+output pd4
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 6 pins pd4
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip rp2040
+run power
+start
+run probe
+start
+run panic index 8197 behind mark probe
+start 2 pin
+start
+run panic processor_fault 41199
+start
+run power
+start
+= .power | none
+= .pin | none
+= .panic | index 8197 starts 2
+= .panic | processor_fault 41199 starts 1
+= .power | none
+
+chip rp2040
+no record
+run power
+start 3 fails
+start 3 watchdog
+start
+= .power | none
+
+chip g474
+watchdog
+output pa12
+input pb11
+pin pf12 adc1
+pin pb3 adc1
+block spi1
+pin pc13 tim1
+pin pa11 tim1
+pin pd4 tim1
+pin pb4 dma1
+pin pc7 dma1
+store
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioa
+= 6 clock gpiob
+= 6 pins pa12 pb11
+= 7 clock adc1
+= 7 set adc1
+= 7 clock gpiof
+= 7 pins pf12 pb3 of adc1
+= 7 clock spi1
+= 7 set spi1
+= 7 clock tim1
+= 7 set tim1
+= 7 clock gpioc
+= 7 clock gpiod
+= 7 pins pc13 pa11 pd4 of tim1
+= 7 clock dma1
+= 7 set dma1
+= 7 pins pb4 pc7 of dma1
+= 7 store
+= 8 drivers
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+input pc12
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpioc
+= 6 pins pc12
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip g474
+watchdog
+output pd6
+input pf2
+output pf7
+input pf4
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 compare chip
+= 5 clock pwr
+= 5 speed
+= 6 clock gpiod
+= 6 clock gpiof
+= 6 pins pd6 pf2 pf7 pf4
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 clock tim6
+= 9 tick
+= 9 sources
+= 9 tasks
+
+chip uno
+run power
+start 6 pin
+start 6 other
+start
+= .unknown | place 6 starts 2
+
+chip rp2040
+run power
+start 3 power
+repeat 253 start 5 pin
+start
+run probe
+start
+run panic stack_full 11529
+start
+= .power | none
+= .pin | none
+= .panic | stack_full 11529 starts 1
+
+chip g474
+no record
+run power
+start
+run panic processor_fault 14358 behind mark probe
+start 1 behind note other
+start
+run other
+start
+= .power | none
+= .panic | none
+= .unknown | none
+
+chip atmega
+watchdog
+= 1 stack
+= 1 stop
+= 1 cause
+= 2 watchdog startup
+= 3 values
+= 4 eeprom
+= 4 compare chip
+= 5 speed
+= 9 kick
+= 9 watchdog run
+= 9 kick
+= 9 tick
+= 9 sources
+= 9 tasks

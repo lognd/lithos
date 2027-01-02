@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q20326"
+slug = "store_into_let"
+stage = 2
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/06_functions_and_outcomes.md"
+message_contains = []

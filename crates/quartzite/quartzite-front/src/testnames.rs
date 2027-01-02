@@ -8,7 +8,7 @@
 //! `test_items` stays named as not checked.
 //!
 //! - `R20201 name_unresolved`: a name that resolves to nothing (up to three nearest names printed).
-//! - `Q18212 expect_not_probe`: an `expect` reads a name of the program or the board that is
+//! - `Q18212 expect_inside_program`: an `expect` reads a name of the program or the board that is
 //!   neither a declared probe nor a test-local value.
 //!
 //! Not resolved: the `for <subject>` clause (a workspace has no program name to resolve it
@@ -240,7 +240,7 @@ impl Reader<'_> {
         self.diags.push(d);
     }
 
-    /// `Q18212 expect_not_probe` for `name`, which the design has.
+    /// `Q18212 expect_inside_program` for `name`, which the design has.
     fn not_probe(&mut self, name: &str, s: Span, what: &str) {
         let d = Diagnostic::new(code("Q18212"))
             .span(self.span(s))

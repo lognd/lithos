@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q34250"
+slug = "await_event_not_alone"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/11_sharing_and_waiting.md"
+message_contains = []

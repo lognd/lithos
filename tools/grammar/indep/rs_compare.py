@@ -84,7 +84,7 @@ def main(argv):
     feed, keyof, texts = [], {}, {}
     spec = os.path.join(root, 'docs', 'spec')
     for d, ds, fs in os.walk(spec):
-        ds.sort()
+        ds[:] = sorted(x for x in ds if x != '1.0')  # tools/reference_grammar.py reads those pages
         for f in sorted(fs):
             if not f.endswith('.md'):
                 continue

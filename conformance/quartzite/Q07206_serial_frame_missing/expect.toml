@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07206_serial_frame_missing/
+schema = 1
+code = "Q07206"
+slug = "serial_frame_missing"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:15"
+message_contains = ["usart1", "frame"]
+witness = {}
+[accept]
+allow = []

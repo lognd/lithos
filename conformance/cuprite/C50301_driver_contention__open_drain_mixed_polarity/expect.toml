@@ -7,5 +7,5 @@ slug = "driver_contention"
 stage = 5
 emitter = "cuprite"
 tier = "v0"
-section = "cuprite/7_5_erc_obligations.md"
+section = "cuprite/1.0/04_signals.md"
 message_contains = []

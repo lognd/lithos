@@ -269,8 +269,8 @@ impl UnitError {
         match self {
             UnitError::Unknown(_) => "R25313 unit_unknown",
             UnitError::KindMismatch(_) => "R25301 kind_mismatch",
-            UnitError::AngleExponentMismatch(_) => "R25314 angle_exponent_mismatch",
-            UnitError::AbsoluteInDeltaPosition(_) => "R25303 absolute_in_delta_position",
+            UnitError::AngleExponentMismatch(_) => "R25314 angle_unit_mismatch",
+            UnitError::AbsoluteInDeltaPosition(_) => "R25303 point_and_difference_mixed",
         }
     }
 }

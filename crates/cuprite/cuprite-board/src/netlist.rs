@@ -1028,7 +1028,7 @@ fn seal(board: &Board, request: Section, values: &BTreeMap<String, Value>) -> Ca
 ///
 /// # Errors
 /// [`Failure::User`] for a wrong source (the reader's codes, `R20201 name_unresolved` for a
-/// part, pin, facet or state that does not exist, `C52201 af_illegal`); [`Failure::NotBuilt`]
+/// part, pin, facet or state that does not exist, `C52201 pin_function_missing`); [`Failure::NotBuilt`]
 /// for a construct the netlist is not built from yet.
 // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::the_fields_quartzite_reads_match_the_authored_fixture
 // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::connectivity_moves_h_phys_and_a_power_mode_does_not

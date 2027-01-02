@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [20. The guarantees and what they rest on](../../1.0/20_guarantees.md) goes before this text.
+
 - Progress of `background` tasks (run to suspension, FIFO; no response or progress bound, 20.1), and of any task whose releases all end in a handled error under a limit-free `ignore`/`count` that is not watched; a wait cycle broken only by timeouts, all its members timed, is reported, not refused (one with an untimed member is `Q34211 wait_cycle_not_token_ring`). C1 counts a background waker as live; under FIFO run-to-suspension a background task that never suspends starves every later one, so G13 is structural for background wakers.
 - Event coalescing: two signals before a consumption are one, on an event declared `coalesce` (21.1; an undeclared one whose signals can outpace its waiter is `Q34241 event_coalescing_undeclared`; use a `queue`); an edge inside a mask-enforced source's deaf span, `d + q.hi` from an entry, or under a storm mask, is not delivered at all (reported `edges inside d + q.hi of an entry dropped`, 20.1, 21.3), and a counting handler on such a source needs a waiver (`Q34811 rate_enforced_count_unproved`); signals inside `d` of a dispatcher-enforced `on e` task are one release, and a count one hop away (`Q34811 rate_enforced_count_unproved` follows the chain).
 - Guarded wake actions: C1 never counts one, so such a wait is written `within d` or compiles only with `assumed(because:)`, counted, and that waiver, not C1, carries the claim that its waker's action runs.

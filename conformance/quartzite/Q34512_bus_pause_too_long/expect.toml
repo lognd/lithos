@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q34512"
+slug = "bus_pause_too_long"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/09b_ports_and_buses.md"
+message_contains = []

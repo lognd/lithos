@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10205_brackets_missing/
+schema = 1
+code = "R10205"
+slug = "brackets_missing"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:4:19"
+message_contains = ["precedence groups"]
+witness = {}
+[accept]
+allow = []

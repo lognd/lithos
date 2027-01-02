@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q21304"
+slug = "type_without_bytes"
+stage = 2
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/05a_bits_and_bytes.md"
+message_contains = []

@@ -148,7 +148,7 @@ entry   := "x" name ";" | refusal
 refusal := refuse_head
 name    := refuse_under | /[a-z]+/
 refuse_under := /_[a-z]+/          // R10106 name_case_invalid
-refuse_head  := /[a-z]+/ ^/[ \\t]+/ /[a-z]+/   // near<HEAD>: R10212 keyword_near_miss, else R10201 syntax_unexpected
+refuse_head  := /[a-z]+/ ^/[ \\t]+/ /[a-z]+/   // near<HEAD>: R10212 word_misspelt, else R10201 syntax_unexpected
 '''
 
     def test_refusal_never_matches_in_accept(self):

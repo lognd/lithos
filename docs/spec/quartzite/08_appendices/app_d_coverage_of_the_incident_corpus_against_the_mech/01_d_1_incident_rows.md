@@ -27,7 +27,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | 15 | fixed-uptime reboot | EASA AD 2017-0129 (A350) | as 14 | C |
 | 16 | clock drift in dead reckoning | Patriot | `.ferr` bounded; physical drift is a declared tolerance | P |
 | 17 | leap second / negative duration | Cloudflare 2017 | durations come only from the monotonic `Instant`; `Wall` and `WallDelta` from v0.5, and in v0 an RTC is counted `unsafe mmio` (13.1, decision [33.57](../../05_build_policy_and_semantics/s33_decision_index.md)) | C |
-| 18 | calendar logic loop | Zune 2008 | std calendar over `Wall` (v0.5); `Q34203 loop_unbounded_in_budgeted` on the unbounded loop | P |
+| 18 | calendar logic loop | Zune 2008 | std calendar over `Wall` (v0.5); `Q34203 loop_without_bound` on the unbounded loop | P |
 | 19 | epoch/week rollover | GPS week | `Wall.sync` carries the epoch and its offset as a `+/-` bound (v0.5, decision 33.57) | P |
 | 20 | timer compare set in the past | avr-libc pattern | `arm_at`/`arm_in` sequence (13.1) | C |
 | 21 | deadline miss | Toyota | RTA `Q34501 rta_deadline_miss` on declared budgets; WCET `Q94502 budget_wcet_exceeded` measured in v0, static on Cortex-M0+, M3 and M4 from v0.5 (21.3) | C |

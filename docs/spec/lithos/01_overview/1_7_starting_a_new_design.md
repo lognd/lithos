@@ -17,6 +17,8 @@ Read this before typing a command (decision N14-M230).
 
 ## The first five minutes
 
+Since 1.0: [22. The command `lithos`](../../quartzite/1.0/22_the_command.md) goes before this text.
+
 Not runnable today: the `lithos` binary is a stub that exits 3, so no command in this block can be typed yet. It shows the sequence toolchain 0.1 is specified to accept.
 
 ```text

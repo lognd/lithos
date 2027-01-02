@@ -2,8 +2,8 @@
 //! or unbuilt run says.
 //!
 //! Spec: lithos 10.1 Conventions (Global flags: `--format`, `--workspace`, `--version` with
-//! `build=none`; decisions N14-L421 `M00104 argument_unresolved` with `span: null`, N14-L424
-//! `M00125 manifest_incomplete` without a workspace) and Outcomes without a code (N14-L423 a form
+//! `build=none`; decisions N14-L421 `M00104 word_unknown` with `span: null`, N14-L424
+//! `M00125 project_invalid` without a workspace) and Outcomes without a code (N14-L423 a form
 //! not built is `lithos: not built: <text>`, class 3, never silent, never exit 0).
 
 mod common;
@@ -144,7 +144,7 @@ fn a_refused_command_line_has_span_null_and_names_the_nearest() {
     let out = String::from_utf8(r.stdout).unwrap();
     let first: serde_json::Value = serde_json::from_str(out.lines().next().unwrap()).unwrap();
     assert_eq!(first["code"], "M00104");
-    assert_eq!(first["slug"], "argument_unresolved");
+    assert_eq!(first["slug"], "word_unknown");
     assert_eq!(first["v"], 1);
     assert!(first["span"].is_null());
     assert!(first["fixit"]["text"].as_str().unwrap().contains("`check`"));
@@ -194,7 +194,7 @@ fn a_manifest_without_a_workspace_table_is_not_a_workspace() {
     assert!(
         String::from_utf8(r.stdout)
             .unwrap()
-            .starts_with("M00125 manifest_incomplete")
+            .starts_with("M00125 project_invalid")
     );
 }
 
@@ -226,7 +226,7 @@ fn an_invalid_manifest_is_refused_not_skipped() {
     assert!(
         String::from_utf8(r.stdout)
             .unwrap()
-            .starts_with("M00125 manifest_incomplete")
+            .starts_with("M00125 project_invalid")
     );
 }
 

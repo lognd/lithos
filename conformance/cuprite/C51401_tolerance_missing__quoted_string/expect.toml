@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51401_tolerance_missing__quoted_string/
+schema = 1
+code = "C51401"
+slug = "tolerance_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:34"
+message_contains = ["4.7k", "unit", "tolerance"]
+witness = { text = "4.7k" }
+[accept]
+allow = []

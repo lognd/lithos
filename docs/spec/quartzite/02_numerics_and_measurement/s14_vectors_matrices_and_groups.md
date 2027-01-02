@@ -4,9 +4,13 @@ Status: current
 
 ## 14.0 Arrays
 
+Since 1.0: [5. Enums, layouts and arrays](../1.0/05_enums_layouts_arrays.md) goes before this text.
+
 `[N]T` is the fixed-length array (`[64]u8`, `[4]Output`, `[N](u29, u29)`). It is plain-bit iff `T` is; a literal is `[a, b, c]`; `a.len` is `int<N..=N>`; `a[i]` needs `i` proven in `0..N` (3.1), else `Q45302 index_may_be_out_of_range`; a constant index is proved or refused at once and selects the element with no run-time check (decision N14-Q300); `for x in a` and `for (i, x) in a.enumerate()` are the proven iteration forms; `a[lo..hi]` is a slice. An array of linear handles is linear element-wise. `vec<T, N>` (14.1) is the algebraic type; `[N]T` is storage.
 
 ## 14.1 Types
+
+Since 1.0: [21b. The library: angles and rotations](../1.0/21b_library.md) goes before this text.
 
 Four families of fixed-shape aggregates. Shapes are compile-time; nothing is heap-allocated; an aggregate is plain-bit iff its element type is.
 
@@ -36,13 +40,17 @@ Going up the lattice is never implicit. `A.sym()` averages `A` and `A.T` and is 
 
 ## 14.2 Operations and typing
 
-- `+ -` same shape, element-wise with scalar rules. `*` is the matrix product with shape check (`R25705 shape_mismatch: shape (3,4) * (3,1)`). `.*` and `./` element-wise. Scalar `*`, `dot`, `cross` (`vec3`), `outer`, `norm`, `norm_sq`, `trace`. **No broadcasting**: `vec3 + scalar` is `Q25706 shape_broadcast`.
+Since 1.0: [21b. The library: angles and rotations](../1.0/21b_library.md) goes before this text.
+
+- `+ -` same shape, element-wise with scalar rules. `*` is the matrix product with shape check (`R25705 array_length_differs: shape (3,4) * (3,1)`). `.*` and `./` element-wise. Scalar `*`, `dot`, `cross` (`vec3`), `outer`, `norm`, `norm_sq`, `trace`. **No broadcasting**: `vec3 + scalar` is `Q25706 shape_broadcast`.
 - Element typing composes: a `q15` dot product of length `N` is exact in a wide fixed; an `f32` product carries `.ferr` per element; an interval-int product has the interval of the sum. Narrowing the aggregate takes the scalar words once: `(A * x).to(vec<q15, 3>, .round, .sat)`.
 - Indexing needs proven-in-range indices. Literals `[1, 2, 3]`, `[[1, 2], [3, 4]]`, `mat<f32,3,3>.identity()`, `mat<f32,3,4>.zero()`, `diag([a, b, c])`.
 - **Units** follow Hart: element unit `rows[i] / cols[j]`. `mat<f32, 2, 2, rows: [m, m/s], cols: [m, m/s]>`; `vec<f32, 2, units: [m, m/s]>`; `A * x` typechecks iff `cols(A) == units(x)`. Uniform matrices `units: m`. Declare on public signatures, infer on locals. Entries may be named (section 40.1, in that section's release), `units: [theta: rad, omega: rad/s]`, and the type operator `d_dt(T)` divides each entry's unit by `s`. A covariance of `x` is `spd` with `rows: units(x), cols: units(x)`; a Kalman gain `K = P * H.T * S^-1` types as `rows: units(x), cols: units(z)`, which catches degrees against radians.
 - Views do not copy; the emitter unrolls below a profile threshold and loops above; cost under `budget`.
 
 ## 14.3 Lie groups and tangents
+
+Since 1.0: [21b. The library: angles and rotations](../1.0/21b_library.md) goes before this text.
 
 Following Sola, Deray and Atchuthan: a group element is an *absolute*, its tangent a *delta*, with `exp`, `log`, right-plus and right-minus. Same symbols as `Instant`/`Ticks`:
 

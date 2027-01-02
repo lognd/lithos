@@ -1,4 +1,4 @@
-//! E14 `C51401 untyped_value` over generic-part values (cuprite 7.5 E14, 7.3), beyond the
+//! E14 `C51401 tolerance_missing` over generic-part values (cuprite 7.5 E14, 7.3), beyond the
 //! corpus cases.
 
 use cuprite_board::{Compiled, compile_board};

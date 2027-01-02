@@ -160,10 +160,10 @@ fn check_arch(input: &LinkInput<'_>) -> Result<(), Vec<Diagnostic>> {
 /// Import a foreign ELF object or archive into `Obj@1` with empty `block_map`, `frames`, `lines`.
 ///
 /// Not in slice 1 (test plan section 6: foreign import is cut): every input is refused with
-/// `Q84423 extern_relocation_unsupported`, never guessed at.
+/// `Q84423 extern_object_unfit`, never guessed at.
 ///
 /// # Errors
-/// `Q84421 extern_object_escapes`, `Q84423 extern_relocation_unsupported`.
+/// `Q84421 extern_object_escapes`, `Q84423 extern_object_unfit`.
 pub fn import_elf(bytes: &[u8], block: &Symbol) -> Result<Vec<Obj>, Vec<Diagnostic>> {
     let _ = bytes;
     Err(vec![

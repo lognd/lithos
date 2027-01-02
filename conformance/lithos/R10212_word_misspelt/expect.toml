@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10212_word_misspelt/
+schema = 1
+code = "R10212"
+slug = "word_misspelt"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["near_miss"]
+witness = {}
+[accept]
+allow = []

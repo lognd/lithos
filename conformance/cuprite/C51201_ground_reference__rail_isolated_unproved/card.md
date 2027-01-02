@@ -25,4 +25,4 @@ board t rev a {
 }
 ```
 
-Expected: `cup check` compiles; E12 is unproved for `u5.vdd1.v_ref` and `u5.vdd2.v_ref`; the `not checked` line holds `rail_ground_reference` once; `--deny-unchecked=all` refuses it with `M00129 unchecked_denied`.
+Expected: `cup check` compiles; E12 is unproved for `u5.vdd1.v_ref` and `u5.vdd2.v_ref`; the `not checked` line holds `rail_ground_reference` once; `--deny-unchecked=all` refuses it with `M00129 open_row_denied`.

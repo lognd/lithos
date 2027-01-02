@@ -1,0 +1,647 @@
+# Pieces of machine code with the instructions in them that a C function may not have (chapter 19).
+
+# ---- each of them alone, and the neighbours that are allowed
+t b672 4770                       # cpsid i; bx lr
+= cps+0
+t b662 4770                       # cpsie i
+= cps+0
+t b671                            # cpsid f
+= cps+0
+t f380 8810                       # msr primask, r0
+= msr+0
+t f383 8811                       # msr basepri, r3
+= msr+0
+t f381 8814                       # msr control, r1
+= msr+0
+t f3ef 8010                       # mrs r0, primask: it only reads
+= nothing
+t bf30                            # wfi
+= wfi+0
+t bf20                            # wfe
+= wfe+0
+t bf00 bf10 bf40                  # nop, yield, sev
+= nothing
+t f3af 8003 f3af 8002             # wfi.w, wfe.w
+= wfi+0 wfe+4
+t f3af 8000 f3af 8001             # nop.w, yield.w
+= nothing
+t df03                            # svc 3
+= svc+0
+t be00                            # bkpt 0
+= bkpt+0
+t de00                            # udf 0: a fault, and so a panic
+= nothing
+t eee1 0a10                       # vmsr fpscr, r0
+= vmsr+0
+t eef1 0a10                       # vmrs r0, fpscr: it only reads
+= nothing
+t f3bf 8f4f f3bf 8f6f             # dsb, isb
+= nothing
+
+# ---- a pattern in a table, or in the second half of an instruction, is no instruction
+t 4800 4770 d b672 bf30           # ldr r0, [pc]; bx lr; the constant
+= nothing
+t f04f b672                       # one instruction of 4 bytes
+= nothing
+t f000 f810 bf30                  # bl; wfi
+= wfi+4
+t f380 b810 f381 9000             # b.w, twice: a far jump
+= nothing
+d f380 t 8810 4770                # the mark begins a new instruction
+= nothing
+t 2000 d 0000 b672 t b672 4770
+= cps+6
+
+# ---- random pieces
+t eee8 aa10 f3af 8002 62cb b666 f39a 88c3 b67d de02 bf10 f3ef 8df6 dfb0
+= vmsr+0 wfe+4 cps+10 msr+12 svc+26
+t df7a b664 e974 b672 b67a eefe aa10 deb4 d df00 eee1 t bf20 d 0a10
+= svc+0 cps+2 wfe+20
+t f3b1 8cf1 bf00 eeec 4a10 f3af 8001 f3af 8003 ca09 dfcc b667 d bf30
+= vmsr+6 wfi+14 svc+20 cps+22
+t b66f f3ef 816c bf20 eeee 5a10 3e9c be8f f39d 883c d b672
+= wfe+6 vmsr+8 bkpt+14 msr+16
+t f3a2 8c13 b665 fe83 b672 de8b d df00 t df13 f384 88ee f3af 8007
+= cps+4 svc+14 msr+16
+t fc40 b672 f3af 8007 eeff ea10 f3af 8006 eee8 1a10 de92 9f28 bedc b67e
+= vmsr+16 bkpt+24
+t 6e1d eefa ea10 bf60 f39d 88f4 d 953c t b67d bf10 f393 b839 b662 d df00
+= msr+8 cps+22
+t bf20 f3af 8003 66f3 df7e b67f de89 eef1 ba10 f3ef 8f76 f3af 8004
+= wfe+0 wfi+2 svc+8
+t f023 bf30 a52e d df00 t eee7 2a10 b676 f39d 90a9 f39e 8cf6 bf00 bf00
+= vmsr+8 cps+12 msr+18
+t be5a d 0a10 t df09 eee1 ba10 f3af 8006 ec58 b672 f3af 8003 d b672
+= bkpt+0 svc+4 vmsr+6 wfi+18
+d b672 df00 t f391 90bb beed bf60 f3b2 b807 bf20 f3af 8007 f3a7 889d bf10
+= bkpt+8 wfe+16
+t 18b2 bf20 b671 f3af 8003 eef3 7a10 bf20 b669 f3ef 8a97 dfc5 dedc
+= wfe+2 cps+4 wfi+6 wfe+14 svc+22
+t bf60 befc bf20 e984 bf30 f39a b88f bf10
+= bkpt+2 wfe+4
+d 2f78 t b678 f3af 8000 b665 be18 f3af 8003 d df00 t eeef ba10
+= cps+8 bkpt+10 wfi+12 vmsr+18
+t de78 be1a eef6 9a10 fbf5 df00 f3af 8000 f391 b8f0 eef0 ea10
+= bkpt+2
+t bf70 bf20 eee3 ba10 f3af 8003 def7 2c18 d 8810 t f38f 8021
+= wfe+2 vmsr+4 wfi+8 msr+18
+t f389 b895 d cf63 t bf10 b667 b665 b66a f3ef 8e0c f3af 8000 eef0 0a10
+= cps+8 cps+10
+t f3af 8003 df6d b662 f388 b8cf
+= wfi+0 svc+4 cps+6
+t b660 eb7a b672 f3ef 8430 be4e f381 8859
+= cps+0 bkpt+10 msr+12
+t f3af 8007 f388 8c26 eee7 ca10 bf10 b663
+= msr+4 vmsr+8 cps+14
+t f391 80ef b662 dee8
+= msr+0 cps+4
+t b67e b662 be52
+= cps+2 bkpt+4
+d df00 t b679 bf10 eee7 6a10 dfe9 f395 8855 eefc 3a10
+= vmsr+6 svc+10 msr+12
+t f386 8c71 be8b b667
+= msr+0 bkpt+4 cps+6
+t efac df00 bf20 b67b f3ef 8808 b661
+= wfe+4 cps+12
+t b660 df3b
+= cps+0 svc+2
+t bf10 f38e 80e8 bf20
+= msr+2 wfe+6
+t be7d bf00 dfda
+= bkpt+0 svc+4
+t b663 eee9 ca10 d df00
+= cps+0 vmsr+2
+t deb5 be4b
+= bkpt+2
+t bf10 bf20
+= wfe+2
+t f392 b8c7 b663 e818 bf30
+= cps+4
+t de8f be59
+= bkpt+2
+d b672 t b665 dfcc
+= cps+2 svc+4
+t eeec 6a10 dfd8
+= vmsr+0 svc+4
+t bf00 df3c
+= svc+2
+t b662 f3af 8003
+= cps+0 wfi+2
+t efc1 df00 be7c
+= bkpt+4
+t bf20 b66a
+= wfe+0
+t b666
+= cps+0
+t dffd f382 883c
+= svc+0 msr+2
+t b664
+= cps+0
+t b660
+= cps+0
+t b67f def9
+= nothing
+t b661
+= cps+0
+t bf20
+= wfe+0
+t ea7a df00 dfbf
+= svc+4
+t f397 807f eeeb 1a10
+= msr+0 vmsr+4
+t dece bf10
+= nothing
+d bf30 t b661
+= cps+2
+t b67d deb3
+= nothing
+t de37
+= nothing
+d bf30
+= nothing
+t b67f
+= nothing
+t be59
+= bkpt+0
+t bf10
+= nothing
+t eefb da10 b662
+= cps+4
+d b672
+= nothing
+t b66b
+= nothing
+t de6f
+= nothing
+t be81
+= bkpt+0
+t bf00
+= nothing
+d df00
+= nothing
+t df88
+= svc+0
+t b67a
+= nothing
+t deac
+= nothing
+t be4c
+= bkpt+0
+t b679
+= nothing
+t df4f
+= svc+0
+t de28
+= nothing
+t beb9
+= bkpt+0
+t f38b 8043
+= msr+0
+t eefc ca10 bf20
+= wfe+4
+t eee7 9a10
+= vmsr+0
+t b668
+= nothing
+t dee1
+= nothing
+t df06
+= svc+0
+t be29
+= bkpt+0
+t ee8b b672
+= nothing
+t b678
+= nothing
+t dfb0
+= svc+0
+t ded8
+= nothing
+t be0d
+= bkpt+0
+t b67e
+= nothing
+t df63
+= svc+0
+t def7
+= nothing
+t beab
+= bkpt+0
+t f390 800f
+= msr+0
+t b66f
+= nothing
+t de47
+= nothing
+t dfcd
+= svc+0
+t be15
+= bkpt+0
+t eeeb 6a10
+= vmsr+0
+t b66a
+= nothing
+t dfed
+= svc+0
+t de0e
+= nothing
+t bed7
+= bkpt+0
+t f3af 8c49 b662
+= cps+4
+t b67c
+= nothing
+t debc
+= nothing
+t dfe0
+= svc+0
+t be3b
+= bkpt+0
+t ecfc bf30
+= nothing
+t f383 8c8f
+= msr+0
+t de50
+= nothing
+t df95
+= svc+0
+t b67b
+= nothing
+t de89
+= nothing
+t dfb4
+= svc+0
+t b669
+= nothing
+t dee6
+= nothing
+t b66e
+= nothing
+t df70
+= svc+0
+t b67d
+= nothing
+t de2b
+= nothing
+t df9b
+= svc+0
+t eee8 4a10
+= vmsr+0
+t f3af 8003
+= wfi+0
+t f38c b8b0
+= nothing
+t f386 884d
+= msr+0
+t ded9
+= nothing
+t b66c
+= nothing
+t dff8
+= svc+0
+t e877 bf30
+= nothing
+t b676
+= cps+0
+t de42
+= nothing
+t b670
+= cps+0
+t dee3
+= nothing
+t b673
+= cps+0
+t de41
+= nothing
+t b671
+= cps+0
+t f38a 8827
+= msr+0
+t f3ef 871d b661
+= cps+4
+t eb11 b672
+= nothing
+t eee7 ea10
+= vmsr+0
+t bf20 d b672
+= wfe+0
+t f383 90ad
+= nothing
+t f38b 80ad
+= msr+0
+t ed08 bf30
+= nothing
+t eeec da10
+= vmsr+0
+t bf10 b66b
+= nothing
+t f3ef 8447 b660
+= cps+4
+t f396 8c79
+= msr+0
+t eee0 ba10
+= vmsr+0
+t b662 d b672
+= cps+0
+t eefd da10
+= nothing
+t f38b 90d1
+= nothing
+t f386 8cdc
+= msr+0
+t ed24 df00
+= nothing
+t bf4e bf20
+= wfe+2
+t f39a 8890
+= msr+0
+t b663 d b672
+= cps+0
+t eee9 2a10
+= vmsr+0
+t eb19 bf30
+= nothing
+t eef3 3a10
+= nothing
+t f3af 8004
+= nothing
+t f39b 8c21
+= msr+0
+t f39c 90c5
+= nothing
+d bf30 t be2f
+= bkpt+2
+t b664 b665
+= cps+0 cps+2
+t eee3 ea10
+= vmsr+0
+t ecc2 bf30
+= nothing
+t 3221 b663
+= cps+2
+t b660 b676
+= cps+0 cps+2
+t eee9 9a10
+= vmsr+0
+t f3af 8005
+= nothing
+t eefc 4a10
+= nothing
+t e927 b672
+= nothing
+d b672 t bf10
+= nothing
+t eee0 da10
+= vmsr+0
+t e96f df00
+= nothing
+t b663 d bf30
+= cps+0
+t f3ef 8087
+= nothing
+t eef9 2a10
+= nothing
+t f3af 8007
+= nothing
+t 188c
+= nothing
+d 0a10
+= nothing
+t bf60
+= nothing
+d 5ecd
+= nothing
+t bf50
+= nothing
+d 854a
+= nothing
+t 31d5
+= nothing
+d 8810
+= nothing
+t bf40
+= nothing
+t bf30
+= wfi+0
+d f380
+= nothing
+t b95b
+= nothing
+d d6e4
+= nothing
+t 8bee
+= nothing
+t 3c89
+= nothing
+d eee1
+= nothing
+t e1ec
+= nothing
+t 2b7b
+= nothing
+t bf70
+= nothing
+d 8d43
+= nothing
+t 2845
+= nothing
+t b672
+= cps+0
+t 533b
+= nothing
+t 4285
+= nothing
+t 00bf
+= nothing
+t 3fb3
+= nothing
+t 85ba
+= nothing
+t d240
+= nothing
+d 2f18
+= nothing
+t d168
+= nothing
+t bf4c
+= nothing
+t bfc2
+= nothing
+t 24a9
+= nothing
+t 41ec
+= nothing
+t 98f1
+= nothing
+d c57f
+= nothing
+d 2849
+= nothing
+d b1da
+= nothing
+t b5f4
+= nothing
+d 8dea
+= nothing
+t 3dda
+= nothing
+t e7fe
+= nothing
+t 7811
+= nothing
+t 1b23
+= nothing
+t bf11
+= nothing
+t cc16
+= nothing
+d fc80
+= nothing
+t e6e2
+= nothing
+t 7379
+= nothing
+t 8085
+= nothing
+t d8e9
+= nothing
+t a8c1
+= nothing
+t b4f8
+= nothing
+t 3330
+= nothing
+t 4455
+= nothing
+t 5a38
+= nothing
+d d2c4
+= nothing
+t b6b4
+= nothing
+d b41e
+= nothing
+t bfc5
+= nothing
+t 7363
+= nothing
+d 1620
+= nothing
+t b54f
+= nothing
+t bf29
+= nothing
+t bf85
+= nothing
+t 1335
+= nothing
+t 9a95
+= nothing
+t 0db2
+= nothing
+t 9690
+= nothing
+d 3518
+= nothing
+t bf23
+= nothing
+t cbe3
+= nothing
+t bf49
+= nothing
+t 297a
+= nothing
+t 4321
+= nothing
+t cd44
+= nothing
+t e255
+= nothing
+t e601
+= nothing
+t 974a
+= nothing
+t d473
+= nothing
+t 9f22
+= nothing
+t d367
+= nothing
+t eee5 ca10
+= vmsr+0
+t df33 b66c
+= svc+0
+t f3af 8003 b665 bebe
+= wfi+0 cps+4 bkpt+6
+d bf30 t bf00
+= nothing
+t eee4 3a10
+= vmsr+0
+t f3ef 8660
+= nothing
+t eef6 0a10
+= nothing
+t f3af 8000
+= nothing
+t eeeb 9a10
+= vmsr+0
+t df03 de4e
+= svc+0
+d df00 t df91
+= svc+2
+t eee2 4a10
+= vmsr+0
+t f3ef 89d8
+= nothing
+t eefe 4a10
+= nothing
+t f3af 8001
+= nothing
+t eee7 aa10
+= vmsr+0
+d df00 t df96
+= svc+2
+t f3ef 8a27
+= nothing
+t eefa ba10
+= nothing
+t f3af 8006
+= nothing
+t f38e 8c9c bf00
+= msr+0
+t beb8 be34
+= bkpt+0 bkpt+2
+t f3ef 8a51
+= nothing
+t eefe ba10
+= nothing
+t f15a bf30 bf20
+= wfe+4
+t f39c 902c bf00
+= nothing
+t f3ef 80a9
+= nothing
+t eef5 0a10
+= nothing
+t b662 c11d
+= cps+0
+t b665 8ae4
+= cps+0
+t f3ef 8eeb
+= nothing
+t eef6 1a10
+= nothing
+t b666 bf60
+= cps+0
+d df00 t b677
+= cps+2
+t f3ef 84cb
+= nothing
+t eef1 ba10
+= nothing
+t 1c5e df69
+= svc+2
+t bf60 dff0
+= svc+2
+t e135 bf00
+= nothing

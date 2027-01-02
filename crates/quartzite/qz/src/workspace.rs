@@ -37,8 +37,8 @@ pub struct Loaded {
 /// Why a workspace could not be loaded or a program selected.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoadFailure {
-    /// Registered codes only (`M00125 manifest_incomplete`, `M00104 argument_unresolved`,
-    /// `M00117 package_version_unresolved`, `R26003 subject_unresolved`, ...).
+    /// Registered codes only (`M00125 project_invalid`, `M00104 word_unknown`,
+    /// `M00117 package_unknown`, `R26003 subject_unresolved`, ...).
     User(Vec<Diagnostic>),
     /// A manifest key or workspace shape of the 10.2 grammar the slice does not read, by name:
     /// a tool defect of class 3.
@@ -93,7 +93,7 @@ fn holds_workspace(bytes: &[u8]) -> bool {
         .any(|l| l.split('#').next().unwrap_or("").trim() == "[workspace]")
 }
 
-/// `M00125 manifest_incomplete` for no workspace in or above the start (N14-L424).
+/// `M00125 project_invalid` for no workspace in or above the start (N14-L424).
 fn no_workspace() -> LoadFailure {
     LoadFailure::User(vec![no_workspace_diag()])
 }
@@ -113,7 +113,7 @@ fn no_workspace_diag() -> Diagnostic {
 /// `[workspace]`.
 ///
 /// # Errors
-/// [`LoadFailure::User`] with `M00125 manifest_incomplete`, `span: null`, when there is none
+/// [`LoadFailure::User`] with `M00125 project_invalid`, `span: null`, when there is none
 /// (N14-L424); [`LoadFailure::Io`] for a file the host will not read.
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
 // frob:tests crates/quartzite/qz/tests/workspace.rs::the_root_is_the_nearest_ancestor_with_a_workspace_table
@@ -321,7 +321,7 @@ const EDITIONS: &[&str] = &["0.1"];
 /// The quartzite tier this toolchain carries: one per compiler per release (decision Q115).
 const QUARTZITE_TIER: &str = "0";
 
-/// `M00113 toolchain_mismatch` for a written tier the toolchain does not carry, at the value
+/// `M00113 newer_release_needed` for a written tier the toolchain does not carry, at the value
 /// (lithos 10.2; decision N14-L434).
 fn tier_refused(tier: &str, at: Span) -> Diagnostic {
     Diagnostic::new(code("M00113"))
@@ -337,7 +337,7 @@ fn tier_refused(tier: &str, at: Span) -> Diagnostic {
         ))
 }
 
-/// `M00113 toolchain_mismatch` for a manifest `edition` this toolchain does not accept, at the
+/// `M00113 newer_release_needed` for a manifest `edition` this toolchain does not accept, at the
 /// value, printing the edition and the accepted set (lithos 10.2; finding R8 of ~04Y1TJR).
 fn edition_refused(edition: &str, text: &str) -> Diagnostic {
     let at = text

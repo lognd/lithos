@@ -1,0 +1,126 @@
+//! std.control: a controller, a filter and a ramp. The transforms of a motor are in motor.qz.
+//! A state counts in fine steps, 32,768 to a step of its type: 16 bits of a number and 15 more fill one word of 32 bits.
+//! `period` is the time between two releases of the task that calls.
+
+const fine = 32_768;
+
+/// a number as a count of its steps
+fn count<T>(v: T) -> i17 {
+    let zero: T = .zero;
+    return ((v - zero) / T.step).to(i17);
+}
+
+/// one step of a low-pass from `f` to `x`, both in fine steps: at least one of them, and never past `x`
+fn toward(f: i32, x: i32, const tau: duration) -> i32 {
+    let way = (x - f) * (period / (tau + period));
+    if way > 0 { return (f + way).to(i32, .ceil, .sat); }
+    return (f + way).to(i32, .floor, .sat);
+}
+
+/// The numbers of one control loop. They are constants of the program.
+pub layout PidCfg<Q, U> {
+    kp: [U/Q],              // output for one unit of error
+    ki: [U/(Q*s)],          // output for one unit of error that lasts one second
+    kd: [U*s/Q],            // output for a measurement that moves one unit in a second
+    d_filter: duration,     // the time constant of the low-pass in the D part, 0s for none
+    limits: Range<[U]>,     // the output stays inside
+}
+
+/// What a controller keeps from one call to the next.
+pub layout PidState<U> {
+    i: i32,                 // the integral part, in fine steps of the output
+    f: i32,                 // the measurement behind the low-pass, in fine steps of the measurement
+    on: bool,               // `f` holds a measurement
+}
+
+/// The output that brings the measurement `y` to the reference `r`. Call it once in each release.
+pub fn pid<Q, U>(r: Q, y: Q +/- auto, const cfg: PidCfg<Q, U>, st: &mut PidState<U>) -> U {
+    let lo = (cfg.limits.lo / U.step).to(i17, .ceil);
+    let hi = (cfg.limits.hi / U.step).to(i17, .floor);
+    require limits_in_order: cfg.limits.lo < cfg.limits.hi;
+    require limits_in_type: U.lo <= cfg.limits.lo and cfg.limits.hi <= U.hi;
+    require limits_a_step_apart: lo < hi;
+    return one_step(r, y.nominal, cfg, st, lo, hi);
+}
+
+/// The same, and the output also stays between `-room` and `room`: for an axis that gets what another one leaves.
+pub fn pid_within<Q, U>(r: Q, y: Q +/- auto, const cfg: PidCfg<Q, U>, st: &mut PidState<U>, room: U) -> U {
+    let lo = (cfg.limits.lo / U.step).to(i17, .ceil);
+    let hi = (cfg.limits.hi / U.step).to(i17, .floor);
+    require limits_in_order: cfg.limits.lo < cfg.limits.hi;
+    require limits_in_type: U.lo <= cfg.limits.lo and cfg.limits.hi <= U.hi;
+    require limits_a_step_apart: lo < hi;
+    require limits_around_zero: cfg.limits.lo <= 0[U] and 0[U] <= cfg.limits.hi;
+    let m = max(count(room), 0);
+    return one_step(r, y.nominal, cfg, st, max(lo, -m), min(hi, m));
+}
+
+fn one_step<Q, U>(r: Q, y: Q, const cfg: PidCfg<Q, U>, st: &mut PidState<U>, lo: i17, hi: i17) -> U {
+    require filter_not_negative: cfg.d_filter >= 0s;
+    // the gains as fine steps of the output for one step of the measurement: exact, they are constants
+    let a = cfg.kp * Q.step / U.step * fine;
+    let b = cfg.ki * period * Q.step / U.step * fine;
+    let c = cfg.kd / (cfg.d_filter + period) * Q.step / U.step * fine;
+    require gains_of_one_sign: a * b >= 0 and a * c >= 0 and b * c >= 0;
+    require integral_moves: b == 0 or abs(b) >= 1/2;
+
+    let low = lo * fine;
+    let top = hi * fine;
+    let i = min(max(st.i, low), top);
+    let e = (r - y) / Q.step;
+    let at = count(y);
+
+    let p = (a * e).to(i64, .round);
+    var d: i62 = 0;                                                  // two bits less, so that the sum has room
+    if c == 0 {
+        st.on = false;
+    } else {
+        let x = at * fine;
+        if not st.on { st.f = x; st.on = true; }
+        d = (c * (st.f - x) / fine).to(i62, .round);
+        st.f = toward(st.f, x, cfg.d_filter);
+    }
+    let v = p + i + d;
+
+    let g = (b * e).to(i64, .round);
+    if (v > top and g > 0) or (v < low and g < 0) { st.i = i; }
+    else { st.i = min(max(i + g, low), top); }
+
+    let zero: U = .zero;
+    return (zero + min(max(v, low), top) * (U.step / fine)).to(U, .round, .sat);
+}
+
+pub layout LowpassCfg { tau: duration }
+
+/// What a low-pass keeps from one call to the next.
+pub layout LowpassState<Q> {
+    f: i32,                 // the output, in fine steps
+    on: bool,               // `f` holds a value
+}
+
+/// A low-pass of first order. The first call gives its input.
+pub fn lowpass<Q>(x: Q, const cfg: LowpassCfg, st: &mut LowpassState<Q>) -> Q {
+    require filter_not_negative: cfg.tau >= 0s;
+    let to = count(x) * fine;
+    if not st.on { st.f = to; st.on = true; }
+    st.f = toward(st.f, to, cfg.tau);
+    let zero: Q = .zero;
+    return (zero + st.f * (Q.step / fine)).to(Q, .round, .sat);
+}
+
+/// How far a value may rise and fall in a second. Both numbers are above zero.
+pub layout RateCfg<U> { up: [U/s], down: [U/s] }
+
+/// What a ramp keeps from one call to the next.
+pub layout RateState<U> { f: i32 }                                   // the output, in fine steps
+
+/// Follows `x`, but not faster than `cfg` says.
+pub fn rate_limit<U>(x: U, const cfg: RateCfg<U>, st: &mut RateState<U>) -> U {
+    let up = (cfg.up * period / U.step * fine).to(i64, .floor);
+    let down = (cfg.down * period / U.step * fine).to(i64, .floor);
+    require ramp_moves: up >= 1 and down >= 1;
+    let way = count(x) * fine - st.f;
+    st.f = (st.f + min(max(way, -down), up)).to(i32, .sat);
+    let zero: U = .zero;
+    return (zero + st.f * (U.step / fine)).to(U, .round, .sat);
+}

@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [10. Tasks, handlers and the runtime](../../1.0/10_tasks_and_handlers.md) goes before this text.
+
 ## 22.1 Why
 
 Peripherals talk to each other without the core: a timer update triggers an ADC conversion, the ADC end-of-conversion raises a DMA request, the DMA half-complete raises an event, an event wakes a task. C configures this with register writes across three peripherals; the bugs are the wrong mux value, a channel used by two generators, an edge expected as a level, an event that stops in sleep, software starts racing hardware triggers. There is one spelling for "when X happens, Y happens": the arrow.

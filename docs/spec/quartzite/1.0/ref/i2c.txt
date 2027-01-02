@@ -1,0 +1,9847 @@
+# Transactions on an I2C bus, each with the steps of the driver (page 9b). Check: python3 -I i2c.py --check <this file>
+
+# two bytes from a register, the first transaction after the start
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# the last byte and the stop in one look
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+RXNE STOPF 22
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# one byte into a register
+call send 6b 01
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= put 01
+= clear STOPF
+= ok
+
+# bytes without a register in front of them
+call get 3
+lines free
+RXNE 01
+RXNE 02
+RXNE 03
+STOPF
+= pins
+= pins back
+= on
+= start read 3 stop
+= take 01
+= take 02
+= take 03
+= clear STOPF
+= ok 01 02 03
+
+# the address alone: is there a part?
+call send 00
+lines free
+NACKF
+= pins
+= pins back
+= on
+= start write 1 stop
+= off
+= error Nack
+
+# behind a good transaction the next one starts at once
+call send 6b 01
+lines free
+TXIS
+TXIS
+STOPF
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= put 01
+= clear STOPF
+= ok
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# nobody answers to the address, and the next one frees the bus
+call send 3b get 2
+lines free
+NACKF
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# a data byte is not taken
+call send 6b 01
+lines free
+TXIS
+TXIS
+NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= put 01
+= off
+= error Nack
+
+# no acknowledge and the stop in one look: the bytes are not all there
+call send 6b 01
+lines free
+TXIS
+TXIS
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= put 01
+= off
+= error Nack
+
+# somebody pulls SDA down in the address
+call send 3b get 2
+lines free
+ARLO
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+# a start or a stop in the middle of a byte
+call send 3b get 2
+lines free
+TXIS
+BERR
+call send 3b get 2
+lines sda 4
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= off
+= error Bus
+= pins
+= clock *4
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# a lost arbitration goes before a missing acknowledge
+call send 6b 01
+lines free
+TXIS
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= off
+= error Bus
+
+# an error in the look in which the last byte is there: the bytes do not count
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+BERR RXNE STOPF 22
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= off
+= error Bus
+
+# the limit passes before anything has come
+call send 3b get 2
+lines free
+limit
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Timeout
+
+# the limit passes between two flags
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+limit
+call send 3b get 2
+lines sda 9
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= off
+= error Timeout
+= pins
+= clock *9
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# looks that show nothing
+call send 3b get 2
+lines free
+none
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# the processor was reset while a part was sending a zero: nine clocks at most
+call send 6b 80
+lines sda 9
+TXIS
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= put 80
+= clear STOPF
+= ok
+
+# one clock is enough behind an acknowledge
+call send 6b 80
+lines sda 1
+TXIS
+TXIS
+STOPF
+= pins
+= clock
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= put 80
+= clear STOPF
+= ok
+
+# a part that never lets go of SDA
+call send 3b get 2
+lines sda stuck
+call send 3b get 2
+lines sda stuck
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+# 255 bytes are one piece
+call send 00 get 255
+lines free
+TXIS
+TC
+RXNE 11 *254
+RXNE STOPF 22
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 255 stop
+= take 11 *254
+= take 22
+= clear STOPF
+= ok 11*254 22
+
+# 256 bytes are two: the block holds no greater number than 255
+call send 00 get 256
+lines free
+TXIS
+TC
+RXNE 11 *255
+TCR
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 255 more
+= take 11 *255
+= next 1 stop
+= take 22
+= clear STOPF
+= ok 11*255 22
+
+# the end of a piece and its last byte in one look: the byte first, then what is left
+call get 300
+lines free
+RXNE 11 *254
+RXNE TCR 22
+RXNE 33 *45
+STOPF
+= pins
+= pins back
+= on
+= start read 255 more
+= take 11 *254
+= take 22
+= next 45 stop
+= take 33 *45
+= clear STOPF
+= ok 11*254 22 33*45
+
+# 255 bytes go out
+call send 2c 00*254
+lines free
+TXIS *255
+STOPF
+= pins
+= pins back
+= on
+= start write 255 stop
+= put 2c
+= put 00 *254
+= clear STOPF
+= ok
+
+# 256 bytes go out
+call send 2c 00*255
+lines free
+TXIS *255
+TCR
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 2c
+= put 00 *254
+= next 1 stop
+= put 00
+= clear STOPF
+= ok
+
+# 300 bytes go out
+call send 2c ff*299
+lines free
+TXIS *255
+TCR
+TXIS *45
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 2c
+= put ff *254
+= next 45 stop
+= put ff *45
+= clear STOPF
+= ok
+
+# 300 bytes go out and one comes in: the last piece asks for no stop
+call send 2c ff*299 get 1
+lines free
+TXIS *255
+TCR
+TXIS *45
+TC
+RXNE 07
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 2c
+= put ff *254
+= next 45
+= put ff *45
+= start read 1 stop
+= take 07
+= clear STOPF
+= ok 07
+
+# three pieces
+call send 00 get 511
+lines free
+TXIS
+TC
+RXNE 11 *255
+TCR
+RXNE 22 *255
+TCR
+RXNE STOPF 33
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 255 more
+= take 11 *255
+= next 255 more
+= take 22 *255
+= next 1 stop
+= take 33
+= clear STOPF
+= ok 11*255 22*255 33
+
+# a stop after 44 of 300 bytes is no good result
+call get 300
+lines free
+RXNE 11 *44
+STOPF
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start read 255 more
+= take 11 *44
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# a stop before the second byte was wanted
+call send 6b 01
+lines free
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 6b
+= off
+= error Bus
+
+# 256 bytes go out in pieces, and 1 come in
+call send a5*256 get 1
+lines free
+TXIS *255
+TCR
+TXIS *1
+TC
+RXNE 01
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put a5 *255
+= next 1
+= put a5
+= start read 1 stop
+= take 01
+= clear STOPF
+= ok 01
+
+# 300 bytes go out in pieces, and 2 come in
+call send a5*300 get 2
+lines free
+TXIS *255
+TCR
+TXIS *45
+TC
+RXNE 01
+RXNE 02
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put a5 *255
+= next 45
+= put a5 *45
+= start read 2 stop
+= take 01
+= take 02
+= clear STOPF
+= ok 01 02
+
+# 511 bytes go out in pieces, and 1 come in
+call send a5*511 get 1
+lines free
+TXIS *255
+TCR
+TXIS *255
+TCR
+TXIS *1
+TC
+RXNE 01
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put a5 *255
+= next 255 more
+= put a5 *255
+= next 1
+= put a5
+= start read 1 stop
+= take 01
+= clear STOPF
+= ok 01
+
+# 600 bytes go out in pieces, and 1 come in
+call send a5*600 get 1
+lines free
+TXIS *255
+TCR
+TXIS *255
+TCR
+TXIS *90
+TC
+RXNE 01
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put a5 *255
+= next 255 more
+= put a5 *255
+= next 90
+= put a5 *90
+= start read 1 stop
+= take 01
+= clear STOPF
+= ok 01
+
+# a stop in front of the last byte of three
+call send 6b 01 02
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 6b
+= put 01
+= off
+= error Bus
+
+# a stop before anything went out
+call send 6b 01
+lines free
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+
+# a stop in the second piece
+call send 2c ff*299
+lines free
+TXIS *255
+TCR
+TXIS *10
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 2c
+= put ff *254
+= next 45 stop
+= put ff *10
+= off
+= error Bus
+
+# a stop in place of the second piece
+call send 2c ff*299
+lines free
+TXIS *255
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 2c
+= put ff *254
+= off
+= error Bus
+
+# SCL stays low: no clock can be made
+call send 3b get 2
+lines scl stuck
+call send 3b get 2
+lines free
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+# an error, a line that stays low, and then all is well
+call send 3b get 2
+lines free
+TXIS
+NACKF
+call send 3b get 2
+lines sda stuck
+call send 3b get 2
+lines sda 2
+TXIS
+TC
+RXNE 11
+RXNE 22
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 3b
+= off
+= error Nack
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= clock *2
+= pins back
+= on
+= start write 1
+= put 3b
+= start read 2 stop
+= take 11
+= take 22
+= clear STOPF
+= ok 11 22
+
+call get 2
+lines free
+RXNE ab
+NACKF STOPF
+call send 14 00 e7 00 00 00 43 20 c4
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+ARLO
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE 00
+none
+NACKF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ab
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 14
+= put 00
+= put e7
+= put 00 *3
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take 00
+= off
+= error Nack
+
+call send 00 00
+lines free
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Nack
+
+call get 2
+lines free
+RXNE ff
+RXNE ff
+NACKF RXNE b1
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff *2
+= off
+= error Nack
+
+call send d9 00
+lines sda stuck
+TXIS
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 00 00
+lines scl stuck
+TXIS
+TXIS
+none
+TXIS
+limit
+= pins
+= pins back
+= error Bus
+
+call send 00 get 1
+lines sda stuck
+none
+TXIS
+TC
+none
+RXNE ff
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send c4 56 get 1
+lines scl stuck
+NACKF
+call send 00 00 00
+lines sda 7
+TXIS
+TXIS
+TXIS
+STOPF
+call send 86 get 6
+lines free
+TXIS
+TC
+RXNE 21
+RXNE 00
+none
+RXNE 72
+RXNE 00
+RXNE 33
+RXNE STOPF ff
+= pins
+= pins back
+= error Bus
+= pins
+= clock *7
+= pins back
+= on
+= start write 3 stop
+= put 00 *3
+= clear STOPF
+= ok
+= start write 1
+= put 86
+= start read 6 stop
+= take 21
+= take 00
+= take 72
+= take 00
+= take 33
+= take ff
+= clear STOPF
+= ok 21 00 72 00 33 ff
+
+call send 1b get 12
+lines free
+TXIS
+TC
+RXNE be
+RXNE 00
+RXNE 12
+RXNE 2b
+RXNE 18
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE b5
+RXNE f0
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 1b
+= start read 12 stop
+= take be
+= take 00
+= take 12
+= take 2b
+= take 18
+= take ff
+= take 00 *4
+= take b5
+= take f0
+= clear STOPF
+= ok be 00 12 2b 18 ff 00*4 b5 f0
+
+call get 254
+lines free
+RXNE e5 *253
+RXNE STOPF e5
+call send ff ff 00
+lines free
+ARLO BERR
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 81
+RXNE 00
+RXNE 00
+RXNE ff
+RXNE a1
+STOPF
+= pins
+= pins back
+= on
+= start read 254 stop
+= take e5 *254
+= clear STOPF
+= ok e5*254
+= start write 3 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take ff
+= take 81
+= take 00 *2
+= take ff
+= take a1
+= clear STOPF
+= ok ff 81 00*2 ff a1
+
+call send 00 get 12
+lines free
+none
+TXIS
+TC
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE d5
+RXNE ff
+RXNE ff
+RXNE 00
+RXNE ff
+RXNE ff
+RXNE ee
+RXNE ff
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take 00
+= take ff
+= take 00
+= take d5
+= take ff *2
+= take 00
+= take ff *2
+= take ee
+= take ff
+= take 00
+= clear STOPF
+= ok 00 ff 00 d5 ff*2 00 ff*2 ee ff 00
+
+call send 00 get 1
+lines sda stuck
+TXIS
+TC
+NACKF STOPF
+call send ff 00
+lines free
+TXIS
+none
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2 stop
+= put ff
+= put 00
+= clear STOPF
+= ok
+
+call send ff get 1
+lines free
+NACKF
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+
+call send 53 get 1
+lines sda stuck
+TXIS
+none
+TC
+RXNE STOPF 45
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 2
+lines free
+none
+RXNE 00
+none
+RXNE STOPF 9c
+call get 2
+lines sda stuck
+RXNE ff
+RXNE STOPF 49
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00
+= take 9c
+= clear STOPF
+= ok 00 9c
+= start read 2 stop
+= take ff
+= take 49
+= clear STOPF
+= ok ff 49
+
+call send 00 66 ff
+lines free
+TXIS
+TXIS
+TXIS
+BERR RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put 66
+= put ff
+= off
+= error Bus
+
+call send 66 c3 ff
+lines free
+none
+TXIS
+none
+BERR RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 66
+= off
+= error Bus
+
+call send b1 00 get 3
+lines sda stuck
+TXIS
+TXIS
+TC
+RXNE 00
+RXNE ff
+RXNE ff
+STOPF
+call get 1
+lines free
+ARLO BERR
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call send 00 00 00
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+call send 00 d1 00 00 4f ff 62 b2 00
+lines sda stuck
+TXIS
+TXIS
+TXIS
+none
+TXIS
+none
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00 *3
+= clear STOPF
+= ok
+= start write 9 stop
+= put 00
+= put d1
+= put 00 *2
+= off
+= error Bus
+
+call send ff get 1
+lines free
+TXIS
+TC
+RXNE 20
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= take 20
+= off
+= error Nack
+
+call send ff get 12
+lines free
+TXIS
+none
+TC
+RXNE 00
+none
+RXNE 95
+limit
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take 00
+= take 95
+= off
+= error Timeout
+
+call send 00 e1 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 25
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put e1
+= start read 3 stop
+= take 25
+= take 00 *2
+= clear STOPF
+= ok 25 00*2
+
+call get 2
+lines sda stuck
+none
+RXNE ff
+none
+NACKF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 2
+lines scl stuck
+RXNE ff
+none
+RXNE 00
+none
+STOPF
+call send e7 get 2
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 2f
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put e7
+= start read 2 stop
+= take 00
+= take 2f
+= clear STOPF
+= ok 00 2f
+
+call send ff*510
+lines free
+TXIS *254
+TXIS
+TCR
+TXIS *254
+TXIS
+STOPF
+call send 00 get 1
+lines free
+TXIS
+TC
+none
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put ff *255
+= next 255 stop
+= put ff *255
+= clear STOPF
+= ok
+= start write 1
+= put 00
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call get 2
+lines free
+none
+none
+NACKF STOPF
+call send 36 ff
+lines free
+none
+none
+ARLO BERR
+call send ff get 1
+lines sda 3
+TXIS
+TC
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+= pins
+= clock *3
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 00 88
+lines free
+NACKF STOPF
+call send 5c
+lines free
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 5c
+= clear STOPF
+= ok
+
+call send 00 00 f4
+lines free
+none
+TXIS
+TXIS
+none
+TXIS
+STOPF
+call send 00*511 get 1
+lines free
+TXIS *254
+TXIS
+TCR
+TXIS *254
+TXIS
+TCR
+TXIS *0
+TXIS
+STOPF
+call get 1
+lines free
+RXNE STOPF 1a
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00 *2
+= put f4
+= clear STOPF
+= ok
+= start write 255 more
+= put 00 *255
+= next 255 more
+= put 00 *255
+= next 1
+= put 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 1a
+= clear STOPF
+= ok 1a
+
+call send 9b get 12
+lines free
+TXIS
+none
+TC
+RXNE 00
+none
+RXNE ff
+RXNE ff
+RXNE 5e
+RXNE 8c
+RXNE 00
+RXNE 88
+RXNE 00
+RXNE 00
+RXNE ba
+RXNE 00
+RXNE STOPF a8
+= pins
+= pins back
+= on
+= start write 1
+= put 9b
+= start read 12 stop
+= take 00
+= take ff *2
+= take 5e
+= take 8c
+= take 00
+= take 88
+= take 00 *2
+= take ba
+= take 00
+= take a8
+= clear STOPF
+= ok 00 ff*2 5e 8c 00 88 00*2 ba 00 a8
+
+call send 00 0d get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 00
+RXNE 48
+RXNE ea
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put 0d
+= start read 3 stop
+= take 00
+= take 48
+= take ea
+= clear STOPF
+= ok 00 48 ea
+
+call send e5 00 ff ff ff 00 00 00 ff
+lines free
+BERR
+call send 83 00
+lines free
+TXIS
+limit
+call send ff 00 get 1
+lines free
+none
+NACKF RXNE b9
+= pins
+= pins back
+= on
+= start write 9 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 83
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 2
+= off
+= error Nack
+
+call send ff 00 ff
+lines free
+none
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 00
+= put ff
+= clear STOPF
+= ok
+
+call send 1c get 1
+lines free
+TXIS
+TC
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 1
+= put 1c
+= start read 1 stop
+= off
+= error Bus
+
+call send 00 ff ff
+lines free
+TXIS
+TXIS
+none
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put ff *2
+= clear STOPF
+= ok
+
+call get 1
+lines free
+none
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 00 00 ff ff 00 ff 29 00 00
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+none
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 00 *2
+= put ff *2
+= put 00
+= put ff
+= put 29
+= put 00 *2
+= clear STOPF
+= ok
+
+call send 00 4b
+lines free
+none
+none
+TXIS
+TXIS
+STOPF
+call send 00 00
+lines free
+none
+TXIS
+TXIS
+none
+STOPF
+call get 1
+lines scl stuck
+none
+none
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= put 4b
+= clear STOPF
+= ok
+= start write 2 stop
+= put 00 *2
+= clear STOPF
+= ok
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call send 00 ff
+lines free
+ARLO
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE 00
+NACKF RXNE 00
+call send 00 00 get 3
+lines sda 3
+TXIS
+TXIS
+TC
+RXNE ff
+RXNE aa
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take 00
+= off
+= error Nack
+= pins
+= clock *3
+= pins back
+= on
+= start write 2
+= put 00 *2
+= start read 3 stop
+= take ff
+= take aa
+= take ff
+= clear STOPF
+= ok ff aa ff
+
+call send 00 a9
+lines free
+TXIS
+TXIS
+STOPF
+call send e8 get 6
+lines scl stuck
+TXIS
+TC
+RXNE ff
+RXNE 00
+RXNE ff
+RXNE ff
+RXNE 26
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= put a9
+= clear STOPF
+= ok
+= start write 1
+= put e8
+= start read 6 stop
+= take ff
+= take 00
+= take ff *2
+= take 26
+= take 00
+= clear STOPF
+= ok ff 00 ff*2 26 00
+
+call get 1
+lines free
+RXNE a2
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take a2
+= clear STOPF
+= ok a2
+
+call send 00 fd ff bd f2 b6 9b 43 ff
+lines free
+none
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 00
+= put fd
+= put ff
+= put bd
+= put f2
+= put b6
+= put 9b
+= put 43
+= put ff
+= clear STOPF
+= ok
+
+call send 50 get 12
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 8a
+RXNE 02
+RXNE 00
+RXNE ff
+RXNE ff
+RXNE 67
+RXNE 00
+RXNE 00
+RXNE ab
+RXNE 00
+RXNE STOPF 10
+= pins
+= pins back
+= on
+= start write 1
+= put 50
+= start read 12 stop
+= take 00
+= take 8a
+= take 02
+= take 00
+= take ff *2
+= take 67
+= take 00 *2
+= take ab
+= take 00
+= take 10
+= clear STOPF
+= ok 00 8a 02 00 ff*2 67 00*2 ab 00 10
+
+call send ff 25 get 3
+lines free
+TXIS
+none
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE ff
+ARLO
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 25
+= start read 3 stop
+= take ff *3
+= off
+= error Bus
+
+call send ff get 2
+lines scl stuck
+none
+TXIS
+TC
+RXNE 93
+none
+NACKF STOPF
+call send 00 fd 00
+lines sda stuck
+none
+TXIS
+TXIS
+none
+TXIS
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff get 2
+lines free
+TXIS
+BERR RXNE STOPF e6
+call send cc get 6
+lines scl stuck
+TXIS
+TC
+RXNE 8d
+RXNE 05
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= off
+= error Bus
+= pins
+= pins back
+= error Bus
+
+call send 64 ff
+lines free
+TXIS
+TXIS
+none
+none
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 64
+= put ff
+= clear STOPF
+= ok
+
+call send 00 ff
+lines scl stuck
+TXIS
+TXIS
+STOPF
+call send 00 get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 22
+none
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take ff
+= take 22
+= clear STOPF
+= ok ff 22
+
+call send c9 get 12
+lines free
+TXIS
+TC
+RXNE da
+RXNE 34
+RXNE 2d
+RXNE ff
+RXNE de
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE ff
+RXNE ef
+RXNE ff
+RXNE 10
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put c9
+= start read 12 stop
+= take da
+= take 34
+= take 2d
+= take ff
+= take de
+= take ff
+= take 00 *2
+= take ff
+= take ef
+= take ff
+= take 10
+= clear STOPF
+= ok da 34 2d ff de ff 00*2 ff ef ff 10
+
+call send 90 00 00
+lines sda 6
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= clock *6
+= pins back
+= on
+= start write 3 stop
+= put 90
+= put 00 *2
+= clear STOPF
+= ok
+
+call get 1
+lines scl stuck
+RXNE STOPF 00
+call send 71 get 2
+lines free
+TXIS
+TC
+BERR RXNE STOPF 3c
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 71
+= start read 2 stop
+= off
+= error Bus
+
+call get 2
+lines free
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Bus
+
+call send 00 get 6
+lines free
+TXIS
+TC
+RXNE 2d
+RXNE ff
+RXNE 00
+NACKF STOPF
+call send d4 c5
+lines free
+NACKF RXNE 00
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= take 2d
+= take ff
+= take 00
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Nack
+
+call send ff get 1
+lines sda stuck
+TXIS
+none
+TC
+RXNE 8d
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 1
+lines free
+limit
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Timeout
+
+call send ff ff ff
+lines free
+TXIS
+TXIS
+TXIS
+none
+ARLO NACKF
+call get 1
+lines free
+none
+RXNE 06
+STOPF
+call get 2
+lines free
+ARLO
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff *3
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 06
+= clear STOPF
+= ok 06
+= start read 2 stop
+= off
+= error Bus
+
+call send 00 00
+lines free
+TXIS
+ARLO
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= off
+= error Bus
+
+call send ff get 1
+lines free
+TXIS
+TC
+RXNE STOPF ff
+call send 00 00
+lines free
+TXIS
+none
+none
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 2 stop
+= put 00 *2
+= clear STOPF
+= ok
+
+call get 1
+lines free
+RXNE ff
+NACKF TXIS
+call send 00 get 1
+lines sda stuck
+none
+TXIS
+TC
+none
+BERR STOPF
+call get 1
+lines free
+none
+none
+BERR
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= off
+= error Nack
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call send ff ff ee
+lines sda stuck
+TXIS
+TXIS
+TXIS
+STOPF
+call send 00 f9 ff ff 4b ff 00 29 ff
+lines free
+NACKF TXIS
+call get 2
+lines free
+RXNE ff
+none
+RXNE STOPF bb
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 9 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= take bb
+= clear STOPF
+= ok ff bb
+
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+
+call get 1
+lines free
+RXNE ff
+none
+none
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 00 get 2
+lines free
+none
+TXIS
+BERR RXNE STOPF 00
+call send ff ff get 3
+lines sda 7
+TXIS
+TXIS
+TC
+RXNE 00
+RXNE ff
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= off
+= error Bus
+= pins
+= clock *7
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 3 stop
+= take 00
+= take ff
+= off
+= error Bus
+
+call send 43 get 2
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 2e
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 43
+= start read 2 stop
+= take 00
+= take 2e
+= clear STOPF
+= ok 00 2e
+
+call send 9d get 1
+lines free
+TXIS
+TC
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= put 9d
+= start read 1 stop
+= off
+= error Nack
+
+call send ff get 2
+lines free
+none
+NACKF STOPF
+call send 2b 00 get 3
+lines free
+TXIS
+TXIS
+TC
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put 2b
+= put 00
+= start read 3 stop
+= off
+= error Nack
+
+call get 1
+lines sda 8
+RXNE 00
+none
+none
+STOPF
+call send 00 ff get 1
+lines scl stuck
+TXIS
+TXIS
+TC
+RXNE STOPF ff
+call send 3d get 1
+lines free
+NACKF RXNE ff
+= pins
+= clock *8
+= pins back
+= on
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 2
+= put 00
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 1
+= off
+= error Nack
+
+call send 92 7e
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 92
+= put 7e
+= clear STOPF
+= ok
+
+call send 00 06 ff 00 ff fc ff ff ff
+lines free
+TXIS
+TXIS
+TXIS
+none
+none
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 00
+= put 06
+= put ff
+= off
+= error Nack
+
+call send 00 ff get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE STOPF 00
+call send 58 00 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 16
+RXNE ff
+limit
+call send 00
+lines free
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put ff
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 2
+= put 58
+= put 00
+= start read 3 stop
+= take 16
+= take ff
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 00
+= clear STOPF
+= ok
+
+call send c1 00 get 3
+lines sda 7
+TXIS
+TXIS
+none
+TC
+none
+RXNE df
+RXNE ef
+NACKF STOPF
+= pins
+= clock *7
+= pins back
+= on
+= start write 2
+= put c1
+= put 00
+= start read 3 stop
+= take df
+= take ef
+= off
+= error Nack
+
+call send 00 get 1
+lines free
+TXIS
+TC
+RXNE bd
+STOPF
+call send d4 ff 00
+lines free
+BERR RXNE STOPF 5b
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 1 stop
+= take bd
+= clear STOPF
+= ok bd
+= start write 3 stop
+= off
+= error Bus
+
+call send ff 75
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put ff
+= put 75
+= clear STOPF
+= ok
+
+call get 2
+lines sda stuck
+none
+none
+RXNE ff
+limit
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff get 2
+lines sda 3
+TXIS
+none
+TC
+none
+RXNE ff
+RXNE STOPF ff
+call send ff get 1
+lines free
+TXIS
+TC
+RXNE STOPF 00
+= pins
+= clock *3
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+= start write 1
+= put ff
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call get 2
+lines free
+RXNE 00
+none
+RXNE STOPF 16
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00
+= take 16
+= clear STOPF
+= ok 00 16
+
+call send ff*510 get 1
+lines free
+TXIS *254
+TXIS
+TCR
+TXIS *254
+TXIS
+ARLO
+call send 00 ff
+lines free
+TXIS
+none
+limit
+= pins
+= pins back
+= on
+= start write 255 more
+= put ff *255
+= next 255
+= put ff *255
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= off
+= error Timeout
+
+call get 1
+lines scl stuck
+NACKF STOPF
+= pins
+= pins back
+= error Bus
+
+call send 3f ff get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 2
+= put 3f
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send ff get 2
+lines sda stuck
+none
+TXIS
+TC
+none
+RXNE 00
+RXNE STOPF ff
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 95
+RXNE 00
+RXNE 00
+none
+RXNE 23
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 00
+= take 95
+= take 00 *2
+= take 23
+= take ff
+= clear STOPF
+= ok 00 95 00*2 23 ff
+
+call send 00 get 6
+lines free
+none
+TXIS
+none
+TC
+RXNE 00
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE STOPF a7
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= take 00 *2
+= take ff
+= take 00 *2
+= take a7
+= clear STOPF
+= ok 00*2 ff 00*2 a7
+
+call send ff ff get 1
+lines free
+none
+TXIS
+TXIS
+none
+TC
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call get 1
+lines free
+RXNE STOPF 62
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 62
+= clear STOPF
+= ok 62
+
+call send 00 54 get 1
+lines sda stuck
+TXIS
+TXIS
+none
+NACKF RXNE ff
+call get 1
+lines sda stuck
+RXNE STOPF bc
+call send c3*254 get 2
+lines free
+TXIS *253
+TXIS
+TC
+RXNE e0
+RXNE 05
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 254
+= put c3 *254
+= start read 2 stop
+= take e0
+= take 05
+= clear STOPF
+= ok e0 05
+
+call send 00 c7 get 3
+lines sda 9
+none
+none
+TXIS
+BERR STOPF
+= pins
+= clock *9
+= pins back
+= on
+= start write 2
+= put 00
+= off
+= error Bus
+
+call get 1
+lines sda 5
+RXNE bb
+BERR
+call send 5a bf ff 3e f0 ff 4a ff ff
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+NACKF
+call send ff 00 get 3
+lines free
+STOPF
+= pins
+= clock *5
+= pins back
+= on
+= start read 1 stop
+= take bb
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 5a
+= put bf
+= put ff
+= put 3e
+= put f0
+= put ff
+= put 4a
+= put ff
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= off
+= error Bus
+
+call send ff 95 get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 95
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send a2 get 6
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 65
+RXNE ff
+RXNE ff
+RXNE f7
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put a2
+= start read 6 stop
+= take 00
+= take 65
+= take ff *2
+= take f7
+= take 00
+= clear STOPF
+= ok 00 65 ff*2 f7 00
+
+call send 9b 8e
+lines free
+none
+none
+ARLO NACKF
+call send e6
+lines free
+none
+TXIS
+NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1 stop
+= put e6
+= off
+= error Nack
+
+call get 2
+lines free
+RXNE ff
+RXNE 25
+ARLO
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= take 25
+= off
+= error Bus
+
+call send 00
+lines free
+none
+TXIS
+none
+STOPF
+call send 00 00 get 3
+lines free
+STOPF
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 00
+= clear STOPF
+= ok
+= start write 2
+= off
+= error Bus
+
+call send 00 get 1
+lines sda 0
+none
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+
+call get 2
+lines free
+RXNE 00
+RXNE 00
+none
+none
+limit
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00 *2
+= off
+= error Timeout
+
+call send 9b ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 5b
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 9b
+= put ff
+= start read 3 stop
+= take 5b
+= off
+= error Nack
+
+call send ff get 1
+lines free
+none
+none
+NACKF STOPF
+call get 2
+lines sda stuck
+RXNE ff
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 00 get 3
+lines free
+TXIS
+none
+none
+NACKF STOPF
+call send a0 09 get 1
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put a0
+= put 09
+= off
+= error Bus
+
+call send ff 4c get 1
+lines free
+TXIS
+TXIS
+TC
+STOPF
+call send 4d 00 00 00 ae 00 ff 88 ff
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 4c
+= start read 1 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 4d
+= put 00 *3
+= put ae
+= put 00
+= put ff
+= put 88
+= put ff
+= clear STOPF
+= ok
+
+call send ff 62 get 1
+lines free
+TXIS
+BERR
+call send 23 get 6
+lines scl stuck
+TXIS
+TC
+RXNE ff
+ARLO
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= off
+= error Bus
+= pins
+= pins back
+= error Bus
+
+call send ff get 12
+lines sda stuck
+BERR STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 00
+lines free
+none
+none
+TXIS
+BERR RXNE STOPF ff
+call send 00 get 12
+lines sda stuck
+TXIS
+TC
+RXNE ff
+RXNE 57
+RXNE 11
+limit
+call send ff get 2
+lines free
+ARLO
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+call send 00 get 255
+lines free
+TXIS
+TC
+RXNE ff *254
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 255 stop
+= take ff *255
+= clear STOPF
+= ok ff*255
+
+call send 00 00 get 3
+lines free
+none
+TXIS
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= off
+= error Bus
+
+call send ff ff get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 8c ff get 1
+lines sda 5
+TXIS
+TXIS
+TC
+RXNE STOPF 00
+call send ff get 6
+lines scl stuck
+none
+TXIS
+TC
+none
+RXNE ff
+RXNE 00
+RXNE ff
+RXNE 49
+RXNE 00
+RXNE STOPF 5f
+call get 2
+lines free
+RXNE 00
+RXNE STOPF 00
+= pins
+= clock *5
+= pins back
+= on
+= start write 2
+= put 8c
+= put ff
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 1
+= put ff
+= start read 6 stop
+= take ff
+= take 00
+= take ff
+= take 49
+= take 00
+= take 5f
+= clear STOPF
+= ok ff 00 ff 49 00 5f
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+
+call send 00 7d get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 95
+RXNE ff
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put 7d
+= start read 3 stop
+= take 95
+= take ff
+= take 00
+= clear STOPF
+= ok 95 ff 00
+
+call get 2
+lines free
+BERR
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Bus
+
+call send ff 9b
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put ff
+= put 9b
+= clear STOPF
+= ok
+
+call send ff ff
+lines free
+TXIS
+none
+NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put ff
+= off
+= error Nack
+
+call send 13 ff
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 13
+= put ff
+= clear STOPF
+= ok
+
+call send d0 ff
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put d0
+= put ff
+= clear STOPF
+= ok
+
+call send ff
+lines free
+none
+none
+TXIS
+STOPF
+call send ff
+lines sda 2
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+
+call send 00
+lines scl stuck
+TXIS
+STOPF
+= pins
+= pins back
+= error Bus
+
+call get 2
+lines scl stuck
+RXNE 00
+RXNE ff
+STOPF
+call send 00 get 12
+lines free
+TXIS
+NACKF TXIS
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= off
+= error Nack
+
+call get 1
+lines sda 4
+RXNE 00
+none
+BERR STOPF
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+BERR STOPF
+call send ff
+lines sda 9
+TXIS
+STOPF
+= pins
+= clock *4
+= pins back
+= on
+= start read 1 stop
+= take 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take ff *3
+= take 00 *4
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= on
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+
+call send 00 get 6
+lines free
+TXIS
+none
+TC
+none
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= off
+= error Nack
+
+call send ff get 12
+lines scl stuck
+TXIS
+TC
+RXNE 00
+RXNE 26
+BERR RXNE STOPF ff
+call send 00 ff get 1
+lines free
+TXIS
+TXIS
+TC
+STOPF
+call send ff a3 94
+lines free
+none
+TXIS
+TXIS
+none
+limit
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put ff
+= start read 1 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put a3
+= off
+= error Timeout
+
+call get 2
+lines free
+RXNE 00
+none
+NACKF STOPF
+call send 9f ee
+lines free
+TXIS
+TXIS
+NACKF RXNE ff
+call send ff 13 get 3
+lines scl stuck
+TXIS
+TXIS
+TC
+RXNE 84
+none
+RXNE ff
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 9f
+= put ee
+= off
+= error Nack
+= pins
+= pins back
+= error Bus
+
+call send 00 get 1
+lines free
+none
+TXIS
+TC
+RXNE 00
+STOPF
+call send 00
+lines free
+none
+NACKF RXNE 00
+call send ff
+lines free
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 1 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+
+call send ff 00 ff
+lines sda 8
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= clock *8
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 00
+= put ff
+= clear STOPF
+= ok
+
+call get 2
+lines free
+RXNE 00
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+
+call get 1
+lines free
+RXNE STOPF ff
+call send ff get 2
+lines sda stuck
+TXIS
+TC
+RXNE 6c
+RXNE STOPF 00
+call send 00 c3 get 3
+lines sda 2
+TXIS
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 1
+= put ff
+= start read 2 stop
+= take 6c
+= take 00
+= clear STOPF
+= ok 6c 00
+= start write 2
+= put 00
+= put c3
+= start read 3 stop
+= take ff *2
+= take 00
+= clear STOPF
+= ok ff*2 00
+
+call send e2 00
+lines sda stuck
+none
+TXIS
+none
+TXIS
+STOPF
+call send 00 00*250
+lines free
+TXIS *250
+TXIS
+STOPF
+call send ff ff get 1
+lines free
+TXIS
+TXIS
+TC
+NACKF TXIS
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 251 stop
+= put 00 *251
+= clear STOPF
+= ok
+= start write 2
+= put ff *2
+= start read 1 stop
+= off
+= error Nack
+
+call send 00 get 6
+lines free
+TXIS
+TC
+RXNE cc
+none
+RXNE c9
+RXNE d2
+none
+RXNE 00
+RXNE ac
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= take cc
+= take c9
+= take d2
+= take 00
+= take ac
+= take 00
+= clear STOPF
+= ok cc c9 d2 00 ac 00
+
+call get 2
+lines free
+RXNE 17
+RXNE 41
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 17
+= take 41
+= clear STOPF
+= ok 17 41
+
+call send e9
+lines free
+TXIS
+STOPF
+call send 2e get 12
+lines scl stuck
+TXIS
+TC
+RXNE 95
+RXNE 7f
+RXNE 40
+RXNE 79
+RXNE ff
+RXNE ff
+RXNE 00
+NACKF RXNE 9a
+call get 1
+lines free
+BERR
+= pins
+= pins back
+= on
+= start write 1 stop
+= put e9
+= clear STOPF
+= ok
+= start write 1
+= put 2e
+= start read 12 stop
+= take 95
+= take 7f
+= take 40
+= take 79
+= take ff *2
+= take 00
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call send da get 6
+lines free
+TXIS
+TC
+RXNE 4a
+RXNE ff
+RXNE 1f
+RXNE ff
+RXNE 00
+RXNE STOPF c9
+call send b7 ff ff
+lines free
+TXIS
+none
+TXIS
+none
+TXIS
+BERR
+= pins
+= pins back
+= on
+= start write 1
+= put da
+= start read 6 stop
+= take 4a
+= take ff
+= take 1f
+= take ff
+= take 00
+= take c9
+= clear STOPF
+= ok 4a ff 1f ff 00 c9
+= start write 3 stop
+= put b7
+= put ff *2
+= off
+= error Bus
+
+call send 01 ff
+lines free
+TXIS
+TXIS
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 01
+= put ff
+= off
+= error Bus
+
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE 8f
+RXNE 5d
+RXNE 2f
+RXNE 3a
+RXNE ff
+RXNE ff
+RXNE c3
+RXNE 00
+RXNE 00
+RXNE d5
+RXNE ff
+RXNE a3
+STOPF
+call get 1
+lines free
+RXNE ff
+ARLO
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take 8f
+= take 5d
+= take 2f
+= take 3a
+= take ff *2
+= take c3
+= take 00 *2
+= take d5
+= take ff
+= take a3
+= clear STOPF
+= ok 8f 5d 2f 3a ff*2 c3 00*2 d5 ff a3
+= start read 1 stop
+= take ff
+= off
+= error Bus
+
+call get 2
+lines free
+RXNE ff
+RXNE STOPF 3f
+call send ce ff
+lines sda 1
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= take 3f
+= clear STOPF
+= ok ff 3f
+= start write 2 stop
+= put ce
+= put ff
+= clear STOPF
+= ok
+
+call send 42 get 1
+lines free
+TXIS
+TC
+RXNE STOPF 84
+= pins
+= pins back
+= on
+= start write 1
+= put 42
+= start read 1 stop
+= take 84
+= clear STOPF
+= ok 84
+
+call send 00 get 2
+lines free
+TXIS
+TC
+RXNE 00
+RXNE ff
+STOPF
+call get 2
+lines scl stuck
+limit
+call send 6a get 1
+lines scl stuck
+limit
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take 00
+= take ff
+= clear STOPF
+= ok 00 ff
+= start read 2 stop
+= off
+= error Timeout
+= pins
+= pins back
+= error Bus
+
+call send 00 get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE b1
+RXNE 00
+none
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= take ff *3
+= take b1
+= take 00 *2
+= clear STOPF
+= ok ff*3 b1 00*2
+
+call send ff get 6
+lines scl stuck
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE 00
+RXNE ce
+RXNE 5a
+RXNE STOPF 00
+= pins
+= pins back
+= error Bus
+
+call send 00 ff
+lines sda stuck
+none
+TXIS
+none
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 2
+lines free
+RXNE ff
+BERR STOPF
+call send 00 get 1
+lines free
+TXIS
+TC
+RXNE STOPF 00
+call send 12 ff 00
+lines free
+none
+TXIS
+TXIS
+TXIS
+none
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 3 stop
+= put 12
+= put ff
+= put 00
+= clear STOPF
+= ok
+
+call send 00 get 1
+lines free
+NACKF STOPF
+call send 00 ff
+lines free
+none
+TXIS
+TXIS
+none
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= put ff
+= clear STOPF
+= ok
+
+call send 00
+lines scl stuck
+TXIS
+STOPF
+call send ff 00 get 1
+lines free
+TXIS
+none
+TXIS
+TC
+limit
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 00
+= start read 1 stop
+= off
+= error Timeout
+
+call send ff get 2
+lines free
+TXIS
+TC
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= off
+= error Bus
+
+call send ff ff
+lines free
+ARLO BERR
+call get 2
+lines scl stuck
+RXNE b5
+RXNE 52
+STOPF
+call get 2
+lines free
+limit
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Timeout
+
+call get 2
+lines scl stuck
+RXNE 00
+none
+RXNE 00
+none
+STOPF
+call send a1 00 get 1
+lines free
+TXIS
+none
+TXIS
+TC
+RXNE 58
+STOPF
+call send 00 00 get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE 00
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put a1
+= put 00
+= start read 1 stop
+= take 58
+= clear STOPF
+= ok 58
+= start write 2
+= put 00 *2
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call get 256
+lines free
+RXNE ff *254
+RXNE TCR ff
+RXNE 00 *0
+RXNE STOPF 00
+call get 2
+lines free
+RXNE 77
+ARLO BERR
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 78
+RXNE 00
+none
+none
+RXNE 00
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start read 255 more
+= take ff *255
+= next 1 stop
+= take 00
+= clear STOPF
+= ok ff*255 00
+= start read 2 stop
+= take 77
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take ff
+= take 78
+= take 00 *4
+= clear STOPF
+= ok ff 78 00*4
+
+call send ff 9f get 1
+lines free
+TXIS
+BERR
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= off
+= error Bus
+
+call send d4
+lines free
+none
+TXIS
+none
+STOPF
+call send ff
+lines free
+TXIS
+BERR RXNE STOPF 31
+= pins
+= pins back
+= on
+= start write 1 stop
+= put d4
+= clear STOPF
+= ok
+= start write 1 stop
+= put ff
+= off
+= error Bus
+
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 44
+RXNE 70
+none
+RXNE ff
+none
+RXNE ff
+RXNE ff
+STOPF
+call send 36 get 6
+lines free
+TXIS
+ARLO
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take ff
+= take 44
+= take 70
+= take ff *3
+= clear STOPF
+= ok ff 44 70 ff*3
+= start write 1
+= put 36
+= off
+= error Bus
+
+call send ea ff e3 ff 00 ff 00 24 00
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+call send ff 00 get 1
+lines sda stuck
+TXIS
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 9 stop
+= put ea
+= put ff
+= put e3
+= put ff
+= put 00
+= put ff
+= put 00
+= put 24
+= put 00
+= clear STOPF
+= ok
+= start write 2
+= put ff
+= off
+= error Nack
+
+call send 00 ff 00
+lines free
+none
+TXIS
+none
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put ff
+= put 00
+= clear STOPF
+= ok
+
+call send ff 31 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 31
+= start read 3 stop
+= take 00 *3
+= clear STOPF
+= ok 00*3
+
+call send ff ff 19
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+call send 00 00 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff *2
+= put 19
+= clear STOPF
+= ok
+= start write 2
+= put 00 *2
+= start read 3 stop
+= take ff *3
+= clear STOPF
+= ok ff*3
+
+call send 00 ff ff
+lines free
+TXIS
+TXIS
+TXIS
+none
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put ff *2
+= off
+= error Nack
+
+call get 1
+lines free
+RXNE db
+STOPF
+call send 00 get 2
+lines sda stuck
+TXIS
+none
+TC
+none
+RXNE 00
+RXNE STOPF 00
+call send ff
+lines scl stuck
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take db
+= clear STOPF
+= ok db
+= start write 1
+= put 00
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+
+call get 1
+lines sda stuck
+none
+none
+NACKF STOPF
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 44
+RXNE ec
+RXNE 00
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take 00 *2
+= take ff *3
+= take 00 *4
+= take 44
+= take ec
+= take 00
+= clear STOPF
+= ok 00*2 ff*3 00*4 44 ec 00
+
+call get 1
+lines free
+ARLO BERR
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call send ff 24 ff c8 ff ff 00 00 00
+lines sda 4
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+NACKF STOPF
+= pins
+= clock *4
+= pins back
+= on
+= start write 9 stop
+= put ff
+= put 24
+= put ff
+= put c8
+= put ff *2
+= put 00 *3
+= off
+= error Nack
+
+call get 2
+lines free
+RXNE ff
+none
+none
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= take 00
+= clear STOPF
+= ok ff 00
+
+call get 1
+lines free
+RXNE STOPF ff
+call send ff get 6
+lines free
+TXIS
+none
+none
+NACKF TXIS
+call send d0 ff
+lines sda 8
+none
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 1
+= put ff
+= off
+= error Nack
+= pins
+= clock *8
+= pins back
+= on
+= start write 2 stop
+= put d0
+= put ff
+= clear STOPF
+= ok
+
+call send 4f 00 00 00 aa 3b ff ff ff
+lines scl stuck
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+BERR RXNE STOPF ff
+call send 00
+lines scl stuck
+ARLO NACKF
+call send 00 get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 00
+NACKF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take ff
+= take 00
+= off
+= error Nack
+
+call send 9b b9 get 1
+lines free
+TXIS
+TXIS
+TC
+none
+RXNE STOPF 00
+call get 2
+lines scl stuck
+RXNE c6
+RXNE 32
+BERR RXNE STOPF ff
+call send ff 3f ff ff ff 50 55 00 00
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+NACKF RXNE ff
+= pins
+= pins back
+= on
+= start write 2
+= put 9b
+= put b9
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start read 2 stop
+= take c6
+= take 32
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 9 stop
+= put ff
+= put 3f
+= put ff *2
+= off
+= error Nack
+
+call send 00 get 2
+lines sda 3
+none
+TXIS
+TC
+RXNE ff
+RXNE STOPF ff
+call send 76 ff 00
+lines free
+TXIS
+none
+TXIS
+TXIS
+NACKF STOPF
+call send ff ff get 3
+lines sda stuck
+TXIS
+none
+none
+NACKF TXIS
+= pins
+= clock *3
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+= start write 3 stop
+= put 76
+= put ff
+= put 00
+= off
+= error Nack
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00
+lines scl stuck
+TXIS
+BERR
+call send 67 e4
+lines sda stuck
+TXIS
+TXIS
+BERR RXNE STOPF ff
+call send d9
+lines free
+TXIS
+none
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1 stop
+= put d9
+= clear STOPF
+= ok
+
+call send ff ff get 1
+lines sda 4
+TXIS
+TXIS
+TC
+RXNE STOPF 00
+= pins
+= clock *4
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call get 2
+lines scl stuck
+none
+RXNE 00
+none
+RXNE STOPF 85
+= pins
+= pins back
+= error Bus
+
+call send 00 get 12
+lines free
+none
+TXIS
+TC
+none
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= off
+= error Bus
+
+call send 4b get 6
+lines free
+TXIS
+none
+TC
+RXNE ff
+RXNE 80
+RXNE 3b
+RXNE 3b
+RXNE ff
+none
+RXNE c7
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 4b
+= start read 6 stop
+= take ff
+= take 80
+= take 3b *2
+= take ff
+= take c7
+= clear STOPF
+= ok ff 80 3b*2 ff c7
+
+call send ff ff get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send ed get 2
+lines free
+TXIS
+TC
+RXNE 00
+RXNE STOPF 00
+call send df 8c 4d
+lines free
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ed
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+= start write 3 stop
+= off
+= error Nack
+
+call send 00 00*512
+lines free
+TXIS *254
+TXIS
+TCR
+TXIS *254
+TXIS
+TCR
+TXIS *2
+TXIS
+STOPF
+call send ff ff 00 bb 9c 00 ff a0 ff
+lines free
+none
+BERR
+= pins
+= pins back
+= on
+= start write 255 more
+= put 00 *255
+= next 255 more
+= put 00 *255
+= next 3 stop
+= put 00 *3
+= clear STOPF
+= ok
+= start write 9 stop
+= off
+= error Bus
+
+call send ff d9 get 1
+lines free
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= off
+= error Bus
+
+call send ff get 509
+lines free
+TXIS
+TC
+RXNE 00 *254
+RXNE 00
+TCR
+RXNE 00 *253
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 255 more
+= take 00 *255
+= next 254 stop
+= take 00 *254
+= clear STOPF
+= ok 00*509
+
+call send 00 get 2
+lines free
+TXIS
+none
+TC
+none
+RXNE ff
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+
+call get 1
+lines free
+none
+BERR
+call get 1
+lines free
+RXNE 00
+none
+none
+NACKF STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 00
+= off
+= error Nack
+
+call send 00 get 6
+lines free
+TXIS
+TC
+RXNE ff
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= take ff
+= off
+= error Nack
+
+call send ff 9c ff 33 00 e1 f4 00 00
+lines free
+TXIS
+NACKF
+call send 57 get 2
+lines sda 9
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 9 stop
+= put ff
+= off
+= error Nack
+= pins
+= clock *9
+= pins back
+= on
+= start write 1
+= off
+= error Nack
+
+call send ff get 6
+lines free
+TXIS
+none
+TC
+RXNE 61
+RXNE 00
+RXNE 1d
+RXNE ff
+NACKF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 61
+= take 00
+= take 1d
+= take ff
+= off
+= error Nack
+
+call get 1
+lines sda stuck
+BERR RXNE STOPF ff
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE f2
+NACKF
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put ff
+= start read 3 stop
+= take f2
+= off
+= error Nack
+
+call send 00 ff 28 ff ff ff 00 44 00
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 00
+= put ff
+= put 28
+= put ff
+= off
+= error Bus
+
+call send 00 get 2
+lines sda stuck
+TXIS
+TC
+RXNE ff
+RXNE STOPF 25
+call send ff get 6
+lines free
+TXIS
+NACKF STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= off
+= error Nack
+
+call send 00 get 2
+lines free
+TXIS
+TC
+none
+RXNE 00
+BERR STOPF
+call get 1
+lines free
+none
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call send ff 00 2e
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 00
+= put 2e
+= clear STOPF
+= ok
+
+call send 00 c1 get 3
+lines scl stuck
+NACKF STOPF
+call send 1f 00
+lines free
+none
+TXIS
+TXIS
+STOPF
+call get 1
+lines free
+NACKF STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 1f
+= put 00
+= clear STOPF
+= ok
+= start read 1 stop
+= off
+= error Nack
+
+call send 00 00
+lines free
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00 *2
+= clear STOPF
+= ok
+
+call send 00 get 2
+lines free
+TXIS
+TC
+none
+none
+RXNE 00
+RXNE STOPF 25
+call send ff get 510
+lines free
+TXIS
+TC
+RXNE d1 *254
+RXNE TCR d1
+RXNE ff *254
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take 00
+= take 25
+= clear STOPF
+= ok 00 25
+= start write 1
+= put ff
+= start read 255 more
+= take d1 *255
+= next 255 stop
+= take ff *255
+= clear STOPF
+= ok d1*255 ff*255
+
+call send fc get 2
+lines free
+TXIS
+TC
+NACKF STOPF
+call send 6d
+lines free
+TXIS
+STOPF
+call send 00 get 6
+lines sda stuck
+TXIS
+none
+TC
+RXNE 90
+RXNE 00
+RXNE ff
+RXNE eb
+RXNE 6b
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put fc
+= start read 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 6d
+= clear STOPF
+= ok
+= start write 1
+= put 00
+= start read 6 stop
+= take 90
+= take 00
+= take ff
+= take eb
+= take 6b
+= take 00
+= clear STOPF
+= ok 90 00 ff eb 6b 00
+
+call send ff 94
+lines sda stuck
+TXIS
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send e2 get 1
+lines free
+TXIS
+none
+none
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put e2
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call get 2
+lines free
+RXNE ff
+RXNE STOPF 00
+call send b2 get 6
+lines free
+TXIS
+none
+TC
+RXNE ff
+RXNE ff
+limit
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= take 00
+= clear STOPF
+= ok ff 00
+= start write 1
+= put b2
+= start read 6 stop
+= take ff *2
+= off
+= error Timeout
+
+call send 00 00 ff
+lines free
+TXIS
+TXIS
+none
+TXIS
+NACKF STOPF
+call send e0 ff get 1
+lines free
+TXIS
+none
+TXIS
+NACKF RXNE ff
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00 *2
+= put ff
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put e0
+= put ff
+= off
+= error Nack
+
+call send 00 78 get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE STOPF ff
+call send ff 00 ff bc ff ff ff ff ff
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put 78
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 9 stop
+= put ff
+= put 00
+= put ff
+= put bc
+= put ff *5
+= clear STOPF
+= ok
+
+call send 00
+lines scl stuck
+none
+BERR
+= pins
+= pins back
+= error Bus
+
+call send 62 00 get 1
+lines sda stuck
+TXIS
+limit
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE STOPF 00
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take ff
+= take 00
+= clear STOPF
+= ok ff 00
+
+call send 00 get 12
+lines free
+TXIS
+TC
+RXNE be
+none
+RXNE 00
+RXNE 00
+RXNE 04
+RXNE ff
+RXNE 75
+RXNE ff
+RXNE 73
+RXNE 00
+RXNE ff
+none
+RXNE e3
+RXNE ff
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take be
+= take 00 *2
+= take 04
+= take ff
+= take 75
+= take ff
+= take 73
+= take 00
+= take ff
+= take e3
+= take ff
+= off
+= error Nack
+
+call send ff 6a 21 ff 00 00 00 c6 00
+lines sda stuck
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 2
+lines free
+RXNE 8d
+RXNE STOPF a1
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 8d
+= take a1
+= clear STOPF
+= ok 8d a1
+
+call send 64 00 00
+lines free
+TXIS
+TXIS
+TXIS
+NACKF TXIS
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE 00
+RXNE f4
+none
+RXNE ff
+RXNE 00
+RXNE ff
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 64
+= put 00 *2
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 00
+= take f4
+= take ff
+= take 00
+= take ff
+= take 00
+= clear STOPF
+= ok 00 f4 ff 00 ff 00
+
+call send 89
+lines free
+none
+TXIS
+none
+STOPF
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 89
+= clear STOPF
+= ok
+
+call send 0b
+lines free
+TXIS
+BERR RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 0b
+= off
+= error Bus
+
+call get 1
+lines free
+STOPF
+call send 13 ff get 1
+lines sda stuck
+TXIS
+TXIS
+TC
+NACKF RXNE 02
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff ff c9 ff 64 f0 47 1e cf
+lines scl stuck
+TXIS
+TXIS
+TXIS
+TXIS
+NACKF RXNE 00
+call send 00 00
+lines free
+TXIS
+TXIS
+STOPF
+call send 00 00 get 3
+lines free
+TXIS
+TXIS
+limit
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00 *2
+= clear STOPF
+= ok
+= start write 2
+= put 00 *2
+= off
+= error Timeout
+
+call send 4b ff ff
+lines sda 9
+TXIS
+TXIS
+none
+TXIS
+none
+STOPF
+= pins
+= clock *9
+= pins back
+= on
+= start write 3 stop
+= put 4b
+= put ff *2
+= clear STOPF
+= ok
+
+call get 2
+lines scl stuck
+NACKF STOPF
+call send ff get 2
+lines scl stuck
+none
+ARLO BERR
+call get 2
+lines free
+ARLO
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Bus
+
+call get 1
+lines free
+none
+none
+ARLO BERR
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call get 1
+lines sda stuck
+RXNE STOPF 00
+call send ff get 6
+lines free
+none
+TXIS
+TC
+RXNE 00
+RXNE 00
+none
+RXNE 00
+RXNE c4
+RXNE 50
+RXNE STOPF ff
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 00 *3
+= take c4
+= take 50
+= take ff
+= clear STOPF
+= ok 00*3 c4 50 ff
+
+call send de get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put de
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+
+call send ff get 1
+lines free
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 7e get 12
+lines sda stuck
+TXIS
+TC
+RXNE 48
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE a9
+RXNE ff
+RXNE c6
+RXNE 00
+RXNE ff
+RXNE 20
+RXNE ff
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 26 get 6
+lines free
+TXIS
+TC
+RXNE ff
+none
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE ff
+none
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 26
+= start read 6 stop
+= take ff
+= take 00 *3
+= take ff
+= take 00
+= clear STOPF
+= ok ff 00*3 ff 00
+
+call send 90 ff get 3
+lines free
+TXIS
+TXIS
+none
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 90
+= put ff
+= off
+= error Bus
+
+call get 1
+lines free
+none
+none
+RXNE ff
+limit
+call send ff ff
+lines free
+none
+TXIS
+TXIS
+NACKF
+call send 19 ff ff
+lines scl stuck
+TXIS
+none
+none
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 2 stop
+= put ff *2
+= off
+= error Nack
+= pins
+= pins back
+= error Bus
+
+call send ff 3a get 3
+lines sda stuck
+TXIS
+TXIS
+NACKF RXNE 00
+call get 1
+lines free
+RXNE f8
+none
+none
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= take f8
+= clear STOPF
+= ok f8
+
+call send 4c get 12
+lines sda 3
+TXIS
+TC
+RXNE 00
+RXNE ff
+RXNE 50
+RXNE 00
+RXNE 00
+RXNE fc
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE 32
+RXNE STOPF ff
+call send ff 00
+lines scl stuck
+none
+BERR STOPF
+= pins
+= clock *3
+= pins back
+= on
+= start write 1
+= put 4c
+= start read 12 stop
+= take 00
+= take ff
+= take 50
+= take 00 *2
+= take fc
+= take 00
+= take ff
+= take 00 *2
+= take 32
+= take ff
+= clear STOPF
+= ok 00 ff 50 00*2 fc 00 ff 00*2 32 ff
+= start write 2 stop
+= off
+= error Bus
+
+call send 1d get 6
+lines free
+TXIS
+none
+TC
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE 0e
+RXNE 00
+RXNE ff
+ARLO
+= pins
+= pins back
+= on
+= start write 1
+= put 1d
+= start read 6 stop
+= take 00
+= take ff
+= take 00
+= take 0e
+= take 00
+= take ff
+= off
+= error Bus
+
+call send 00
+lines free
+none
+TXIS
+STOPF
+call send ff 00 ff
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 00
+= clear STOPF
+= ok
+= start write 3 stop
+= put ff
+= put 00
+= put ff
+= clear STOPF
+= ok
+
+call send ff ff
+lines free
+NACKF RXNE ff
+call send ff c0 get 1
+lines free
+TXIS
+none
+TXIS
+TC
+RXNE e5
+STOPF
+call send ff
+lines scl stuck
+none
+none
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put c0
+= start read 1 stop
+= take e5
+= clear STOPF
+= ok e5
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+
+call send ff
+lines free
+none
+TXIS
+none
+NACKF
+call send 3d 00 00 d6 00 ff ff 00 ff
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 1 stop
+= put ff
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 3d
+= put 00 *2
+= put d6
+= put 00
+= put ff *2
+= put 00
+= put ff
+= off
+= error Bus
+
+call get 2
+lines free
+none
+none
+RXNE 47
+RXNE STOPF 00
+call send 00
+lines free
+TXIS
+STOPF
+call send 00 get 2
+lines free
+TXIS
+TC
+NACKF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 47
+= take 00
+= clear STOPF
+= ok 47 00
+= start write 1 stop
+= put 00
+= clear STOPF
+= ok
+= start write 1
+= put 00
+= start read 2 stop
+= off
+= error Nack
+
+call send 00 get 2
+lines free
+TXIS
+TC
+BERR RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= off
+= error Bus
+
+call send 00 00 get 1
+lines free
+NACKF
+call send 00 9d get 1
+lines free
+TXIS
+TXIS
+TC
+none
+RXNE ff
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 2
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put 9d
+= start read 1 stop
+= take ff
+= off
+= error Nack
+
+call send 00 get 2
+lines sda 4
+TXIS
+TC
+RXNE 9f
+RXNE 00
+STOPF
+= pins
+= clock *4
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take 9f
+= take 00
+= clear STOPF
+= ok 9f 00
+
+call send 44 get 6
+lines free
+none
+TXIS
+TC
+none
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 44
+= start read 6 stop
+= off
+= error Nack
+
+call send 69 get 1
+lines free
+TXIS
+TC
+RXNE 00
+BERR RXNE STOPF ff
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 68
+none
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 69
+= start read 1 stop
+= take 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take 00
+= take 68
+= clear STOPF
+= ok 00 68
+
+call send 00 22 get 1
+lines scl stuck
+TXIS
+TXIS
+TC
+RXNE 00
+STOPF
+call send ff 00 ff
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+call send f1 get 12
+lines scl stuck
+TXIS
+TC
+RXNE 5e
+RXNE ff
+RXNE 00
+RXNE b7
+BERR RXNE STOPF ff
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 00
+= put ff
+= clear STOPF
+= ok
+= start write 1
+= put f1
+= start read 12 stop
+= take 5e
+= take ff
+= take 00
+= take b7
+= off
+= error Bus
+
+call send 4c get 12
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 00
+none
+RXNE 75
+RXNE 00
+RXNE ff
+RXNE 95
+RXNE ff
+RXNE 0a
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE STOPF 2a
+= pins
+= pins back
+= on
+= start write 1
+= put 4c
+= start read 12 stop
+= take 00 *2
+= take 75
+= take 00
+= take ff
+= take 95
+= take ff
+= take 0a
+= take 00 *3
+= take 2a
+= clear STOPF
+= ok 00*2 75 00 ff 95 ff 0a 00*3 2a
+
+call get 2
+lines free
+none
+none
+BERR
+call send 00 get 2
+lines scl stuck
+TXIS
+TC
+RXNE 00
+limit
+call send ff*510
+lines free
+TXIS *254
+TXIS
+TCR
+TXIS *254
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Bus
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 255 more
+= put ff *255
+= next 255 stop
+= put ff *255
+= clear STOPF
+= ok
+
+call get 1
+lines free
+RXNE ff
+none
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 26 00 ff
+lines free
+none
+TXIS
+NACKF RXNE a8
+call send ff ff
+lines scl stuck
+limit
+call send 00 get 1
+lines free
+TXIS
+TC
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 26
+= off
+= error Nack
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send ff
+lines free
+TXIS
+none
+limit
+= pins
+= pins back
+= on
+= start write 1 stop
+= put ff
+= off
+= error Timeout
+
+call send 00 00
+lines sda 2
+TXIS
+none
+BERR STOPF
+= pins
+= clock *2
+= pins back
+= on
+= start write 2 stop
+= put 00
+= off
+= error Bus
+
+call get 2
+lines free
+none
+RXNE 00
+none
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00
+= take ff
+= clear STOPF
+= ok 00 ff
+
+call send ff get 2
+lines free
+TXIS
+none
+NACKF RXNE ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= off
+= error Nack
+
+call send 2d get 6
+lines free
+TXIS
+TC
+RXNE 06
+RXNE 00
+RXNE 00
+none
+RXNE 00
+RXNE 75
+RXNE f9
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 2d
+= start read 6 stop
+= take 06
+= take 00 *3
+= take 75
+= take f9
+= clear STOPF
+= ok 06 00*3 75 f9
+
+call send f6 00 get 3
+lines sda 0
+TXIS
+TXIS
+TC
+RXNE d5
+RXNE 04
+RXNE STOPF 00
+call send ff get 1
+lines sda 5
+TXIS
+TC
+ARLO
+= pins
+= pins back
+= on
+= start write 2
+= put f6
+= put 00
+= start read 3 stop
+= take d5
+= take 04
+= take 00
+= clear STOPF
+= ok d5 04 00
+= start write 1
+= put ff
+= start read 1 stop
+= off
+= error Bus
+
+call send 98 00 get 1
+lines sda stuck
+TXIS
+TXIS
+TC
+RXNE 37
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send d3 get 6
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 95
+RXNE ff
+NACKF
+= pins
+= pins back
+= on
+= start write 1
+= put d3
+= start read 6 stop
+= take 00
+= take 95
+= take ff
+= off
+= error Nack
+
+call send 00 get 2
+lines free
+TXIS
+TC
+RXNE 00
+RXNE STOPF 92
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take 00
+= take 92
+= clear STOPF
+= ok 00 92
+
+call send 86 00 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 00
+RXNE ff
+RXNE STOPF 6f
+= pins
+= pins back
+= on
+= start write 2
+= put 86
+= put 00
+= start read 3 stop
+= take 00
+= take ff
+= take 6f
+= clear STOPF
+= ok 00 ff 6f
+
+call send 00 get 12
+lines free
+TXIS
+ARLO BERR
+call send ff 00 get 1
+lines free
+TXIS
+TXIS
+TC
+NACKF
+call send b3 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE dc
+RXNE 00
+RXNE STOPF 0d
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 00
+= start read 1 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put b3
+= put ff
+= start read 3 stop
+= take dc
+= take 00
+= take 0d
+= clear STOPF
+= ok dc 00 0d
+
+call send 59 get 6
+lines scl stuck
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE STOPF 79
+= pins
+= pins back
+= error Bus
+
+call get 2
+lines free
+none
+RXNE ff
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff
+= take 00
+= clear STOPF
+= ok ff 00
+
+call get 1
+lines free
+RXNE 44
+STOPF
+call send 6c 4b ff
+lines free
+TXIS
+TXIS
+TXIS
+BERR RXNE STOPF ff
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 44
+= clear STOPF
+= ok 44
+= start write 3 stop
+= put 6c
+= put 4b
+= put ff
+= off
+= error Bus
+
+call send 85*257
+lines free
+TXIS *254
+TXIS
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 85 *255
+= off
+= error Nack
+
+call send 28 get 1
+lines free
+TXIS
+none
+TC
+none
+RXNE STOPF ff
+call send b2 ff
+lines free
+ARLO
+call get 1
+lines free
+none
+none
+BERR
+= pins
+= pins back
+= on
+= start write 1
+= put 28
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 2 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call get 2
+lines sda 3
+RXNE 2c
+RXNE 88
+STOPF
+call send ff get 2
+lines free
+TXIS
+TC
+none
+limit
+= pins
+= clock *3
+= pins back
+= on
+= start read 2 stop
+= take 2c
+= take 88
+= clear STOPF
+= ok 2c 88
+= start write 1
+= put ff
+= start read 2 stop
+= off
+= error Timeout
+
+call send ff get 6
+lines sda 7
+TXIS
+none
+TC
+none
+RXNE 11
+limit
+call send 74 get 6
+lines free
+TXIS
+TC
+BERR RXNE STOPF 00
+call send ff 7b get 3
+lines free
+none
+TXIS
+TXIS
+TC
+STOPF
+= pins
+= clock *7
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 11
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 1
+= put 74
+= start read 6 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 7b
+= start read 3 stop
+= off
+= error Bus
+
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE 12
+RXNE 00
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 12
+= take 00 *2
+= take ff
+= take 00 *2
+= clear STOPF
+= ok 12 00*2 ff 00*2
+
+call get 2
+lines free
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+
+call send 00 get 12
+lines free
+TXIS
+TC
+RXNE 5c
+RXNE 02
+RXNE 04
+RXNE 00
+RXNE ff
+RXNE ba
+RXNE ff
+RXNE f7
+RXNE 00
+RXNE ff
+RXNE 27
+RXNE STOPF 97
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take 5c
+= take 02
+= take 04
+= take 00
+= take ff
+= take ba
+= take ff
+= take f7
+= take 00
+= take ff
+= take 27
+= take 97
+= clear STOPF
+= ok 5c 02 04 00 ff ba ff f7 00 ff 27 97
+
+call send ff get 2
+lines sda stuck
+none
+none
+TXIS
+TC
+RXNE c0
+NACKF TXIS
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 1
+lines scl stuck
+none
+RXNE STOPF aa
+call send 00 get 1
+lines free
+TXIS
+ARLO BERR
+call send d5 get 6
+lines free
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+call send ff 8e
+lines sda 1
+TXIS
+none
+TXIS
+NACKF STOPF
+= pins
+= clock
+= pins back
+= on
+= start write 2 stop
+= put ff
+= put 8e
+= off
+= error Nack
+
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE ff
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take ff
+= off
+= error Bus
+
+call get 1
+lines sda stuck
+RXNE 00
+STOPF
+call send 1f 00 58 00 ff ff ff ff 00
+lines free
+none
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+limit
+call get 1
+lines free
+none
+NACKF STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 1f
+= put 00
+= put 58
+= put 00
+= put ff *2
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Nack
+
+call send ff get 6
+lines scl stuck
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE STOPF ff
+= pins
+= pins back
+= error Bus
+
+call send 8b ff
+lines free
+TXIS
+TXIS
+STOPF
+call send e6
+lines free
+none
+TXIS
+none
+STOPF
+call send ff ff get 3
+lines free
+none
+TXIS
+TXIS
+TC
+RXNE 00
+none
+RXNE 6a
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 8b
+= put ff
+= clear STOPF
+= ok
+= start write 1 stop
+= put e6
+= clear STOPF
+= ok
+= start write 2
+= put ff *2
+= start read 3 stop
+= take 00
+= take 6a
+= off
+= error Nack
+
+call send ff 00 get 1
+lines sda stuck
+TXIS
+TXIS
+TC
+RXNE 9b
+STOPF
+call get 2
+lines free
+RXNE d5
+ARLO
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start read 2 stop
+= take d5
+= off
+= error Bus
+
+call send 03 ff 00
+lines sda 6
+TXIS
+TXIS
+TXIS
+STOPF
+call send 1f a5 get 1
+lines free
+none
+BERR RXNE STOPF f1
+= pins
+= clock *6
+= pins back
+= on
+= start write 3 stop
+= put 03
+= put ff
+= put 00
+= clear STOPF
+= ok
+= start write 2
+= off
+= error Bus
+
+call send ff 00 get 3
+lines sda 9
+TXIS
+TXIS
+TC
+RXNE d1
+NACKF
+= pins
+= clock *9
+= pins back
+= on
+= start write 2
+= put ff
+= put 00
+= start read 3 stop
+= take d1
+= off
+= error Nack
+
+call send ff ff 61 5d cc ff 00 f8 ed
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 9 stop
+= put ff *2
+= put 61
+= put 5d
+= put cc
+= put ff
+= put 00
+= put f8
+= put ed
+= clear STOPF
+= ok
+
+call get 2
+lines free
+none
+none
+RXNE 0c
+RXNE ff
+BERR STOPF
+call send ff ff get 3
+lines free
+TXIS
+TXIS
+TC
+NACKF TXIS
+call send 00 ff 86
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 0c
+= take ff
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 3 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put ff
+= put 86
+= clear STOPF
+= ok
+
+call send 00 00 get 1
+lines sda stuck
+TXIS
+TXIS
+TC
+RXNE STOPF c7
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 1b get 2
+lines free
+TXIS
+TC
+RXNE 79
+RXNE STOPF c2
+call get 2
+lines scl stuck
+none
+none
+NACKF STOPF
+call get 1
+lines free
+BERR RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put 1b
+= start read 2 stop
+= take 79
+= take c2
+= clear STOPF
+= ok 79 c2
+= start read 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call send ff get 2
+lines free
+TXIS
+TC
+none
+NACKF RXNE ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= off
+= error Nack
+
+call send 00 get 12
+lines free
+TXIS
+none
+TC
+RXNE ff
+RXNE 01
+RXNE 00
+none
+RXNE 00
+RXNE ff
+RXNE 00
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take ff
+= take 01
+= take 00 *2
+= take ff
+= take 00
+= off
+= error Bus
+
+call send 00 00 get 1
+lines sda stuck
+none
+none
+TXIS
+TXIS
+TC
+RXNE 46
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff ae
+lines free
+TXIS
+NACKF RXNE 00
+call send 00 get 1
+lines scl stuck
+NACKF RXNE fb
+call get 2
+lines scl stuck
+RXNE 00
+RXNE 9d
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put ff
+= off
+= error Nack
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= error Bus
+
+call send 85 00 get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+none
+STOPF
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE ff
+none
+RXNE ff
+NACKF
+call send 00
+lines sda 8
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 85
+= put 00
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 1
+= put ff
+= start read 6 stop
+= take ff *4
+= off
+= error Nack
+= pins
+= clock *8
+= pins back
+= on
+= start write 1 stop
+= put 00
+= clear STOPF
+= ok
+
+call get 2
+lines sda 1
+RXNE 2b
+none
+RXNE ff
+STOPF
+call send ff
+lines sda 1
+TXIS
+NACKF STOPF
+call send 00 get 1
+lines sda 2
+TXIS
+TC
+none
+RXNE 9b
+STOPF
+= pins
+= clock
+= pins back
+= on
+= start read 2 stop
+= take 2b
+= take ff
+= clear STOPF
+= ok 2b ff
+= start write 1 stop
+= put ff
+= off
+= error Nack
+= pins
+= clock *2
+= pins back
+= on
+= start write 1
+= put 00
+= start read 1 stop
+= take 9b
+= clear STOPF
+= ok 9b
+
+call get 1
+lines free
+RXNE STOPF ff
+call send 00 bb
+lines free
+TXIS
+none
+TXIS
+none
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 2 stop
+= put 00
+= put bb
+= clear STOPF
+= ok
+
+call get 2
+lines sda 7
+RXNE 00
+RXNE STOPF 00
+= pins
+= clock *7
+= pins back
+= on
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+
+call send ff
+lines sda 9
+TXIS
+ARLO
+= pins
+= clock *9
+= pins back
+= on
+= start write 1 stop
+= put ff
+= off
+= error Bus
+
+call send 00 get 2
+lines free
+TXIS
+TC
+RXNE 21
+none
+RXNE 55
+none
+NACKF STOPF
+call send 00
+lines free
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take 21
+= take 55
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 00
+= clear STOPF
+= ok
+
+call send 0d 00 get 1
+lines free
+TXIS
+none
+none
+BERR RXNE STOPF 31
+call send e7 00 da
+lines free
+none
+NACKF
+= pins
+= pins back
+= on
+= start write 2
+= put 0d
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 3 stop
+= off
+= error Nack
+
+call send c8 00 00
+lines free
+TXIS
+TXIS
+TXIS
+none
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put c8
+= put 00 *2
+= clear STOPF
+= ok
+
+call get 2
+lines free
+RXNE 00
+RXNE 00
+STOPF
+call send 90 ff
+lines sda stuck
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+= start write 2 stop
+= put 90
+= put ff
+= clear STOPF
+= ok
+
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 00
+none
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE ff
+RXNE c7
+RXNE ff
+RXNE 9f
+RXNE 00
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take ff
+= take 00 *2
+= take ff
+= take 00
+= take ff
+= take c7
+= take ff
+= take 9f
+= take 00 *2
+= off
+= error Bus
+
+call send 00
+lines sda stuck
+TXIS
+STOPF
+call send 65 00 get 1
+lines sda 2
+TXIS
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= clock *2
+= pins back
+= on
+= start write 2
+= put 65
+= put 00
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send b5 get 1
+lines free
+TXIS
+TC
+RXNE 00
+none
+STOPF
+call send ff get 12
+lines free
+TXIS
+TC
+none
+RXNE 00
+RXNE ff
+BERR RXNE STOPF b8
+= pins
+= pins back
+= on
+= start write 1
+= put b5
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 1
+= put ff
+= start read 12 stop
+= take 00
+= take ff
+= off
+= error Bus
+
+call send 28 fc get 1
+lines sda stuck
+TXIS
+TXIS
+TC
+RXNE ff
+STOPF
+call send 95 get 6
+lines free
+ARLO
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+call get 1
+lines free
+none
+ARLO NACKF
+call send f4 get 6
+lines sda 6
+TXIS
+TC
+RXNE ff
+RXNE 58
+RXNE ff
+RXNE 00
+RXNE 00
+RXNE 00
+STOPF
+call send c0 ae
+lines free
+TXIS
+none
+none
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+= pins
+= clock *6
+= pins back
+= on
+= start write 1
+= put f4
+= start read 6 stop
+= take ff
+= take 58
+= take ff
+= take 00 *3
+= clear STOPF
+= ok ff 58 ff 00*3
+= start write 2 stop
+= put c0
+= put ae
+= clear STOPF
+= ok
+
+call get 1
+lines free
+RXNE ff
+STOPF
+call get 2
+lines free
+none
+limit
+call send 00 get 2
+lines free
+none
+TXIS
+none
+TC
+RXNE ff
+RXNE 3d
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start read 2 stop
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= take ff
+= take 3d
+= clear STOPF
+= ok ff 3d
+
+call send 00 get 1
+lines scl stuck
+TXIS
+TC
+RXNE STOPF 38
+call send ff 00
+lines scl stuck
+TXIS
+limit
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= error Bus
+
+call send 00 get 12
+lines scl stuck
+TXIS
+TC
+RXNE 13
+RXNE ff
+RXNE ff
+BERR
+call send 36
+lines free
+TXIS
+STOPF
+call send a2 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 00
+none
+RXNE ff
+RXNE b8
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1 stop
+= put 36
+= clear STOPF
+= ok
+= start write 2
+= put a2
+= put ff
+= start read 3 stop
+= take 00
+= take ff
+= take b8
+= clear STOPF
+= ok 00 ff b8
+
+call send ff get 1
+lines free
+TXIS
+TC
+none
+RXNE STOPF ff
+call send 00 00
+lines sda 6
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 2 stop
+= off
+= error Nack
+
+call send ff 62 get 1
+lines free
+BERR RXNE STOPF 27
+= pins
+= pins back
+= on
+= start write 2
+= off
+= error Bus
+
+call send ff get 800
+lines free
+TXIS
+TC
+RXNE 00 *254
+limit
+call get 2
+lines free
+NACKF RXNE 00
+call get 1
+lines free
+RXNE 36
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 255 more
+= take 00 *254
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 36
+= off
+= error Nack
+
+call send ff 0b 6c
+lines free
+TXIS
+TXIS
+TXIS
+ARLO BERR
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 0b
+= put 6c
+= off
+= error Bus
+
+call get 2
+lines free
+NACKF
+call send ff ff ff
+lines free
+none
+TXIS
+TXIS
+none
+TXIS
+STOPF
+call send 58 get 6
+lines free
+TXIS
+TC
+RXNE eb
+RXNE ff
+RXNE 5c
+RXNE 00
+RXNE 00
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start read 2 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff *3
+= clear STOPF
+= ok
+= start write 1
+= put 58
+= start read 6 stop
+= take eb
+= take ff
+= take 5c
+= take 00 *2
+= take ff
+= clear STOPF
+= ok eb ff 5c 00*2 ff
+
+call send 00 get 12
+lines free
+TXIS
+TC
+RXNE 13
+RXNE 00
+RXNE 21
+RXNE 00
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE 00
+RXNE 00
+limit
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take 13
+= take 00
+= take 21
+= take 00
+= take ff *3
+= take 00 *2
+= off
+= error Timeout
+
+call send 00 ff
+lines free
+limit
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Timeout
+
+call send f2 get 2
+lines free
+TXIS
+TC
+RXNE 55
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put f2
+= start read 2 stop
+= take 55
+= take ff
+= clear STOPF
+= ok 55 ff
+
+call send 00 00 e8 00 56 ff 00 e3 bf
+lines scl stuck
+TXIS
+NACKF STOPF
+= pins
+= pins back
+= error Bus
+
+call send 00 ff
+lines free
+none
+TXIS
+BERR RXNE STOPF 00
+call send ff
+lines sda 2
+none
+none
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= off
+= error Bus
+= pins
+= clock *2
+= pins back
+= on
+= start write 1 stop
+= off
+= error Bus
+
+call send b5
+lines sda 1
+ARLO NACKF
+call send ff get 2
+lines sda stuck
+TXIS
+TC
+RXNE ff
+RXNE STOPF 6f
+= pins
+= clock
+= pins back
+= on
+= start write 1 stop
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 00 get 1
+lines free
+TXIS
+TXIS
+TC
+none
+none
+NACKF STOPF
+call send 00
+lines free
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 2
+= put 00 *2
+= start read 1 stop
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1 stop
+= off
+= error Nack
+
+call send 00 00 00 ff 93 00 38 a0 69
+lines sda 1
+BERR STOPF
+= pins
+= clock
+= pins back
+= on
+= start write 9 stop
+= off
+= error Bus
+
+call send 33 ff get 1
+lines sda stuck
+none
+none
+TXIS
+TXIS
+TC
+RXNE STOPF ff
+call send 15 0a
+lines sda 0
+TXIS
+none
+TXIS
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 15
+= put 0a
+= clear STOPF
+= ok
+
+call send f7
+lines free
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 1 stop
+= put f7
+= clear STOPF
+= ok
+
+call send 96 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+RXNE b6
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 96
+= put ff
+= start read 3 stop
+= take ff
+= take b6
+= take ff
+= clear STOPF
+= ok ff b6 ff
+
+call send cf 00
+lines free
+TXIS
+BERR RXNE STOPF 17
+= pins
+= pins back
+= on
+= start write 2 stop
+= put cf
+= off
+= error Bus
+
+call send 00 f7 00
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+call send 00 get 2
+lines free
+TXIS
+TC
+none
+RXNE ff
+none
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put f7
+= put 00
+= clear STOPF
+= ok
+= start write 1
+= put 00
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+
+call send e9 ff df 00 48 ff ff 5e 36
+lines sda stuck
+TXIS
+TXIS
+TXIS
+NACKF TXIS
+call send bd 00
+lines sda stuck
+NACKF STOPF
+call send 80 get 1
+lines sda 3
+TXIS
+TC
+RXNE STOPF 00
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= clock *3
+= pins back
+= on
+= start write 1
+= put 80
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call send 92 00*254 get 1
+lines free
+TXIS *254
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 255
+= put 92
+= put 00 *254
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call get 2
+lines free
+none
+none
+RXNE 4a
+RXNE STOPF ff
+call send a0 00 get 3
+lines free
+none
+NACKF RXNE 37
+call get 1
+lines free
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 4a
+= take ff
+= clear STOPF
+= ok 4a ff
+= start write 2
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call send ff get 12
+lines scl stuck
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE 0d
+RXNE ff
+RXNE ff
+RXNE e5
+RXNE 00
+RXNE 00
+RXNE ff
+RXNE 00
+RXNE e8
+ARLO
+call send ff 00 get 1
+lines free
+none
+none
+TXIS
+ARLO NACKF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= off
+= error Bus
+
+call send ff get 2
+lines scl stuck
+none
+TXIS
+TC
+RXNE 00
+limit
+= pins
+= pins back
+= error Bus
+
+call get 1
+lines free
+NACKF TXIS
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Nack
+
+call send ff get 1
+lines free
+TXIS
+TC
+RXNE ff
+STOPF
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 40
+RXNE ff
+none
+RXNE 04
+RXNE 38
+none
+RXNE b6
+ARLO
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+= start write 1
+= put ff
+= start read 12 stop
+= take 00
+= take 40
+= take ff
+= take 04
+= take 38
+= take b6
+= off
+= error Bus
+
+call send ff ff
+lines scl stuck
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= error Bus
+
+call send 00 get 6
+lines free
+TXIS
+TC
+none
+none
+limit
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 6 stop
+= off
+= error Timeout
+
+call send d7 00
+lines free
+TXIS
+none
+none
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put d7
+= put 00
+= clear STOPF
+= ok
+
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE a0
+NACKF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take a0
+= off
+= error Nack
+
+call send ff get 1
+lines free
+none
+TXIS
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= off
+= error Bus
+
+call send 2a get 1
+lines sda 8
+TXIS
+TC
+RXNE STOPF 48
+call send 63 get 1
+lines scl stuck
+limit
+call send 00 get 12
+lines free
+TXIS
+TC
+RXNE 7c
+RXNE ff
+RXNE ff
+BERR
+= pins
+= clock *8
+= pins back
+= on
+= start write 1
+= put 2a
+= start read 1 stop
+= take 48
+= clear STOPF
+= ok 48
+= start write 1
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take 7c
+= take ff *2
+= off
+= error Bus
+
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 00
+RXNE 00
+none
+RXNE 5b
+RXNE ff
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take ff
+= take 00 *2
+= take 5b
+= take ff *2
+= clear STOPF
+= ok ff 00*2 5b ff*2
+
+call send 60 ff get 1
+lines free
+none
+TXIS
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 60
+= put ff
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE 79
+RXNE 00
+RXNE 00
+RXNE 50
+RXNE e4
+RXNE STOPF 00
+call send bc get 2
+lines free
+TXIS
+TC
+RXNE 22
+none
+none
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 79
+= take 00 *2
+= take 50
+= take e4
+= take 00
+= clear STOPF
+= ok 79 00*2 50 e4 00
+= start write 1
+= put bc
+= start read 2 stop
+= take 22
+= take 00
+= clear STOPF
+= ok 22 00
+
+call send 00 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 00
+none
+none
+ARLO BERR
+call send ff ff 00
+lines free
+ARLO
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put ff
+= start read 3 stop
+= take 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 3 stop
+= off
+= error Bus
+
+call send 11 get 2
+lines free
+TXIS
+TC
+RXNE 00
+BERR RXNE STOPF ff
+call send ff 00 get 3
+lines free
+BERR RXNE STOPF ff
+call send df get 1
+lines sda stuck
+TXIS
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= put 11
+= start read 2 stop
+= take 00
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 00
+none
+STOPF
+call send 78 ff get 1
+lines free
+BERR RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take ff
+= take 00
+= clear STOPF
+= ok ff 00
+= start write 2
+= off
+= error Bus
+
+call send 00 00 ff
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00 *2
+= put ff
+= clear STOPF
+= ok
+
+call send ab get 2
+lines free
+TXIS
+TC
+RXNE 36
+RXNE ff
+STOPF
+call get 2
+lines free
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put ab
+= start read 2 stop
+= take 36
+= take ff
+= clear STOPF
+= ok 36 ff
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+
+call send ff ff get 1
+lines free
+TXIS
+NACKF
+call send 73 ff
+lines free
+TXIS
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 73
+= off
+= error Bus
+
+call send 00 get 1
+lines free
+none
+limit
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Timeout
+
+call send e7 get 1
+lines free
+none
+none
+BERR
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+call send eb get 1
+lines sda stuck
+none
+TXIS
+TC
+none
+RXNE 00
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 3b 00 00 ff 44 ff ff ff ff
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+NACKF STOPF
+call send 00 get 12
+lines free
+TXIS
+TC
+RXNE ff
+none
+RXNE 6f
+RXNE ff
+RXNE 46
+RXNE 00
+RXNE e6
+BERR
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 3b
+= put 00 *2
+= put ff
+= put 44
+= put ff
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take ff
+= take 6f
+= take ff
+= take 46
+= take 00
+= take e6
+= off
+= error Bus
+
+call send ff ff
+lines free
+ARLO NACKF
+call get 1
+lines scl stuck
+ARLO BERR
+call send ff 00
+lines scl stuck
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= error Bus
+
+call send 56 00 00
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+call send ff
+lines free
+TXIS
+none
+none
+STOPF
+call send ff ff 21
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 56
+= put 00 *2
+= clear STOPF
+= ok
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+= start write 3 stop
+= put ff *2
+= put 21
+= clear STOPF
+= ok
+
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE 57
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take 57
+= take 00
+= off
+= error Bus
+
+call send 00 00 get 1
+lines free
+TXIS
+none
+none
+TXIS
+TC
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 2
+= put 00 *2
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send d8
+lines free
+TXIS
+limit
+call send ff cf
+lines free
+BERR RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1 stop
+= put d8
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Bus
+
+call get 1
+lines sda stuck
+RXNE 00
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send ff get 12
+lines free
+TXIS
+TC
+RXNE 99
+RXNE 00
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 12 stop
+= take 99
+= take 00
+= off
+= error Nack
+
+call send 00 get 2
+lines free
+none
+none
+STOPF
+call send ea c0 c7
+lines free
+none
+TXIS
+none
+TXIS
+TXIS
+STOPF
+call get 1
+lines free
+none
+RXNE 63
+none
+BERR RXNE STOPF 18
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ea
+= put c0
+= put c7
+= clear STOPF
+= ok
+= start read 1 stop
+= take 63
+= off
+= error Bus
+
+call send 00 b6*690 get 1
+lines free
+TXIS *254
+TXIS
+TCR
+TXIS *254
+TXIS
+TCR
+TXIS *180
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 255 more
+= put 00
+= put b6 *254
+= next 255 more
+= put b6 *255
+= next 181
+= put b6 *181
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 00 ff get 1
+lines free
+none
+TXIS
+TXIS
+TC
+RXNE a9
+none
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= put ff
+= start read 1 stop
+= take a9
+= clear STOPF
+= ok a9
+
+call send 64 85 get 1
+lines free
+TXIS
+none
+TXIS
+TC
+limit
+= pins
+= pins back
+= on
+= start write 2
+= put 64
+= put 85
+= start read 1 stop
+= off
+= error Timeout
+
+call send e3 ff ff
+lines free
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put e3
+= put ff *2
+= clear STOPF
+= ok
+
+call send b8 ff get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE STOPF 04
+= pins
+= pins back
+= on
+= start write 2
+= put b8
+= put ff
+= start read 1 stop
+= take 04
+= clear STOPF
+= ok 04
+
+call send 00 get 2
+lines free
+TXIS
+TC
+BERR STOPF
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 2 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+
+call send 22 00 0c ff 00 00 00 ff ff
+lines free
+TXIS
+TXIS
+TXIS
+none
+TXIS
+BERR
+call send 00 get 2
+lines sda stuck
+TXIS
+TC
+RXNE 00
+none
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 22
+= put 00
+= put 0c
+= put ff
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 get 1
+lines sda stuck
+TXIS
+TC
+none
+RXNE 7c
+none
+STOPF
+call send 00 00 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 5d
+RXNE 45
+RXNE ff
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put 00 *2
+= start read 3 stop
+= take 5d
+= take 45
+= take ff
+= clear STOPF
+= ok 5d 45 ff
+
+call send 12 00 get 1
+lines free
+none
+TXIS
+NACKF STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 12
+= off
+= error Nack
+
+call send 63 00 ff
+lines sda stuck
+none
+none
+TXIS
+TXIS
+TXIS
+NACKF STOPF
+call send ff 00 get 1
+lines free
+TXIS
+TXIS
+TC
+none
+RXNE 00
+none
+STOPF
+= pins
+= clock *9
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 00
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call get 1
+lines free
+ARLO NACKF
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call send 13 00 ff
+lines free
+TXIS
+TXIS
+ARLO NACKF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 13
+= put 00
+= off
+= error Bus
+
+call send ff da get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put da
+= start read 1 stop
+= take ff
+= off
+= error Bus
+
+call get 1
+lines free
+RXNE 7b
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 7b
+= clear STOPF
+= ok 7b
+
+call send a7 get 12
+lines free
+TXIS
+none
+none
+TC
+RXNE 54
+ARLO
+call send 68 get 6
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE 00
+RXNE ff
+limit
+call send 00 get 1
+lines sda 8
+none
+none
+BERR RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put a7
+= start read 12 stop
+= take 54
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 68
+= start read 6 stop
+= take 00 *3
+= take ff
+= off
+= error Timeout
+= pins
+= clock *8
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+call send 00 2a b6
+lines free
+TXIS
+TXIS
+limit
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= put 2a
+= off
+= error Timeout
+
+call send 00 4f
+lines free
+TXIS
+none
+none
+TXIS
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= put 4f
+= off
+= error Nack
+
+call send 37 ff
+lines free
+NACKF
+= pins
+= pins back
+= on
+= start write 2 stop
+= off
+= error Nack
+
+call send 00 ff b6 e9 e4 ff ff b3 ff
+lines free
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+call send ff get 2
+lines free
+TXIS
+BERR
+call get 1
+lines free
+none
+BERR
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 00
+= put ff
+= put b6
+= put e9
+= put e4
+= put ff *2
+= put b3
+= put ff
+= clear STOPF
+= ok
+= start write 1
+= put ff
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start read 1 stop
+= off
+= error Bus
+
+call get 766
+lines free
+RXNE 00 *254
+RXNE 00
+TCR
+RXNE 42 *254
+RXNE 42
+TCR
+RXNE 00 *254
+RXNE TCR 00
+RXNE 37 *0
+RXNE STOPF 37
+= pins
+= pins back
+= on
+= start read 255 more
+= take 00 *255
+= next 255 more
+= take 42 *255
+= next 255 more
+= take 00 *255
+= next 1 stop
+= take 37
+= clear STOPF
+= ok 00*255 42*255 00*255 37
+
+call send 36 get 6
+lines scl stuck
+BERR STOPF
+= pins
+= pins back
+= error Bus
+
+call send dd 35
+lines free
+none
+TXIS
+TXIS
+limit
+call get 2
+lines free
+RXNE ff
+RXNE ff
+STOPF
+call send ff 00 get 1
+lines scl stuck
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 2 stop
+= put dd
+= put 35
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start read 2 stop
+= take ff *2
+= clear STOPF
+= ok ff*2
+= start write 2
+= off
+= error Bus
+
+call send ff 00 3a ff ff 5f a8 ea e6
+lines sda 7
+TXIS
+TXIS
+TXIS
+TXIS
+ARLO BERR
+= pins
+= clock *7
+= pins back
+= on
+= start write 9 stop
+= put ff
+= put 00
+= put 3a
+= put ff
+= off
+= error Bus
+
+call send ff ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 2
+= put ff *2
+= start read 3 stop
+= take ff
+= take 00 *2
+= clear STOPF
+= ok ff 00*2
+
+call send 04 00 get 1
+lines free
+TXIS
+none
+none
+BERR STOPF
+call send ff get 2
+lines sda stuck
+TXIS
+TC
+RXNE 10
+RXNE 9d
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put 04
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send be get 1
+lines free
+TXIS
+TC
+RXNE be
+STOPF
+call send 00 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 38
+NACKF STOPF
+call send 2f 00 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE 4f
+none
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put be
+= start read 1 stop
+= take be
+= clear STOPF
+= ok be
+= start write 2
+= put 00
+= put ff
+= start read 3 stop
+= take 38
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put 2f
+= put 00
+= start read 3 stop
+= take 4f
+= take ff
+= off
+= error Bus
+
+call get 1
+lines free
+RXNE 27
+BERR RXNE STOPF 94
+call send 35 ff 00 00 00 00 00 62 d6
+lines free
+TXIS
+TXIS
+none
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+TXIS
+STOPF
+call send ff
+lines free
+TXIS
+limit
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 27
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 9 stop
+= put 35
+= put ff
+= put 00 *5
+= put 62
+= put d6
+= clear STOPF
+= ok
+= start write 1 stop
+= put ff
+= off
+= error Timeout
+
+call send ff b7 get 3
+lines free
+none
+TXIS
+none
+TXIS
+TC
+RXNE 00
+RXNE ff
+RXNE STOPF 00
+call send d1 00 get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE f1
+RXNE 00
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put b7
+= start read 3 stop
+= take 00
+= take ff
+= take 00
+= clear STOPF
+= ok 00 ff 00
+= start write 2
+= put d1
+= put 00
+= start read 3 stop
+= take f1
+= take 00 *2
+= clear STOPF
+= ok f1 00*2
+
+call send ff 09 get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 2
+= put ff
+= put 09
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call send 0a get 1
+lines free
+TXIS
+TC
+RXNE STOPF 00
+= pins
+= pins back
+= on
+= start write 1
+= put 0a
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+
+call send ff get 1
+lines sda 5
+TXIS
+none
+TC
+BERR STOPF
+call send 00 get 12
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE fc
+NACKF STOPF
+= pins
+= clock *5
+= pins back
+= on
+= start write 1
+= put ff
+= start read 1 stop
+= off
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put 00
+= start read 12 stop
+= take 00 *2
+= take fc
+= off
+= error Nack
+
+call send c8 get 12
+lines free
+TXIS
+TC
+RXNE 20
+RXNE ff
+RXNE 71
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE 00
+RXNE 33
+RXNE d0
+RXNE 00
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 1
+= put c8
+= start read 12 stop
+= take 20
+= take ff
+= take 71
+= take ff *4
+= take 00
+= take 33
+= take d0
+= take 00
+= take ff
+= clear STOPF
+= ok 20 ff 71 ff*4 00 33 d0 00 ff
+
+call send ff 00 ff
+lines free
+none
+none
+TXIS
+TXIS
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 00
+= put ff
+= clear STOPF
+= ok
+
+call send 13 ff get 3
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+RXNE 7f
+RXNE STOPF ff
+= pins
+= pins back
+= on
+= start write 2
+= put 13
+= put ff
+= start read 3 stop
+= take ff
+= take 7f
+= take ff
+= clear STOPF
+= ok ff 7f ff
+
+call get 1
+lines free
+RXNE STOPF 00
+call send ff
+lines free
+none
+none
+TXIS
+STOPF
+= pins
+= pins back
+= on
+= start read 1 stop
+= take 00
+= clear STOPF
+= ok 00
+= start write 1 stop
+= put ff
+= clear STOPF
+= ok
+
+call send ff get 2
+lines free
+TXIS
+TC
+RXNE ff
+NACKF STOPF
+call send 00 00 get 3
+lines free
+none
+TXIS
+BERR STOPF
+call send a7 get 1
+lines sda stuck
+none
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 2 stop
+= take ff
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start write 2
+= put 00
+= off
+= error Bus
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call send 00 ff
+lines free
+none
+TXIS
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 2 stop
+= put 00
+= off
+= error Nack
+
+call send 00 ff cb
+lines free
+TXIS
+NACKF TXIS
+= pins
+= pins back
+= on
+= start write 3 stop
+= put 00
+= off
+= error Nack
+
+call send 29
+lines scl stuck
+none
+TXIS
+none
+STOPF
+call send ff get 6
+lines free
+TXIS
+TC
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE f5
+RXNE 00
+RXNE 22
+STOPF
+= pins
+= pins back
+= error Bus
+= pins
+= pins back
+= on
+= start write 1
+= put ff
+= start read 6 stop
+= take ff *3
+= take f5
+= take 00
+= take 22
+= clear STOPF
+= ok ff*3 f5 00 22
+
+call send 00
+lines sda stuck
+none
+limit
+= pins
+= clock *9
+= pins back
+= error Bus
+
+call get 512
+lines free
+RXNE f6 *254
+STOPF
+= pins
+= pins back
+= on
+= start read 255 more
+= take f6 *254
+= off
+= error Bus
+
+call send fb 8c get 1
+lines free
+TXIS
+TXIS
+TC
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 2
+= put fb
+= put 8c
+= start read 1 stop
+= take ff
+= clear STOPF
+= ok ff
+
+call get 1
+lines sda 8
+RXNE da
+none
+none
+STOPF
+= pins
+= clock *8
+= pins back
+= on
+= start read 1 stop
+= take da
+= clear STOPF
+= ok da
+
+call send ff 5b 00
+lines free
+TXIS
+TXIS
+TXIS
+limit
+call send f6 get 12
+lines free
+TXIS
+TC
+RXNE ff
+RXNE 2a
+RXNE d0
+RXNE 00
+RXNE ed
+NACKF STOPF
+call get 2
+lines scl stuck
+RXNE ff
+RXNE 00
+STOPF
+= pins
+= pins back
+= on
+= start write 3 stop
+= put ff
+= put 5b
+= put 00
+= off
+= error Timeout
+= pins
+= pins back
+= on
+= start write 1
+= put f6
+= start read 12 stop
+= take ff
+= take 2a
+= take d0
+= take 00
+= take ed
+= off
+= error Nack
+= pins
+= pins back
+= error Bus
+
+call send 00 get 1
+lines free
+none
+none
+BERR STOPF
+= pins
+= pins back
+= on
+= start write 1
+= off
+= error Bus
+
+call send 8f get 12
+lines free
+TXIS
+TC
+RXNE 00
+RXNE 00
+RXNE e1
+RXNE ff
+RXNE ff
+RXNE 12
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE ff
+RXNE 06
+RXNE ff
+STOPF
+= pins
+= pins back
+= on
+= start write 1
+= put 8f
+= start read 12 stop
+= take 00 *2
+= take e1
+= take ff *2
+= take 12
+= take ff *4
+= take 06
+= take ff
+= clear STOPF
+= ok 00*2 e1 ff*2 12 ff*4 06 ff
+
+call send 00 00
+lines sda 3
+TXIS
+TXIS
+STOPF
+= pins
+= clock *3
+= pins back
+= on
+= start write 2 stop
+= put 00 *2
+= clear STOPF
+= ok
+
+call send c4 get 1
+lines free
+TXIS
+TC
+RXNE 00
+NACKF STOPF
+call get 2
+lines free
+none
+RXNE 00
+RXNE STOPF 00
+call get 1
+lines free
+none
+none
+RXNE STOPF be
+= pins
+= pins back
+= on
+= start write 1
+= put c4
+= start read 1 stop
+= take 00
+= off
+= error Nack
+= pins
+= pins back
+= on
+= start read 2 stop
+= take 00 *2
+= clear STOPF
+= ok 00*2
+= start read 1 stop
+= take be
+= clear STOPF
+= ok be

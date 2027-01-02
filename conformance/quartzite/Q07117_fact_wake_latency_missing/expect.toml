@@ -6,5 +6,5 @@ status = "stub"
 emitter = "quartzite"
 stage = 0
 tier = "v0"
-section = "21.1"
+section = "quartzite/1.0/10b_modes_and_sleep.md"
 message_contains = []

@@ -1,0 +1,16 @@
+# case: conformance/lithos/M00117_package_unknown/
+# 4.11 template: "`<package>` `<version>` is not in this toolchain and no `path` names it."
+# also_allow M00101: the entry has no [packages] line (reason `unpinned`); whether that is also
+# printed for an unresolvable entry is not stated (docs/spec_review/1F6TDBN/ROWS.md G5).
+schema = 1
+code = "M00117"
+slug = "package_unknown"
+emitter = "cli"
+stage = 0
+also_allow = ["M00101"]
+[[refuse]]
+at = "lithos.toml:12:1"
+message_contains = ["std.media", "99.0", "not in this toolchain"]
+witness = {}
+[accept]
+allow = []

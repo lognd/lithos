@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50302_pull_wrong/
+schema = 1
+code = "C50302"
+slug = "pull_wrong"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:7"
+message_contains = ["has no pull path", "`n`"]
+witness = { net = "n" }
+[accept]
+allow = []

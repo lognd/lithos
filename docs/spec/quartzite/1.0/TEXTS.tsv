@@ -1,0 +1,86 @@
+code	slug	text	page
+M00104	word_unknown	`<word>` is no <verb, option, board, part or code>; near: `<the nearest>`	22_the_command.md
+M00113	newer_release_needed	this project asks for <edition>, here runs <release>	22b_installing_and_later_releases.md
+M00114	board_not_written	<no <board> is plugged in; two are; <place> is another board; the chip is <other>, locked or silent; <place> is in use; page <n> reads back wrong; the words of the drive>	22a_flash_and_console.md
+M00117	package_unknown	there is no package `<name>`, neither in the project nor in lithos; near: <at most three names>	01_programs.md
+M00122	program_missing	`<cup, qz or probe-rs>` is <not beside lithos, not installed, of release <n>>	22_the_command.md
+M00125	project_invalid	<what is wrong with lithos.toml, with a folder that it names or with a file in one, in one sentence>; an unknown key of lithos.toml too, which was M00104	22_the_command.md
+M00129	open_row_denied	<n> rows are open: <each with what it lacks>	22_the_command.md
+Q03301	route_none	`<event>` belongs to `<timer>`; the duty of `<channel>` begins with an event of `<its timer>`	09_drivers.md
+Q03306	source_unknown	`<source>` is no source; near it are `<those with a similar name>`	10_tasks_and_handlers.md
+Q03501	pin_role_unavailable	`<pin>` of `<processor>` has no `<pull, mode or edge line>`; it has `<those that it has>`, or: `<those pins>` have one	08_pins.md
+Q03512	elec_spi_clock_above_max	`<part>` bears a clock of <limit>, `sck: <rate>` is faster	09b_ports_and_buses.md
+Q03517	elec_bus_rise_time	with <resistance> and <capacitance> a line of `<bus>` rises in <time>; at <speed> it has <limit>	09b_ports_and_buses.md
+Q06101	clock_baud_unreachable	`<port>` makes <rate> in place of <baud>, <percent> off; allowed are <percent>	09b_ports_and_buses.md
+Q07003	fact_duplicated_across_layers	`<fact>` stands in <file and line> already; a fact stands in one file	16_fact_files.md
+Q07010	reset_value_invalid	`<register>` needs its value after a reset, `= 0x..` or `= unknown`, that fits its fields	16_fact_files.md
+Q07011	fact_bool_spelling	`<field>` is one bit: write `true` or `false`	16_fact_files.md
+Q07104	fact_unused_pin_policy_missing	the board has `<n>` pins of `<processor>` in no net and does not say what they do; add `unused <processor>: <the modes that it has>;` to the board file	08_pins.md
+Q07119	fact_revision_id_missing	the file of `<processor>` does not say how the chip tells its revision; add `revisions { .. }`	16_fact_files.md
+Q07121	fact_clock_node_missing	`<block>` runs on `<clock>`, and no row of `clocks` has it	16_fact_files.md
+Q07122	architecture_unsupported	the tools do not know the core `<core>`; they know <list>	16_fact_files.md
+Q07206	serial_frame_missing	the claim does not say how a byte looks on the line; add `frame: .8n1`	09b_ports_and_buses.md
+Q07207	i2c_speed_missing	`<bus>` has <parts>, and nothing says how fast it runs; write `<bus>.claim(speed: 400kHz)`	09b_ports_and_buses.md
+Q07208	sck_missing	`<part>` is on SPI; write how fast its clock may be, at most <limit>: `sck: <limit>`	09b_ports_and_buses.md
+Q07211	serial_queue_missing	the program <sends or receives> through `<port>`; say how many bytes can wait: `<tx_queue or rx_queue>: 64`	09b_ports_and_buses.md
+Q07216	startup_identity_undecided	`<board>` states an identity, and the policy does not say whether the start compares it; write `startup.identity: check`	15_start_and_memory.md
+Q10207	waiver_reason_missing	`assumed(..)` does not say why; begin it with the reason, `assumed("..", expires: 2027-06)`	18_rows_and_release.md
+Q10211	waiver_expires_missing	`assumed(..)` has no end; write a month or a day behind the reason, `expires: 2027-06`	18_rows_and_release.md
+Q17203	policy_loosened_without_waiver	`<entry>` is loosened, and nobody takes responsibility for it; write `assumed("..", expires: 2027-06)` behind it	18_rows_and_release.md
+Q18212	expect_inside_program	`<name>` is inside the program, and a test looks at the board from outside: at nets, at parts and at what a function gives back	17_tests_and_bringup.md
+Q20323	borrowed_state_set_undecided	`<f>` may come in <states>: say how it goes back, for example `-> same`	07_handles.md
+Q25102	const_not_fit_destination	`<constant>` is <value>, `<place>: <T>` goes from <least> to <greatest>	03_numbers.md
+Q25304	int_runtime_slash	`<a> / <b>` has no step, because `<b>` is no constant; write `(<a> / <b>).to(<T>, .round)`, or `<a> /_ <b>` for a whole number	03_numbers.md
+Q25512	percent_sign_missing	`<a>` is a percentage and `<b>` is none: they are not added, compared or stored into each other; write <`<number times 100>%` | `<b> * 1%`, or `<b> * 100%` for a ratio | `<a> / 1%`, or `<a> / 100%` for a ratio>	03_numbers.md
+Q25514	range_invalid	`<range>` holds no value: its greater end stands in front; or an end is no whole count, or `<integer>` does not hold it	03_numbers.md
+Q25802	fallible_used_as_plain	`<e>` can also be `<none and the errors by name>`; here a plain `<T>` has to stand	06_functions_and_outcomes.md
+Q25813	error_set_undeclared	`<X>` stands in no set of errors; `error <Name> = <X>;` makes one	06_functions_and_outcomes.md
+Q34018	context_resource_not_parameter	`<context>` uses `<r>`, which is none of its parameters; add `<name>: <type>` and hand it over on its line	10_tasks_and_handlers.md
+Q34101	shared_access_outside_lock	`<x>` is shared: take a copy with `<x>.get()`, store with `<x>.set(..)`, or open it with `lock <x> { .. }`	11_sharing_and_waiting.md
+Q34123	error_dropped	`<the errors by name>` would be gone here without a trace; count it, or leave with `catch return`	06_functions_and_outcomes.md
+Q34134	shared_rmw_split	`<other>` can change `<x>` after line `<l>` has read it, and here that change would be lost; read it and set it in one `lock <x> { .. }`, or make the new value from `<x>` itself	11_sharing_and_waiting.md
+Q34303	task_watched_twice	`<task>` is watched already, line `<l>`	13_watchdog_and_age.md
+Q34401	runtime_entry_missing	`<line>` needs `<entry>` in `runtime`; write `..board.runtime` or `<entry>: <the one of the part file>`	10_tasks_and_handlers.md
+Q34402	runtime_entry_unused	nothing in this program needs `<entry>`; delete it	10_tasks_and_handlers.md
+Q37202	watchdog_missing	nobody would notice if this program stopped, for it has no `watchdog`; write `watchdog <board.watchdog> every 250ms startup 1s { watch <task>; }`, or `supervision.watchdog: optional` in the policy	13_watchdog_and_age.md
+Q37203	reset_cause_unread	the program does not ask why it was started; write `let cause = board.reset_cause;`	15_start_and_memory.md
+Q37210	task_not_watched	nobody would notice if `<source or period>` no longer started `<task>`; write `watch <task>;`	13_watchdog_and_age.md
+Q43001	claimed_twice	`board.<path>` is claimed in <place> already	07_handles.md
+Q43003	resource_complementary_pair_split	`<net>` is the second output of `<channel>`, claimed in <place>: one claim has both, `pwm(out: .., out_n: .., dead_time: ..)`	09c_bridges_steps_encoders.md
+Q43005	linear_value_used_twice	`<f>` <is or may be> gone here	07_handles.md
+Q43015	dead_time_missing	`out_n:` drives the second switch of a half bridge; say how long both are off at a change: `dead_time: 95ns..=105ns`	09c_bridges_steps_encoders.md
+Q43016	rate_unreachable	`<block>` makes no rate from <least> to <greatest> out of its clock of <clock>; the nearest is <rate>, or: the clock alone is off by up to <percent>	09_drivers.md
+Q43017	dead_time_unrepresentable	`<timer>` makes no dead time from <least> to <greatest>; the nearest is <time>	09c_bridges_steps_encoders.md
+Q43018	sample_time_too_long	`<converter>` samples for <longest> at most; `min_sample_time: <time>` is longer	09a_readings.md
+Q45301	divisor_may_be_zero	`<factor>` can be 0: it goes from <least> to <greatest>; test it before, as `if <factor> == 0 { return; }`	03_numbers.md
+Q45302	index_may_be_out_of_range	`<t>` has <n> elements, and `<i>` goes from <least> to <greatest>; or: `<x>: <T>` has no bit `<n>`, its highest is <N - 1>	05_enums_layouts_arrays.md
+Q64501	budget_estimate_exceeded	`<task, handler or lock>` can take <time> and its budget is <budget>; <time> of it are waits of the flash	24_image_and_files.md
+Q84423	extern_object_unfit	`<file>` <is built for `<processor>` | passes a `float` in other registers | is no object file or archive | has a relocation of a kind that no C compiler needs here>, and this program runs on `<processor>`; compile it with `<options>`	19_c_functions.md
+Q88001	placement_no_region	the file of `<part>` has no memory for <code or data>; it needs a `region` with <rx or rw>	24_image_and_files.md
+Q88002	placement_region_overlap	the memories `<a>` and `<b>` of `<part>` overlap from <address> to <address>	24_image_and_files.md
+Q88003	region_capacity_exceeded	`<object>` needs <n> bytes and `<memory>` has <m> left; the largest objects in it are <list>	15_start_and_memory.md
+R10101	lexical_invalid	`<text>` is no word, number or sign of the language: <a digit is missing, a zero stands in front, the text has no end, the character is not ASCII>	02_grammar.md
+R10102	reserved_word_as_name	`<word>` is a word of the language and cannot be a name	02_grammar.md
+R10104	unit_without_brackets	a unit of several parts stands in brackets: `0.8[V/A]`	02_grammar.md
+R10106	name_case_invalid	the name of a <value or type> is written `<name in the right letters>`	02_grammar.md
+R10201	syntax_unexpected	`<word>` cannot stand here; here may stand <at most five words or kinds, in the order of the grammar>	02_grammar.md
+R10205	brackets_missing	`<operator>` and `<operator>` stand in one value; say with brackets which goes first	02_grammar.md
+R10206	comparison_chained	one value has one comparison; write `<a> < <x> and <x> < <b>`	02_grammar.md
+R10207	blanks_uneven	`<operator>` has a blank on one side only; `<` and `>` have one on both	02_grammar.md
+R10210	argument_positional_after_named	`<argument>` has no name and stands behind `<name>:`	02_grammar.md
+R10211	terminator_mismatch	<`,` or `;`> stands where <a `;`, a `,` or nothing> has to stand	02_grammar.md
+R10212	word_misspelt	`<word>` is no word that can stand here; near: `<word>`	02_grammar.md
+R20102	unit_without_number	<`<unit>` alone is the type of an exact constant; here write `<unit><u16>` or another type of numbers | behind `<unit>` stands a plain number, and `<T>` has <a unit | the sign %> of its own>	04_quantities_and_time.md
+R20201	name_unresolved	nothing here is called `<name>`; near: <at most three names>	01_programs.md
+R25001	narrowing_without_mode	`<expression>` goes from <least> to <greatest>, `<place>: <T>` from <least> to <greatest>; say what happens beyond: `.sat`, `.wrap`, `.check` or `.trap`	03_numbers.md
+R25009	fixed_precision_lost	`<expression>` counts <step>, `<place>: <T>` counts <step>: not every value has a place; `.to(<T>, .round)` rounds	03_numbers.md
+R25101	intermediate_over_64	`<expression>` counts <least> to <greatest> in steps of <step>: more than 64 bits	03_numbers.md
+R25201	dimensionless_literal	`<a>` counts <unit>, and `<number>` has no unit; write `<number><unit>`	04_quantities_and_time.md
+R25301	kind_mismatch	`<a>` is <kind>, `<b>` is <kind>: they are not added, compared or stored into each other<; `<a> / 1<unit>` is the number of <unit> in it | ; `<b> * 1<unit>` puts the unit on>	03_numbers.md
+R25313	unit_unknown	no unit is called `<name>`; near: <at most three units> <| no blank stands inside the brackets of a unit: `<[V/A]>`>	04_quantities_and_time.md
+R25401	uncertainty_dropped	`<place>` has no room for the ends of `<reading>`; write `<T> +/- auto`, or take `<reading>.nominal`	09a_readings.md
+R25406	end_not_chosen	`<expression>` lies between two ends; say which one counts: `<expression>.hi` or `<expression>.lo`	09a_readings.md
+R25904	waiver_expired	`<what>` was accepted until <end>, and this release is of <day>; <what is missing again>	18_rows_and_release.md
+R25905	waiver_unused	nothing needs this waiver any more; delete it	18_rows_and_release.md
+R26344	too_many_waivers	<n> waivers stand in the program, on its board and in its packages, and the policy admits <m>: <each with its place>	18_rows_and_release.md
+T10101	skip_without_waiver	`<test>` is left out, and nobody says why; write `skip assumed("..", expires: 2027-06)`	17_tests_and_bringup.md

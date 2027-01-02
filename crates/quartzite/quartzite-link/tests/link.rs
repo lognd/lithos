@@ -559,7 +559,7 @@ fn annotation_names_no_backend() {
 }
 
 /// Foreign import is cut from slice 1 (test plan section 6): every input, an ELF header included, is
-/// refused as `Q84423 extern_relocation_unsupported` naming the block, never imported by a guess.
+/// refused as `Q84423 extern_object_unfit` naming the block, never imported by a guess.
 #[test]
 fn foreign_import_is_refused_in_slice_1() {
     let block = Symbol::new("ext");
@@ -569,7 +569,7 @@ fn foreign_import_is_refused_in_slice_1() {
         assert_eq!(d.len(), 1, "{d:?}");
         assert_eq!(d[0].code().to_string(), "Q84423");
         let row = Registry::builtin().get(d[0].code()).expect("in CODES.md");
-        assert_eq!(row.slug(), "extern_relocation_unsupported");
+        assert_eq!(row.slug(), "extern_object_unfit");
     }
 }
 

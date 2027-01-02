@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "M00129"
+slug = "open_row_denied"
+stage = 0
+emitter = "cli"
+tier = "v0"
+section = "quartzite/1.0/22_the_command.md"
+message_contains = []

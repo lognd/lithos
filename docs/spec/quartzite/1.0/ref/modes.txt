@@ -1,0 +1,3583 @@
+# nothing is open that the next mode stops: the change comes at the first tick after the event
+every control 1 deadline 1 time 0.3
+every report 4 deadline 4 time 0.5
+mode pad: on launch flight
+mode flight: stops report; on landed pad
+at 5.5 launch
+until 12
+= pad 0, flight 6; control 0-11; report 0-4
+
+# a release that is open ends first, and no stopped context begins one meanwhile
+every control 1 deadline 1 time 0.4
+every report 6 deadline 6 time 2.1
+mode pad: on launch flight
+mode flight: stops report control
+at 1.2 launch
+until 10
+= pad 0, flight 3; control 0-1; report 0
+
+# a task that is started again keeps its beat: due at 12, not at the change
+every control 1 deadline 1 time 0.1
+every report 4 deadline 4 time 0.5
+mode pad: on launch flight
+mode flight: stops report; on landed pad
+at 5.5 launch 9.5 landed
+until 14
+= pad 0, flight 6, pad 10; control 0-13; report 0-4 12
+
+# two events close together: the slow task begins once, not three times
+every log 10 deadline 10 time 0.5
+mode pad: on launch flight
+mode flight: stops log; on landed pad
+at 1.5 launch 2.5 landed 3.5 launch 4.5 landed
+until 12
+= pad 0, flight 2, pad 3, flight 4, pad 5; log 0-10
+
+# due at the tick of the change: the new mode decides
+every control 1 deadline 1 time 0.1
+every report 4 deadline 4 time 0.5
+mode pad: on launch flight
+mode flight: stops report; on landed pad
+at 3.5 launch 7.5 landed
+until 10
+= pad 0, flight 4, pad 8; control 0-9; report 0 8
+
+# an event that the active mode does not name is dropped
+every control 1 deadline 1 time 0.1
+mode pad: on launch flight
+mode flight: stops control; on landed ground
+mode ground: on launch pad
+at 1.5 landed 3.5 launch
+until 8
+= pad 0, flight 4; control 0-3
+
+# two events that the mode names: the first line counts, the other one stays for the next mode
+every control 1 deadline 1 time 0.1
+mode pad: on abort ground; on launch flight
+mode flight: stops control
+mode ground: on launch flight
+at 1.4 launch 1.6 abort
+until 6
+= pad 0, ground 2, flight 3; control 0-2
+
+# an event that comes while a mode waits: the next mode decides about it
+every control 3 deadline 3 time 1.4
+mode pad: on launch flight
+mode flight: stops control; on landed ground
+mode ground: on launch pad
+at 0.5 launch 1.2 landed
+until 10
+= pad 0, flight 2, ground 3; control 0-9
+
+# an event that the next mode does not name is dropped there
+every control 3 deadline 3 time 1.4
+mode pad: on launch flight
+mode flight: stops control
+at 0.5 launch 1.2 launch
+until 7
+= pad 0, flight 2; control 0
+
+# the release that signals the event is stopped by the next mode: it ends first
+every control 4 deadline 4 time 1.5
+signal control 2 0.2 launch
+mode pad: on launch flight
+mode flight: stops control
+until 12
+= pad 0, flight 6; control 0-4
+
+# the change waits for a handler as well
+edge btn spacing 3 deadline 3 time 0.8
+mode pad: on launch flight
+mode flight: stops btn
+at 1.6 btn 1.8 launch
+until 6
+= pad 0, flight 3; btn 1.6
+
+# an edge while its handler is stopped is forgotten; the line is open from the change on
+edge btn spacing 2 deadline 1 time 0.1
+mode pad: stops btn; on launch flight
+mode flight: on landed pad
+at 1.3 btn 2.5 launch 3.4 btn 3.7 btn 7.2 btn
+until 9
+= pad 0, flight 3; btn 3.4 7.2
+
+# the change does not open a line whose spacing is not over: entered at 1.3, opened at 7
+edge btn spacing 5 deadline 1 time 0.1
+mode pad: on launch flight
+mode flight: stops btn; on landed pad
+at 1.3 btn 1.5 launch 2.5 landed 3.4 btn 6.9 btn 7.1 btn
+until 9
+= pad 0, flight 2, pad 3; btn 1.3 7.1
+
+# a signal to a stopped task is forgotten
+event log full spacing 1 deadline 1 time 0.1
+mode pad: stops log; on launch flight
+mode flight: on landed pad
+at 1.3 full 1.5 launch 4.4 full
+until 7
+= pad 0, flight 2; log 4.4
+
+# a start that was kept for its spacing is forgotten when the task is stopped
+event log full spacing 3 deadline 1 time 0.1
+mode pad: on launch flight
+mode flight: stops log; on landed pad
+at 1.3 full 1.6 full 2.5 launch 3.5 landed 6.2 full
+until 8
+= pad 0, flight 3, pad 4; log 1.3 6.2
+
+# without a stop the kept start begins at the first tick after its spacing
+event log full spacing 2.5 deadline 1 time 0.1
+mode run:
+at 1.3 full 1.6 full 1.8 full
+until 8
+= run 0; log 1.3 4
+
+# a start that is kept in a late release begins at its end
+event log full spacing 1 deadline 1 time 1.5
+mode run:
+at 0.7 full 1.9 full
+until 6
+= run 0; log 0.7 2.2
+
+# what falls due while a release is open is left out, and the change waits for a late one too
+every slow 2 deadline 2 time 2.6
+mode pad: on launch flight
+mode flight: stops slow
+at 4.5 launch
+until 12
+= pad 0, flight 7; slow 0 4
+
+# an edge that waits for the processor when its handler is stopped never enters
+edge rx spacing 4 deadline 1 time 0.8
+edge btn spacing 4 deadline 2 time 0.1
+mode pad: on launch flight
+mode flight: stops btn; on landed pad
+at 1.5 rx 1.7 launch 1.8 btn 2.9 landed
+until 6
+= pad 0, flight 2, pad 3; rx 1.5; btn
+
+# tasks of one level do not interrupt each other; the change comes when the second is done
+every a 4 deadline 4 time 0.7
+every b 4 deadline 4 time 0.7
+mode pad: on launch flight
+mode flight: stops b
+at 0.5 launch
+until 6
+= pad 0, flight 2; a 0-4; b 0
+
+# the table counts one release of `a` for one of `b`: if `a` were due at once after the change, `b` would be late
+every a 10 deadline 10 time 3.5
+every b 11 deadline 11 time 6
+mode pad: on launch flight
+mode flight: stops a; on landed pad
+at 13.6 launch 14.4 landed
+until 24
+= pad 0, flight 14, pad 15; a 0-20; b 0-22
+
+# a variable of `control` with `on [mode.flight.entry] -> init`: the first release behind the change fills it, no other
+every control 2 deadline 2 time 0.3
+mode pad: on launch flight
+mode flight: on landed pad
+fill control flight
+at 1.5 launch 6.5 landed 9.5 launch
+until 14
+= pad 0, flight 2, pad 7, flight 10; control 0-12 fill 2 10
+
+# a release that is open across the change keeps what it has: the next one fills
+every control 1 deadline 1 time 0.2
+every slow 6 deadline 6 time 2.5
+mode pad: on launch flight
+mode flight: stops control
+fill slow flight
+at 0.5 launch
+until 14
+= pad 0, flight 1; control 0; slow 0-12 fill 6
+
+# a task that comes back at the change fills when it begins, not before
+every report 4 deadline 4 time 0.5
+mode pad: stops report; on launch flight
+mode flight: on landed pad
+fill report flight
+at 1.5 launch
+until 14
+= pad 0, flight 2; report 4-12 fill 4
+
+# its mode is over before it runs: it fills all the same
+every report 8 deadline 8 time 0.5
+mode pad: on launch flight
+mode flight: stops report; on landed ground
+mode ground: on lost pad
+fill report flight
+at 1.5 launch 3.5 landed
+until 20
+= pad 0, flight 2, ground 4; report 0-16 fill 8
+
+# two entries before it runs are one
+every report 8 deadline 8 time 0.5
+mode pad: on launch flight
+mode flight: on landed pad
+fill report flight pad
+at 1.5 launch 3.5 landed
+until 20
+= pad 0, flight 2, pad 4; report 0-16 fill 8
+
+# a handler fills at its entry, and what the signal starts too
+edge btn spacing 2 deadline 1 time 0.1
+event log go spacing 1 deadline 1 time 0.2
+signal btn 2 0.05 go
+mode pad: on launch flight
+mode flight: on landed pad
+fill btn flight
+fill log flight
+at 1.5 launch 3.4 btn 8.4 btn 12.4 btn
+until 15
+= pad 0, flight 2; btn 3.4 8.4 12.4 fill 3.4; log 8.45 fill 8.45
+
+# the first mode is not entered: its variables have their first values
+every control 2 deadline 2 time 0.3
+mode pad: on launch flight
+mode flight: on landed pad
+fill control pad
+at 1.5 launch 6.5 landed
+until 12
+= pad 0, flight 2, pad 7; control 0-10 fill 8
+
+# the mode that waits is not entered yet: what begins meanwhile fills nothing
+every control 1 deadline 1 time 0.2
+every report 9 deadline 9 time 3.43
+mode pad: on launch flight
+mode flight: stops report
+fill control flight
+at 1.2 launch
+until 9
+= pad 0, flight 5; control 0-8 fill 5; report 0
+
+every a 2 deadline 2 time 0.86
+every b 12 deadline 3.52 time 2.55
+edge c spacing 1 deadline 1 time 0.03
+signal a 7 0.04 back
+signal a 3 0.06 go
+mode m0: on back m2; on go m1
+mode m1: stops c; on back m0
+mode m2: stops a b; on go m1
+fill a m0 m2 m1
+fill c m1
+at 1.09 c 6.07 back 6.57 c 11.81 c 19.82 back
+until 20
+= m0 0, m1 5, m0 7, m2 16; a 0-12 fill 6 8; b 0-12; c 1.09 11.81 fill 11.81
+
+event a xa spacing 2.82 deadline 2.82 time 1.37
+edge b spacing 3.69 deadline 3.69 time 0.12
+signal a 4 1.32 go
+signal a 8 0.39 go
+signal b 6 0.02 go
+mode m0: on go m3
+mode m1: stops a b; on go m0
+mode m2: stops b; on go m1
+mode m3: stops a b; on go m1
+at 5.97 b 6.41 xa 8.43 xa 8.74 go 15.11 b 17.3 b 17.74 b 18.28 xa 18.64 go 20.3 b 22.22 xa 22.67 b 26.8 go
+until 30
+= m0 0, m3 9, m1 19, m0 27; a 6.41; b 5.97
+
+every a 4 deadline 3.73 time 0.26
+every b 3 deadline 3 time 1.86
+signal b 7 0.26 back
+mode m0: stops a; on lost m1
+mode m1: stops b; on lost m0
+mode m2: stops b; on back m1; on go m0
+at 0.26 go 2.9 lost 4.82 go 5.3 go 9.11 back 16.75 back
+until 20
+= m0 0, m1 3; a 4-16; b 0
+
+event a xa spacing 2 deadline 2 time 0.14
+signal a 4 0.13 go
+signal a 2 0.12 back
+mode m0: on lost m1; on back m1; on go m1
+mode m1: on go m0; on lost m0
+at 0.19 lost 0.57 go 0.94 back 1.31 back 1.72 lost 7.4 back 9.79 xa 10.84 xa
+until 12
+= m0 0, m1 1, m0 2, m1 3; a 9.79
+
+every a 1 deadline 1 time 0.28
+every b 11 deadline 11 time 5.29
+mode m0: on go m2
+mode m1: stops a b; on go m0
+mode m2: on go m1
+mode m3: stops a b; on go m0
+at 2.74 go 7.96 go 16.79 go 18.09 go 18.39 go
+until 20
+= m0 0, m2 3, m1 8, m0 17, m2 19; a 0-7 17-19; b 0
+
+every a 3 deadline 3 time 0.87
+event b xb spacing 1 deadline 1 time 0.17
+mode m0: on go m1
+mode m1: stops a; on go m0
+at 5.65 go
+until 12
+= m0 0, m1 6; a 0-3; b
+
+every a 8 deadline 6.3 time 0.91
+edge b spacing 3.24 deadline 3.24 time 0.1
+every c 5 deadline 5 time 0.54
+signal a 5 0.86 back
+mode m0: stops c; on go m1
+mode m1: stops a b c; on lost m0; on back m0; on go m2
+mode m2: stops a c; on go m1; on back m0; on lost m0
+at 0.54 back 2.94 b 3.57 lost 8.87 back
+until 12
+= m0 0; a 0-8; b 2.94; c
+
+every a 3 deadline 1.23 time 1.23
+event b xb spacing 4 deadline 2.94 time 0.96
+every c 3 deadline 3 time 1.75
+every d 8 deadline 2.28 time 0.36
+mode m0: on back m1
+mode m1: stops b c; on back m0
+at 6.45 xb
+until 12
+= m0 0; a 0-9; b 6.45; c 0 6; d 0-8
+
+event a xa spacing 4.53 deadline 4.53 time 0.3
+edge b spacing 7.32 deadline 7.32 time 0.89
+edge c spacing 4.79 deadline 4.79 time 0.1
+signal b 8 0.88 back
+mode m0: on go m1
+mode m1: stops a b; on go m2; on lost m0; on back m0
+mode m2: stops a; on lost m1
+at 4.25 go 6.83 c 8.21 xa 11.18 xa
+until 12
+= m0 0, m1 5; a; b; c 6.83
+
+every a 1 deadline 1 time 0.36
+every b 8 deadline 8 time 3.75
+mode m0: on lost m1
+mode m1: stops a b; on go m0
+mode m2: stops a b; on go m1; on back m1; on lost m1
+at 3.82 go 6.85 lost 7.34 back 8.61 lost 14.4 go 15.79 back 23.46 go 23.49 lost 26.03 go 28.67 go 29.11 go
+until 30
+= m0 0, m1 7, m0 15, m1 24, m0 27; a 0-6 15-23 27-29; b 0 16
+
+edge a spacing 4.02 deadline 1.48 time 0.49
+edge b spacing 2.99 deadline 1.52 time 0.43
+signal a 3 0.21 go
+mode m0: on go m3
+mode m1: on go m3
+mode m2: stops a; on back m3
+mode m3: stops b; on go m0
+at 0.06 b 3.67 a 3.82 b 3.86 a 4.41 b 6.86 go
+until 12
+= m0 0, m3 7; a 3.67; b 0.06 4.41
+
+every a 1 deadline 1 time 0.22
+every b 8 deadline 8 time 2.1
+signal a 7 0.13 back
+signal a 4 0.13 back
+mode m0: on go m2; on back m1
+mode m1: stops a b; on go m2; on back m0
+mode m2: stops b; on back m0
+at 0.29 back 0.62 go 1.52 go 2.81 back 2.96 go 6.48 go 13.85 go 14.06 back 14.62 go 17.48 back 19.88 go 23.04 go 25.68 back 29.36 go
+until 30
+= m0 0, m2 3, m0 4, m2 7, m0 8, m2 14, m0 15, m1 19, m2 20, m0 26; a 0-17 20-29; b 0-16
+
+event a xa spacing 8 deadline 2.7 time 2.52
+every b 1 deadline 1 time 0.24
+signal a 1 0.06 xa
+signal a 5 0.05 back
+signal b 8 0.17 xa
+mode m0: on go m1
+mode m1: stops a; on back m2
+mode m2: stops a b; on go m0
+at 2.49 go 7.31 go 7.88 back 8.04 back 9.71 go 10.27 xa 12.13 back
+until 20
+= m0 0, m1 3, m2 8, m0 10; a 10.27 19; b 0-7 10-19
+
+every a 1 deadline 1 time 0.34
+mode m0: on go m1
+mode m1: on back m0; on go m0
+at 3.22 back 8.21 back 8.29 go 9.78 back
+until 12
+= m0 0, m1 9, m0 10; a 0-11
+
+edge a spacing 1 deadline 1 time 0.62
+event b xb spacing 8.42 deadline 1 time 1
+signal b 5 0.47 back
+mode m0: on back m1; on go m1
+mode m1: stops a b; on back m0; on go m2
+mode m2: stops b; on go m0
+at 3.82 xb 9.84 go 12.7 back 17.03 xb 17.17 back 20.5 go 20.94 a 21.11 a 21.9 xb 29.12 back
+until 30
+= m0 0, m1 10, m0 13, m1 19, m2 21; a 21.11; b 3.82 17.03
+
+edge a spacing 2.08 deadline 1.14 time 0.44
+edge b spacing 3.39 deadline 1.51 time 0.72
+signal a 7 0.26 go
+signal b 7 0.62 go
+mode m0: on lost m2; on back m2
+mode m1: stops a b; on lost m0; on back m0; on go m2
+mode m2: stops b; on lost m0; on go m1
+at 1.67 go 2.09 back 2.86 go 3.13 b 5.4 a 5.78 b 8.91 a 10.79 b 18.97 go 19.52 lost 19.67 b
+until 20
+= m0 0, m2 3, m1 19; a 5.4; b
+
+edge a spacing 8.78 deadline 8.78 time 0.71
+event b xb spacing 3.81 deadline 3.81 time 0.51
+edge c spacing 6.92 deadline 6.92 time 0.45
+signal c 4 0.04 xb
+mode m0: stops b; on back m1; on go m1
+mode m1: stops a c; on go m0; on back m0
+at 1.67 a 2.9 xb 4.48 back 8.75 c 11.69 a 14.46 go 17.44 xb
+until 20
+= m0 0, m1 5, m0 15; a 1.67; b; c
+
+every a 5 deadline 5 time 0.58
+event b xb spacing 3.89 deadline 1.91 time 1.91
+event c xc spacing 3.28 deadline 3.28 time 0.39
+signal a 1 0.42 xb
+signal b 4 1.27 go
+mode m0: stops b; on back m1
+mode m1: on back m0
+at 3.69 go 6.5 go 7.63 back 7.85 xc
+until 12
+= m0 0, m1 8; a 0-10; b; c 7.85
+
+event a xa spacing 2.75 deadline 2.75 time 1.7
+every b 4 deadline 4 time 0.45
+signal b 3 0.06 xa
+mode m0: stops b; on go m1
+mode m1: stops a; on go m0
+at 2.74 xa 6.4 xa 7.85 go 8.03 xa 8.49 xa 8.73 xa 9.09 go 9.37 go 17.08 go
+until 20
+= m0 0, m1 9, m0 10, m1 18; a 2.74 6.4; b
+
+every a 8 deadline 8 time 3.96
+edge b spacing 4.59 deadline 4.59 time 0.44
+edge c spacing 12 deadline 12 time 0.09
+every d 12 deadline 6.98 time 4.45
+every e 5 deadline 3.83 time 0.15
+signal a 3 3.56 go
+signal b 4 0.06 go
+signal c 8 0.04 go
+signal d 6 3.01 go
+signal e 5 0.05 go
+signal e 7 0.15 go
+mode m0: stops b; on go m1
+mode m1: stops a d e; on go m0
+at 7.86 go 8.06 go 8.61 b 9.86 c
+until 12
+= m0 0, m1 9, m0 10; a 0; b; c 9.86; d 0; e 0-10
+
+every a 1 deadline 1 time 0.29
+every b 9 deadline 9 time 3.94
+mode m0: on go m3
+mode m1: stops b; on go m3
+mode m2: stops a; on go m0
+mode m3: stops a b; on go m1
+at 2.23 go 2.61 go 6.25 go 6.43 go 8.4 go 8.7 go 9.21 go 9.33 go 10.47 go
+until 12
+= m0 0, m3 5, m1 7, m3 9, m1 10, m3 11; a 0-2 7-8 10; b 0
+
+event a xa spacing 2 deadline 0.74 time 0.12
+event b xb spacing 8.16 deadline 8.16 time 4.33
+signal a 4 0.08 back
+signal a 3 0.1 xa
+signal b 2 1.41 go
+signal b 6 0.59 go
+mode m0: on back m2
+mode m1: stops b; on go m0; on back m2
+mode m2: stops a; on go m0
+at 1.84 go 2.36 xb 4.8 xa 7.86 xb 8.17 xa 10.76 back 17.87 xb
+until 20
+= m0 0, m2 11, m0 13; a 4.8 8.17; b 2.36 11
+
+every a 12 deadline 12 time 6.62
+every b 5 deadline 5 time 1.61
+every c 2 deadline 2 time 0.23
+every d 2 deadline 2 time 0.23
+signal a 6 0.38 go
+signal b 4 1 back
+signal b 6 1.29 back
+signal c 4 0.11 go
+signal c 2 0.19 go
+signal d 6 0.15 go
+signal d 6 0.05 go
+mode m0: stops d; on back m1
+mode m1: stops a c d; on back m0
+fill c m1 m0
+at 6.08 back 11.43 back
+until 12
+= m0 0; a 0; b 0-10; c 0-6; d
+
+event a xa spacing 8.6 deadline 8.6 time 0.25
+event b xb spacing 4.85 deadline 4.85 time 0.51
+signal a 8 0.05 xb
+signal a 4 0.1 xb
+mode m0: on back m1; on go m1
+mode m1: on back m0
+at 4.38 back 4.64 go 6.69 go 8.31 go
+until 12
+= m0 0, m1 5; a; b
+
+edge a spacing 2.72 deadline 1 time 0.16
+every b 1 deadline 1 time 0.59
+every c 12 deadline 1 time 1
+signal a 1 0.14 go
+signal a 3 0.11 back
+mode m0: stops a c; on go m2
+mode m1: stops a; on go m2; on back m0
+mode m2: on go m0; on back m1
+at 0.96 back 4.44 go 8.19 back 15.13 go 15.51 back 15.67 a 15.91 back 19.25 a 24.79 back 25.34 back 26.6 a 29.63 a 29.8 back 37.15 go 39.71 go 40.29 back 40.74 a 44.53 a
+until 45
+= m0 0, m2 5, m1 9, m2 16, m1 17, m0 26, m2 38, m0 40; a; b 0-13 15-25 27-44; c 12-24
+
+edge a spacing 3.49 deadline 1.27 time 0.64
+edge b spacing 2.55 deadline 1.1 time 0.9
+signal a 1 0.44 go
+mode m0: on back m2; on go m1
+mode m1: on go m0; on back m3
+mode m2: on go m0
+mode m3: on go m2
+at 7.36 back 7.58 go 7.91 a 8.05 back 8.59 a 8.84 go 17.12 go 22.59 a 25.76 back
+until 30
+= m0 0, m2 8, m0 9, m1 18, m3 26; a 7.91 22.59; b
+
+every a 1 deadline 1 time 0.13
+edge b spacing 8.07 deadline 6.86 time 0.04
+signal a 6 0.09 go
+signal b 4 0.04 go
+signal b 7 0.01 go
+mode m0: stops b; on go m1
+mode m1: stops a b; on go m0
+at 0.16 b 6.69 go 9.52 b 9.79 b 16.17 b 17.57 go 19.08 go 22.5 b 22.53 b
+until 30
+= m0 0, m1 6, m0 7, m1 18, m0 20; a 0-5 7-17 20-29; b
+
+every a 1 deadline 1 time 0.13
+every b 1 deadline 1 time 0.67
+signal a 8 0.07 go
+signal b 1 0.41 go
+mode m0: on go m1
+mode m1: stops b; on go m0
+fill a m0 m1
+at 0.19 go 2.53 go 2.75 go 2.95 go 3.31 go 3.86 go 6.84 go 11.85 go 12.42 go 19.57 go
+until 20
+= m0 0, m1 1, m0 3, m1 4, m0 7, m1 8, m0 12, m1 13; a 0-19 fill 1 3 4 7 8 12 13; b 0 3 7 12
+
+edge a spacing 3.7 deadline 1.68 time 0.47
+edge b spacing 4.58 deadline 1.92 time 0.9
+mode m0: on back m2; on go m1
+mode m1: stops a; on go m0; on back m0
+mode m2: stops b; on go m1; on back m0
+at 1.96 go 2.49 back 4.89 a 6.27 b 6.72 back 11.58 a 15.51 a 20.44 go 20.93 a 23.47 go 23.82 b
+until 30
+= m0 0, m1 2, m0 3, m2 8, m1 22, m0 24; a 4.89 11.58 20.93; b 6.27 23.82
+
+edge a spacing 4 deadline 1.79 time 0.79
+edge b spacing 2.24 deadline 1.52 time 0.84
+signal b 5 0.67 go
+mode m0: on go m2
+mode m1: on go m2
+mode m2: on go m1
+at 5.23 a 5.57 b 9.31 a 16.74 go 17.13 a 17.4 go 23.58 b 23.68 go 25.62 a 27.97 go
+until 30
+= m0 0, m2 17, m1 18, m2 24, m1 28; a 5.23 17.13 25.62; b 5.57 23.58
+
+every a 5 deadline 5 time 0.61
+edge b spacing 2 deadline 2 time 0.42
+every c 12 deadline 8.42 time 1.47
+signal a 5 0.39 go
+signal a 2 0.25 go
+signal b 7 0.36 go
+signal c 4 1.26 go
+mode m0: stops a; on back m1; on go m1
+mode m1: stops a b c; on back m0; on go m0
+at 4.83 b 8.63 b 10.91 b 13.72 go 13.89 b 18.38 b 19.22 b 20.45 back 23.36 back 23.82 b 28.05 b 29.71 go 29.78 go
+until 30
+= m0 0, m1 15, m0 21, m1 25; a; b 4.83 8.63 13.89 23.82; c 0-12
+
+every a 12 deadline 12 time 3.88
+edge b spacing 2.26 deadline 1.63 time 0.21
+signal a 1 3.27 back
+signal b 7 0.13 back
+mode m0: on go m2
+mode m1: stops b; on go m2
+mode m2: stops a b; on back m1
+at 3.24 go 5.53 go 5.95 b 7.59 go 8.7 back 9.22 b 12.2 back 16.13 b 18.77 b
+until 20
+= m0 0, m2 4, m1 9; a 0-12; b
+
+every a 4 deadline 1 time 0.57
+event b xb spacing 7.35 deadline 1 time 0.66
+signal a 5 0.5 lost
+mode m0: on lost m3; on back m1; on go m3
+mode m1: stops a b; on back m3; on lost m2; on go m0
+mode m2: on go m1; on back m0
+mode m3: stops a; on lost m0; on go m1; on back m1
+at 8.37 go 8.4 xb 8.43 xb 16.88 lost
+until 20
+= m0 0, m3 9, m0 17; a 0-8; b 8.4 16
+
+every a 1 deadline 1 time 0.08
+every b 14 deadline 14 time 3.36
+signal a 7 0.04 go
+mode m0: on go m1; on back m1
+mode m1: stops b; on go m2
+mode m2: stops a b; on back m3
+mode m3: on go m2; on back m0
+at 2.79 go 5.63 go
+until 12
+= m0 0, m1 4, m2 6; a 0-5; b 0
+
+edge a spacing 2 deadline 2 time 0.04
+signal a 8 0.01 go
+mode m0: stops a; on back m2; on go m2
+mode m1: on go m3
+mode m2: stops a; on back m3
+mode m3: stops a; on go m1
+at 0.48 go 3.34 a 3.45 a 3.6 a 3.7 a 3.77 a 3.9 a 4.09 a 4.42 a 4.61 a 4.84 a 4.92 a 5.61 a 7.97 go 9.27 back 17.75 back 18.71 a 19.28 a
+until 20
+= m0 0, m2 1, m3 10; a
+
+every a 1 deadline 1 time 0.04
+every b 7 deadline 7 time 2.83
+signal b 3 0.47 lost
+signal b 6 1.86 back
+mode m0: on lost m1; on go m1; on back m1
+mode m1: stops a; on go m0; on lost m0
+at 1.49 go 3.52 go 10.47 back 12.87 go 13.22 back 16.76 go 17.25 go 17.83 back 20.84 back 21.93 lost 27.6 lost 28.31 back 28.81 go
+until 30
+= m0 0, m1 2, m0 4, m1 11, m0 13, m1 14, m0 15, m1 17, m0 18, m1 21, m0 22, m1 28, m0 29; a 0-1 4-10 13 15-16 18-20 22-27 29; b 0-28
+
+every a 1 deadline 1 time 0.2
+every b 13 deadline 13 time 2.44
+mode m0: on go m1
+mode m1: stops b; on go m0
+fill a m1 m0
+at 0.3 go 0.79 go 4.46 go 4.65 go 9.37 go 12.38 go 13.54 go 21.9 go 27.04 go 27.26 go 27.83 go 28.31 go 28.41 go 28.84 go
+until 30
+= m0 0, m1 4, m0 5, m1 10, m0 13, m1 17, m0 22; a 0-29 fill 4 5 10 13 17 22; b 0-26
+
+event a xa spacing 12 deadline 1 time 0.85
+signal a 2 0.31 xa
+signal a 2 0.79 xa
+mode m0: on go m2
+mode m1: on go m2
+mode m2: stops a; on go m1
+mode m3: on go m0
+at 8.9 go 9.49 go
+until 12
+= m0 0, m2 9, m1 10; a
+
+edge a spacing 4.78 deadline 1.4 time 0.82
+edge b spacing 2.61 deadline 1.4 time 0.56
+signal a 1 0.56 go
+mode m0: on go m2
+mode m1: stops b; on go m2; on back m2
+mode m2: on go m1
+at 0.27 a 0.76 a 4.65 go 4.91 a 11.47 a
+until 12
+= m0 0, m2 1, m1 5; a 0.27 11.47; b
+
+every a 1 deadline 1 time 0.16
+every b 13 deadline 13 time 2.33
+signal a 2 0.1 back
+mode m0: on back m1; on go m1
+mode m1: stops a; on go m0; on back m0
+at 0.06 back 0.44 go 2.1 go 2.61 back 11.49 go
+until 12
+= m0 0, m1 1, m0 2, m1 3, m0 4; a 0 2 4-11; b 0
+
+every a 1 deadline 1 time 0.26
+every b 9 deadline 9 time 3.22
+signal a 5 0.08 go
+mode m0: stops b; on go m1
+mode m1: on go m0
+mode m2: stops a; on go m0
+at 0.18 go 0.48 go 2.53 go 11.39 go 11.46 go 19.67 go 23.41 go 28.6 go
+until 30
+= m0 0, m1 1, m0 3, m1 5, m0 14, m1 20, m0 24, m1 29; a 0-29; b 9
+
+event a xa spacing 4.34 deadline 4.34 time 0.16
+event b xb spacing 7.73 deadline 7.73 time 0.08
+signal a 7 0.01 go
+signal a 1 0.05 xb
+mode m0: on back m2; on go m2
+mode m1: stops b; on go m2
+mode m2: stops a b; on back m0
+at 0.52 xb 3.42 go 3.59 xa 6.86 xa 7.36 xa 10.07 back
+until 12
+= m0 0, m2 4, m0 11; a 3.59; b 0.52
+
+every a 3 deadline 1 time 0.36
+event b xb spacing 1 deadline 1 time 0.6
+every c 1 deadline 1 time 0.52
+signal b 5 0.26 xb
+signal c 5 0.27 xb
+mode m0: stops a; on go m1; on back m1
+mode m1: on back m0; on go m0
+at 4.95 xb 8.25 xb 9.41 xb 13.34 xb 15.89 back
+until 20
+= m0 0, m1 16; a 18; b 4.27 6 8.25 9.41 13.34 15; c 0-6 8-15 17-19
+
+event a xa spacing 12 deadline 11.45 time 2.58
+mode m0: on go m1; on back m2
+mode m1: stops a; on back m2; on go m2
+mode m2: stops a; on go m1; on back m0
+at 0.12 go 3.37 xa 5.39 go 5.52 xa 5.59 back 10.32 xa 10.55 xa 10.93 xa 11.05 go 15.8 xa 17.03 go 25.47 xa 25.74 go
+until 30
+= m0 0, m1 1, m2 6, m1 7, m2 12, m1 18, m2 26; a
+
+every a 1 deadline 1 time 0.32
+every b 12 deadline 12 time 3.06
+signal a 1 0.22 go
+signal a 4 0.25 go
+signal b 8 2.06 go
+signal b 8 2.47 go
+mode m0: stops a; on go m1
+mode m1: stops b; on go m0
+at 0.45 go 1.73 go 10.66 go
+until 12
+= m0 0, m1 4, m0 5, m1 11; a 4 11; b 0
+
+edge a spacing 2.9 deadline 0.74 time 0.54
+every b 1 deadline 1 time 0.12
+mode m0: on go m1; on back m2
+mode m1: stops b; on go m2; on back m2
+mode m2: stops b; on back m0
+fill a m1 m2 m0
+at 1.73 a 1.93 a 9.87 a 10.37 go
+until 12
+= m0 0, m1 11; a 1.73 9.87; b 0-10
+
+every a 1 deadline 0.85 time 0.55
+every b 4 deadline 4 time 0.38
+signal b 1 0.07 go
+mode m0: stops a; on back m2; on go m1
+mode m1: stops a b; on go m2
+mode m2: stops a b; on back m3; on go m0
+mode m3: stops b; on go m1
+fill a m2
+at 0.21 back 0.26 back 0.47 go 1.05 back 5.71 back 7.58 go 10.83 go 19.7 go
+until 20
+= m0 0, m2 1, m3 2, m1 3, m2 8, m0 11; a 2 fill 2; b 0 12-16
+
+every a 1 deadline 1 time 0.28
+every b 8 deadline 8 time 2.88
+signal a 2 0.17 go
+signal b 7 0.28 go
+mode m0: on go m2
+mode m1: stops a; on go m0
+mode m2: stops a; on go m1
+at 7.67 go 8.11 go 8.18 go 8.69 go 10.65 go 10.71 go 10.85 go
+until 12
+= m0 0, m2 2, m1 8, m0 9, m2 11; a 0-1 9-10; b 0-8
+
+edge a spacing 3.74 deadline 3.74 time 0.55
+every b 12 deadline 12 time 1.63
+signal a 3 0.25 go
+signal a 7 0.08 back
+mode m0: on back m1; on go m1
+mode m1: on go m0; on back m0
+at 3.59 a 7.38 back 10.84 back 11.05 back 11.57 back
+until 12
+= m0 0, m1 8, m0 11; a 3.59; b 0
+
+edge a spacing 8 deadline 8 time 0.18
+event b xb spacing 2.35 deadline 2.13 time 0.13
+mode m0: stops a b; on go m2; on back m2
+mode m1: stops b; on back m2
+mode m2: on go m1
+at 0.42 a 0.55 a 1.23 a 2.04 back 4.46 a 7.21 back 16.16 xb 17.31 a 17.4 a 19.97 xb 25.19 xb
+until 30
+= m0 0, m2 3; a 4.46 17.31; b 16.16 19.97 25.19
+
+every a 1 deadline 1 time 0.24
+every b 13 deadline 13 time 5.39
+signal a 7 0.24 go
+signal a 1 0.03 go
+mode m0: on go m3
+mode m1: stops a b; on go m3
+mode m2: stops a b; on go m0
+mode m3: stops b; on go m1
+at 0.39 go 3.03 go 3.36 go 3.61 go 3.75 go 6.41 go 6.86 go 7.34 go 9.05 go
+until 12
+= m0 0, m3 8, m1 9, m3 10; a 0-8 10-11; b 0
+
+every a 1 deadline 1 time 0.32
+every b 12 deadline 12 time 2.79
+signal a 3 0.28 go
+signal b 4 0.54 go
+signal b 1 0.59 back
+mode m0: stops b; on go m1; on back m1
+mode m1: stops a; on back m0; on go m0
+at 3.86 go 9.29 back
+until 12
+= m0 0, m1 3, m0 4, m1 10; a 0-2 4-9; b
+
+every a 1 deadline 1 time 0.26
+every b 12 deadline 12 time 5.93
+mode m0: stops b; on back m1
+mode m1: stops b; on go m0; on back m0
+fill a m1
+fill b m1
+at 0.09 go 0.49 back 7.71 go 8.23 go 11.76 back
+until 20
+= m0 0, m1 1, m0 8, m1 12; a 0-19 fill 1 12; b
+
+edge a spacing 3 deadline 1.9 time 0.43
+signal a 7 0.41 go
+mode m0: on go m3
+mode m1: on go m2
+mode m2: on go m3
+mode m3: stops a; on go m2
+at 0.18 go 0.75 a 1.04 a 1.62 a 7.66 a 8.11 go 10.39 a 10.51 a 10.79 a
+until 12
+= m0 0, m3 2, m2 9; a 0.75 10.39
+
+every a 1 deadline 1 time 0.13
+signal a 8 0.09 go
+mode m0: stops a; on go m1
+mode m1: stops a; on go m0
+at 1.14 go 7.59 go 14.3 go 14.4 go 21.22 go 21.52 go 21.75 go 21.83 go 27.66 go 29.25 go 35.68 go 38.35 go 42.63 go 43.47 go 43.54 go 43.84 go
+until 45
+= m0 0, m1 2, m0 8, m1 15, m0 22, m1 28, m0 30, m1 36, m0 39, m1 43, m0 44; a
+
+edge a spacing 4 deadline 2.28 time 0.08
+mode m0: on back m1
+mode m1: stops a; on back m2; on lost m2; on go m0
+mode m2: stops a; on go m0
+at 0.83 lost 7.52 lost 7.6 a 7.9 lost 12.63 back 12.83 a 13.84 a 14.07 go 16.79 a 23.51 back 32.47 a 35.73 a 37.24 a 44.39 back
+until 45
+= m0 0, m1 13, m0 15, m1 24; a 7.6 12.83
+
+edge a spacing 2.42 deadline 1.19 time 0.44
+edge b spacing 2.22 deadline 1.19 time 0.57
+signal a 8 0.18 lost
+signal a 7 0.28 lost
+mode m0: on back m1; on go m1
+mode m1: stops b; on lost m0; on back m0
+at 0.33 b 0.85 a 1.08 b 1.27 b 1.37 go 2.38 go 2.51 back 3.52 a 3.61 a 3.76 a 4.04 a 4.36 a 5.15 a 5.25 a 5.47 a 5.54 a 5.67 a 5.75 a 5.83 a 5.87 a 6.19 go 10.11 go 10.58 b 11.87 b
+until 12
+= m0 0, m1 2, m0 3, m1 7; a 0.9 4.04; b 0.33
+
+edge a spacing 5 deadline 5 time 0.84
+edge b spacing 8.38 deadline 6.65 time 0.03
+signal a 7 0.45 go
+signal b 6 0.02 go
+mode m0: on go m1
+mode m1: stops a; on go m0
+at 4.45 go 9.35 go 13.13 b 16.25 go 22.51 b 25.06 b 25.23 b 33.88 a 38.86 a 40.35 b
+until 45
+= m0 0, m1 5, m0 10, m1 17; a; b 13.13 25.06 40.35
+
+every a 4 deadline 1.49 time 0.5
+every b 5 deadline 2.96 time 0.33
+signal a 5 0.11 go
+mode m0: stops a; on go m1
+mode m1: on go m0
+at 0.46 go 0.65 go 0.82 go 2.97 go 3.3 go 3.54 go 4.08 go 11.79 go
+until 12
+= m0 0, m1 1, m0 3, m1 4, m0 5; a 4; b 0-10
+
+event a xa spacing 2.21 deadline 1.66 time 0.79
+signal a 5 0.41 back
+signal a 4 0.58 back
+mode m0: on go m1; on back m1; on lost m1
+mode m1: stops a; on back m0
+at 3.25 back 6.62 xa 7.7 back 10.11 back 10.58 go 19.45 back
+until 20
+= m0 0, m1 4, m0 8, m1 11, m0 12; a
+
+every a 1 deadline 1 time 0.59
+event b xb spacing 2 deadline 2 time 1.31
+every c 5 deadline 5 time 0.15
+signal a 2 0.32 go
+mode m0: stops a; on go m2; on back m2
+mode m1: on go m0
+mode m2: stops a; on go m1
+at 0.11 xb 3.78 xb 5.82 xb 9.13 back 11.85 xb 19.12 xb
+until 20
+= m0 0, m2 10; a; b 0.11 3.78 5.82 11.85 19.12; c 0-15
+
+every a 4 deadline 3.33 time 2.79
+every b 3 deadline 0.96 time 0.09
+every c 3 deadline 3 time 0.09
+every d 4 deadline 4 time 0.12
+edge e spacing 4.01 deadline 4.01 time 0.25
+signal a 2 0.73 go
+signal a 7 2 back
+signal c 5 0.01 back
+signal d 6 0.06 go
+signal d 8 0.01 go
+mode m0: stops d; on go m2
+mode m1: stops c d e; on go m0
+mode m2: stops a c; on go m0; on lost m0
+fill b m2 m1
+at 6.84 lost 10.07 e
+until 12
+= m0 0, m2 7, m0 8; a 0-8; b 0-9 fill 9; c 0-3 9; d; e 10.07
+
+every a 4 deadline 4 time 1.3
+every b 3 deadline 2.89 time 0.67
+every c 5 deadline 3.96 time 0.32
+every d 1 deadline 1 time 0.12
+signal a 6 0.18 go
+signal a 6 0.12 back
+signal b 6 0.21 back
+signal c 2 0.1 lost
+mode m0: on back m3; on go m2; on lost m1
+mode m1: stops b c d; on lost m2; on back m3
+mode m2: stops b c; on lost m1; on go m3
+mode m3: stops a d; on back m0
+at 0.53 go 0.82 lost 9.45 lost
+until 12
+= m0 0, m2 2, m1 3, m2 10; a 0-8; b 0; c 0; d 0-2 10-11
+
+every a 4 deadline 1 time 0.09
+edge b spacing 12 deadline 1 time 1
+mode m0: stops b; on go m2; on back m1
+mode m1: stops a; on lost m2
+mode m2: stops a; on back m0; on go m1; on lost m1
+at 0.53 b 2.18 lost 2.41 go 3.38 back 3.9 b 4.4 back 12.24 b 17.63 b
+until 20
+= m0 0, m2 3, m0 5, m1 6; a 0; b 3.9 17.63
+
+edge a spacing 3.79 deadline 3.79 time 0.03
+mode m0: stops a; on go m2; on back m2
+mode m1: on go m2
+mode m2: on go m1
+at 0.08 go 2.87 a 5.94 a 6.34 a 6.51 a 7.54 a 7.65 a 8.15 a 8.59 a 9.4 a 9.63 a
+until 12
+= m0 0, m2 1; a 2.87 7.54
+
+every a 4 deadline 4 time 2.21
+mode m0: on back m1
+mode m1: stops a; on go m0
+mode m2: on back m0
+at 0.34 back 5.64 go 6.11 back 6.7 go 8.38 back 8.43 go
+until 12
+= m0 0, m1 3, m0 6, m1 7, m0 9; a 0
+
+every a 4 deadline 1 time 0.2
+signal a 6 0.18 go
+mode m0: on lost m1
+mode m1: stops a; on go m0; on back m2; on lost m2
+mode m2: stops a; on lost m1
+at 2.19 lost 8.72 back 9.2 go 14.28 lost 17.93 go
+until 20
+= m0 0, m1 3, m2 9, m1 15, m0 18; a 0
+
+every a 1 deadline 1 time 0.08
+every b 7 deadline 7 time 2.04
+signal b 6 1.27 go
+mode m0: stops a; on back m1; on lost m2
+mode m1: stops b; on lost m2; on go m2
+mode m2: on lost m1; on back m1; on go m1
+at 1.06 back 2.12 lost 5.16 lost 10.33 lost 10.36 go 10.48 go 11.64 back 18.27 lost 19.42 lost
+until 20
+= m0 0, m1 3, m2 4, m1 6, m2 11, m1 12, m2 13, m1 19; a 3-19; b 0 14
+
+every a 1 deadline 1 time 0.13
+every b 8 deadline 8 time 3.63
+signal a 1 0.13 go
+signal a 6 0.07 back
+mode m0: on back m1; on go m1
+mode m1: on go m0; on back m0
+fill b m1
+at 1.08 back 3.23 back 3.77 go 11.36 back 11.56 back 12.38 go 12.41 go 16.74 back 17.31 back 18.69 go
+until 20
+= m0 0, m1 1, m0 2, m1 4, m0 5, m1 6, m0 12, m1 13, m0 17, m1 18, m0 19; a 0-19; b 0-16 fill 8 16
+
+event a xa spacing 4.49 deadline 4.49 time 0.06
+mode m0: on back m1
+mode m1: stops a; on go m3; on back m0
+mode m2: on go m3; on back m0
+mode m3: stops a; on go m2; on back m1
+at 2.18 go 4.62 go 4.96 back 6.54 xa 6.83 xa 7.66 xa 8.04 xa 8.62 xa 12.29 go 12.68 xa 13.77 xa 18.48 xa 19.73 back
+until 20
+= m0 0, m1 5, m3 13; a
+
+edge a spacing 3.72 deadline 1.33 time 0.39
+edge b spacing 4.27 deadline 1.97 time 0.52
+mode m0: on go m2
+mode m1: on back m2
+mode m2: stops a b; on go m1; on back m1
+at 0.22 a 0.39 b 1.7 go 6.19 back 6.52 a 6.59 go 6.86 back 7.81 back 8.48 back 9.12 a 9.23 b 11.26 a 11.78 back 17.43 back 17.57 b 17.96 b 18.27 b 23.32 a 26.08 b 27.1 b
+until 30
+= m0 0, m2 2, m1 7, m2 8, m1 9, m2 12, m1 18; a 0.22 9.12 23.32; b 0.61 9.51 18.27 26.08
+
+every a 1 deadline 1 time 0.11
+every b 9 deadline 9 time 2.09
+signal a 1 0.01 go
+signal b 5 0.96 go
+mode m0: stops a; on go m2; on back m1
+mode m1: stops a b; on go m2; on back m2
+mode m2: on go m0
+at 3.57 back 11.91 back
+until 12
+= m0 0, m1 4; a; b 0
+
+event a xa spacing 1 deadline 1 time 0.61
+edge b spacing 2.83 deadline 2.83 time 0.08
+signal a 4 0.02 xa
+signal b 2 0.07 back
+signal b 2 0.05 back
+mode m0: on go m1
+mode m1: stops a b; on go m0
+at 2.56 xa 2.69 back 10.63 xa 14.74 b
+until 20
+= m0 0; a 2.56 10.63; b 14.74
+
+every a 1 deadline 1 time 0.33
+every b 13 deadline 13 time 2.99
+mode m0: on back m1; on go m3
+mode m1: stops a b; on back m2
+mode m2: on back m0; on go m1
+mode m3: stops b; on back m0
+at 1.91 go 3.36 go 3.77 go
+until 12
+= m0 0, m3 5; a 0-11; b 0
+
+edge a spacing 4.36 deadline 1.08 time 0.72
+edge b spacing 2.93 deadline 1.23 time 0.68
+signal a 6 0.27 go
+signal b 6 0.27 back
+mode m0: stops b; on go m3; on back m3
+mode m1: on go m0; on back m0
+mode m2: on back m1
+mode m3: stops b; on lost m1
+at 0.49 a 0.73 back 9.08 back 9.67 b 10.25 a
+until 12
+= m0 0, m3 1; a 0.49 10.25; b
+
+edge a spacing 4.54 deadline 4.54 time 0.13
+edge b spacing 6.29 deadline 6.08 time 0.19
+signal b 1 0.04 go
+mode m0: on go m2
+mode m1: stops b; on go m2
+mode m2: stops a b; on go m0
+at 0.32 b 1.68 b 3.28 b 3.66 go 5.94 b 7.2 a 7.36 a 7.7 a 7.96 a 8.32 b 8.4 b 8.83 a 8.87 a 17.7 go 20.77 a 22.05 a 24.37 b 24.9 go 26.62 b 28.21 b
+until 30
+= m0 0, m2 1, m0 4, m2 18, m0 25; a 7.2; b 0.32 8.32 26.62
+
+every a 1 deadline 1 time 0.11
+every b 13 deadline 13 time 5.41
+mode m0: on go m1
+mode m1: on go m0
+at 1.28 go 1.46 go 5.83 go
+until 12
+= m0 0, m1 2, m0 6; a 0-11; b 0
+
+every a 1 deadline 1 time 0.38
+every b 14 deadline 14 time 6.53
+signal b 6 3.59 go
+mode m0: stops a; on go m1
+mode m1: stops a b; on go m0
+at 0.59 go 4.46 back 11.74 go
+until 12
+= m0 0, m1 7; a; b 0
+
+every a 1 deadline 1 time 0.38
+every b 10 deadline 10 time 2.31
+mode m0: on go m1
+mode m1: stops a; on back m2; on lost m0
+mode m2: stops a b; on lost m0; on go m3
+mode m3: on back m1
+fill b m1 m3 m2 m0
+at 0.07 go 0.21 go 0.53 lost 3.04 back 5.44 back 10.22 lost 13.07 lost 14.21 lost 16.44 back
+until 20
+= m0 0, m1 1, m2 4, m0 11; a 0 11-19; b 0
+
+edge a spacing 5 deadline 5 time 0.06
+every b 12 deadline 6.04 time 1.57
+mode m0: stops a; on go m2; on back m1
+mode m1: stops a b; on back m0
+mode m2: stops a b; on go m1; on back m1
+at 2.78 a 3.16 a 6.21 go 6.55 a 6.88 a 7.97 go 9.83 a 10.41 a 12.19 a 14.58 a 14.63 a 14.69 a 19.35 a 22.07 a 22.53 go
+until 30
+= m0 0, m2 7, m1 8; a; b 0
+
+every a 12 deadline 12 time 1.48
+edge b spacing 8 deadline 8 time 0.05
+signal a 7 0.97 go
+mode m0: on go m3
+mode m1: stops a b; on go m3
+mode m2: stops b; on go m0
+mode m3: stops a b; on go m2
+at 0.21 b 0.7 b 0.81 go 4.87 go 8.47 b 8.86 b 15.71 go 15.75 go 16.07 go 22.97 b 29.54 go
+until 30
+= m0 0, m3 2, m2 5, m0 16, m3 17; a 0-12; b 0.21
+
+every a 8 deadline 8 time 0.53
+every b 5 deadline 5 time 0.23
+signal a 8 0.18 go
+mode m0: stops b; on go m1
+mode m1: stops b; on go m3
+mode m2: stops a b; on go m3
+mode m3: stops b; on go m0
+at 1.67 go 1.78 go 2.35 go 5.54 go 13.76 go 14.23 go 21.85 go 25.1 go
+until 30
+= m0 0, m1 2, m3 3, m0 6, m1 14, m3 15, m0 22, m1 26; a 0-24; b
+
+every a 5 deadline 1 time 0.42
+every b 2 deadline 1 time 0.13
+every c 4 deadline 1 time 0.49
+signal b 6 0.1 go
+mode m0: on go m2
+mode m1: stops a b c; on go m2
+mode m2: stops b c; on go m1
+at 1.75 go 5.22 go 13.21 go 13.55 go
+until 20
+= m0 0, m2 2, m1 6, m2 14; a 0-5 15; b 0; c 0
+
+edge a spacing 4 deadline 1.94 time 0.65
+edge b spacing 4.55 deadline 1.47 time 0.88
+signal a 3 0.17 back
+mode m0: stops a; on go m1; on back m1
+mode m1: stops a; on back m0
+at 0.1 go 0.16 go 3.81 go
+until 12
+= m0 0, m1 1; a; b
+
+every a 8 deadline 8 time 1.14
+event b xb spacing 2.44 deadline 2.22 time 0.39
+signal a 7 0.59 back
+signal b 2 0.39 back
+mode m0: on back m1
+mode m1: on back m0
+at 0.25 back 3.47 xb 4.06 back 5.61 go 6.19 go 8.37 xb 14.36 xb 14.4 xb 22.49 back 26.58 go 30.64 xb 32.41 go 34.54 xb 37.59 go 39.35 xb 39.57 go 40.07 back 40.41 go 42.66 back
+until 45
+= m0 0, m1 1, m0 5, m1 9, m0 23, m1 41, m0 43; a 0-40; b 3.47 8.37 14.36 17 30.64 34.54 39.35
+
+event a xa spacing 8 deadline 6.64 time 2.31
+every b 12 deadline 12 time 0.87
+event c xc spacing 7.59 deadline 7.59 time 5.23
+signal a 5 1.69 go
+mode m0: stops a; on go m1; on back m1
+mode m1: stops c; on go m0
+at 0.09 xc 2.31 xc 2.61 xa 4.24 back 4.8 xc 5.28 xa 13.51 xc 16.79 xc 17.08 xc
+until 20
+= m0 0, m1 6; a; b 0-12; c 0.09
+
+every a 3 deadline 1 time 0.34
+edge b spacing 3 deadline 1 time 0.9
+every c 2 deadline 1 time 0.04
+signal b 3 0.51 go
+signal b 1 0.81 go
+mode m0: on go m1
+mode m1: stops b c; on go m0
+fill a m0
+at 1.49 b 4.04 b 4.32 b 5.53 b 11.45 b 13.51 b 15.97 go 16.4 go 21.46 b 24.59 b
+until 30
+= m0 0, m1 3, m0 16, m1 17; a 0-27 fill 18; b 1.49; c 0-2 16
+
+every a 1 deadline 1 time 0.08
+every b 13 deadline 13 time 5.18
+signal b 6 1.82 go
+mode m0: on go m3
+mode m1: stops a b; on back m2; on go m2
+mode m2: stops a; on go m0
+mode m3: stops a; on go m0; on back m0
+fill b m0 m2 m1
+at 3.88 go 4.15 back 4.19 back 7.55 back 9.3 go 9.59 go
+until 12
+= m0 0, m3 4, m0 5, m3 10; a 0-3 5-9; b 0
+
+edge a spacing 2 deadline 2 time 0.71
+every b 4 deadline 2.85 time 0.03
+edge c spacing 1 deadline 1 time 0.08
+signal a 7 0.5 go
+signal b 7 0.02 go
+mode m0: stops c; on go m1
+mode m1: stops a b c; on go m0
+at 0.06 c 4.65 c 5.16 c
+until 12
+= m0 0; a; b 0-8; c
+
+edge a spacing 6.03 deadline 6.03 time 0.12
+edge b spacing 5.62 deadline 5.62 time 0.04
+signal b 4 0.01 back
+mode m0: on go m2; on back m2
+mode m1: on go m0
+mode m2: stops a; on go m1; on back m0
+at 0.28 a 2.88 back 5.52 go 5.81 a 12.93 go 16.12 go 18.87 go
+until 20
+= m0 0, m2 3, m1 6, m0 13, m2 17, m1 19; a 0.28; b
+
+edge a spacing 0.93 deadline 0.48 time 0.08
+every b 8 deadline 8 time 0.13
+edge c spacing 1 deadline 1 time 0.03
+signal c 4 0.01 back
+mode m0: stops b; on go m1; on back m1
+mode m1: stops a c; on go m2
+mode m2: stops b c; on back m1
+at 1.87 back 5.46 back 9.31 back 9.82 go
+until 12
+= m0 0, m1 2, m2 10; a; b 8; c
+
+edge a spacing 7.88 deadline 7.28 time 0.35
+mode m0: on go m1; on back m1
+mode m1: stops a; on back m2
+mode m2: on go m1; on back m1
+mode m3: stops a; on back m0
+at 6.22 a 14.62 back 14.94 back 17.23 a 19.51 a
+until 20
+= m0 0, m1 15; a 6.22
+
+every a 1 deadline 1 time 0.05
+mode m0: on go m1; on back m1
+mode m1: stops a; on go m0; on back m0
+at 5.84 back 6.43 go
+until 12
+= m0 0, m1 6, m0 7; a 0-5 7-11
+
+edge a spacing 3.37 deadline 3.37 time 0.09
+signal a 5 0.05 back
+mode m0: on go m2; on back m2
+mode m1: stops a; on back m2
+mode m2: stops a; on back m3
+mode m3: on go m1; on back m0
+at 0.49 a 6.57 go 6.95 back 7.38 back 7.67 a 14.48 back 23.4 go 23.67 a 26.25 a
+until 30
+= m0 0, m2 7, m3 8, m0 15, m2 24; a 0.49 23.67
+
+every a 1 deadline 1 time 0.38
+every b 7 deadline 7 time 2.35
+signal b 2 1.12 go
+mode m0: stops a; on go m1
+mode m1: stops a; on back m0
+at 0.26 back 4.89 back 13.25 go 13.47 back 16.69 back 18.18 back 18.29 go 20.77 go 21.26 back 21.92 go 27.95 back 29.19 go 29.53 go 31.26 back 38.74 go 42.11 back 43.28 go
+until 45
+= m0 0, m1 9, m0 14, m1 19, m0 22, m1 30, m0 32, m1 39, m0 43, m1 44; a; b 0-42
+
+every a 1 deadline 0.7 time 0.41
+edge b spacing 7.16 deadline 7.16 time 0.83
+edge c spacing 1 deadline 1 time 0.03
+signal b 6 0.16 lost
+signal b 2 0.32 back
+signal c 4 0.02 go
+mode m0: on go m2
+mode m1: stops a b; on go m0; on lost m2; on back m2
+mode m2: stops a; on go m1
+at 7.22 b 16.08 b 20.32 back 24.7 go 25.7 back 25.76 b 29.92 b 32.25 c 32.72 b 34.14 lost 34.49 c 36.7 b 44.85 lost
+until 45
+= m0 0, m2 25; a 0-7 9-16 18-24; b 7.22 16.08 25.76 36.7; c 32.25 34.49
+
+event a xa spacing 8 deadline 8 time 2.51
+event b xb spacing 1 deadline 1 time 0.03
+event c xc spacing 1 deadline 1 time 0.03
+signal b 1 0.03 xb
+signal c 7 0.01 xa
+mode m0: on go m1
+mode m1: stops c; on go m0
+at 0.28 xa 3.92 xb 11.82 xb 12.38 go 12.67 xa 14.43 xa 17.53 xc 22.63 xb 25.15 xa 25.62 xa 29.77 xb
+until 30
+= m0 0, m1 13; a 0.28 12.67 21 29; b 3.92 5 11.82 22.63 29.77; c
+
+every a 12 deadline 12 time 0.94
+every b 3 deadline 3 time 0.09
+signal a 7 0.19 back
+signal a 2 0.93 back
+signal b 7 0.08 go
+mode m0: stops b; on go m2
+mode m1: stops a b; on go m2; on back m0
+mode m2: stops a b; on lost m0; on back m0; on go m0
+at 3.65 back 5.87 go
+until 12
+= m0 0, m2 6; a 0; b
+
+every a 12 deadline 11.06 time 1.05
+every b 1 deadline 1 time 0.3
+signal a 5 0.37 go
+mode m0: on go m2
+mode m1: stops a b; on go m0
+mode m2: on go m1
+at 5.74 go 9.59 go 13.6 go
+until 20
+= m0 0, m2 6, m1 10, m0 14; a 0; b 0-9 14-19
+
+every a 1 deadline 1 time 0.08
+every b 11 deadline 11 time 2.52
+signal a 4 0.03 back
+signal a 8 0.03 back
+signal b 1 2.02 back
+mode m0: on go m3
+mode m1: stops a; on back m2; on go m3
+mode m2: on go m1
+mode m3: stops b; on back m2
+fill a m1 m3
+at 1.91 go 8.85 back 12.95 back 14.69 back 14.86 back
+until 20
+= m0 0, m3 3, m2 4; a 0-19 fill 3; b 0-11
+
+edge a spacing 3.65 deadline 1.44 time 0.98
+edge b spacing 3.16 deadline 1.44 time 0.76
+signal b 6 0.42 back
+mode m0: on go m1; on lost m1
+mode m1: stops b; on go m0; on back m0
+at 0.38 b 0.42 b 0.93 b 1.49 b 1.57 b 1.74 b 3.42 go 9.55 go 14.93 back 17.87 back
+until 20
+= m0 0, m1 4, m0 10; a; b 0.38
+
+every a 1 deadline 1 time 0.24
+every b 11 deadline 11 time 4.36
+mode m0: on go m2
+mode m1: stops b; on go m0
+mode m2: on go m0
+at 8.69 go
+until 12
+= m0 0, m2 9; a 0-11; b 0-11
+
+every a 5 deadline 5 time 0.38
+edge b spacing 8 deadline 8 time 0.28
+every c 2 deadline 2 time 0.06
+signal a 8 0.11 go
+signal a 1 0.28 go
+signal b 4 0.03 go
+mode m0: stops a; on go m1
+mode m1: stops b c; on go m0
+at 1.94 go 2.18 b 3.54 go 6.42 b 10.93 b 11.53 go 15.06 b 15.65 go 15.77 b 24.37 b 25.85 go 28.28 b
+until 30
+= m0 0, m1 2, m0 4, m1 12, m0 16, m1 26; a 15; b 6.42 24.37; c 0 4-10 16-24
+
+edge a spacing 2.42 deadline 1.32 time 0.52
+edge b spacing 2.17 deadline 1.32 time 0.35
+mode m0: on go m1
+mode m1: on go m0
+at 0.16 b 0.33 a 0.65 b 1.14 b 3.56 a 4.97 a 6.8 go 9.5 go 12.85 a 13.4 a 13.79 a 13.96 b 17.81 b 21.43 a 21.91 b 27.79 a
+until 30
+= m0 0, m1 7, m0 10; a 0.51 4.97 12.85 21.43 27.79; b 0.16 13.96 17.81 21.95
+
+every a 8 deadline 8 time 0.24
+edge b spacing 4 deadline 4 time 1.07
+every c 8 deadline 6.96 time 0.55
+every d 12 deadline 6.59 time 1.22
+signal b 7 0.89 go
+signal c 3 0.3 go
+signal d 5 0.78 go
+mode m0: stops c; on go m1
+mode m1: stops c; on go m0
+mode m2: stops b c d; on go m1
+mode m3: stops b; on go m2
+fill a m1 m0 m3
+fill b m3 m1
+at 4.12 b 4.55 go 8.47 b 8.82 b 9.35 b 10.09 go
+until 12
+= m0 0, m1 5, m0 11; a 0-8 fill 8; b 4.12 9.35 fill 9.35; c; d 0
+
+every a 8 deadline 8 time 4.42
+edge b spacing 3 deadline 3 time 0.09
+signal b 5 0.02 back
+mode m0: on back m2
+mode m1: stops a b; on go m0
+mode m2: stops a b; on back m1; on go m1
+at 0.46 go 0.76 b 1.26 b 3.32 b 6.78 go 10.18 back 13.74 b 14.17 back 14.61 go
+until 20
+= m0 0, m2 13, m1 15, m0 16; a 0-16; b 0.76
+
+every a 2 deadline 2 time 0.07
+every b 1 deadline 1 time 0.03
+every c 4 deadline 4 time 1.31
+mode m0: on back m1
+mode m1: stops b c; on go m0; on back m0
+at 0.45 lost 7.27 lost 11.51 lost
+until 12
+= m0 0; a 0-10; b 0-11; c 0-8
+
+every a 1 deadline 1 time 0.11
+every b 14 deadline 14 time 3.57
+signal a 5 0.08 go
+signal a 1 0.11 back
+mode m0: on back m1
+mode m1: stops a; on back m3
+mode m2: stops a; on back m1
+mode m3: stops a b; on go m2; on back m0
+at 5.28 back 7.51 go 15.13 back 17.5 go 19.1 go 19.13 back 25.66 back 25.75 go 28.36 go
+until 30
+= m0 0, m1 1, m3 6, m2 8, m1 16, m3 20, m2 26, m1 27; a 0; b 0-28
+
+every a 12 deadline 12 time 0.21
+edge b spacing 12 deadline 12 time 0.79
+edge c spacing 5.26 deadline 5.26 time 0.17
+every d 8 deadline 6.34 time 0.96
+signal a 3 0.12 go
+signal c 7 0.11 go
+signal d 2 0.09 go
+mode m0: stops d; on go m1
+mode m1: stops c d; on go m0
+at 1.1 go 8.3 c 10.9 b 11.04 c 11.59 c 18.55 b
+until 20
+= m0 0, m1 2; a 0-12; b 10.9; c; d
+
+event a xa spacing 1 deadline 1 time 0.1
+event b xb spacing 5 deadline 5 time 0.44
+every c 1 deadline 1 time 0.15
+signal a 7 0.01 go
+signal a 7 0.03 xa
+signal b 3 0.33 xa
+signal b 5 0.44 go
+mode m0: on go m2
+mode m1: stops a c; on go m3
+mode m2: stops b; on go m3
+mode m3: on go m1
+at 3.83 xa 4.32 xa 5.78 xa 5.88 xa 10.27 go 18.6 xa 19.08 go
+until 20
+= m0 0, m2 11; a 3.83 5 6 18.6; b; c 0-19
+
+every a 1 deadline 1 time 0.32
+every b 14 deadline 14 time 4.77
+signal b 5 4.18 go
+signal b 2 0.63 back
+mode m0: stops b; on back m1; on go m2
+mode m1: on back m0
+mode m2: stops a b; on back m1
+at 7.48 back 13.04 go 15.68 back 18.23 go 18.59 back 18.9 go 19.2 go
+until 20
+= m0 0, m1 8; a 0-19; b 14
+
+event a xa spacing 8.77 deadline 8.77 time 1.45
+edge b spacing 4 deadline 2.07 time 0.19
+signal b 8 0.14 back
+signal b 1 0.13 back
+mode m0: on go m1
+mode m1: on go m0
+at 0.22 b 0.63 xa 1.76 b 1.9 b 2.04 b 2.12 b 2.41 b 2.51 b 2.91 b 4.5 back 6.22 xa 10.07 b 10.3 xa 10.42 go
+until 12
+= m0 0, m1 11; a 0.63 10; b 0.22 10.07
+
+edge a spacing 3 deadline 3 time 1.12
+every b 1 deadline 1 time 0.03
+edge c spacing 8.58 deadline 3.12 time 0.25
+signal b 7 0.03 go
+mode m0: on go m1
+mode m1: stops b c; on go m0
+at 0.28 go 0.33 a 0.79 c 4.05 c 11.49 a 13.26 c 13.84 go 14.79 go 20.06 a 20.13 a 20.59 c 22.91 go
+until 30
+= m0 0, m1 1, m0 14, m1 15, m0 23, m1 28; a 0.33 11.49 20.06; b 0 14 23-27; c
+
+event a xa spacing 1.32 deadline 1 time 0.16
+event b xb spacing 2.14 deadline 1 time 1
+event c xc spacing 8.66 deadline 1 time 1
+edge d spacing 2.96 deadline 1 time 0.07
+signal c 1 0.24 xa
+signal d 2 0.03 xa
+mode m0: stops a; on back m1; on go m1
+mode m1: stops a c; on go m2
+mode m2: stops a b c d; on back m0; on go m0
+at 6.81 d 7.19 xa 9.14 d
+until 12
+= m0 0; a; b; c; d 6.81
+
+every a 1 deadline 1 time 0.16
+every b 12 deadline 12 time 4.86
+mode m0: on go m1; on back m1
+mode m1: on go m2
+mode m2: stops b; on go m0; on back m0
+fill a m2 m1
+fill b m1
+at 1.5 go 3.64 back 3.67 go 9.58 go 9.96 back 11.45 go
+until 12
+= m0 0, m1 2, m2 6, m0 10, m1 11; a 0-11 fill 2 6 11; b 0
+
+every a 1 deadline 1 time 0.29
+every b 13 deadline 13 time 5.67
+mode m0: stops b; on go m1; on back m1
+mode m1: stops a b; on back m0
+mode m2: on back m0; on go m0
+at 1.9 back 10.28 go 10.7 back 13.03 back 13.4 back 13.56 back 13.87 back 14.3 back 23.09 back
+until 30
+= m0 0, m1 2, m0 11, m1 14, m0 15, m1 24; a 0-1 11-13 15-23; b
+
+edge a spacing 5 deadline 5 time 0.23
+edge b spacing 6.08 deadline 6.08 time 0.46
+signal a 2 0.14 back
+signal b 4 0.04 go
+signal b 3 0.13 go
+mode m0: on back m1; on go m1
+mode m1: on go m0; on back m0
+at 0.52 back 2.83 b 10.39 go 11.58 a
+until 12
+= m0 0, m1 1, m0 11; a 11.58; b 2.83
+
+every a 8 deadline 8 time 2.74
+every b 1 deadline 1 time 0.03
+every c 3 deadline 0.75 time 0.75
+mode m0: on back m1
+mode m1: stops c; on go m0; on back m0
+at 0.38 back 2.3 back 2.65 go 11.62 back 13.96 back 15.44 go 17.88 go
+until 20
+= m0 0, m1 1, m0 3, m1 4, m0 12, m1 14, m0 16; a 0-16; b 0-19; c 0-3 12 18
+
+every a 1 deadline 0.44 time 0.09
+mode m0: stops a; on go m1
+mode m1: on go m0
+mode m2: on go m1
+mode m3: on go m2
+at 2.2 go 3.85 go 4.51 go 12.39 go 12.44 go 15.85 go 17.23 go
+until 20
+= m0 0, m1 3, m0 4, m1 5, m0 13, m1 16, m0 18; a 3 5-12 16-17
+
+event a xa spacing 2.42 deadline 1.36 time 0.09
+event b xb spacing 12 deadline 12 time 5.95
+signal a 2 0.05 back
+signal b 3 4.94 xa
+signal b 1 2.42 xa
+mode m0: stops a; on back m1; on go m1
+mode m1: stops b; on lost m0; on go m0; on back m0
+at 3.45 xb 3.65 xa 6.28 go 6.47 xb 11.05 xb 12.2 back 14.23 back 15.92 xb
+until 20
+= m0 0, m1 10, m0 13, m1 15; a; b 3.45
+
+every a 12 deadline 12 time 0.32
+edge b spacing 2.44 deadline 2.44 time 0.3
+every c 2 deadline 0.64 time 0.08
+mode m0: stops a; on go m1
+mode m1: stops a c; on go m0
+at 1.15 b 1.35 b 9.18 go 12.14 go 12.37 b 12.61 go 17.08 go 17.58 b 24.56 b 28.03 b
+until 30
+= m0 0, m1 10, m0 13, m1 18; a; b 1.15 12.37 17.58 24.56 28.03; c 0-8 14-16
+
+edge a spacing 3.9 deadline 1.8 time 0.74
+edge b spacing 3.23 deadline 1.01 time 0.86
+signal b 6 0.54 go
+mode m0: on back m2
+mode m1: stops a b; on lost m3; on back m3
+mode m2: stops b; on lost m0; on go m0; on back m3
+mode m3: on back m0
+at 0.57 a 0.73 a 3.76 back 4.29 a 6.4 go 12.82 lost 12.89 go
+until 20
+= m0 0, m2 4, m0 7; a 0.57; b
+
+every a 3 deadline 1.53 time 0.26
+every b 1 deadline 1 time 0.03
+signal a 8 0.03 go
+mode m0: stops b; on go m1; on back m2
+mode m1: stops a; on back m2
+mode m2: on back m1; on go m1
+at 1.27 go 1.96 back 2.41 go 9.69 go
+until 12
+= m0 0, m1 2, m2 3, m1 10; a 0-9; b 2-11
+
+edge a spacing 4.25 deadline 3.81 time 0.58
+edge b spacing 4.18 deadline 4.18 time 0.16
+mode m0: stops a; on back m1
+mode m1: on back m0; on go m0
+at 4.77 a 5.04 back 5.32 a 5.63 a 6.05 b 6.2 a 6.56 go 6.86 a 6.95 b 7.17 back 7.54 back 7.7 a 8.12 go 8.24 a 8.46 a 8.64 a 8.8 a 8.95 a 9.21 a 9.37 a 9.54 a 9.81 a 9.9 a 10.06 a 10.26 a 10.53 go 10.92 a 11.14 a 11.33 a 11.44 a 16.38 b 16.92 back
+until 20
+= m0 0, m1 6, m0 7, m1 8, m0 9, m1 17; a 6.2; b 6.05 16.38
+
+every a 1 deadline 1 time 0.24
+every b 14 deadline 14 time 2.97
+signal a 5 0.15 go
+signal b 6 0.75 go
+mode m0: on go m1
+mode m1: stops a b; on go m0
+fill a m1
+at 8.38 go 10.86 go 11.31 go 11.77 go 14.41 go 16.28 go 19.53 go 20.04 go 23.7 go 25.65 go 28.41 go
+until 30
+= m0 0, m1 5, m0 9, m1 11, m0 12, m1 18, m0 19, m1 20, m0 21, m1 24, m0 26; a 0-4 9-10 12-14 19 21-23 26-28 fill 9 12 19 21 26; b 0-28
+
+edge a spacing 2.16 deadline 1.03 time 0.84
+edge b spacing 3.07 deadline 1.86 time 0.72
+signal a 1 0.62 back
+signal b 4 0.32 back
+signal b 4 0.34 back
+mode m0: on go m1; on back m2
+mode m1: stops b; on back m0; on go m0
+mode m2: stops b; on back m0
+at 2.28 a 2.87 b 6.92 go 8.44 a 10.16 a 11.48 go 11.66 go 15.63 go 18.63 go 22.47 b 24.74 go 24.92 a 25.36 a
+until 30
+= m0 0, m2 3; a 2.28 8.44 24.92; b
+
+every a 3 deadline 3 time 1.13
+every b 5 deadline 5 time 3.4
+signal a 7 0.45 go
+signal a 7 0.67 go
+signal b 6 0.72 go
+mode m0: stops b; on go m1; on back m1
+mode m1: stops b; on back m0
+at 3.73 go 4.25 back 11.76 go 14.56 go 14.67 go 22.24 back 29.57 go
+until 30
+= m0 0, m1 4, m0 5, m1 12, m0 23; a 0-27; b
+
+edge a spacing 2.62 deadline 1.41 time 0.63
+edge b spacing 3.24 deadline 1.41 time 0.33
+signal b 5 0.04 go
+mode m0: on go m2
+mode m1: stops a; on go m2
+mode m2: stops a; on go m1
+at 8.4 go 8.58 a 8.8 a 14.6 b 16.5 b 16.85 b 20.35 a 27.44 go 27.49 b
+until 30
+= m0 0, m2 10, m1 28; a 8.58; b 14.6 27.49
+
+every a 12 deadline 12 time 1.62
+every b 8 deadline 8 time 4.96
+every c 1 deadline 1 time 0.09
+every d 2 deadline 2 time 0.84
+signal a 6 0.6 go
+signal b 2 4.72 go
+signal c 3 0.04 go
+signal d 6 0.65 go
+mode m0: on go m1
+mode m1: stops c d; on go m0
+at 7.71 go 8.29 go 14.46 go
+until 20
+= m0 0, m1 3, m0 8, m1 9, m0 14, m1 15; a 0; b 0-16; c 0-2 8 14; d 0-2 8 14
+
+edge a spacing 4.71 deadline 1 time 0.04
+mode m0: stops a; on back m2; on go m2
+mode m1: stops a; on back m2; on go m2
+mode m2: on back m0; on go m1
+at 0.81 back 2.87 a 3.41 a 10.36 go 12.91 back 19.43 a 19.77 a
+until 20
+= m0 0, m2 1, m1 11, m2 13; a 2.87 19.43
+
+every a 8 deadline 8 time 2.13
+mode m0: on go m1
+mode m1: stops a; on back m2
+mode m2: on back m0
+mode m3: on back m1
+at 0.5 back 2.28 go 4.09 go 4.55 go 8.46 go 12.94 back 14.68 back 14.97 back 15.12 go 16.61 back 25.31 back 27.94 back
+until 30
+= m0 0, m1 3, m2 13, m0 15, m1 16, m2 17, m0 26; a 0 24
+
+every a 3 deadline 2.28 time 0.23
+mode m0: stops a; on go m2
+mode m1: on go m2; on back m0
+mode m2: stops a; on back m0; on lost m1
+at 1.5 back 9.7 back 9.83 lost
+until 12
+= m0 0; a
+
+event a xa spacing 2.38 deadline 2.38 time 0.24
+event b xb spacing 2 deadline 2 time 0.05
+mode m0: stops a; on go m1
+mode m1: on go m3; on back m3
+mode m2: stops a; on go m3; on back m0
+mode m3: stops b; on go m1; on back m0
+at 3.57 back 7.13 xb 7.71 xa
+until 12
+= m0 0; a; b 7.13
+
+every a 3 deadline 3 time 0.33
+every b 1 deadline 1 time 0.69
+edge c spacing 1 deadline 1 time 0.03
+every d 1 deadline 1 time 0.03
+signal c 3 0.01 go
+mode m0: on go m1; on back m1
+mode m1: stops a b c; on go m0
+at 1.83 c 7.16 back 14.08 back 16.64 go
+until 20
+= m0 0, m1 8, m0 17; a 0-6 18; b 0-7 17-19; c 1.83; d 0-19
+
+every a 8 deadline 8 time 4.97
+every b 5 deadline 5 time 0.16
+signal b 5 0.05 back
+mode m0: stops b; on go m2
+mode m1: stops a; on go m0
+mode m2: stops a; on go m1
+at 6.21 back 7.29 go 7.61 go 8.16 back 8.32 go 9.62 go 9.8 go 10.76 back
+until 12
+= m0 0, m2 8, m1 9, m0 10; a 0; b
+
+event a xa spacing 12 deadline 12 time 1.13
+mode m0: on back m1; on go m1
+mode m1: on back m2
+mode m2: on go m1; on back m0
+at 0.15 go 3.72 xa 3.95 xa 5.74 go 8.25 xa 9.42 xa 9.53 go 12.79 back 13.06 go 14.77 go 17.89 back 18.25 go 19.87 back 19.97 back
+until 20
+= m0 0, m1 1, m2 13, m1 14, m2 18, m1 19; a 3.72 16
+
+every a 2 deadline 2 time 0.26
+every b 8 deadline 8 time 1.09
+mode m0: stops a b; on go m3; on lost m3; on back m3
+mode m1: stops a; on lost m2; on go m2; on back m3
+mode m2: stops a b; on go m1
+mode m3: stops a; on go m0
+at 3.69 lost 11.54 lost 11.96 back 14.4 go 14.75 back 18.3 go
+until 20
+= m0 0, m3 4, m0 15, m3 19; a; b 8
+
+edge a spacing 3.72 deadline 1.94 time 0.34
+edge b spacing 4.7 deadline 1.69 time 0.92
+signal a 8 0.16 go
+mode m0: on go m1
+mode m1: stops a b; on go m0
+at 1.51 b 1.6 a 1.77 go 2.2 go 2.24 a 2.71 a 7.78 a 11.73 a
+until 12
+= m0 0, m1 3, m0 4; a 7.78; b 1.51
+
+event a xa spacing 6.22 deadline 6.22 time 0.23
+mode m0: on go m1
+mode m1: stops a; on go m0
+at 3.93 xa 4.33 xa 7.26 xa 7.79 go 8.53 go 9.06 back 9.26 xa 13.55 xa 21.31 xa 25.28 go 26.17 xa
+until 30
+= m0 0, m1 8, m0 9, m1 26; a 3.93 11 18 25
+
+every a 12 deadline 12 time 0.96
+signal a 7 0.52 back
+mode m0: stops a; on go m2
+mode m1: on go m0; on back m2
+mode m2: stops a; on go m3; on back m0
+mode m3: stops a; on back m1
+at 0.48 back 9.26 back
+until 12
+= m0 0; a
+
+every a 1 deadline 1 time 0.25
+every b 7 deadline 7 time 2.63
+mode m0: stops b; on go m1
+mode m1: stops a; on back m0; on go m0
+at 8.93 go 9.37 go
+until 12
+= m0 0, m1 9, m0 10; a 0-8 10-11; b
+
+every a 2 deadline 2 time 0.86
+every b 5 deadline 5 time 1.51
+event c xc spacing 7.96 deadline 7.96 time 0.23
+signal a 5 0.72 back
+signal b 2 1.23 back
+signal b 8 0.59 back
+signal c 3 0.12 back
+signal c 5 0.18 go
+mode m0: on go m1
+mode m1: on go m0
+at 2.09 xc 10.57 go 16.7 go
+until 20
+= m0 0, m1 11, m0 17; a 0-18; b 0-15; c 2.09
+
+every a 1 deadline 1 time 0.21
+every b 11 deadline 11 time 3.6
+mode m0: on go m1
+mode m1: stops a; on go m0
+at 2.97 go 3.04 go 5.41 go 8.56 go 10.89 go 11.26 go
+until 12
+= m0 0, m1 3, m0 4, m1 6, m0 9, m1 11; a 0-2 4-5 9-10; b 0-11
+
+event a xa spacing 3 deadline 1.63 time 0.31
+mode m0: on go m2
+mode m1: stops a; on go m0; on back m2
+mode m2: on go m1; on back m0
+at 1.65 go 4.2 back 6.19 back 7.54 xa 10.03 xa 10.79 back 18.84 xa
+until 20
+= m0 0, m2 2, m0 5; a 7.54 11 18.84
+
+every a 3 deadline 2.77 time 1.53
+edge b spacing 3 deadline 3 time 0.22
+signal b 4 0.06 go
+mode m0: on go m2
+mode m1: on go m0
+mode m2: stops b; on go m1
+mode m3: stops b; on go m1
+at 1.03 b 1.96 b 2.85 b 2.89 b 3.22 b 3.46 go 3.61 b 3.9 b 8.47 go 11.08 b 19.44 go 19.8 b
+until 20
+= m0 0, m2 4, m1 9; a 0-18; b 1.03 11.08 19.8
+
+every a 1 deadline 1 time 0.16
+every b 2 deadline 1.41 time 0.95
+signal b 5 0.43 go
+mode m0: on lost m1; on back m2; on go m1
+mode m1: stops b; on go m2
+mode m2: on lost m1
+at 0.28 back 0.4 go 2.23 lost 3.97 go 4.38 back 4.72 lost 12.85 back 15.76 go 15.89 back 21.58 go 24.91 lost 33.71 lost 36.57 go 40.19 back
+until 45
+= m0 0, m2 1, m1 4, m2 5, m1 26, m2 37; a 0-44; b 0-2 6-24 38-44
+
+every a 12 deadline 12 time 0.77
+mode m0: stops a; on back m1
+mode m1: stops a; on go m0; on back m0
+at 0.84 back 4.27 back 9.74 go 9.92 back 11.35 back 11.63 go 15.21 go 15.71 go 17.42 back 17.81 back
+until 20
+= m0 0, m1 1, m0 5, m1 10, m0 12, m1 13, m0 16, m1 18; a
+
+event a xa spacing 1 deadline 1 time 0.04
+mode m0: on go m2; on back m1
+mode m1: on go m2
+mode m2: on lost m1
+at 2.09 back 10.7 xa 18.82 xa
+until 20
+= m0 0, m1 3; a 10.7 18.82
+
+every a 3 deadline 3 time 0.04
+every b 8 deadline 7.92 time 4.96
+mode m0: stops b; on lost m3
+mode m1: stops a b; on go m3
+mode m2: stops b; on back m1; on go m1
+mode m3: on go m0
+at 0.45 lost 4.28 back 9.35 back 14.49 go 14.7 go 15.19 go 15.37 back 15.81 go 19.67 go
+until 20
+= m0 0, m3 1, m0 15; a 0-18; b 8
+
+every a 1 deadline 1 time 0.08
+every b 11 deadline 11 time 2.89
+mode m0: stops b; on go m1
+mode m1: stops a; on go m2
+mode m2: on go m0
+fill a m1 m0
+at 7.57 go 9.14 go 12.97 go
+until 20
+= m0 0, m1 8, m2 10, m0 15; a 0-7 10-19 fill 10 15; b 11
+
+every a 4 deadline 4 time 0.03
+every b 12 deadline 10.13 time 1.08
+signal b 3 0.77 back
+mode m0: on lost m1
+mode m1: stops a b; on back m0; on lost m0; on go m0
+at 5.58 go 7.68 go 7.88 go 8.47 go 10.52 lost 11.25 back 11.75 go 11.8 go 11.97 lost 13.41 back
+until 20
+= m0 0, m1 11, m0 12, m1 14, m0 15; a 0-16; b 0-12
+
+every a 4 deadline 4 time 2.6
+signal a 7 0.12 go
+mode m0: on go m3
+mode m1: stops a; on go m3
+mode m2: on go m0
+mode m3: on go m2
+at 0.4 go 3.48 go 6.16 go 6.64 go 7.21 go 12.81 go 16.22 go 22.83 go 26.5 go 31.83 go 35.03 go 41.21 go 42.76 go 43.32 go
+until 45
+= m0 0, m3 1, m2 4, m0 7, m3 8, m2 13, m0 17, m3 23, m2 25, m0 27, m3 32, m2 36, m0 42, m3 43, m2 44; a 0-44
+
+every a 2 deadline 1.64 time 0.64
+signal a 3 0.24 back
+signal a 3 0.6 back
+mode m0: on go m1; on lost m1; on back m1
+mode m1: stops a; on lost m0
+mode m2: on lost m0
+mode m3: on lost m0; on go m1; on back m2
+fill a m1
+at 3.49 go 7.28 lost 9.64 lost 9.96 lost 11.19 go 11.74 lost 13.16 lost 13.7 back 14.97 back 15.33 back
+until 20
+= m0 0, m1 4, m0 8, m1 9, m0 10, m1 12, m0 13, m1 14; a 0-2 8-10 fill 8 10
+
+every a 2 deadline 2 time 0.13
+every b 4 deadline 4 time 2.07
+every c 3 deadline 2.07 time 0.71
+mode m0: on go m1; on back m1
+mode m1: stops b; on back m0; on go m0
+at 4.09 back 4.56 go 7.41 back 7.9 back 10.66 go 11.14 go 15.68 back 18.21 go
+until 20
+= m0 0, m1 8, m0 9, m1 11, m0 12, m1 16, m0 19; a 0-18; b 0-4 12; c 0-18
+
+event a xa spacing 8 deadline 1 time 0.16
+every b 1 deadline 1 time 0.65
+every c 12 deadline 1 time 1
+signal c 5 0.19 back
+mode m0: on go m1
+mode m1: stops a b c; on go m0
+at 2.07 go 5.53 xa 5.77 back 9.29 xa 9.58 xa
+until 12
+= m0 0, m1 3; a; b 0-1; c 0
+
+every a 2 deadline 1.64 time 0.37
+event b xb spacing 8 deadline 8 time 0.17
+signal b 6 0.04 xb
+signal b 5 0.16 go
+mode m0: on go m1
+mode m1: stops a b; on go m0
+mode m2: on go m1
+at 3.74 go 4.31 xb 6.68 xb
+until 12
+= m0 0, m1 4; a 0-2; b
+
+every a 8 deadline 8 time 4.12
+every b 2 deadline 0.82 time 0.07
+signal a 8 0.27 go
+signal a 4 1.47 back
+signal b 3 0.01 go
+mode m0: on go m2
+mode m1: stops a b; on back m2
+mode m2: stops b; on back m1
+at 1.56 back 1.71 go 5.53 back 10.38 go 12.35 back 13.39 go 13.62 go 16.18 back 16.65 go 17.19 back
+until 20
+= m0 0, m2 2, m1 6, m2 13; a 0 16; b 0
+
+event a xa spacing 1 deadline 1 time 0.13
+signal a 8 0.03 go
+mode m0: on go m3; on back m1
+mode m1: on go m2; on back m0
+mode m2: stops a; on back m1; on go m0
+mode m3: stops a; on go m2
+at 3.92 xa 4.26 xa 5.34 xa 5.91 go 8.52 xa 9.49 xa 9.82 go 12.11 xa 14.45 back 19.45 go 20.68 xa 21.03 go 21.62 xa 25.28 go 27.09 back 28.69 xa
+until 30
+= m0 0, m3 6, m2 10, m1 15, m2 20, m0 22, m3 26; a 3.92 5
+
+every a 1 deadline 1 time 0.08
+every b 8 deadline 8 time 2.96
+mode m0: on go m1
+mode m1: stops b; on go m0
+fill a m1 m0
+at 0.35 go 1.16 go 3.41 go 11.55 go 13.87 go 16.64 go
+until 20
+= m0 0, m1 4, m0 5, m1 12, m0 14; a 0-19 fill 4 5 12 14; b 0-16
+
+every a 1 deadline 1 time 0.05
+every b 8 deadline 8 time 3.7
+mode m0: on go m1
+mode m1: stops b; on go m3
+mode m2: on go m0
+mode m3: on go m1
+at 0.28 go 5.39 go 5.69 go 6.15 go 6.72 go 6.96 go 9.12 go 9.49 go 14.18 go 16.18 go 16.26 go 16.85 go
+until 20
+= m0 0, m1 4, m3 6, m1 7, m3 10, m1 15, m3 17; a 0-19; b 0
+
+edge a spacing 7.74 deadline 1 time 0.12
+edge b spacing 8.12 deadline 1 time 0.04
+signal b 3 0.03 go
+mode m0: on go m1
+mode m1: on go m0
+at 3.74 b 7.46 back 10.53 a 18.41 b 18.56 go 19.51 a 22.66 a 23.08 b 23.93 back 24.22 back
+until 30
+= m0 0, m1 19; a 10.53 19.51; b 3.74 18.41
+
+every a 1 deadline 1 time 0.13
+every b 8 deadline 8 time 3.77
+signal a 7 0.11 go
+signal a 1 0.05 back
+mode m0: on back m1
+mode m1: stops a b; on back m0
+at 8.21 back 8.43 go
+until 12
+= m0 0, m1 4, m0 9; a 0 9-11; b 0
+
+edge a spacing 1 deadline 1 time 0.12
+signal a 8 0.1 back
+signal a 5 0.02 go
+mode m0: on go m1; on back m1
+mode m1: stops a; on back m0; on go m0
+at 1.93 back 4.93 a 11.42 a 13.18 a 16.07 a
+until 20
+= m0 0, m1 2; a
+
+every a 12 deadline 8.52 time 1.61
+event b xb spacing 1 deadline 0.77 time 0.31
+signal a 2 1.03 go
+signal b 7 0.07 lost
+signal b 4 0.31 lost
+mode m0: stops a; on back m1; on go m1; on lost m1
+mode m1: on back m0; on lost m0
+at 5.26 xb 5.49 xb 9.15 lost 14.49 lost 14.83 xb 18.75 back 18.93 go
+until 20
+= m0 0, m1 10, m0 15, m1 19; a 12; b 5.26 7 14.83
+
+every a 12 deadline 12 time 1.09
+every b 5 deadline 4.33 time 0.64
+mode m0: on go m1; on back m1; on lost m1
+mode m1: stops a b; on go m0
+at 0.27 back 1.82 back 2.39 go 5.43 go 5.89 go 6.85 go 8.83 back 9.85 lost 11.53 lost
+until 12
+= m0 0, m1 2, m0 3, m1 6, m0 7, m1 9; a 0; b 0-5
+
+every a 8 deadline 2.14 time 1.82
+signal a 7 1.41 back
+signal a 3 0.19 back
+mode m0: on go m2
+mode m1: on go m0
+mode m2: stops a; on go m1
+at 1.39 back 2.56 back 3.12 back 9.38 back 9.89 go 12.78 go 13.03 go 14.48 go 16.95 go
+until 20
+= m0 0, m2 10, m1 13, m0 14, m2 15, m1 17; a 0-8
+
+every a 5 deadline 5 time 1.35
+every b 3 deadline 3 time 1.49
+signal a 6 0.95 back
+signal b 4 0.71 back
+mode m0: on back m1; on go m1
+mode m1: stops a b; on go m0; on back m0
+at 0.29 back 0.56 go 8.05 go 8.5 back 16.78 go 17.4 go 17.72 go 18.35 back
+until 20
+= m0 0, m1 3, m0 4, m1 9, m0 10, m1 18, m0 19; a 0-15; b 0 6 12-15
+
+edge a spacing 3.74 deadline 1.36 time 0.32
+edge b spacing 3.86 deadline 1.01 time 0.88
+signal a 4 0.15 back
+mode m0: on back m1
+mode m1: stops a b; on back m0; on go m0
+at 0.57 go 0.78 back 5.76 go 10.74 a 12.56 b 15.36 a 16.81 back 17.18 go 20.39 b 23.93 b 24.33 go
+until 30
+= m0 0, m1 1, m0 6, m1 17, m0 18; a 10.74 15.36; b 12.56 20.39
+
+every a 1 deadline 1 time 0.45
+every b 12 deadline 7.9 time 1.42
+signal b 7 0.82 back
+signal b 7 0.75 lost
+mode m0: stops a; on lost m1; on back m1
+mode m1: stops a b; on go m0
+at 0.33 back 1.75 back 5.43 back 5.84 back 11.73 lost
+until 12
+= m0 0, m1 2; a; b 0
+
+edge a spacing 8.93 deadline 8.93 time 0.97
+every b 8 deadline 8 time 4.43
+every c 5 deadline 4.59 time 0.4
+every d 4 deadline 1.17 time 0.3
+signal d 2 0.09 go
+mode m0: on back m2; on go m1
+mode m1: stops a b; on back m2
+mode m2: stops c d; on back m1
+at 7.78 a 8.18 a 8.54 a 9.15 go
+until 12
+= m0 0, m1 6; a; b 0; c 0-10; d 0-8
+
+event a xa spacing 4.77 deadline 4.77 time 1.7
+signal a 6 0.23 xa
+mode m0: on back m2; on go m1
+mode m1: stops a; on go m0
+mode m2: on go m1; on back m1
+at 3.42 go 4.62 xa 6.48 xa
+until 12
+= m0 0, m1 4; a
+
+edge a spacing 4 deadline 3.41 time 0.1
+every b 2 deadline 1.98 time 0.26
+signal a 4 0.04 back
+signal b 7 0.08 go
+mode m0: on back m1; on go m1
+mode m1: stops a; on back m0
+at 6.75 back 6.84 a 7.11 a 11.09 a 11.39 back 14.3 a 14.74 a 17.04 a
+until 20
+= m0 0, m1 7, m0 12, m1 13; a 6.84; b 0-18
+
+every a 1 deadline 1 time 0.34
+every b 10 deadline 10 time 3.63
+mode m0: on back m2; on go m2
+mode m1: stops b; on back m0
+mode m2: stops a b; on back m3; on go m1
+mode m3: stops b; on back m0; on go m2
+at 1.62 back 1.78 back 5.08 go 10.95 go
+until 12
+= m0 0, m2 5, m1 6; a 0-1 6-11; b 0
+
+every a 3 deadline 3 time 0.22
+every b 1 deadline 0.93 time 0.13
+every c 1 deadline 1 time 0.1
+signal a 3 0.18 go
+signal a 7 0.15 go
+mode m0: stops a c; on go m2
+mode m1: stops b c; on go m0
+mode m2: stops a; on go m1
+mode m3: stops b c; on go m0
+at 8.79 go 9.34 go 17.64 go
+until 20
+= m0 0, m2 9, m1 10, m0 18; a 12-15; b 0-9 18-19; c 9
+
+event a xa spacing 8.12 deadline 8.12 time 4.02
+every b 1 deadline 0.58 time 0.07
+event c xc spacing 7.12 deadline 2.93 time 0.33
+signal a 5 0.64 go
+signal c 7 0.07 xc
+mode m0: on go m2
+mode m1: stops c; on go m0
+mode m2: on go m0
+at 3.13 xc 4.53 go 6.61 xc
+until 12
+= m0 0, m2 5; a; b 0-11; c 3.13 11
+
+event a xa spacing 1 deadline 1 time 0.23
+every b 8 deadline 1 time 0.35
+signal a 8 0.23 xa
+signal b 1 0.14 xa
+mode m0: on go m2
+mode m1: on go m2
+mode m2: stops a; on go m0
+at 0.38 go 0.93 go 1.15 xa 2.16 go 4.56 go 5.06 go 8.4 xa
+until 12
+= m0 0, m2 1, m0 3, m2 5, m0 6; a 0.14 8.4; b 0-8
+
+edge a spacing 3.48 deadline 1.52 time 0.42
+edge b spacing 2.09 deadline 1.52 time 0.7
+mode m0: on go m2; on back m3
+mode m1: stops b; on back m0
+mode m2: stops a; on go m3; on back m3
+mode m3: stops b; on back m1; on go m1
+at 2.08 back 2.29 back 10.69 go 15.29 back 17.53 b 17.64 back 20.74 a 23.34 back 26.25 a 29.77 go 35.59 back 36.15 back 36.52 b 36.81 a 37.15 back 44.69 b
+until 45
+= m0 0, m3 3, m1 11, m0 16, m3 19, m1 24, m0 36, m3 38, m1 39; a 20.74 26.25 37.22; b 17.53 36.52
+
+every a 1 deadline 1 time 0.15
+every b 9 deadline 9 time 3.83
+signal a 5 0.02 back
+signal b 3 2.68 lost
+signal b 3 0.22 back
+mode m0: stops a; on lost m1; on go m1
+mode m1: stops a b; on go m0; on back m0
+mode m2: on go m1; on back m1
+at 2.56 go 2.87 lost 10.77 go 15.03 go 15.57 lost 16.85 lost 19.07 go
+until 20
+= m0 0, m1 4, m0 5, m1 13, m0 16, m1 17; a; b 0-9
+
+edge a spacing 3 deadline 3 time 0.09
+edge b spacing 8.63 deadline 8.63 time 0.59
+every c 8 deadline 8 time 1.65
+signal a 4 0.05 go
+signal b 7 0.49 go
+mode m0: stops a; on go m1
+mode m1: stops a b c; on go m0
+mode m2: stops a; on go m0
+at 1.68 b 4.32 go 8.92 go 16.54 go 23.1 a 23.15 go 23.44 b 24.92 b 28.15 b 34.47 go 34.61 b 36.93 go 40.63 b 40.81 b
+until 45
+= m0 0, m1 5, m0 9, m1 18, m0 24, m1 36, m0 37; a; b 1.68 24.92 34.61; c 0 16-40
+
+edge a spacing 4.96 deadline 1.13 time 0.32
+edge b spacing 2.18 deadline 1.13 time 0.89
+signal a 3 0.23 go
+mode m0: on go m2
+mode m1: stops b; on go m0
+mode m2: stops b; on go m0
+at 7.25 go 7.76 a 7.9 b 8.12 a 9.76 a 15.44 b 16.14 b
+until 20
+= m0 0, m2 8; a 7.76; b
+
+edge a spacing 5 deadline 5 time 0.16
+edge b spacing 5 deadline 1.59 time 0.07
+every c 4 deadline 4 time 0.43
+signal c 3 0.2 back
+mode m0: stops c; on go m1
+mode m1: stops a; on go m0
+at 2.76 go 2.86 back 5.77 back 10.6 back 11.15 go 11.51 go 12.03 a 14.85 go 17.3 b 19.36 a 19.96 b
+until 20
+= m0 0, m1 3, m0 12, m1 15; a 12.03; b 17.3; c 4-8 16
+
+every a 3 deadline 3 time 0.92
+edge b spacing 3 deadline 3 time 0.16
+signal a 2 0.48 back
+mode m0: on back m2
+mode m1: stops a; on back m0
+mode m2: stops a; on go m1; on back m1
+at 0.42 b 3.27 go 11.76 back 17.73 b
+until 20
+= m0 0, m2 4, m1 12; a 0-3; b 0.42 17.73
+
+edge a spacing 2.09 deadline 1.19 time 0.75
+edge b spacing 2.72 deadline 1.19 time 0.91
+mode m0: on go m1; on back m1; on lost m1
+mode m1: stops b; on go m0; on lost m0; on back m0
+at 2.47 go 5.58 a 9.42 go 9.86 b 10.55 a 10.61 lost 10.93 b 14.78 a 20.31 b 20.52 a 27.19 b 30.97 a 31.04 b 34.96 b 42.47 lost 43.96 go 44.19 b
+until 45
+= m0 0, m1 3, m0 10, m1 11, m0 43, m1 44; a 5.58 10.55 14.78 20.52 30.97; b
+
+edge a spacing 4.27 deadline 1.59 time 0.96
+edge b spacing 3.2 deadline 1.39 time 0.85
+signal a 3 0.7 back
+signal b 3 0.85 go
+mode m0: on back m2
+mode m1: stops a b; on back m2; on go m2
+mode m2: stops a; on go m1
+at 0.2 b 8.65 b 10.1 b 15.62 go 17.81 a 18.12 b 18.44 a 20.79 b 23.37 a 25.26 back 25.43 a
+until 30
+= m0 0, m2 26; a 17.81 23.37; b 0.2 8.65 18.12
+
+event a xa spacing 4 deadline 1.29 time 1.29
+every b 12 deadline 12 time 1.34
+mode m0: stops a b; on go m2; on back m1
+mode m1: on back m0
+mode m2: stops b; on back m1; on go m0
+at 0.18 back 0.57 go 2.4 xa 3.82 go 4.3 xa 4.85 xa 8.77 go 8.82 go 10.22 go 15.06 xa 16.69 xa 17.94 back 18.38 go 20.23 xa 20.37 back 20.81 back 20.97 xa 24.69 go 26.95 back 27.25 xa 27.67 go
+until 30
+= m0 0, m2 1, m1 2, m0 18, m2 19, m1 21, m0 27, m2 28; a 2.4 7 15.06 20.23 25; b 12-24
+
+every a 1 deadline 1 time 0.14
+every b 8 deadline 8 time 3.1
+mode m0: on lost m2
+mode m1: stops b; on go m0
+mode m2: on go m1; on back m0; on lost m0
+fill a m1
+fill b m0
+at 0.5 back 0.75 lost 1.03 go 3.31 back 3.8 back 5.56 go 5.81 go 9.77 back 14.92 back 17.55 lost 17.69 go 20.32 go 20.75 go 21.45 go 24.79 lost 25.26 go 29.78 back
+until 30
+= m0 0, m2 1, m1 4, m0 6, m2 18, m1 21, m0 22, m2 25, m1 28; a 0-29 fill 4 21 28; b 0-24 fill 8 24
+
+edge a spacing 4 deadline 1 time 0.09
+edge b spacing 3.53 deadline 1 time 0.44
+every c 1 deadline 1 time 0.03
+every d 3 deadline 1 time 0.09
+edge e spacing 5 deadline 1 time 1
+mode m0: on go m1
+mode m1: stops a b d e; on go m0
+mode m2: stops d e; on go m1
+at 1.1 a 2.74 e 3.33 b 3.4 go 11.56 b 11.75 a
+until 12
+= m0 0, m1 5; a 1.1; b 3.74; c 0-3 5-11; d 0-3; e 2.74
+
+edge a spacing 5 deadline 3.31 time 0.17
+edge b spacing 6.67 deadline 4.62 time 0.15
+signal b 7 0.09 go
+mode m0: on go m1
+mode m1: stops a b; on go m2
+mode m2: stops b; on go m1
+at 0.17 b 8.86 go
+until 12
+= m0 0, m1 9; a; b 0.17
+
+every a 1 deadline 1 time 0.23
+every b 11 deadline 11 time 2.7
+signal b 6 0.56 go
+mode m0: on go m3
+mode m1: on go m3
+mode m2: stops b; on go m3
+mode m3: on go m1
+at 5.35 go
+until 12
+= m0 0, m3 6; a 0-11; b 0-11
+
+every a 1 deadline 1 time 0.17
+every b 14 deadline 14 time 4.78
+signal a 1 0.09 go
+signal b 1 1.88 lost
+signal b 2 0.98 back
+mode m0: on go m1; on back m1
+mode m1: stops b; on back m0
+at 0.31 go 1.95 go 3.71 go 3.81 go 8.52 go 8.72 lost 14.73 go 14.93 back 16.97 back 18.91 lost 21.62 lost 25.1 back 28.71 lost
+until 30
+= m0 0, m1 6, m0 15, m1 17, m0 26; a 0-29; b 0 28
+
+every a 1 deadline 1 time 0.23
+every b 6 deadline 6 time 2.62
+signal a 4 0.09 back
+signal b 1 0.73 back
+mode m0: stops b; on go m1; on back m1
+mode m1: stops a; on go m0; on back m0
+at 0.28 back 0.46 go 3.65 back 5.69 back 6.55 back 11.68 go 19.35 back 23.92 go 24.17 back 24.31 back 24.87 go
+until 30
+= m0 0, m1 1, m0 2, m1 4, m0 6, m1 7, m0 12, m1 20, m0 24, m1 25, m0 26; a 0 2-3 6 12-19 24 26-29; b
+
+every a 2 deadline 1 time 0.06
+every b 1 deadline 1 time 0.68
+edge c spacing 8 deadline 1 time 0.76
+every d 1 deadline 1 time 0.12
+event e xe spacing 5.61 deadline 1 time 0.9
+signal a 8 0.06 xe
+mode m0: on go m1
+mode m1: stops c d e; on go m0
+at 0.52 c 1.06 go 1.76 c 1.82 c 2.41 xe 3.86 xe 4.36 c 11.65 c 11.82 c
+until 12
+= m0 0, m1 2; a 0-10; b 0 2-11; c 0.52; d 0; e
+
+every a 1 deadline 1 time 0.26
+every b 1 deadline 1 time 0.59
+every c 12 deadline 1 time 1
+signal a 5 0.04 go
+signal a 7 0.01 back
+signal c 7 0.78 go
+mode m0: on lost m1; on go m2; on back m1
+mode m1: stops a b; on go m2; on back m2; on lost m0
+mode m2: stops a; on back m0
+at 1.27 back 3.49 back 9.93 lost 12.44 back 12.82 lost 15.74 lost 16.26 go
+until 20
+= m0 0, m1 3, m2 4, m0 13, m1 16, m2 17; a 0-1 13-15; b 0-1 4-13 15 17-19; c 0-12
+
+edge a spacing 8 deadline 5.76 time 1.19
+every b 1 deadline 1 time 0.09
+edge c spacing 4 deadline 4 time 0.51
+signal c 1 0.44 go
+mode m0: on back m1; on lost m1
+mode m1: stops c; on lost m0
+at 3.88 c 9.26 c 11.62 lost 11.77 back 12.73 c 14.35 go
+until 20
+= m0 0, m1 12, m0 13; a; b 0-19; c 3.88 9.26
+
+every a 3 deadline 0.88 time 0.67
+mode m0: on back m1; on go m1
+mode m1: stops a; on go m0; on back m0
+at 2.19 back 2.41 go 10.05 back 11.18 back 11.62 back 19.21 back
+until 20
+= m0 0, m1 3, m0 4, m1 11, m0 12; a 0 6-18
+
+every a 8 deadline 8 time 0.26
+every b 4 deadline 2.37 time 2.37
+signal a 2 0.12 lost
+signal b 3 0.67 lost
+signal b 7 0.21 go
+mode m0: on back m1; on go m2
+mode m1: on lost m0; on back m2; on go m0
+mode m2: stops a; on back m1; on go m0; on lost m0
+at 5.65 lost 7.7 back 8.24 back 8.34 lost 8.91 go 11.61 go
+until 12
+= m0 0, m1 8, m0 9, m1 10, m0 11; a 0-8; b 0-8
+
+edge a spacing 4 deadline 4 time 0.13
+signal a 6 0.03 back
+mode m0: stops a; on lost m1; on back m1
+mode m1: stops a; on go m2
+mode m2: on go m0; on back m0; on lost m0
+at 0.27 lost 0.31 go 2.52 lost 6.11 go 6.5 a 9.62 back 14.9 lost 15.94 a 18.6 go 18.7 go
+until 20
+= m0 0, m1 1, m2 7, m0 10, m1 15, m2 19; a
+
+every a 1 deadline 1 time 0.23
+every b 6 deadline 6 time 2.45
+signal a 3 0.18 go
+mode m0: stops b; on back m1; on go m1
+mode m1: stops a; on back m0
+at 1.52 back 4.5 back 11.88 lost
+until 12
+= m0 0, m1 2, m0 5, m1 6; a 0-1 5; b 6
+
+event a xa spacing 5 deadline 5 time 0.26
+edge b spacing 8 deadline 7.29 time 0.52
+mode m0: on go m1; on back m1
+mode m1: stops a; on go m0
+at 0.51 back 1.88 xa 5.74 go 7.31 go 7.5 back 10.63 b 12.69 back 13.25 go 13.73 xa 15.14 back 23.73 b 27.15 xa 27.33 back
+until 30
+= m0 0, m1 1, m0 6, m1 8, m0 14, m1 16; a; b 10.63 23.73
+
+every a 1 deadline 1 time 0.09
+every b 13 deadline 13 time 4.24
+mode m0: on go m3
+mode m1: on go m3
+mode m2: stops a b; on go m0
+mode m3: stops a; on go m1
+at 2.71 go 11.09 go 11.26 go 18.37 go
+until 20
+= m0 0, m3 3, m1 12, m3 19; a 0-2 12-18; b 0-13
+
+every a 8 deadline 8 time 0.93
+every b 4 deadline 4 time 1.92
+every c 12 deadline 12 time 3.58
+signal a 6 0.15 go
+mode m0: stops a; on go m1
+mode m1: stops a; on go m2
+mode m2: stops b c; on go m1
+fill a m2 m1
+fill c m2
+at 0.53 go 4.35 go 10.26 go 18.7 go 21.19 go 27.06 go 28.8 go
+until 30
+= m0 0, m1 1, m2 8, m1 11, m2 20, m1 22; a 8 fill 8; b 0-4 12-16 24; c 0-24 fill 12 24
+
+edge a spacing 4.8 deadline 1.06 time 0.95
+edge b spacing 3.32 deadline 1.06 time 0.6
+mode m0: on back m1
+mode m1: stops a; on back m0
+at 4.59 a 9.87 back 10.03 go
+until 12
+= m0 0, m1 10; a 4.59; b
+
+edge a spacing 2 deadline 1 time 0.77
+edge b spacing 8.82 deadline 1 time 0.33
+edge c spacing 4 deadline 1 time 0.06
+signal b 6 0.01 back
+mode m0: stops b; on go m1; on back m1
+mode m1: stops a; on back m0
+at 2.46 back 5.47 b 8.44 c 9.23 a 14.54 c
+until 20
+= m0 0, m1 3; a; b 5.47; c 8.44 14.54
+
+every a 1 deadline 1 time 0.08
+event b xb spacing 12 deadline 12 time 5.85
+every c 1 deadline 1 time 0.12
+signal b 8 2.38 xb
+signal b 7 3.86 go
+signal c 1 0.07 back
+signal c 4 0.12 go
+mode m0: stops c; on back m2; on go m1
+mode m1: stops b c; on back m2
+mode m2: stops b; on back m0; on go m1
+at 2.41 xb 2.97 xb 7.22 go 15.94 xb 16.11 xb 18.33 back 18.8 xb 20.77 go 24.11 xb 24.26 go 24.38 xb 26.13 xb
+until 30
+= m0 0, m1 9, m2 19, m0 20, m1 21; a 0-29; b 2.41; c 19
+
+every a 1 deadline 1 time 0.13
+every b 8 deadline 8 time 3.78
+signal a 6 0.05 lost
+signal b 7 0.92 lost
+signal b 6 1.01 back
+mode m0: stops a; on go m1; on lost m1; on back m1
+mode m1: stops b; on lost m0; on go m0
+at 2.9 go 3.23 go 6.28 back 8.42 go 8.73 lost 9.19 go
+until 12
+= m0 0, m1 4, m0 5, m1 7, m0 9, m1 10; a 4 7-8 10-11; b 0
+
+every a 1 deadline 1 time 0.54
+every b 12 deadline 12 time 0.72
+every c 5 deadline 5 time 0.85
+signal a 3 0.03 go
+mode m0: on go m1; on back m1
+mode m1: stops b; on go m0
+fill c m0 m1
+at 1.58 go 1.72 back 2.18 lost 2.63 go 2.91 lost 4.03 go 10.76 go 17.78 back 21.37 lost 21.75 lost 22.15 lost 29.77 lost
+until 30
+= m0 0, m1 4, m0 5, m1 11; a 0-29; b 0; c 0-25 fill 5 15
+
+edge a spacing 2.34 deadline 2.34 time 0.61
+edge b spacing 3 deadline 2.4 time 0.23
+mode m0: on back m2; on go m2
+mode m1: stops b; on go m0; on back m0
+mode m2: stops a; on back m1; on go m1
+at 3.37 b 5.84 a 6.27 go 12.86 go 15.49 go 18.64 b
+until 20
+= m0 0, m2 7, m1 13, m0 16; a 5.84; b 3.37 18.64
+
+every a 3 deadline 2.2 time 0.05
+every b 1 deadline 1 time 0.16
+edge c spacing 8.88 deadline 8.88 time 0.06
+signal c 7 0.04 back
+signal c 6 0.04 back
+mode m0: stops b; on back m1; on go m1
+mode m1: stops a b c; on go m2; on back m2
+mode m2: stops a b; on back m1
+at 3.22 c 3.65 c 3.72 go 5.56 back 6.34 go 9.87 c 10.37 c 10.53 c 10.82 c 10.92 go 14.21 back 17.36 c 21.58 back 26.65 go 26.69 c 27.18 back
+until 30
+= m0 0, m1 4, m2 6, m1 15, m2 22, m1 28; a 0-3; b; c 3.22 26.69
+
+every a 8 deadline 5.48 time 0.8
+signal a 5 0.45 go
+mode m0: on go m1; on back m2; on lost m3
+mode m1: on lost m3; on go m2
+mode m2: on go m0; on back m3; on lost m0
+mode m3: stops a; on back m0
+at 4.76 lost 5.2 back 11.33 back 12.61 back 15.45 lost 18.96 back 19.33 go
+until 20
+= m0 0, m3 5, m0 6, m2 12, m3 13, m0 19; a 0-8
+
+every a 1 deadline 1 time 0.24
+every b 5 deadline 1 time 0.58
+every c 12 deadline 1 time 1
+event d xd spacing 2 deadline 1 time 0.04
+signal a 7 0.17 go
+signal b 5 0.53 back
+signal d 3 0.04 xd
+mode m0: on go m3; on back m3
+mode m1: stops c; on go m3; on back m3
+mode m2: stops b c d; on back m1; on go m1
+mode m3: stops a c; on go m1
+at 2.21 xd 3.47 go 10.41 back
+until 12
+= m0 0, m3 4; a 0-1 3; b 0-10; c 0; d 2.21
+
+every a 5 deadline 5 time 0.6
+every b 1 deadline 1 time 0.06
+every c 4 deadline 4 time 2.09
+every d 5 deadline 3.38 time 0.61
+signal d 3 0.51 back
+mode m0: on lost m1; on back m1
+mode m1: stops a c d; on back m0; on go m0
+at 0.2 go 2.65 go 3.18 go 11.24 back 14.93 lost 16.17 lost
+until 20
+= m0 0, m1 12, m0 13, m1 15; a 0-10; b 0-19; c 0-8; d 0-10
+
+event a xa spacing 1 deadline 1 time 0.08
+edge b spacing 12 deadline 12 time 0.08
+event c xc spacing 7.34 deadline 7.34 time 1.22
+every d 2 deadline 2 time 1.35
+signal a 7 0.06 xc
+signal a 4 0.04 xa
+signal d 4 0.34 xa
+signal d 3 0.24 go
+mode m0: stops d; on go m1
+mode m1: stops a c; on go m0
+at 7.23 xc 7.46 xa 7.88 xc 9.05 go 13.39 xa
+until 20
+= m0 0, m1 10, m0 16; a 7.46; b; c 7.23; d 10-14
+
+every a 3 deadline 2.09 time 1.87
+event b xb spacing 5.66 deadline 5.66 time 0.22
+signal b 3 0.06 back
+mode m0: stops a; on go m1
+mode m1: stops b; on go m0
+at 8.29 go 8.67 xb 16.28 back 16.79 xb 17.23 xb 17.57 back
+until 20
+= m0 0, m1 9; a 9-18; b 8.67
+
+edge a spacing 5 deadline 5 time 0.56
+every b 5 deadline 1.73 time 1.73
+signal b 6 1.04 back
+mode m0: on back m1
+mode m1: on back m2
+mode m2: stops a; on go m0
+mode m3: stops a; on back m2; on go m2
+at 0.76 go 7.25 go 11.12 a 11.33 go
+until 12
+= m0 0; a 11.12; b 0-10
+
+edge a spacing 2.96 deadline 2.96 time 0.64
+every b 12 deadline 10.33 time 1.06
+mode m0: stops b; on go m1
+mode m1: stops a b; on go m2
+mode m2: on go m1; on back m1
+at 0.21 back 0.72 a 6.79 back 7.33 a 10.13 go 16.41 a 16.52 back
+until 20
+= m0 0, m1 11; a 0.72 7.33; b
+
+edge a spacing 2.07 deadline 1.35 time 0.92
+edge b spacing 4.39 deadline 1.35 time 0.49
+signal a 4 0.08 go
+mode m0: on back m2
+mode m1: stops a b; on go m2
+mode m2: stops b; on go m1; on back m0
+at 0.25 a 4.33 go 4.84 a 6.84 b 10.16 b 10.23 b 10.6 a 19.17 back 19.37 go
+until 20
+= m0 0; a 0.25 4.84 10.6; b 6.84
+
+every a 2 deadline 1.42 time 0.14
+mode m0: on go m1
+mode m1: on back m0; on go m0
+at 0.52 back 0.55 back 0.79 go 3.82 back 4.33 go 4.84 back 5.26 go
+until 12
+= m0 0, m1 1, m0 4, m1 5, m0 6; a 0-10
+
+event a xa spacing 3.84 deadline 3.48 time 1.68
+every b 5 deadline 5 time 0.69
+signal a 5 0.25 xa
+signal b 1 0.64 xa
+mode m0: on go m2
+mode m1: stops a; on go m2
+mode m2: stops a b; on go m0
+at 0.31 go 0.73 xa 8.47 go 11.65 xa
+until 12
+= m0 0, m2 3, m0 9; a 0.64 11.65; b 0 10
+
+every a 1 deadline 1 time 0.08
+every b 7 deadline 7 time 2.74
+mode m0: stops b; on go m1
+mode m1: on go m0
+at 0.36 go 0.56 go 3.66 go 11.03 go
+until 12
+= m0 0, m1 1, m0 4; a 0-11; b
+
+every a 2 deadline 2 time 0.76
+event b xb spacing 1 deadline 0.57 time 0.57
+event c xc spacing 1.6 deadline 1.12 time 0.04
+signal a 4 0.73 go
+signal c 2 0.03 xc
+mode m0: stops b; on back m1
+mode m1: stops a b c; on go m0; on back m0
+at 3.92 xb 12.57 back 21.17 xc 24.68 xb 29.08 go
+until 30
+= m0 0, m1 13; a 0-12; b; c
+
+event a xa spacing 5.96 deadline 5.96 time 0.17
+signal a 7 0.14 back
+mode m0: stops a; on back m1
+mode m1: stops a; on back m3
+mode m2: on back m1
+mode m3: stops a; on go m2
+at 6.3 xa 6.56 back
+until 12
+= m0 0, m1 7; a
+
+every a 8 deadline 4.36 time 3.95
+every b 12 deadline 12 time 2.76
+mode m0: on go m1
+mode m1: on go m0
+at 0.21 go 0.46 back 7.09 back 9.82 go 11.3 back 13.03 go 14.52 back 16.71 back 16.91 back
+until 20
+= m0 0, m1 1, m0 10, m1 14; a 0-16; b 0-12
+
+every a 1 deadline 1 time 0.36
+every b 14 deadline 14 time 2.64
+signal a 4 0.17 lost
+mode m0: stops a; on go m1
+mode m1: stops a b; on back m0
+at 1.95 lost 5.94 back 13.47 lost 13.83 back 14.12 go 21.94 back 22.42 lost 22.57 go 25.77 lost 27.27 lost 36.08 go 36.18 lost 38.95 back 39.17 go
+until 45
+= m0 0, m1 17, m0 22, m1 23, m0 39, m1 40; a; b 0-14
+
+edge a spacing 3.1 deadline 1.3 time 0.68
+edge b spacing 2.12 deadline 1.3 time 0.6
+signal a 6 0.6 go
+mode m0: stops b; on go m1
+mode m1: stops a b; on go m2
+mode m2: on go m1
+at 1.49 go 10.12 a 10.49 b 10.85 a
+until 12
+= m0 0, m1 2; a; b
+
+every a 1 deadline 1 time 0.37
+every b 10 deadline 10 time 2.72
+mode m0: stops b; on back m2; on go m1
+mode m1: stops a; on back m2; on go m2
+mode m2: stops b; on back m1
+fill b m2
+at 4.74 go 6.26 go 6.62 go 9.16 back 9.46 back 13.12 go 17.11 go
+until 20
+= m0 0, m1 5, m2 7, m1 10, m2 14; a 0-4 7-9 14-19; b 10 fill 10
+
+every a 1 deadline 1 time 0.11
+every b 12 deadline 12 time 2.27
+signal a 7 0.05 back
+mode m0: on go m2; on back m1
+mode m1: stops a; on back m2
+mode m2: stops b; on back m1
+mode m3: stops b; on back m0; on go m1
+at 0.53 back 8.36 back 16.9 go 17.21 back 17.5 back 19.93 back 21.31 go 24.93 back 28.46 go
+until 30
+= m0 0, m1 1, m2 9, m1 15, m2 18, m1 20, m2 27; a 0 9-14 18-19 27-29; b 0 24
+
+every a 3 deadline 3 time 0.42
+signal a 2 0.35 go
+signal a 8 0.3 go
+mode m0: on go m1
+mode m1: on go m2
+mode m2: stops a; on go m1
+at 2.28 go 3.81 go 6.94 go 7.5 go 13.46 go 14.84 go 17.37 go 17.86 go 19.77 go
+until 20
+= m0 0, m1 3, m2 4, m1 7, m2 8, m1 14, m2 15, m1 18; a 0-3 18
+
+event a xa spacing 3 deadline 0.82 time 0.29
+every b 3 deadline 2.57 time 2.04
+signal a 4 0.27 go
+mode m0: on back m1; on go m1
+mode m1: stops a; on go m0; on back m0
+at 7.75 xa 11.37 xa 16.21 go
+until 20
+= m0 0, m1 17; a 7.75 11.37; b 0-18
+
+every a 1 deadline 1 time 0.37
+every b 8 deadline 8 time 3.59
+signal a 3 0.06 lost
+signal b 7 3.03 lost
+mode m0: stops a; on back m1; on lost m2; on go m1
+mode m1: stops a b; on go m0
+mode m2: stops b; on back m1
+at 8.59 back 9.09 go 9.94 back
+until 12
+= m0 0; a; b 0-8
+
+edge a spacing 6.11 deadline 2.6 time 0.29
+edge b spacing 4 deadline 3.72 time 0.46
+signal a 2 0.29 go
+signal b 8 0.34 lost
+mode m0: on lost m1; on back m2; on go m2
+mode m1: stops a; on go m2; on back m2
+mode m2: stops b; on lost m1; on go m0; on back m1
+fill b m1 m2 m0
+at 0.43 b 1.34 b 9.94 b 18.82 a 19.15 b 19.37 lost 22.65 go 22.94 a 23.31 go 24.45 lost 29.56 a
+until 30
+= m0 0, m1 20, m2 23, m0 24, m1 25; a 18.82; b 0.43 9.94 19.15
+
+every a 1 deadline 1 time 0.21
+every b 11 deadline 11 time 2.1
+mode m0: on go m1; on back m1
+mode m1: stops a; on back m0
+at 0.13 go 0.59 go 1.88 go 2.25 back 2.53 back 2.62 back 10.67 go 14.72 back 14.95 go 16.82 go 17.46 go 19.07 go 19.45 go 19.78 go 20.36 go 20.4 go 23.42 go 23.78 go
+until 30
+= m0 0, m1 1, m0 3, m1 11, m0 15, m1 17; a 0 3-10 15-16; b 0-22
+
+every a 1 deadline 1 time 0.17
+every b 10 deadline 10 time 3.58
+mode m0: on back m1; on go m1; on lost m1
+mode m1: stops b; on go m0; on lost m0
+at 0.51 lost 3.79 back 11.38 lost
+until 12
+= m0 0, m1 5; a 0-11; b 0
+
+every a 2 deadline 1.99 time 0.14
+edge b spacing 2 deadline 1.28 time 0.17
+signal b 6 0.12 go
+mode m0: stops b; on go m1
+mode m1: stops b; on go m0
+at 5.06 b 5.3 b 10.69 go 11.24 go 12.55 b 14.63 go 17.27 b 18.43 b
+until 20
+= m0 0, m1 11, m0 12, m1 15; a 0-18; b
+
+every a 2 deadline 1.24 time 0.08
+every b 1 deadline 1 time 0.19
+edge c spacing 8.01 deadline 8.01 time 0.05
+mode m0: on go m2
+mode m1: stops a b c; on go m0
+mode m2: on go m1
+mode m3: on go m2
+at 3.64 go 6.5 c
+until 12
+= m0 0, m2 4; a 0-10; b 0-11; c 6.5
+
+edge a spacing 8 deadline 1 time 0.16
+mode m0: on back m1; on go m1
+mode m1: stops a; on back m0; on go m0
+at 1.75 a 5.78 back 10.44 back 12.4 a 12.76 go 14.1 back 19.26 a 20.69 back 24.48 go 30.85 go 31.66 go 32.08 a 35.94 a 44.17 back
+until 45
+= m0 0, m1 6, m0 11, m1 13, m0 15, m1 21, m0 25, m1 31, m0 32; a 1.75 12.4 32.08
+
+edge a spacing 2.61 deadline 1.7 time 0.6
+edge b spacing 4.66 deadline 1.38 time 0.47
+signal b 3 0.32 back
+signal b 1 0.08 back
+mode m0: on back m1; on go m2
+mode m1: stops a; on go m0
+mode m2: stops a; on go m0; on back m0
+at 0.49 b 1.84 b 2.16 b 2.29 go 2.6 go 3.17 a 4.67 a 10.33 go
+until 12
+= m0 0, m1 1, m0 3, m2 11; a 3.17; b 0.49
+
+every a 1 deadline 1 time 0.53
+signal a 7 0.3 back
+signal a 3 0.09 back
+mode m0: on back m1; on go m1
+mode m1: on lost m0; on go m3
+mode m2: on lost m1
+mode m3: on lost m2; on back m1
+at 1.34 lost 3.8 lost 7.49 back
+until 12
+= m0 0, m1 3, m0 4, m1 7; a 0-11
+
+edge a spacing 2.36 deadline 2.36 time 0.07
+every b 12 deadline 8.68 time 0.62
+event c xc spacing 12 deadline 12 time 1.15
+every d 8 deadline 8 time 0.24
+signal a 4 0.07 xc
+signal c 7 0.79 xc
+signal d 7 0.13 xc
+mode m0: on go m1
+mode m1: stops a c; on go m2
+mode m2: on go m1
+at 8.03 xc 10.67 go 10.94 xc 12.53 go 17.45 xc 17.53 go 20.75 xc 23.04 a 30.81 a 32.77 xc 34.91 xc 38.05 xc 42.04 go
+until 45
+= m0 0, m1 11, m2 13, m1 18, m2 43; a; b 0-36; c 8.03; d 0-40
+
+every a 1 deadline 1 time 0.11
+every b 8 deadline 8 time 3.85
+signal a 1 0.01 back
+mode m0: stops a b; on go m2
+mode m1: stops a b; on back m0
+mode m2: stops a b; on back m1
+at 2.25 go 7.24 go 10.42 back 13.42 back 18.58 go 23.63 go 28.59 go
+until 30
+= m0 0, m2 3, m1 11, m0 14, m2 19; a; b
+
+every a 4 deadline 4 time 1.9
+every b 1 deadline 0.79 time 0.22
+signal a 4 1.78 back
+mode m0: on back m3; on go m1
+mode m1: stops a b; on go m0
+mode m2: stops b; on back m1; on go m3
+mode m3: stops a; on back m1; on go m2
+at 0.06 back 3.11 go 3.65 go 6.14 back
+until 12
+= m0 0, m3 3, m2 4, m1 7; a 0-4; b 0-3
+
+every a 3 deadline 3 time 0.21
+every b 8 deadline 7.2 time 0.97
+event c xc spacing 6.6 deadline 6.6 time 4.26
+signal a 6 0.1 go
+signal a 1 0.12 xc
+signal c 7 2.51 go
+mode m0: on back m1
+mode m1: stops a c; on back m0
+at 3.89 xc 6.35 go 6.75 go 7.38 xc 7.78 go 7.83 xc 11.23 go
+until 12
+= m0 0; a 0-9; b 0-8; c 0.12 7
+
+every a 4 deadline 1 time 0.2
+every b 12 deadline 1 time 1
+mode m0: on go m2; on back m2
+mode m1: stops a b; on go m0
+mode m2: stops b; on back m0; on go m1
+at 1.09 back 4.17 back 4.5 back 4.53 back 4.91 back 8.87 go 9.46 back 10.65 back 11.04 back 19.23 back 19.28 back 19.83 go
+until 20
+= m0 0, m2 2, m0 5, m2 9, m0 10, m2 11, m0 12; a 0-16; b 0-12
+
+every a 1 deadline 1 time 0.09
+every b 14 deadline 14 time 2.65
+mode m0: on go m1
+mode m1: stops b; on go m0
+fill a m1 m0
+fill b m1
+at 3.57 go 3.65 go 4.21 go 4.62 go 4.94 go 8.18 go 9.39 go 13.9 go 21.46 go 21.94 go 23.96 go 27.31 go 27.34 go 28.29 go
+until 30
+= m0 0, m1 4, m0 5, m1 9, m0 10, m1 14, m0 22, m1 24, m0 28; a 0-29 fill 4 5 9 10 14 22 24 28; b 0 28 fill 28
+
+every a 1 deadline 1 time 0.08
+every b 10 deadline 10 time 3.76
+signal a 2 0.03 back
+signal a 2 0.04 back
+mode m0: on go m1; on back m1; on lost m1
+mode m1: stops b; on go m0; on lost m0
+at 0.05 lost 1.47 back 1.53 go 10.3 back 10.65 lost 14.39 go
+until 20
+= m0 0, m1 5, m0 6, m1 15, m0 16, m1 17; a 0-19; b 0-10
+
+every a 12 deadline 9.42 time 0.94
+every b 2 deadline 1.29 time 0.17
+event c xc spacing 8.35 deadline 6.75 time 0.06
+signal a 7 0.36 go
+signal c 7 0.04 go
+mode m0: stops c; on go m1
+mode m1: stops b c; on go m0
+at 7.37 go 10.06 xc 14.53 xc 17.19 go 20.27 xc 20.3 xc 20.43 go 23.11 go 23.76 go 25.89 xc 26.14 xc
+until 30
+= m0 0, m1 8, m0 18, m1 21, m0 24; a 0-24; b 0-6 18-20 24-28; c
+
+event a xa spacing 4.47 deadline 3.34 time 0.6
+event b xb spacing 5.58 deadline 5.58 time 0.28
+mode m0: on back m2; on lost m1; on go m2
+mode m1: stops b; on go m0; on back m0
+mode m2: stops a b; on lost m0; on back m1; on go m0
+at 0.04 back 3.64 back 7.34 lost 7.87 xb
+until 12
+= m0 0, m2 1, m1 4; a; b
+
+event a xa spacing 2 deadline 2 time 0.82
+every b 4 deadline 4 time 0.12
+event c xc spacing 1 deadline 0.78 time 0.03
+signal a 1 0.41 back
+mode m0: on back m1; on lost m1; on go m1
+mode m1: stops a; on go m0; on lost m0; on back m0
+at 0.09 go 7.94 xc 9.79 back 10.23 back 10.4 xc 10.82 xc
+until 12
+= m0 0, m1 1, m0 10, m1 11; a; b 0-8; c 7.94 10.4
+
+edge a spacing 2.13 deadline 1.34 time 0.86
+edge b spacing 2.69 deadline 1.74 time 0.35
+signal a 5 0.03 back
+mode m0: on go m3; on back m3
+mode m1: stops b; on back m0; on go m3
+mode m2: on back m1; on go m1
+mode m3: stops b; on go m2; on back m2
+at 0.93 back 1.3 go 2.92 a 8.92 a 9.1 go 9.85 back 10.09 b 18.66 b 26.1 a 26.15 go 28.76 back 29.19 b
+until 30
+= m0 0, m3 1, m2 2, m1 10, m3 11, m2 27, m1 29; a 2.92 8.92 26.1; b
+
+edge a spacing 4.22 deadline 1.4 time 0.67
+edge b spacing 2.15 deadline 1.17 time 0.81
+signal a 4 0.6 go
+signal a 7 0.36 go
+signal b 3 0.34 go
+mode m0: on go m1
+mode m1: stops a b; on go m0
+at 0.34 b 0.49 b 0.9 a 5.53 go 5.92 b 6.43 a 8.3 a 12.31 go 15.39 b 15.55 a 15.94 go 19.29 go 19.52 go 26.27 b 29.13 b 29.39 go 29.49 a 34.8 go 35.12 b 35.7 go 38.15 go 43.93 go 44.68 b
+until 45
+= m0 0, m1 7, m0 13, m1 17, m0 20, m1 31, m0 35, m1 36, m0 39, m1 44; a 1.15 29.49; b 0.34 5.92 15.39 26.27 35.12
+
+edge a spacing 3.89 deadline 1.78 time 0.8
+edge b spacing 4.72 deadline 1.78 time 0.35
+signal b 8 0.03 go
+signal b 2 0.31 go
+mode m0: stops b; on go m1
+mode m1: on go m3
+mode m2: on go m1
+mode m3: stops b; on go m2
+fill b m0 m3
+at 0.27 a 0.85 go 1.31 b 3.3 go 3.35 b 6.81 a 7.17 a 7.72 a 8.31 a
+until 12
+= m0 0, m1 1, m3 4; a 0.27 6.81; b 1.31
+
+edge a spacing 5 deadline 1 time 0.06
+signal a 7 0.01 back
+mode m0: on go m2
+mode m1: stops a; on go m0
+mode m2: on back m0
+at 0.06 a 2.06 go 2.63 go 3.12 back 10.8 a 18.61 back 21.51 a 22.1 a 25.73 back 26.11 go 26.51 back 28.04 back
+until 30
+= m0 0, m2 3, m0 4, m2 27, m0 29; a 0.06 10.8 21.51
+
+every a 1 deadline 1 time 0.13
+every b 12 deadline 11.84 time 2.97
+mode m0: on go m1; on back m2
+mode m1: stops a b; on go m2; on back m2
+mode m2: stops a b; on back m1; on go m1
+at 5.3 go 5.62 go 6.84 back 8.19 back 15.8 back 16.21 back 23.62 go 29.89 go 30.23 go 33.25 go 33.55 go 33.67 back 33.9 go 35.71 go 36.05 go 44.26 go
+until 45
+= m0 0, m1 6, m2 7, m1 9, m2 16, m1 17, m2 24, m1 30, m2 31, m1 34, m2 35, m1 36, m2 37; a 0-5; b 0
+
+every a 2 deadline 0.84 time 0.1
+every b 4 deadline 4 time 0.23
+every c 8 deadline 8 time 4.8
+event d xd spacing 8 deadline 8 time 4.17
+every e 3 deadline 1.96 time 0.09
+signal a 4 0.08 go
+signal b 2 0.2 go
+mode m0: stops a; on back m1; on lost m1
+mode m1: stops d e; on lost m0
+mode m2: stops a; on lost m0
+at 1.53 go 4.6 go 7.07 xd 7.27 lost 10.32 back
+until 12
+= m0 0; a; b 0-8; c 0-8; d 7.07; e 0-6
+
+every a 4 deadline 4 time 0.64
+every b 1 deadline 1 time 0.1
+every c 1 deadline 0.83 time 0.02
+mode m0: stops c; on go m1; on back m1
+mode m1: stops b c; on go m0
+mode m2: stops a; on go m1
+at 0.37 back 5.63 back 12.11 back 14.18 back 19.81 go 22.14 back 23.13 back 23.36 back 26.12 back 27.65 go
+until 30
+= m0 0, m1 1, m0 20, m1 23, m0 28; a 0-28; b 0 20-22 28-29; c
+
+edge a spacing 2.83 deadline 1.01 time 0.24
+mode m0: on lost m2
+mode m1: on lost m0
+mode m2: stops a; on back m1; on lost m0; on go m0
+at 0.13 a 3.97 back 6.82 a 8.32 back 9.65 a 9.86 go 9.95 a 10.54 lost 11.07 go 13.87 lost 14.03 back 15.45 go 17.77 go 19.56 back 20.82 go 21.26 back 21.66 lost 26.88 back
+until 30
+= m0 0, m2 11, m0 12, m2 14, m1 15, m0 22; a 0.13 6.82
+
+edge a spacing 4.49 deadline 3.33 time 0.41
+signal a 4 0.09 back
+mode m0: on back m2; on go m2
+mode m1: on back m2; on go m2
+mode m2: on back m0; on go m0
+at 0.63 back 0.89 back 3.1 go 3.23 go 11.82 a
+until 12
+= m0 0, m2 1, m0 4; a 11.82
+
+every a 2 deadline 2 time 0.84
+edge b spacing 2 deadline 2 time 0.4
+every c 8 deadline 3.62 time 0.24
+mode m0: on back m3
+mode m1: stops c; on go m0; on back m0
+mode m2: on back m1
+mode m3: stops a c; on go m2
+at 0.14 go 4.51 b 7.64 go 10.2 go
+until 12
+= m0 0; a 0-10; b 4.51; c 0-8
+
+edge a spacing 1 deadline 1 time 0.04
+every b 3 deadline 3 time 1.75
+every c 1 deadline 1 time 0.03
+every d 1 deadline 1 time 0.03
+signal a 5 0.01 go
+signal c 1 0.03 go
+mode m0: on back m1
+mode m1: stops a b d; on go m0
+mode m2: stops c d; on back m0; on go m0
+at 0.19 a 3.89 back 4.11 a 9.09 a
+until 12
+= m0 0, m1 5; a 0.19; b 0-3; c 0-11; d 0-3
+
+every a 8 deadline 6.11 time 0.79
+event b xb spacing 4 deadline 4 time 1.33
+mode m0: on go m2; on back m1
+mode m1: stops a b; on go m2
+mode m2: on back m0
+at 0.28 back 1.8 go 7.84 xb 9.35 xb
+until 12
+= m0 0, m1 1, m2 2; a 0-8; b 7.84
+
+event a xa spacing 8 deadline 8 time 0.24
+every b 12 deadline 6.9 time 1.55
+signal a 2 0.05 back
+signal b 4 0.94 go
+mode m0: on go m1
+mode m1: stops a; on lost m0
+at 0.39 back 0.55 go 1.92 go 3.37 go 3.82 xa 4.19 go 7.11 lost 11.58 lost
+until 12
+= m0 0, m1 1, m0 8; a; b 0
+
+every a 1 deadline 1 time 0.11
+mode m0: stops a; on back m1
+mode m1: stops a; on back m2; on go m0
+mode m2: stops a; on back m1
+at 2.28 go 3.44 go 3.63 go 6.62 go 7.11 go 8.05 go 8.39 go 8.54 go 8.57 back 8.97 go 12.09 go 17.13 back
+until 20
+= m0 0, m1 9, m0 13, m1 18; a
+
+every a 12 deadline 9.15 time 1.35
+mode m0: stops a; on go m2
+mode m1: stops a; on go m2
+mode m2: on go m1
+at 8.74 go 9.06 go 9.79 go 10.81 go 11.09 go 11.57 go
+until 12
+= m0 0, m2 9, m1 10, m2 11; a
+
+every a 1 deadline 1 time 0.04
+every b 6 deadline 6 time 2.13
+signal b 7 0.45 go
+mode m0: on go m1
+mode m1: stops a; on go m3
+mode m2: stops a b; on go m3
+mode m3: stops b; on go m1
+at 2.9 go 11.05 go 15.58 go 15.65 go 15.79 go
+until 20
+= m0 0, m1 3, m3 12, m1 16; a 0-2 12-15; b 0-6 18
+
+every a 1 deadline 1 time 0.37
+every b 7 deadline 7 time 2.1
+signal b 3 1.63 back
+signal b 7 0.48 back
+mode m0: stops b; on back m1; on go m2
+mode m1: stops a; on go m0
+mode m2: stops b; on go m0; on back m0
+at 0.48 back 0.65 go 2.28 go 8.43 go
+until 12
+= m0 0, m1 1, m0 2, m2 3, m0 9; a 0 2-11; b
+
+every a 1 deadline 1 time 0.05
+every b 10 deadline 10 time 4.26
+signal a 1 0.03 back
+signal a 7 0.03 back
+mode m0: stops a; on back m1; on go m1
+mode m1: stops a; on go m0
+fill a m1 m0
+fill b m0 m1
+at 0.08 back 0.42 back 1.59 go 2.04 go 10.29 back 10.59 back 10.72 back 11.15 back 11.33 go 13.97 back 19.57 back 19.78 back 24.4 back 27.28 go 27.84 go 32.67 go 32.7 back 35.59 go 38.13 back 40.09 go 43.78 go
+until 45
+= m0 0, m1 1, m0 2, m1 3, m0 12, m1 14, m0 28, m1 33, m0 34, m1 36, m0 41, m1 44; a; b 0-40 fill 10 20 30 40
+
+every a 1 deadline 1 time 0.19
+mode m0: on back m1; on go m1
+mode m1: stops a; on back m0
+at 4.08 back 8.92 back 17.16 back
+until 20
+= m0 0, m1 5, m0 9, m1 18; a 0-4 9-17
+
+event a xa spacing 7.74 deadline 4.37 time 2.14
+mode m0: on go m1; on back m1
+mode m1: on go m0; on back m0
+fill a m0
+at 0.4 xa 1.8 back 10.4 back 10.63 xa 11.92 xa
+until 12
+= m0 0, m1 2, m0 11; a 0.4 10.63
+
+event a xa spacing 1.49 deadline 1.32 time 0.74
+every b 3 deadline 3 time 1.52
+mode m0: on go m1
+mode m1: stops b; on go m2
+mode m2: stops a b; on go m0
+at 7.82 go 7.87 xa 10.15 go 10.63 xa
+until 12
+= m0 0, m1 8; a 7.87 10.63; b 0-6
+
+every a 1 deadline 1 time 0.14
+every b 6 deadline 6 time 2.07
+signal a 6 0.1 back
+signal b 1 1.58 back
+signal b 4 0.92 go
+mode m0: stops a b; on back m1; on go m1
+mode m1: stops a; on back m0; on go m0
+at 1.25 go 1.76 back 9.45 back 12.84 back 13.18 go 17.19 go 19.13 go 19.66 go 19.89 back
+until 20
+= m0 0, m1 2, m0 3, m1 10, m0 15, m1 16, m0 17, m1 18; a; b 12-18
+
+every a 1 deadline 1 time 0.07
+every b 12 deadline 12 time 3.07
+signal b 3 0.69 go
+mode m0: stops a; on go m2
+mode m1: stops a b; on go m0
+mode m2: on go m1
+at 8.25 go 8.69 go 10.78 go
+until 12
+= m0 0, m2 9, m1 11; a 9-10; b 0
+
+every a 1 deadline 1 time 0.04
+every b 7 deadline 7 time 2.71
+signal b 4 0.24 back
+mode m0: on go m1; on back m1
+mode m1: on back m0; on lost m0; on go m0
+at 1.74 back 1.93 lost 2.48 go 8.36 lost 11.84 go
+until 12
+= m0 0, m1 2, m0 3; a 0-11; b 0-7
+
+edge a spacing 4.99 deadline 4.99 time 0.04
+every b 8 deadline 8 time 4.26
+every c 8 deadline 8 time 0.24
+every d 12 deadline 4.39 time 1.35
+edge e spacing 4.1 deadline 4.1 time 0.43
+mode m0: stops b c; on back m1
+mode m1: stops a c e; on lost m0; on go m0
+at 2.63 lost 5.41 go 6.64 a
+until 12
+= m0 0; a 6.64; b; c; d 0; e
+
+edge a spacing 4 deadline 4 time 0.04
+edge b spacing 5.37 deadline 5.37 time 0.38
+mode m0: on go m1
+mode m1: stops b; on go m2
+mode m2: stops b; on go m1
+at 7.92 a 8.4 b 15.53 b
+until 20
+= m0 0; a 7.92; b 8.4 15.53
+
+every a 12 deadline 10.78 time 0.17
+every b 3 deadline 3 time 2.07
+edge c spacing 5.4 deadline 5.4 time 0.02
+signal b 8 0.04 back
+signal c 2 0.02 back
+signal c 7 0.01 back
+mode m0: on back m1; on go m1
+mode m1: stops a b c; on go m2
+mode m2: stops a b; on back m0; on go m1
+at 6.91 back
+until 12
+= m0 0, m1 9; a 0; b 0-6; c
+
+edge a spacing 6.02 deadline 3.71 time 0.12
+every b 4 deadline 4 time 1.42
+signal a 3 0.1 back
+signal a 8 0.05 back
+mode m0: on back m1
+mode m1: on back m0
+at 3.18 go 3.64 a 4.11 a 4.57 a 9.65 back 12.82 a 14.62 a
+until 20
+= m0 0, m1 10; a 3.64 12.82; b 0-16
+
+edge a spacing 6.81 deadline 6.81 time 0.85
+edge b spacing 8.2 deadline 8.2 time 0.04
+signal a 6 0.64 go
+mode m0: on go m1
+mode m1: stops b; on back m0
+at 0.49 a 0.62 go 0.65 b 1.22 a 1.47 b 1.96 go 5.73 a 5.88 b 7.87 b 11.47 go 11.51 go 11.96 back 14.81 b 22.23 go 28.7 a
+until 30
+= m0 0, m1 1, m0 12, m1 23; a 0.49 28.7; b 14.81
+
+every a 1 deadline 1 time 0.06
+every b 6 deadline 6 time 2.98
+mode m0: on go m1
+mode m1: stops b; on back m0; on go m0
+at 3.96 go 6.38 go 6.83 back 6.97 back 7.56 back 9.47 go
+until 12
+= m0 0, m1 4, m0 7, m1 8, m0 10; a 0-11; b 0
+
+every a 1 deadline 1 time 0.3
+every b 10 deadline 10 time 3.06
+mode m0: stops b; on lost m1; on go m1; on back m1
+mode m1: stops a b; on lost m0; on back m0; on go m0
+at 0.7 go 1.2 back 1.43 go 1.63 lost 1.8 lost 7.33 back 7.45 back 15.63 go 18.75 go 18.91 go 21.14 back 23.61 go
+until 30
+= m0 0, m1 1, m0 2, m1 3, m0 4, m1 8, m0 16, m1 19, m0 22, m1 24; a 0 2 4-7 16-18 22-23; b
+
+edge a spacing 1.13 deadline 1.13 time 0.03
+event b xb spacing 5.89 deadline 1.77 time 0.65
+every c 2 deadline 2 time 0.73
+event d xd spacing 6.92 deadline 6.92 time 0.5
+every e 12 deadline 12 time 0.54
+signal a 8 0.03 go
+signal b 8 0.11 xb
+signal c 3 0.73 go
+mode m0: stops a; on back m1
+mode m1: stops b c d; on go m0
+at 0.34 back 0.41 xb 0.97 a 1.7 xd 10.48 xb 11.36 back 13.38 a 17.06 go
+until 20
+= m0 0, m1 2, m0 18; a 13.38; b 0.41; c 0 18; d; e 0-12
+
+every a 12 deadline 1 time 0.92
+edge b spacing 5.26 deadline 1 time 0.08
+signal b 2 0.05 back
+mode m0: on go m1; on back m1
+mode m1: on go m0; on back m0
+at 7.19 back 7.42 back 7.46 back 9.17 b 11.25 go 11.35 back
+until 12
+= m0 0, m1 8; a 0; b 9.17
+
+every a 5 deadline 5 time 2.78
+edge b spacing 8 deadline 8 time 0.82
+every c 12 deadline 4.13 time 4.13
+signal a 7 1.39 go
+signal b 1 0.55 go
+signal b 1 0.32 go
+signal c 4 2.18 back
+mode m0: on go m1; on back m1
+mode m1: stops b; on go m2
+mode m2: on back m1
+at 0.25 b 3.77 b 7.61 b 7.97 go 8.56 b 12.19 go 16.53 b 16.93 go
+until 20
+= m0 0, m1 2, m2 8; a 0 10; b 0.25 16.53; c 0-12
+
+edge a spacing 1 deadline 1 time 0.33
+every b 8 deadline 8 time 0.24
+mode m0: stops a; on back m1
+mode m1: on go m0
+at 5.85 lost 5.93 lost 6.16 a 10.07 back 15.43 lost 15.87 a 16.6 a 18.41 a 19.28 go 19.84 a
+until 20
+= m0 0, m1 11; a 15.87 18.41; b 0-16
+
+every a 1 deadline 0.77 time 0.27
+edge b spacing 8 deadline 8 time 1.17
+edge c spacing 4 deadline 4 time 1.16
+event d xd spacing 8 deadline 8 time 0.21
+signal a 7 0.2 lost
+mode m0: on lost m2; on back m2; on go m2
+mode m1: stops a c; on go m0
+mode m2: stops a b c; on back m0
+mode m3: stops a b c; on back m2; on go m0; on lost m1
+at 2.88 b 4.39 b 7.96 xd 12.88 c 15.78 lost 16.29 xd 17.38 b 17.77 lost
+until 20
+= m0 0, m2 8; a 0-3 5-7; b 2.88; c; d 7.96 16.29
+
+edge a spacing 2.15 deadline 2.15 time 0.12
+signal a 6 0.04 go
+mode m0: on go m1
+mode m1: on go m2
+mode m2: on go m0
+at 2.87 go 6.54 a 7.46 go
+until 12
+= m0 0, m1 3, m2 8; a 6.54
+
+every a 1 deadline 1 time 0.57
+event b xb spacing 6.04 deadline 3.6 time 0.21
+edge c spacing 0.59 deadline 0.32 time 0.04
+every d 5 deadline 2.42 time 0.58
+event e xe spacing 1 deadline 1 time 0.13
+signal a 6 0.15 xb
+signal b 5 0.13 go
+signal e 3 0.01 xe
+signal e 6 0.09 xb
+mode m0: stops e; on back m1
+mode m1: stops d e; on go m0; on back m0
+at 0.14 xe 1.28 xb 9.51 c 11.23 go
+until 12
+= m0 0; a 0-11; b 1.28 8; c 9.51; d 0-10; e
+
+every a 1 deadline 0.86 time 0.05
+every b 2 deadline 2 time 0.04
+signal a 1 0.05 lost
+signal b 8 0.02 back
+signal b 4 0.01 back
+mode m0: stops a b; on back m1; on go m1
+mode m1: stops a b; on lost m0
+at 0.16 back 7.52 go
+until 12
+= m0 0, m1 1; a; b
+
+edge a spacing 2.23 deadline 1.74 time 0.85
+edge b spacing 3.91 deadline 1.67 time 0.58
+signal b 6 0.07 go
+mode m0: stops a; on go m1
+mode m1: stops b; on go m2
+mode m2: stops a; on go m0
+mode m3: stops b; on go m1
+at 3.31 go 3.72 a 5.28 go 5.6 a 6.16 go 9.03 go 10.89 a 11.04 a
+until 12
+= m0 0, m1 4, m2 7, m0 8, m1 10; a 5.6 10.89; b
+
+every a 1 deadline 1 time 0.54
+mode m0: on go m3
+mode m1: on go m2
+mode m2: stops a; on go m1
+mode m3: on go m0
+at 2.68 go 3.74 go 12.19 go 16.32 go 18.16 go 18.19 go 25.39 go 25.86 go 27.87 go 34.24 go 34.83 go 35.19 go 37.36 go 38.86 go
+until 45
+= m0 0, m3 3, m0 4, m3 13, m0 17, m3 19, m0 26, m3 28, m0 35, m3 36, m0 38, m3 39; a 0-44
+
+edge a spacing 5 deadline 4.52 time 0.19
+edge b spacing 5 deadline 5 time 0.21
+signal a 8 0.19 go
+signal a 6 0.01 lost
+mode m0: on go m2; on back m1
+mode m1: stops b; on back m2; on go m2
+mode m2: stops b; on back m0; on go m1
+at 5.12 b 6.22 b 6.61 back 6.96 a
+until 12
+= m0 0, m1 7; a 6.96; b 5.12
+
+every a 1 deadline 1 time 0.07
+edge b spacing 2.44 deadline 1 time 0.16
+mode m0: on go m1; on back m1
+mode m1: stops a b; on go m0
+at 3.1 b 3.58 b 3.68 go 7.49 b 7.71 go 10.51 b
+until 12
+= m0 0, m1 4, m0 8; a 0-3 8-11; b 3.1 10.51
+
+every a 3 deadline 3 time 2.08
+every b 4 deadline 4 time 0.12
+every c 5 deadline 5 time 0.42
+every d 12 deadline 9.55 time 0.83
+signal d 6 0.44 go
+mode m0: stops c; on back m1
+mode m1: stops a; on go m0; on back m0
+mode m2: stops a; on back m0
+at 1.86 back 6.5 back 8.59 go 10.57 go 11.05 go
+until 12
+= m0 0, m1 3, m0 7; a 0 9; b 0-8; c 5; d 0
+
+every a 1 deadline 1 time 0.18
+every b 11 deadline 11 time 2.69
+signal a 2 0.14 go
+mode m0: on go m2
+mode m1: stops a b; on go m2
+mode m2: stops a b; on go m1
+at 0.42 go 0.69 go 1.11 go 4.48 go 4.74 go 7.3 go 13.39 go 13.84 go 13.94 go 14.2 go 14.64 go 18.3 go
+until 20
+= m0 0, m2 3, m1 4, m2 5, m1 8, m2 14, m1 15, m2 19; a 0; b 0
+
+every a 1 deadline 1 time 0.44
+every b 1 deadline 1 time 0.34
+event c xc spacing 1 deadline 1 time 0.03
+event d xd spacing 1 deadline 0.39 time 0.03
+signal a 3 0.07 back
+signal c 3 0.01 xc
+mode m0: stops b c; on go m1
+mode m1: stops a b c d; on back m0
+mode m2: stops a b c d; on go m0; on back m1
+fill a m2 m0 m1
+fill b m0 m1
+fill c m0 m1 m2
+at 0.69 xd 3.03 go 11.19 back 11.47 xd 11.94 go
+until 12
+= m0 0, m1 4; a 0-3; b; c; d 0.69
+
+edge a spacing 7.23 deadline 1 time 0.17
+edge b spacing 4 deadline 1 time 0.55
+signal b 5 0.12 lost
+signal b 5 0.2 go
+mode m0: on back m2; on go m2
+mode m1: stops a b; on go m0; on lost m2
+mode m2: stops b; on lost m0; on back m1
+at 3.8 lost 6.85 back 8.79 go 14.23 b 20.3 lost 23.96 a 25.11 b 32.64 b 34.38 a 39.69 lost 42.73 b
+until 45
+= m0 0, m2 7, m0 21; a 23.96 34.38; b 25.11 32.64 42.73
+
+edge a spacing 3.32 deadline 1.95 time 0.58
+edge b spacing 2.24 deadline 1.76 time 0.69
+signal b 8 0.61 go
+signal b 5 0.52 back
+mode m0: on back m1; on go m1
+mode m1: on go m0; on back m0
+at 5.74 b 10.93 b
+until 12
+= m0 0; a; b 5.74 10.93
+
+every a 1 deadline 1 time 0.13
+edge b spacing 4 deadline 4 time 0.1
+mode m0: on back m1
+mode m1: stops b; on go m0
+at 0.55 go 0.76 b 6.3 b 10.8 b 11.34 go 11.92 b
+until 12
+= m0 0; a 0-11; b 0.76 6.3 11.92
+
+every a 1 deadline 1 time 0.58
+every b 12 deadline 1 time 1
+signal a 4 0.41 go
+signal a 4 0.24 go
+signal b 6 0.11 go
+mode m0: stops b; on go m2
+mode m1: stops a b; on go m0
+mode m2: stops a b; on go m1
+mode m3: stops b; on go m1
+fill a m0
+fill b m1
+at 0.14 go 1.61 go 4.56 go 6.62 go 15.4 go 17.28 go 22.25 go 25.92 go 30.75 go 35.08 go 38.85 go 42.65 go 44.21 go 44.37 go
+until 45
+= m0 0, m2 1, m1 2, m0 5, m2 7, m1 16, m0 18, m2 19, m1 23, m0 26, m2 31, m1 36, m0 39, m2 43; a 0 5-6 18 26-30 39-42 fill 5 18 26 39; b
+
+event a xa spacing 5 deadline 2.14 time 2.14
+event b xb spacing 3.64 deadline 2.83 time 1.4
+signal b 8 0.31 back
+signal b 8 0.04 xb
+mode m0: stops b; on go m1
+mode m1: stops a b; on go m0
+at 2.69 xa 4.59 xa 4.93 xb 5.46 back 5.56 back 10.54 xa
+until 12
+= m0 0; a 2.69 8; b
+
+every a 1 deadline 1 time 0.42
+every b 5 deadline 1 time 0.55
+signal a 4 0.11 go
+mode m0: on back m1; on go m1
+mode m1: stops a; on go m0; on back m0
+at 0.14 back 2.72 go 6.5 back 7.03 go 9.79 back 10.04 go 10.32 back 10.72 go
+until 12
+= m0 0, m1 1, m0 3, m1 6, m0 7, m1 8, m0 10, m1 11; a 0 3-5 7 10; b 0-10
+
+edge a spacing 4.63 deadline 1.17 time 0.93
+edge b spacing 3.83 deadline 1.45 time 0.95
+mode m0: stops b; on go m2
+mode m1: stops a; on go m0
+mode m2: stops b; on go m1
+at 5.83 b 6.26 go 10.87 b 13.66 b 15.61 b 16.08 go 16.15 a 16.51 go 16.74 b 18.31 a 25.88 a 30.27 b 33.21 go 33.43 b 33.94 b 37.03 a 39.19 go 39.27 a 43.42 b 43.79 go 44.24 b 44.51 go 44.55 go
+until 45
+= m0 0, m2 7, m1 18, m0 34, m2 40, m1 44; a 16.15 37.03; b 30.27 44.24
+
+every a 8 deadline 5.55 time 5.46
+event b xb spacing 5 deadline 5 time 0.18
+signal a 5 0.7 xb
+mode m0: stops a b; on go m2
+mode m1: stops a; on go m2
+mode m2: stops a; on go m0
+at 0.47 xb 2.53 xb 7.24 xb
+until 12
+= m0 0; a; b
+
+every a 3 deadline 3 time 0.03
+signal a 1 0.03 go
+mode m0: on go m1
+mode m1: on go m2
+mode m2: stops a; on go m0
+at 0.96 go 2.66 go 6.57 go 12.3 go 20.91 go 22.44 go 24.2 go 26.53 go
+until 30
+= m0 0, m1 1, m2 3, m0 7, m1 13, m2 21, m0 23, m1 25, m2 27; a 0 9-18 24
+
+every a 1 deadline 1 time 0.17
+every b 8 deadline 8 time 2.04
+signal b 6 0.9 back
+mode m0: on back m1; on go m3
+mode m1: stops a; on go m0; on back m2
+mode m2: stops a b; on back m0
+mode m3: stops a b; on back m0; on go m1
+at 3.88 go 4.19 back 4.78 go 4.94 go 7.65 go 11.76 back 11.81 go 19.17 back 20.82 back 23.54 back 27.34 back
+until 30
+= m0 0, m3 4, m0 5, m3 6, m1 8, m0 12, m1 13, m2 20, m0 21, m1 24, m2 28; a 0-3 5 12 21-23; b 0-24
+
+edge a spacing 4.49 deadline 1.34 time 0.44
+edge b spacing 2.98 deadline 1.59 time 0.31
+signal a 1 0.06 go
+signal a 6 0.03 go
+mode m0: on go m1
+mode m1: on go m0
+fill a m1 m0
+fill b m0
+at 0.03 go 0.95 b 1.76 b 2.61 go 8.13 go 15.88 a 16.96 go 17.44 a 17.82 b 19.23 go 19.75 a
+until 20
+= m0 0, m1 1, m0 3, m1 9, m0 16, m1 17; a 15.88 fill 15.88; b 0.95 17.82 fill 17.82
+
+edge a spacing 2.35 deadline 1.12 time 0.41
+edge b spacing 2.26 deadline 1.12 time 0.95
+signal a 5 0.04 go
+mode m0: on go m1; on back m1
+mode m1: stops a b; on go m0; on back m0
+at 1.89 back 5.41 go 5.61 a 5.73 a 6.56 a 6.74 a 7.37 b 7.84 a 7.89 b 8.82 a 8.88 back 8.96 a 9.35 back 9.81 b 9.91 a 10.14 a 10.91 a 11.04 a 11.51 a 11.67 a
+until 12
+= m0 0, m1 2, m0 6, m1 9, m0 10; a 6.56 10.14; b 7.37
+
+every a 1 deadline 1 time 0.13
+every b 1 deadline 1 time 0.15
+every c 12 deadline 11.66 time 1.12
+signal a 1 0.05 go
+mode m0: stops a; on go m1
+mode m1: on go m2
+mode m2: stops b; on go m0
+at 8.07 go 8.45 go 11.81 go 11.93 go 17.05 go 17.49 go 18.04 go 18.36 go 24.47 go 31.67 go 32.38 go 38.86 go 43.06 go 43.22 go
+until 45
+= m0 0, m1 9, m2 10, m0 12, m1 18, m2 19, m0 25, m1 32, m2 33, m0 39, m1 44; a 9-11 18-24 32-38 44; b 0-9 12-18 25-32 39-44; c 0-36
+
+every a 1 deadline 1 time 0.14
+every b 6 deadline 6 time 2.88
+signal b 6 0.24 go
+mode m0: on go m1; on back m1
+mode m1: stops a; on go m0
+at 5.17 go 9.95 go 10.34 go 10.8 go
+until 12
+= m0 0, m1 6, m0 10, m1 11; a 0-5 10; b 0-6
+
+every a 1 deadline 1 time 0.12
+every b 10 deadline 10 time 3.51
+signal a 6 0.12 go
+signal b 2 2.12 go
+mode m0: on go m1
+mode m1: stops a b; on go m0
+at 0.15 go 2.54 go 2.81 go 6.76 go 7.25 go 7.48 go 8.6 go 13.66 go 15.61 go 19.42 go
+until 20
+= m0 0, m1 4, m0 5, m1 7, m0 8, m1 9, m0 14, m1 16; a 0 5-6 8 14-15; b 0
+
+every a 1 deadline 1 time 0.18
+every b 7 deadline 7 time 2.1
+signal b 2 2.04 back
+mode m0: on back m2; on go m2
+mode m1: stops a; on back m0; on go m2
+mode m2: stops b; on go m0
+at 1.4 go 1.63 go 1.76 go 2.07 back 3.89 go 4.32 go 9.51 back 9.7 go
+until 12
+= m0 0, m2 3, m0 4, m2 5, m0 10; a 0-11; b 0
+
+edge a spacing 2.2 deadline 1.56 time 0.92
+edge b spacing 2.23 deadline 1.7 time 0.75
+signal a 5 0.87 go
+signal a 1 0.51 go
+signal b 6 0.64 go
+mode m0: on go m1
+mode m1: stops b; on go m0
+mode m2: stops a b; on go m1
+at 1.32 a 1.46 b 1.56 a 2.1 a 2.68 a 2.72 a 2.86 a 3.43 a 3.73 a 3.86 a 4.13 a 4.85 b 5.2 a 5.27 a 5.34 a 8.86 go
+until 12
+= m0 0, m1 2, m0 9; a 1.32 5.2; b
+
+every a 4 deadline 1 time 0.09
+edge b spacing 5 deadline 1 time 0.46
+signal a 8 0.02 back
+mode m0: stops a; on go m2; on back m1
+mode m1: stops a; on back m2; on go m2
+mode m2: on back m3
+mode m3: on back m2
+at 3.3 back 3.89 go 4.15 back 7.48 go 7.95 b 11.58 go 15.2 b 22.52 go 29.43 go
+until 30
+= m0 0, m2 4, m3 5; a 4-28; b 7.95 15.2
+
+every a 1 deadline 1 time 0.34
+every b 14 deadline 14 time 2.15
+mode m0: on go m2; on back m1
+mode m1: stops b; on go m0; on back m0
+mode m2: on back m1; on go m0
+at 0.45 go 4.41 back 4.91 back 5.07 back 5.4 back 7.91 go 11.59 go 12.57 go 16.28 go 17.94 back 18.17 go 18.25 back
+until 20
+= m0 0, m2 1, m1 5, m0 6, m2 8, m0 12, m2 13, m0 17, m1 18, m0 19; a 0-19; b 0-14
+
+every a 1 deadline 1 time 0.14
+every b 9 deadline 9 time 2.1
+signal a 5 0.1 go
+signal a 7 0.05 go
+signal b 8 1.44 go
+signal b 6 2.05 go
+mode m0: on go m2
+mode m1: stops b; on go m0
+mode m2: stops a b; on go m0
+at 0.17 go 2.07 go 2.42 go 5.48 go 10.92 go
+until 12
+= m0 0, m2 3, m0 4, m2 6, m0 11; a 0 4-5 11; b 0
+
+every a 5 deadline 5 time 0.71
+edge b spacing 6.16 deadline 4.84 time 0.76
+signal a 6 0.4 lost
+signal b 1 0.11 back
+signal b 2 0.09 back
+mode m0: on go m1
+mode m1: on go m0
+at 5.74 b 5.81 b 6.24 b 6.78 b 6.85 b 7.04 b 7.34 b 7.64 lost 7.77 b 8.8 b 8.89 b 9.08 b 11.13 back
+until 12
+= m0 0; a 0-10; b 5.74
+
+event a xa spacing 5.24 deadline 4.31 time 1.59
+mode m0: stops a; on go m1
+mode m1: stops a; on go m2
+mode m2: on go m1
+at 5.94 xa 6.42 xa 8.97 xa 12.12 go 12.58 xa 12.87 go 21.49 xa 22.94 go 24.22 go 25.19 xa
+until 30
+= m0 0, m1 13, m2 23, m1 25; a
+
+edge a spacing 7.25 deadline 7.25 time 0.06
+every b 12 deadline 12 time 0.8
+every c 2 deadline 2 time 1.14
+edge d spacing 3 deadline 3 time 0.14
+every e 5 deadline 5 time 0.31
+mode m0: stops a c; on go m1; on back m2
+mode m1: stops c; on go m0; on back m0
+mode m2: stops a b c d e; on go m1
+at 4.74 a 5.76 back 9.33 a
+until 12
+= m0 0, m2 6; a; b 0; c; d; e 0-5
+
+every a 1 deadline 1 time 0.08
+every b 8 deadline 8 time 2.08
+mode m0: on back m3; on lost m3; on go m2
+mode m1: on lost m3
+mode m2: on back m3; on lost m0; on go m3
+mode m3: stops a b; on go m1
+at 0.3 lost 5.55 lost 9.5 go 12.92 back 15.23 back 23.83 back
+until 30
+= m0 0, m3 3, m1 10; a 0 10-29; b 0 16-24
+
+every a 5 deadline 5 time 0.08
+every b 5 deadline 4.53 time 1.53
+signal a 7 0.07 go
+signal b 7 0.97 back
+mode m0: on back m2
+mode m1: stops a; on go m2; on back m2
+mode m2: on back m0; on go m1
+at 2.14 go 10.38 back 11.79 go 12.34 go 17.87 back 18.45 back 18.78 back 19.66 back
+until 20
+= m0 0, m2 11, m1 12, m2 13, m0 18, m2 19; a 0-15; b 0-15
+
+every a 5 deadline 2.12 time 0.23
+mode m0: on back m1; on go m1
+mode m1: on back m0; on go m2
+mode m2: on go m1; on back m0
+at 6.52 back 10.29 go 17.6 go 21.13 back 21.62 back 26.93 back
+until 30
+= m0 0, m1 7, m2 11, m1 18, m0 22, m1 27; a 0-25
+
+edge a spacing 5.36 deadline 1 time 0.05
+edge b spacing 5 deadline 1 time 0.42
+edge c spacing 1 deadline 1 time 0.58
+signal b 5 0.12 go
+mode m0: on go m2
+mode m1: stops b c; on go m0
+mode m2: stops a b; on go m1
+at 2.3 a 11.21 go 13.08 a 13.65 a 13.68 c 16.59 c 16.74 go
+until 20
+= m0 0, m2 12, m1 18; a 2.3; b; c 13.68 16.59
+
+edge a spacing 4.13 deadline 1.87 time 0.66
+edge b spacing 3.48 deadline 1.97 time 0.81
+signal b 8 0.22 go
+mode m0: stops b; on go m1
+mode m1: stops a b; on go m0
+mode m2: stops a; on go m0
+at 2.31 a 9.57 b 9.85 go 10.26 b
+until 12
+= m0 0, m1 10; a 2.31; b

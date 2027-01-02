@@ -516,7 +516,7 @@ witness = {}
 allow = []
 ```
 
-### A15. `C53701 settle_window`
+### A15. `C53701 current_sampled_early`
 - Bug class: A duty clamp that leaves the low-side ADC window shorter than the sense chain needs.
 - Evidence: (no mined commit; rule from 6.11.1.2, 6.11.3 step 4, and CANON K2).
 - Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 46 replaced by:
@@ -524,17 +524,17 @@ allow = []
         duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.95 commit at pwm.valley reset_on wd.trip;   // authored range 0..=0.95
 ```
 - Fixtures: cuprite `esc_f` rows: `require duty_max <= board.i_a.duty_max_allowed proved_by galena:foc_current`, `t_valid.hi` 2.26 us; `board.i_a.t_sample` 0.5 us.
-- Expected: `C53701 settle_window`, layer galena stage 7, prover of the CANON K2 row (RTL PWM), emitter `galena`, at `src/main.gln:46:44`.
+- Expected: `C53701 current_sampled_early`, layer galena stage 7, prover of the CANON K2 row (RTL PWM), emitter `galena`, at `src/main.gln:46:44`.
 - Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 46 is:
 ```galena
         duty_lim:       fixed<u16, frac: 16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
 ```
 - Why better: The clamp that firmware or fabric enforces is checked against the board's settling numbers, so a duty range that blinds the current sensor is refused before it is measured as noise.
-- Test stanza (`conformance/galena/C53701_settle_window/expect.toml`):
+- Test stanza (`conformance/galena/C53701_current_sampled_early/expect.toml`):
 ```toml
 schema = 1
 code = "C53701"
-slug = "settle_window"
+slug = "current_sampled_early"
 emitter = "galena"
 stage = 5
 emitter_stage = 7
@@ -3189,7 +3189,7 @@ witness = {}
 allow = ["G70102"]
 ```
 
-### A92. `T10103 test_unbounded`
+### A92. `T10103 duration_missing`
 - Bug class: A test with a temporal expectation and nothing that ends the run.
 - Evidence: (no mined commit; rule from 6.9, Tests, Run length row)
 - Naive galena (`refuse/src/main.gln`):
@@ -3200,7 +3200,7 @@ test toggles for blink runs [sim] {
 }
 ```
 - Fixtures: the fabric fixture.
-- Expected: `T10103 test_unbounded`, layer test runner, emitter `runner`, at `src/main.gln:2:1`.
+- Expected: `T10103 duration_missing`, layer test runner, emitter `runner`, at `src/main.gln:2:1`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module blink(led: out bool) on sys { state t: u4 = 0; t +%= 1; led = t[3:3] == 0b1; }
@@ -3209,11 +3209,11 @@ test toggles for blink runs [sim] {
 }
 ```
 - Why better: A run length is derived from the test text, so a test that could never end, or that a timeout would cut at an arbitrary point, is refused before it runs.
-- Test stanza (`conformance/lithos/T10103_test_unbounded__galena/expect.toml`):
+- Test stanza (`conformance/lithos/T10103_duration_missing__galena/expect.toml`):
 ```toml
 schema = 1
 code = "T10103"
-slug = "test_unbounded"
+slug = "duration_missing"
 emitter = "runner"
 stage = 1
 emitter_stage = 6

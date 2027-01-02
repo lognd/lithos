@@ -1,4 +1,4 @@
-//! E13 `C51301 facet_mismatch`, the cross-facet half (cuprite 7.5 E13, 7.3b, decision N14-L591):
+//! E13 `C51301 part_facts_differ`, the cross-facet half (cuprite 7.5 E13, 7.3b, decision N14-L591):
 //! the facets one identity is loaded with agree on pin set and package.
 //!
 //! `any_of` alternates are compared where a part resolves (`netlist.rs`). This pass compares
@@ -60,7 +60,7 @@ fn disagree(a: &Facet, b: &Facet) -> Option<&'static str> {
     (set(a) != set(b)).then_some("pin set")
 }
 
-/// Refuse a used identity whose loaded facets disagree (`C51301 facet_mismatch`, at the part).
+/// Refuse a used identity whose loaded facets disagree (`C51301 part_facts_differ`, at the part).
 ///
 /// # Errors
 /// [`Failure::User`] `C51301` at the first part that names such an identity.

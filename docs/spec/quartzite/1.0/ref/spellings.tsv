@@ -1,0 +1,153 @@
+language	asked_by	place	spelling	message	fix	stands_as	wrong	reads_as	right
+C	names	any	millis ( ) - $n2 > $q	a span of time is the difference of two `Instant`, and it is compared with a duration; `now()` never runs over		statement	if millis() - last > 100 { f(); }	statement	if now() - last > 100ms { f(); }
+C	names	any	millis ( ) - $n2 >= $q	a span of time is the difference of two `Instant`, and it is compared with a duration; `now()` never runs over		statement	if millis() - last >= 100 { f(); }	statement	if now() - last > 100ms { f(); }
+C	grammar	any	$p - $n2 > $q &&	a span of time is the difference of two `Instant`, and it is compared with a duration; `now()` never runs over		statement	if (t - last > 100 && on) { f(); }	statement	if now() - last > 100ms { f(); }
+C	grammar	any	$p - $n2 >= $q &&	a span of time is the difference of two `Instant`, and it is compared with a duration; `now()` never runs over		statement	if (t - last >= 100 && on) { f(); }	statement	if now() - last > 100ms { f(); }
+C	grammar	start	$n ++ ;	there is no `++`; `+%=` starts again behind the greatest value as in C, `+|=` stays there	$n +%= 1;	statement	n++;	statement	n +%= 1;
+C	grammar	start	++ $n ;	there is no `++`; `+%=` starts again behind the greatest value as in C, `+|=` stays there	$n +%= 1;	statement	++n;	statement	n +%= 1;
+C	grammar	start	$n -- ;	there is no `--`; `-%=` starts again below the least value as in C, `-|=` stays there	$n -%= 1;	statement	n--;	statement	n -%= 1;
+C	grammar	start	$n $o= $x ;	a store with an operator is there for `+`, `-` and `*` only	$n = $n $o ($x);	statement	flags |= mask;	statement	flags = flags | mask;
+C	grammar	start	$n %= $x ;	a store with an operator is there for `+`, `-` and `*` only; `%` is never below zero		statement	n %= 8;	statement	n = n % 8;
+C	grammar	start	$n /= $x ;	there is no `/=`; `/_` divides and rounds down, and C cuts towards zero		statement	n /= 2;	statement	n = n /_ 2;
+C	grammar	any	$n -> $p ( $b ) >-	a member stands behind a `.`; `->` leads from an event to what it starts	$n.$p($b)	statement	led->set(on);	statement	led.set(on);
+C	grammar	any	<< $c ? $x : $y >>	a value with two cases is written with `if` and `else`	if $c { $x } else { $y }	statement	let top = a > 9 ? 9 : a;	statement	let top = if a > 9 { 9 } else { a };
+C	grammar	any	$c ? $b :	a value with two cases is written with `if` and `else`		statement	let k = on ? a : up ? b : c;	statement	let k = if on { a } else if up { b } else { c };
+C	grammar	start	* $n = $x ;	a reference is used like the thing itself, without `*`	$n = $x;	statement	*p = 3;	statement	p = 3;
+C	grammar	any	//\*[ \t]*([^\n]*?)[ \t]*\*// >|	a note begins with `//` and ends with its line	// \1	program	/* one second */	program	// one second
+C	grammar	any	//\*(?:.|\n)*?\*//	a note begins with `//` and ends with its line; each of its lines has its own		program	/* one */ run blink(board.led) background;	program	run blink(board.led) background;   // one
+Python	grammar	any	///\s*(?:\w+|\([^()]*\))\s*[;)].*/	`//` begins a note; `/_` divides and rounds down		statement	let half = n // 2;	statement	let half = n /_ 2;
+C	grammar	start	# if	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#if 0	program	const fast = true;
+C	grammar	start	# ifdef	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#ifdef FAST	program	const fast = true;
+C	grammar	start	# ifndef	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#ifndef FAST	program	const fast = true;
+C	grammar	start	# elif	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#elif 1	program	const fast = true;
+C	grammar	start	# else	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#else	program	const fast = true;
+C	grammar	start	# endif	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#endif	program	const fast = true;
+C	grammar	start	# undef	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#undef FAST	program	const fast = true;
+C	grammar	start	# pragma	there is no preprocessor; an `if` on a `const` chooses when the program is built		program	#pragma	program	const fast = true;
+C	grammar	start	# include $b	there is no `#include`; the items of a package come with a `use` line		item	#include <control.h>	item	use std.control.{pid};
+C	grammar	start	# define $n $a >|	a constant is a `const`	const $n = $a;	program	#define PERIOD 500	program	const period = 500;
+C	grammar	start	# define $b	a constant is a `const`, and what has parameters is a `fn`		program	#define TWICE(x) 2*x	program	fn twice(x: u8) -> u16 { return 2 * x; }
+C	grammar	start	int main $P { $b }	there is no `main`; each task has a run line		item	int main(void) { }	item	run blink(board.led) every 500ms budget 20us;
+Arduino	grammar	start	void setup ( ) { $b }	there is no `setup`; what is set up once is claimed at the top of the file		item	void setup() { }	item	let tim2 = board.tim2.claim(at: 1kHz);
+Arduino	grammar	start	void loop ( ) { $b }	there is no `loop`; work that repeats is a task, and its run line says how often		item	void loop() { }	item	run blink(board.led) every 500ms budget 20us;
+C	grammar	start	ISR ( $x ) { $b }	a handler is a function that an arrow starts		item	ISR(INT0_vect) { }	item	board.btn.falling -> on_btn(presses) every >= 5ms budget 2us;
+C	grammar	start	volatile $C $n = $b ;	a value that several contexts use is `shared`	shared $n: $T = $b;	item	volatile uint8_t ticks = 0;	item	shared ticks: u8 = 0;
+C	grammar	start	volatile $T $n = $b ;	a value that several contexts use is `shared`		item	volatile unsigned ticks = 0;	item	shared ticks: u32 = 0;
+C	grammar	start	volatile $C $n ;	a value that several contexts use is `shared`, and it has a first value	shared $n: $T = $0;	item	volatile bool done;	item	shared done: bool = false;
+C	grammar	start	volatile $T $n ;	a value that several contexts use is `shared`, and it has a first value		item	volatile char last;	item	shared last: u8 = 0;
+C	grammar	start	const $C $n = $b ;	the type follows the name; a value that never changes is a `let`	let $n: $T = $b;	statement	const int limit = 8;	statement	let limit: i32 = 8;
+C	grammar	start	const $T $n = $b ;	the type follows the name; a value that never changes is a `let`		statement	const double limit = 8.5;	statement	let limit: f32 = 8.5;
+C	grammar	start	static $C $n = $b ;	the type follows the name	static $n: $T = $b;	statement	static uint16_t count = 0;	statement	static count: u16 = 0;
+C	grammar	start	static $T $n = $b ;	the type follows the name		statement	static unsigned count = 0;	statement	static count: u32 = 0;
+C	grammar	start	$C $n = $b ;	the type follows the name; a value that changes is a `var`	var $n: $T = $b;	statement	int x = 5;	statement	var x: i32 = 5;
+C	grammar	start	$T $n = $b ;	the type follows the name; a value that changes is a `var`		statement	double x = 5.5;	statement	var x: f32 = 5.5;
+C	grammar	start	$C $n [ $x ] ;	the size of an array stands in front of its type, and it has a first value	var $n: [$x]$T = .zero;	statement	uint8_t buf[64];	statement	var buf: [64]u8 = .zero;
+C	grammar	start	$T $n [ $x ] ;	the size of an array stands in front of its type, and it has a first value		statement	char buf[64];	statement	var buf: [64]u8 = .zero;
+C	grammar	start	$C $n ;	the type follows the name, and every place has a first value	var $n: $T = $0;	statement	int n;	statement	var n: i32 = 0;
+C	grammar	start	$T $n ;	the type follows the name, and every place has a first value		statement	unsigned n;	statement	var n: u32 = 0;
+C	grammar	start	void $n $P {	a function begins with `fn`, and the types follow the names	fn $n($P) {	item	void show(uint8_t n) { }	item	fn show(n: u8) { }
+C	grammar	start	$C $n $P {	a function begins with `fn`; its result stands behind `->`	fn $n($P) -> $T {	item	int twice(int a) { return 2 * a; }	item	fn twice(a: i32) -> i32 { return 2 * a; }
+C	grammar	start	$T $n $P {	a function begins with `fn`; its result stands behind `->`		item	unsigned twice(int a) { return 2; }	item	fn twice(a: i32) -> u32 { return 2; }
+C	grammar	start	typedef struct { $b } $n ;	a record is a `layout`; its entries end with `,`		item	typedef struct { uint32_t at; int16_t value; } sample;	item	layout Sample { at: u32, value: i16 }
+C	grammar	start	struct $b { $x	a record is a `layout`; its entries end with `,`		item	struct Sample { uint32_t at; int16_t value; };	item	layout Sample { at: u32, value: i16 }
+C	names	any	( $W ) ( $x )	a cast says what happens to a value that does not fit: `.wrap` as in C, `.sat`, `.check`	($x).to($T, .wrap)	statement	let b = (uint8_t)(a + 1);	statement	let b = (a + 1).to(u8, .wrap);
+C	names	any	( $T ) ( $x )	a cast says what happens to a value that does not fit: `.wrap`, `.sat` or `.check`		statement	let b = (int)(a + 1);	statement	let b = (a + 1).to(i32, .wrap);
+C	grammar	any	( $W ) $p	a cast says what happens to a value that does not fit: `.wrap` as in C, `.sat`, `.check`	$p.to($T, .wrap)	statement	let b = (uint8_t)x;	statement	let b = x.to(u8, .wrap);
+C	grammar	any	( $T ) $p	a cast says what happens to a value that does not fit: `.wrap`, `.sat` or `.check`		statement	let b = (int)x;	statement	let b = x.to(i32, .wrap);
+Rust	grammar	any	<- $p as $W	a cast says what happens to a value that does not fit: `.wrap`, `.sat` or `.check`	$p.to($T, .wrap)	statement	let b = x as u8;	statement	let b = x.to(u8, .wrap);
+Rust	grammar	any	as $T	a cast says what happens to a value that does not fit: `.wrap`, `.sat` or `.check`		statement	let b = -x as u8;	statement	let b = (-x).to(u8, .wrap);
+Rust	grammar	any	as usize	an index has the range that its array needs		statement	let i = k as usize;	statement	let i = k.to(int<0..=7>, .sat);
+Python	names	any	int ( $x )	a cast says what happens to a value that does not fit: `.wrap`, `.sat` or `.check`		statement	let b = int(a + b);	statement	let b = (a + b).to(i32, .wrap);
+C	names	any	/(\d[\d.]*)(?:[fFuUlL]|UL|ul|ull|ULL)/	a number has no letter for its type; the place that takes it has one	\1	statement	let k = 1.5f;	statement	let k = 1.5;
+C	grammar	any	/(0x[0-9A-Fa-f]+)[uUlL]+/	a number has no letter for its type; the place that takes it has one	\1	statement	let k = 0xFFL;	statement	let k = 0xFF;
+Rust	names	any	/(\d+)(?:[ui](?:8|16|32|64|size)|f32|f64)/	a number has no type behind it; the place that takes it has one	\1	statement	let k = 5u8;	statement	let k = 5;
+C	grammar	any	if ( $n = $x ) {	`=` stores and is no value; `==` compares		statement	if (a = b) { f(); }	statement	if a == b { f(); }
+C	grammar	any	if ( $c ) $x ;	the body of an `if` stands in braces	if $c { $x; }	statement	if (on) led.set(true);	statement	if on { led.set(true); }
+C	grammar	start	for ( $C $n = $a ; $n < $q ; $n ++ ) {	a loop that counts names its range; the end is not in it	for $n in $a..$q {	statement	for (int i = 0; i < 8; i++) { f(i); }	statement	for i in 0..8 { f(i); }
+C	grammar	start	for ( $C $n = $a ; $n <= $q ; $n ++ ) {	a loop that counts names its range; with `..=` the end is in it	for $n in $a..=$q {	statement	for (int i = 1; i <= 8; i++) { f(i); }	statement	for i in 1..=8 { f(i); }
+Python	grammar	start	for $n in range ( $x ) :	a range is written `0..n`, and the body stands in braces		statement	for i in range(8): f(i)	statement	for i in 0..8 { f(i); }
+C	types	start	while ( 1 ) {	a task does not loop for ever; its run line starts it again and again		statement	while (1) { f(); }	item	run blink(board.led) every 500ms budget 20us;
+C	grammar	start	for ( ; ; ) {	a task does not loop for ever; its run line starts it again and again		statement	for (;;) { f(); }	item	run blink(board.led) every 500ms budget 20us;
+C	grammar	start	for ( $b ; $b ; $b ) {	a loop that counts names its range, which is fixed when it begins		statement	for (int i = 0; i < n; i++) { f(i); }	statement	for i in 0..n { f(i); }
+C	grammar	start	do {	there is no `do`; a `loop` with a `break` runs its body at least once		statement	do { step(); } while (more());	statement	loop bound 8 { step(); if not more() { break; } } orelse { }
+C	grammar	start	switch ( $x ) {	`switch` is written `match`; an arm has no `break`		statement	switch (x) { case 1: f(); break; default: g(); }	statement	match x { 1 => f(), _ => g() }
+C	types	start	return 0 ;	a task gives no value back	return;	statement	return 0;	statement	return;
+C	grammar	any	/"(?:[^"\\]|\\.)*\\0\d(?:[^"\\]|\\.)*"/	`\0` is one zero byte; another byte is written `\x1B`		statement	tx.print("\033[1m");	statement	tx.print("\x1B[1m");
+Python	grammar	any	<< $x if $c else $y >>	the condition stands in front, and both values in braces	if $c { $x } else { $y }	statement	let top = 9 if a > 9 else a;	statement	let top = if a > 9 { 9 } else { a };
+Python	grammar	any	/'([^{}\\"']{2,})'/	a text stands between `"`; between two `'` stands one byte	"\1"	statement	tx.print('hello');	statement	tx.print("hello");
+Python	grammar	any	/'(..+)'/	a text stands between `"`, and a name in braces is printed in it		statement	tx.print('{a}');	statement	tx.print("\{a\}");
+Python	names	any	len ( $p )	the number of elements is a member	$p.len	statement	let n = len(xs);	statement	let n = xs.len;
+Rust	grammar	any	[ 0 ; $x ]	an array of zeros is `.zero`; its size stands in its type	.zero	statement	var buf: [64]u8 = [0; 64];	statement	var buf: [64]u8 = .zero;
+Arduino	names	any	digitalWrite ( $x , $y )	a pin is a net of the board; the task gets it as a parameter		statement	digitalWrite(13, HIGH);	statement	led.set(true);
+Arduino	names	any	digitalRead ( $x )	a pin is a net of the board; the task gets it as a parameter		statement	let b = digitalRead(2);	statement	let b = btn.pressed();
+Arduino	names	any	analogWrite ( $x , $y )	a duty belongs to a channel of a timer; the task gets it as a parameter		statement	analogWrite(9, 128);	statement	led.duty(50%) commit at tim2.update;
+Arduino	names	any	analogRead ( $x )	a voltage is read by a channel of a converter; the task gets it as a parameter		statement	let v = analogRead(A0);	statement	let v = knob.read() catch return;
+Arduino	names	any	pinMode ( $x , $y )	the board file says what a pin is		statement	pinMode(13, OUTPUT);	row	net led: push_pull { u2.pa5 as gpio.out, r_led.p1 } safe(off: low);
+Arduino	names	any	delay ( $x )	a task does not wait for its next turn; the period stands on its run line		statement	delay(500);	item	run blink(board.led) every 500ms budget 20us;
+Arduino	names	any	millis ( )	the time is `now()`; the difference of two is a duration		statement	let t = millis();	statement	let t = now();
+Arduino	names	any	attachInterrupt ( $b )	an edge starts a handler with an arrow		statement	attachInterrupt(2, on_btn, FALLING);	item	board.btn.falling -> on_btn(presses) every >= 5ms budget 2us;
+Arduino	names	any	Serial . $p	text goes out of a serial port; the task gets it as a parameter		statement	Serial.println(n);	statement	tx.print("{n}\n");
+C	names	any	printf ( $b )	text goes out of a serial port; the braces of a text hold a name		statement	printf("n = %d\n", n);	statement	tx.print("n = {n}\n");
+Python	names	any	print ( $b )	text goes out of a serial port; the task gets it as a parameter		statement	print("hi");	statement	tx.print("hi\n");
+C	names	any	malloc ( $x )	there is no heap; memory has its size and its place when the program is built		statement	let p = malloc(64);	statement	static buf: [64]u8 = .zero;
+C	names	any	noInterrupts ( )	what several contexts use is opened with `lock`; no interrupt is switched off by hand		statement	noInterrupts();	statement	lock count { count = count + 1; }
+C	grammar	any	__disable_irq ( )	what several contexts use is opened with `lock`; no interrupt is switched off by hand		statement	__disable_irq();	statement	lock count { count = count + 1; }
+RTOS	names	any	vTaskDelay ( $b )	a task does not wait for its next turn; the period stands on its run line		statement	vTaskDelay(10);	item	run blink(board.led) every 10ms budget 20us;
+RTOS	names	any	xSemaphoreTake ( $b )	what several contexts use is opened with `lock`, which never waits		statement	xSemaphoreTake(mutex, 10);	statement	lock count { count = count + 1; }
+RTOS	names	any	xQueueSend ( $b )	a queue is a shared object; a full one gives `none`		statement	xQueueSend(q, x, 0);	statement	q.push(x) orelse return;
+Rust	grammar	any	let mut	`let mut` is written `var`	var	statement	let mut k = on;	statement	var k = on;
+Rust	grammar	any	$p ? ;	an error is handed on with `try` in front	try $p;	statement	let v = read(x)?;	statement	let v = try read(x);
+Rust	names	any	$p . unwrap ( )	say what happens without a value: `orelse` for `none`, `catch` for an error		statement	let v = q.pop().unwrap();	statement	let v = q.pop() orelse return;
+Rust	grammar	any	Some ( $n ) =>	a value that is there is `ok(v)` in a pattern	ok($n) =>	statement	match q.pop() { Some(v) => f(v), none => g() }	statement	match q.pop() { ok(v) => f(v), none => g() }
+Rust	grammar	any	None =>	what is not there is `none`	none =>	statement	match q.pop() { ok(v) => f(v), None => g() }	statement	match q.pop() { ok(v) => f(v), none => g() }
+Rust	grammar	any	Ok ( $n ) =>	a value that is there is `ok(v)` in a pattern	ok($n) =>	statement	match read(x) { Ok(v) => f(v), error(e) => g() }	statement	match read(x) { ok(v) => f(v), error(e) => g() }
+Rust	grammar	any	Err ( $n ) =>	an error is `error(e)` in a pattern, or `error.Name`	error($n) =>	statement	match read(x) { ok(v) => f(v), Err(e) => g() }	statement	match read(x) { ok(v) => f(v), error(e) => g() }
+Rust	names	any	Option < $T >	a value that can be missing is `?T`	?$T	statement	let v: Option<u8> = none;	statement	let v: ?u8 = none;
+Rust	names	any	Result < $T , $n >	a value or an error is `T!Error`		item	fn load(k: u8) -> Result<u8, LoadError> { return 1; }	item	fn load(k: u8) -> u8!LoadError { return 1; }
+Rust	grammar	any	-> ( ) {	a function without a result has no arrow	{	item	fn show(n: u8) -> () { }	item	fn show(n: u8) { }
+Rust	grammar	any	<< unsafe { $b } >>	a call of a C function needs no mark; its contract stands in the `extern` block	$b	statement	let y = unsafe { fir_q15(x) };	statement	let y = fir_q15(x);
+Rust	grammar	start	unsafe { $b } >;	a call of a C function needs no mark; its contract stands in the `extern` block	$b	statement	unsafe { kick(p); }	statement	kick(p);
+Rust	grammar	any	unsafe { $b }	a call of a C function needs no mark; its contract stands in the `extern` block		statement	let y = unsafe { a + b } * 2;	statement	let y = (a + b) * 2;
+Rust	grammar	any	panic ! ( $b )	a panic has a name, `panic(.valve_stuck)`; the record keeps it		statement	panic!("the valve is stuck");	statement	panic(.valve_stuck);
+Rust	grammar	any	println ! ( $b )	text goes out of a serial port; the braces of a text hold a name		statement	println!("n = {}", n);	statement	tx.print("n = {n}\n");
+Rust	names	any	$n . $n2 . take ( $b )	what one part of the program has for itself it claims		item	let tim2 = board.tim2.take();	item	let tim2 = board.tim2.claim();
+Python	grammar	start	def $n ( $b ) :	a function begins with `fn`, has types, and its body stands in braces		item	def scale(x): return x	item	fn scale(x: u8) -> u8 { return x; }
+Python	grammar	any	lambda $b	a function has a name: write a `fn`		statement	let f = lambda x: x + 1;	item	fn next(x: u8) -> u8 { return x + 1; }
+Python	grammar	start	import $b	the items of a package come with a `use` line		item	import control	item	use std.control.{pid};
+Python	grammar	start	from $p import $b	the items of a package come with a `use` line		item	from control import pid	item	use std.control.{pid};
+Python	grammar	start	if $c :	the body of an `if` stands in braces		statement	if on: led.set(True)	statement	if on { led.set(true); }
+C	grammar	start	persistent $n : $b ;	a value that survives a reset is `retained`	retained $n: $b;	statement	persistent flights: u32 = 0;	statement	retained flights: u32 = 0;
+C	grammar	start	noinit $n : $b ;	a value that survives a reset is `retained`	retained $n: $b;	statement	noinit flights: u32 = 0;	statement	retained flights: u32 = 0;
+C	names	any	duty ( $p ) in	the part of the time in which a net is high is `high(net)`	high($p) in	expect	expect half: duty(board.led) in 49%..=51%;	expect	expect half: high(board.led) in 49%..=51%;
+C	names	any	duty_cycle ( $p ) in	the part of the time in which a net is high is `high(net)`	high($p) in	expect	expect half: duty_cycle(board.led) in 49%..=51%;	expect	expect half: high(board.led) in 49%..=51%;
+C	names	any	sample_time :	the key is a least time: `min_sample_time:`	min_sample_time:	item	let adc1 = board.adc1.claim(sample_time: 0.5us);	item	let adc1 = board.adc1.claim(min_sample_time: 0.5us);
+C	names	any	accept :	the ids that pass are a filter: `filter:`	filter:	item	let can = board.fdcan1.claim(bitrate: 500kHz, accept: 0x200..=0x20F);	item	let can = board.fdcan1.claim(bitrate: 500kHz, filter: 0x200..=0x20F);
+parts	names	any	$q [ $u . $w ]	between two units stands `*` or `/`	$q[$u*$w]	statement	let t = 1.5[N.m];	statement	let t = 1.5[N*m];
+C	names	any	. set_speed (	the speed of a stepper is a rate of steps, `s.rate(r)`; other libraries count turns a minute		statement	s.set_speed(200);	statement	s.rate(200);
+Arduino	names	any	. setSpeed (	the speed of a stepper is a rate of steps, `s.rate(r)`; other libraries count turns a minute		statement	s.setSpeed(200);	statement	s.rate(200);
+parts	names	any	/(\d+)k(\d+)/	the point of a number is a point, and the unit is written out	\1.\2kohm	record	{ r: 4k7 }	record	{ r: 4.7kohm }
+parts	names	any	/(\d+)R(\d+)/	the point of a number is a point, and the unit is written out	\1.\2ohm	record	{ r: 4R7 }	record	{ r: 4.7ohm }
+parts	names	any	/(\d+)R/	the unit of a resistance is `ohm`	\1ohm	record	{ r: 220R }	record	{ r: 220ohm }
+parts	names	any	/(\d+)V(\d+)/	the point of a number is a point	\1.\2V	record	{ v: 3V3 }	record	{ v: 3.3V }
+parts	names	any	/(\d+)MEG/	the unit of a resistance is `ohm`; a million is `M`	\1Mohm	record	{ r: 1MEG }	record	{ r: 1Mohm }
+parts	grammar	any	$q $u	a unit touches its number	$q$u	item	run blink(board.led) every 500 ms budget 20us;	item	run blink(board.led) every 500ms budget 20us;
+C	grammar	any	&&	`&&` is written `and` here	and	statement	if a && b { f(); }	statement	if a and b { f(); }
+C	grammar	any	||	`||` is written `or` here	or	statement	if a || b { f(); }	statement	if a or b { f(); }
+C	grammar	any	! ( $x ) >!	`!` is written `not` here	not ($x)	statement	if !(a == 3) { f(); }	statement	if not (a == 3) { f(); }
+C	grammar	any	! ( $x )	`!` is written `not` here, and a `not` takes the whole comparison		statement	p = !(a | b) == 1;	statement	p = (a | b) == 0;
+C	grammar	any	! $p >!	`!` is written `not` here	not $p	statement	if !on { f(); }	statement	if not on { f(); }
+C	grammar	any	! $p	`!` is written `not` here, and a `not` takes the whole comparison		statement	p = !n == 1;	statement	p = n == 0;
+C	grammar	any	:: 	the words of a path are joined by `.`	.	item	use std::control.{pid};	item	use std.control.{pid};
+C	names	any	$F	`$F` is written `$T` here	$T	statement	let x: uint8_t = 5;	statement	let x: u8 = 5;
+Python	grammar	any	elif	`elif` is written `else if`	else if	statement	if a { f(); } elif b { g(); }	statement	if a { f(); } else if b { g(); }
+C	names	any	NULL	what is not there is `none`	none	statement	p = NULL;	statement	p = none;
+C	names	any	nullptr	what is not there is `none`	none	statement	p = nullptr;	statement	p = none;
+Python	names	any	None	what is not there is `none`	none	statement	return None;	statement	return none;
+C	names	any	TRUE	`TRUE` is written `true` here	true	statement	led.set(TRUE);	statement	led.set(true);
+C	names	any	FALSE	`FALSE` is written `false` here	false	statement	led.set(FALSE);	statement	led.set(false);
+Arduino	names	any	HIGH	a pin is on or off; which level is on, the board file says		statement	led.set(HIGH);	statement	led.set(true);
+Arduino	names	any	LOW	a pin is on or off; which level is on, the board file says		statement	led.set(LOW);	statement	led.set(false);
+Python	names	any	True	`True` is written `true` here	true	statement	on = True;	statement	on = true;
+Python	names	any	False	`False` is written `false` here	false	statement	on = False;	statement	on = false;
+Python	grammar	any	**	there is no power; multiply		statement	let y = x ** 2;	statement	let y = x * x;
+Python	grammar	start	#	a note begins with `//`	//	program	# one second	program	// one second

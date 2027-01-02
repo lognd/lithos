@@ -6,5 +6,5 @@ slug = "row_without_source"
 stage = 2
 emitter = "kernel(type_spine)"
 tier = "v0"
-section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+section = "quartzite/1.0/16_fact_files.md"
 message_contains = []

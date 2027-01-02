@@ -20,7 +20,7 @@ pub enum SkipKind {
     No,
     /// `skip assumed(..)`: a counted waiver, the test is not run (28.3).
     Waived,
-    /// `skip` without `assumed(..)`: `T10101 skip_unwaived`.
+    /// `skip` without `assumed(..)`: `T10101 skip_without_waiver`.
     Unwaived,
 }
 

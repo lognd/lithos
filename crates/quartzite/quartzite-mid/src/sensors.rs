@@ -207,7 +207,7 @@ fn one(
     if matches!(take.mode, AdcMode::Triggered { .. }) && run.event.is_none() {
         return Err(unsupported(format!(
             "task `{}` reads `{}.ch({})` of a triggered take but is not released by its end of \
-             sequence (Q31105 routed_channel_read_without_stream)",
+             sequence (Q31105 read_without_eos)",
             run.task, sense.converter, sense.channel
         )));
     }

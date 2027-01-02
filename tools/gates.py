@@ -4,7 +4,7 @@
 usage: python3 -I tools/gates.py <spec dir> [--conformance <dir>] [--baseline N] [--allow-missing] [-v]
 
 Gates: codes_lint (R1; --baseline sets the bare-cite ceiling), codes_index check, link_check,
-ascii_check, keywords_check, and, with --conformance, conformance_lint. -v prints each gate's output.
+ascii_check, keywords_check, reference_grammar, and, with --conformance, conformance_lint. -v prints each gate's output.
 Exit 1 when any gate fails.
 """
 import os
@@ -32,7 +32,7 @@ def main(argv):
         lint += ['--baseline', argv[argv.index('--baseline') + 1]]
     gates = [('codes_lint', lint), ('codes_index', ['codes_index.py', 'check', spec]),
              ('link_check', ['link_check.py', spec]), ('ascii_check', ['ascii_check.py', spec]),
-             ('keywords_check', ['keywords_check.py', spec])]
+             ('keywords_check', ['keywords_check.py', spec]), ('reference_grammar', ['reference_grammar.py', spec])]
     if '--conformance' in argv:
         conf = argv[argv.index('--conformance') + 1]
         gates.append(('conformance_lint', ['conformance_lint.py', spec, conf] +

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53116_regulator_out_of_range/
+schema = 1
+code = "C53116"
+slug = "regulator_out_of_range"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["u1", "dropout"]
+witness = { part = "u1", note = "dropout" }
+[accept]
+allow = []

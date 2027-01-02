@@ -194,7 +194,7 @@ pub struct I2cTarget {
 /// The modes of `spi.mode`: the largest value, 0..=3.
 const SPI_MODE_MAX: i64 = 3;
 
-/// `C53125 facet_value_out_of_range` for the field `row.field` of the facet `facet`: the one
+/// `C53125 value_out_of_range` for the field `row.field` of the facet `facet`: the one
 /// place a facet reader raises it (decision N14-L797). `range` is written as `0..=3`.
 pub(crate) fn facet_value_out_of_range(
     at: &Pos,

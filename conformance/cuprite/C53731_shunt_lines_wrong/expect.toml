@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53731"
+slug = "shunt_lines_wrong"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/1.0/06_motor_buses_sensors.md"
+message_contains = []

@@ -75,10 +75,10 @@ Case: `conformance/fluorite/F50202_gauge_reference_missing/`.
 **FL-C2 -- one state point for a whole loop.** *([C] common practice of a single density and viscosity per loop in spreadsheet hydraulics; vetted against the validity rule of 2.6; no mined commit.)*
 
 Naive: a medium described by one density at one temperature, used at every node and in every state.
-Fluorite, refused: a medium whose `valid` box is a point (`valid: { temp: 20degC..=20degC, p: 101kPa..=101kPa }`): every node box leaves it -- `R25901 outside_validity_domain`.
+Fluorite, refused: a medium whose `valid` box is a point (`valid: { temp: 20degC..=20degC, p: 101kPa..=101kPa }`): every node box leaves it -- `R25901 temperature_not_covered`.
 Fluorite, correct: `valid: { temp: 5degC..=40degC, p: 20kPa..=600kPa }` and the `PropertyEnvelope@1` carry.
 Why: properties are bands over the box the loop actually spans.
-Case: kernel suite (`R25901 outside_validity_domain`).
+Case: kernel suite (`R25901 temperature_not_covered`).
 
 **FL-C3 -- gauge added to absolute.** *([C] unit-confusion class in pressure work; no mined commit.)*
 
@@ -259,7 +259,7 @@ Case: `conformance/lithos/R26326_fit_escapes_envelope__fluorite/`.
 **FL-C25 -- the no-flow hold that lasted too long.** *(Design-review class; no mined commit.)*
 
 Naive: a pump trip analysed as safe for "a while".
-Fluorite, refused: `holds_for: 10min` -- `R25901 outside_validity_domain`, `C53904 thermal_intent_refuted`, `H52401 part_temp_refuted` (8.4).
+Fluorite, refused: `holds_for: 10min` -- `R25901 temperature_not_covered`, `C53904 thermal_intent_refuted`, `H52401 part_temp_refuted` (8.4).
 Fluorite, correct: a shorter hold, or a `trace`.
 Why: the RC bound holds for the stated time and no longer.
 Case: `conformance/fluorite/H52401_part_temp_refuted/`.

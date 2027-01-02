@@ -9,7 +9,7 @@ from _fixture import make_spec, run  # noqa: E402
 class Gates(unittest.TestCase):
     def test_runs_every_gate_and_fails_on_any(self):
         rc, out = run('gates.py', make_spec())
-        for name in ('codes_lint', 'codes_index', 'link_check', 'ascii_check', 'keywords_check'):
+        for name in ('codes_lint', 'codes_index', 'link_check', 'ascii_check', 'keywords_check', 'reference_grammar'):
             self.assertIn(name + ' rc=', out)
         self.assertEqual(rc, 1, out)  # the fixture has no keyword registry
         self.assertIn('codes_lint rc=0 SUMMARY {}', out)

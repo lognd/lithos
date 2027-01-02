@@ -6,5 +6,5 @@ status = "stub"
 emitter = "quartzite"
 stage = 0
 tier = "v0"
-section = "12.x"
+section = "quartzite/1.0/09d_can_spi_memories.md"
 message_contains = []

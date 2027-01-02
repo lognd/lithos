@@ -1,0 +1,11478 @@
+# Transactions on SPI, each with the steps of the driver (page 9d). Check: python3 -I spi.py --check <this file>
+
+# a register of two bytes, one byte after the other
+queue 4
+call imu rest high send bb get 2
+room
+byte ff
+room
+byte 12
+room
+byte 34
+= rest high of imu
+= select imu
+= give bb
+= take ff
+= give 00
+= take 12
+= give 00
+= take 34
+= release imu
+= ok 12 34
+
+# never more than four under way on a G474, although there is room
+queue 4
+call imu rest high send bb get 6
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room byte busy ff
+room byte busy ff
+room byte busy ff
+room byte busy ff
+room byte busy 01
+room byte busy 01
+byte 02
+= rest high of imu
+= select imu
+= give bb
+= give 00
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= take 01
+= take 01
+= take 02
+= release imu
+= ok ff ff ff 01 01 02
+
+# an ATmega holds one byte: one is taken before the next is given
+queue 1
+call imu rest high send bb get 2
+room
+room busy
+room byte ff
+room byte 12
+room byte 34
+= rest high of imu
+= select imu
+= give bb
+= wait
+= take ff
+= give 00
+= take 12
+= give 00
+= take 34
+= release imu
+= ok 12 34
+
+# an RP2040 holds eight
+queue 8
+call imu rest low send 80 get 9
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room byte busy 00
+byte 07
+= rest low of imu
+= select imu
+= give 80
+= give 00
+= give 00
+= give 00
+= give 00
+= give 00
+= give 00
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= take 00
+= take 00
+= take 00
+= take 00
+= take 00
+= take 00
+= take 07
+= release imu
+= ok 00 00 00 00 00 00 00 00 07
+
+# the last byte has come, and its last edge has not: the select stays
+queue 4
+call dac rest high send 31 f0
+room
+room busy
+byte busy 00
+byte busy 00
+busy
+busy
+none
+= rest high of dac
+= select dac
+= give 31
+= give f0
+= take 00
+= take 00
+= wait
+= wait
+= release dac
+= ok
+
+# two parts with different rest levels, one after the other
+queue 4
+call flash rest low send 05 get 1
+room
+room busy
+byte busy ff
+byte 00
+call imu rest high send 80 get 1
+room
+room busy
+byte busy ff
+byte 42
+= rest low of flash
+= select flash
+= give 05
+= give 00
+= take ff
+= take 00
+= release flash
+= ok 00
+= rest high of imu
+= select imu
+= give 80
+= give 00
+= take ff
+= take 42
+= release imu
+= ok 42
+
+# the same part twice: the clock line is put to its rest level again
+queue 4
+call dac rest low send 01
+room
+byte 00
+call dac rest low send 02
+room
+byte 00
+= rest low of dac
+= select dac
+= give 01
+= take 00
+= release dac
+= ok
+= rest low of dac
+= select dac
+= give 02
+= take 00
+= release dac
+= ok
+
+# a long interruption: four bytes lie there, none is lost, and it goes on
+queue 4
+call imu rest high send bb get 5
+room
+room
+room
+room
+room byte ff
+room byte 01
+room byte 02
+room byte 03
+byte 04
+byte 05
+= rest high of imu
+= select imu
+= give bb
+= give 00
+= give 00
+= give 00
+= take ff
+= give 00
+= take 01
+= give 00
+= take 02
+= take 03
+= take 04
+= take 05
+= release imu
+= ok 01 02 03 04 05
+
+# bytes without an address
+queue 4
+call adc rest low get 2
+room
+room
+byte 0f
+byte a0
+= rest low of adc
+= select adc
+= give 00
+= give 00
+= take 0f
+= take a0
+= release adc
+= ok 0f a0
+
+# the bytes that come while the driver sends are dropped
+queue 4
+call dac rest low send 31 f0 0a
+room
+room byte de
+room byte ad
+byte be
+= rest low of dac
+= select dac
+= give 31
+= take de
+= give f0
+= take ad
+= give 0a
+= take be
+= release dac
+= ok
+
+# no room: nothing is given
+queue 4
+call imu rest high send bb get 2
+busy
+none
+room
+byte ff
+none
+room
+room
+byte 12
+byte 34
+= rest high of imu
+= select imu
+= wait
+= wait
+= give bb
+= take ff
+= wait
+= give 00
+= give 00
+= take 12
+= take 34
+= release imu
+= ok 12 34
+
+queue 1
+call imu rest high send b1 94 get 1
+room
+room
+none
+busy
+room byte ff
+byte 00
+room busy
+room byte 00
+= rest high of imu
+= select imu
+= give b1
+= wait
+= wait
+= wait
+= take ff
+= give 94
+= take 00
+= give 00
+= take 00
+= release imu
+= ok 00
+
+queue 2
+call flash rest high send 00
+room
+room byte 00
+call imu rest high send ff
+room busy
+room byte busy ff
+room
+call dac rest low send 11 ff get 1
+room
+room byte 00
+room byte busy ff
+room byte 6a
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok
+= rest high of imu
+= select imu
+= give ff
+= take ff
+= release imu
+= ok
+= rest low of dac
+= select dac
+= give 11
+= take 00
+= give ff
+= take ff
+= give 00
+= take 6a
+= release dac
+= ok 6a
+
+queue 8
+call dac rest low send 00 get 6
+room
+room byte busy ff
+room byte ff
+room
+room byte busy 47
+room byte busy 00
+room byte busy ff
+room byte busy ff
+room byte busy ff
+room
+call dac rest high send ff
+room busy
+room
+room byte 2d
+call imu rest high send 00 get 6
+room
+room byte f8
+byte busy ff
+none
+room
+byte 00
+room busy
+room byte busy 49
+room byte 00
+room byte ff
+room busy
+room byte cb
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= give 00
+= take 47
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= take ff
+= release dac
+= ok ff 47 00 ff ff ff
+= rest high of dac
+= select dac
+= give ff
+= wait
+= take 2d
+= release dac
+= ok
+= rest high of imu
+= select imu
+= give 00
+= take f8
+= give 00
+= take ff
+= wait
+= give 00
+= take 00
+= give 00
+= take 49
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= take cb
+= release imu
+= ok ff 00 49 00 ff cb
+
+queue 2
+call imu rest high send ff get 1
+room
+room busy
+byte busy 30
+room byte 69
+= rest high of imu
+= select imu
+= give ff
+= give 00
+= take 30
+= take 69
+= release imu
+= ok 69
+
+queue 4
+call imu rest high send ff 00 get 7
+room busy
+= rest high of imu
+= select imu
+= give ff
+
+queue 8
+call flash rest low send 94 get 12
+room
+room byte busy 8b
+room byte busy e8
+room busy
+room byte busy ff
+room byte busy 00
+room busy
+room busy
+room byte busy c1
+room byte busy ff
+room busy
+room byte busy ff
+room busy
+room byte busy 75
+room byte busy 71
+busy
+room byte busy 00
+room busy
+room byte busy 28
+room byte busy 00
+room
+none
+room byte busy ff
+room
+= rest low of flash
+= select flash
+= give 94
+= take 8b
+= give 00
+= take e8
+= give 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= give 00
+= give 00
+= take c1
+= give 00
+= take ff
+= give 00
+= give 00
+= take ff
+= give 00
+= give 00
+= take 75
+= take 71
+= wait
+= take 00
+= wait
+= take 28
+= take 00
+= wait
+= wait
+= take ff
+= release flash
+= ok e8 ff 00 c1 ff ff 75 71 00 28 00 ff
+
+queue 2
+call flash rest high send 00 get 2
+room busy
+room byte 57
+byte ff
+room
+room byte busy 51
+none
+call flash rest high send e3 ff
+room
+room
+room byte busy ff
+none
+room byte busy a3
+room busy
+room
+call flash rest high send 00 get 1
+room
+room byte busy be
+room byte busy ff
+room
+= rest high of flash
+= select flash
+= give 00
+= take 57
+= give 00
+= take ff
+= give 00
+= take 51
+= release flash
+= ok ff 51
+= rest high of flash
+= select flash
+= give e3
+= give ff
+= take ff
+= wait
+= take a3
+= wait
+= release flash
+= ok
+= rest high of flash
+= select flash
+= give 00
+= take be
+= give 00
+= take ff
+= release flash
+= ok ff
+
+queue 4
+call flash rest low send 00 get 1
+room
+room
+room busy
+byte busy ff
+room byte 00
+= rest low of flash
+= select flash
+= give 00
+= give 00
+= wait
+= take ff
+= take 00
+= release flash
+= ok 00
+
+queue 8
+call flash rest high send 44 ff
+room
+room busy
+room byte busy 8e
+room byte e6
+= rest high of flash
+= select flash
+= give 44
+= give ff
+= take 8e
+= take e6
+= release flash
+= ok
+
+queue 8
+call flash rest high get 1
+room busy
+room byte busy 00
+= rest high of flash
+= select flash
+= give 00
+= take 00
+
+queue 2
+call dac rest low send ff get 6
+room busy
+room
+room busy
+room byte busy 18
+busy
+room byte busy 3f
+room byte busy 5c
+room byte busy 00
+byte busy 43
+byte 00
+none
+room busy
+room busy
+byte busy ff
+room
+= rest low of dac
+= select dac
+= give ff
+= give 00
+= wait
+= take 18
+= give 00
+= wait
+= take 3f
+= give 00
+= take 5c
+= give 00
+= take 00
+= give 00
+= take 43
+= take 00
+= wait
+= give 00
+= wait
+= take ff
+= release dac
+= ok 3f 5c 00 43 00 ff
+
+queue 1
+call imu rest low send da get 12
+room
+room byte 00
+room byte busy 00
+room byte busy 00
+byte ff
+room busy
+room byte busy bf
+room byte busy ff
+room byte busy ff
+room byte ff
+room byte 3b
+room byte busy 8b
+room byte busy 49
+room byte busy 00
+room byte ff
+= rest low of imu
+= select imu
+= give da
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take bf
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 3b
+= give 00
+= take 8b
+= give 00
+= take 49
+= give 00
+= take 00
+= give 00
+= take ff
+= release imu
+= ok 00 00 ff bf ff ff ff 3b 8b 49 00 ff
+
+queue 4
+call flash rest high send ff 00 get 7
+room
+room
+room byte busy ff
+room byte busy 58
+room byte busy f5
+byte busy ff
+byte 29
+room
+room byte busy ff
+room byte busy ff
+room byte d2
+room byte ff
+= rest high of flash
+= select flash
+= give ff
+= give 00
+= take ff
+= give 00
+= take 58
+= give 00
+= take f5
+= give 00
+= take ff
+= take 29
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take d2
+= give 00
+= take ff
+= release flash
+= ok f5 ff 29 ff ff d2 ff
+
+queue 1
+call imu rest low get 3
+room
+room byte e8
+byte 6a
+room
+room byte busy ff
+room
+= rest low of imu
+= select imu
+= give 00
+= take e8
+= give 00
+= take 6a
+= give 00
+= take ff
+= release imu
+= ok e8 6a ff
+
+queue 2
+call dac rest high send ff get 6
+room
+room byte 00
+byte busy 10
+room
+byte ff
+room
+busy
+room byte 7e
+room byte 00
+room byte f3
+byte d5
+= rest high of dac
+= select dac
+= give ff
+= take 00
+= give 00
+= take 10
+= give 00
+= take ff
+= give 00
+= wait
+= take 7e
+= give 00
+= take 00
+= give 00
+= take f3
+= give 00
+= take d5
+= release dac
+= ok 10 ff 7e 00 f3 d5
+
+queue 4
+call imu rest high send ff get 6
+room
+none
+room busy
+room busy
+room busy
+room busy
+room byte busy ff
+room busy
+room busy
+room busy
+room byte busy ff
+room byte busy 00
+room byte busy fa
+byte busy 53
+room busy
+room busy
+room busy
+busy
+byte busy ff
+room busy
+room busy
+room byte 00
+call imu rest low get 1
+room
+room
+room byte busy ff
+none
+= rest high of imu
+= select imu
+= give ff
+= wait
+= give 00
+= give 00
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take fa
+= take 53
+= wait
+= wait
+= wait
+= wait
+= take ff
+= wait
+= wait
+= take 00
+= release imu
+= ok ff 00 fa 53 ff 00
+= rest low of imu
+= select imu
+= give 00
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 8
+call imu rest high get 3
+room busy
+room byte ff
+room byte busy ff
+room byte 00
+call flash rest low send ff get 12
+room
+room
+room byte busy ff
+byte busy 67
+room byte busy 00
+room byte c1
+room byte busy ff
+room byte busy 00
+room byte busy ff
+room byte 00
+room byte busy 34
+room byte busy ff
+room byte ff
+room
+room byte busy aa
+room byte ff
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok ff ff 00
+= rest low of flash
+= select flash
+= give ff
+= give 00
+= take ff
+= give 00
+= take 67
+= take 00
+= give 00
+= take c1
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 34
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= give 00
+= take aa
+= take ff
+= release flash
+= ok 67 00 c1 ff 00 ff 00 34 ff ff aa ff
+
+queue 1
+call imu rest high send 00 get 2
+room
+room byte ff
+room byte ff
+byte 00
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok ff 00
+
+queue 1
+call dac rest low send 73 25 51 00 d0
+room busy
+room
+room
+room
+room
+room busy
+byte ff
+room busy
+room
+room
+room
+room
+room byte busy 00
+room busy
+room
+room
+room byte 00
+byte 07
+room busy
+room
+room
+room byte busy 4f
+room
+= rest low of dac
+= select dac
+= give 73
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 25
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 51
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= take 07
+= give d0
+= wait
+= wait
+= take 4f
+= release dac
+= ok
+
+queue 8
+call flash rest high send 00 get 6
+room
+room
+= rest high of flash
+= select flash
+= give 00
+= give 00
+
+queue 2
+call imu rest low send 4b 00
+room busy
+none
+room busy
+room byte busy 00
+room
+room busy
+none
+room busy
+room
+room
+none
+byte busy ff
+room
+= rest low of imu
+= select imu
+= give 4b
+= wait
+= give 00
+= take 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok
+
+queue 1
+call imu rest low send ff 71 get 1
+room
+room byte 00
+room busy
+none
+room
+room
+room
+room
+room byte ff
+room byte ff
+= rest low of imu
+= select imu
+= give ff
+= take 00
+= give 71
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call imu rest high send ff 85 get 7
+room busy
+room byte 00
+room byte 00
+room byte busy 00
+room byte 00
+room byte 00
+byte busy b0
+busy
+none
+room
+room busy
+room byte 00
+room byte busy 76
+room byte busy ff
+busy
+room busy
+room busy
+room
+call flash rest low send 00 get 1
+room busy
+none
+room byte ff
+room busy
+room byte ff
+= rest high of imu
+= select imu
+= give ff
+= take 00
+= give 85
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take b0
+= wait
+= wait
+= give 00
+= wait
+= take 00
+= give 00
+= take 76
+= give 00
+= take ff
+= wait
+= wait
+= wait
+= release imu
+= ok 00 00 00 b0 00 76 ff
+= rest low of flash
+= select flash
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= take ff
+= release flash
+= ok ff
+
+queue 1
+call flash rest low send 2d get 2
+room
+room byte 00
+byte ff
+room
+room byte busy 00
+room
+call flash rest high send f0 1d c9
+busy
+room
+room byte busy 3b
+= rest low of flash
+= select flash
+= give 2d
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release flash
+= ok ff 00
+= rest high of flash
+= select flash
+= wait
+= give f0
+= take 3b
+= give 1d
+
+queue 2
+call imu rest high send 00 get 1
+room
+room byte 82
+byte b5
+= rest high of imu
+= select imu
+= give 00
+= take 82
+= give 00
+= take b5
+= release imu
+= ok b5
+
+queue 4
+call imu rest low send 8b ff get 1
+room
+busy
+room byte 96
+room byte a0
+room byte ff
+= rest low of imu
+= select imu
+= give 8b
+= wait
+= take 96
+= give ff
+= take a0
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 2
+call flash rest high send 24 get 2
+room
+byte busy b3
+room
+room
+room busy
+room byte busy ff
+room byte busy 00
+room
+call flash rest low get 1
+none
+busy
+room busy
+room
+busy
+busy
+room busy
+none
+room
+room byte 00
+call flash rest low send ff get 2
+room
+room byte 3c
+room byte ff
+room byte busy ff
+room busy
+room busy
+room
+= rest high of flash
+= select flash
+= give 24
+= take b3
+= give 00
+= give 00
+= wait
+= take ff
+= take 00
+= release flash
+= ok ff 00
+= rest low of flash
+= select flash
+= wait
+= wait
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+= rest low of flash
+= select flash
+= give ff
+= take 3c
+= give 00
+= take ff
+= give 00
+= take ff
+= wait
+= wait
+= release flash
+= ok ff ff
+
+queue 8
+call imu rest low send 00 00 get 7
+room busy
+busy
+byte 00
+none
+busy
+room busy
+room
+room byte busy e2
+byte busy 00
+room busy
+room busy
+byte busy 78
+room busy
+byte busy 00
+room byte busy ff
+room byte busy ff
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= wait
+= take 00
+= wait
+= wait
+= give 00
+= give 00
+= take e2
+= give 00
+= take 00
+= give 00
+= give 00
+= take 78
+= give 00
+= take 00
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= take 00
+= release imu
+= ok 00 78 00 ff ff 00 00
+
+queue 1
+call dac rest high get 3
+room
+room byte bf
+room byte ff
+room
+room busy
+room
+room
+room byte 00
+= rest high of dac
+= select dac
+= give 00
+= take bf
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok bf ff 00
+
+queue 8
+call dac rest high send 00 get 2
+room
+none
+room byte busy ff
+room byte 00
+room byte 9d
+= rest high of dac
+= select dac
+= give 00
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take 9d
+= release dac
+= ok 00 9d
+
+queue 1
+call dac rest low send ff 00 get 1
+room busy
+room byte busy ff
+byte ff
+none
+room
+room byte 00
+= rest low of dac
+= select dac
+= give ff
+= take ff
+= give 00
+= take ff
+= wait
+= give 00
+= take 00
+= release dac
+= ok 00
+
+queue 1
+call imu rest high send 7e get 12
+room
+room byte 00
+room byte 00
+room byte 00
+none
+none
+room byte busy cf
+room byte 00
+room
+byte busy d8
+room busy
+room byte 00
+byte busy 00
+room
+busy
+room busy
+room byte 00
+room byte 8e
+busy
+room byte busy b2
+room
+byte busy 98
+none
+none
+room
+room byte busy 7d
+room
+= rest high of imu
+= select imu
+= give 7e
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= take cf
+= give 00
+= take 00
+= give 00
+= wait
+= take d8
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= take 8e
+= give 00
+= wait
+= take b2
+= give 00
+= wait
+= take 98
+= wait
+= wait
+= give 00
+= take 7d
+= release imu
+= ok 00 00 cf 00 d8 00 00 00 8e b2 98 7d
+
+queue 1
+call imu rest low send ff 00
+room busy
+room byte ff
+room byte busy e0
+room
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= give 00
+= take e0
+= release imu
+= ok
+
+queue 8
+call dac rest low send 00 ff
+none
+room
+room busy
+room busy
+room busy
+room busy
+busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+busy
+room busy
+room byte busy f1
+room
+room byte busy 00
+room
+= rest low of dac
+= select dac
+= wait
+= give 00
+= give ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take f1
+= wait
+= take 00
+= release dac
+= ok
+
+queue 2
+call imu rest low send ff get 6
+room busy
+room byte d1
+room byte d6
+room byte ff
+room byte 0f
+room byte a4
+byte busy 07
+room busy
+byte busy 00
+none
+call dac rest high get 1
+busy
+room
+room byte 6d
+= rest low of imu
+= select imu
+= give ff
+= take d1
+= give 00
+= take d6
+= give 00
+= take ff
+= give 00
+= take 0f
+= give 00
+= take a4
+= give 00
+= take 07
+= give 00
+= take 00
+= release imu
+= ok d6 ff 0f a4 07 00
+= rest high of dac
+= select dac
+= wait
+= give 00
+= take 6d
+= release dac
+= ok 6d
+
+queue 8
+call dac rest low send ff ff 00 38 00
+room
+room byte 24
+room
+room busy
+room busy
+room busy
+room byte busy ff
+room busy
+byte busy ff
+byte busy ff
+room byte 92
+call dac rest low send 00 00
+busy
+room
+room
+room byte busy ff
+room
+byte ff
+call imu rest high send ff ff
+room busy
+room byte busy ff
+room byte ff
+= rest low of dac
+= select dac
+= give ff
+= take 24
+= give ff
+= give 00
+= give 38
+= give 00
+= wait
+= take ff
+= wait
+= take ff
+= take ff
+= take 92
+= release dac
+= ok
+= rest low of dac
+= select dac
+= wait
+= give 00
+= give 00
+= take ff
+= wait
+= take ff
+= release dac
+= ok
+= rest high of imu
+= select imu
+= give ff
+= take ff
+= give ff
+= take ff
+= release imu
+= ok
+
+queue 2
+call flash rest high get 1
+room busy
+none
+room byte 00
+call dac rest low send 00 get 2
+room
+room byte busy 00
+room
+byte busy 00
+room byte b6
+= rest high of flash
+= select flash
+= give 00
+= wait
+= take 00
+= release flash
+= ok 00
+= rest low of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= give 00
+= take 00
+= take b6
+= release dac
+= ok 00 b6
+
+queue 8
+call imu rest low get 3
+room
+room byte ff
+room
+room busy
+room byte busy ff
+room busy
+room byte ff
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= give 00
+= wait
+= take ff
+= wait
+= take ff
+= release imu
+= ok ff ff ff
+
+queue 2
+call flash rest high send 00 get 2
+busy
+room busy
+room
+room busy
+room busy
+room busy
+room byte busy 00
+room byte busy 90
+none
+room
+room
+room busy
+room byte ff
+= rest high of flash
+= select flash
+= wait
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= take 90
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release flash
+= ok 90 ff
+
+queue 8
+call flash rest low get 1
+room
+room
+room
+room
+room byte 00
+= rest low of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 1
+call dac rest low get 3
+room
+room byte 00
+room byte busy ff
+room
+busy
+room
+room busy
+busy
+room
+room byte busy ff
+room
+= rest low of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release dac
+= ok 00 ff ff
+
+queue 2
+call flash rest low send ff get 6
+none
+room
+room byte busy 89
+byte ff
+room
+byte 18
+none
+none
+room
+byte ff
+none
+room
+room byte busy 96
+room byte fb
+room
+none
+room byte busy ff
+busy
+none
+= rest low of flash
+= select flash
+= wait
+= give ff
+= take 89
+= give 00
+= take ff
+= give 00
+= take 18
+= wait
+= wait
+= give 00
+= take ff
+= wait
+= give 00
+= take 96
+= give 00
+= take fb
+= give 00
+= wait
+= wait
+= take ff
+= wait
+= release flash
+= ok ff 18 ff 96 fb ff
+
+queue 1
+call flash rest low send ff get 1
+room
+room busy
+room
+room byte busy d9
+room
+none
+room busy
+room byte ff
+call imu rest low send 4c get 1
+room
+room byte ff
+room byte busy ff
+none
+= rest low of flash
+= select flash
+= give ff
+= wait
+= wait
+= take d9
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= release flash
+= ok ff
+= rest low of imu
+= select imu
+= give 4c
+= take ff
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 8
+call flash rest low send 00 12 get 7
+room busy
+room byte busy 00
+room
+room busy
+room byte busy ff
+room byte busy 82
+byte busy 00
+room byte busy ff
+room byte busy 00
+room byte busy ff
+room byte busy 00
+room byte busy ff
+room
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= give 12
+= give 00
+= give 00
+= take ff
+= give 00
+= take 82
+= give 00
+= take 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= take ff
+= release flash
+= ok 82 00 ff 00 ff 00 ff
+
+queue 4
+call imu rest high send ff ff get 7
+busy
+room busy
+room byte busy 00
+room byte 00
+room byte 00
+room byte ff
+room byte 00
+room byte 00
+room byte d6
+room byte 00
+room byte fe
+= rest high of imu
+= select imu
+= wait
+= give ff
+= take 00
+= give ff
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take d6
+= give 00
+= take 00
+= give 00
+= take fe
+= release imu
+= ok 00 ff 00 00 d6 00 fe
+
+queue 2
+call dac rest low get 3
+room busy
+room
+room busy
+room byte busy ff
+room busy
+room busy
+room byte busy ff
+busy
+room
+room
+room busy
+room
+room busy
+room byte busy a7
+room
+= rest low of dac
+= select dac
+= give 00
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= take ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take a7
+= release dac
+= ok ff ff a7
+
+queue 8
+call imu rest low send 6a d6 get 1
+room busy
+room busy
+room byte busy ff
+busy
+room busy
+busy
+byte busy f8
+room busy
+room byte ff
+= rest low of imu
+= select imu
+= give 6a
+= give d6
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take f8
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call imu rest high send ff f3 get 1
+room
+room
+room busy
+room
+room
+room
+room busy
+room
+room
+room
+room busy
+room
+room
+room
+room byte ff
+room busy
+byte e1
+room
+none
+room
+room
+room
+byte busy ff
+none
+= rest high of imu
+= select imu
+= give ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give f3
+= wait
+= take e1
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 4
+call imu rest low get 1
+room busy
+room byte ff
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call flash rest high send bb ff get 1
+room
+room busy
+room
+none
+room byte bf
+room
+room
+room byte busy ab
+room byte 00
+= rest high of flash
+= select flash
+= give bb
+= wait
+= wait
+= wait
+= take bf
+= give ff
+= wait
+= wait
+= take ab
+= give 00
+= take 00
+= release flash
+= ok 00
+
+queue 1
+call imu rest low get 1
+room busy
+room byte busy ff
+room
+call dac rest low send 76 get 1
+room busy
+room busy
+room
+room byte busy 00
+room
+room
+room byte ff
+call imu rest low send cd get 2
+room busy
+room byte ff
+room busy
+room byte busy ff
+room byte busy 00
+room
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= release imu
+= ok ff
+= rest low of dac
+= select dac
+= give 76
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= take ff
+= release dac
+= ok ff
+= rest low of imu
+= select imu
+= give cd
+= take ff
+= give 00
+= wait
+= take ff
+= give 00
+= take 00
+= release imu
+= ok ff 00
+
+queue 4
+call flash rest low get 3
+room busy
+room busy
+byte busy 00
+room busy
+room busy
+room byte busy ff
+none
+byte ff
+call flash rest low send ff ff fc ff 95
+room busy
+room
+room busy
+byte busy c0
+room busy
+byte busy 22
+room busy
+room byte busy ff
+room byte busy c1
+room byte busy ff
+room
+= rest low of flash
+= select flash
+= give 00
+= give 00
+= take 00
+= give 00
+= wait
+= take ff
+= wait
+= take ff
+= release flash
+= ok 00 ff ff
+= rest low of flash
+= select flash
+= give ff
+= give ff
+= give fc
+= take c0
+= give ff
+= take 22
+= give 95
+= take ff
+= take c1
+= take ff
+= release flash
+= ok
+
+queue 8
+call imu rest low send 84 00 ff
+room
+room byte busy 00
+room
+room byte busy 00
+room byte ff
+= rest low of imu
+= select imu
+= give 84
+= take 00
+= give 00
+= give ff
+= take 00
+= take ff
+= release imu
+= ok
+
+queue 4
+call dac rest high send 0f 17 00 8d ff
+room
+room byte 00
+room byte ff
+room
+room byte busy e0
+room byte busy ff
+room byte 38
+= rest high of dac
+= select dac
+= give 0f
+= take 00
+= give 17
+= take ff
+= give 00
+= give 8d
+= take e0
+= give ff
+= take ff
+= take 38
+= release dac
+= ok
+
+queue 2
+call flash rest low send ff get 2
+room
+busy
+room byte busy 55
+room byte 34
+room byte busy ff
+room
+= rest low of flash
+= select flash
+= give ff
+= wait
+= take 55
+= give 00
+= take 34
+= give 00
+= take ff
+= release flash
+= ok 34 ff
+
+queue 2
+call imu rest high get 1
+room
+room byte ff
+call imu rest low get 1
+room busy
+room byte 00
+call dac rest high send 07 0c 00 ff 51
+room busy
+room byte 1e
+busy
+room busy
+busy
+room busy
+room busy
+room byte busy 00
+room byte busy ff
+room busy
+room busy
+room byte busy ff
+room byte ff
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= release imu
+= ok ff
+= rest low of imu
+= select imu
+= give 00
+= take 00
+= release imu
+= ok 00
+= rest high of dac
+= select dac
+= give 07
+= take 1e
+= give 0c
+= wait
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= give ff
+= take ff
+= give 51
+= wait
+= wait
+= take ff
+= take ff
+= release dac
+= ok
+
+queue 1
+call dac rest high send bf get 6
+room busy
+room byte 00
+room busy
+room
+byte ff
+room
+room busy
+room
+room busy
+none
+room busy
+byte busy 00
+room
+room busy
+room byte busy 00
+byte busy f3
+room
+room
+room byte ff
+room busy
+byte busy 00
+busy
+room
+= rest high of dac
+= select dac
+= give bf
+= take 00
+= give 00
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= take 00
+= give 00
+= take f3
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= take 00
+= wait
+= release dac
+= ok ff 00 00 f3 ff 00
+
+queue 2
+call imu rest low send 00 get 1
+room
+room byte ff
+room byte ff
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 4
+call imu rest high send 37 00 00 20 07
+room busy
+room byte busy 85
+room byte 00
+room busy
+room byte busy ff
+byte busy 00
+byte busy 00
+room
+call imu rest low send 89 08
+room busy
+byte ff
+none
+none
+room busy
+room byte 00
+= rest high of imu
+= select imu
+= give 37
+= take 85
+= give 00
+= take 00
+= give 00
+= give 20
+= take ff
+= give 07
+= take 00
+= take 00
+= release imu
+= ok
+= rest low of imu
+= select imu
+= give 89
+= take ff
+= wait
+= wait
+= give 08
+= take 00
+= release imu
+= ok
+
+queue 1
+call flash rest low send 00 c3 get 1
+room
+room
+room byte a2
+busy
+room busy
+room busy
+room
+byte busy 9a
+room
+room busy
+none
+room byte 68
+= rest low of flash
+= select flash
+= give 00
+= wait
+= take a2
+= give c3
+= wait
+= wait
+= wait
+= wait
+= take 9a
+= give 00
+= wait
+= wait
+= take 68
+= release flash
+= ok 68
+
+queue 2
+call imu rest high send 00 get 6
+room busy
+room byte 3f
+room byte busy 7f
+room byte busy 4d
+room byte c5
+room byte busy 1e
+room byte ff
+room byte busy ff
+none
+call flash rest low get 3
+room
+room byte busy c3
+room byte 00
+room byte busy 00
+room busy
+room busy
+room
+= rest high of imu
+= select imu
+= give 00
+= take 3f
+= give 00
+= take 7f
+= give 00
+= take 4d
+= give 00
+= take c5
+= give 00
+= take 1e
+= give 00
+= take ff
+= give 00
+= take ff
+= release imu
+= ok 7f 4d c5 1e ff ff
+= rest low of flash
+= select flash
+= give 00
+= take c3
+= give 00
+= take 00
+= give 00
+= take 00
+= wait
+= wait
+= release flash
+= ok c3 00 00
+
+queue 8
+call imu rest high send a5 00
+room
+room byte 00
+room byte 57
+= rest high of imu
+= select imu
+= give a5
+= take 00
+= give 00
+= take 57
+= release imu
+= ok
+
+queue 8
+call flash rest high send 00
+room
+byte busy ff
+room
+= rest high of flash
+= select flash
+= give 00
+= take ff
+= release flash
+= ok
+
+queue 8
+call dac rest high send 00 00
+room
+room byte c7
+room byte busy 8a
+room
+= rest high of dac
+= select dac
+= give 00
+= take c7
+= give 00
+= take 8a
+= release dac
+= ok
+
+queue 2
+call dac rest high get 3
+busy
+room busy
+none
+room busy
+room busy
+room busy
+room busy
+byte busy ff
+busy
+room busy
+room byte busy ff
+room busy
+room
+byte bd
+call imu rest high send ff get 2
+busy
+room
+room byte 00
+room byte busy 00
+byte 00
+call dac rest low send ff ff ff
+room
+room byte ff
+room byte ff
+room byte ff
+= rest high of dac
+= select dac
+= wait
+= give 00
+= wait
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= wait
+= give 00
+= take ff
+= wait
+= wait
+= take bd
+= release dac
+= ok ff ff bd
+= rest high of imu
+= select imu
+= wait
+= give ff
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= release imu
+= ok 00 00
+= rest low of dac
+= select dac
+= give ff
+= take ff
+= give ff
+= take ff
+= give ff
+= take ff
+= release dac
+= ok
+
+queue 2
+call flash rest high get 1
+busy
+none
+room
+room
+none
+room
+none
+room byte 00
+= rest high of flash
+= select flash
+= wait
+= wait
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 4
+call flash rest high send ff be get 7
+room
+room busy
+room byte busy ff
+room busy
+room busy
+room byte busy 95
+room busy
+busy
+room byte busy 00
+room byte busy 00
+room busy
+busy
+busy
+room busy
+byte busy ff
+room busy
+busy
+room busy
+busy
+room busy
+room busy
+room busy
+= rest high of flash
+= select flash
+= give ff
+= give be
+= take ff
+= give 00
+= give 00
+= give 00
+= take 95
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+
+queue 2
+call flash rest high send ff b0 get 1
+room busy
+room byte ff
+room byte busy ff
+room byte bf
+= rest high of flash
+= select flash
+= give ff
+= take ff
+= give b0
+= take ff
+= give 00
+= take bf
+= release flash
+= ok bf
+
+queue 8
+call dac rest low send 38 get 1
+room busy
+room byte b8
+room byte 00
+call imu rest low send 46 get 2
+room
+room byte busy ff
+room byte 00
+room
+room
+room byte busy 00
+room busy
+room busy
+room
+call flash rest high send ff 00
+room
+room byte busy ff
+byte 6e
+= rest low of dac
+= select dac
+= give 38
+= take b8
+= give 00
+= take 00
+= release dac
+= ok 00
+= rest low of imu
+= select imu
+= give 46
+= take ff
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= wait
+= wait
+= release imu
+= ok 00 00
+= rest high of flash
+= select flash
+= give ff
+= take ff
+= give 00
+= take 6e
+= release flash
+= ok
+
+queue 4
+call imu rest high send f6 00 00 00 00
+room busy
+room byte 80
+room byte busy 00
+room byte ff
+room byte ff
+room byte 9a
+call dac rest high send 00 get 2
+none
+room busy
+room busy
+room busy
+busy
+room byte busy 04
+busy
+room byte busy 00
+room byte ff
+= rest high of imu
+= select imu
+= give f6
+= take 80
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 9a
+= release imu
+= ok
+= rest high of dac
+= select dac
+= wait
+= give 00
+= give 00
+= give 00
+= wait
+= take 04
+= wait
+= take 00
+= take ff
+= release dac
+= ok 00 ff
+
+queue 8
+call imu rest high send 00
+room busy
+room busy
+room byte busy 00
+busy
+room
+= rest high of imu
+= select imu
+= give 00
+= wait
+= take 00
+= wait
+= release imu
+= ok
+
+queue 1
+call flash rest high send ff ff get 7
+room
+room byte busy 90
+room byte 64
+room byte 00
+byte busy ff
+room
+room byte 00
+room byte e7
+room byte 00
+none
+byte e6
+room busy
+room byte ef
+call dac rest low send 7c df
+room
+byte busy ff
+room
+byte busy 03
+room busy
+room busy
+room
+call dac rest high send ff
+room busy
+room busy
+room busy
+room
+room
+byte 00
+= rest high of flash
+= select flash
+= give ff
+= take 90
+= give ff
+= take 64
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take e7
+= give 00
+= take 00
+= give 00
+= wait
+= take e6
+= give 00
+= take ef
+= release flash
+= ok 00 ff 00 e7 00 e6 ef
+= rest low of dac
+= select dac
+= give 7c
+= take ff
+= give df
+= take 03
+= wait
+= wait
+= release dac
+= ok
+= rest high of dac
+= select dac
+= give ff
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok
+
+queue 1
+call imu rest low send 58 00 get 7
+room
+byte busy ff
+room busy
+room
+byte 00
+room
+room byte ff
+room busy
+room byte busy 00
+room byte 49
+room byte busy 00
+room
+byte busy 00
+room busy
+room busy
+byte ff
+room
+room byte 06
+= rest low of imu
+= select imu
+= give 58
+= take ff
+= give 00
+= wait
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= take 00
+= give 00
+= take 49
+= give 00
+= take 00
+= give 00
+= wait
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= take 06
+= release imu
+= ok ff 00 49 00 00 ff 06
+
+queue 2
+call dac rest low send 00 get 1
+room busy
+room busy
+byte busy 42
+busy
+room
+room
+room busy
+room busy
+room
+room busy
+byte 00
+= rest low of dac
+= select dac
+= give 00
+= give 00
+= take 42
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok 00
+
+queue 1
+call dac rest high send 0a 2a get 1
+room
+busy
+none
+room busy
+= rest high of dac
+= select dac
+= give 0a
+= wait
+= wait
+= wait
+
+queue 8
+call flash rest high send 00 get 12
+room
+room byte b1
+room byte 00
+byte busy 9c
+room
+room byte ff
+none
+room byte busy 18
+room byte 78
+room byte busy ff
+byte ff
+room
+room byte ff
+room byte busy 5f
+room byte 00
+room byte busy ff
+byte 00
+= rest high of flash
+= select flash
+= give 00
+= take b1
+= give 00
+= take 00
+= give 00
+= take 9c
+= give 00
+= take ff
+= give 00
+= wait
+= take 18
+= give 00
+= take 78
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 5f
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release flash
+= ok 00 9c ff 18 78 ff ff ff 5f 00 ff 00
+
+queue 4
+call imu rest low send ff 00
+room
+room byte ff
+room busy
+room byte 4c
+call imu rest high send ff get 1
+room
+byte busy 72
+room
+room
+byte busy ff
+room
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= give 00
+= wait
+= take 4c
+= release imu
+= ok
+= rest high of imu
+= select imu
+= give ff
+= take 72
+= give 00
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 2
+call imu rest high send ff get 2
+room busy
+room
+busy
+room busy
+room byte busy ea
+room busy
+room busy
+room busy
+busy
+byte busy 00
+room
+none
+busy
+room
+room byte 00
+= rest high of imu
+= select imu
+= give ff
+= give 00
+= wait
+= wait
+= take ea
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release imu
+= ok 00 00
+
+queue 1
+call flash rest low get 1
+none
+busy
+none
+room busy
+room
+room byte busy 26
+room
+call dac rest high send 53 get 1
+room busy
+room busy
+room
+room
+room busy
+room
+room
+none
+room busy
+byte ff
+room
+none
+room busy
+room busy
+room byte da
+= rest low of flash
+= select flash
+= wait
+= wait
+= wait
+= give 00
+= wait
+= take 26
+= release flash
+= ok 26
+= rest high of dac
+= select dac
+= give 53
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take da
+= release dac
+= ok da
+
+queue 1
+call dac rest high get 1
+room
+room byte busy e9
+room busy
+none
+= rest high of dac
+= select dac
+= give 00
+= take e9
+= wait
+= release dac
+= ok e9
+
+queue 2
+call dac rest low get 1
+room
+room byte busy ff
+room busy
+room busy
+room busy
+room
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= wait
+= wait
+= wait
+= release dac
+= ok ff
+
+queue 8
+call dac rest low get 3
+none
+none
+room busy
+room byte busy ff
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+byte ff
+call dac rest high send 00 00
+room busy
+room
+room busy
+busy
+busy
+room byte busy 00
+room byte busy 00
+room
+= rest low of dac
+= select dac
+= wait
+= wait
+= give 00
+= take ff
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= take ff
+= release dac
+= ok ff 00 ff
+= rest high of dac
+= select dac
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= take 00
+= release dac
+= ok
+
+queue 8
+call flash rest low get 3
+room
+room byte ab
+byte busy ff
+room
+room byte ff
+call dac rest high get 1
+room
+room byte busy ff
+room
+call imu rest low send 00 get 1
+room
+room busy
+room busy
+room busy
+room busy
+room byte busy 3a
+busy
+busy
+busy
+room busy
+room busy
+room byte busy a7
+room busy
+none
+= rest low of flash
+= select flash
+= give 00
+= take ab
+= give 00
+= take ff
+= give 00
+= take ff
+= release flash
+= ok ab ff ff
+= rest high of dac
+= select dac
+= give 00
+= take ff
+= release dac
+= ok ff
+= rest low of imu
+= select imu
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take 3a
+= wait
+= wait
+= wait
+= wait
+= wait
+= take a7
+= wait
+= release imu
+= ok a7
+
+queue 1
+call flash rest low send ff 00 get 7
+room
+room byte busy 7c
+room byte busy ff
+room byte 00
+room byte 00
+none
+byte 00
+room
+room byte 44
+room byte busy 00
+room byte 00
+room byte 75
+= rest low of flash
+= select flash
+= give ff
+= take 7c
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= take 00
+= give 00
+= take 44
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 75
+= release flash
+= ok 00 00 00 44 00 00 75
+
+queue 4
+call dac rest high send 1f get 6
+room
+none
+none
+room byte 00
+room byte busy ff
+busy
+room
+byte busy ff
+room byte 00
+room
+busy
+room busy
+room busy
+busy
+room busy
+room byte busy 08
+room busy
+room byte busy ff
+none
+room
+room
+byte ff
+call flash rest high send 00
+room
+none
+room byte busy 00
+room busy
+room
+= rest high of dac
+= select dac
+= give 1f
+= wait
+= wait
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= give 00
+= take ff
+= take 00
+= give 00
+= give 00
+= wait
+= give 00
+= wait
+= wait
+= wait
+= take 08
+= wait
+= take ff
+= wait
+= wait
+= wait
+= take ff
+= release dac
+= ok ff ff 00 08 ff ff
+= rest high of flash
+= select flash
+= give 00
+= wait
+= take 00
+= wait
+= release flash
+= ok
+
+queue 4
+call imu rest high send ff
+room
+room byte busy 00
+room
+call dac rest low send ff get 6
+room
+room byte busy 00
+byte fa
+room
+room byte 2a
+byte 00
+room
+room byte busy 00
+room byte busy 7e
+room busy
+room
+room busy
+room byte 00
+call flash rest low get 1
+room
+byte 00
+= rest high of imu
+= select imu
+= give ff
+= take 00
+= release imu
+= ok
+= rest low of dac
+= select dac
+= give ff
+= take 00
+= give 00
+= take fa
+= give 00
+= take 2a
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 7e
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok fa 2a 00 00 7e 00
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok 00
+
+queue 1
+call dac rest low send 00 get 1
+room
+room byte ff
+room byte busy ff
+room
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= give 00
+= take ff
+= release dac
+= ok ff
+
+queue 2
+call imu rest low send 02 00 get 7
+room
+room byte busy 2a
+room byte busy 00
+room byte busy ff
+room
+room byte busy 64
+room byte busy 00
+room busy
+byte busy 00
+room byte 52
+room byte busy c7
+room byte busy 00
+room
+= rest low of imu
+= select imu
+= give 02
+= take 2a
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= give 00
+= take 64
+= give 00
+= take 00
+= give 00
+= wait
+= take 00
+= take 52
+= give 00
+= take c7
+= give 00
+= take 00
+= release imu
+= ok ff 64 00 00 52 c7 00
+
+queue 8
+call flash rest low get 3
+busy
+room
+room byte busy 00
+room byte busy ff
+room byte ff
+= rest low of flash
+= select flash
+= wait
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= release flash
+= ok 00 ff ff
+
+queue 1
+call flash rest low send ff get 6
+none
+none
+room busy
+room busy
+room byte 00
+room busy
+room byte busy ff
+byte busy 83
+none
+room
+room byte busy ff
+room busy
+room
+room byte busy ff
+byte busy 00
+room busy
+byte busy 00
+room busy
+room busy
+room
+= rest low of flash
+= select flash
+= wait
+= wait
+= give ff
+= wait
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= take 83
+= wait
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= wait
+= wait
+= release flash
+= ok ff 83 ff ff 00 00
+
+queue 2
+call dac rest high send ff get 12
+room busy
+room byte 00
+room byte ff
+room byte ff
+room byte 3c
+byte c0
+none
+room busy
+room byte 00
+room byte ff
+room byte busy 00
+room byte busy ff
+byte busy ff
+room busy
+room byte 22
+room
+room byte busy ad
+room byte 0a
+= rest high of dac
+= select dac
+= give ff
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 3c
+= give 00
+= take c0
+= wait
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 22
+= give 00
+= give 00
+= take ad
+= take 0a
+= release dac
+= ok ff ff 3c c0 00 ff 00 ff ff 22 ad 0a
+
+queue 2
+call imu rest low send ff ff 00 ff ce
+room
+room byte busy ff
+room
+byte busy ff
+room busy
+byte busy 00
+room byte 7f
+none
+busy
+room byte busy 81
+room
+call imu rest high get 1
+room
+room byte busy be
+room
+call dac rest low send ff
+none
+room
+room byte 35
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= give ff
+= give 00
+= take ff
+= give ff
+= take 00
+= take 7f
+= give ce
+= wait
+= wait
+= take 81
+= release imu
+= ok
+= rest high of imu
+= select imu
+= give 00
+= take be
+= release imu
+= ok be
+= rest low of dac
+= select dac
+= wait
+= give ff
+= take 35
+= release dac
+= ok
+
+queue 8
+call flash rest high send 00 get 6
+room
+room byte ff
+byte busy ff
+room
+room byte busy 00
+byte busy cd
+room
+room byte busy 00
+room byte busy ff
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take cd
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= release flash
+= ok ff 00 cd 00 ff ff
+
+queue 2
+call dac rest high send f9 ff a1 ff 95
+busy
+room
+byte busy ff
+none
+room
+byte 00
+busy
+room
+room byte ff
+room byte busy 21
+room
+room
+byte 59
+= rest high of dac
+= select dac
+= wait
+= give f9
+= take ff
+= wait
+= give ff
+= take 00
+= wait
+= give a1
+= take ff
+= give ff
+= take 21
+= give 95
+= wait
+= wait
+= take 59
+= release dac
+= ok
+
+queue 2
+call imu rest low send 00 get 6
+busy
+room
+room byte busy 00
+room byte busy 00
+byte 00
+room
+room byte busy c6
+room byte 00
+room byte 5a
+room byte ff
+= rest low of imu
+= select imu
+= wait
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take c6
+= give 00
+= take 00
+= give 00
+= take 5a
+= give 00
+= take ff
+= release imu
+= ok 00 00 c6 00 5a ff
+
+queue 1
+call imu rest low send d2 ff 9e
+room
+room byte busy ff
+room byte 00
+room byte busy ff
+room
+= rest low of imu
+= select imu
+= give d2
+= take ff
+= give ff
+= take 00
+= give 9e
+= take ff
+= release imu
+= ok
+
+queue 1
+call flash rest low send ff get 2
+room busy
+room byte busy cf
+room byte 00
+room byte bd
+= rest low of flash
+= select flash
+= give ff
+= take cf
+= give 00
+= take 00
+= give 00
+= take bd
+= release flash
+= ok 00 bd
+
+queue 4
+call imu rest low send ff ff 29 0f ff
+room
+room
+room busy
+byte busy ff
+room busy
+room busy
+room byte busy 95
+room busy
+room byte busy ff
+room byte busy 26
+room byte busy 00
+room busy
+room busy
+room
+call dac rest low send 00 ff get 1
+room busy
+room
+room byte busy ff
+room byte busy 00
+room byte busy ba
+room busy
+none
+= rest low of imu
+= select imu
+= give ff
+= give ff
+= give 29
+= take ff
+= give 0f
+= give ff
+= take 95
+= wait
+= take ff
+= take 26
+= take 00
+= wait
+= wait
+= release imu
+= ok
+= rest low of dac
+= select dac
+= give 00
+= give ff
+= take ff
+= give 00
+= take 00
+= take ba
+= wait
+= release dac
+= ok ba
+
+queue 2
+call imu rest high send 48
+room
+room byte 00
+= rest high of imu
+= select imu
+= give 48
+= take 00
+= release imu
+= ok
+
+queue 4
+call flash rest high send 00 get 2
+room busy
+room byte 87
+room
+room byte busy ff
+room
+room byte 00
+= rest high of flash
+= select flash
+= give 00
+= take 87
+= give 00
+= give 00
+= take ff
+= wait
+= take 00
+= release flash
+= ok ff 00
+
+queue 8
+call flash rest low get 1
+room busy
+room
+room byte busy 00
+busy
+room
+call dac rest low get 1
+room
+room byte busy fe
+none
+= rest low of flash
+= select flash
+= give 00
+= wait
+= take 00
+= wait
+= release flash
+= ok 00
+= rest low of dac
+= select dac
+= give 00
+= take fe
+= release dac
+= ok fe
+
+queue 2
+call dac rest high send ff get 1
+room busy
+room
+room busy
+busy
+byte busy ff
+byte ff
+call imu rest low send a3 00 00 00 00
+room
+room byte 00
+room byte ff
+room byte b9
+room byte busy ff
+room byte 20
+= rest high of dac
+= select dac
+= give ff
+= give 00
+= wait
+= wait
+= take ff
+= take ff
+= release dac
+= ok ff
+= rest low of imu
+= select imu
+= give a3
+= take 00
+= give 00
+= take ff
+= give 00
+= take b9
+= give 00
+= take ff
+= give 00
+= take 20
+= release imu
+= ok
+
+queue 1
+call flash rest high get 1
+room
+room busy
+room
+room busy
+room
+room
+room
+room busy
+room
+room busy
+room busy
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release flash
+= ok ff
+
+queue 4
+call imu rest high send 47 ff get 1
+room busy
+room busy
+busy
+room byte busy ff
+room busy
+room byte busy ff
+room byte busy ff
+room
+= rest high of imu
+= select imu
+= give 47
+= give ff
+= wait
+= take ff
+= give 00
+= wait
+= take ff
+= take ff
+= release imu
+= ok ff
+
+queue 4
+call imu rest high send ff 19 b5 ff 00
+room busy
+room byte busy ff
+room byte busy 00
+room byte 5d
+room byte ff
+byte busy ff
+room busy
+busy
+none
+call flash rest high get 1
+room
+byte ff
+call dac rest low send d6 get 1
+room
+room
+room byte busy ff
+room
+room byte 6c
+= rest high of imu
+= select imu
+= give ff
+= take ff
+= give 19
+= take 00
+= give b5
+= take 5d
+= give ff
+= take ff
+= give 00
+= take ff
+= wait
+= wait
+= release imu
+= ok
+= rest high of flash
+= select flash
+= give 00
+= take ff
+= release flash
+= ok ff
+= rest low of dac
+= select dac
+= give d6
+= give 00
+= take ff
+= wait
+= take 6c
+= release dac
+= ok 6c
+
+queue 8
+call imu rest high send 19 get 1
+room busy
+room byte ff
+byte 1e
+= rest high of imu
+= select imu
+= give 19
+= take ff
+= give 00
+= take 1e
+= release imu
+= ok 1e
+
+queue 1
+call flash rest high get 1
+room
+room byte 0d
+call dac rest low send 00 ff 1f
+room busy
+room byte busy ff
+busy
+room byte d3
+room
+room byte 00
+call imu rest low send 00 45 get 7
+room
+room byte busy 18
+room byte ff
+room busy
+room byte 2d
+room byte ff
+room
+room byte 73
+room byte busy dc
+room byte 00
+room byte ff
+byte 00
+= rest high of flash
+= select flash
+= give 00
+= take 0d
+= release flash
+= ok 0d
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= give ff
+= wait
+= take d3
+= give 1f
+= wait
+= take 00
+= release dac
+= ok
+= rest low of imu
+= select imu
+= give 00
+= take 18
+= give 45
+= take ff
+= give 00
+= wait
+= take 2d
+= give 00
+= take ff
+= give 00
+= wait
+= take 73
+= give 00
+= take dc
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok 2d ff 73 dc 00 ff 00
+
+queue 1
+call flash rest high get 1
+room busy
+busy
+busy
+room byte 00
+call dac rest high send ff get 1
+room
+room byte ff
+room byte busy 00
+room
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+= rest high of dac
+= select dac
+= give ff
+= take ff
+= give 00
+= take 00
+= release dac
+= ok 00
+
+queue 4
+call imu rest high send ff get 2
+room
+room byte ff
+room byte busy 00
+room byte 00
+= rest high of imu
+= select imu
+= give ff
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= release imu
+= ok 00 00
+
+queue 8
+call imu rest low send af get 2
+room
+room byte 45
+room byte ff
+byte busy ff
+room
+= rest low of imu
+= select imu
+= give af
+= take 45
+= give 00
+= take ff
+= give 00
+= take ff
+= release imu
+= ok ff ff
+
+queue 8
+call dac rest low send ff ff get 7
+room
+room byte ff
+room byte 00
+room byte 0d
+room busy
+byte busy ff
+room byte ef
+byte 00
+none
+room busy
+room byte 00
+room byte ff
+room byte 00
+= rest low of dac
+= select dac
+= give ff
+= take ff
+= give ff
+= take 00
+= give 00
+= take 0d
+= give 00
+= give 00
+= take ff
+= take ef
+= give 00
+= take 00
+= wait
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release dac
+= ok 0d ff ef 00 00 ff 00
+
+queue 1
+call flash rest low send 00 ff 00
+room
+room
+room busy
+room byte busy 00
+room byte busy 00
+room
+room byte ff
+= rest low of flash
+= select flash
+= give 00
+= wait
+= wait
+= take 00
+= give ff
+= take 00
+= give 00
+= wait
+= take ff
+= release flash
+= ok
+
+queue 8
+call imu rest high send 00 00 ff
+room
+room
+room busy
+byte busy 00
+room byte busy ff
+room
+byte busy 04
+none
+call dac rest high get 1
+room busy
+room
+room byte 00
+= rest high of imu
+= select imu
+= give 00
+= give 00
+= give ff
+= take 00
+= take ff
+= wait
+= take 04
+= release imu
+= ok
+= rest high of dac
+= select dac
+= give 00
+= wait
+= take 00
+= release dac
+= ok 00
+
+queue 1
+call imu rest high send ff 00 get 7
+room
+room
+room byte busy 00
+room byte busy 00
+room
+room byte ff
+room
+room byte busy ff
+room byte busy ff
+room
+room byte busy ff
+none
+room
+room byte 00
+byte busy 9d
+room
+room busy
+room
+room
+room
+room byte c0
+= rest high of imu
+= select imu
+= give ff
+= wait
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= take 9d
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take c0
+= release imu
+= ok ff ff ff ff 00 9d c0
+
+queue 4
+call dac rest low send ff
+room busy
+room byte 00
+= rest low of dac
+= select dac
+= give ff
+= take 00
+= release dac
+= ok
+
+queue 4
+call flash rest high send c2 get 1
+none
+room
+room byte busy ff
+busy
+byte 00
+call imu rest low send ff
+room busy
+room byte 00
+call dac rest high send 00 ff ff
+room busy
+room byte ff
+room busy
+room byte busy 00
+room byte ff
+= rest high of flash
+= select flash
+= wait
+= give c2
+= take ff
+= give 00
+= wait
+= take 00
+= release flash
+= ok 00
+= rest low of imu
+= select imu
+= give ff
+= take 00
+= release imu
+= ok
+= rest high of dac
+= select dac
+= give 00
+= take ff
+= give ff
+= give ff
+= take 00
+= take ff
+= release dac
+= ok
+
+queue 2
+call dac rest low send ff
+room
+room byte 0c
+= rest low of dac
+= select dac
+= give ff
+= take 0c
+= release dac
+= ok
+
+queue 8
+call flash rest high send 00 ff ff ff ff
+busy
+none
+room busy
+room byte busy 84
+room byte ff
+room
+byte busy 00
+room busy
+room byte busy 00
+room
+room byte ff
+= rest high of flash
+= select flash
+= wait
+= wait
+= give 00
+= take 84
+= give ff
+= take ff
+= give ff
+= give ff
+= take 00
+= give ff
+= take 00
+= wait
+= take ff
+= release flash
+= ok
+
+queue 1
+call flash rest low get 3
+room busy
+room
+room
+= rest low of flash
+= select flash
+= give 00
+= wait
+= wait
+
+queue 1
+call imu rest high send 6e 00
+room busy
+byte 24
+none
+room
+room busy
+room
+room byte ff
+call imu rest low send ff 00 get 1
+room
+room byte ff
+room byte busy c5
+room busy
+none
+room byte ff
+= rest high of imu
+= select imu
+= give 6e
+= take 24
+= wait
+= give 00
+= wait
+= wait
+= take ff
+= release imu
+= ok
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= give 00
+= take c5
+= give 00
+= wait
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 8
+call imu rest low send 00
+room
+room
+room busy
+room byte busy ff
+none
+= rest low of imu
+= select imu
+= give 00
+= wait
+= wait
+= take ff
+= release imu
+= ok
+
+queue 8
+call flash rest high get 1
+room
+room byte 00
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok 00
+
+queue 8
+call dac rest low send ff get 1
+room
+room busy
+busy
+room busy
+room busy
+room busy
+room busy
+byte busy 00
+= rest low of dac
+= select dac
+= give ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+
+queue 8
+call imu rest high get 1
+room busy
+room byte busy ff
+room
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call dac rest high send 00 get 6
+room busy
+room byte busy 44
+byte 00
+room busy
+room byte e8
+room byte ff
+room byte ff
+room
+room byte ff
+room byte 9f
+call imu rest high get 3
+room busy
+room byte busy 00
+room
+room
+busy
+room byte busy 00
+room byte busy 00
+busy
+none
+= rest high of dac
+= select dac
+= give 00
+= take 44
+= give 00
+= take 00
+= give 00
+= take e8
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= take ff
+= give 00
+= take 9f
+= release dac
+= ok 00 e8 ff ff ff 9f
+= rest high of imu
+= select imu
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= take 00
+= wait
+= release imu
+= ok 00 00 00
+
+queue 8
+call dac rest low get 1
+room
+room busy
+room byte a0
+call flash rest high get 1
+room busy
+room byte 00
+call imu rest high send 93 get 6
+busy
+room busy
+room busy
+room busy
+room byte busy 00
+room byte busy 00
+room byte busy ff
+room busy
+room busy
+room byte busy 00
+busy
+room byte busy ba
+byte busy 00
+room
+room byte 88
+= rest low of dac
+= select dac
+= give 00
+= wait
+= take a0
+= release dac
+= ok a0
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok 00
+= rest high of imu
+= select imu
+= wait
+= give 93
+= give 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= give 00
+= wait
+= take 00
+= wait
+= take ba
+= take 00
+= wait
+= take 88
+= release imu
+= ok 00 ff 00 ba 00 88
+
+queue 8
+call flash rest low send 00 00 get 7
+none
+room
+room byte busy 00
+room byte 00
+room byte 9b
+room byte busy 9f
+room byte 2f
+room byte 00
+room byte b3
+room
+room byte busy 00
+byte 00
+call imu rest low send ff 00 get 1
+room busy
+room byte ff
+room byte 00
+byte 03
+= rest low of flash
+= select flash
+= wait
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 9b
+= give 00
+= take 9f
+= give 00
+= take 2f
+= give 00
+= take 00
+= give 00
+= take b3
+= give 00
+= give 00
+= take 00
+= take 00
+= release flash
+= ok 9b 9f 2f 00 b3 00 00
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= give 00
+= take 00
+= give 00
+= take 03
+= release imu
+= ok 03
+
+queue 8
+call imu rest high send 5f
+none
+room
+room byte ff
+= rest high of imu
+= select imu
+= wait
+= give 5f
+= take ff
+= release imu
+= ok
+
+queue 8
+call imu rest high get 3
+room
+room byte ff
+byte busy 00
+room
+room byte ff
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= release imu
+= ok ff 00 ff
+
+queue 1
+call flash rest low send 4b get 12
+room busy
+room byte busy ff
+room byte bf
+= rest low of flash
+= select flash
+= give 4b
+= take ff
+= give 00
+= take bf
+= give 00
+
+queue 4
+call flash rest high get 1
+room busy
+room byte ff
+call imu rest high send 44 get 12
+room
+byte busy ff
+room busy
+room byte 00
+room byte ff
+room byte busy ff
+room byte 00
+room byte 46
+room byte ff
+room byte busy ff
+room byte busy 00
+room byte ff
+byte 00
+none
+room
+byte busy 00
+none
+busy
+room
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= take ff
+= release flash
+= ok ff
+= rest high of imu
+= select imu
+= give 44
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 46
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= wait
+= give 00
+= take 00
+= wait
+= wait
+= give 00
+= take ff
+= release imu
+= ok 00 ff ff 00 46 ff ff 00 ff 00 00 ff
+
+queue 8
+call imu rest low get 3
+none
+none
+none
+room busy
+room byte 6c
+room busy
+busy
+room busy
+room busy
+room busy
+busy
+room busy
+room busy
+room byte busy 00
+room
+room byte 00
+call flash rest high get 1
+none
+room
+room byte busy ff
+room busy
+room
+= rest low of imu
+= select imu
+= wait
+= wait
+= wait
+= give 00
+= take 6c
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= wait
+= take 00
+= release imu
+= ok 6c 00 00
+= rest high of flash
+= select flash
+= wait
+= give 00
+= take ff
+= wait
+= release flash
+= ok ff
+
+queue 2
+call flash rest low send ff 00 76 ca 00
+room
+room busy
+room busy
+room byte busy 0d
+byte busy 6f
+room byte busy 00
+none
+room byte 00
+byte 00
+= rest low of flash
+= select flash
+= give ff
+= give 00
+= wait
+= take 0d
+= give 76
+= take 6f
+= take 00
+= give ca
+= wait
+= take 00
+= give 00
+= take 00
+= release flash
+= ok
+
+queue 8
+call dac rest low send 00 get 1
+busy
+room
+room byte busy 00
+room byte 48
+= rest low of dac
+= select dac
+= wait
+= give 00
+= take 00
+= give 00
+= take 48
+= release dac
+= ok 48
+
+queue 8
+call imu rest low send 00 00 ff
+none
+room
+room busy
+room busy
+room busy
+room byte busy cf
+byte busy ff
+room
+byte busy 00
+room
+call dac rest high send 5f get 1
+room busy
+room byte ff
+byte bd
+= rest low of imu
+= select imu
+= wait
+= give 00
+= give 00
+= give ff
+= wait
+= take cf
+= take ff
+= wait
+= take 00
+= release imu
+= ok
+= rest high of dac
+= select dac
+= give 5f
+= take ff
+= give 00
+= take bd
+= release dac
+= ok bd
+
+queue 8
+call dac rest high send 87 7e get 7
+room
+byte 51
+room
+room busy
+byte busy ff
+room byte e6
+room
+room busy
+room busy
+room byte busy 00
+room byte busy ff
+room busy
+room busy
+room byte busy 6b
+busy
+room byte busy ff
+= rest high of dac
+= select dac
+= give 87
+= take 51
+= give 7e
+= give 00
+= take ff
+= take e6
+= give 00
+= give 00
+= give 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= take 6b
+= wait
+= take ff
+
+queue 2
+call flash rest high send e6 get 6
+none
+none
+room
+room
+room busy
+room busy
+byte busy 00
+byte 00
+room busy
+room
+room byte busy ff
+busy
+busy
+busy
+room byte busy ff
+room byte busy 00
+room busy
+room busy
+room byte busy 00
+none
+room byte busy ff
+room
+= rest high of flash
+= select flash
+= wait
+= wait
+= give e6
+= give 00
+= wait
+= wait
+= take 00
+= take 00
+= give 00
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= wait
+= take ff
+= release flash
+= ok 00 ff ff 00 00 ff
+
+queue 1
+call imu rest low send 19 get 12
+room busy
+room byte busy 00
+room
+room byte ff
+room busy
+room byte da
+byte 00
+room busy
+room byte f0
+room
+room
+byte 51
+room busy
+room byte 00
+room
+room byte busy ff
+room byte busy 00
+room byte ff
+room
+room byte 00
+room byte busy ff
+room byte 6e
+= rest low of imu
+= select imu
+= give 19
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= take da
+= give 00
+= take 00
+= give 00
+= take f0
+= give 00
+= wait
+= wait
+= take 51
+= give 00
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= take 00
+= give 00
+= take ff
+= give 00
+= take 6e
+= release imu
+= ok ff da 00 f0 51 00 ff 00 ff 00 ff 6e
+
+queue 8
+call imu rest low get 1
+room
+room
+none
+none
+room byte ff
+= rest low of imu
+= select imu
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call flash rest low send 00 00 get 1
+room
+none
+room byte 00
+room byte ff
+room byte ff
+call dac rest low get 1
+room
+room byte 00
+= rest low of flash
+= select flash
+= give 00
+= wait
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= release flash
+= ok ff
+= rest low of dac
+= select dac
+= give 00
+= take 00
+= release dac
+= ok 00
+
+queue 8
+call flash rest high send 00 get 12
+room
+room byte 00
+byte ff
+room
+none
+room
+room byte busy 00
+room byte busy 00
+room busy
+room busy
+room byte busy ff
+room busy
+room byte busy ed
+busy
+byte busy 32
+room byte busy 00
+room byte busy 51
+byte busy 34
+room byte busy 57
+room byte busy ff
+byte busy ff
+room busy
+room busy
+room busy
+none
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= give 00
+= give 00
+= take ff
+= give 00
+= give 00
+= take ed
+= give 00
+= wait
+= take 32
+= take 00
+= give 00
+= take 51
+= give 00
+= take 34
+= take 57
+= take ff
+= take ff
+= wait
+= wait
+= wait
+= release flash
+= ok ff 00 00 ff ed 32 00 51 34 57 ff ff
+
+queue 1
+call imu rest high send 00 ff get 1
+none
+room busy
+room byte 00
+room busy
+room byte ff
+room byte busy 00
+room
+= rest high of imu
+= select imu
+= wait
+= give 00
+= take 00
+= give ff
+= wait
+= take ff
+= give 00
+= take 00
+= release imu
+= ok 00
+
+queue 1
+call imu rest low get 3
+room busy
+busy
+room
+room byte 00
+room busy
+room busy
+byte busy 00
+room busy
+room busy
+room busy
+room busy
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= release imu
+= ok 00 00 00
+
+queue 8
+call imu rest high get 1
+busy
+room
+byte busy 00
+busy
+room busy
+room busy
+busy
+room busy
+room busy
+room busy
+none
+= rest high of imu
+= select imu
+= wait
+= give 00
+= take 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= release imu
+= ok 00
+
+queue 2
+call imu rest high send 42 get 2
+none
+busy
+room busy
+room byte 00
+busy
+busy
+room byte 00
+room byte busy cc
+room
+= rest high of imu
+= select imu
+= wait
+= wait
+= give 42
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= take cc
+= release imu
+= ok 00 cc
+
+queue 8
+call imu rest low send ff 00 get 7
+busy
+room
+room byte busy 6c
+room byte busy ad
+room byte ff
+none
+room byte ff
+room byte busy 00
+room byte 00
+room byte 00
+room byte ff
+room byte 00
+call dac rest high get 3
+none
+room
+room
+room busy
+room byte busy 00
+room byte busy 00
+room byte 57
+= rest low of imu
+= select imu
+= wait
+= give ff
+= take 6c
+= give 00
+= take ad
+= give 00
+= take ff
+= give 00
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok ff ff 00 00 00 ff 00
+= rest high of dac
+= select dac
+= wait
+= give 00
+= give 00
+= give 00
+= take 00
+= take 00
+= take 57
+= release dac
+= ok 00 00 57
+
+queue 2
+call imu rest high send 9b 74 cf
+none
+room
+room byte 00
+room byte busy ff
+busy
+byte busy 7f
+room
+= rest high of imu
+= select imu
+= wait
+= give 9b
+= take 00
+= give 74
+= take ff
+= give cf
+= wait
+= take 7f
+= release imu
+= ok
+
+queue 4
+call dac rest high send 00
+room
+room busy
+room byte 00
+= rest high of dac
+= select dac
+= give 00
+= wait
+= take 00
+= release dac
+= ok
+
+queue 4
+call flash rest low send 00 00
+none
+room
+room byte 77
+room byte 00
+= rest low of flash
+= select flash
+= wait
+= give 00
+= take 77
+= give 00
+= take 00
+= release flash
+= ok
+
+queue 4
+call imu rest high send ff get 2
+room busy
+room
+room byte busy ff
+room busy
+busy
+busy
+room busy
+room byte busy ca
+none
+room
+busy
+room busy
+byte 9f
+= rest high of imu
+= select imu
+= give ff
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ca
+= wait
+= wait
+= wait
+= wait
+= take 9f
+= release imu
+= ok ca 9f
+
+queue 2
+call imu rest low send ff ff ff 00 b4
+= rest low of imu
+= select imu
+
+queue 4
+call imu rest high send 2c 00 00
+room
+room byte ff
+byte busy ff
+room busy
+room byte 00
+= rest high of imu
+= select imu
+= give 2c
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok
+
+queue 8
+call dac rest high send 00 get 2
+room busy
+byte 00
+none
+room busy
+room byte b7
+room byte 00
+= rest high of dac
+= select dac
+= give 00
+= take 00
+= wait
+= give 00
+= take b7
+= give 00
+= take 00
+= release dac
+= ok b7 00
+
+queue 8
+call dac rest low send df get 1
+room
+room byte 00
+room byte 3a
+= rest low of dac
+= select dac
+= give df
+= take 00
+= give 00
+= take 3a
+= release dac
+= ok 3a
+
+queue 8
+call imu rest low send 00 2e
+room
+room
+room byte busy ff
+room
+room byte 00
+call imu rest high get 3
+room busy
+room byte ff
+room byte busy 00
+room
+busy
+room
+byte eb
+call flash rest low send 97 00
+busy
+room busy
+room
+room busy
+room byte busy 35
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= give 2e
+= take ff
+= wait
+= take 00
+= release imu
+= ok
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= take eb
+= release imu
+= ok ff 00 eb
+= rest low of flash
+= select flash
+= wait
+= give 97
+= give 00
+= wait
+= take 35
+= take 00
+= release flash
+= ok
+
+queue 8
+call flash rest high get 1
+room
+room
+room busy
+room byte 1a
+call flash rest low send 00 ff get 1
+room
+none
+room
+byte busy ff
+room
+room byte busy 48
+room busy
+byte busy ff
+room
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= take 1a
+= release flash
+= ok 1a
+= rest low of flash
+= select flash
+= give 00
+= wait
+= give ff
+= take ff
+= give 00
+= take 48
+= wait
+= take ff
+= release flash
+= ok ff
+
+queue 4
+call flash rest low send ff 00
+none
+room busy
+room byte busy ff
+room byte busy 00
+room
+call flash rest high get 1
+room busy
+room byte busy bd
+none
+call flash rest low get 3
+room
+room byte c6
+room byte ff
+room busy
+byte 43
+= rest low of flash
+= select flash
+= wait
+= give ff
+= take ff
+= give 00
+= take 00
+= release flash
+= ok
+= rest high of flash
+= select flash
+= give 00
+= take bd
+= release flash
+= ok bd
+= rest low of flash
+= select flash
+= give 00
+= take c6
+= give 00
+= take ff
+= give 00
+= wait
+= take 43
+= release flash
+= ok c6 ff 43
+
+queue 2
+call dac rest low send ff
+none
+room busy
+none
+byte 23
+call imu rest high get 1
+room busy
+none
+room
+room byte busy 00
+room
+call flash rest high get 1
+room
+room byte busy ff
+room
+= rest low of dac
+= select dac
+= wait
+= give ff
+= wait
+= take 23
+= release dac
+= ok
+= rest high of imu
+= select imu
+= give 00
+= wait
+= wait
+= take 00
+= release imu
+= ok 00
+= rest high of flash
+= select flash
+= give 00
+= take ff
+= release flash
+= ok ff
+
+queue 1
+call flash rest high send 00 ff ff
+room busy
+room
+room busy
+room byte busy 00
+room byte ff
+room byte ff
+call imu rest low send 00 get 1
+room busy
+room busy
+room byte ff
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= take 00
+= give ff
+= take ff
+= give ff
+= take ff
+= release flash
+= ok
+= rest low of imu
+= select imu
+= give 00
+= wait
+= take ff
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call imu rest low send ff 04
+room busy
+busy
+room
+room busy
+room
+room
+room busy
+room busy
+busy
+busy
+room byte busy ff
+room
+busy
+room byte busy 00
+room
+= rest low of imu
+= select imu
+= give ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 04
+= wait
+= wait
+= take 00
+= release imu
+= ok
+
+queue 2
+call imu rest high send 00 get 2
+room
+room byte busy ff
+room byte busy 9a
+room byte busy 00
+room busy
+busy
+room
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take 9a
+= give 00
+= take 00
+= wait
+= wait
+= release imu
+= ok 9a 00
+
+queue 2
+call flash rest low send 00 get 12
+none
+room busy
+room byte busy 00
+room byte busy 89
+room byte 00
+byte 0b
+room
+none
+byte busy 02
+busy
+room
+room byte 00
+room byte busy ff
+room byte ff
+room busy
+room busy
+room byte busy ff
+room busy
+room busy
+room busy
+room byte busy e5
+byte busy ff
+room byte busy 3d
+room byte ff
+= rest low of flash
+= select flash
+= wait
+= give 00
+= take 00
+= give 00
+= take 89
+= give 00
+= take 00
+= give 00
+= take 0b
+= give 00
+= wait
+= take 02
+= wait
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take e5
+= give 00
+= take ff
+= take 3d
+= give 00
+= take ff
+= release flash
+= ok 89 00 0b 02 00 ff ff ff e5 ff 3d ff
+
+queue 1
+call flash rest high send ff get 6
+room
+room byte busy 00
+room byte ff
+room byte busy 2d
+byte 78
+room
+room
+room byte ff
+room byte e2
+busy
+byte ff
+call imu rest low send 00 00 00
+room
+none
+room busy
+room byte busy ff
+byte 00
+room busy
+room byte 00
+= rest high of flash
+= select flash
+= give ff
+= take 00
+= give 00
+= take ff
+= give 00
+= take 2d
+= give 00
+= take 78
+= give 00
+= wait
+= take ff
+= give 00
+= take e2
+= give 00
+= wait
+= take ff
+= release flash
+= ok ff 2d 78 ff e2 ff
+= rest low of imu
+= select imu
+= give 00
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= release imu
+= ok
+
+queue 4
+call imu rest high send 00 ff
+room
+room byte ff
+room byte 00
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give ff
+= take 00
+= release imu
+= ok
+
+queue 4
+call dac rest low send 00 get 1
+room
+none
+room byte 3d
+room byte ff
+call dac rest high send 00 get 12
+none
+none
+room
+room byte busy 00
+room
+room byte busy 00
+room byte busy ff
+room byte busy 00
+room byte busy 8c
+byte busy 23
+byte busy 48
+room busy
+byte ff
+room busy
+room byte 33
+room byte ff
+byte 00
+room busy
+room byte 79
+room byte ff
+= rest low of dac
+= select dac
+= give 00
+= wait
+= take 3d
+= give 00
+= take ff
+= release dac
+= ok ff
+= rest high of dac
+= select dac
+= wait
+= wait
+= give 00
+= take 00
+= give 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 8c
+= give 00
+= take 23
+= take 48
+= give 00
+= take ff
+= give 00
+= take 33
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 79
+= give 00
+= take ff
+= release dac
+= ok 00 ff 00 8c 23 48 ff 33 ff 00 79 ff
+
+queue 1
+call dac rest low send 00 get 2
+room busy
+room
+room busy
+room
+room
+room busy
+room
+busy
+room
+room busy
+room busy
+room
+room
+busy
+room busy
+byte ff
+room busy
+room
+byte busy 00
+room
+room
+room busy
+room busy
+room byte 00
+= rest low of dac
+= select dac
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok 00 00
+
+queue 8
+call imu rest low send 00 get 2
+room
+none
+room busy
+room byte busy a5
+room byte busy ff
+room byte busy 92
+room busy
+busy
+room
+= rest low of imu
+= select imu
+= give 00
+= wait
+= give 00
+= take a5
+= give 00
+= take ff
+= take 92
+= wait
+= wait
+= release imu
+= ok ff 92
+
+queue 1
+call flash rest high get 1
+room
+room byte 00
+call dac rest high send 77 00
+room
+room byte ff
+room
+byte busy ff
+room
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok 00
+= rest high of dac
+= select dac
+= give 77
+= take ff
+= give 00
+= wait
+= take ff
+= release dac
+= ok
+
+queue 8
+call imu rest high send 00 ff get 1
+room
+room
+room busy
+room byte busy 12
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+byte 81
+= rest high of imu
+= select imu
+= give 00
+= give ff
+= give 00
+= take 12
+= wait
+= wait
+= wait
+= wait
+= take 00
+= take 81
+= release imu
+= ok 81
+
+queue 8
+call imu rest low send 00 ff ff
+room
+room
+room byte busy ff
+byte busy 3e
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= give ff
+= take ff
+= give ff
+= take 3e
+= take 00
+= release imu
+= ok
+
+queue 8
+call imu rest high send d3 b2 ff 00 ff
+room
+room byte busy 06
+busy
+room byte busy c0
+room byte ff
+none
+room byte busy 00
+room byte e8
+call flash rest low send ff 00
+room
+room byte busy 00
+room byte busy dc
+room
+= rest high of imu
+= select imu
+= give d3
+= take 06
+= give b2
+= wait
+= take c0
+= give ff
+= take ff
+= give 00
+= wait
+= take 00
+= give ff
+= take e8
+= release imu
+= ok
+= rest low of flash
+= select flash
+= give ff
+= take 00
+= give 00
+= take dc
+= release flash
+= ok
+
+queue 1
+call flash rest low send fb get 6
+none
+room busy
+room byte busy 00
+room byte busy ff
+room byte 00
+room byte 47
+byte busy 45
+room busy
+room byte ff
+byte 00
+= rest low of flash
+= select flash
+= wait
+= give fb
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 47
+= give 00
+= take 45
+= give 00
+= take ff
+= give 00
+= take 00
+= release flash
+= ok ff 00 47 45 ff 00
+
+queue 2
+call dac rest high get 3
+room
+room byte 00
+byte ff
+room
+room byte busy ff
+room
+= rest high of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= release dac
+= ok 00 ff ff
+
+queue 8
+call imu rest high send 68 81 e2
+room
+room busy
+room busy
+room byte busy 00
+room byte busy d2
+room busy
+room byte ef
+call dac rest low send ff get 1
+room
+byte busy ff
+room
+room byte 00
+= rest high of imu
+= select imu
+= give 68
+= give 81
+= give e2
+= take 00
+= take d2
+= wait
+= take ef
+= release imu
+= ok
+= rest low of dac
+= select dac
+= give ff
+= take ff
+= give 00
+= take 00
+= release dac
+= ok 00
+
+queue 2
+call imu rest high send ff 2b get 1
+room busy
+busy
+room
+room busy
+room byte busy 00
+busy
+busy
+room byte busy ff
+room
+room busy
+room
+room
+room byte busy ff
+room
+= rest high of imu
+= select imu
+= give ff
+= wait
+= give 2b
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= take ff
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 1
+call flash rest high get 3
+room
+room byte 00
+room byte ff
+room byte c2
+call flash rest high send 00 00 get 7
+room busy
+room byte ad
+room byte busy 00
+room byte ff
+room byte ff
+room busy
+room
+room byte 25
+room byte busy 11
+room busy
+room busy
+room byte 00
+room byte busy 01
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take c2
+= release flash
+= ok 00 ff c2
+= rest high of flash
+= select flash
+= give 00
+= take ad
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= take 25
+= give 00
+= take 11
+= give 00
+= wait
+= wait
+= take 00
+= give 00
+= take 01
+= give 00
+= take ff
+= release flash
+= ok ff ff 25 11 00 01 ff
+
+queue 1
+call imu rest high send 44 get 2
+room busy
+room
+room byte ff
+room byte cb
+byte ff
+call imu rest high get 1
+room busy
+busy
+room byte ff
+call flash rest high send fb get 1
+room busy
+room
+room byte 00
+room byte busy 00
+room busy
+none
+= rest high of imu
+= select imu
+= give 44
+= wait
+= take ff
+= give 00
+= take cb
+= give 00
+= take ff
+= release imu
+= ok cb ff
+= rest high of imu
+= select imu
+= give 00
+= wait
+= take ff
+= release imu
+= ok ff
+= rest high of flash
+= select flash
+= give fb
+= wait
+= take 00
+= give 00
+= take 00
+= wait
+= release flash
+= ok 00
+
+queue 4
+call imu rest low send ff 00
+room
+room byte busy ff
+room
+room
+room busy
+none
+room
+room
+none
+room
+room byte ff
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok
+
+queue 8
+call flash rest low get 3
+none
+none
+room
+room busy
+room byte busy ff
+room byte busy 00
+room byte 67
+call flash rest high get 3
+room
+room
+byte busy ff
+room byte ff
+room busy
+byte busy 3b
+room
+call flash rest low get 1
+room
+room
+room busy
+room busy
+busy
+byte ff
+= rest low of flash
+= select flash
+= wait
+= wait
+= give 00
+= give 00
+= take ff
+= give 00
+= take 00
+= take 67
+= release flash
+= ok ff 00 67
+= rest high of flash
+= select flash
+= give 00
+= give 00
+= take ff
+= take ff
+= give 00
+= wait
+= take 3b
+= release flash
+= ok ff ff 3b
+= rest low of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release flash
+= ok ff
+
+queue 8
+call flash rest low send 00 get 1
+= rest low of flash
+= select flash
+
+queue 8
+call flash rest low send 2a a6 get 1
+room
+room byte busy 00
+room byte busy 00
+room byte 00
+call imu rest high send 00 get 6
+room
+room byte 00
+byte busy b3
+busy
+room
+room byte busy ff
+room byte 0a
+room byte 0c
+room byte ff
+room byte busy 2b
+room busy
+room busy
+room
+call dac rest low send 00 5a
+room
+room byte 10
+room byte a7
+= rest low of flash
+= select flash
+= give 2a
+= take 00
+= give a6
+= take 00
+= give 00
+= take 00
+= release flash
+= ok 00
+= rest high of imu
+= select imu
+= give 00
+= take 00
+= give 00
+= take b3
+= wait
+= give 00
+= take ff
+= give 00
+= take 0a
+= give 00
+= take 0c
+= give 00
+= take ff
+= give 00
+= take 2b
+= wait
+= wait
+= release imu
+= ok b3 ff 0a 0c ff 2b
+= rest low of dac
+= select dac
+= give 00
+= take 10
+= give 5a
+= take a7
+= release dac
+= ok
+
+queue 1
+call dac rest low send ff 00 get 7
+room
+room byte busy ff
+room byte ff
+byte ff
+room busy
+room byte ff
+room byte busy d1
+room byte busy ff
+room byte busy ff
+room
+room byte ff
+room byte 23
+call dac rest low send ff get 6
+room
+= rest low of dac
+= select dac
+= give ff
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take d1
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= take ff
+= give 00
+= take 23
+= release dac
+= ok ff ff d1 ff ff ff 23
+= rest low of dac
+= select dac
+= give ff
+
+queue 1
+call flash rest low get 3
+room busy
+room byte 00
+room byte 00
+byte 00
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= release flash
+= ok 00 00 00
+
+queue 4
+call dac rest low get 1
+none
+room busy
+room byte a9
+call imu rest low get 3
+room
+room byte 00
+byte 00
+room
+room byte 00
+call dac rest high send 3a 4c get 1
+room
+room byte busy ff
+room byte busy 80
+room byte ff
+= rest low of dac
+= select dac
+= wait
+= give 00
+= take a9
+= release dac
+= ok a9
+= rest low of imu
+= select imu
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= release imu
+= ok 00 00 00
+= rest high of dac
+= select dac
+= give 3a
+= take ff
+= give 4c
+= take 80
+= give 00
+= take ff
+= release dac
+= ok ff
+
+queue 2
+call flash rest low send ff get 6
+room busy
+none
+room byte busy 00
+room byte 00
+room byte 00
+room byte ff
+room byte ff
+room byte cc
+room byte ff
+= rest low of flash
+= select flash
+= give ff
+= wait
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take cc
+= give 00
+= take ff
+= release flash
+= ok 00 00 ff ff cc ff
+
+queue 1
+call dac rest low send 7c
+none
+none
+room
+room byte ff
+= rest low of dac
+= select dac
+= wait
+= wait
+= give 7c
+= take ff
+= release dac
+= ok
+
+queue 2
+call flash rest high send ff 00 92
+room
+room
+room busy
+room byte busy 0d
+room busy
+byte busy ff
+room busy
+byte ff
+= rest high of flash
+= select flash
+= give ff
+= give 00
+= wait
+= take 0d
+= give 92
+= wait
+= take ff
+= wait
+= take ff
+= release flash
+= ok
+
+queue 2
+call imu rest low send 00 cf get 1
+room
+room byte 47
+room busy
+room byte busy 37
+room busy
+none
+room byte busy 00
+room
+= rest low of imu
+= select imu
+= give 00
+= take 47
+= give cf
+= give 00
+= take 37
+= wait
+= wait
+= take 00
+= release imu
+= ok 00
+
+queue 8
+call imu rest low get 3
+room busy
+room busy
+room byte busy ff
+room busy
+room busy
+room byte busy 67
+byte 44
+call dac rest high send 00 39 get 7
+room busy
+room byte 00
+room byte busy 00
+none
+room byte ff
+room byte busy 00
+room busy
+room byte busy be
+room byte busy ff
+room busy
+room byte busy ff
+room byte busy ff
+room byte ff
+call dac rest low send 87 get 1
+room busy
+room byte 00
+room byte 5d
+= rest low of imu
+= select imu
+= give 00
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= take 67
+= take 44
+= release imu
+= ok ff 67 44
+= rest high of dac
+= select dac
+= give 00
+= take 00
+= give 39
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= give 00
+= take be
+= give 00
+= take ff
+= give 00
+= give 00
+= take ff
+= take ff
+= take ff
+= release dac
+= ok ff 00 be ff ff ff ff
+= rest low of dac
+= select dac
+= give 87
+= take 00
+= give 00
+= take 5d
+= release dac
+= ok 5d
+
+queue 8
+call dac rest high send 29 get 2
+none
+room
+room busy
+busy
+byte busy 18
+room byte 00
+room
+room
+room byte 00
+= rest high of dac
+= select dac
+= wait
+= give 29
+= give 00
+= wait
+= take 18
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= release dac
+= ok 00 00
+
+queue 8
+call imu rest high send ff 32
+room
+room
+room byte busy 3f
+room byte 00
+call imu rest low send f6 ff e7
+room
+room
+busy
+room busy
+room busy
+byte busy 00
+room busy
+room busy
+room busy
+room busy
+room busy
+room byte busy ff
+room
+byte busy ff
+room busy
+room
+= rest high of imu
+= select imu
+= give ff
+= give 32
+= take 3f
+= take 00
+= release imu
+= ok
+= rest low of imu
+= select imu
+= give f6
+= give ff
+= wait
+= give e7
+= wait
+= take 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= wait
+= take ff
+= wait
+= release imu
+= ok
+
+queue 1
+call flash rest high send 8a ff
+room
+room byte 00
+room
+room busy
+busy
+byte busy 00
+room busy
+room
+call imu rest high send 00 get 1
+room
+byte busy 00
+room
+room byte 00
+call dac rest low send b9 00
+room
+room busy
+room
+room byte ff
+room
+room byte ff
+= rest high of flash
+= select flash
+= give 8a
+= take 00
+= give ff
+= wait
+= wait
+= wait
+= take 00
+= wait
+= release flash
+= ok
+= rest high of imu
+= select imu
+= give 00
+= take 00
+= give 00
+= take 00
+= release imu
+= ok 00
+= rest low of dac
+= select dac
+= give b9
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= take ff
+= release dac
+= ok
+
+queue 2
+call imu rest high send c4 get 2
+busy
+room
+room byte busy ff
+room
+room byte busy d1
+room byte busy 24
+room busy
+room busy
+room
+call imu rest high send 00 get 2
+room busy
+room byte ff
+room byte busy 44
+room busy
+room byte busy 8a
+room
+= rest high of imu
+= select imu
+= wait
+= give c4
+= take ff
+= give 00
+= give 00
+= take d1
+= take 24
+= wait
+= wait
+= release imu
+= ok d1 24
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take 44
+= give 00
+= wait
+= take 8a
+= release imu
+= ok 44 8a
+
+queue 8
+call dac rest high get 3
+room
+room
+room byte busy 00
+room byte busy a9
+room byte ff
+call dac rest low get 3
+room
+byte busy ff
+busy
+busy
+room
+room byte busy ff
+byte busy 00
+room
+call flash rest high send ff get 1
+room
+none
+room
+room byte busy 00
+busy
+room busy
+room byte ff
+= rest high of dac
+= select dac
+= give 00
+= give 00
+= take 00
+= give 00
+= take a9
+= take ff
+= release dac
+= ok 00 a9 ff
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= wait
+= wait
+= give 00
+= take ff
+= give 00
+= take 00
+= release dac
+= ok ff ff 00
+= rest high of flash
+= select flash
+= give ff
+= wait
+= give 00
+= take 00
+= wait
+= wait
+= take ff
+= release flash
+= ok ff
+
+queue 2
+call flash rest low send fc 00
+room busy
+room
+room byte busy d3
+room byte ff
+call imu rest low send 00 27
+room
+room
+room byte busy 00
+room byte busy 00
+busy
+room
+= rest low of flash
+= select flash
+= give fc
+= give 00
+= take d3
+= take ff
+= release flash
+= ok
+= rest low of imu
+= select imu
+= give 00
+= give 27
+= take 00
+= take 00
+= wait
+= release imu
+= ok
+
+queue 2
+call flash rest high send 00 00 get 1
+room
+room byte 00
+room byte busy 00
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= release flash
+= ok ff
+
+queue 2
+call imu rest low send 00 00
+room
+room byte busy ff
+byte 00
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok
+
+queue 1
+call dac rest high send b6 ff get 1
+busy
+room
+byte busy f9
+room
+room byte ff
+none
+room byte b9
+= rest high of dac
+= select dac
+= wait
+= give b6
+= take f9
+= give ff
+= take ff
+= give 00
+= wait
+= take b9
+= release dac
+= ok b9
+
+queue 2
+call flash rest high send ff get 12
+room
+room byte busy 00
+room byte ff
+room byte busy ff
+room byte busy ff
+byte 00
+room busy
+room byte ff
+room byte ff
+byte 00
+room busy
+byte ff
+room
+room byte 00
+byte 00
+room
+room
+busy
+room byte busy e1
+room byte 00
+call dac rest high get 1
+none
+busy
+room
+room byte ff
+= rest high of flash
+= select flash
+= give ff
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= give 00
+= wait
+= take e1
+= take 00
+= release flash
+= ok ff ff ff 00 ff ff 00 ff 00 00 e1 00
+= rest high of dac
+= select dac
+= wait
+= wait
+= give 00
+= take ff
+= release dac
+= ok ff
+
+queue 4
+call dac rest high send 00 00 00 00 82
+none
+room
+room
+room busy
+room busy
+room busy
+busy
+room byte busy 00
+busy
+busy
+busy
+room busy
+room busy
+room byte busy 00
+room byte busy cd
+room busy
+room busy
+room busy
+room busy
+room busy
+busy
+room byte busy 00
+room
+byte 75
+= rest high of dac
+= select dac
+= wait
+= give 00
+= give 00
+= give 00
+= give 00
+= wait
+= wait
+= take 00
+= give 82
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= take cd
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= wait
+= take 75
+= release dac
+= ok
+
+queue 8
+call dac rest high send ff 00 get 1
+room
+room byte ff
+byte busy 00
+room
+room byte 00
+= rest high of dac
+= select dac
+= give ff
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= release dac
+= ok 00
+
+queue 1
+call flash rest low send 00
+room
+room byte busy 00
+none
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok
+
+queue 1
+call imu rest low send 9c
+room
+room byte 00
+call flash rest high send 11 00 get 1
+room busy
+room byte 12
+room byte 14
+room byte 8d
+= rest low of imu
+= select imu
+= give 9c
+= take 00
+= release imu
+= ok
+= rest high of flash
+= select flash
+= give 11
+= take 12
+= give 00
+= take 14
+= give 00
+= take 8d
+= release flash
+= ok 8d
+
+queue 4
+call dac rest low send 00 00
+room
+room
+busy
+room busy
+busy
+room busy
+room byte busy 13
+room byte ed
+= rest low of dac
+= select dac
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 13
+= take ed
+= release dac
+= ok
+
+queue 8
+call dac rest high send 00 ff ff
+room
+room byte busy 52
+room busy
+room busy
+room busy
+room byte busy 26
+byte busy e7
+room busy
+room
+call dac rest low send 00
+none
+busy
+busy
+none
+room busy
+room byte busy 00
+room
+= rest high of dac
+= select dac
+= give 00
+= take 52
+= give ff
+= give ff
+= wait
+= wait
+= take 26
+= take e7
+= wait
+= release dac
+= ok
+= rest low of dac
+= select dac
+= wait
+= wait
+= wait
+= wait
+= give 00
+= take 00
+= release dac
+= ok
+
+queue 8
+call flash rest low get 1
+room
+room
+none
+busy
+room
+room busy
+room busy
+room
+room byte 00
+= rest low of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 8
+call dac rest high get 3
+room
+room byte busy cc
+room byte busy ff
+room byte busy 00
+room busy
+room
+call flash rest high send 10 00 00
+room busy
+room byte 00
+byte b6
+room
+room byte busy e8
+room busy
+room
+= rest high of dac
+= select dac
+= give 00
+= take cc
+= give 00
+= take ff
+= give 00
+= take 00
+= wait
+= release dac
+= ok cc ff 00
+= rest high of flash
+= select flash
+= give 10
+= take 00
+= give 00
+= take b6
+= give 00
+= take e8
+= wait
+= release flash
+= ok
+
+queue 4
+call flash rest low send 9b 00 get 1
+room
+room
+busy
+byte busy ff
+room
+room byte busy af
+room byte ff
+call imu rest low send ff get 2
+room busy
+none
+room byte 00
+room byte ff
+byte 00
+= rest low of flash
+= select flash
+= give 9b
+= give 00
+= wait
+= take ff
+= give 00
+= take af
+= take ff
+= release flash
+= ok ff
+= rest low of imu
+= select imu
+= give ff
+= wait
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok ff 00
+
+queue 1
+call dac rest high send 00 get 12
+room busy
+room byte busy ff
+room busy
+room busy
+busy
+none
+room
+room byte 7a
+room byte 8f
+room
+room
+room
+room busy
+room byte ff
+room byte 00
+busy
+room busy
+busy
+room
+room byte ff
+= rest high of dac
+= select dac
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 7a
+= give 00
+= take 8f
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+
+queue 1
+call dac rest high get 1
+room
+room byte busy 00
+room
+= rest high of dac
+= select dac
+= give 00
+= take 00
+= release dac
+= ok 00
+
+queue 2
+call dac rest low get 1
+none
+room
+room byte busy 00
+room busy
+busy
+room busy
+none
+= rest low of dac
+= select dac
+= wait
+= give 00
+= take 00
+= wait
+= wait
+= wait
+= release dac
+= ok 00
+
+queue 4
+call dac rest low send 00
+room busy
+room byte 3f
+= rest low of dac
+= select dac
+= give 00
+= take 3f
+= release dac
+= ok
+
+queue 8
+call imu rest low send 00 get 2
+none
+room
+room
+room byte busy ff
+room byte busy fd
+room
+busy
+room busy
+room byte busy ff
+room busy
+room
+= rest low of imu
+= select imu
+= wait
+= give 00
+= give 00
+= take ff
+= give 00
+= take fd
+= wait
+= wait
+= wait
+= take ff
+= wait
+= release imu
+= ok fd ff
+
+queue 4
+call dac rest low send 00 00
+room
+room byte ff
+room byte ff
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= give 00
+= take ff
+= release dac
+= ok
+
+queue 1
+call dac rest low send ff ad
+none
+room busy
+room busy
+room busy
+room busy
+room busy
+busy
+room byte 60
+room byte busy 00
+room busy
+room
+call flash rest high send 00 00 get 1
+room busy
+room
+room
+room busy
+room
+room busy
+busy
+room
+none
+room
+room byte busy 00
+room busy
+room byte busy ff
+room byte 00
+= rest low of dac
+= select dac
+= wait
+= give ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 60
+= give ad
+= take 00
+= wait
+= release dac
+= ok
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= take 00
+= release flash
+= ok 00
+
+queue 4
+call imu rest low send 00 ff get 7
+room busy
+room byte 91
+room byte 73
+byte ff
+none
+room busy
+room byte busy ff
+room byte ff
+room byte busy 00
+room byte ff
+room byte ff
+room
+room byte busy 5c
+room busy
+room busy
+room
+= rest low of imu
+= select imu
+= give 00
+= take 91
+= give ff
+= take 73
+= give 00
+= take ff
+= wait
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= take 5c
+= wait
+= wait
+= release imu
+= ok ff ff ff 00 ff ff 5c
+
+queue 4
+call imu rest low send 00
+room
+room byte busy ff
+room
+call dac rest low send 00 ff 85 24 ff
+room
+byte ff
+room
+room byte ff
+room byte busy eb
+room byte busy 53
+room byte 41
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= release imu
+= ok
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= give ff
+= take ff
+= give 85
+= take eb
+= give 24
+= take 53
+= give ff
+= take 41
+= release dac
+= ok
+
+queue 1
+call dac rest high send 00 get 2
+room busy
+room
+busy
+room busy
+room
+byte busy 00
+room busy
+room
+room byte busy ff
+room busy
+room busy
+room
+none
+room
+room byte 00
+call flash rest high send 00
+room busy
+room busy
+room
+room byte b9
+= rest high of dac
+= select dac
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok ff 00
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= take b9
+= release flash
+= ok
+
+queue 4
+call imu rest low get 1
+room
+room byte 86
+call dac rest high send ff
+none
+room
+room byte busy 1a
+busy
+room
+= rest low of imu
+= select imu
+= give 00
+= take 86
+= release imu
+= ok 86
+= rest high of dac
+= select dac
+= wait
+= give ff
+= take 1a
+= wait
+= release dac
+= ok
+
+queue 1
+call imu rest low send bf get 6
+room
+room byte busy ff
+busy
+byte busy 55
+room
+room byte busy be
+byte ff
+none
+room
+room byte busy 44
+room busy
+room byte busy ff
+byte ff
+= rest low of imu
+= select imu
+= give bf
+= take ff
+= give 00
+= wait
+= take 55
+= give 00
+= take be
+= give 00
+= take ff
+= wait
+= give 00
+= take 44
+= give 00
+= wait
+= take ff
+= give 00
+= take ff
+= release imu
+= ok 55 be ff 44 ff ff
+
+queue 4
+call imu rest low send ff ff ff
+room
+byte busy dd
+room
+busy
+byte ff
+room
+room busy
+room byte 00
+call flash rest high send 00 00 00 96 e5
+room busy
+room
+room byte busy ff
+room busy
+busy
+byte busy 00
+byte busy 00
+room byte 22
+room byte 00
+= rest low of imu
+= select imu
+= give ff
+= take dd
+= give ff
+= wait
+= take ff
+= give ff
+= wait
+= take 00
+= release imu
+= ok
+= rest high of flash
+= select flash
+= give 00
+= give 00
+= take ff
+= give 00
+= give 96
+= wait
+= take 00
+= take 00
+= take 22
+= give e5
+= take 00
+= release flash
+= ok
+
+queue 8
+call imu rest low send 00 get 2
+room
+room byte busy 9d
+room
+room byte busy 00
+room busy
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= take 9d
+= give 00
+= give 00
+= take 00
+= wait
+= take 00
+= release imu
+= ok 00 00
+
+queue 2
+call imu rest low send 71 get 6
+room
+room byte busy ff
+room byte ff
+room byte c7
+room busy
+room busy
+room byte busy 00
+room busy
+room byte busy 55
+room busy
+room byte busy 00
+room byte busy 00
+room busy
+room busy
+room
+= rest low of imu
+= select imu
+= give 71
+= take ff
+= give 00
+= take ff
+= give 00
+= take c7
+= give 00
+= give 00
+= wait
+= take 00
+= give 00
+= wait
+= take 55
+= give 00
+= wait
+= take 00
+= take 00
+= wait
+= wait
+= release imu
+= ok ff c7 00 55 00 00
+
+queue 2
+call flash rest low send ff 52 get 1
+room
+room byte busy 00
+room byte 61
+room byte busy ff
+room busy
+room
+= rest low of flash
+= select flash
+= give ff
+= take 00
+= give 52
+= take 61
+= give 00
+= take ff
+= wait
+= release flash
+= ok ff
+
+queue 4
+call imu rest high send ff 00 00
+room busy
+room
+room byte busy ff
+room byte busy ff
+room byte ff
+= rest high of imu
+= select imu
+= give ff
+= give 00
+= take ff
+= give 00
+= take ff
+= take ff
+= release imu
+= ok
+
+queue 4
+call dac rest high send 8c 64 ff
+room busy
+busy
+room byte 76
+room byte aa
+room byte busy 00
+room busy
+room
+= rest high of dac
+= select dac
+= give 8c
+= wait
+= take 76
+= give 64
+= take aa
+= give ff
+= take 00
+= wait
+= release dac
+= ok
+
+queue 1
+call flash rest low get 1
+none
+busy
+room
+room
+room
+room byte busy ff
+room
+call dac rest high send 00 0a
+room
+room busy
+room
+room busy
+room busy
+room busy
+none
+none
+room byte 00
+room byte busy 00
+room busy
+room
+call dac rest low get 3
+room
+room byte 8f
+room byte ff
+byte busy 00
+room
+= rest low of flash
+= select flash
+= wait
+= wait
+= give 00
+= wait
+= wait
+= take ff
+= release flash
+= ok ff
+= rest high of dac
+= select dac
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 0a
+= take 00
+= wait
+= release dac
+= ok
+= rest low of dac
+= select dac
+= give 00
+= take 8f
+= give 00
+= take ff
+= give 00
+= take 00
+= release dac
+= ok 8f ff 00
+
+queue 8
+call imu rest high send 00 b9
+room
+byte ff
+room busy
+none
+room byte 00
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give b9
+= wait
+= take 00
+= release imu
+= ok
+
+queue 2
+call dac rest high send 18 00 get 1
+room
+room
+busy
+room busy
+room busy
+room byte busy ff
+busy
+room busy
+room busy
+room byte busy ff
+room busy
+byte 00
+= rest high of dac
+= select dac
+= give 18
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= wait
+= take 00
+= release dac
+= ok 00
+
+queue 8
+call dac rest low get 3
+busy
+room
+room byte busy ab
+room busy
+byte busy 00
+none
+none
+room byte busy 84
+none
+= rest low of dac
+= select dac
+= wait
+= give 00
+= take ab
+= give 00
+= give 00
+= take 00
+= wait
+= wait
+= take 84
+= release dac
+= ok ab 00 84
+
+queue 8
+call flash rest low send 00 get 2
+none
+room
+room byte busy ff
+room byte busy fb
+none
+busy
+room byte busy d8
+room
+= rest low of flash
+= select flash
+= wait
+= give 00
+= take ff
+= give 00
+= take fb
+= give 00
+= wait
+= wait
+= take d8
+= release flash
+= ok fb d8
+
+queue 1
+call flash rest high send 89 ff get 1
+room busy
+room byte busy 00
+room byte 00
+room byte ff
+call dac rest low send 00 get 12
+room busy
+room byte 00
+room busy
+room byte ff
+room byte ff
+room busy
+room byte 00
+room byte f2
+room byte busy ff
+room byte busy 8a
+room byte 99
+room byte busy 00
+room byte ff
+room byte busy 00
+room byte busy ff
+byte 00
+= rest high of flash
+= select flash
+= give 89
+= take 00
+= give ff
+= take 00
+= give 00
+= take ff
+= release flash
+= ok ff
+= rest low of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= wait
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= take 00
+= give 00
+= take f2
+= give 00
+= take ff
+= give 00
+= take 8a
+= give 00
+= take 99
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release dac
+= ok ff ff 00 f2 ff 8a 99 00 ff 00 ff 00
+
+queue 8
+call dac rest low send ff 87
+room
+room byte busy ff
+room
+room byte busy 0e
+room
+call dac rest low send ff get 1
+room
+room byte 45
+room busy
+room byte 5b
+call dac rest low send 00 get 6
+room
+room byte ff
+room byte busy 00
+room byte ff
+room byte 00
+room byte busy 00
+room busy
+room byte busy ff
+room byte 00
+= rest low of dac
+= select dac
+= give ff
+= take ff
+= give 87
+= wait
+= take 0e
+= release dac
+= ok
+= rest low of dac
+= select dac
+= give ff
+= take 45
+= give 00
+= wait
+= take 5b
+= release dac
+= ok 5b
+= rest low of dac
+= select dac
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= give 00
+= take ff
+= take 00
+= release dac
+= ok 00 ff 00 00 ff 00
+
+queue 8
+call dac rest low get 3
+room
+room byte 00
+room byte 1f
+byte busy ff
+busy
+room
+call flash rest high send 00 00 ff ff 00
+= rest low of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= take 1f
+= give 00
+= take ff
+= wait
+= release dac
+= ok 00 1f ff
+= rest high of flash
+= select flash
+
+queue 8
+call imu rest high send 08 get 1
+room
+room busy
+room byte busy 00
+room busy
+byte busy ff
+room
+= rest high of imu
+= select imu
+= give 08
+= give 00
+= take 00
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 2
+call dac rest low send e2 12 00 ff ff
+none
+room
+room byte busy 8c
+room byte 00
+room byte b1
+room byte ff
+byte ff
+call dac rest high send ff get 6
+room busy
+room
+room busy
+room busy
+room busy
+room byte busy ff
+room byte busy 00
+room byte busy 7f
+room busy
+byte busy 1f
+room byte busy 00
+room busy
+room busy
+room busy
+room busy
+room byte busy ff
+room
+room byte ff
+= rest low of dac
+= select dac
+= wait
+= give e2
+= take 8c
+= give 12
+= take 00
+= give 00
+= take b1
+= give ff
+= take ff
+= give ff
+= take ff
+= release dac
+= ok
+= rest high of dac
+= select dac
+= give ff
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take 7f
+= give 00
+= wait
+= take 1f
+= take 00
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take ff
+= wait
+= take ff
+= release dac
+= ok 00 7f 1f 00 ff ff
+
+queue 1
+call flash rest high send ff 00 get 1
+room
+none
+byte busy ec
+room busy
+room byte ff
+room busy
+room busy
+room byte busy 00
+none
+call flash rest low send a7
+room busy
+room byte busy 0d
+room busy
+room
+call imu rest low send 00 get 2
+busy
+room
+room busy
+room byte 00
+room
+room byte c4
+room byte ff
+= rest high of flash
+= select flash
+= give ff
+= wait
+= take ec
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+= rest low of flash
+= select flash
+= give a7
+= take 0d
+= wait
+= release flash
+= ok
+= rest low of imu
+= select imu
+= wait
+= give 00
+= wait
+= take 00
+= give 00
+= wait
+= take c4
+= give 00
+= take ff
+= release imu
+= ok c4 ff
+
+queue 8
+call imu rest high send ff
+room
+room byte busy 90
+busy
+room
+call imu rest low send 00
+room busy
+room byte ff
+call dac rest low send e7 get 1
+none
+room
+room byte 00
+room byte ff
+= rest high of imu
+= select imu
+= give ff
+= take 90
+= wait
+= release imu
+= ok
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= release imu
+= ok
+= rest low of dac
+= select dac
+= wait
+= give e7
+= take 00
+= give 00
+= take ff
+= release dac
+= ok ff
+
+queue 8
+call flash rest high get 3
+none
+room busy
+room byte busy 00
+room
+busy
+room byte busy cf
+none
+room
+room
+room busy
+none
+room byte 00
+call flash rest high send 00 00 ff 00 c5
+busy
+room
+room byte 00
+room byte 00
+room byte 00
+room byte 45
+room byte busy ff
+room busy
+room
+call imu rest high send 00 00
+room busy
+room byte ff
+room byte ff
+= rest high of flash
+= select flash
+= wait
+= give 00
+= take 00
+= give 00
+= give 00
+= wait
+= take cf
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00 cf 00
+= rest high of flash
+= select flash
+= wait
+= give 00
+= take 00
+= give 00
+= take 00
+= give ff
+= take 00
+= give 00
+= take 45
+= give c5
+= take ff
+= wait
+= release flash
+= ok
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take ff
+= release imu
+= ok
+
+queue 1
+call dac rest high send 08 get 2
+room
+room busy
+room byte ff
+byte ff
+none
+room
+room byte busy 00
+room busy
+room busy
+room busy
+room busy
+none
+call flash rest high send 35 00 26 f4 ff
+room
+room byte busy ff
+room byte 00
+room byte busy ff
+room byte busy 03
+room byte 57
+= rest high of dac
+= select dac
+= give 08
+= wait
+= take ff
+= give 00
+= take ff
+= wait
+= give 00
+= take 00
+= wait
+= wait
+= wait
+= wait
+= release dac
+= ok ff 00
+= rest high of flash
+= select flash
+= give 35
+= take ff
+= give 00
+= take 00
+= give 26
+= take ff
+= give f4
+= take 03
+= give ff
+= take 57
+= release flash
+= ok
+
+queue 2
+call imu rest high send 00 get 12
+room busy
+room byte ff
+room
+room byte busy 6f
+room byte busy ac
+byte busy c7
+byte busy ff
+none
+room
+room byte c2
+room byte busy ff
+room busy
+byte busy 07
+room byte ff
+room byte ff
+room byte 72
+room byte ff
+room byte 00
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= give 00
+= take 6f
+= give 00
+= take ac
+= give 00
+= take c7
+= take ff
+= wait
+= give 00
+= take c2
+= give 00
+= take ff
+= give 00
+= give 00
+= take 07
+= take ff
+= give 00
+= take ff
+= give 00
+= take 72
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok 6f ac c7 ff c2 ff 07 ff ff 72 ff 00
+
+queue 4
+call imu rest high send 00 get 6
+room busy
+room byte ff
+room byte busy 00
+room byte 60
+room byte 00
+room byte 00
+room byte 00
+room byte ff
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 60
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= release imu
+= ok 00 60 00 00 00 ff
+
+queue 4
+call flash rest high send fa ff 00 00 0c
+room busy
+room byte ff
+room byte ff
+room byte busy e9
+room byte busy ff
+room
+byte busy 14
+room busy
+room
+call flash rest low send ff get 2
+room
+room busy
+room busy
+byte busy ff
+room busy
+room byte busy 00
+room byte ff
+call flash rest high send 00 get 2
+room
+busy
+room
+byte busy 00
+room
+room byte busy ff
+room byte busy ff
+room busy
+none
+= rest high of flash
+= select flash
+= give fa
+= take ff
+= give ff
+= take ff
+= give 00
+= take e9
+= give 00
+= take ff
+= give 0c
+= wait
+= take 14
+= wait
+= release flash
+= ok
+= rest low of flash
+= select flash
+= give ff
+= give 00
+= give 00
+= take ff
+= wait
+= take 00
+= take ff
+= release flash
+= ok 00 ff
+= rest high of flash
+= select flash
+= give 00
+= wait
+= give 00
+= take 00
+= give 00
+= take ff
+= take ff
+= wait
+= release flash
+= ok ff ff
+
+queue 1
+call flash rest low send b9 00 0a
+room busy
+room
+room
+room
+room
+room busy
+room
+room busy
+room
+room busy
+room busy
+room
+room busy
+room
+room
+room busy
+room byte df
+room byte ff
+room
+room
+room byte busy ff
+busy
+room busy
+none
+= rest low of flash
+= select flash
+= give b9
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take df
+= give 00
+= take ff
+= give 0a
+= wait
+= wait
+= take ff
+= wait
+= wait
+= release flash
+= ok
+
+queue 4
+call flash rest low get 3
+room
+room byte 00
+byte ff
+none
+room busy
+room byte ff
+call flash rest low get 3
+room
+room byte ff
+room busy
+room byte busy 00
+room
+room busy
+room byte 00
+call imu rest high send 53 get 1
+room
+room busy
+room byte busy ff
+room byte 00
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take ff
+= wait
+= give 00
+= take ff
+= release flash
+= ok 00 ff ff
+= rest low of flash
+= select flash
+= give 00
+= take ff
+= give 00
+= give 00
+= take 00
+= wait
+= wait
+= take 00
+= release flash
+= ok ff 00 00
+= rest high of imu
+= select imu
+= give 53
+= give 00
+= take ff
+= take 00
+= release imu
+= ok 00
+
+queue 1
+call imu rest high send ff get 1
+busy
+room busy
+room byte ff
+room
+room
+byte 88
+= rest high of imu
+= select imu
+= wait
+= give ff
+= take ff
+= give 00
+= wait
+= wait
+= take 88
+= release imu
+= ok 88
+
+queue 8
+call imu rest low send 94 c1 get 1
+room
+room byte busy 77
+room byte c9
+byte ff
+= rest low of imu
+= select imu
+= give 94
+= take 77
+= give c1
+= take c9
+= give 00
+= take ff
+= release imu
+= ok ff
+
+queue 2
+call flash rest high send ff get 1
+busy
+room busy
+room busy
+room busy
+busy
+room byte busy df
+room
+none
+room byte 00
+= rest high of flash
+= select flash
+= wait
+= give ff
+= give 00
+= wait
+= wait
+= take df
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 4
+call dac rest low send e8
+busy
+room busy
+room byte busy 00
+room
+call dac rest low get 3
+busy
+room busy
+room
+room busy
+room busy
+room busy
+byte busy ff
+room busy
+room byte busy 99
+room
+busy
+room
+room byte busy 00
+busy
+room busy
+room
+= rest low of dac
+= select dac
+= wait
+= give e8
+= take 00
+= release dac
+= ok
+= rest low of dac
+= select dac
+= wait
+= give 00
+= give 00
+= give 00
+= wait
+= wait
+= take ff
+= wait
+= take 99
+= wait
+= wait
+= wait
+= take 00
+= wait
+= wait
+= release dac
+= ok ff 99 00
+
+queue 4
+call flash rest low send ab get 6
+room
+byte busy 00
+room busy
+room byte ff
+room byte busy ff
+none
+room busy
+busy
+room byte busy 00
+room byte busy ff
+room byte busy 00
+room byte busy ff
+none
+call imu rest high send 9f ff
+room
+room busy
+byte busy ff
+room byte busy b2
+room busy
+none
+= rest low of flash
+= select flash
+= give ab
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= wait
+= give 00
+= wait
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= take ff
+= release flash
+= ok ff ff 00 ff 00 ff
+= rest high of imu
+= select imu
+= give 9f
+= give ff
+= take ff
+= take b2
+= wait
+= release imu
+= ok
+
+queue 1
+call dac rest high send 00 00 48 ff 00
+room busy
+byte busy 46
+busy
+room
+room byte ff
+room byte 85
+room byte busy ff
+room
+room byte busy 8e
+room busy
+room
+= rest high of dac
+= select dac
+= give 00
+= take 46
+= wait
+= give 00
+= take ff
+= give 48
+= take 85
+= give ff
+= take ff
+= give 00
+= wait
+= take 8e
+= wait
+= release dac
+= ok
+
+queue 2
+call imu rest low send 00 get 2
+room
+room byte busy ff
+room
+room busy
+room busy
+room busy
+room busy
+byte busy 00
+byte busy 64
+busy
+room
+call imu rest low send 7e 00 get 1
+room
+busy
+room
+room byte busy ff
+room busy
+busy
+byte busy 96
+room busy
+room byte dc
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= take 64
+= wait
+= release imu
+= ok 00 64
+= rest low of imu
+= select imu
+= give 7e
+= wait
+= give 00
+= take ff
+= give 00
+= wait
+= wait
+= take 96
+= wait
+= take dc
+= release imu
+= ok dc
+
+queue 8
+call imu rest high send 0f get 2
+room
+room
+room busy
+busy
+room busy
+busy
+room busy
+room busy
+room busy
+room byte busy 00
+room busy
+room busy
+room busy
+room byte busy 00
+room
+byte ff
+= rest high of imu
+= select imu
+= give 0f
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= take 00
+= wait
+= take ff
+= release imu
+= ok 00 ff
+
+queue 1
+call dac rest high send ff get 6
+room busy
+room byte d1
+room byte ff
+room byte 56
+room busy
+byte busy 00
+none
+room
+room byte busy ff
+room byte 6d
+room byte busy ff
+room
+call dac rest high send 71 ff get 7
+room busy
+byte busy 00
+room
+byte 00
+room busy
+byte 00
+room busy
+room byte busy 87
+room byte busy 00
+room byte busy 00
+room byte busy 00
+room
+room byte 83
+room byte ff
+= rest high of dac
+= select dac
+= give ff
+= take d1
+= give 00
+= take ff
+= give 00
+= take 56
+= give 00
+= wait
+= take 00
+= wait
+= give 00
+= take ff
+= give 00
+= take 6d
+= give 00
+= take ff
+= release dac
+= ok ff 56 00 ff 6d ff
+= rest high of dac
+= select dac
+= give 71
+= take 00
+= give ff
+= take 00
+= give 00
+= take 00
+= give 00
+= take 87
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= take 83
+= give 00
+= take ff
+= release dac
+= ok 00 87 00 00 00 83 ff
+
+queue 8
+call imu rest low send 00 get 6
+room
+room busy
+room byte busy ff
+busy
+room busy
+room busy
+busy
+room busy
+room busy
+room byte busy 57
+room byte busy ff
+room byte busy ff
+room busy
+busy
+busy
+room busy
+room busy
+room busy
+busy
+room byte busy ff
+room busy
+byte busy 0b
+room busy
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= give 00
+= take ff
+= give 00
+= wait
+= give 00
+= give 00
+= wait
+= give 00
+= give 00
+= take 57
+= take ff
+= take ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= wait
+= take 0b
+= wait
+= take 00
+= release imu
+= ok 57 ff ff ff 0b 00
+
+queue 4
+call imu rest low send ec 31
+room
+busy
+room byte busy b7
+room byte ff
+= rest low of imu
+= select imu
+= give ec
+= wait
+= take b7
+= give 31
+= take ff
+= release imu
+= ok
+
+queue 4
+call dac rest low send 00 get 1
+room busy
+room byte 46
+byte ff
+call imu rest low send ff
+room busy
+room byte ff
+call dac rest low get 1
+none
+room
+room byte 8e
+= rest low of dac
+= select dac
+= give 00
+= take 46
+= give 00
+= take ff
+= release dac
+= ok ff
+= rest low of imu
+= select imu
+= give ff
+= take ff
+= release imu
+= ok
+= rest low of dac
+= select dac
+= wait
+= give 00
+= take 8e
+= release dac
+= ok 8e
+
+queue 2
+call imu rest high send 00
+room
+room
+room busy
+room byte ff
+= rest high of imu
+= select imu
+= give 00
+= wait
+= wait
+= take ff
+= release imu
+= ok
+
+queue 4
+call imu rest low send 00 get 2
+room busy
+room
+room busy
+room byte busy 35
+room byte busy 20
+room busy
+room
+room busy
+room
+room busy
+room
+room busy
+room byte 00
+= rest low of imu
+= select imu
+= give 00
+= give 00
+= give 00
+= take 35
+= take 20
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release imu
+= ok 20 00
+
+queue 1
+call flash rest high send 29 get 1
+room
+room byte busy 0c
+room byte bc
+= rest high of flash
+= select flash
+= give 29
+= take 0c
+= give 00
+= take bc
+= release flash
+= ok bc
+
+queue 1
+call dac rest high send 3b get 12
+none
+room busy
+room byte e3
+none
+room
+= rest high of dac
+= select dac
+= wait
+= give 3b
+= take e3
+= give 00
+= wait
+= wait
+
+queue 1
+call flash rest low send 08 get 1
+busy
+room
+room
+none
+room
+room byte busy ff
+room
+room
+room
+room byte 00
+= rest low of flash
+= select flash
+= wait
+= give 08
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 1
+call dac rest high send ff
+busy
+room busy
+room byte busy ff
+room busy
+room busy
+room
+= rest high of dac
+= select dac
+= wait
+= give ff
+= take ff
+= wait
+= wait
+= release dac
+= ok
+
+queue 4
+call flash rest low send 00 57
+room
+room byte ff
+byte busy ff
+room busy
+room
+= rest low of flash
+= select flash
+= give 00
+= take ff
+= give 57
+= take ff
+= wait
+= release flash
+= ok
+
+queue 4
+call dac rest low get 1
+room
+room byte busy 86
+room
+call imu rest low send ff get 6
+room busy
+room busy
+room byte busy 00
+room byte busy ff
+room byte busy ff
+room byte busy 00
+room byte busy ff
+room busy
+byte busy 21
+room byte 00
+= rest low of dac
+= select dac
+= give 00
+= take 86
+= release dac
+= ok 86
+= rest low of imu
+= select imu
+= give ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= take 21
+= take 00
+= release imu
+= ok ff ff 00 ff 21 00
+
+queue 4
+call imu rest low send 00 00 00 00 ff
+room
+room byte ff
+room
+room byte busy ff
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+busy
+room busy
+busy
+room busy
+byte busy 87
+room
+room byte busy e7
+room
+= rest low of imu
+= select imu
+= give 00
+= take ff
+= give 00
+= give 00
+= take ff
+= give 00
+= give ff
+= wait
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= wait
+= take 87
+= wait
+= take e7
+= release imu
+= ok
+
+queue 8
+call flash rest high get 3
+room
+room byte 00
+room byte busy ff
+room busy
+room byte 00
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= take 00
+= release flash
+= ok 00 ff 00
+
+queue 4
+call dac rest low get 1
+room busy
+room byte b7
+= rest low of dac
+= select dac
+= give 00
+= take b7
+= release dac
+= ok b7
+
+queue 2
+call flash rest high send ff
+room
+room byte busy 00
+room busy
+busy
+room
+call imu rest high send 00 00 4a 00 00
+room busy
+room byte busy 00
+room byte 00
+none
+room byte 9c
+room busy
+room busy
+busy
+room byte busy d1
+room byte 31
+= rest high of flash
+= select flash
+= give ff
+= take 00
+= wait
+= wait
+= release flash
+= ok
+= rest high of imu
+= select imu
+= give 00
+= take 00
+= give 00
+= take 00
+= give 4a
+= wait
+= take 9c
+= give 00
+= give 00
+= wait
+= wait
+= take d1
+= take 31
+= release imu
+= ok
+
+queue 2
+call imu rest low send ff get 1
+room
+room busy
+room byte busy 00
+room byte busy 90
+room busy
+room
+call dac rest high send f1 ff get 1
+room
+room busy
+room busy
+room byte busy 00
+room busy
+room byte busy 00
+room byte 00
+= rest low of imu
+= select imu
+= give ff
+= give 00
+= take 00
+= take 90
+= wait
+= release imu
+= ok 90
+= rest high of dac
+= select dac
+= give f1
+= give ff
+= wait
+= take 00
+= give 00
+= wait
+= take 00
+= take 00
+= release dac
+= ok 00
+
+queue 8
+call dac rest high send 00 get 1
+room busy
+byte ce
+room
+none
+room busy
+room
+none
+room byte 00
+= rest high of dac
+= select dac
+= give 00
+= take ce
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok 00
+
+queue 4
+call imu rest low send 00 get 12
+room
+room byte a1
+byte ff
+room busy
+room byte 00
+room byte ff
+room byte da
+room byte busy 00
+room
+room byte busy be
+room byte busy ff
+room byte busy 29
+busy
+room byte busy 4c
+byte busy 00
+room byte busy 00
+room
+room byte busy f6
+room
+= rest low of imu
+= select imu
+= give 00
+= take a1
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take da
+= give 00
+= take 00
+= give 00
+= give 00
+= take be
+= give 00
+= take ff
+= give 00
+= take 29
+= give 00
+= wait
+= take 4c
+= give 00
+= take 00
+= take 00
+= give 00
+= wait
+= take f6
+= release imu
+= ok ff 00 ff da 00 be ff 29 4c 00 00 f6
+
+queue 2
+call dac rest low send 5a ff ff 00 d8
+room busy
+byte 00
+room
+room byte ff
+room byte ff
+room byte 00
+room byte busy 3b
+room busy
+room
+= rest low of dac
+= select dac
+= give 5a
+= take 00
+= give ff
+= take ff
+= give ff
+= take ff
+= give 00
+= take 00
+= give d8
+= take 3b
+= wait
+= release dac
+= ok
+
+queue 1
+call imu rest high send fa ff 00 ff a1
+room
+room busy
+room byte busy 90
+room byte busy 8f
+room
+room byte busy ff
+room busy
+room
+room byte 00
+room busy
+room busy
+room byte busy ff
+none
+= rest high of imu
+= select imu
+= give fa
+= wait
+= take 90
+= give ff
+= take 8f
+= give 00
+= wait
+= take ff
+= give ff
+= wait
+= wait
+= take 00
+= give a1
+= wait
+= wait
+= take ff
+= release imu
+= ok
+
+queue 1
+call dac rest low send 00 00 84
+room
+room
+room busy
+room busy
+room busy
+room byte busy ff
+room busy
+room busy
+room busy
+none
+room busy
+none
+room
+room byte 00
+room
+room byte busy ff
+room
+= rest low of dac
+= select dac
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 84
+= wait
+= take ff
+= release dac
+= ok
+
+queue 1
+call flash rest high send ff get 12
+room
+room byte busy ff
+byte 00
+room busy
+room byte cd
+room
+byte 56
+none
+room
+room byte 85
+room byte busy 00
+room byte ff
+room byte 00
+room byte 00
+room
+room byte c0
+room byte busy 00
+byte 00
+room busy
+room busy
+byte 00
+= rest high of flash
+= select flash
+= give ff
+= take ff
+= give 00
+= take 00
+= give 00
+= take cd
+= give 00
+= wait
+= take 56
+= wait
+= give 00
+= take 85
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= take c0
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= wait
+= take 00
+= release flash
+= ok 00 cd 56 85 00 ff 00 00 c0 00 00 00
+
+queue 4
+call dac rest low send 7c e5
+room
+room busy
+room byte busy ff
+room byte 7d
+call flash rest high get 1
+room
+room byte 00
+call flash rest high send ff 00 50 ff 00
+room
+room byte busy ff
+room
+room byte busy ff
+room busy
+room busy
+room byte busy 00
+room byte busy ff
+byte ff
+= rest low of dac
+= select dac
+= give 7c
+= give e5
+= take ff
+= take 7d
+= release dac
+= ok
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= release flash
+= ok 00
+= rest high of flash
+= select flash
+= give ff
+= take ff
+= give 00
+= give 50
+= take ff
+= give ff
+= give 00
+= wait
+= take 00
+= take ff
+= take ff
+= release flash
+= ok
+
+queue 2
+call imu rest high send 00 79
+busy
+room
+byte 00
+none
+room
+room byte busy 00
+room
+= rest high of imu
+= select imu
+= wait
+= give 00
+= take 00
+= wait
+= give 79
+= take 00
+= release imu
+= ok
+
+queue 4
+call imu rest high send ff ff 00 ff 00
+room
+room
+room busy
+busy
+room busy
+busy
+room busy
+room busy
+room byte busy 00
+room busy
+room busy
+room busy
+busy
+room byte busy ff
+room busy
+busy
+room byte busy ff
+room busy
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+room
+room byte ff
+= rest high of imu
+= select imu
+= give ff
+= give ff
+= give 00
+= wait
+= give ff
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= wait
+= wait
+= take ff
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= wait
+= take ff
+= release imu
+= ok
+
+queue 1
+call flash rest low send cd get 6
+room busy
+room byte 00
+room byte 00
+room byte 62
+room byte busy 8b
+room byte busy 00
+room byte busy ff
+room byte busy 00
+room busy
+room
+= rest low of flash
+= select flash
+= give cd
+= take 00
+= give 00
+= take 00
+= give 00
+= take 62
+= give 00
+= take 8b
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= wait
+= release flash
+= ok 00 62 8b 00 ff 00
+
+queue 2
+call dac rest high get 1
+room
+room
+room busy
+busy
+room
+room byte ff
+call flash rest high get 3
+room busy
+byte 00
+room busy
+byte busy ff
+room
+room byte busy a8
+room
+= rest high of dac
+= select dac
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release dac
+= ok ff
+= rest high of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take a8
+= release flash
+= ok 00 ff a8
+
+queue 1
+call flash rest low send 62 get 1
+room busy
+room byte busy 00
+room
+busy
+room busy
+room byte busy 00
+room
+= rest low of flash
+= select flash
+= give 62
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 8
+call flash rest low send 00 00
+room busy
+room byte 1f
+room byte busy 00
+room
+call dac rest high send ff 00 00
+room busy
+room byte 00
+room byte ff
+room byte busy c2
+room
+= rest low of flash
+= select flash
+= give 00
+= take 1f
+= give 00
+= take 00
+= release flash
+= ok
+= rest high of dac
+= select dac
+= give ff
+= take 00
+= give 00
+= take ff
+= give 00
+= take c2
+= release dac
+= ok
+
+queue 8
+call imu rest high send ff get 1
+none
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+room busy
+room
+none
+room
+room byte busy e0
+room
+= rest high of imu
+= select imu
+= wait
+= give ff
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= wait
+= take e0
+= release imu
+= ok e0
+
+queue 4
+call flash rest high get 3
+room busy
+room busy
+room busy
+room busy
+room busy
+room byte busy 00
+room busy
+busy
+room busy
+room byte busy ff
+room busy
+room
+busy
+room byte 00
+call flash rest low send 00 1a ff
+room busy
+room byte busy 33
+room byte ff
+room byte ff
+= rest high of flash
+= select flash
+= give 00
+= give 00
+= give 00
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= take ff
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00 ff 00
+= rest low of flash
+= select flash
+= give 00
+= take 33
+= give 1a
+= take ff
+= give ff
+= take ff
+= release flash
+= ok
+
+queue 1
+call dac rest high get 3
+none
+room
+room
+none
+room byte busy ff
+room
+room busy
+room
+room byte f3
+room busy
+busy
+room
+busy
+byte 00
+= rest high of dac
+= select dac
+= wait
+= give 00
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= wait
+= wait
+= take f3
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release dac
+= ok ff f3 00
+
+queue 2
+call imu rest high send 00 00 00 00 ff
+room
+room byte c8
+room byte 58
+room byte ff
+room busy
+room busy
+room byte busy 00
+room
+room byte busy ff
+busy
+room
+= rest high of imu
+= select imu
+= give 00
+= take c8
+= give 00
+= take 58
+= give 00
+= take ff
+= give 00
+= give ff
+= wait
+= take 00
+= wait
+= take ff
+= wait
+= release imu
+= ok
+
+queue 4
+call flash rest high get 1
+room busy
+room busy
+room
+room byte 0d
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= take 0d
+= release flash
+= ok 0d
+
+queue 8
+call flash rest low get 3
+room
+room byte 00
+room byte busy 86
+room byte ff
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= take 86
+= give 00
+= take ff
+= release flash
+= ok 00 86 ff
+
+queue 2
+call imu rest low get 1
+room
+room
+room byte ff
+= rest low of imu
+= select imu
+= give 00
+= wait
+= take ff
+= release imu
+= ok ff
+
+queue 2
+call imu rest high get 1
+room
+room byte busy 00
+room
+call imu rest high send ff 84 get 1
+room busy
+room byte busy 6e
+room byte 0a
+room byte be
+= rest high of imu
+= select imu
+= give 00
+= take 00
+= release imu
+= ok 00
+= rest high of imu
+= select imu
+= give ff
+= take 6e
+= give 84
+= take 0a
+= give 00
+= take be
+= release imu
+= ok be
+
+queue 4
+call imu rest high send 00 get 2
+busy
+room busy
+busy
+none
+byte 71
+room busy
+room
+room busy
+room busy
+room busy
+busy
+room byte busy ff
+none
+room byte busy 18
+none
+= rest high of imu
+= select imu
+= wait
+= give 00
+= wait
+= wait
+= take 71
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= wait
+= take 18
+= release imu
+= ok ff 18
+
+queue 8
+call dac rest high send ff get 6
+room busy
+byte b8
+room busy
+byte 00
+room
+room byte busy 00
+room byte ff
+room byte 00
+room byte busy 00
+room byte 00
+= rest high of dac
+= select dac
+= give ff
+= take b8
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= release dac
+= ok 00 00 ff 00 00 00
+
+queue 8
+call imu rest low send ff get 2
+room
+room byte 00
+room
+room byte busy f6
+byte busy 00
+room
+= rest low of imu
+= select imu
+= give ff
+= take 00
+= give 00
+= give 00
+= take f6
+= take 00
+= release imu
+= ok f6 00
+
+queue 4
+call dac rest high send 25 70 get 1
+none
+busy
+none
+room
+busy
+byte ce
+room busy
+room byte 13
+room
+room byte ff
+call flash rest low send ff ff 00 ff ba
+room
+room byte busy ff
+room byte 00
+room byte 00
+byte 00
+none
+room busy
+room byte 00
+call imu rest high send a6 16
+room busy
+room busy
+room byte busy 78
+room busy
+room byte 00
+= rest high of dac
+= select dac
+= wait
+= wait
+= wait
+= give 25
+= wait
+= take ce
+= give 70
+= take 13
+= give 00
+= wait
+= take ff
+= release dac
+= ok ff
+= rest low of flash
+= select flash
+= give ff
+= take ff
+= give ff
+= take 00
+= give 00
+= take 00
+= give ff
+= take 00
+= wait
+= give ba
+= take 00
+= release flash
+= ok
+= rest high of imu
+= select imu
+= give a6
+= give 16
+= take 78
+= wait
+= take 00
+= release imu
+= ok
+
+queue 2
+call flash rest low send ff
+room busy
+room byte busy 00
+room busy
+room
+= rest low of flash
+= select flash
+= give ff
+= take 00
+= wait
+= release flash
+= ok
+
+queue 1
+call flash rest low send ff
+none
+room
+room byte e9
+call flash rest low send 00 00 42 00 ff
+room
+byte busy 00
+room busy
+room busy
+busy
+room byte busy 00
+room busy
+room
+room byte busy ff
+room busy
+room byte busy 00
+room busy
+room busy
+room byte busy 50
+busy
+room
+call imu rest low send ff get 2
+room
+byte 00
+room busy
+room byte ff
+room byte 00
+= rest low of flash
+= select flash
+= wait
+= give ff
+= take e9
+= release flash
+= ok
+= rest low of flash
+= select flash
+= give 00
+= take 00
+= give 00
+= wait
+= wait
+= take 00
+= give 42
+= wait
+= wait
+= take ff
+= give 00
+= wait
+= take 00
+= give ff
+= wait
+= wait
+= take 50
+= wait
+= release flash
+= ok
+= rest low of imu
+= select imu
+= give ff
+= take 00
+= give 00
+= take ff
+= give 00
+= take 00
+= release imu
+= ok ff 00
+
+queue 1
+call imu rest high send 00 ff
+room
+room byte ff
+room
+room busy
+room
+room byte ff
+= rest high of imu
+= select imu
+= give 00
+= take ff
+= give ff
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok
+
+queue 4
+call imu rest high send ff get 2
+room
+room
+busy
+room byte busy 00
+room busy
+busy
+busy
+busy
+room byte busy ff
+room
+room
+room busy
+room busy
+room byte ff
+= rest high of imu
+= select imu
+= give ff
+= give 00
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take ff
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release imu
+= ok ff ff
+
+queue 8
+call dac rest low send 13 00 00 00 00
+room
+room byte 13
+room byte busy 00
+room byte 00
+room byte 00
+room byte busy ff
+room busy
+none
+call flash rest low get 3
+= rest low of dac
+= select dac
+= give 13
+= take 13
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= wait
+= release dac
+= ok
+= rest low of flash
+= select flash
+
+queue 1
+call imu rest low send 2a get 2
+room
+room byte ff
+room byte 00
+room busy
+room byte busy ff
+none
+call flash rest high send 00 ff
+room
+room
+room
+room
+room
+none
+room busy
+room byte 00
+room busy
+byte busy e8
+room
+= rest low of imu
+= select imu
+= give 2a
+= take ff
+= give 00
+= take 00
+= give 00
+= wait
+= take ff
+= release imu
+= ok 00 ff
+= rest high of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give ff
+= wait
+= take e8
+= release flash
+= ok
+
+queue 1
+call flash rest high send 95 get 2
+room busy
+none
+room byte 00
+none
+room busy
+room
+room
+room
+room byte 00
+byte c2
+= rest high of flash
+= select flash
+= give 95
+= wait
+= take 00
+= give 00
+= wait
+= wait
+= wait
+= wait
+= wait
+= take 00
+= give 00
+= take c2
+= release flash
+= ok 00 c2
+
+queue 4
+call dac rest high send 29 20 ff
+busy
+room
+byte 00
+room busy
+room byte 08
+room byte busy bb
+busy
+room busy
+room busy
+room busy
+room
+call flash rest low get 1
+room busy
+room
+room busy
+room
+room busy
+room byte 00
+= rest high of dac
+= select dac
+= wait
+= give 29
+= take 00
+= give 20
+= take 08
+= give ff
+= take bb
+= wait
+= wait
+= wait
+= wait
+= release dac
+= ok
+= rest low of flash
+= select flash
+= give 00
+= wait
+= wait
+= wait
+= wait
+= take 00
+= release flash
+= ok 00
+
+queue 1
+call imu rest high send ff 00 ff ff ff
+room
+room
+room byte 74
+room byte ff
+room
+room byte ff
+room byte busy 00
+room byte busy ff
+room
+= rest high of imu
+= select imu
+= give ff
+= wait
+= take 74
+= give 00
+= take ff
+= give ff
+= wait
+= take ff
+= give ff
+= take 00
+= give ff
+= take ff
+= release imu
+= ok
+
+queue 1
+call flash rest low send d2 00 79
+busy
+room
+room
+room byte busy 00
+room
+room byte 00
+room byte busy dc
+room
+call dac rest low get 1
+none
+room busy
+room busy
+byte 00
+= rest low of flash
+= select flash
+= wait
+= give d2
+= wait
+= take 00
+= give 00
+= wait
+= take 00
+= give 79
+= take dc
+= release flash
+= ok
+= rest low of dac
+= select dac
+= wait
+= give 00
+= wait
+= take 00
+= release dac
+= ok 00
+
+queue 4
+call flash rest low send 00 ff get 1
+room
+byte 31
+room
+room byte busy b6
+room byte busy ff
+none
+= rest low of flash
+= select flash
+= give 00
+= take 31
+= give ff
+= take b6
+= give 00
+= take ff
+= release flash
+= ok ff
+
+queue 1
+call flash rest low send ff get 1
+room
+room byte busy db
+room byte busy f2
+busy
+room busy
+none
+call flash rest low send 3e fa get 1
+room
+room byte 00
+room byte ff
+room byte busy ff
+none
+= rest low of flash
+= select flash
+= give ff
+= take db
+= give 00
+= take f2
+= wait
+= wait
+= release flash
+= ok f2
+= rest low of flash
+= select flash
+= give 3e
+= take 00
+= give fa
+= take ff
+= give 00
+= take ff
+= release flash
+= ok ff
+
+queue 8
+call flash rest high get 3
+room
+room
+room busy
+room busy
+room busy
+busy
+byte busy 00
+busy
+room busy
+room busy
+room byte busy 00
+room byte 00
+call imu rest low send 00 fa get 1
+room
+room busy
+byte busy 32
+busy
+room
+room busy
+room busy
+room byte busy 00
+room
+room
+room
+none
+room byte 91
+= rest high of flash
+= select flash
+= give 00
+= give 00
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= take 00
+= take 00
+= release flash
+= ok 00 00 00
+= rest low of imu
+= select imu
+= give 00
+= give fa
+= take 32
+= wait
+= give 00
+= wait
+= wait
+= take 00
+= wait
+= wait
+= wait
+= wait
+= take 91
+= release imu
+= ok 91
+
+queue 4
+call flash rest high send 71 00 e3 f9 ff
+room
+byte busy 61
+room busy
+room byte busy 2c
+room byte 00
+byte ff
+room
+room byte ff
+call imu rest high send ff get 6
+room
+none
+byte 92
+room busy
+room
+room busy
+room busy
+room byte busy 67
+busy
+room byte busy 96
+room byte busy ff
+busy
+room byte busy ff
+room byte busy 00
+byte 14
+= rest high of flash
+= select flash
+= give 71
+= take 61
+= give 00
+= take 2c
+= give e3
+= take 00
+= give f9
+= take ff
+= give ff
+= take ff
+= release flash
+= ok
+= rest high of imu
+= select imu
+= give ff
+= wait
+= take 92
+= give 00
+= give 00
+= give 00
+= give 00
+= take 67
+= give 00
+= wait
+= take 96
+= give 00
+= take ff
+= wait
+= take ff
+= take 00
+= take 14
+= release imu
+= ok 67 96 ff ff 00 14
+
+queue 2
+call dac rest high send 00 00
+room
+room byte busy 00
+byte 71
+= rest high of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= take 71
+= release dac
+= ok
+
+queue 8
+call imu rest low send ff 72 get 7
+room busy
+room byte 00
+room
+room byte busy 00
+room byte busy 00
+byte busy ff
+room byte busy c1
+none
+room busy
+byte busy ff
+room byte ff
+room busy
+room byte busy 81
+room byte 82
+call dac rest high get 3
+room busy
+room
+room byte busy 8d
+room busy
+busy
+room busy
+byte busy 00
+room
+room byte busy 00
+room
+= rest low of imu
+= select imu
+= give ff
+= take 00
+= give 72
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take ff
+= take c1
+= give 00
+= wait
+= give 00
+= take ff
+= take ff
+= give 00
+= give 00
+= take 81
+= take 82
+= release imu
+= ok 00 ff c1 ff ff 81 82
+= rest high of dac
+= select dac
+= give 00
+= give 00
+= take 8d
+= give 00
+= wait
+= wait
+= wait
+= take 00
+= wait
+= take 00
+= release dac
+= ok 8d 00 00
+
+queue 1
+call imu rest low send 2d 00 get 1
+room
+byte busy 00
+room
+room byte ff
+room byte 21
+= rest low of imu
+= select imu
+= give 2d
+= take 00
+= give 00
+= take ff
+= give 00
+= take 21
+= release imu
+= ok 21
+
+queue 2
+call dac rest low send 00 get 1
+room
+room byte 00
+room byte ff
+= rest low of dac
+= select dac
+= give 00
+= take 00
+= give 00
+= take ff
+= release dac
+= ok ff
+
+queue 2
+call dac rest low send 6a get 1
+room
+byte 32
+room busy
+room busy
+room busy
+room byte busy ff
+room
+call flash rest high send 00 12
+room
+room byte busy a1
+room byte busy ff
+busy
+room
+call dac rest high send ff get 6
+room
+room busy
+room busy
+room busy
+room byte busy ff
+room byte busy 00
+room byte busy ff
+room busy
+byte busy 00
+room byte ff
+room busy
+room byte busy 1d
+room busy
+byte ff
+= rest low of dac
+= select dac
+= give 6a
+= take 32
+= give 00
+= wait
+= wait
+= take ff
+= release dac
+= ok ff
+= rest high of flash
+= select flash
+= give 00
+= take a1
+= give 12
+= take ff
+= wait
+= release flash
+= ok
+= rest high of dac
+= select dac
+= give ff
+= give 00
+= wait
+= wait
+= take ff
+= give 00
+= take 00
+= give 00
+= take ff
+= give 00
+= wait
+= take 00
+= take ff
+= give 00
+= give 00
+= take 1d
+= wait
+= take ff
+= release dac
+= ok 00 ff 00 ff 1d ff
+
+queue 8
+call flash rest low send 00 get 2
+room
+room busy
+room byte busy ff
+room byte busy 1a
+room byte b2
+= rest low of flash
+= select flash
+= give 00
+= give 00
+= take ff
+= give 00
+= take 1a
+= take b2
+= release flash
+= ok 1a b2
+
+queue 2
+call flash rest high send b9 00
+room busy
+byte 00
+room busy
+room byte 00
+call dac rest high send 00
+room busy
+room byte busy 00
+room
+call dac rest high send 00 48 get 1
+room busy
+byte busy ff
+room
+room
+byte busy 00
+room byte 00
+= rest high of flash
+= select flash
+= give b9
+= take 00
+= give 00
+= take 00
+= release flash
+= ok
+= rest high of dac
+= select dac
+= give 00
+= take 00
+= release dac
+= ok
+= rest high of dac
+= select dac
+= give 00
+= take ff
+= give 48
+= give 00
+= take 00
+= take 00
+= release dac
+= ok 00
+
+queue 2
+call imu rest low send 08 ff ff
+room
+none
+byte busy 00
+room busy
+byte c0
+room
+room
+room byte ff
+= rest low of imu
+= select imu
+= give 08
+= wait
+= take 00
+= give ff
+= take c0
+= give ff
+= wait
+= take ff
+= release imu
+= ok
+
+queue 2
+call dac rest low send ff get 1
+room
+room
+room busy
+busy
+room byte busy 06
+room busy
+none
+room
+none
+room busy
+room byte ff
+= rest low of dac
+= select dac
+= give ff
+= give 00
+= wait
+= wait
+= take 06
+= wait
+= wait
+= wait
+= wait
+= wait
+= take ff
+= release dac
+= ok ff
+
+queue 4
+call flash rest high send 00 ff ff
+room
+busy
+room busy
+room busy
+room byte busy ad
+busy
+room busy
+room byte busy ff
+room busy
+room byte busy ff
+room
+call flash rest low send bb get 6
+room
+room
+room busy
+byte busy 62
+room byte busy 6d
+room byte busy 00
+room byte busy 00
+room byte busy 69
+byte busy c2
+busy
+room busy
+room byte 5d
+= rest high of flash
+= select flash
+= give 00
+= wait
+= give ff
+= give ff
+= take ad
+= wait
+= wait
+= take ff
+= wait
+= take ff
+= release flash
+= ok
+= rest low of flash
+= select flash
+= give bb
+= give 00
+= give 00
+= take 62
+= take 6d
+= give 00
+= take 00
+= give 00
+= take 00
+= give 00
+= take 69
+= give 00
+= take c2
+= wait
+= wait
+= take 5d
+= release flash
+= ok 6d 00 00 69 c2 5d

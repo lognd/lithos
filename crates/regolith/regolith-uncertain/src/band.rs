@@ -308,7 +308,7 @@ impl<Q> Band<Q> {
     /// `self + o`; shared sources cancel exactly.
     ///
     /// # Errors
-    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    /// `R25301 kind_mismatch` (or `R25314 angle_unit_mismatch`) on unequal dimensions.
     pub fn add(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
         same_dim("+", self.dim, o.dim)?;
         Ok(self.combine(o, &Exact::one()))
@@ -317,7 +317,7 @@ impl<Q> Band<Q> {
     /// `self - o`; shared sources cancel exactly.
     ///
     /// # Errors
-    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    /// `R25301 kind_mismatch` (or `R25314 angle_unit_mismatch`) on unequal dimensions.
     pub fn sub(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
         same_dim("-", self.dim, o.dim)?;
         Ok(self.combine(o, &int(-1)))
@@ -648,7 +648,7 @@ impl<Q> Band<Q> {
     /// `max(self, o) = (self + o + |self - o|) / 2`; the kink rule applies to the difference.
     ///
     /// # Errors
-    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    /// `R25301 kind_mismatch` (or `R25314 angle_unit_mismatch`) on unequal dimensions.
     pub fn max(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
         same_dim("max", self.dim, o.dim)?;
         Ok(self.max_raw(o))
@@ -657,7 +657,7 @@ impl<Q> Band<Q> {
     /// `min(self, o) = (self + o - |self - o|) / 2`.
     ///
     /// # Errors
-    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    /// `R25301 kind_mismatch` (or `R25314 angle_unit_mismatch`) on unequal dimensions.
     pub fn min(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
         same_dim("min", self.dim, o.dim)?;
         Ok(self.min_raw(o))

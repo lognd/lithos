@@ -6,7 +6,8 @@ name: ci
 #   docs       typos
 #   spec       gate 1 layer_lint and root-lock GPL grep, gate 4 spec gates over docs/spec (codes lint,
 #              ASCII, keywords, links), grammar gate over docs/spec and conformance, corpus lint, MSRV
-#              equals the pinned toolchain, tool unit tests
+#              equals the pinned toolchain, tool unit tests; grammar of the pages of 1.0
+#   reference  for each page of 1.0 what its programs can say in a minute (ref/checks.tsv beside them)
 #   rust       gate 1 fmt, clippy, deny, shear; gate 3 nextest; rustdoc; conformance stanza lint; on
 #              the gated host, x86_64-linux (lithos 14.1.1); aarch64-macos is supported, not a gate,
 #              and built by hand with macos.yml (N14-M237); on pushes to main, the release binaries
@@ -98,7 +99,7 @@ jobs:
             "$msrv"|"$msrv".*) ;;
             *) echo "rust-version $msrv differs from toolchain $channel; add an MSRV job" >&2; exit 1 ;;
           esac
-      # tools/gates.py runs these five too; the last step of this job runs it for the corpus lint.
+      # tools/gates.py runs these six too; the last step of this job runs it for the corpus lint.
       - name: codes lint and codes index
         run: |
           python3 -I tools/codes_lint.py docs/spec
@@ -109,6 +110,8 @@ jobs:
           python3 -I tools/keywords_check.py docs/spec
       - name: links
         run: python3 -I tools/link_check.py docs/spec
+      - name: grammar of the pages of 1.0
+        run: python3 -I tools/reference_grammar.py docs/spec
       - name: layer lint (gate 1, rules R-a, R-b, R-d, R-e of 14.2) and code-model edges
         run: |
           python3 -I tools/layer_lint.py
@@ -126,6 +129,21 @@ jobs:
         run: |
           python3 -I tools/grammar/check_grammar.py docs/spec --corpus conformance \
             --baseline tools/grammar/baseline.tsv --quiet
+
+  reference:
+    name: reference programs of 1.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-reference
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Python and the C compiler of the runner are all that the programs need; nothing is fetched.
+      - name: vectors, wrong versions and random attacks
+        run: python3 -I tools/reference_checks.py docs/spec
 
   rust:
     name: rust (${{ matrix.os }})
@@ -350,7 +368,7 @@ jobs:
 
   ci-required:
     name: ci required
-    needs: [workflows, docs, spec, rust, coverage, frob]
+    needs: [workflows, docs, spec, reference, rust, coverage, frob]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

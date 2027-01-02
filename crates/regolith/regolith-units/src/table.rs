@@ -376,7 +376,7 @@ impl UnitTable {
     /// Convert `q` to `to`, exactly. A kind-free target keeps the quantity's kind.
     ///
     /// # Errors
-    /// `R25314 angle_exponent_mismatch` when the dimensions differ only in the angle exponent;
+    /// `R25314 angle_unit_mismatch` when the dimensions differ only in the angle exponent;
     /// `R25301 kind_mismatch` for any other dimension or kind difference; `R25313
     /// unit_unknown` when the result is not exact (mixed pi powers through an offset).
     pub fn convert(&self, q: &Quantity, to: &Unit) -> Result<Quantity, UnitError> {
@@ -424,7 +424,7 @@ impl UnitTable {
     /// kind-free; two different kinds in a sum are refused.
     ///
     /// # Errors
-    /// `R25303 absolute_in_delta_position`; `R25301 kind_mismatch` for a missing row.
+    /// `R25303 point_and_difference_mixed`; `R25301 kind_mismatch` for a missing row.
     pub fn kind_op(&self, a: KindId, op: Op, b: KindId) -> Result<KindId, UnitError> {
         if let Some(r) = self.ops.get(&(a, op, b)) {
             return Ok(*r);

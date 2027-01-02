@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [5. Supplies and limits](1.0/05_supplies_and_limits.md) goes before this text.
+
 Up: [cuprite](README.md) | Prev: [7.10 Inline versus producer](7_10_inline_versus_producer.md) | Next: [7.12 Single-source netlist, Supply and select](7_12_netlist_demand_select.md)
 
 For each rail and each power mode:

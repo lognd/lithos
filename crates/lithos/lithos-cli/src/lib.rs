@@ -89,7 +89,7 @@ fn render(
     }
 }
 
-/// `M00125 manifest_incomplete` for a missing `[workspace]` table, `span: null`.
+/// `M00125 project_invalid` for a missing `[workspace]` table, `span: null`.
 fn no_workspace(what: String) -> Diagnostic {
     Diagnostic::new(code("M00125"))
         .arg("file", "lithos.toml")
@@ -231,7 +231,7 @@ pub fn run(argv: &[String], cwd: &Path) -> Rendered {
     guard(|| run_inner(argv, cwd))
 }
 
-/// A command line holding an argument that is not Unicode text: `M00104 argument_unresolved`,
+/// A command line holding an argument that is not Unicode text: `M00104 word_unknown`,
 /// class 1, printed in the text form (`shown` has each invalid unit replaced by U+FFFD).
 pub fn not_unicode(shown: &str) -> Rendered {
     let ds = args::unresolved(
@@ -242,7 +242,7 @@ pub fn not_unicode(shown: &str) -> Rendered {
 }
 
 /// The process entry: `args` (the command line without the program name) and `cwd`, one
-/// invocation. An argument that is not Unicode text is `M00104 argument_unresolved` (std
+/// invocation. An argument that is not Unicode text is `M00104 word_unknown` (std
 /// `args` would panic on it).
 pub fn run_os(raw: impl IntoIterator<Item = OsString>, cwd: &Path) -> Rendered {
     raw.into_iter()

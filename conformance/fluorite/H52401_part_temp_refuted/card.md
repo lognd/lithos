@@ -11,7 +11,7 @@ Rule: fluorite refutes a `part_temp` row when a node standing for the part excee
 **FL-C25 -- the no-flow hold that lasted too long.** *(Design-review class; no mined commit.)*
 
 Naive: a pump trip analysed as safe for "a while".
-Fluorite, refused: `holds_for: 10min` -- `R25901 outside_validity_domain`, `C53904 thermal_intent_refuted`, `H52401 part_temp_refuted` (8.4).
+Fluorite, refused: `holds_for: 10min` -- `R25901 temperature_not_covered`, `C53904 thermal_intent_refuted`, `H52401 part_temp_refuted` (8.4).
 Fluorite, correct: a shorter hold, or a `trace`.
 Why: the RC bound holds for the stated time and no longer.
 Case: `conformance/fluorite/H52401_part_temp_refuted/`.

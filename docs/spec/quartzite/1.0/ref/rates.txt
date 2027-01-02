@@ -1,0 +1,3365 @@
+# Rates, times and CAN bits, each with the setting that is taken (pages 9, 9a, 9b). Check: python3 -I rates.py --check <this file>
+
+# STM32G474 on its inner oscillator: 16 bits, a divider in front
+clock 170MHz +/- 1%
+divide 1..65536
+count 2..65536
+rate 1kHz
+= divide 4, count 42500: 990Hz to 1.01kHz
+
+# a timer that counts up and down: a period is two times the count
+clock 170MHz +/- 1%
+divide 2..131072/2
+count 1..65535
+rate 20kHz +/- 1.5%
+= divide 2, count 4250: 19.8kHz to 20.2kHz
+
+# the clock alone is too coarse for this
+clock 170MHz +/- 1%
+divide 2..131072/2
+count 1..65535
+rate 20kHz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+# with a crystal it is fine
+clock 170MHz +/- 0.005%
+divide 2..131072/2
+count 1..65535
+rate 20kHz +/- 0.5%
+= divide 2, count 4250: 19.999kHz to 20.001kHz
+
+# pulses for a servo
+clock 170MHz +/- 1%
+divide 1..65536
+count 2..65536
+rate 50Hz
+= divide 64, count 53125: 49.5Hz to 50.5Hz
+
+# a frequency for the ear: nearest in the middle of an octave
+clock 170MHz +/- 0.005%
+divide 1..65536
+count 2..65536
+rate 440Hz +/- 0.1%
+= divide 6, count 64394: 439.978Hz to 440.022Hz
+
+# 60 MHz: three clocks are the nearest
+clock 170MHz +/- 0.005%
+divide 1..65536
+count 2..65536
+rate 60MHz
+= refused: the nearest is divide 1, count 3: 56.6638MHz to 56.6695MHz
+
+# the slowest that 32 bits of divider and counter make
+clock 170MHz +/- 0.005%
+divide 1..65536
+count 2..65536
+rate 0.03Hz
+= refused: the nearest is divide 65536, count 65536: 0.0395792Hz to 0.0395832Hz
+
+# a timer of an ATmega
+clock 16MHz +/- 0.01%
+divide 1 8 64 256 1024
+count 2..65536
+rate 1kHz
+= divide 1, count 16000: 999.9Hz to 1.0001kHz
+
+# the same, slower than its counter without a divider
+clock 16MHz +/- 0.01%
+divide 1 8 64 256 1024
+count 2..65536
+rate 50Hz
+= divide 8, count 40000: 49.995Hz to 50.005Hz
+
+# a timer of 8 bits, within a tenth of a percent
+clock 16MHz +/- 0.01%
+divide 1 8 64 256 1024
+count 2..256
+rate 440Hz +/- 0.1%
+= divide 256, count 142: 440.097Hz to 440.185Hz
+
+# and without an interval
+clock 16MHz +/- 0.01%
+divide 1 8 64 256 1024
+count 2..256
+rate 440Hz
+= divide 256, count 142: 440.097Hz to 440.185Hz
+
+# a slice of the RP2040
+clock 125MHz +/- 0.003%
+divide 1..255
+count 2..65536
+rate 10kHz
+= divide 1, count 12500: 9.9997kHz to 10.0003kHz
+
+# the converter of the RP2040: 30,000 samples a second
+clock 48MHz +/- 0.003%
+divide 1
+count 96..65536
+rate 30kHz +/- 0.1%
+= divide 1, count 1600: 29.9991kHz to 30.0009kHz
+
+# the low-power timer on the slow oscillator
+clock 32kHz +/- 5%
+divide 1 2 4 8 16 32 64 128
+count 2..65536
+rate 1kHz +/- 8%
+= divide 1, count 32: 950Hz to 1.05kHz
+
+# a crystal for clocks makes no thousand
+clock 32768Hz +/- 0.002%
+divide 1 2 4 8 16 32 64 128
+count 2..65536
+rate 1kHz +/- 0.1%
+= refused: the nearest is divide 1, count 33: 992.95Hz to 992.99Hz
+
+# but 1,024
+clock 32768Hz +/- 0.002%
+divide 1 2 4 8 16 32 64 128
+count 2..65536
+rate 1024Hz +/- 0.1%
+= divide 1, count 32: 1.02398kHz to 1.02402kHz
+
+# a serial port of the G474
+clock 170MHz +/- 1%
+divide 1 2 4 6 8 10 12 16 32 64 128 256
+count 16..65535
+rate 115200Hz
+= divide 1, count 1476: 114.024kHz to 116.328kHz
+
+# 2,400 baud: 70,833 does not fit into 16 bits, so the divider helps
+clock 170MHz +/- 1%
+divide 1 2 4 6 8 10 12 16 32 64 128 256
+count 16..65535
+rate 2400Hz
+= divide 2, count 35417: 2.37598kHz to 2.42398kHz
+
+# 420,000 baud
+clock 170MHz +/- 1%
+divide 1 2 4 6 8 10 12 16 32 64 128 256
+count 16..65535
+rate 420kHz
+= divide 1, count 405: 415.556kHz to 423.951kHz
+
+# the same with the numbers of a crystal
+clock 170MHz +/- 0.005%
+divide 1 2 4 6 8 10 12 16 32 64 128 256
+count 16..65535
+rate 420kHz +/- 0.5%
+= divide 1, count 405: 419.732kHz to 419.774kHz
+
+# an Uno: 57,600 baud
+clock 16MHz +/- 0.01%
+divide 8 16
+count 1..4096
+rate 57600Hz
+= divide 8, count 35: 57.1371kHz to 57.1486kHz
+
+# 115,200 baud are 2.1 percent off
+clock 16MHz +/- 0.01%
+divide 8 16
+count 1..4096
+rate 115200Hz
+= refused: the nearest is divide 8, count 17: 117.635kHz to 117.659kHz
+
+# and accepted when the program says so
+clock 16MHz +/- 0.01%
+divide 8 16
+count 1..4096
+rate 115200Hz +/- 2.5%
+= divide 8, count 17: 117.635kHz to 117.659kHz
+
+# 9,600 baud
+clock 16MHz +/- 0.01%
+divide 8 16
+count 1..4096
+rate 9600Hz
+= divide 8, count 208: 9.61442kHz to 9.61635kHz
+
+# a port of the RP2040, whose divisor counts 64ths
+clock 125MHz +/- 0.003%
+divide 1/4
+count 64..4194303
+rate 115200Hz
+= divide 1/4, count 4340: 115.204kHz to 115.211kHz
+
+# two or three clocks: 4 MHz lie 21 percent above, 2.67 MHz 19 percent below
+clock 8MHz
+divide 1
+count 1..10
+rate 3.3MHz +/- 25%
+= divide 1, count 3: 2.66667MHz
+
+# the same for one or two
+clock 8MHz
+divide 1
+count 1..10
+rate 5.6MHz +/- 50%
+= divide 1, count 2: 4MHz
+
+# three or four
+clock 1MHz
+divide 1
+count 1..10
+rate 290kHz +/- 20%
+= divide 1, count 4: 250kHz
+
+# four or five
+clock 1MHz
+divide 1
+count 2..10
+rate 224.5kHz +/- 25%
+= divide 1, count 5: 200kHz
+
+# five or six with a divider
+clock 24MHz
+divide 2 4
+count 1..6
+rate 1.09MHz +/- 25%
+= divide 4, count 6: 1MHz
+
+# the counter at its end
+clock 170MHz +/- 0.005%
+divide 1
+count 2..65536
+rate 2594Hz +/- 0.01%
+= divide 1, count 65536: 2.59386kHz to 2.59412kHz
+
+# and one behind it
+clock 170MHz +/- 0.005%
+divide 1
+count 2..65536
+rate 2593.5Hz +/- 0.01%
+= refused: the nearest is divide 1, count 65536: 2.59386kHz to 2.59412kHz
+
+# a counter of 8 bits at its end
+clock 1MHz
+divide 1
+count 2..256
+rate 3900Hz
+= divide 1, count 256: 3.90625kHz
+
+# a little behind it, and good enough
+clock 1MHz
+divide 1
+count 2..256
+rate 3890Hz +/- 0.5%
+= divide 1, count 256: 3.90625kHz
+
+# and too far
+clock 1MHz
+divide 1
+count 2..256
+rate 3800Hz
+= refused: the nearest is divide 1, count 256: 3.90625kHz
+
+# a dead time
+clock 170MHz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 95ns..105ns
+= 17 clocks: 99.0099ns to 101.01ns
+
+# a dead time in steps of eight clocks
+clock 170MHz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 2.4us..2.6us
+= 424 clocks: 2.46942us to 2.51931us
+
+# a dead time that is narrower than a step
+clock 170MHz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 3000ns..3005ns
+= refused: the nearest is 512 clocks: 2.98195us to 3.04219us
+
+# longer than the block can
+clock 170MHz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 7us +/- 5%
+= refused: the nearest is 1008 clocks: 5.8707us to 5.9893us
+
+# a sample time
+clock 42.5MHz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 0.5us
+= 24.5 clocks: 570.763ns to 582.294ns
+
+# the longest one is too short
+clock 42.5MHz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 16us
+= refused: the longest is 640.5 clocks: 14.9214us to 15.2228us
+
+# 24.5 clocks are 0.57us at the fast end
+clock 42.5MHz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 570.5ns
+= 24.5 clocks: 570.763ns to 582.294ns
+
+# and not 0.571us
+clock 42.5MHz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 571ns
+= 47.5 clocks: 1.10658us to 1.12894us
+
+# CAN with a crystal of 8 MHz
+clock 8MHz +/- 0.005%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 500kHz sample 75%..87.5%
+= divide 1, 16 quanta, 12 before the sample, jump 4: allows 0.98%, is off by 0.01%
+
+# the sample at its latest
+clock 8MHz +/- 0.005%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 500kHz sample 87.5%..87.5%
+= divide 1, 16 quanta, 14 before the sample, jump 2: allows 0.49%, is off by 0.01%
+
+# the inner oscillator is not good enough
+clock 16MHz +/- 1%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 250kHz sample 75%..87.5%
+= refused: the best is divide 1, 64 quanta, 48 before the sample, jump 16: allows 0.98%, is off by 1.00%
+
+# and would be with 0.9 percent
+clock 16MHz +/- 0.9%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 250kHz sample 75%..87.5%
+= divide 1, 64 quanta, 48 before the sample, jump 16: allows 0.98%, is off by 0.90%
+
+# a rate that 8 MHz do not make
+clock 8MHz +/- 0.005%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 300kHz sample 75%..87.5%
+= refused: the best is divide 1, 27 quanta, 21 before the sample, jump 6: allows 0.87%, is off by 1.24%
+
+# 1 Mbit/s from 8 MHz: eight quanta
+clock 8MHz +/- 0.005%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 1000kHz sample 75%..80%
+= divide 1, 8 quanta, 6 before the sample, jump 2: allows 0.98%, is off by 0.01%
+
+# no sample there
+clock 8MHz +/- 0.005%
+can divide 1..512 seg1 2..256 seg2 2..128 jump 128
+bitrate 1000kHz sample 80%..85%
+= refused: no setting has this rate and its sample there
+
+clock 48000000Hz +/- 0.01%
+clocks 13 14 16 20 28 44 76 140
+at least 13221.530ns
+= refused: the longest is 140 clocks: 2.91638us to 2.91696us
+
+clock 42500000Hz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 15655.774ns +/- 0.6%
+= refused: the nearest is 672 clocks: 15.6552us to 15.9715us
+
+clock 42500000Hz +/- 0.7%
+clocks 4..64/4 96 128
+time 1258.419ns..1386.630ns
+= 56 clocks: 1.30849us to 1.32694us
+
+clock 24MHz +/- 0.5%
+can divide 1..16 seg1 2..40 seg2 2..8 jump 16
+bitrate 125kHz sample 85%..87.5%
+= divide 4, 48 quanta, 41 before the sample, jump 7: allows 0.57%, is off by 0.50%
+
+clock 32768Hz +/- 5%
+clocks 4..64/4 96 128
+time 2764210.996ns..2997740.208ns
+= refused: the nearest is 96 clocks: 2.79018ms to 3.08388ms
+
+clock 24MHz +/- 0.1%
+can divide 1..8 seg1 2..40 seg2 1..8 jump 16
+bitrate 500kHz sample 60%..80%
+= divide 3, 16 quanta, 10 before the sample, jump 6: allows 1.49%, is off by 0.10%
+
+clock 32000Hz +/- 0.01%
+divide 2..24/2
+count 2..256
+rate 201Hz +/- 8%
+= divide 2, count 80: 199.98Hz to 200.02Hz
+
+clock 42500000Hz +/- 0.01%
+divide 1 8 64
+count 2..255
+rate 26105Hz +/- 8%
+= divide 8, count 204: 26.0391kHz to 26.0443kHz
+
+clock 170000000Hz
+divide 1..16
+count 1..256
+rate 8132533Hz..8725151Hz
+= divide 1, count 20: 8.5MHz
+
+clock 443208Hz
+divide 1
+count 1..255
+rate 129269Hz +/- 50%
+= divide 1, count 4: 110.802kHz
+
+clock 48000000Hz
+divide 1
+count 1..126
+rate 363399Hz +/- 8%
+= divide 1, count 126: 380.952kHz
+
+clock 40MHz +/- 0.9%
+can divide 1..8 seg1 2..16 seg2 2..8 jump 1
+bitrate 500kHz sample 70%..75%
+= refused: the best is divide 8, 10 quanta, 7 before the sample, jump 1: allows 0.50%, is off by 0.90%
+
+clock 48000000Hz +/- 0.01%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 67.757ns
+= 4 clocks: 83.325ns to 83.3417ns
+
+clock 42500000Hz +/- 5%
+divide 2 4 6 8
+count 2..256
+rate 1895623Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 125MHz
+clocks 1..31
+time 24.000ns..32.000ns
+= 4 clocks: 32ns
+
+clock 42500000Hz +/- 5%
+divide 2..24/2
+count 16..284
+rate 18676Hz +/- 1.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 170000000Hz +/- 0.01%
+clocks 1..31
+at least 144.379ns
+= 25 clocks: 147.044ns to 147.074ns
+
+clock 125MHz
+clocks 1..31
+time 168.000ns..176.000ns
+= 22 clocks: 176ns
+
+clock 40MHz
+can divide 1..16 seg1 2..40 seg2 1..16 jump 16
+bitrate 250kHz sample 50%..87.5%
+= divide 5, 32 quanta, 17 before the sample, jump 15: allows 1.87%, is off by 0.00%
+
+clock 136681600Hz +/- 5%
+divide 1/4
+count 2..149
+rate 3681553Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 24MHz
+can divide 1..8 seg1 2..16 seg2 2..8 jump 16
+bitrate 250kHz sample 75%..87.5%
+= divide 6, 16 quanta, 12 before the sample, jump 4: allows 0.98%, is off by 0.00%
+
+clock 8000000Hz +/- 1%
+clocks 13 14 16 20 28 44 76 140
+time 6500.214ns..6771.450ns
+= refused: the nearest is 44 clocks: 5.44554us to 5.55556us
+
+clock 8MHz +/- 0.9%
+can divide 1..16 seg1 2..40 seg2 1..8 jump 16
+bitrate 800kHz sample 60%..87.5%
+= divide 1, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.90%
+
+clock 16000000Hz +/- 2.7%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 6395.043ns..7117.950ns
+= 108 clocks: 6.57254us to 6.93731us
+
+clock 8000000Hz
+divide 1
+count 1..286
+rate 25747Hz +/- 8%
+= refused: the nearest is divide 1, count 286: 27.972kHz
+
+clock 125MHz
+clocks 1..31
+time 28.000ns..44.000ns
+= 5 clocks: 40ns
+
+clock 8000000Hz +/- 1.1%
+divide 1..16
+count 16..256
+rate 496625Hz +/- 8%
+= divide 1, count 16: 494.5kHz to 505.5kHz
+
+clock 170000000Hz +/- 2.3%
+divide 1
+count 2..167
+rate 255576Hz +/- 8%
+= refused: the nearest is divide 1, count 167: 994.551kHz to 1.04138MHz
+
+clock 32000Hz +/- 5%
+clocks 1..31
+time 9954106.280ns..10750113.999ns
+= refused: the nearest is 31 clocks: 922.619us to 1.01974ms
+
+clock 42500000Hz +/- 1.1%
+clocks 1..31
+time 7145.261ns +/- 2.5%
+= refused: the nearest is 31 clocks: 721.476ns to 737.525ns
+
+clock 42500000Hz +/- 0.5%
+divide 1/4
+count 1..35
+rate 4804159Hz +/- 0.8%
+= refused: the nearest is divide 1/4, count 35: 4.83286MHz to 4.88143MHz
+
+clock 24MHz +/- 0.6%
+can divide 1..16 seg1 2..40 seg2 1..8 jump 4
+bitrate 250kHz sample 75%..80%
+= divide 6, 16 quanta, 12 before the sample, jump 4: allows 0.98%, is off by 0.60%
+
+clock 170000000Hz +/- 0.5%
+divide 8 16
+count 1..256
+rate 787863Hz +/- 1.5%
+= divide 8, count 27: 783.102kHz to 790.972kHz
+
+clock 48000000Hz +/- 1%
+clocks 13 14 16 20 28 44 76 140
+time 11888.060ns..13176.230ns
+= refused: the nearest is 140 clocks: 2.88779us to 2.94613us
+
+clock 8MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 1..8 jump 1
+bitrate 250kHz sample 60%..85%
+= divide 8, 4 quanta, 3 before the sample, jump 1: allows 0.98%, is off by 0.50%
+
+clock 24MHz
+can divide 1..8 seg1 2..16 seg2 2..8 jump 1
+bitrate 1000kHz sample 50%..85%
+= divide 4, 6 quanta, 4 before the sample, jump 1: allows 0.83%, is off by 0.00%
+
+clock 24MHz +/- 0.005%
+can divide 1..8 seg1 2..16 seg2 2..8 jump 1
+bitrate 125kHz sample 85%..87.5%
+= refused: no setting has this rate and its sample there
+
+clock 125000000Hz +/- 5%
+clocks 1..31
+at least 203.910ns
+= 27 clocks: 205.714ns to 227.368ns
+
+clock 170000000Hz +/- 1%
+divide 2..24/2
+count 16..255
+rate 1285334Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+clock 16000000Hz +/- 0.9%
+divide 3..9
+count 2..255
+rate 111898Hz +/- 25%
+= divide 3, count 48: 110.111kHz to 112.111kHz
+
+clock 8MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 1..16 jump 16
+bitrate 250kHz sample 70%..87.5%
+= divide 1, 32 quanta, 23 before the sample, jump 9: allows 1.11%, is off by 0.50%
+
+clock 8MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 1..8 jump 1
+bitrate 100kHz sample 60%..80%
+= divide 16, 5 quanta, 3 before the sample, jump 1: allows 0.79%, is off by 0.01%
+
+clock 16MHz +/- 0.3%
+can divide 1..16 seg1 2..40 seg2 1..8 jump 16
+bitrate 1000kHz sample 80%..87.5%
+= divide 1, 16 quanta, 13 before the sample, jump 3: allows 0.73%, is off by 0.30%
+
+clock 32768Hz +/- 0.5%
+divide 2..24/2
+count 2..256
+rate 319Hz +/- 25%
+= divide 2, count 51: 319.649Hz to 322.861Hz
+
+clock 32000Hz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 9380162.338ns..9918507.512ns
+= refused: the nearest is 247.5 clocks: 7.6578ms to 7.8125ms
+
+clock 16000000Hz
+divide 1..16
+count 1..255
+rate 10856463Hz +/- 0.5%
+= refused: the nearest is divide 1, count 2: 8MHz
+
+clock 8MHz
+can divide 1..8 seg1 2..40 seg2 1..16 jump 4
+bitrate 100kHz sample 50%..75%
+= divide 8, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.00%
+
+clock 20MHz +/- 1%
+can divide 1..16 seg1 2..40 seg2 1..16 jump 4
+bitrate 250kHz sample 75%..87.5%
+= refused: the best is divide 4, 20 quanta, 15 before the sample, jump 4: allows 0.98%, is off by 1.00%
+
+clock 8MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 2..16 jump 16
+bitrate 250kHz sample 85%..90%
+= divide 2, 16 quanta, 14 before the sample, jump 2: allows 0.49%, is off by 0.01%
+
+clock 42500000Hz +/- 5%
+divide 2..24/2
+count 2..256
+rate 164824Hz +/- 1.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 28384485Hz +/- 0.3%
+divide 1..16
+count 16..255
+rate 807937Hz +/- 1.6%
+= divide 1, count 35: 808.552kHz to 813.418kHz
+
+clock 42500000Hz +/- 2.8%
+divide 1..16
+count 2..17
+rate 162297Hz +/- 0.5%
+= refused: the clock alone is off by up to 2.80%
+
+clock 125000000Hz +/- 1%
+divide 1 8 64
+count 1..297
+rate 52821Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+clock 42500000Hz +/- 1.3%
+divide 1 2 4 6 8 10 12 16
+count 16..256
+rate 14243Hz +/- 3.1%
+= divide 12, count 249: 14.0387kHz to 14.4085kHz
+
+clock 20MHz +/- 1%
+can divide 1..8 seg1 2..40 seg2 2..16 jump 16
+bitrate 100kHz sample 75%..85%
+= refused: the best is divide 5, 40 quanta, 30 before the sample, jump 10: allows 0.98%, is off by 1.00%
+
+clock 8MHz +/- 1%
+can divide 1..8 seg1 2..40 seg2 2..16 jump 4
+bitrate 1000kHz sample 80%..87.5%
+= refused: no setting has this rate and its sample there
+
+clock 198402756Hz +/- 0.5%
+divide 2 4 6 8
+count 16..48
+rate 5870366Hz +/- 1.5%
+= divide 2, count 17: 5.8062MHz to 5.86455MHz
+
+clock 48000000Hz +/- 5%
+divide 1/4
+count 2..279
+rate 51716745Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 32000Hz +/- 0.6%
+divide 1
+count 2..60
+rate 291Hz +/- 8%
+= refused: the nearest is divide 1, count 60: 530.133Hz to 536.533Hz
+
+clock 8MHz +/- 0.5%
+can divide 1..16 seg1 2..16 seg2 2..8 jump 4
+bitrate 125kHz sample 50%..60%
+= divide 4, 16 quanta, 8 before the sample, jump 4: allows 1.25%, is off by 0.50%
+
+clock 16000000Hz +/- 0.5%
+divide 1
+count 1..39
+rate 378040Hz +/- 8%
+= refused: the nearest is divide 1, count 39: 408.205kHz to 412.308kHz
+
+clock 40MHz +/- 0.5%
+can divide 1..8 seg1 2..16 seg2 2..8 jump 16
+bitrate 250kHz sample 80%..85%
+= divide 8, 20 quanta, 16 before the sample, jump 4: allows 0.78%, is off by 0.50%
+
+clock 32000Hz
+divide 1
+count 16..255
+rate 108Hz +/- 8%
+= refused: the nearest is divide 1, count 255: 125.49Hz
+
+clock 16MHz +/- 0.5%
+can divide 1..8 seg1 2..16 seg2 1..8 jump 16
+bitrate 250kHz sample 50%..90%
+= divide 4, 16 quanta, 9 before the sample, jump 7: allows 1.74%, is off by 0.50%
+
+clock 125000000Hz +/- 0.01%
+divide 2 4 6 8
+count 1..255
+rate 122832Hz +/- 1.0%
+= divide 4, count 254: 123.019kHz to 123.044kHz
+
+clock 8MHz
+clocks 1..31
+time 3312.500ns..3562.500ns
+= 28 clocks: 3.5us
+
+clock 72221131Hz
+divide 1..16
+count 2..256
+rate 286557Hz +/- 8%
+= divide 1, count 252: 286.592kHz
+
+clock 32768Hz +/- 0.5%
+clocks 4..64/4 96 128
+at least 3197916.067ns
+= 128 clocks: 3.88682ms to 3.92588ms
+
+clock 170000000Hz +/- 0.5%
+divide 2 4 6 8
+count 1..255
+rate 670493Hz
+= divide 2, count 127: 665.945kHz to 672.638kHz
+
+clock 48000000Hz +/- 5%
+clocks 1..31
+time 1122.951ns +/- 25%
+= refused: the nearest is 31 clocks: 615.079ns to 679.825ns
+
+clock 32768Hz +/- 0.5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 3715980.661ns..4251291.919ns
+= refused: the nearest is 92.5 clocks: 2.80883ms to 2.83706ms
+
+clock 8MHz +/- 1%
+can divide 1..16 seg1 2..40 seg2 2..8 jump 1
+bitrate 1000kHz sample 75%..87.5%
+= refused: the best is divide 1, 8 quanta, 6 before the sample, jump 1: allows 0.62%, is off by 1.00%
+
+clock 42500000Hz +/- 1%
+clocks 1..31
+time 15390.949ns +/- 25%
+= refused: the nearest is 31 clocks: 722.19ns to 736.78ns
+
+clock 1340200Hz
+divide 1
+count 1..255
+rate 301545Hz +/- 50%
+= divide 1, count 5: 268.04kHz
+
+clock 24MHz
+can divide 1..16 seg1 2..40 seg2 2..8 jump 4
+bitrate 802kHz sample 50%..87.5%
+= divide 3, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.25%
+
+clock 20MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 1
+bitrate 800kHz sample 70%..75%
+= divide 1, 25 quanta, 18 before the sample, jump 1: allows 0.20%, is off by 0.01%
+
+clock 170000000Hz
+divide 3..9
+count 1..255
+rate 18111604Hz +/- 2.5%
+= refused: the nearest is divide 3, count 3: 18.8889MHz
+
+clock 32768Hz
+divide 2..24/2
+count 1..256
+rate 128Hz +/- 0.5%
+= divide 2, count 128: 128Hz
+
+clock 32768Hz +/- 2.3%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 4052592.661ns +/- 2.5%
+= refused: the nearest is 92.5 clocks: 2.75941ms to 2.88933ms
+
+clock 125000000Hz +/- 0.5%
+divide 1
+count 1..121
+rate 968509Hz +/- 8%
+= divide 1, count 121: 1.02789MHz to 1.03822MHz
+
+clock 990960Hz
+divide 1
+count 1..255
+rate 181676Hz +/- 50%
+= divide 1, count 6: 165.16kHz
+
+clock 32000Hz
+divide 1
+count 1..255
+rate 23437Hz +/- 25%
+= refused: the nearest is divide 1, count 2: 16kHz
+
+clock 170000000Hz
+clocks 1..31
+time 1701.707ns..1939.384ns
+= refused: the nearest is 31 clocks: 182.353ns
+
+clock 32768Hz +/- 2.7%
+divide 1/4
+count 2..256
+rate 3633Hz..3856Hz
+= divide 1/4, count 35: 3.6438kHz to 3.84603kHz
+
+clock 170000000Hz
+clocks 1..31
+at least 18.664ns
+= 4 clocks: 23.5294ns
+
+clock 125000000Hz +/- 5%
+divide 1
+count 2..256
+rate 78626Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 42500000Hz +/- 0.5%
+divide 3..9
+count 2..255
+rate 116509Hz +/- 8%
+= divide 5, count 73: 115.856kHz to 117.021kHz
+
+clock 16MHz
+clocks 1..31
+time 1468.750ns..1593.750ns
+= 25 clocks: 1.5625us
+
+clock 20MHz
+can divide 1..8 seg1 2..16 seg2 1..16 jump 1
+bitrate 250kHz sample 75%..80%
+= divide 8, 10 quanta, 8 before the sample, jump 1: allows 0.50%, is off by 0.00%
+
+clock 32000Hz +/- 0.01%
+divide 1
+count 1..256
+rate 148Hz +/- 1.5%
+= divide 1, count 216: 148.133Hz to 148.163Hz
+
+clock 32768Hz +/- 2.3%
+clocks 4..64/4 96 128
+time 3624053.592ns..3942524.897ns
+= refused: the nearest is 128 clocks: 3.81843ms to 3.99821ms
+
+clock 48000000Hz +/- 1%
+divide 3..9
+count 2..255
+rate 388826Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+clock 125000000Hz
+divide 1
+count 1..255
+rate 22746085Hz +/- 50%
+= divide 1, count 6: 20.8333MHz
+
+clock 32000Hz +/- 5%
+clocks 1..31
+at least 2974984.161ns
+= refused: the longest is 31 clocks: 922.619us to 1.01974ms
+
+clock 32000Hz +/- 5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 4034039.795ns
+= 247.5 clocks: 7.36607ms to 8.14145ms
+
+clock 125000000Hz +/- 0.01%
+divide 1 2 4 6 8 10 12 16
+count 16..256
+rate 122484Hz +/- 1.6%
+= divide 4, count 255: 122.537kHz to 122.561kHz
+
+clock 42500000Hz
+divide 1 2 4 6 8 10 12 16
+count 2..255
+rate 1198099Hz +/- 1.5%
+= divide 1, count 35: 1.21429MHz
+
+clock 63907157Hz
+divide 1
+count 2..54
+rate 68715Hz..77500Hz
+= refused: the nearest is divide 1, count 54: 1.18347MHz
+
+clock 20MHz
+can divide 1..16 seg1 2..40 seg2 1..16 jump 4
+bitrate 1000kHz sample 80%..90%
+= divide 1, 20 quanta, 16 before the sample, jump 4: allows 0.78%, is off by 0.00%
+
+clock 20MHz +/- 0.8%
+can divide 1..16 seg1 2..16 seg2 2..8 jump 1
+bitrate 100kHz sample 50%..80%
+= refused: the best is divide 10, 20 quanta, 12 before the sample, jump 1: allows 0.25%, is off by 0.80%
+
+clock 32768Hz +/- 0.2%
+divide 1
+count 148..300
+rate 241Hz +/- 8%
+= refused: the nearest is divide 1, count 148: 220.963Hz to 221.848Hz
+
+clock 42500000Hz +/- 2.5%
+divide 1 2 4 6 8 10 12 16
+count 16..256
+rate 83326Hz
+= refused: the clock alone is off by up to 2.50%
+
+clock 16000000Hz +/- 0.01%
+clocks 1..31
+at least 7799.321ns
+= refused: the longest is 31 clocks: 1.93731us to 1.93769us
+
+clock 16MHz
+can divide 1..16 seg1 2..16 seg2 2..16 jump 16
+bitrate 500kHz sample 70%..80%
+= divide 2, 16 quanta, 12 before the sample, jump 4: allows 0.98%, is off by 0.00%
+
+clock 8000000Hz +/- 2.6%
+divide 1 8 64
+count 2..99
+rate 925877Hz +/- 0.5%
+= refused: the clock alone is off by up to 2.60%
+
+clock 16MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 16
+bitrate 125kHz sample 70%..80%
+= divide 4, 32 quanta, 24 before the sample, jump 8: allows 0.98%, is off by 0.01%
+
+clock 125000000Hz +/- 5%
+divide 8 16
+count 2..51
+rate 1990510Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 32000Hz +/- 0.5%
+clocks 13 14 16 20 28 44 76 140
+at least 801275.863ns
+= 28 clocks: 870.647us to 879.397us
+
+clock 8000000Hz +/- 1%
+clocks 1..31
+at least 16754.615ns
+= refused: the longest is 31 clocks: 3.83663us to 3.91414us
+
+clock 125000000Hz +/- 1%
+divide 1
+count 1..285
+rate 408751Hz +/- 8%
+= refused: the nearest is divide 1, count 285: 434.211kHz to 442.982kHz
+
+clock 32768Hz
+divide 8 16
+count 16..256
+rate 469Hz +/- 25%
+= refused: the nearest is divide 8, count 16: 256Hz
+
+clock 20MHz
+can divide 1..16 seg1 2..16 seg2 1..16 jump 4
+bitrate 1000kHz sample 80%..90%
+= divide 1, 20 quanta, 16 before the sample, jump 4: allows 0.78%, is off by 0.00%
+
+clock 16MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 1..8 jump 1
+bitrate 250kHz sample 60%..70%
+= divide 8, 8 quanta, 5 before the sample, jump 1: allows 0.62%, is off by 0.01%
+
+clock 42500000Hz +/- 1.9%
+divide 1
+count 1..255
+rate 259918Hz
+= refused: the nearest is divide 1, count 164: 254.223kHz to 264.07kHz
+
+clock 170000000Hz +/- 1.3%
+divide 1 2 4 6 8 10 12 16
+count 2..255
+rate 432925Hz +/- 1.5%
+= divide 2, count 196: 428.036kHz to 439.311kHz
+
+clock 112020Hz
+divide 1
+count 1..255
+rate 20537Hz +/- 50%
+= divide 1, count 6: 18.67kHz
+
+clock 16000000Hz +/- 5%
+divide 1
+count 110..300
+rate 159655Hz +/- 8%
+= refused: the nearest is divide 1, count 110: 138.182kHz to 152.727kHz
+
+clock 100122795Hz +/- 0.5%
+divide 1
+count 2..255
+rate 31093Hz +/- 25%
+= refused: the nearest is divide 1, count 255: 390.675kHz to 394.602kHz
+
+clock 32000Hz +/- 5%
+divide 3..9
+count 1..22
+rate 123Hz +/- 2.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 8MHz +/- 0.005%
+can divide 1..8 seg1 2..16 seg2 1..8 jump 4
+bitrate 100kHz sample 60%..75%
+= divide 8, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.01%
+
+clock 2367975Hz
+divide 2 4 6 8
+count 1..255
+rate 79938Hz +/- 0.1%
+= refused: the nearest is divide 2, count 15: 78.9325kHz
+
+clock 170000000Hz +/- 5%
+clocks 4..64/4 96 128
+at least 19.150ns
+= 4 clocks: 22.409ns to 24.7678ns
+
+clock 16000000Hz +/- 1%
+clocks 1..31
+time 36509.894ns +/- 1.5%
+= refused: the nearest is 31 clocks: 1.91832us to 1.95707us
+
+clock 8MHz
+clocks 1..31
+time 2312.500ns..2562.500ns
+= 20 clocks: 2.5us
+
+clock 16000000Hz +/- 0.5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 162.319ns..192.781ns
+= 3 clocks: 186.567ns to 188.442ns
+
+clock 3853960Hz
+divide 1
+count 1..255
+rate 867141Hz +/- 50%
+= divide 1, count 5: 770.792kHz
+
+clock 32768Hz +/- 0.01%
+clocks 1..31
+at least 21197357.905ns
+= refused: the longest is 31 clocks: 945.95us to 946.14us
+
+clock 125MHz
+clocks 1..31
+time 204.000ns..220.000ns
+= 27 clocks: 216ns
+
+clock 16MHz
+clocks 1..31
+time 1343.750ns..1468.750ns
+= 23 clocks: 1.4375us
+
+clock 24MHz +/- 1%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 16
+bitrate 250kHz sample 70%..85%
+= divide 4, 24 quanta, 17 before the sample, jump 7: allows 1.15%, is off by 1.00%
+
+clock 20MHz
+can divide 1..8 seg1 2..16 seg2 2..16 jump 4
+bitrate 125kHz sample 50%..75%
+= divide 8, 20 quanta, 10 before the sample, jump 4: allows 1.00%, is off by 0.00%
+
+clock 32000Hz +/- 0.5%
+divide 3..9
+count 2..255
+rate 140Hz +/- 2.5%
+= divide 3, count 76: 139.649Hz to 141.053Hz
+
+clock 170000000Hz +/- 5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 308.672ns +/- 1.5%
+= refused: the nearest is 52 clocks: 291.317ns to 321.981ns
+
+clock 16MHz
+clocks 1..31
+time 1437.500ns..1500.000ns
+= 24 clocks: 1.5us
+
+clock 40MHz
+can divide 1..16 seg1 2..16 seg2 1..8 jump 1
+bitrate 418kHz sample 70%..80%
+= divide 12, 8 quanta, 6 before the sample, jump 1: allows 0.62%, is off by 0.32%
+
+clock 40MHz +/- 0.8%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 1
+bitrate 800kHz sample 85%..90%
+= refused: the best is divide 2, 25 quanta, 22 before the sample, jump 1: allows 0.20%, is off by 0.80%
+
+clock 40MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 1..8 jump 16
+bitrate 800kHz sample 60%..85%
+= divide 5, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.01%
+
+clock 144211830Hz +/- 1%
+divide 1
+count 1..255
+rate 19926492Hz..20356595Hz
+= refused: the nearest is divide 1, count 7: 20.3957MHz to 20.8077MHz
+
+clock 40MHz
+can divide 1..16 seg1 2..16 seg2 1..16 jump 16
+bitrate 250kHz sample 50%..75%
+= divide 5, 32 quanta, 17 before the sample, jump 15: allows 1.87%, is off by 0.00%
+
+clock 170000000Hz +/- 0.5%
+clocks 4..64/4 96 128
+time 97.438ns..110.833ns
+= refused: the nearest is 16 clocks: 93.6494ns to 94.5906ns
+
+clock 8000000Hz +/- 0.5%
+divide 1 2 4 6 8 10 12 16
+count 1..256
+rate 1954Hz..2048Hz
+= divide 16, count 250: 1.99kHz to 2.01kHz
+
+clock 24MHz
+can divide 1..16 seg1 2..40 seg2 1..8 jump 4
+bitrate 250kHz sample 60%..87.5%
+= divide 12, 8 quanta, 5 before the sample, jump 3: allows 1.49%, is off by 0.00%
+
+clock 40MHz
+can divide 1..16 seg1 2..16 seg2 2..8 jump 4
+bitrate 250kHz sample 50%..70%
+= divide 16, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.00%
+
+clock 32000Hz +/- 0.01%
+divide 2..24/2
+count 2..255
+rate 13111Hz +/- 8%
+= refused: the nearest is divide 2, count 2: 7.9992kHz to 8.0008kHz
+
+clock 48000000Hz +/- 5%
+divide 1
+count 1..193
+rate 244475Hz +/- 8%
+= divide 1, count 193: 236.269kHz to 261.14kHz
+
+clock 16000000Hz +/- 5%
+clocks 1..31
+time 3163.395ns..3276.101ns
+= refused: the nearest is 31 clocks: 1.84524us to 2.03947us
+
+clock 8MHz +/- 0.5%
+can divide 1..16 seg1 2..40 seg2 2..16 jump 1
+bitrate 100kHz sample 50%..87.5%
+= divide 16, 5 quanta, 3 before the sample, jump 1: allows 0.79%, is off by 0.50%
+
+clock 32768Hz +/- 0.01%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 548536.978ns..610796.219ns
+= 19 clocks: 579.776us to 579.892us
+
+clock 8000000Hz +/- 0.01%
+divide 1
+count 293..300
+rate 28384Hz +/- 8%
+= divide 1, count 293: 27.301kHz to 27.3065kHz
+
+clock 20MHz
+can divide 1..8 seg1 2..16 seg2 1..16 jump 4
+bitrate 100kHz sample 50%..60%
+= divide 8, 25 quanta, 13 before the sample, jump 4: allows 0.80%, is off by 0.00%
+
+clock 32768Hz +/- 0.01%
+divide 1 2 4 6 8 10 12 16
+count 1..255
+rate 18610Hz..20242Hz
+= refused: the nearest is divide 1, count 2: 16.3824kHz to 16.3856kHz
+
+clock 8MHz +/- 1%
+can divide 1..16 seg1 2..40 seg2 1..16 jump 16
+bitrate 1000kHz sample 50%..87.5%
+= divide 1, 8 quanta, 5 before the sample, jump 3: allows 1.49%, is off by 1.00%
+
+clock 42500000Hz
+divide 8 16
+count 2..99
+rate 13290969Hz +/- 8%
+= refused: the nearest is divide 8, count 2: 2.65625MHz
+
+clock 125000000Hz +/- 0.5%
+divide 1..16
+count 16..21
+rate 3323337Hz +/- 1.5%
+= refused: the nearest is divide 2, count 19: 3.27303MHz to 3.30592MHz
+
+clock 16MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 16
+bitrate 125kHz sample 70%..85%
+= divide 4, 32 quanta, 24 before the sample, jump 8: allows 0.98%, is off by 0.50%
+
+clock 32768Hz +/- 5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 88811.003ns +/- 8%
+= refused: the nearest is 3 clocks: 87.1931us to 96.3713us
+
+clock 16MHz +/- 1%
+can divide 1..16 seg1 2..40 seg2 2..16 jump 4
+bitrate 100kHz sample 60%..75%
+= divide 16, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 1.00%
+
+clock 16000000Hz +/- 1.1%
+divide 3..9
+count 2..23
+rate 535024Hz +/- 25%
+= divide 3, count 10: 527.467kHz to 539.2kHz
+
+clock 33925039Hz +/- 0.5%
+divide 2..24/2
+count 2..21
+rate 10953788Hz..12292342Hz
+= refused: the nearest is divide 2, count 2: 8.43885MHz to 8.52367MHz
+
+clock 24MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 1..8 jump 1
+bitrate 100kHz sample 70%..75%
+= refused: the best is divide 8, 30 quanta, 22 before the sample, jump 1: allows 0.17%, is off by 0.50%
+
+clock 42500000Hz +/- 5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 73.332ns
+= 4 clocks: 89.6359ns to 99.0712ns
+
+clock 16000000Hz +/- 5%
+clocks 1..31
+at least 1457.344ns
+= 25 clocks: 1.4881us to 1.64474us
+
+clock 42500000Hz +/- 0.01%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 405.444ns..461.901ns
+= refused: the nearest is 12.5 clocks: 294.088ns to 294.147ns
+
+clock 32000Hz +/- 0.7%
+divide 1
+count 211..300
+rate 164Hz +/- 8%
+= refused: the nearest is divide 1, count 211: 150.597Hz to 152.72Hz
+
+clock 8000000Hz +/- 5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 367.519ns
+= 6.5 clocks: 773.81ns to 855.263ns
+
+clock 48000000Hz +/- 0.5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 970.405ns
+= 47 clocks: 974.295ns to 984.087ns
+
+clock 20MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 2..16 jump 16
+bitrate 125kHz sample 75%..87.5%
+= divide 4, 40 quanta, 30 before the sample, jump 10: allows 0.98%, is off by 0.01%
+
+clock 125MHz
+clocks 1..31
+time 32.000ns..40.000ns
+= 5 clocks: 40ns
+
+clock 8000000Hz +/- 2.2%
+divide 1 8 64
+count 1..256
+rate 19511Hz +/- 0.5%
+= refused: the clock alone is off by up to 2.20%
+
+clock 32000Hz +/- 0.5%
+divide 3..9
+count 1..256
+rate 51Hz +/- 2.5%
+= divide 3, count 209: 50.7815Hz to 51.2919Hz
+
+clock 42500000Hz +/- 0.5%
+divide 1/4
+count 1..255
+rate 702206Hz +/- 8%
+= divide 1/4, count 242: 698.967kHz to 705.992kHz
+
+clock 125MHz
+clocks 1..31
+time 100.000ns..116.000ns
+= 14 clocks: 112ns
+
+clock 170000000Hz
+clocks 1..31
+at least 809.251ns
+= refused: the longest is 31 clocks: 182.353ns
+
+clock 8000000Hz +/- 0.01%
+divide 1
+count 16..222
+rate 8985Hz
+= refused: the nearest is divide 1, count 222: 36.0324kHz to 36.0396kHz
+
+clock 32000Hz +/- 0.01%
+divide 1/4
+count 1..256
+rate 55505Hz +/- 25%
+= divide 1/4, count 2: 63.9936kHz to 64.0064kHz
+
+clock 40MHz +/- 0.4%
+can divide 1..16 seg1 2..16 seg2 2..8 jump 1
+bitrate 125kHz sample 70%..90%
+= refused: the best is divide 16, 20 quanta, 14 before the sample, jump 1: allows 0.25%, is off by 0.40%
+
+clock 143014874Hz +/- 1%
+divide 3..9
+count 2..256
+rate 278286Hz +/- 1.5%
+= divide 3, count 171: 275.994kHz to 281.569kHz
+
+clock 42500000Hz +/- 5%
+divide 1 2 4 6 8 10 12 16
+count 16..255
+rate 120214Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 8000000Hz +/- 0.5%
+divide 2..24/2
+count 16..256
+rate 111142Hz +/- 8%
+= divide 2, count 36: 110.556kHz to 111.667kHz
+
+clock 32768Hz
+divide 1
+count 1..255
+rate 5043Hz +/- 50%
+= divide 1, count 7: 4.68114kHz
+
+clock 8000000Hz +/- 0.5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 2158.083ns..2385.211ns
+= 18 clocks: 2.23881us to 2.26131us
+
+clock 8000000Hz +/- 2.9%
+divide 3..9
+count 16..256
+rate 47330Hz +/- 2.8%
+= refused: the clock alone is off by up to 2.90%
+
+clock 32768Hz +/- 5%
+clocks 1..31
+time 83190.976ns..94375.973ns
+= refused: the nearest is 3 clocks: 87.1931us to 96.3713us
+
+clock 42500000Hz
+divide 1
+count 1..255
+rate 12390780Hz +/- 25%
+= divide 1, count 4: 10.625MHz
+
+clock 105452056Hz
+divide 1
+count 1..255
+rate 19259422Hz +/- 35%
+= divide 1, count 6: 17.5753MHz
+
+clock 48000000Hz +/- 0.7%
+divide 1
+count 2..256
+rate 120755Hz +/- 0.5%
+= refused: the clock alone is off by up to 0.70%
+
+clock 32000Hz +/- 0.01%
+divide 1
+count 16..19
+rate 900Hz +/- 1.5%
+= refused: the nearest is divide 1, count 19: 1.68404kHz to 1.68438kHz
+
+clock 42500000Hz +/- 1%
+divide 1 8 64
+count 2..255
+rate 356639Hz..370721Hz
+= divide 1, count 117: 359.615kHz to 366.88kHz
+
+clock 32000Hz +/- 0.01%
+divide 1
+count 2..255
+rate 1037Hz..1093Hz
+= divide 1, count 30: 1.06656kHz to 1.06677kHz
+
+clock 42500000Hz
+divide 1
+count 1..255
+rate 6574371Hz +/- 50%
+= divide 1, count 7: 6.07143MHz
+
+clock 32768Hz +/- 0.5%
+clocks 13 14 16 20 28 44 76 140
+time 1521133.552ns..1608834.153ns
+= refused: the nearest is 44 clocks: 1.33609ms to 1.34952ms
+
+clock 8MHz +/- 1%
+can divide 1..16 seg1 2..40 seg2 1..16 jump 1
+bitrate 125kHz sample 80%..87.5%
+= refused: the best is divide 8, 8 quanta, 7 before the sample, jump 1: allows 0.49%, is off by 1.00%
+
+clock 83038941Hz +/- 0.1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 1228.521ns
+= refused: the nearest is 92.5 clocks: 1.11282us to 1.11505us
+
+clock 20MHz +/- 1%
+can divide 1..16 seg1 2..40 seg2 1..8 jump 16
+bitrate 125kHz sample 50%..75%
+= divide 10, 16 quanta, 9 before the sample, jump 7: allows 1.74%, is off by 1.00%
+
+clock 8000000Hz +/- 0.5%
+clocks 1..31
+time 34320.988ns..36693.210ns
+= refused: the nearest is 31 clocks: 3.85572us to 3.89447us
+
+clock 16MHz +/- 0.5%
+can divide 1..8 seg1 2..16 seg2 2..16 jump 1
+bitrate 1000kHz sample 70%..80%
+= divide 2, 8 quanta, 6 before the sample, jump 1: allows 0.62%, is off by 0.50%
+
+clock 48000000Hz +/- 5%
+clocks 1..31
+time 529.560ns..591.032ns
+= refused: the nearest is 27 clocks: 535.714ns to 592.105ns
+
+clock 42500000Hz +/- 1%
+clocks 13 14 16 20 28 44 76 140
+time 994.248ns..1086.968ns
+= 44 clocks: 1.02504us to 1.04575us
+
+clock 32768Hz +/- 0.6%
+divide 1 2 4 6 8 10 12 16
+count 16..256
+rate 30Hz +/- 1.5%
+= divide 6, count 182: 29.8273Hz to 30.1874Hz
+
+clock 8000000Hz +/- 0.5%
+clocks 13 14 16 20 28 44 76 140
+at least 6397.821ns
+= 76 clocks: 9.45274us to 9.54774us
+
+clock 87917537Hz +/- 1%
+divide 1..16
+count 2..256
+rate 200899Hz +/- 8%
+= divide 2, count 219: 198.718kHz to 202.732kHz
+
+clock 42500000Hz +/- 5%
+divide 1
+count 91..300
+rate 506031Hz +/- 8%
+= refused: the nearest is divide 1, count 91: 443.681kHz to 490.385kHz
+
+clock 24MHz +/- 1%
+can divide 1..16 seg1 2..16 seg2 2..8 jump 4
+bitrate 1000kHz sample 50%..80%
+= divide 2, 12 quanta, 7 before the sample, jump 4: allows 1.66%, is off by 1.00%
+
+clock 125000000Hz
+divide 1 2 4 6 8 10 12 16
+count 16..255
+rate 244858Hz +/- 0.4%
+= divide 2, count 255: 245.098kHz
+
+clock 48000000Hz
+divide 2 4 6 8
+count 1..17
+rate 1903520Hz +/- 0.8%
+= refused: the nearest is divide 2, count 13: 1.84615MHz
+
+clock 170000000Hz +/- 5%
+divide 1 2 4 6 8 10 12 16
+count 1..99
+rate 39839697Hz +/- 8%
+= refused: the nearest is divide 1, count 4: 40.375MHz to 44.625MHz
+
+clock 32000Hz +/- 0.5%
+clocks 1..31
+at least 568850.170ns
+= 19 clocks: 590.796us to 596.734us
+
+clock 8MHz
+clocks 1..31
+time 1937.500ns..2187.500ns
+= 17 clocks: 2.125us
+
+clock 42500000Hz +/- 0.3%
+divide 1 2 4 6 8 10 12 16
+count 1..145
+rate 21815Hz +/- 2.8%
+= divide 16, count 122: 21.7072kHz to 21.8379kHz
+
+clock 48000000Hz
+divide 8 16
+count 2..256
+rate 413532Hz..447651Hz
+= divide 8, count 14: 428.571kHz
+
+clock 8MHz +/- 0.9%
+can divide 1..16 seg1 2..16 seg2 1..16 jump 1
+bitrate 500kHz sample 60%..85%
+= divide 4, 4 quanta, 3 before the sample, jump 1: allows 0.98%, is off by 0.90%
+
+clock 32768Hz +/- 5%
+divide 1 8 64
+count 2..256
+rate 36Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 48000000Hz +/- 0.01%
+divide 3..9
+count 2..255
+rate 94061Hz
+= divide 3, count 170: 94.1082kHz to 94.1271kHz
+
+clock 121543398Hz +/- 0.5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 133.478ns
+= 17 clocks: 139.172ns to 140.571ns
+
+clock 183022733Hz +/- 1.8%
+divide 1..16
+count 16..255
+rate 44932Hz
+= divide 16, count 255: 44.0511kHz to 45.666kHz
+
+clock 42500000Hz +/- 0.01%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 76.203ns
+= 6.5 clocks: 152.926ns to 152.956ns
+
+clock 40MHz
+can divide 1..16 seg1 2..40 seg2 1..16 jump 16
+bitrate 1000kHz sample 85%..87.5%
+= divide 1, 40 quanta, 34 before the sample, jump 6: allows 0.58%, is off by 0.00%
+
+clock 16MHz
+can divide 1..16 seg1 2..40 seg2 1..16 jump 4
+bitrate 839kHz sample 60%..90%
+= divide 1, 19 quanta, 12 before the sample, jump 4: allows 1.05%, is off by 0.37%
+
+clock 170000000Hz
+divide 1
+count 1..255
+rate 48632801Hz +/- 25%
+= divide 1, count 4: 42.5MHz
+
+clock 32000Hz +/- 5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 4391947.191ns
+= 148 clocks: 4.40476ms to 4.86842ms
+
+clock 42500000Hz +/- 5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 402.940ns
+= 24.5 clocks: 549.02ns to 606.811ns
+
+clock 8000000Hz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 12283.562ns..13703.234ns
+= refused: the nearest is 92.5 clocks: 11.448us to 11.6793us
+
+clock 24MHz
+can divide 1..8 seg1 2..40 seg2 2..16 jump 4
+bitrate 100kHz sample 60%..87.5%
+= divide 8, 30 quanta, 18 before the sample, jump 4: allows 0.67%, is off by 0.00%
+
+clock 20MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 4
+bitrate 250kHz sample 85%..90%
+= divide 4, 20 quanta, 17 before the sample, jump 3: allows 0.58%, is off by 0.50%
+
+clock 8000000Hz +/- 5%
+divide 2 4 6 8
+count 1..121
+rate 34336Hz..37083Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 16000000Hz +/- 2.9%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 6750.419ns
+= 112 clocks: 6.80272us to 7.20906us
+
+clock 1397640Hz
+divide 1
+count 1..255
+rate 407645Hz +/- 50%
+= divide 1, count 4: 349.41kHz
+
+clock 79985129Hz +/- 0.5%
+divide 1 2 4 6 8 10 12 16
+count 2..51
+rate 31772511Hz +/- 25%
+= divide 1, count 3: 26.5284MHz to 26.795MHz
+
+clock 8000000Hz +/- 1%
+clocks 4..64/4 96 128
+at least 37353.948ns
+= refused: the longest is 128 clocks: 15.8416us to 16.1616us
+
+clock 24MHz +/- 1%
+can divide 1..8 seg1 2..16 seg2 2..16 jump 1
+bitrate 250kHz sample 75%..90%
+= refused: the best is divide 8, 12 quanta, 9 before the sample, jump 1: allows 0.42%, is off by 1.00%
+
+clock 125000000Hz +/- 5%
+clocks 13 14 16 20 28 44 76 140
+time 763.970ns..892.116ns
+= refused: the nearest is 76 clocks: 579.048ns to 640ns
+
+clock 48000000Hz +/- 1.5%
+divide 1 2 4 6 8 10 12 16
+count 2..108
+rate 19146013Hz +/- 8%
+= refused: the nearest is divide 1, count 3: 15.76MHz to 16.24MHz
+
+clock 48000000Hz +/- 0.3%
+clocks 13 14 16 20 28 44 76 140
+at least 2260.546ns
+= 140 clocks: 2.90794us to 2.92544us
+
+clock 16000000Hz +/- 5%
+clocks 13 14 16 20 28 44 76 140
+time 38652.388ns +/- 25%
+= refused: the nearest is 140 clocks: 8.33333us to 9.21053us
+
+clock 125000000Hz +/- 1%
+divide 2..24/2
+count 2..256
+rate 2374663Hz +/- 1.5%
+= refused: the nearest is divide 2, count 26: 2.37981MHz to 2.42788MHz
+
+clock 42500000Hz +/- 1%
+divide 8 16
+count 16..256
+rate 140360Hz +/- 1.5%
+= divide 8, count 38: 138.405kHz to 141.201kHz
+
+clock 8000000Hz +/- 1%
+divide 1..16
+count 16..255
+rate 29164Hz..32248Hz
+= divide 3, count 87: 30.3448kHz to 30.9579kHz
+
+clock 42500000Hz +/- 5%
+divide 3..9
+count 2..255
+rate 12261Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 32000Hz +/- 2.2%
+divide 1
+count 2..17
+rate 964Hz
+= refused: the clock alone is off by up to 2.20%
+
+clock 42500000Hz +/- 0.01%
+clocks 1..31
+time 1049.188ns..1242.818ns
+= refused: the nearest is 31 clocks: 729.339ns to 729.485ns
+
+clock 8000000Hz +/- 5%
+divide 1 8 64
+count 1..20
+rate 76451Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 8MHz
+clocks 1..31
+time 437.500ns..687.500ns
+= 5 clocks: 625ns
+
+clock 48000000Hz +/- 0.01%
+divide 2..24/2
+count 16..255
+rate 31672Hz +/- 0.4%
+= divide 6, count 253: 31.6174kHz to 31.6237kHz
+
+clock 32000Hz +/- 5%
+clocks 4..64/4 96 128
+at least 3980471.230ns
+= refused: the longest is 128 clocks: 3.80952ms to 4.21053ms
+
+clock 16MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 1..16 jump 1
+bitrate 125kHz sample 70%..87.5%
+= divide 8, 16 quanta, 12 before the sample, jump 1: allows 0.31%, is off by 0.01%
+
+clock 42500000Hz +/- 5%
+divide 2..24/2
+count 1..256
+rate 16330Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 125000000Hz +/- 0.01%
+clocks 13 14 16 20 28 44 76 140
+time 219.448ns +/- 1.5%
+= refused: the nearest is 28 clocks: 223.978ns to 224.022ns
+
+clock 48000000Hz +/- 0.5%
+divide 1
+count 16..49
+rate 603073Hz +/- 25%
+= refused: the nearest is divide 1, count 49: 974.694kHz to 984.49kHz
+
+clock 125000000Hz +/- 5%
+divide 1
+count 187..300
+rate 716721Hz +/- 8%
+= refused: the nearest is divide 1, count 187: 635.027kHz to 701.872kHz
+
+clock 32000Hz +/- 0.5%
+clocks 1..31
+at least 2985343.992ns
+= refused: the longest is 31 clocks: 963.93us to 973.618us
+
+clock 48000000Hz +/- 0.2%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 2933.473ns +/- 1.5%
+= 140 clocks: 2.91084us to 2.92251us
+
+clock 16000000Hz +/- 0.1%
+clocks 4..64/4 96 128
+time 193.705ns..209.723ns
+= refused: the nearest is 4 clocks: 249.75ns to 250.25ns
+
+clock 125000000Hz +/- 2.9%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 775.884ns..832.922ns
+= 101 clocks: 785.228ns to 832.132ns
+
+clock 42500000Hz +/- 1.5%
+divide 1
+count 2..255
+rate 217497Hz +/- 2.0%
+= divide 1, count 195: 214.679kHz to 221.218kHz
+
+clock 32000Hz +/- 1%
+divide 2..24/2
+count 16..250
+rate 1718Hz +/- 1.5%
+= refused: the nearest is divide 2, count 16: 990Hz to 1.01kHz
+
+clock 40MHz
+can divide 1..16 seg1 2..16 seg2 1..8 jump 16
+bitrate 125kHz sample 75%..85%
+= divide 16, 20 quanta, 15 before the sample, jump 5: allows 0.98%, is off by 0.00%
+
+clock 170000000Hz +/- 0.1%
+divide 1..16
+count 2..20
+rate 1353738Hz +/- 1.5%
+= divide 7, count 18: 1.34786MHz to 1.35056MHz
+
+clock 8000000Hz +/- 0.01%
+divide 1 2 4 6 8 10 12 16
+count 16..282
+rate 60901Hz +/- 25%
+= divide 1, count 131: 61.0626kHz to 61.0748kHz
+
+clock 32768Hz +/- 0.5%
+divide 1/4
+count 16..19
+rate 7059Hz +/- 1.5%
+= refused: the nearest is divide 1/4, count 19: 6.86403kHz to 6.93302kHz
+
+clock 3562740Hz
+divide 1
+count 1..255
+rate 653169Hz +/- 50%
+= divide 1, count 6: 593.79kHz
+
+clock 48000000Hz
+divide 2..24/2
+count 16..17
+rate 2760739Hz..2913910Hz
+= refused: the nearest is divide 2, count 16: 1.5MHz
+
+clock 8000000Hz +/- 0.5%
+divide 2..24/2
+count 1..21
+rate 24699Hz +/- 2.5%
+= divide 18, count 18: 24.5679kHz to 24.8148kHz
+
+clock 178769861Hz
+clocks 13 14 16 20 28 44 76 140
+time 505.157ns..571.059ns
+= refused: the nearest is 76 clocks: 425.128ns
+
+clock 42500000Hz +/- 1%
+divide 1 8 64
+count 2..255
+rate 2147575Hz +/- 25%
+= divide 1, count 20: 2.10375MHz to 2.14625MHz
+
+clock 32768Hz +/- 1%
+divide 1
+count 1..93
+rate 347Hz +/- 8%
+= divide 1, count 93: 348.821Hz to 355.868Hz
+
+clock 16MHz +/- 0.8%
+can divide 1..16 seg1 2..16 seg2 1..16 jump 4
+bitrate 125kHz sample 50%..90%
+= divide 16, 8 quanta, 5 before the sample, jump 3: allows 1.49%, is off by 0.80%
+
+clock 8000000Hz +/- 0.01%
+divide 3..9
+count 2..256
+rate 15742Hz +/- 8%
+= divide 4, count 127: 15.7465kHz to 15.7496kHz
+
+clock 8000000Hz +/- 5%
+divide 1/4
+count 1..122
+rate 262074Hz +/- 2.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 16000000Hz +/- 5%
+clocks 1..31
+at least 180.368ns
+= 4 clocks: 238.095ns to 263.158ns
+
+clock 32768Hz +/- 0.5%
+divide 1
+count 1..255
+rate 2734Hz +/- 8%
+= divide 1, count 12: 2.71701kHz to 2.74432kHz
+
+clock 32000Hz +/- 1%
+divide 1
+count 2..17
+rate 229Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+clock 32768Hz +/- 0.5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 3042439.679ns
+= 247.5 clocks: 7.51552ms to 7.59106ms
+
+clock 16MHz +/- 1%
+can divide 1..16 seg1 2..16 seg2 1..8 jump 16
+bitrate 500kHz sample 60%..75%
+= divide 2, 16 quanta, 10 before the sample, jump 6: allows 1.49%, is off by 1.00%
+
+clock 119000265Hz +/- 0.5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 215.334ns
+= 26 clocks: 217.4ns to 219.585ns
+
+clock 125MHz
+clocks 1..31
+time 60.000ns..76.000ns
+= 9 clocks: 72ns
+
+clock 32768Hz +/- 0.5%
+divide 1 8 64
+count 2..93
+rate 14556Hz +/- 0.1%
+= refused: the clock alone is off by up to 0.50%
+
+clock 32768Hz +/- 0.01%
+clocks 13 14 16 20 28 44 76 140
+time 9771408.464ns +/- 8%
+= refused: the nearest is 140 clocks: 4.27203ms to 4.27289ms
+
+clock 48000000Hz +/- 0.5%
+clocks 13 14 16 20 28 44 76 140
+time 2460.968ns..2674.760ns
+= refused: the nearest is 140 clocks: 2.90216us to 2.93132us
+
+clock 32768Hz +/- 0.6%
+divide 1 2 4 6 8 10 12 16
+count 2..23
+rate 236Hz +/- 8%
+= divide 6, count 23: 236.025Hz to 238.874Hz
+
+clock 20MHz
+can divide 1..8 seg1 2..16 seg2 1..8 jump 1
+bitrate 1000kHz sample 70%..80%
+= divide 5, 4 quanta, 3 before the sample, jump 1: allows 0.98%, is off by 0.00%
+
+clock 16MHz
+can divide 1..16 seg1 2..40 seg2 2..8 jump 1
+bitrate 1000kHz sample 50%..90%
+= divide 2, 8 quanta, 4 before the sample, jump 1: allows 0.62%, is off by 0.00%
+
+clock 32000Hz +/- 0.01%
+divide 1 2 4 6 8 10 12 16
+count 16..17
+rate 987Hz +/- 8%
+= divide 2, count 16: 999.9Hz to 1.0001kHz
+
+clock 8000000Hz +/- 5%
+divide 3..9
+count 2..255
+rate 1738119Hz..1921673Hz
+= refused: the nearest is divide 3, count 2: 1.26667MHz to 1.4MHz
+
+clock 32768Hz +/- 0.5%
+divide 2..24/2
+count 1..255
+rate 64Hz +/- 25%
+= divide 4, count 128: 63.68Hz to 64.32Hz
+
+clock 173009300Hz +/- 0.9%
+divide 1 2 4 6 8 10 12 16
+count 1..256
+rate 169011Hz +/- 0.8%
+= refused: the clock alone is off by up to 0.90%
+
+clock 170000000Hz
+divide 2..24/2
+count 1..256
+rate 154866Hz..171440Hz
+= divide 8, count 130: 163.462kHz
+
+clock 32768Hz
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 513531.807ns
+= 24.5 clocks: 747.681us
+
+clock 170000000Hz
+divide 2 4 6 8
+count 16..41
+rate 586426Hz
+= divide 8, count 36: 590.278kHz
+
+clock 32768Hz +/- 0.5%
+divide 1
+count 1..147
+rate 222Hz +/- 2.5%
+= divide 1, count 147: 221.797Hz to 224.026Hz
+
+clock 32768Hz +/- 1.2%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 2716506.178ns..2931791.514ns
+= 92.5 clocks: 2.7894ms to 2.85716ms
+
+clock 24MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 2..16 jump 1
+bitrate 100kHz sample 70%..80%
+= divide 16, 15 quanta, 11 before the sample, jump 1: allows 0.33%, is off by 0.01%
+
+clock 170000000Hz
+divide 1/4
+count 1..255
+rate 12447129Hz
+= divide 1/4, count 55: 12.3636MHz
+
+clock 16000000Hz +/- 5%
+divide 1
+count 1..18
+rate 1743105Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 42500000Hz +/- 5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 13066.498ns..15278.915ns
+= refused: the nearest is 640.5 clocks: 14.3529us to 15.8638us
+
+clock 125000000Hz +/- 0.5%
+clocks 1..31
+at least 26.079ns
+= 4 clocks: 31.8408ns to 32.1608ns
+
+clock 32000Hz +/- 1%
+divide 2 4 6 8
+count 1..18
+rate 4627Hz +/- 1.7%
+= refused: the nearest is divide 2, count 4: 3.96kHz to 4.04kHz
+
+clock 42500000Hz +/- 1%
+divide 1 2 4 6 8 10 12 16
+count 2..256
+rate 591730Hz
+= divide 1, count 72: 584.375kHz to 596.181kHz
+
+clock 32000Hz +/- 2.5%
+clocks 4..64/4 96 128
+time 21021031.649ns +/- 2.7%
+= refused: the nearest is 128 clocks: 3.90244ms to 4.10256ms
+
+clock 32768Hz +/- 2.6%
+divide 1
+count 144..300
+rate 247Hz +/- 8%
+= refused: the nearest is divide 1, count 144: 221.639Hz to 233.472Hz
+
+clock 32768Hz +/- 5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 8589065.319ns +/- 2.5%
+= refused: the nearest is 280 clocks: 8.13802ms to 8.99465ms
+
+clock 8000000Hz +/- 5%
+clocks 13 14 16 20 28 44 76 140
+at least 339.744ns
+= 13 clocks: 1.54762us to 1.71053us
+
+clock 24MHz
+can divide 1..16 seg1 2..16 seg2 2..16 jump 1
+bitrate 973kHz sample 75%..90%
+= refused: no setting has this rate and its sample there
+
+clock 24MHz +/- 0.3%
+can divide 1..16 seg1 2..16 seg2 1..16 jump 16
+bitrate 100kHz sample 75%..90%
+= divide 12, 20 quanta, 15 before the sample, jump 5: allows 0.98%, is off by 0.30%
+
+clock 181904331Hz
+divide 1..16
+count 2..256
+rate 709577Hz +/- 2.5%
+= divide 1, count 256: 710.564kHz
+
+clock 16000000Hz +/- 1%
+clocks 4..64/4 96 128
+at least 191.795ns
+= 4 clocks: 247.525ns to 252.525ns
+
+clock 32768Hz
+clocks 1..31
+time 8488348.022ns..9914126.514ns
+= refused: the nearest is 31 clocks: 946.045us
+
+clock 8000000Hz +/- 0.5%
+clocks 1..31
+at least 3118.203ns
+= 26 clocks: 3.23383us to 3.26633us
+
+clock 8000000Hz +/- 1%
+divide 2 4 6 8
+count 1..255
+rate 2214917Hz +/- 2.2%
+= refused: the nearest is divide 2, count 2: 1.98MHz to 2.02MHz
+
+clock 16000000Hz
+divide 1/4
+count 1..219
+rate 1724291Hz +/- 25%
+= divide 1/4, count 37: 1.72973MHz
+
+clock 32000Hz +/- 0.01%
+divide 2..24/2
+count 2..255
+rate 2371Hz +/- 8%
+= divide 2, count 7: 2.28549kHz to 2.28594kHz
+
+clock 20MHz +/- 0.1%
+can divide 1..16 seg1 2..16 seg2 1..16 jump 1
+bitrate 250kHz sample 80%..85%
+= divide 16, 5 quanta, 4 before the sample, jump 1: allows 0.78%, is off by 0.10%
+
+clock 16000000Hz
+divide 1
+count 2..256
+rate 518923Hz +/- 2.5%
+= divide 1, count 31: 516.129kHz
+
+clock 32768Hz +/- 1%
+divide 1..16
+count 2..17
+rate 115Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+clock 125000000Hz +/- 0.3%
+divide 3..9
+count 2..102
+rate 189875Hz +/- 8%
+= divide 7, count 94: 189.4kHz to 190.54kHz
+
+clock 24MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 1
+bitrate 800kHz sample 60%..70%
+= divide 5, 6 quanta, 4 before the sample, jump 1: allows 0.83%, is off by 0.01%
+
+clock 16000000Hz +/- 1%
+divide 1 8 64
+count 16..18
+rate 112763Hz +/- 8%
+= divide 8, count 18: 110kHz to 112.222kHz
+
+clock 182808210Hz +/- 1%
+divide 8 16
+count 2..255
+rate 51874Hz +/- 2.5%
+= divide 16, count 220: 51.4148kHz to 52.4535kHz
+
+clock 24MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 1..8 jump 1
+bitrate 125kHz sample 70%..87.5%
+= refused: the best is divide 8, 24 quanta, 17 before the sample, jump 1: allows 0.21%, is off by 0.50%
+
+clock 16000000Hz +/- 0.6%
+clocks 1..31
+time 1540.664ns..1659.169ns
+= 26 clocks: 1.61531us to 1.63481us
+
+clock 8000000Hz +/- 1%
+divide 3..9
+count 2..129
+rate 61633Hz +/- 25%
+= divide 5, count 26: 60.9231kHz to 62.1538kHz
+
+clock 125000000Hz +/- 1.6%
+clocks 1..31
+time 25.359ns
+= refused: the nearest is 3 clocks: 23.622ns to 24.3902ns
+
+clock 8000000Hz
+divide 1..16
+count 2..256
+rate 140072Hz +/- 1.5%
+= divide 1, count 57: 140.351kHz
+
+clock 89840996Hz +/- 0.01%
+divide 3..9
+count 2..107
+rate 1740646Hz +/- 3.4%
+= divide 4, count 13: 1.72754MHz to 1.72788MHz
+
+clock 42500000Hz +/- 1.3%
+divide 3..9
+count 16..256
+rate 93630Hz +/- 1.5%
+= refused: the nearest is divide 3, count 151: 92.5993kHz to 95.0386kHz
+
+clock 48000000Hz +/- 0.5%
+clocks 1..31
+time 336.091ns +/- 8%
+= 16 clocks: 331.675ns to 335.008ns
+
+clock 48000000Hz
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 943.790ns..1017.638ns
+= 47 clocks: 979.167ns
+
+clock 32768Hz +/- 5%
+clocks 4..64/4 96 128
+at least 4025051.874ns
+= refused: the longest is 128 clocks: 3.72024ms to 4.11184ms
+
+clock 16000000Hz +/- 0.9%
+divide 2..24/2
+count 1..201
+rate 276742Hz +/- 2.5%
+= divide 2, count 29: 273.379kHz to 278.345kHz
+
+clock 170000000Hz +/- 5%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 1681.607ns..1880.010ns
+= refused: the nearest is 304 clocks: 1.70308us to 1.88235us
+
+clock 20MHz +/- 0.5%
+can divide 1..16 seg1 2..16 seg2 1..8 jump 1
+bitrate 764kHz sample 75%..90%
+= refused: the best is divide 2, 13 quanta, 10 before the sample, jump 1: allows 0.38%, is off by 1.19%
+
+clock 8MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 2..16 jump 4
+bitrate 800kHz sample 70%..87.5%
+= divide 1, 10 quanta, 7 before the sample, jump 3: allows 1.18%, is off by 0.50%
+
+clock 16MHz
+can divide 1..8 seg1 2..40 seg2 2..8 jump 4
+bitrate 800kHz sample 60%..87.5%
+= divide 2, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.00%
+
+clock 64329493Hz +/- 0.5%
+divide 1
+count 213..300
+rate 315807Hz +/- 8%
+= divide 1, count 213: 300.506kHz to 303.526kHz
+
+clock 16MHz
+clocks 1..31
+time 1250.000ns..1312.500ns
+= 21 clocks: 1.3125us
+
+clock 125000000Hz +/- 0.5%
+divide 1 8 64
+count 2..255
+rate 42794544Hz +/- 1.5%
+= refused: the nearest is divide 1, count 3: 41.4583MHz to 41.875MHz
+
+clock 16MHz +/- 0.1%
+can divide 1..8 seg1 2..16 seg2 2..8 jump 16
+bitrate 1000kHz sample 60%..90%
+= divide 1, 16 quanta, 10 before the sample, jump 6: allows 1.49%, is off by 0.10%
+
+clock 8000000Hz +/- 5%
+divide 1/4
+count 1..20
+rate 1541461Hz +/- 2.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 16000000Hz +/- 1.8%
+divide 1..16
+count 2..255
+rate 129911Hz +/- 8%
+= divide 1, count 123: 127.74kHz to 132.423kHz
+
+clock 170000000Hz
+divide 1 8 64
+count 1..204
+rate 103767Hz
+= divide 8, count 204: 104.167kHz
+
+clock 48000000Hz +/- 2.1%
+divide 8 16
+count 1..18
+rate 348137Hz +/- 1.0%
+= refused: the clock alone is off by up to 2.10%
+
+clock 125000000Hz +/- 5%
+divide 2 4 6 8
+count 1..122
+rate 481397Hz +/- 2.8%
+= refused: the clock alone is off by up to 5.00%
+
+clock 170000000Hz +/- 5%
+divide 3..9
+count 2..256
+rate 730101Hz
+= refused: the clock alone is off by up to 5.00%
+
+clock 111312725Hz +/- 0.01%
+divide 1
+count 16..22
+rate 1727674Hz +/- 8%
+= refused: the nearest is divide 1, count 22: 5.05916MHz to 5.06018MHz
+
+clock 32768Hz +/- 0.01%
+clocks 13 14 16 20 28 44 76 140
+time 19448725.851ns..21895299.388ns
+= refused: the nearest is 140 clocks: 4.27203ms to 4.27289ms
+
+clock 110454491Hz +/- 0.01%
+clocks 4..64/4 96 128
+time 27.816ns +/- 0.5%
+= refused: the nearest is 4 clocks: 36.2104ns to 36.2176ns
+
+clock 170000000Hz +/- 0.5%
+divide 1
+count 2..139
+rate 1226810Hz +/- 2.5%
+= divide 1, count 139: 1.21691MHz to 1.22914MHz
+
+clock 170000000Hz +/- 0.01%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 91.180ns
+= 16 clocks: 94.1082ns to 94.1271ns
+
+clock 170000000Hz +/- 0.01%
+divide 2 4 6 8
+count 2..21
+rate 10330141Hz +/- 2.5%
+= refused: the nearest is divide 2, count 8: 10.6239MHz to 10.6261MHz
+
+clock 63665760Hz
+divide 3..9
+count 2..220
+rate 1663660Hz +/- 8%
+= divide 3, count 13: 1.63246MHz
+
+clock 20MHz +/- 0.5%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 4
+bitrate 125kHz sample 50%..70%
+= divide 8, 20 quanta, 12 before the sample, jump 4: allows 1.00%, is off by 0.50%
+
+clock 32000Hz +/- 1%
+clocks 13 14 16 20 28 44 76 140
+time 20082358.812ns..20742610.814ns
+= refused: the nearest is 140 clocks: 4.33168ms to 4.41919ms
+
+clock 20MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 2..8 jump 16
+bitrate 1000kHz sample 50%..75%
+= divide 1, 20 quanta, 12 before the sample, jump 8: allows 1.59%, is off by 0.01%
+
+clock 42500000Hz +/- 0.01%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 65.035ns +/- 2.4%
+= refused: the nearest is 3 clocks: 70.5812ns to 70.5953ns
+
+clock 125000000Hz +/- 1.4%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 194.977ns
+= 47.5 clocks: 374.753ns to 385.396ns
+
+clock 125000000Hz +/- 0.01%
+divide 1..16
+count 1..255
+rate 301643Hz +/- 3.9%
+= divide 2, count 207: 301.902kHz to 301.963kHz
+
+clock 170000000Hz +/- 0.01%
+clocks 13 14 16 20 28 44 76 140
+time 312.925ns..325.176ns
+= refused: the nearest is 44 clocks: 258.798ns to 258.849ns
+
+clock 8000000Hz +/- 1%
+clocks 13 14 16 20 28 44 76 140
+time 11719.413ns
+= refused: the nearest is 76 clocks: 9.40594us to 9.59596us
+
+clock 48000000Hz +/- 1%
+divide 2 4 6 8
+count 2..23
+rate 1287489Hz..1317634Hz
+= refused: the nearest is divide 2, count 18: 1.32MHz to 1.34667MHz
+
+clock 42500000Hz +/- 1%
+divide 2 4 6 8
+count 2..21
+rate 970592Hz +/- 8%
+= divide 4, count 11: 956.25kHz to 975.568kHz
+
+clock 48000000Hz +/- 1%
+divide 1/4
+count 2..220
+rate 2290266Hz +/- 8%
+= divide 1/4, count 84: 2.26286MHz to 2.30857MHz
+
+clock 48000000Hz +/- 0.5%
+clocks 4..64/4 96 128
+time 6541.710ns
+= refused: the nearest is 128 clocks: 2.6534us to 2.68007us
+
+clock 7594188Hz
+divide 1
+count 1..255
+rate 1175291Hz +/- 50%
+= divide 1, count 7: 1.08488MHz
+
+clock 170000000Hz +/- 0.01%
+divide 8 16
+count 2..119
+rate 30102421Hz +/- 0.2%
+= refused: the nearest is divide 8, count 2: 10.6239MHz to 10.6261MHz
+
+clock 170000000Hz +/- 0.5%
+divide 8 16
+count 16..110
+rate 5311525Hz +/- 0.1%
+= refused: the clock alone is off by up to 0.50%
+
+clock 42500000Hz +/- 0.01%
+divide 1/4
+count 1..126
+rate 1764844Hz +/- 2.7%
+= divide 1/4, count 96: 1.77066MHz to 1.77101MHz
+
+clock 8000000Hz +/- 1%
+divide 1
+count 2..21
+rate 25531Hz +/- 3.6%
+= refused: the nearest is divide 1, count 21: 377.143kHz to 384.762kHz
+
+clock 125000000Hz
+divide 3..9
+count 16..123
+rate 951206Hz +/- 0.8%
+= divide 3, count 44: 946.97kHz
+
+clock 8000000Hz +/- 5%
+divide 8 16
+count 2..20
+rate 302265Hz +/- 1.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 16000000Hz +/- 0.01%
+divide 1 2 4 6 8 10 12 16
+count 2..109
+rate 77864Hz +/- 0.8%
+= divide 2, count 103: 77.6621kHz to 77.6777kHz
+
+clock 42500000Hz +/- 0.5%
+divide 1 2 4 6 8 10 12 16
+count 16..255
+rate 39547Hz..42282Hz
+= divide 6, count 173: 40.7394kHz to 41.1488kHz
+
+clock 68342276Hz
+divide 1
+count 1..255
+rate 12454668Hz +/- 35%
+= divide 1, count 6: 11.3904MHz
+
+clock 8000000Hz +/- 0.5%
+divide 1 2 4 6 8 10 12 16
+count 16..90
+rate 55918Hz +/- 2.5%
+= divide 2, count 72: 55.2778kHz to 55.8333kHz
+
+clock 40MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 1..16 jump 4
+bitrate 500kHz sample 50%..90%
+= divide 8, 10 quanta, 6 before the sample, jump 4: allows 1.59%, is off by 0.01%
+
+clock 125MHz
+clocks 1..31
+time 160.000ns..168.000ns
+= 21 clocks: 168ns
+
+clock 42500000Hz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 3179.612ns +/- 25%
+= 136 clocks: 3.16832us to 3.23232us
+
+clock 16MHz
+can divide 1..8 seg1 2..40 seg2 2..16 jump 16
+bitrate 125kHz sample 87.5%..90%
+= divide 4, 32 quanta, 28 before the sample, jump 4: allows 0.49%, is off by 0.00%
+
+clock 32768Hz +/- 0.3%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 479924.619ns..529753.730ns
+= 17 clocks: 517.247us to 520.36us
+
+clock 105583735Hz +/- 2.5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 24.076ns..27.316ns
+= refused: the nearest is 2.5 clocks: 23.1004ns to 24.285ns
+
+clock 57526266Hz +/- 5%
+divide 1..16
+count 2..269
+rate 53656Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 69287825Hz +/- 0.01%
+divide 1..16
+count 16..255
+rate 16985Hz
+= divide 16, count 255: 16.9806kHz to 16.984kHz
+
+clock 42500000Hz +/- 1%
+divide 1
+count 2..17
+rate 3016751Hz +/- 25%
+= divide 1, count 14: 3.00536MHz to 3.06607MHz
+
+clock 8MHz
+clocks 1..31
+time 2750.000ns..2875.000ns
+= 23 clocks: 2.875us
+
+clock 142606054Hz +/- 0.6%
+divide 1
+count 2..18
+rate 65890044Hz +/- 1.5%
+= refused: the nearest is divide 1, count 2: 70.8752MHz to 71.7308MHz
+
+clock 16MHz +/- 0.5%
+can divide 1..16 seg1 2..40 seg2 1..8 jump 4
+bitrate 125kHz sample 50%..75%
+= divide 16, 8 quanta, 5 before the sample, jump 3: allows 1.49%, is off by 0.50%
+
+clock 170000000Hz +/- 0.5%
+divide 1 2 4 6 8 10 12 16
+count 2..56
+rate 765768Hz
+= divide 6, count 37: 761.937kHz to 769.595kHz
+
+clock 48000000Hz +/- 0.01%
+divide 1..16
+count 1..255
+rate 17498Hz +/- 2.5%
+= divide 13, count 211: 17.4973kHz to 17.5008kHz
+
+clock 8000000Hz +/- 1.8%
+clocks 13 14 16 20 28 44 76 140
+at least 2864.072ns
+= 28 clocks: 3.43811us to 3.56415us
+
+clock 125000000Hz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 388.265ns +/- 3.1%
+= 47.5 clocks: 376.238ns to 383.838ns
+
+clock 32768Hz +/- 1%
+clocks 13 14 16 20 28 44 76 140
+time 9547089.309ns..10176417.435ns
+= refused: the nearest is 140 clocks: 4.23016ms to 4.31562ms
+
+clock 42500000Hz +/- 0.5%
+divide 1
+count 1..100
+rate 296672Hz +/- 0.7%
+= refused: the nearest is divide 1, count 100: 422.875kHz to 427.125kHz
+
+clock 32000Hz +/- 1.3%
+divide 8 16
+count 2..255
+rate 2233Hz +/- 0.1%
+= refused: the clock alone is off by up to 1.30%
+
+clock 170000000Hz +/- 5%
+divide 1..16
+count 16..255
+rate 332977Hz +/- 2.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 42500000Hz +/- 5%
+divide 2..24/2
+count 2..23
+rate 290060Hz +/- 1.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 32000Hz +/- 2.9%
+divide 3..9
+count 16..23
+rate 1996Hz +/- 1.5%
+= refused: the clock alone is off by up to 2.90%
+
+clock 16000000Hz +/- 0.01%
+divide 3..9
+count 1..23
+rate 168553Hz +/- 8%
+= divide 5, count 19: 168.404kHz to 168.438kHz
+
+clock 170000000Hz +/- 0.01%
+divide 2..24/2
+count 1..90
+rate 1136064Hz +/- 8%
+= divide 2, count 75: 1.13322MHz to 1.13345MHz
+
+clock 8000000Hz +/- 0.8%
+divide 2 4 6 8
+count 2..31
+rate 65475Hz +/- 2.5%
+= divide 4, count 31: 64kHz to 65.0323kHz
+
+clock 659520Hz
+divide 1
+count 1..255
+rate 274800Hz +/- 50%
+= divide 1, count 3: 219.84kHz
+
+clock 8000000Hz +/- 2.4%
+divide 1 8 64
+count 2..30
+rate 1003500Hz
+= refused: the clock alone is off by up to 2.40%
+
+clock 32768Hz +/- 0.2%
+divide 1 8 64
+count 16..22
+rate 213Hz +/- 0.5%
+= refused: the nearest is divide 8, count 19: 215.148Hz to 216.01Hz
+
+clock 8000000Hz
+divide 1..16
+count 2..255
+rate 3936Hz +/- 1.5%
+= divide 8, count 254: 3.93701kHz
+
+clock 16MHz +/- 0.005%
+can divide 1..8 seg1 2..16 seg2 1..16 jump 16
+bitrate 764kHz sample 75%..87.5%
+= divide 1, 21 quanta, 16 before the sample, jump 5: allows 0.93%, is off by 0.28%
+
+clock 42500000Hz +/- 5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 1198.180ns +/- 8%
+= refused: the nearest is 47.5 clocks: 1.06443us to 1.17647us
+
+clock 8000000Hz
+clocks 13 14 16 20 28 44 76 140
+time 6626.812ns +/- 25%
+= 44 clocks: 5.5us
+
+clock 32768Hz +/- 0.5%
+divide 1 8 64
+count 2..256
+rate 128Hz +/- 25%
+= divide 1, count 256: 127.36Hz to 128.64Hz
+
+clock 32000Hz +/- 5%
+divide 1 8 64
+count 1..255
+rate 16Hz +/- 25%
+= divide 8, count 250: 15.2Hz to 16.8Hz
+
+clock 48000000Hz +/- 2.9%
+divide 1
+count 136..300
+rate 373853Hz +/- 8%
+= refused: the nearest is divide 1, count 136: 342.706kHz to 363.176kHz
+
+clock 42500000Hz +/- 1.6%
+divide 8 16
+count 1..18
+rate 1870609Hz +/- 8%
+= divide 8, count 3: 1.7425MHz to 1.79917MHz
+
+clock 2756280Hz
+divide 1
+count 1..255
+rate 620163Hz +/- 50%
+= divide 1, count 5: 551.256kHz
+
+clock 16000000Hz +/- 5%
+divide 8 16
+count 2..255
+rate 2526538Hz +/- 3.2%
+= refused: the clock alone is off by up to 5.00%
+
+clock 159068631Hz +/- 0.01%
+clocks 4..64/4 96 128
+time 3925.893ns
+= refused: the nearest is 128 clocks: 804.604ns to 804.765ns
+
+clock 170000000Hz +/- 1%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 1692.654ns..1944.861ns
+= refused: the nearest is 247.5 clocks: 1.44147us to 1.47059us
+
+clock 16000000Hz +/- 0.5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 1635.103ns
+= 47.5 clocks: 2.95398us to 2.98367us
+
+clock 40MHz +/- 0.005%
+can divide 1..16 seg1 2..16 seg2 2..16 jump 1
+bitrate 500kHz sample 50%..70%
+= divide 16, 5 quanta, 3 before the sample, jump 1: allows 0.79%, is off by 0.01%
+
+clock 16000000Hz +/- 0.5%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 19198.499ns +/- 0.6%
+= refused: the nearest is 247.5 clocks: 15.3918us to 15.5465us
+
+clock 16MHz +/- 0.005%
+can divide 1..8 seg1 2..40 seg2 2..8 jump 1
+bitrate 800kHz sample 75%..85%
+= divide 2, 10 quanta, 8 before the sample, jump 1: allows 0.50%, is off by 0.01%
+
+clock 1017143Hz
+divide 1
+count 1..255
+rate 185499Hz +/- 35%
+= divide 1, count 6: 169.524kHz
+
+clock 52047315Hz +/- 1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 900.872ns +/- 0.6%
+= refused: the nearest is 47 clocks: 894.084ns to 912.146ns
+
+clock 125000000Hz +/- 0.01%
+divide 3..9
+count 16..256
+rate 71595Hz
+= divide 9, count 194: 71.5851kHz to 71.5994kHz
+
+clock 8000000Hz +/- 0.5%
+divide 1/4
+count 2..21
+rate 1730908Hz +/- 0.5%
+= refused: the nearest is divide 1/4, count 19: 1.67579MHz to 1.69263MHz
+
+clock 129876806Hz
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 2297.660ns..2609.447ns
+= 320 clocks: 2.46387us
+
+clock 42500000Hz +/- 0.5%
+clocks 13 14 16 20 28 44 76 140
+time 2861.123ns +/- 25%
+= 140 clocks: 3.27773us to 3.31067us
+
+clock 170000000Hz
+divide 2 4 6 8
+count 2..187
+rate 65001Hz +/- 2.5%
+= refused: the nearest is divide 8, count 187: 113.636kHz
+
+clock 8000000Hz +/- 0.5%
+divide 1/4
+count 16..23
+rate 1550848Hz +/- 3.1%
+= divide 1/4, count 21: 1.51619MHz to 1.53143MHz
+
+clock 170000000Hz +/- 5%
+divide 1
+count 1..99
+rate 1589397Hz +/- 8%
+= refused: the nearest is divide 1, count 99: 1.63131MHz to 1.80303MHz
+
+clock 16000000Hz
+divide 2..24/2
+count 1..241
+rate 1203286Hz +/- 3.9%
+= refused: the nearest is divide 2, count 7: 1.14286MHz
+
+clock 48000000Hz +/- 5%
+divide 1
+count 1..298
+rate 151131Hz +/- 8%
+= refused: the nearest is divide 1, count 298: 153.02kHz to 169.128kHz
+
+clock 125000000Hz +/- 2.9%
+divide 1
+count 261..300
+rate 480459Hz +/- 8%
+= divide 1, count 261: 465.038kHz to 492.816kHz
+
+clock 48000000Hz +/- 5%
+divide 1/4
+count 2..21
+rate 54150634Hz
+= refused: the clock alone is off by up to 5.00%
+
+# duties take the smallest divider: the most steps
+clock 170MHz +/- 1%
+divide 1..400
+count 2..65535
+pwm 20kHz
+= divide 1, count 8500: 19.8kHz to 20.2kHz
+
+# 600 Hz: 56,667 steps, and not 673 for a millionth
+clock 170MHz +/- 1%
+divide 1..400
+count 2..65535
+pwm 600Hz
+= divide 5, count 56667: 593.997Hz to 605.996Hz
+
+# the counter of duties ends at 65,535, or 100% would need one more than the register holds: so a divider more
+clock 170MHz +/- 1%
+divide 1..400
+count 2..65535
+pwm 2594Hz
+= divide 2, count 32768: 2.56805kHz to 2.61993kHz
+
+# the same with a divider
+clock 170MHz +/- 1%
+divide 1..400
+count 2..65535
+pwm 1297Hz
+= divide 3, count 43691: 1.28402kHz to 1.30996kHz
+
+# pulses for a servo
+clock 170MHz +/- 1%
+divide 1..400
+count 2..65535
+pwm 50Hz
+= divide 52, count 65385: 49.4997Hz to 50.4997Hz
+
+clock 170MHz +/- 1%
+divide 1..400
+count 2..65535
+pwm 1kHz
+= divide 3, count 56667: 989.994Hz to 1.00999kHz
+
+# counting up and down: a period is two times the count
+clock 170MHz +/- 1%
+divide 2..800/2
+count 1..65534
+pwm 20kHz +/- 1.5%
+= divide 2, count 4250: 19.8kHz to 20.2kHz
+
+clock 170MHz +/- 1%
+divide 2..800/2
+count 1..65534
+pwm 20kHz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+# a slice of the RP2040 with whole dividers, for a broken one makes periods of two lengths
+clock 125MHz +/- 0.005%
+divide 1..255
+count 2..65535
+pwm 1500Hz
+= divide 2, count 41667: 1.49991kHz to 1.50006kHz
+
+# timer 1 of an Uno, up and down
+clock 16MHz +/- 0.5%
+divide 2 16 128 512 2048
+count 1..65534
+pwm 1kHz
+= divide 2, count 8000: 995Hz to 1.005kHz
+
+clock 16MHz +/- 0.5%
+divide 2 16 128 512 2048
+count 1..65534
+pwm 50Hz
+= divide 16, count 20000: 49.75Hz to 50.25Hz
+
+# a clock whose band is not even
+clock 170MHz -1.85% +1.55%
+divide 1..400
+count 2..65535
+pwm 20kHz +/- 1.5%
+= refused: the clock alone is off by up to 1.85%
+
+clock 170MHz -1.85% +1.55%
+divide 1..400
+count 2..65535
+pwm 20kHz
+= divide 1, count 8500: 19.63kHz to 20.31kHz
+
+clock 170MHz -1.55% +1.85%
+divide 1..400
+count 2..65535
+rate 20kHz +/- 1.8%
+= divide 1, count 8505: 19.6784kHz to 20.358kHz
+
+# the slow oscillator: only its ends are given
+clock 29.5kHz..34kHz
+divide 1 2 4 8 16 32 64 128
+count 2..256
+rate 1kHz +/- 8%
+= divide 1, count 32: 921.875Hz to 1.0625kHz
+
+clock 29.5kHz..34kHz
+divide 1 2 4 8 16 32 64 128
+count 2..256
+rate 1kHz +/- 7%
+= refused: the clock alone is off by up to 7.09%
+
+# an Uno has a ceramic resonator: 115,200 baud are out of reach
+clock 16MHz +/- 0.5%
+divide 8 16
+count 1..4096
+rate 115200Hz +/- 2.5%
+= refused: the nearest is divide 8, count 17: 117.059kHz to 118.235kHz
+
+clock 16MHz +/- 0.5%
+divide 8 16
+count 1..4096
+rate 115200Hz +/- 2.7%
+= divide 8, count 17: 117.059kHz to 118.235kHz
+
+clock 16MHz +/- 0.5%
+divide 8 16
+count 1..4096
+rate 9600Hz
+= divide 8, count 208: 9.56731kHz to 9.66346kHz
+
+# an interval holds its own ends
+clock 170MHz +/- 1%
+divide 1..16
+count 2..65535
+pwm 20kHz +/- 1%
+= divide 1, count 8500: 19.8kHz to 20.2kHz
+
+clock 170MHz +/- 1%
+divide 1..16
+count 2..65535
+rate 20kHz +/- 1%
+= divide 1, count 8500: 19.8kHz to 20.2kHz
+
+clock 170MHz +/- 2%
+divide 1..16
+count 2..65535
+pwm 20kHz +/- 2%
+= divide 1, count 8500: 19.6kHz to 20.4kHz
+
+clock 170MHz +/- 2%
+divide 1..16
+count 2..65535
+rate 20kHz +/- 2%
+= divide 1, count 8500: 19.6kHz to 20.4kHz
+
+clock 170MHz +/- 3%
+divide 1..16
+count 2..65535
+pwm 20kHz +/- 3%
+= divide 1, count 8500: 19.4kHz to 20.6kHz
+
+clock 170MHz +/- 3%
+divide 1..16
+count 2..65535
+rate 20kHz +/- 3%
+= divide 1, count 8500: 19.4kHz to 20.6kHz
+
+clock 170MHz +/- 1.5%
+divide 2..32/2
+count 1..65535
+rate 20kHz +/- 1.5%
+= divide 2, count 4250: 19.7kHz to 20.3kHz
+
+# a least time that is met exactly is long enough
+clock 49MHz
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 0.5us
+= 24.5 clocks: 500ns
+
+clock 170MHz
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 100ns
+= 17 clocks: 100ns
+
+clock 1MHz
+clocks 1..31
+at least 7us
+= 7 clocks: 7us
+
+clock 8MHz
+clocks 1..31
+at least 1us
+= 8 clocks: 1us
+
+clock 2MHz
+clocks 1..31
+at least 12us
+= 24 clocks: 12us
+
+clock 40MHz
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 0.3125us
+= 12.5 clocks: 312.5ns
+
+clock 10MHz
+clocks 1..31
+at least 0.9us
+= 9 clocks: 900ns
+
+clock 42500000Hz -0.9% +1%
+divide 1 8 64
+count 16..255
+rate 109757Hz +/- 25%
+= divide 8, count 48: 109.681kHz to 111.784kHz
+
+clock 8000000Hz -0.4% +0%
+divide 1 2 4 6 8 10 12 16
+count 1..17
+rate 4524584Hz +/- 0.5%
+= refused: the nearest is divide 1, count 2: 3.984MHz to 4MHz
+
+clock 170000000Hz -1.85% +1.55%
+divide 1 8 64
+count 1..255
+rate 52456798Hz +/- 0.7%
+= refused: the clock alone is off by up to 1.85%
+
+clock 131092326Hz -1.85% +1.55%
+divide 1..16
+count 2..181
+pwm 7715430Hz +/- 2.5%
+= divide 1, count 17: 7.56865MHz to 7.83084MHz
+
+clock 8000000Hz -0.5% +1%
+divide 1
+count 1..208
+rate 35294Hz +/- 8%
+= refused: the nearest is divide 1, count 208: 38.2692kHz to 38.8462kHz
+
+clock 125000000Hz -0.8% +2%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 25.519ns
+= 6.5 clocks: 50.9804ns to 52.4194ns
+
+clock 8000000Hz -1.85% +1.55%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 17612.137ns
+= 144 clocks: 17.7253us to 18.3393us
+
+clock 42500000Hz +/- 5%
+divide 1 8 64
+count 1..21
+pwm 2868110Hz +/- 0.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 32000Hz -1.85% +1.55%
+divide 1
+count 2..215
+pwm 149Hz +/- 0.9%
+= refused: the clock alone is off by up to 1.85%
+
+clock 32000Hz
+divide 8 16
+count 2..193
+pwm 83Hz +/- 0.5%
+= divide 8, count 48: 83.3333Hz
+
+clock 48000000Hz -1.85% +1.55%
+divide 2 4 6 8
+count 2..256
+rate 476897Hz +/- 2.8%
+= divide 2, count 50: 471.12kHz to 487.44kHz
+
+clock 14720000Hz..17280000Hz
+clocks 4..64/4 96 128
+time 2731.371ns..3272.175ns
+= 48 clocks: 2.77778us to 3.26087us
+
+clock 48000000Hz -0.3% +2%
+divide 2 4 6 8
+count 2..121
+rate 57175Hz +/- 8%
+= divide 8, count 105: 56.9714kHz to 58.2857kHz
+
+clock 15200000Hz..16800000Hz
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 16440.669ns..17118.267ns
+= refused: the nearest is 272 clocks: 16.1905us to 17.8947us
+
+clock 32768Hz -0.9% +1%
+divide 3..9
+count 2..256
+pwm 32Hz +/- 0.8%
+= refused: the clock alone is off by up to 1.00%
+
+clock 32768Hz -1.85% +1.55%
+divide 1 2 4 6 8 10 12 16
+count 1..255
+pwm 34Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.85%
+
+clock 16000000Hz -1.85% +1.55%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 36700.354ns..43131.264ns
+= 640.5 clocks: 39.4202us to 40.7858us
+
+clock 7840000Hz..8160000Hz
+divide 8 16
+count 2..255
+pwm 57483Hz +/- 0.6%
+= refused: the clock alone is off by up to 2.00%
+
+clock 42500000Hz -1.85% +1.55%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 68.599ns
+= refused: the nearest is 2.5 clocks: 57.9257ns to 59.9323ns
+
+clock 48000000Hz -1.85% +1.55%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 1134.528ns
+= 92.5 clocks: 1.89767us to 1.96341us
+
+clock 161500000Hz..178500000Hz
+divide 8 16
+count 2..256
+pwm 84187Hz +/- 0.4%
+= refused: the clock alone is off by up to 5.00%
+
+clock 170000000Hz -1.85% +1.55%
+divide 8 16
+count 2..256
+pwm 394100Hz +/- 8%
+= divide 8, count 54: 386.238kHz to 399.618kHz
+
+clock 16000000Hz -0.7% +1%
+clocks 4..64/4 96 128
+at least 43564.063ns
+= refused: the longest is 128 clocks: 7.92079us to 8.05639us
+
+clock 32000Hz -0.8% +0%
+divide 2..24/2
+count 2..256
+rate 130Hz..146Hz
+= divide 2, count 116: 136.828Hz to 137.931Hz
+
+clock 16000000Hz -1.85% +1.55%
+divide 1
+count 16..255
+pwm 911828Hz +/- 1.5%
+= refused: the clock alone is off by up to 1.85%
+
+clock 170000000Hz -1.85% +1.55%
+divide 8 16
+count 2..238
+pwm 677078Hz
+= refused: the nearest is divide 8, count 31: 672.802kHz to 696.109kHz
+
+clock 32768Hz -0.3% +2%
+divide 8 16
+count 2..256
+rate 8Hz +/- 25%
+= divide 16, count 256: 7.976Hz to 8.16Hz
+
+clock 30475Hz..35061Hz
+divide 1 2 4 6 8 10 12 16
+count 16..256
+rate 49Hz +/- 2.1%
+= refused: the clock alone is off by up to 7.00%
+
+clock 42500000Hz -1.85% +1.55%
+divide 8 16
+count 16..256
+pwm 20470Hz..21383Hz
+= divide 8, count 254: 20.5284kHz to 21.2395kHz
+
+clock 8000000Hz -1.85% +1.55%
+clocks 13 14 16 20 28 44 76 140
+time 15553.981ns..15944.590ns
+= refused: the nearest is 140 clocks: 17.2329us to 17.8299us
+
+clock 17589730Hz -0.2% +1%
+divide 1..16
+count 16..195
+pwm 66871Hz +/- 8%
+= divide 2, count 132: 66.4945kHz to 67.294kHz
+
+clock 32768Hz -1.85% +1.55%
+divide 1 8 64
+count 16..256
+pwm 783Hz
+= refused: the nearest is divide 1, count 42: 765.757Hz to 792.283Hz
+
+clock 8000000Hz -0.6% +1%
+clocks 4..64/4 96 128
+at least 37166.493ns
+= refused: the longest is 128 clocks: 15.8416us to 16.0966us
+
+clock 125000000Hz +/- 5%
+divide 3..9
+count 1..23
+pwm 34037736Hz +/- 1.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 48000000Hz -1.85% +1.55%
+clocks 4..64/4 96 128
+at least 5995.208ns
+= refused: the longest is 128 clocks: 2.62596us to 2.71693us
+
+clock 32000Hz -0.3% +2%
+divide 3..9
+count 2..18
+rate 1737Hz +/- 0.5%
+= refused: the clock alone is off by up to 2.00%
+
+clock 32768Hz +/- 5%
+divide 1 8 64
+count 2..255
+pwm 12008Hz +/- 1.3%
+= refused: the clock alone is off by up to 5.00%
+
+clock 125000000Hz +/- 1%
+divide 3..9
+count 2..23
+pwm 9017189Hz +/- 0.5%
+= refused: the clock alone is off by up to 1.00%
+
+clock 170000000Hz -0.2% +0%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+at least 3697.781ns
+= 640.5 clocks: 3.76765us to 3.7752us
+
+clock 32768Hz -0.7% +1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 3909513.898ns +/- 1.6%
+= 128 clocks: 3.86757ms to 3.93379ms
+
+clock 16000000Hz -0.3% +2%
+divide 8 16
+count 2..21
+pwm 251951Hz..259602Hz
+= refused: the nearest is divide 8, count 8: 249.25kHz to 255kHz
+
+clock 125000000Hz +/- 5%
+divide 3..9
+count 2..255
+pwm 5198107Hz +/- 2.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 42500000Hz -0.2% +0%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+at least 1293.463ns
+= 55 clocks: 1.29412us to 1.29671us
+
+clock 4198445Hz +/- 1%
+divide 1 2 4 6 8 10 12 16
+count 16..197
+pwm 251779Hz +/- 1.5%
+= refused: the nearest is divide 1, count 17: 244.498kHz to 249.437kHz
+
+clock 32000Hz +/- 1%
+divide 2..24/2
+count 16..125
+pwm 128Hz +/- 1.5%
+= divide 2, count 125: 126.72Hz to 129.28Hz
+
+clock 32768Hz +/- 2.8%
+divide 1/4
+count 1..256
+pwm 512Hz +/- 1.1%
+= refused: the clock alone is off by up to 2.80%
+
+clock 132964692Hz +/- 0.01%
+divide 1 8 64
+count 2..101
+pwm 1596140Hz +/- 8%
+= divide 1, count 83: 1.60182MHz to 1.60214MHz
+
+clock 42500000Hz +/- 0.01%
+divide 1..16
+count 2..256
+pwm 41556Hz +/- 1.5%
+= divide 4, count 256: 41.4998kHz to 41.5081kHz
+
+clock 30080Hz..33920Hz
+divide 2..24/2
+count 2..18
+pwm 619Hz..652Hz
+= refused: the clock alone is off by up to 6.00%
+
+clock 32000Hz -0.3% +1%
+divide 1
+count 2..256
+rate 994Hz +/- 8%
+= divide 1, count 32: 997Hz to 1.01kHz
+
+clock 8000000Hz -0.7% +1%
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 2832.031ns..3141.846ns
+= 24 clocks: 2.9703us to 3.02115us
+
+clock 7876555Hz +/- 2.3%
+divide 1/4
+count 1..17
+pwm 1768176Hz +/- 8%
+= divide 1/4, count 17: 1.81068MHz to 1.89593MHz
+
+clock 32000Hz -1.85% +1.55%
+clocks 13 14 16 20 28 44 76 140
+at least 1698611.832ns
+= 76 clocks: 2.33875ms to 2.41977ms
+
+clock 15200000Hz..16800000Hz
+clocks 0..127 128..254/2 256..504/8 512..1008/16
+time 15867.255ns..17979.997ns
+= 272 clocks: 16.1905us to 17.8947us
+
+clock 8000000Hz -1.85% +1.55%
+clocks 1..31
+time 345.447ns +/- 0.5%
+= refused: the nearest is 3 clocks: 369.276ns to 382.068ns
+
+clock 170000000Hz
+divide 1..16
+count 1..255
+pwm 41544Hz +/- 8%
+= divide 15, count 255: 44.4444kHz
+
+clock 8000000Hz +/- 0.01%
+divide 1 8 64
+count 16..20
+pwm 413360Hz +/- 0.7%
+= refused: the nearest is divide 1, count 19: 421.011kHz to 421.095kHz
+
+clock 32768Hz +/- 5%
+divide 1 8 64
+count 1..244
+pwm 55Hz +/- 2.5%
+= refused: the clock alone is off by up to 5.00%
+
+clock 7920000Hz..8080000Hz
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 13363.823ns +/- 0.5%
+= refused: the nearest is 92.5 clocks: 11.448us to 11.6793us
+
+clock 32768Hz -0.8% +0%
+clocks 2.5 6.5 12.5 24.5 47.5 92.5 247.5 640.5
+time 90599.335ns..100177.941ns
+= refused: the nearest is 2.5 clocks: 76.2939us to 76.9092us
+
+clock 16000000Hz -0.4% +1%
+divide 1 2 4 6 8 10 12 16
+count 2..227
+pwm 39179Hz +/- 1.5%
+= divide 2, count 204: 39.0588kHz to 39.6078kHz
+
+clock 42500000Hz +/- 0.5%
+divide 2..24/2
+count 1..256
+pwm 12105Hz..13041Hz
+= divide 14, count 241: 12.5333kHz to 12.6593kHz
+
+# the counter would end beside the rate: a divider more
+clock 170MHz +/- 0.005%
+divide 1..400
+count 2..65535
+pwm 50Hz
+= divide 52, count 65385: 49.9972Hz to 50.0022Hz
+
+clock 125MHz +/- 0.003%
+divide 1..255
+count 2..65535
+pwm 50Hz
+= divide 39, count 64103: 49.9982Hz to 50.0012Hz
+
+clock 125MHz +/- 0.003%
+divide 1..255
+count 2..65535
+pwm 100Hz
+= divide 20, count 62500: 99.997Hz to 100.003Hz
+
+clock 170MHz +/- 0.005%
+divide 1..400
+count 2..65535
+pwm 333Hz
+= divide 8, count 63814: 332.982Hz to 333.016Hz
+
+clock 16MHz +/- 0.005%
+divide 2 16 128 512 2048
+count 2..65534
+pwm 50Hz
+= divide 16, count 20000: 49.9975Hz to 50.0025Hz
+
+clock 170MHz +/- 0.005%
+divide 1..400
+count 2..65535
+pwm 2594Hz
+= divide 2, count 32768: 2.59386kHz to 2.59412kHz
+
+clock 170MHz +/- 0.005%
+divide 1..400
+count 2..65535
+pwm 2594Hz +/- 0.01%
+= divide 2, count 32768: 2.59386kHz to 2.59412kHz
+
+# no divider has its nearest count inside the counter: then the end of the counter is good enough
+clock 16MHz
+divide 1
+count 2..255
+pwm 62250Hz
+= divide 1, count 255: 62.7451kHz
+
+clock 16MHz
+divide 1
+count 2..255
+pwm 62000Hz
+= divide 1, count 255: 62.7451kHz
+
+clock 1MHz
+divide 1 2
+count 2..100
+pwm 4950Hz
+= divide 2, count 100: 5kHz
+
+clock 8000000Hz +/- 5%
+divide 8 16
+count 16..74
+pwm 79316Hz +/- 25%
+= refused: the nearest is divide 8, count 16: 59.375kHz to 65.625kHz
+
+clock 32000Hz +/- 1%
+divide 1..16
+count 16..20
+pwm 216Hz +/- 2.5%
+= refused: the nearest is divide 8, count 19: 208.421Hz to 212.632Hz
+
+clock 170000000Hz +/- 0.01%
+divide 2 4 6 8
+count 16..21
+pwm 8474878Hz..9177247Hz
+= refused: the nearest is divide 2, count 16: 5.31197MHz to 5.31303MHz
+
+clock 170000000Hz
+divide 8 16
+count 16..18
+pwm 1145198Hz +/- 8%
+= divide 8, count 18: 1.18056MHz
+
+clock 16000000Hz +/- 0.1%
+divide 3..9
+count 16..18
+pwm 228981Hz +/- 1.3%
+= refused: the nearest is divide 4, count 17: 235.059kHz to 235.529kHz
+
+clock 158029996Hz +/- 2.1%
+divide 3..9
+count 16..255
+pwm 3849882Hz..4052530Hz
+= refused: the nearest is divide 3, count 16: 3.22315MHz to 3.36143MHz
+
+clock 8000000Hz -0.7% +2%
+divide 8 16
+count 16..255
+pwm 243163Hz +/- 25%
+= refused: the nearest is divide 8, count 16: 62.0625kHz to 63.75kHz

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25611_hyst_point_too_far/
+schema = 1
+code = "Q25611"
+slug = "hyst_point_too_far"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "quartzite/1.0/04b_debounce_and_hyst.md"
+message_contains = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q31105_read_without_eos__every_task/
+schema = 1
+code = "Q31105"
+slug = "read_without_eos"
+status = "stub"
+emitter = "quartzite"
+stage = 3
+tier = "v0"
+section = "quartzite/1.0/09a_readings.md"
+message_contains = []

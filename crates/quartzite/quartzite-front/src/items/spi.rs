@@ -11,7 +11,7 @@
 //! fail closed, in this order:
 //!
 //! - an argument but `sck:` and `max:`, or one written twice: not built, by name;
-//! - no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`: `Q07009 hardware_absent`;
+//! - no `sck:`: `Q07208 sck_missing`; no `max:`: `Q07009 hardware_absent`;
 //! - `sck:` above `max:`, before any rounding: `Q03512 elec_spi_clock_above_max`;
 //! - a block without `start_spi`, `spi_cfg` or the `divide` entry of its divisor parameter, and a
 //!   kernel clock the board does not state: `Q07009`;

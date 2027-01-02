@@ -94,8 +94,8 @@ kernel	for	K	clause	test|fault|inrush:|barrier	-	-	-	`test <name> for <subject>`
 kernel	runs	K	clause	test	-	-	-	`runs [<levels>]`: the levels (`sim`, `twin`, `bench`) a test runs at; `proof` and `field` may not be written (`T50101 level_cannot_run`)	guessable		lithos 3	v0	-
 kernel	forall	K	clause	-	-	-	-	`forall x: Domain` in a test header, or `forall x in d { }` in its body: the test runs for every value; a claim quantifies with `over`	guessable		lithos 3	v0	-
 kernel	expects	K	clause	test	-	-	-	`expects <slug>`: the test is a fixture that expects the named diagnostic or fault	guessable		lithos 3	v0	-
-kernel	skip	K	clause	-	-	-	-	`skip assumed(slug, because: "..", expires: "..")`: a counted waiver not to run the test; bare `skip` is `T10101 skip_unwaived`	guessable		lithos 3	v0	-
-kernel	expect	K	clause	step	-	-	-	`expect <name>: ..`: a named expectation inside a test; the name is the report row (unnamed is `T10102 unnamed_expect`)	guessable		lithos 3	v0	-
+kernel	skip	K	clause	-	-	-	-	`skip assumed(slug, because: "..", expires: "..")`: a counted waiver not to run the test; bare `skip` is `T10101 skip_without_waiver`	guessable		lithos 3	v0	-
+kernel	expect	K	clause	step	-	-	-	`expect <name>: ..`: a named expectation inside a test; the name is the report row (unnamed is `T10102 expect_without_name`)	guessable		lithos 3	v0	-
 kernel	conforms	K	clause	-	-	-	-	relation in an expectation: the observed value lies inside the band a result's `predicts` line states	guessable		lithos 3	v0	-
 kernel	matches	K	clause	-	-	-	-	relation in an expectation: a captured trace equals a declared wave (`bus.wave matches Bno055.init.wave`)	guessable		lithos 3	v0	-
 kernel	fault	K	clause	interface	-	-	-	a typed fault injection step	guessable		lithos 3	v0	-
@@ -115,7 +115,7 @@ kernel	interface	K	clause	-	-	-	-	the observables list of a plant (cuprite, hema
 kernel	latent	K	clause	-	-	-	-	a hidden world variable a test draws from a distribution (`latent vbat: V = uniform(3.0Vdc..=4.2Vdc);`)	guessable		lithos 3	v0	-
 kernel	probe	K	clause	-	-	-	-	a named point a test reads, on a board net or written by firmware	guessable		lithos 3	v0	-
 kernel	seed	K	clause	-	-	-	-	the scenario random seed: a test's own `seed` wins over the suite's, then `--seed` (11.2)	guessable		lithos 3	v0	-
-kernel	duration	K	clause	-	-	-	-	the run length of a test; a temporal expectation with no duration or other bound is `T10103 test_unbounded`	guessable		lithos 3	v0	-
+kernel	duration	K	clause	-	-	-	-	the run length of a test; a temporal expectation with no duration or other bound is `T10103 duration_missing`	guessable		lithos 3	v0	-
 kernel	compare	K	clause	-	-	-	-	a ladder print line, one per `compares[]` entry (`compare b2b bitexact <observable> ref <rung>`, lithos 11.10); no source clause spells it	guessable		lithos 3	v0	-
 kernel	bitexact	K	clause	test	-	-	-	comparison mode: the two runs agree bit for bit (fixed-point back-to-back)	guessable		lithos 3	v0	-
 quartzite	var	P	head	-	-	-	-	mutable binding	guessable		quartzite 2.4	v0	named
@@ -431,8 +431,8 @@ cuprite	push_pull	T	type	-	-	-	-	net type: one active driver sets both levels	we
 cuprite	inherited	T	type	-	-	-	-	net type inside a module: the net outside the port says the type (`net d: inherited { din.sig, c.i }`)	guessable		cuprite 7.3	v0	-
 cuprite	analog	T	type	-	-	-	-	net type: a net of passive or analog pins with no logic driver	weak		cuprite 7.3	v0	-
 cuprite	strap	T	type	-	-	-	-	net type: a net holding a pin at a fixed level by a pull resistor (boot pins, board identity)	weak		cuprite 7.3	v0	-
-cuprite	as	C	clause	net member	-	-	-	`<pin> as <function>` on a membership line: the pin's alternate function, a row of the part's pin-mux table (`C52201 af_illegal`)	guessable	alt|af	cuprite 7.3	v0	-
-cuprite	pull	C	clause	net member	call	-	-	`as <row> pull(up|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81)	guessable		cuprite 7.3	v0	-
+cuprite	as	C	clause	net member	-	-	-	`<pin> as <function>` on a membership line: the pin's alternate function, a row of the part's pin-mux table (`C52201 pin_function_missing`)	guessable	alt|af	cuprite 7.3	v0	-
+cuprite	pull	C	clause	net member	call	-	-	`as <row> pull(up|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 pin_function_missing` (decision N14-C81)	guessable		cuprite 7.3	v0	-
 cuprite	active_low	C	clause	net member	-	-	-	on a membership line: the signal is asserted low (`u2.pb7 as gpio.out active_low`)	guessable		cuprite 7.3	v0	-
 cuprite	no_connect	R	head	-	-	-	-	pins left unconnected	guessable		cuprite 7.3	v0	nameless
 cuprite	unused	R	head	-	-	-	-	pin disposition	guessable		cuprite 7.3	v0	either
@@ -650,7 +650,7 @@ hematite	condition	F	key	-	-	-	-	material record key: the temper or heat-treatme
 hematite	product_form	F	key	-	-	-	-	material record key: plate, bar or sheet; must be in the `stock` of every listed process	guessable		hematite 13.1	v0	-
 hematite	thickness	F	key	-	-	-	-	material record key: the thickness range the row's properties hold for	guessable		hematite 13.1	v0	-
 hematite	orientation	F	key	-	-	-	-	material record key: the build orientation of an additive part, in place of `thickness`	guessable		hematite 13.1	v0	-
-hematite	valid	F	key	-	-	-	-	material record key: `valid: { temp: a..=b }`, the temperature range the properties hold over (`R25901 outside_validity_domain`)	guessable		hematite 13.1	v0	-
+hematite	valid	F	key	-	-	-	-	material record key: `valid: { temp: a..=b }`, the temperature range the properties hold over (`R25901 temperature_not_covered`)	guessable		hematite 13.1	v0	-
 hematite	basis	C	clause	material|material member	-	-	-	allowable basis: `.a_basis`, `.b_basis`, `.s_basis`, `.min_spec`	weak		hematite 13.1	v0	-
 hematite	part	R/T	head	-	-	-	-	`part <name>: Solid { .. }` (or `: Instrument`): a part definition; `part <i> = <def> [in frame.<f>];` an instance	guessable		hematite 13.1	v0.5	named
 hematite	Solid	R/T	type	-	-	-	-	`Solid`: a solid part; a measuring part (v0.5)	guessable		hematite 13.1	v0.5	-
@@ -1136,7 +1136,7 @@ quartzite	handles	C	clause	-	-	-	-	`handles(E)`: the written statement that this
 quartzite	alive_on_error	C	clause	run	-	-	-	`alive_on_error .yes | .no` on the run line of a watched task whose errors are ignored or counted: whether an errored release still counts as alive for the watchdog (21.4)	weak		quartzite 2.4	v0	-
 quartzite	core	C	clause	-	-	-	-	`core <name>` on a run line: the core the context runs on, for a part whose facet states more than one core (v1; 31.1.31)	weak		quartzite 2.4	v1	-
 quartzite	speed	C	clause	-	-	-	-	`domain speed` on a `source`: an event source whose arrivals follow shaft speed; its inter-arrival band is derived from `max_rate` (20.1)	weak		quartzite 2.4	v0	-
-quartzite	on_storm	C	clause	source	-	-	-	`on_storm .mask_for(d) | .count | .escalate` on a `source`: what happens to an arrival ahead of the schedule its declared `max_rate` allows; the vector's entry refuses it and masks the line (the arrival check, 21.3); no default: an external-edge source without it is `Q34712 storm_unhandled`	weak		quartzite 2.4	v0	-
+quartzite	on_storm	C	clause	source	-	-	-	`on_storm .mask_for(d) | .count | .escalate` on a `source`: what happens to an arrival ahead of the schedule its declared `max_rate` allows; the vector's entry refuses it and masks the line (the arrival check, 21.3); no default: an external-edge source without it is `Q34712 edge_spacing_missing`	weak		quartzite 2.4	v0	-
 quartzite	mask_for	C	clause	-	-	-	-	`.mask_for(d)` after `on_storm`: the line, masked at the first arrival the arrival check refuses, is unmasked `d` later, once no other mask holds it; edges under the mask are dropped (21.3)	weak		quartzite 2.4	v0	-
 quartzite	escalate	C	clause	-	-	-	-	`.escalate` after `on_storm`: the storm is raised as a fault of the context the vector releases (a task's `on_fault`; a system fault for a handler) and the line stays masked until that response restarts the context, which releases that mask, the line re-enabled with its pending flag cleared first once no other mask holds it (21.3)	weak		quartzite 2.4	v0	-
 quartzite	switch	C	clause	calibration	-	-	-	`switch <how>` on a `calibration`: how a newly written calibration set becomes the active one (`switch page_flip`, 25)	weak		quartzite 2.4	v0	-

@@ -1,0 +1,1572 @@
+# Readings of a converter (page 9a). The format stands in readings.py. Check: python3 -I readings.py --check <this file>
+
+# a divider of two times 10 kohm behind a reference of 3.3 V, in volts
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1 beyond above
+count 2048
+= 3.188278 to 3.414426, nominal 3.301352
+
+# the cell is empty: it cannot be below 0 V
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1 beyond above
+count 0
+= 0 to 0.014261, nominal 0.00713
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1 beyond above
+count 3
+= 0 to 0.019241, nominal 0.00962
+
+# near the end of the converter the voltage may be higher
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1 beyond above
+count 4088
+= none
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1 beyond above
+count 4087
+= 6.375868 to 6.799648, nominal 6.587758
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1 beyond above
+count 4095
+= none
+
+# the same divider on a net that stays below the reference
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..1
+count 4095
+= 6.388375 to 6.80033, nominal 6.594352
+
+# a count that this net cannot give
+chain bits 12 off 7.25 vref 3.234..3.366 scale 1.98..2.0203 zero 0 offset 0.0126 share 0..0.5
+count 3000
+= none
+
+# a shunt of 1 mohm and a gain of 20, in amperes, both directions
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 2048
+= -0.373856 to 0.394712, nominal 0.010428
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 1024
+= -43.086713 to -39.433201, nominal -41.259957
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 3072
+= 39.452647 to 43.107569, nominal 41.280108
+
+# the amplifier stops 150 mV before its supply: 78 A are no reading
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 3897
+= 71.538293 to 77.519783, nominal 74.529038
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 3899
+= none
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 200
+= -77.457216 to -71.479955, nominal -74.468585
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 197
+= none
+
+chain bits 12 off 7.25 vref 3.234..3.366 scale 49.258..50.758 zero 0.5 offset 0.353 share 0.0464..0.9536 beyond both
+count 4070
+= none
+
+# a wiper: the error of the reference has no part in its share
+wiper bits 12 off 7
+count 2048
+= 0.498168 to 0.501954, nominal 0.500061
+
+wiper bits 12 off 7
+count 4095
+= 0.997924 to 1, nominal 0.998962
+
+wiper bits 12 off 0
+count 4095
+= 0.999633 to 1, nominal 0.999817
+
+wiper bits 12 off 7
+count 0
+= 0 to 0.001954, nominal 0.000977
+
+# a thermistor to ground
+ntc low bits 12 off 7 r 9900..10100 rows 0/31100..34300 25/9900..10100 50/3500..3700
+count 2048
+= 0 to 50, nominal 25
+
+# warmer than the table
+ntc low bits 12 off 7 r 9900..10100 rows 0/31100..34300 25/9900..10100 50/3500..3700
+count 500
+= none
+
+# a broken wire
+ntc low bits 12 off 7 r 9900..10100 rows 0/31100..34300 25/9900..10100 50/3500..3700
+count 4095
+= none
+
+ntc high bits 12 off 7 r 9900..10100 rows 0/31100..34300 25/9900..10100 50/3500..3700
+count 2600
+= 25 to 50, nominal 37.5
+
+# two channels behind a timer of 20 kHz
+trigger clock 170MHz off 1% period 8500 channels 2 convert 148
+deadline
+= 47.781us
+
+trigger clock 170MHz off 1% period 8500 channels 2 convert 148
+deadline 40us
+= fits
+
+trigger clock 170MHz off 1% period 8500 channels 2 convert 148
+deadline 48us
+= refused: 47.781us
+
+# four channels with a long sample: 40us are too long
+trigger clock 170MHz off 1% period 8500 channels 4 convert 1040
+deadline 40us
+= refused: 25.2766us
+
+trigger clock 170MHz off 1% period 8500 channels 4 convert 1040
+read 4339
+= 0 0 0 0
+
+trigger clock 170MHz off 1% period 8500 channels 4 convert 1040
+read 5380
+= 1 0 0 0
+
+# no time for the results
+trigger clock 170MHz off 1% period 8500 channels 9 convert 1040
+deadline
+= refused: the results need 9360 clocks and the events come every 8500
+
+# a converter that runs: no result twice
+continuous turn 10
+read 10 11 35 36
+= 1@10 2@20 3@35 4@40
+
+continuous turn 10
+read 0
+= 1@10
+
+# behind a sleep nothing old counts
+continuous turn 10 sleep 32 500
+read 5 501
+= 1@10 4@510
+
+continuous turn 10 sleep 32 500
+read 25 500 511
+= 2@25 4@510 5@520
+
+# late where a group is read: a panic, with `count` too
+release reads count 3 deadline 40 period 50
+lasts 30 45 30
+= ok panic@40
+
+release duties count 3 deadline 40 period 50
+lasts 40 41
+= ok panic@40
+
+release plain count 3 deadline 40 period 50
+lasts 30 45 30
+= ok error ok
+
+release plain deadline 40 period 50
+lasts 30 45
+= ok panic@40
+
+release plain count 3 deadline 10 period 10
+lasts 13 5 400
+= error ok panic@30
+
+release reads deadline 40 period 50
+lasts 40 40 40
+= ok ok ok
+
+# the converter stands
+continuous turn 10 sleep 12 90
+read 10 15
+= 1@10 timeout@25
+
+chain bits 10 off 0.25 vref 3.234..3.366 scale 10.8900..11.1100 zero 0.1 offset 0.0126 share 0.045..0.955 beyond both
+count 83
+= -0.739344 to -0.620228, nominal -0.679786
+
+release plain deadline 13 period 29
+lasts 7 43 14 44 4 14
+= ok panic@13
+
+release plain deadline 32 period 35
+lasts 26
+= ok
+
+chain bits 8 off 0.25 vref 3.300..3.300 scale 49.0000..51.0000 zero 0.25 offset 0.0126 share 0..1 beyond below
+count 74
+= 5.987985 to 7.244241, nominal 6.616113
+
+trigger clock 16MHz off 0% period 141 channels 4 convert 58
+deadline
+= refused: the results need 232 clocks and the events come every 141
+
+chain bits 12 off 7.25 vref 5.000..5.000 scale 24.4020..25.3980 zero 0 offset 0.5 share 0..1 beyond below
+count 1816
+= 53.579383 to 56.833211, nominal 55.206297
+
+trigger clock 170MHz off 0.5% period 239 channels 5 convert 52
+deadline
+= refused: the results need 260 clocks and the events come every 239
+
+chain bits 12 off 4.25 vref 1.078..1.122 scale 1.9800..2.0200 zero 0 offset 0.001 share 0..1
+count 0
+= 0 to 0.001554, nominal 0.000777
+
+ntc low bits 12 off 4.25 r 9900..10100 rows -15/22086..22511 20/16605..16849
+count 1440
+= none
+
+wiper bits 8 off 0
+count 255
+= 0.99414 to 1, nominal 0.99707
+
+continuous turn 4 sleep 159 236
+read 4
+= 1@4
+
+chain bits 10 off 0 vref 5.000..5.000 scale 1.0000..1.0000 zero 0.5 offset 0.0126 share 0..0.5
+count 512
+= -0.015042 to 0, nominal -0.007521
+
+continuous turn 14 sleep 171 201
+read 1 1 1
+= 1@14 2@28 3@42
+
+release plain deadline 46 period 48
+lasts 47 47 95 13 94 4
+= panic@46
+
+ntc high bits 10 off 0 r 4653..4747 rows -15/27075..28577 0/23501..24915 5/12638..12975 20/7568..7882 25/5272..5421 35/4402..4537 40/2568..2632
+count 900
+= none
+
+chain bits 12 off 0 vref 2.500..2.500 scale 0.0495..0.0505 zero 0.1 offset 0.001 share 0..0.95
+count 3893
+= 0.104226 to 0.107313, nominal 0.10577
+
+ntc high bits 10 off 4.25 r 32670..33330 rows 10/22563..23726 20/18295..18652 30/10403..10674 40/8895..9114
+count 191
+= none
+
+chain bits 12 off 0 vref 3.267..3.333 scale 0.0495..0.0505 zero 0.5 offset 0.001 share 0..0.5 beyond below
+count 1562
+= -0.020992 to -0.018148, nominal -0.01957
+
+chain bits 8 off 4.25 vref 5.000..5.000 scale 2.0000..2.0000 zero 0.1 offset 0.001 share 0.232..0.680 beyond above
+count 66
+= 1.557593 to 1.618188, nominal 1.587891
+
+continuous turn 3
+read 2 2 11 14 16
+= 1@3 2@6 3@11 4@14 5@16
+
+ntc low bits 12 off 0 r 4653..4747 rows 20/21198..21731 30/17362..18018 65/13874..14091
+count 3381
+= none
+
+release plain count 2 deadline 56 period 69
+lasts 126
+= panic@125
+
+chain bits 8 off 2 vref 2.475..2.525 scale 0.9900..1.0100 zero 0 offset 0 share 0..0.5
+count 1
+= 0.004785 to 0.019924, nominal 0.012355
+
+chain bits 12 off 0.25 vref 4.950..5.050 scale 0.0490..0.0510 zero 0.25 offset 0.0126 share 0.045..0.955 beyond both
+count 3587
+= 0.139141 to 0.173821, nominal 0.156481
+
+trigger clock 125MHz off 1% period 210 channels 5 convert 50
+read 178
+= refused: the results need 250 clocks and the events come every 210
+
+chain bits 12 off 2 vref 3.267..3.333 scale 49.5000..50.5000 zero 0 offset 0.0126 share 0..1 beyond above
+count 0
+= 0 to 0.053693, nominal 0.026846
+
+ntc high bits 8 off 0 r 9900..10100 rows -10/23759..25164 100/11964..12635
+count 0
+= none
+
+chain bits 12 off 7.25 vref 3.300..3.300 scale 49.0000..51.0000 zero 0.25 offset 0 share 0..0.95
+count 4095
+= none
+
+chain bits 10 off 7.25 vref 3.267..3.333 scale 0.0495..0.0505 zero 0.1 offset 0.0126 share 0..0.95
+count 100
+= -0.013077 to 0.012379, nominal -0.000349
+
+chain bits 10 off 0 vref 2.475..2.525 scale 1.9600..2.0400 zero 0.5 offset 0 share 0..0.5
+count 0
+= -2.5755 to -2.420762, nominal -2.498131
+
+ntc high bits 8 off 0 r 32670..33330 rows 55/22465..22888 105/17161..17650 115/14309..14603
+count 0
+= none
+
+trigger clock 16MHz off 0.5% period 392 channels 1 convert 48
+read 346
+= 0
+
+trigger clock 125MHz off 0% period 130 channels 1 convert 6
+read 47
+= 0
+
+chain bits 12 off 2 vref 5.000..5.000 scale 0.9900..1.0100 zero 0 offset 0 share 0.1..0.9
+count 407
+= 0.495 to 0.503028, nominal 0.499014
+
+continuous turn 13 sleep 186 263
+read 1 3 3 15 16 17 17 19
+= 1@13 2@26 3@39 4@52 5@65 6@78 7@91 8@104
+
+chain bits 8 off 0 vref 4.950..5.050 scale 1.0000..1.0000 zero 0.5 offset 0.5 share 0.045..0.955 beyond above
+count 244
+= none
+
+continuous turn 26
+read 26 28 53 53 55 66 92 92
+= 1@26 2@52 3@78 4@104 5@130 6@156 7@182 8@208
+
+trigger clock 8MHz off 1% period 223 channels 1 convert 18
+deadline
+= 25.3713us
+
+chain bits 10 off 0 vref 2.450..2.550 scale 10.8900..11.1100 zero 0.1 offset 0 share 0..0.5 beyond both
+count 788
+= none
+
+wiper bits 10 off 7
+count 1023
+= 0.991699 to 1, nominal 0.99585
+
+continuous turn 12 sleep 31 96
+read 1
+= 1@12
+
+chain bits 10 off 7 vref 4.950..5.050 scale 1.0000..1.0000 zero 0.25 offset 0 share 0.021..0.915
+count 0
+= none
+
+continuous turn 6 sleep 43 83
+read 49
+= 7@49
+
+trigger clock 16MHz off 1% period 216 channels 1 convert 55
+deadline
+= 9.96287us
+
+chain bits 8 off 0 vref 3.267..3.333 scale 0.0500..0.0500 zero 0.5 offset 0 share 0.1..0.9
+count 232
+= 0.066041 to 0.06666, nominal 0.066351
+
+chain bits 10 off 7.25 vref 3.300..3.300 scale 50.0000..50.0000 zero 0.1 offset 0.0126 share 0..1 beyond above
+count 1023
+= none
+
+release plain deadline 6 period 25
+lasts 32 32 26 7
+= panic@6
+
+ntc high bits 8 off 0.5 r 32670..33330 rows 25/27158..28661 30/23926..24285 35/21532..22122 45/13865..14140 55/11405..11869 90/7793..8073
+count 0
+= none
+
+release plain deadline 39 period 42
+lasts 40 39 39 1
+= panic@39
+
+continuous turn 7
+read 7
+= 1@7
+
+chain bits 12 off 0.5 vref 2.450..2.550 scale 49.0000..51.0000 zero 0 offset 0.0126 share 0.045..0.955 beyond both
+count 1549
+= 45.372513 to 49.225857, nominal 47.299185
+
+trigger clock 8MHz off 0% period 178 channels 4 convert 56
+read 44
+= refused: the results need 224 clocks and the events come every 178
+
+continuous turn 23
+read 27 49 88 110 179 204
+= 1@27 2@49 3@88 4@110 7@179 8@204
+
+ntc low bits 12 off 2 r 32670..33330 rows 45/27896..29008 115/24181..25579 120/14751..14930
+count 0
+= none
+
+wiper bits 8 off 7
+count 255
+= 0.966796 to 1, nominal 0.983398
+
+continuous turn 10 sleep 33 121
+read 10 11 12 66 68 78 108 117
+= 1@10 2@20 3@30 timeout@76 timeout@86 timeout@96 timeout@118 timeout@128
+
+ntc high bits 12 off 7 r 32670..33330 rows -10/26151..27352 65/17680..17898 75/12336..12568 80/7129..7388 85/5352..5664
+count 4095
+= none
+
+chain bits 8 off 4.25 vref 3.300..3.300 scale 0.0500..0.0500 zero 0.25 offset 0.001 share 0.369..0.899 beyond below
+count 228
+= 0.10438 to 0.107085, nominal 0.105733
+
+release duties count 3 deadline 22 period 36
+lasts 22 58 21
+= ok panic@22
+
+trigger clock 125MHz off 0% period 192 channels 5 convert 44
+deadline
+= refused: the results need 220 clocks and the events come every 192
+
+chain bits 8 off 4.25 vref 2.500..2.500 scale 1.0000..1.0000 zero 0.25 offset 0.0126 share 0..0.5 beyond both
+count 130
+= none
+
+continuous turn 26 sleep 26 111
+read 2 28 54 79
+= 1@26 timeout@54 timeout@80 timeout@106
+
+release reads count 3 deadline 51 period 58
+lasts 46 109 52 109
+= ok panic@51
+
+chain bits 12 off 0 vref 2.500..2.500 scale 24.4020..25.3980 zero 0 offset 0 share 0..0.95 beyond above
+count 1065
+= 15.854448 to 16.524822, nominal 16.189635
+
+trigger clock 125MHz off 0.5% period 266 channels 1 convert 9
+read 45
+= 0
+
+wiper bits 10 off 0
+count 0
+= 0 to 0.000977, nominal 0.000488
+
+continuous turn 27 sleep 32 93
+read 38 59
+= 1@38 timeout@86
+
+ntc low bits 12 off 2 r 32670..33330 rows 5/22771..23993 15/12971..13717 20/11014..11268 40/8772..9003 55/4435..4503 60/2880..3006 65/2310..2443 110/2038..2119
+count 1158
+= 5 to 20, nominal 12.5
+
+chain bits 12 off 0 vref 3.267..3.333 scale 1.0000..1.0000 zero 0 offset 0.0126 share 0..0.95
+count 0
+= 0 to 0.013414, nominal 0.006707
+
+continuous turn 10 sleep 60 106
+read 0 10 19 37 46 55
+= 1@10 2@20 3@30 4@40 5@50 6@60
+
+ntc low bits 12 off 7 r 32670..33330 rows 0/25639..26358 90/19107..19863
+count 1627
+= 0 to 90, nominal 45
+
+chain bits 12 off 0.25 vref 5.000..5.000 scale 1.9800..2.0200 zero 0 offset 0 share 0..1
+count 2091
+= 5.052722 to 5.158497, nominal 5.105609
+
+chain bits 8 off 0 vref 1.089..1.111 scale 0.0490..0.0510 zero 0.5 offset 0.001 share 0.1..0.9 beyond both
+count 137
+= 0.000771 to 0.003214, nominal 0.001993
+
+trigger clock 16MHz off 1% period 385 channels 5 convert 28
+read 169
+= 0 0 0 0 0
+
+release plain count 2 deadline 36 period 53
+lasts 17 36 89
+= ok ok error
+
+chain bits 10 off 0 vref 4.900..5.100 scale 10.7800..11.2200 zero 0.1 offset 0.001 share 0..1 beyond both
+count 632
+= 27.292086 to 29.651384, nominal 28.471735
+
+wiper bits 10 off 0.5
+count 1023
+= 0.998046 to 1, nominal 0.999023
+
+chain bits 12 off 7 vref 1.100..1.100 scale 10.7800..11.2200 zero 0 offset 0.5 share 0.111..0.987
+count 0
+= none
+
+chain bits 10 off 7.25 vref 2.475..2.525 scale 10.8900..11.1100 zero 0 offset 0 share 0..0.5 beyond below
+count 743
+= none
+
+wiper bits 10 off 0.5
+count 1023
+= 0.998046 to 1, nominal 0.999023
+
+release reads count 2 deadline 31 period 33
+lasts 31 12 81 15 83 59
+= ok ok panic@31
+
+chain bits 12 off 0.25 vref 4.900..5.100 scale 1.9800..2.0200 zero 0 offset 0.001 share 0.075..0.840
+count 2350
+= 5.564148 to 5.914087, nominal 5.739118
+
+chain bits 12 off 7.25 vref 4.950..5.050 scale 10.8900..11.1100 zero 0 offset 0.0126 share 0..0.95
+count 3893
+= 51.214733 to 53.300225, nominal 52.257479
+
+chain bits 8 off 4.25 vref 1.078..1.122 scale 0.0495..0.0505 zero 0 offset 0.5 share 0..0.5 beyond below
+count 0
+= none
+
+chain bits 10 off 4.25 vref 3.234..3.366 scale 0.0495..0.0505 zero 0.5 offset 0.0126 share 0.045..0.955 beyond below
+count 109
+= -0.079581 to -0.050245, nominal -0.064913
+
+ntc low bits 10 off 0 r 4653..4747 rows 35/27769..28441 60/21963..22767
+count 1023
+= none
+
+chain bits 10 off 4.25 vref 1.089..1.111 scale 0.9800..1.0200 zero 0.25 offset 0.0126 share 0.045..0.955 beyond both
+count 630
+= 0.376664 to 0.427598, nominal 0.402131
+
+chain bits 12 off 2 vref 2.450..2.550 scale 24.6510..25.1490 zero 0.25 offset 0 share 0..1 beyond below
+count 4095
+= 45.274095 to 48.097463, nominal 46.685779
+
+continuous turn 28 sleep 66 112
+read 27 111 113 197 198 226 250
+= 1@28 2@111 3@140 5@197 6@224 7@252 8@280
+
+trigger clock 8MHz off 0% period 142 channels 1 convert 8
+deadline
+= 16.75us
+
+trigger clock 16MHz off 1% period 196 channels 2 convert 44
+deadline
+= 6.68317us
+
+release plain deadline 41 period 45
+lasts 87 11
+= panic@41
+
+continuous turn 14
+read 58 72 86 128 135 151 193 193
+= 4@58 5@72 6@86 9@128 10@140 11@154 13@193 14@196
+
+ntc low bits 12 off 4.25 r 9900..10100 rows -20/27379..28225 -15/19362..19662 -10/13410..14086 10/11519..11785 20/10263..10760 50/6365..6472
+count 816
+= none
+
+ntc low bits 12 off 2 r 4653..4747 rows -5/24821..25448 20/14221..15094 40/7150..7483 60/6372..6728 70/4338..4409 80/3406..3538 90/2090..2214 95/1485..1530
+count 3391
+= -5 to 20, nominal 7.5
+
+release reads count 2 deadline 30 period 40
+lasts 70 16 70 70 10 71
+= panic@30
+
+continuous turn 25 sleep 191 231
+read 1
+= 1@25
+
+ntc high bits 12 off 7 r 9900..10100 rows 0/25478..26165 35/17098..17733
+count 3402
+= none
+
+ntc high bits 8 off 7 r 9900..10100 rows -10/26083..27619 -5/22698..23579 120/12190..12767
+count 194
+= none
+
+chain bits 8 off 0.25 vref 2.475..2.525 scale 10.7800..11.2200 zero 0.1 offset 0.001 share 0..0.95 beyond above
+count 25
+= -0.122733 to 0.045267, nominal -0.038733
+
+continuous turn 21
+read 63 65 67
+= 3@63 4@84 5@105
+
+trigger clock 170MHz off 1% period 163 channels 3 convert 16
+deadline
+= 0.669773us
+
+release duties deadline 23 period 42
+lasts 23 80 23 24
+= ok panic@23
+
+wiper bits 12 off 7
+count 0
+= 0 to 0.001954, nominal 0.000977
+
+chain bits 10 off 0 vref 3.234..3.366 scale 0.0500..0.0500 zero 0.25 offset 0.0126 share 0.1..0.9 beyond above
+count 105
+= -0.025245 to -0.011086, nominal -0.018166
+
+trigger clock 125MHz off 0.5% period 345 channels 4 convert 15
+deadline 1.135us
+= fits
+
+continuous turn 15
+read 15 15 17 19 74 108 167
+= 1@15 2@30 3@45 4@60 5@75 7@108 11@167
+
+continuous turn 13 sleep 41 96
+read 2 2 15 17 19 21 23
+= 1@13 2@26 3@39 timeout@52 timeout@65 timeout@78 timeout@91
+
+continuous turn 17
+read 17 34 47
+= 1@17 2@34 3@51
+
+trigger clock 125MHz off 2% period 184 channels 1 convert 8
+read 72
+= 0
+
+chain bits 12 off 7.25 vref 4.900..5.100 scale 11.0000..11.0000 zero 0.5 offset 0 share 0.1..0.9 beyond below
+count 1208
+= -11.511731 to -11.040551, nominal -11.276141
+
+continuous turn 25
+read 1 25 25 50 52
+= 1@25 2@50 3@75 4@100 5@125
+
+chain bits 12 off 0.5 vref 4.950..5.050 scale 0.0500..0.0500 zero 0 offset 0.5 share 0.1..0.9 beyond both
+count 3192
+= -0.307155 to 0.696835, nominal 0.19484
+
+continuous turn 24
+read 23
+= 1@24
+
+chain bits 8 off 7.25 vref 4.950..5.050 scale 10.8900..11.1100 zero 0.1 offset 0.0126 share 0.1..0.9
+count 24
+= none
+
+trigger clock 8MHz off 0.5% period 139 channels 3 convert 24
+deadline 8.342us
+= refused: 8.33333us
+
+chain bits 12 off 4.25 vref 5.000..5.000 scale 24.6510..25.1490 zero 0.1 offset 0.0126 share 0..0.95 beyond below
+count 1249
+= 25.231203 to 25.812429, nominal 25.521816
+
+chain bits 8 off 4.25 vref 5.000..5.000 scale 24.4020..25.3980 zero 0.5 offset 0.001 share 0.048..0.604
+count 127
+= -0.745083 to 0.001, nominal -0.372041
+
+continuous turn 16 sleep 99 165
+read 48 50 52 100 115
+= 3@48 4@64 5@80 6@100 timeout@131
+
+chain bits 12 off 2 vref 3.267..3.333 scale 10.8900..11.1100 zero 0 offset 0 share 0.1..0.9
+count 409
+= 3.557763 to 3.70658, nominal 3.632171
+
+chain bits 8 off 0.25 vref 3.267..3.333 scale 0.0495..0.0505 zero 0.1 offset 0 share 0..0.95
+count 156
+= 0.082058 to 0.086394, nominal 0.084226
+
+chain bits 8 off 0.25 vref 1.078..1.122 scale 0.0490..0.0510 zero 0.5 offset 0.5 share 0.1..0.9
+count 21
+= -0.022889 to 0.022889, nominal 0
+
+trigger clock 8MHz off 0% period 71 channels 2 convert 37
+read 12
+= refused: the results need 74 clocks and the events come every 71
+
+ntc high bits 8 off 0 r 9900..10100 rows 15/27862..29504 60/15205..15913 85/12451..12799
+count 6
+= none
+
+ntc high bits 10 off 2 r 4653..4747 rows -10/23587..24499 20/20147..21124 60/14538..14804 100/8173..8414 110/7331..7732 120/5596..5828
+count 0
+= none
+
+chain bits 12 off 0 vref 2.450..2.550 scale 2.0000..2.0000 zero 0.5 offset 0.0126 share 0..1 beyond both
+count 4094
+= 2.434409 to 2.561355, nominal 2.497882
+
+chain bits 12 off 0 vref 1.089..1.111 scale 2.0000..2.0000 zero 0 offset 0 share 0..1 beyond both
+count 3100
+= 1.648122 to 1.682232, nominal 1.665177
+
+chain bits 8 off 7.25 vref 2.450..2.550 scale 24.6510..25.1490 zero 0 offset 0.5 share 0..1
+count 8
+= 1.269383 to 2.754569, nominal 2.011976
+
+release plain count 2 deadline 38 period 50
+lasts 21 23 13 88 32 39
+= ok ok ok error ok error
+
+release duties count 5 deadline 37 period 44
+lasts 22
+= ok
+
+chain bits 12 off 0.25 vref 3.234..3.366 scale 0.9900..1.0100 zero 0 offset 0.001 share 0.1..0.9 beyond both
+count 412
+= 0.320651 to 0.343788, nominal 0.33222
+
+trigger clock 170MHz off 2% period 273 channels 5 convert 21
+read 97
+= 0 0 0 0 0
+
+continuous turn 3
+read 26 28 29
+= 8@26 9@28 10@30
+
+continuous turn 10
+read 2 32 33 63
+= 1@10 3@32 4@40 6@63
+
+chain bits 10 off 2 vref 3.267..3.333 scale 0.0500..0.0500 zero 0.1 offset 0.0126 share 0..1 beyond below
+count 24
+= -0.025441 to 0.000254, nominal -0.012594
+
+continuous turn 24 sleep 192 197
+read 1 25 25 97 99
+= 1@24 2@48 3@72 4@97 5@120
+
+chain bits 10 off 0.25 vref 3.234..3.366 scale 0.9800..1.0200 zero 0 offset 0.5 share 0..0.95 beyond both
+count 0
+= none
+
+chain bits 12 off 4.25 vref 2.475..2.525 scale 0.9900..1.0100 zero 0 offset 0 share 0.1..0.9
+count 412
+= 0.246161 to 0.257142, nominal 0.251652
+
+continuous turn 5 sleep 141 217
+read 15 19 24 24 29
+= 3@15 4@20 5@25 6@30 7@35
+
+chain bits 8 off 0.5 vref 4.900..5.100 scale 10.8900..11.1100 zero 0.5 offset 0.5 share 0.1..0.9 beyond below
+count 126
+= -1.053331 to 0.291559, nominal -0.380886
+
+continuous turn 29 sleep 48 72
+read 87 89 176 177 206 223
+= 2@101 3@130 4@176 5@188 6@217 7@246
+
+chain bits 8 off 7 vref 3.234..3.366 scale 10.7800..11.2200 zero 0 offset 0.001 share 0..1
+count 0
+= 0 to 0.148526, nominal 0.074263
+
+ntc high bits 8 off 0.5 r 32670..33330 rows 40/17276..18188 55/9970..10285 60/6282..6665
+count 0
+= none
+
+chain bits 10 off 7 vref 5.000..5.000 scale 1.9800..2.0200 zero 0.5 offset 0 share 0..1 beyond both
+count 720
+= 2.006103 to 2.061426, nominal 2.033765
+
+ntc high bits 12 off 0 r 32670..33330 rows 0/25002..25633 20/14518..15271 30/11540..11696 40/7025..7383 90/3991..4127
+count 3428
+= 40 to 90, nominal 65
+
+continuous turn 27 sleep 190 251
+read 19 100
+= 1@27 3@100
+
+wiper bits 12 off 0.5
+count 0
+= 0 to 0.000367, nominal 0.000183
+
+chain bits 10 off 7.25 vref 3.267..3.333 scale 0.0490..0.0510 zero 0 offset 0.5 share 0.374..0.753 beyond both
+count 545
+= -0.414878 to 0.590636, nominal 0.087879
+
+chain bits 12 off 0.5 vref 1.089..1.111 scale 0.0500..0.0500 zero 0.25 offset 0.0126 share 0..1 beyond below
+count 4095
+= 0.028217 to 0.041663, nominal 0.03494
+
+continuous turn 23
+read 10 53
+= 1@23 2@53
+
+continuous turn 29 sleep 13 63
+read 28 57 85 86 87 116 117 119
+= timeout@57 timeout@86 1@92 2@121 3@150 4@179 5@208 6@237
+
+release reads count 5 deadline 18 period 20
+lasts 39
+= panic@18
+
+continuous turn 10 sleep 87 134
+read 1
+= 1@10
+
+chain bits 12 off 4.25 vref 4.900..5.100 scale 0.9900..1.0100 zero 0 offset 0.0126 share 0..0.5 beyond both
+count 0
+= none
+
+trigger clock 170MHz off 0.5% period 341 channels 3 convert 55
+read 206
+= 0 0 0
+
+chain bits 10 off 7 vref 3.267..3.333 scale 1.9600..2.0400 zero 0 offset 0.5 share 0..0.5 beyond both
+count 508
+= none
+
+ntc low bits 12 off 0.5 r 9900..10100 rows -5/24771..25885 60/21336..21851 105/17982..18900
+count 4095
+= none
+
+trigger clock 170MHz off 2% period 386 channels 3 convert 35
+read 245
+= 0 0 0
+
+release plain count 2 deadline 15 period 26
+lasts 60
+= panic@41
+
+release duties count 2 deadline 31 period 44
+lasts 75 76 31 32
+= panic@31
+
+chain bits 8 off 0.5 vref 3.267..3.333 scale 1.9600..2.0400 zero 0.5 offset 0.001 share 0..1 beyond both
+count 127
+= -0.04084 to 0.001, nominal -0.01992
+
+chain bits 12 off 0.5 vref 3.300..3.300 scale 0.9900..1.0100 zero 0.1 offset 0 share 0..0.5 beyond below
+count 1689
+= 1.02006 to 1.041888, nominal 1.030974
+
+ntc low bits 12 off 7 r 4653..4747 rows -5/25261..25820 40/13907..14468 110/11026..11287
+count 2294
+= none
+
+chain bits 10 off 0 vref 3.300..3.300 scale 0.0495..0.0505 zero 0.1 offset 0.001 share 0.066..0.609 beyond both
+count 70
+= -0.006355 to -0.004008, nominal -0.005182
+
+release duties count 3 deadline 47 period 60
+lasts 171 107 14 47 107
+= panic@47
+
+chain bits 12 off 4.25 vref 1.100..1.100 scale 24.6510..25.1490 zero 0 offset 0.001 share 0..0.95
+count 2997
+= 19.836254 to 20.249138, nominal 20.042696
+
+release plain deadline 28 period 41
+lasts 70 69 19
+= panic@28
+
+trigger clock 8MHz off 0% period 308 channels 1 convert 50
+read 239
+= 0
+
+trigger clock 125MHz off 0.5% period 389 channels 1 convert 2
+read 388
+= 0
+
+wiper bits 8 off 7
+count 0
+= 0 to 0.03125, nominal 0.015625
+
+ntc high bits 12 off 7 r 32670..33330 rows 20/22528..23150 50/18794..19226 55/15169..15485 100/10143..10592 110/8430..8831
+count 4095
+= none
+
+wiper bits 12 off 0
+count 0
+= 0 to 0.000245, nominal 0.000122
+
+chain bits 12 off 0 vref 3.234..3.366 scale 0.9800..1.0200 zero 0.1 offset 0.0126 share 0..1
+count 4095
+= 2.838627 to 3.089988, nominal 2.964308
+
+wiper bits 10 off 0.25
+count 0
+= 0 to 0.001221, nominal 0.00061
+
+continuous turn 20 sleep 189 207
+read 2 62 122 142 144 145
+= 1@20 3@62 6@122 7@142 8@160 9@180
+
+release duties count 5 deadline 39 period 47
+lasts 87 26 135
+= panic@39
+
+trigger clock 125MHz off 0.5% period 20 channels 3 convert 27
+read 4
+= refused: the results need 81 clocks and the events come every 20
+
+chain bits 12 off 0 vref 2.450..2.550 scale 24.4020..25.3980 zero 0.1 offset 0.0126 share 0..1 beyond above
+count 413
+= 0.029728 to 0.082172, nominal 0.05595
+
+chain bits 12 off 7.25 vref 3.300..3.300 scale 50.0000..50.0000 zero 0.5 offset 0 share 0.153..0.872 beyond below
+count 302
+= none
+
+ntc high bits 12 off 0 r 4653..4747 rows 0/25264..26172 20/12793..12971 35/6609..6703 70/5832..5904 75/3008..3188 85/1547..1625 120/1225..1298
+count 1717
+= 35 to 70, nominal 52.5
+
+continuous turn 19
+read 19
+= 1@19
+
+chain bits 10 off 0.25 vref 5.000..5.000 scale 1.0000..1.0000 zero 0.1 offset 0.5 share 0..0.5 beyond above
+count 509
+= 1.48291 to 2.490235, nominal 1.986572
+
+chain bits 8 off 7.25 vref 3.267..3.333 scale 10.8900..11.1100 zero 0 offset 0 share 0..1 beyond above
+count 5
+= 0.625388 to 0.867882, nominal 0.746635
+
+chain bits 12 off 0.25 vref 1.078..1.122 scale 50.0000..50.0000 zero 0.5 offset 0 share 0.045..0.955 beyond both
+count 183
+= none
+
+ntc low bits 10 off 0.5 r 4653..4747 rows -10/17222..17593 0/10790..10969 15/5773..5899 50/3477..3613 70/2426..2472 95/1346..1399 100/1187..1247 115/699..710
+count 0
+= none
+
+continuous turn 3 sleep 30 70
+read 3 28 29 29 30 30
+= 1@3 9@28 10@30 timeout@33 timeout@36 timeout@39
+
+chain bits 12 off 0.25 vref 2.475..2.525 scale 11.0000..11.0000 zero 0.1 offset 0.001 share 0..1 beyond below
+count 220
+= -1.29007 to -1.252572, nominal -1.271321
+
+continuous turn 25
+read 41
+= 1@41
+
+wiper bits 12 off 0
+count 4095
+= 0.999633 to 1, nominal 0.999817
+
+chain bits 10 off 0.5 vref 1.078..1.122 scale 24.9000..24.9000 zero 0.25 offset 0.5 share 0..0.5
+count 0
+= -6.98445 to -6.184336, nominal -6.584393
+
+release duties count 2 deadline 19 period 19
+lasts 8 38 39 20 38
+= ok panic@19
+
+continuous turn 19
+read 19 76
+= 1@19 4@76
+
+continuous turn 7 sleep 137 151
+read 0 6 12 19
+= 1@7 2@14 3@21 4@28
+
+chain bits 12 off 0.25 vref 2.500..2.500 scale 2.0000..2.0000 zero 0.5 offset 0.0126 share 0..1
+count 1910
+= -0.181668 to -0.154636, nominal -0.168152
+
+trigger clock 125MHz off 0.5% period 296 channels 2 convert 13
+deadline 2.148us
+= fits
+
+chain bits 12 off 7 vref 2.450..2.550 scale 0.9900..1.0100 zero 0.1 offset 0.001 share 0..0.95
+count 1123
+= 0.421153 to 0.450204, nominal 0.435678
+
+continuous turn 6 sleep 159 162
+read 0 2 2 4 28 34
+= 1@6 2@12 3@18 4@24 5@30 6@36
+
+chain bits 12 off 7.25 vref 1.078..1.122 scale 1.9800..2.0200 zero 0 offset 0.5 share 0..0.95 beyond below
+count 4095
+= 1.633658 to 2.153118, nominal 1.893388
+
+ntc high bits 10 off 7.25 r 32670..33330 rows -20/15651..15940 -15/9744..9994 5/8231..8455 15/5262..5337 40/3655..3797 115/3212..3297 120/2399..2500
+count 360
+= none
+
+chain bits 10 off 4.25 vref 3.300..3.300 scale 0.9800..1.0200 zero 0 offset 0.001 share 0..1 beyond above
+count 688
+= 2.170264 to 2.265819, nominal 2.218042
+
+release duties count 2 deadline 24 period 35
+lasts 59 14
+= panic@24
+
+chain bits 12 off 7.25 vref 4.950..5.050 scale 10.8900..11.1100 zero 0 offset 0.0126 share 0..0.95
+count 5
+= 0.046622 to 0.094786, nominal 0.070704
+
+continuous turn 20 sleep 129 147
+read 19
+= 1@20
+
+chain bits 10 off 2 vref 5.000..5.000 scale 50.0000..50.0000 zero 0.1 offset 0.0126 share 0..0.5
+count 0
+= -25 to -24.743259, nominal -24.87163
+
+trigger clock 16MHz off 0% period 161 channels 3 convert 29
+deadline 2.313us
+= fits
+
+chain bits 8 off 7.25 vref 4.900..5.100 scale 1.9600..2.0400 zero 0.5 offset 0.001 share 0..1
+count 203
+= 2.793914 to 3.089688, nominal 2.941801
+
+continuous turn 20
+read 1 3 22
+= 1@20 2@40 3@60
+
+ntc low bits 12 off 7 r 9900..10100 rows -15/17170..17449 30/9851..9996 70/5205..5259 80/3849..3990 95/3312..3385 115/2682..2843 120/1488..1541
+count 2203
+= -15 to 30, nominal 7.5
+
+wiper bits 12 off 7.25
+count 4095
+= 0.997863 to 1, nominal 0.998932
+
+chain bits 8 off 7.25 vref 4.950..5.050 scale 0.9800..1.0200 zero 0.5 offset 0 share 0..0.95
+count 0
+= -2.5755 to -2.40655, nominal -2.491025
+
+ntc high bits 8 off 0.25 r 32670..33330 rows 30/16972..17873 85/14655..14889
+count 50
+= none
+
+chain bits 10 off 4.25 vref 4.950..5.050 scale 1.0000..1.0000 zero 0.25 offset 0.001 share 0.045..0.955 beyond below
+count 981
+= 3.501221 to 3.56025, nominal 3.530736
+
+release plain deadline 30 period 36
+lasts 67 67 26 66 47
+= panic@30
+
+ntc high bits 10 off 7.25 r 9900..10100 rows 5/19234..20015 15/15290..15785 20/12669..13053 30/6833..6996 120/5591..5852
+count 21
+= none
+
+chain bits 8 off 0 vref 2.475..2.525 scale 1.9800..2.0200 zero 0.1 offset 0.001 share 0.1..0.9
+count 70
+= 0.839359 to 0.905542, nominal 0.87245
+
+ntc high bits 12 off 7.25 r 4653..4747 rows -20/23192..24532 0/15095..15814 45/12646..13130 70/8148..8464 75/5817..6171 85/3986..4100
+count 4095
+= none
+
+chain bits 12 off 0.25 vref 5.000..5.000 scale 49.0000..51.0000 zero 0 offset 0 share 0..0.5 beyond both
+count 2049
+= none
+
+chain bits 8 off 0 vref 4.900..5.100 scale 10.7800..11.2200 zero 0 offset 0 share 0.045..0.955 beyond both
+count 14
+= 2.785535 to 3.352852, nominal 3.069193
+
+chain bits 8 off 0 vref 2.475..2.525 scale 24.4020..25.3980 zero 0.1 offset 0.0126 share 0..0.95
+count 0
+= -6.412995 to -5.790977, nominal -6.101986
+
+chain bits 12 off 0 vref 3.300..3.300 scale 11.0000..11.0000 zero 0.25 offset 0.0126 share 0..0.5
+count 1031
+= 0.045004 to 0.083499, nominal 0.064252
+
+ntc high bits 12 off 7 r 4653..4747 rows 65/24231..24546 110/20792..21935
+count 0
+= none
+
+ntc low bits 12 off 0 r 4653..4747 rows 65/17422..17961 115/14984..15232
+count 493
+= none
+
+wiper bits 12 off 0.5
+count 4095
+= 0.999511 to 1, nominal 0.999756
+
+continuous turn 27
+read 81 162 243 244 263 290 316
+= 3@81 6@162 9@243 10@270 11@297 12@324 13@351
+
+chain bits 12 off 7.25 vref 3.267..3.333 scale 1.0000..1.0000 zero 0 offset 0 share 0..1 beyond both
+count 625
+= 0.498105 to 0.50939, nominal 0.503747
+
+trigger clock 16MHz off 2% period 180 channels 4 convert 23
+deadline
+= 5.39216us
+
+chain bits 12 off 7 vref 3.234..3.366 scale 0.0490..0.0510 zero 0.5 offset 0.0126 share 0..1
+count 4093
+= 0.066497 to 0.085833, nominal 0.076165
+
+chain bits 8 off 0.25 vref 4.950..5.050 scale 2.0000..2.0000 zero 0.25 offset 0.0126 share 0..0.95 beyond below
+count 245
+= 6.967673 to 7.07, nominal 7.018837
+
+trigger clock 16MHz off 0% period 355 channels 3 convert 17
+deadline 18.982us
+= fits
+
+trigger clock 125MHz off 0.5% period 205 channels 5 convert 56
+read 57
+= refused: the results need 280 clocks and the events come every 205
+
+chain bits 8 off 2 vref 3.300..3.300 scale 50.0000..50.0000 zero 0.25 offset 0 share 0.1..0.9
+count 31
+= -21.591797 to -20.625, nominal -21.108398
+
+release duties count 5 deadline 20 period 33
+lasts 20 11 53 14 14 53
+= ok ok panic@20
+
+chain bits 8 off 0 vref 2.500..2.500 scale 50.0000..50.0000 zero 0.5 offset 0.001 share 0..1
+count 255
+= 61.766578 to 62.5, nominal 62.133289
+
+chain bits 12 off 2 vref 1.078..1.122 scale 50.0000..50.0000 zero 0 offset 0.001 share 0..0.5 beyond both
+count 2735
+= none
+
+ntc low bits 8 off 7 r 32670..33330 rows -20/23234..24400 50/13302..13743 65/7523..7956 70/5601..5749 75/4908..5092
+count 144
+= none
+
+trigger clock 125MHz off 0.5% period 350 channels 3 convert 17
+deadline
+= 2.3801us
+
+continuous turn 13
+read 21 22 24 26 38 40 79 92
+= 1@21 2@26 3@39 4@52 5@65 6@78 7@91 8@104
+
+chain bits 12 off 4.25 vref 3.267..3.333 scale 24.6510..25.1490 zero 0.5 offset 0 share 0..1 beyond below
+count 4095
+= 40.237915 to 41.910809, nominal 41.074362
+
+release reads count 5 deadline 19 period 23
+lasts 20 6
+= panic@19
+
+trigger clock 8MHz off 2% period 395 channels 5 convert 23
+read 43
+= 0 0 0 0 0
+
+chain bits 8 off 0 vref 4.950..5.050 scale 10.7800..11.2200 zero 0.1 offset 0.5 share 0..1
+count 0
+= -5.6661 to -4.627658, nominal -5.146879
+
+continuous turn 15 sleep 39 95
+read 0 2 4 49 49
+= 1@15 2@30 timeout@45 timeout@64 timeout@79
+
+continuous turn 24
+read 0 1
+= 1@24 2@48
+
+continuous turn 16
+read 48 49
+= 3@48 4@64
+
+trigger clock 8MHz off 0.5% period 336 channels 4 convert 58
+read 205
+= 1 0 0 0
+
+trigger clock 16MHz off 0% period 390 channels 1 convert 54
+read 369
+= 0
+
+release reads count 5 deadline 53 period 64
+lasts 37 31 53 22
+= ok ok ok ok
+
+ntc high bits 10 off 0.25 r 9900..10100 rows -15/22438..23621 25/18723..19763 55/14364..14564 120/11778..12283
+count 714
+= none
+
+continuous turn 22 sleep 150 178
+read 2 4 6 10 10 15 15 36
+= 1@22 2@44 3@66 4@88 5@110 6@132 timeout@154 timeout@176
+
+chain bits 12 off 7 vref 1.100..1.100 scale 0.0490..0.0510 zero 0.25 offset 0.5 share 0..1 beyond below
+count 4093
+= -0.459622 to 0.042075, nominal -0.208773
+
+trigger clock 170MHz off 2% period 161 channels 5 convert 56
+deadline 0.007us
+= refused: the results need 280 clocks and the events come every 161
+
+ntc low bits 10 off 4.25 r 4653..4747 rows 10/27213..28642 65/17270..17608 80/11204..11794 90/7163..7578
+count 660
+= 80 to 90, nominal 85
+
+chain bits 12 off 0 vref 4.950..5.050 scale 0.0495..0.0505 zero 0.1 offset 0.5 share 0.1..0.9 beyond above
+count 1258
+= 0 to 0.552886, nominal 0.276443
+
+chain bits 8 off 2 vref 2.475..2.525 scale 0.0500..0.0500 zero 0 offset 0.001 share 0.019..0.981
+count 0
+= none
+
+wiper bits 8 off 7.25
+count 255
+= 0.96582 to 1, nominal 0.98291
+
+chain bits 8 off 7.25 vref 3.300..3.300 scale 0.9800..1.0200 zero 0.1 offset 0 share 0.1..0.9 beyond below
+count 222
+= 2.474767 to 2.595502, nominal 2.535135
+
+trigger clock 170MHz off 1% period 40 channels 2 convert 36
+read 15
+= refused: the results need 72 clocks and the events come every 40
+
+wiper bits 12 off 0
+count 0
+= 0 to 0.000245, nominal 0.000122
+
+ntc low bits 8 off 0.25 r 9900..10100 rows -20/21738..22913 40/12364..13018 80/9409..9879 90/7768..8062 95/5796..5882 105/4108..4256
+count 255
+= none
+
+trigger clock 125MHz off 1% period 340 channels 4 convert 50
+deadline
+= 1.10891us
+
+ntc high bits 8 off 0 r 9900..10100 rows -15/26064..26622 20/22308..23632
+count 37
+= none
+
+continuous turn 21 sleep 39 49
+read 1 1 22
+= 1@21 timeout@42 timeout@63
+
+trigger clock 125MHz off 0.5% period 159 channels 2 convert 58
+read 80
+= 0 0
+
+chain bits 8 off 0 vref 3.267..3.333 scale 1.0000..1.0000 zero 0.5 offset 0.001 share 0.045..0.955 beyond above
+count 243
+= 1.460216 to 1.511266, nominal 1.485741
+
+chain bits 8 off 7.25 vref 4.950..5.050 scale 11.0000..11.0000 zero 0.5 offset 0 share 0..1
+count 137
+= 1.80791 to 2.169922, nominal 1.988916
+
+ntc high bits 10 off 7 r 4653..4747 rows -10/20648..21443 15/12352..12736 40/9836..10376 45/7204..7635 50/4863..5025 90/3005..3176 110/2473..2537
+count 675
+= none
+
+ntc high bits 10 off 0 r 4653..4747 rows -20/16012..16291 50/12075..12282 55/9508..9899 65/7025..7245 70/4750..4855 80/2723..2776 85/2255..2286 110/1697..1735
+count 1023
+= none
+
+chain bits 8 off 2 vref 5.000..5.000 scale 2.0000..2.0000 zero 0.25 offset 0.0126 share 0.1..0.9 beyond above
+count 255
+= none
+
+chain bits 10 off 0 vref 4.900..5.100 scale 1.9800..2.0200 zero 0 offset 0 share 0.170..0.735
+count 753
+= 7.129643 to 7.57197, nominal 7.350807
+
+release plain count 3 deadline 9 period 19
+lasts 29 10
+= 2 errors panic@9
+
+chain bits 12 off 0 vref 3.300..3.300 scale 1.9600..2.0400 zero 0.1 offset 0.0126 share 0.1..0.9 beyond both
+count 3685
+= 5.158799 to 5.397543, nominal 5.278171
+
+chain bits 12 off 0 vref 3.300..3.300 scale 0.9800..1.0200 zero 0 offset 0 share 0..1 beyond above
+count 3
+= 0.001973 to 0.003288, nominal 0.00263
+
+continuous turn 24 sleep 187 227
+read 72 73 73 73 96 139 141 164
+= 3@72 4@96 5@120 6@144 7@168 timeout@192 timeout@216 timeout@240
+
+ntc high bits 8 off 7 r 4653..4747 rows -10/23770..25040 70/13472..13970
+count 251
+= none
+
+continuous turn 23
+read 0 69 70 93 140
+= 1@23 3@69 4@92 5@115 6@140
+
+trigger clock 16MHz off 0% period 373 channels 3 convert 36
+deadline 8.282us
+= fits
+
+trigger clock 8MHz off 0.5% period 390 channels 1 convert 4
+deadline
+= 48.01us
+
+release plain count 2 deadline 55 period 56
+lasts 56 51 112 111 40
+= error ok panic@111
+
+continuous turn 21 sleep 102 157
+read 1 21
+= 1@21 2@42
+
+continuous turn 6 sleep 175 225
+read 5 11
+= 1@6 2@12
+
+ntc high bits 10 off 0.5 r 9900..10100 rows 60/18401..18909 90/15438..16176 95/9040..9370 120/5959..6036
+count 313
+= none
+
+trigger clock 8MHz off 0% period 33 channels 5 convert 43
+read 25
+= refused: the results need 215 clocks and the events come every 33
+
+trigger clock 8MHz off 0% period 206 channels 1 convert 34
+deadline
+= 21.5us
+
+continuous turn 15 sleep 94 125
+read 0
+= 1@15
+
+chain bits 10 off 0.25 vref 1.089..1.111 scale 0.0495..0.0505 zero 0 offset 0.001 share 0.1..0.9 beyond above
+count 919
+= 0.047351 to 0.051408, nominal 0.04938
+
+chain bits 12 off 0.5 vref 3.234..3.366 scale 2.0000..2.0000 zero 0.25 offset 0 share 0..0.95 beyond both
+count 3890
+= none
+
+chain bits 8 off 7.25 vref 4.950..5.050 scale 24.4020..25.3980 zero 0.1 offset 0 share 0.045..0.955 beyond both
+count 255
+= none
+
+chain bits 12 off 0.25 vref 5.000..5.000 scale 10.7800..11.2200 zero 0.1 offset 0.0126 share 0..1
+count 0
+= -5.61 to -5.36424, nominal -5.48712
+
+chain bits 12 off 4.25 vref 2.500..2.500 scale 0.9900..1.0100 zero 0.5 offset 0.001 share 0..0.95
+count 0
+= -1.2625 to -1.235895, nominal -1.249198
+
+release reads count 3 deadline 57 period 73
+lasts 130
+= panic@57
+
+chain bits 10 off 0.25 vref 2.475..2.525 scale 50.0000..50.0000 zero 0 offset 0.0126 share 0..1
+count 1014
+= 122.468479 to 125.152981, nominal 123.81073
+
+chain bits 8 off 4.25 vref 1.100..1.100 scale 10.7800..11.2200 zero 0.5 offset 0 share 0.1..0.9 beyond below
+count 32
+= -4.652356 to -4.400429, nominal -4.526393
+
+continuous turn 24
+read 2 74 74
+= 1@24 3@74 4@96
+
+ntc low bits 12 off 7.25 r 32670..33330 rows -15/16700..17489 5/13469..13666 15/7740..7973 20/4917..4968 35/3527..3705 95/2897..2985
+count 0
+= none
+
+continuous turn 11
+read 11
+= 1@11
+
+chain bits 8 off 7.25 vref 1.100..1.100 scale 24.9000..24.9000 zero 0.25 offset 0.001 share 0..1 beyond above
+count 215
+= 16.101324 to 16.263813, nominal 16.182568
+
+release plain count 2 deadline 38 period 46
+lasts 38
+= ok
+
+continuous turn 21 sleep 136 221
+read 63 83 83
+= 3@63 4@84 5@105
+
+ntc high bits 12 off 0.25 r 9900..10100 rows -20/18294..18849 -5/13568..14158 20/9096..9549 25/6791..7200 35/4629..4751 55/2642..2772 75/1942..2051 90/1602..1667
+count 4095
+= none
+
+chain bits 12 off 2 vref 1.100..1.100 scale 0.0500..0.0500 zero 0 offset 0.001 share 0..1 beyond below
+count 3541
+= 0.04654 to 0.048562, nominal 0.047551
+
+trigger clock 8MHz off 0.5% period 24 channels 4 convert 59
+read 5
+= refused: the results need 236 clocks and the events come every 24
+
+chain bits 10 off 4.25 vref 3.300..3.300 scale 0.0500..0.0500 zero 0.1 offset 0.0126 share 0..0.5 beyond below
+count 1023
+= none
+
+continuous turn 23 sleep 15 46
+read 1 24 26
+= timeout@24 timeout@47 1@69
+
+chain bits 10 off 7.25 vref 3.267..3.333 scale 1.0000..1.0000 zero 0 offset 0 share 0.327..0.813 beyond both
+count 340
+= none
+
+chain bits 10 off 7.25 vref 1.089..1.111 scale 0.0500..0.0500 zero 0 offset 0 share 0..0.5 beyond both
+count 507
+= none
+
+chain bits 12 off 0 vref 1.089..1.111 scale 49.0000..51.0000 zero 0.5 offset 0.0126 share 0..1 beyond both
+count 4095
+= none
+
+chain bits 12 off 0 vref 2.475..2.525 scale 1.9800..2.0200 zero 0 offset 0.001 share 0..1 beyond above
+count 4095
+= none
+
+chain bits 10 off 2 vref 4.950..5.050 scale 49.5000..50.5000 zero 0.25 offset 0.5 share 0..1 beyond both
+count 1021
+= none
+
+chain bits 12 off 0 vref 3.300..3.300 scale 0.0500..0.0500 zero 0 offset 0.0126 share 0..1 beyond both
+count 4095
+= none
+
+chain bits 12 off 0 vref 3.234..3.366 scale 24.4020..25.3980 zero 0 offset 0.5 share 0..1 beyond both
+count 4095
+= none
+
+chain bits 8 off 0 vref 4.950..5.050 scale 49.0000..51.0000 zero 0.5 offset 0.001 share 0..1 beyond both
+count 255
+= none
+
+chain bits 12 off 0 vref 3.234..3.366 scale 10.7800..11.2200 zero 0.1 offset 0 share 0..1 beyond both
+count 4095
+= none
+
+ntc low bits 8 off 7.25 r 4653..4747 rows -5/21431..22039 5/14868..15131 35/12354..12659 65/6503..6739 90/3443..3600 105/1950..1983 110/1021..1048
+count 114
+= 65 to 105, nominal 85
+
+ntc low bits 10 off 2 r 32670..33330 rows 55/20739..21943 70/16365..16681 95/14038..14471
+count 391
+= none
+
+ntc low bits 8 off 7 r 4653..4747 rows -10/20339..21193 35/15819..16223 60/10279..10813 95/8804..9336
+count 184
+= 35 to 95, nominal 65
+
+ntc high bits 10 off 4.25 r 32670..33330 rows 25/23689..25025 70/18950..19501 95/16638..16846 105/9071..9488
+count 673
+= 70 to 105, nominal 87.5
+
+ntc high bits 8 off 4.25 r 32670..33330 rows 10/17671..18523 15/12942..13462 30/11245..11437 40/5944..6091 45/4296..4342 55/2696..2827 75/2220..2292 115/1626..1649
+count 211
+= 30 to 45, nominal 37.5
+
+ntc low bits 8 off 4.25 r 4653..4747 rows 15/15887..16534 60/13277..13824 110/11196..11601
+count 193
+= none
+
+ntc high bits 8 off 7.25 r 32670..33330 rows 30/22020..22611 60/14839..15703 120/11833..12221
+count 161
+= none
+
+ntc low bits 10 off 2 r 32670..33330 rows 55/20739..21943 70/16365..16681 95/14038..14471
+count 391
+= none
+
+ntc low bits 10 off 0 r 9900..10100 rows 0/27697..29022 10/19332..20494 65/14204..14716 70/9684..10250 75/8473..8757 80/4271..4484 105/2986..3051 120/2073..2191
+count 673
+= 0 to 65, nominal 32.5
+
+ntc high bits 8 off 0.25 r 9900..10100 rows -15/22931..23573 -10/13814..14160 5/10949..11226 40/6556..6628 50/4210..4299 75/2948..3093 80/1808..1873 100/1514..1604
+count 119
+= -10 to 40, nominal 15
+
+ntc low bits 12 off 0.25 r 32670..33330 rows -20/24570..25657 -5/13936..14666 15/10393..10813 25/6509..6672 90/4309..4513 105/2797..2872 115/2333..2414 120/1304..1339
+count 1740
+= none
+
+ntc high bits 12 off 0.25 r 9900..10100 rows 70/25152..25735 75/20491..21279 95/10673..10860
+count 1350
+= 70 to 95, nominal 82.5
+
+ntc high bits 10 off 0 r 32670..33330 rows -20/21382..22061 -10/18962..19896 -5/12581..12885 10/11153..11300 35/8728..8884 45/4661..4925 70/2597..2681
+count 811
+= 10 to 45, nominal 27.5
+
+continuous turn 28 sleep 154 204
+read 1 85 87 88 90 91 92
+= 1@28 3@85 4@112 5@140 timeout@168 timeout@196 timeout@224
+
+continuous turn 14 sleep 57 96
+read 2 2 2 3 17 59 61
+= 1@14 2@28 3@42 4@56 timeout@70 timeout@84 timeout@98
+
+release plain count 5 deadline 36 period 41
+lasts 37 17 78 78 5 20
+= error ok 2 errors 2 errors ok ok
+
+release plain count 2 deadline 56 period 56
+lasts 112 56 56 112 57 56
+= error ok ok error panic@56
+
+release plain count 3 deadline 39 period 42
+lasts 16 60 15 81 40
+= ok error ok error error
+
+release plain count 3 deadline 5 period 12
+lasts 6 1 6 24 6 18
+= error ok error panic@17
+
+continuous turn 11 sleep 24 29
+read 33 49 60 81 83
+= 3@40 4@51 5@62 6@81 7@84
+
+continuous turn 25 sleep 76 110
+read 0 51 126 126 151 174 198
+= 1@25 2@51 4@135 5@160 6@185 7@210 8@235
+
+continuous turn 21 sleep 135 143
+read 0 21 22 85 148 149 149
+= 1@21 2@42 3@63 4@85 7@164 8@185 9@206
+
+continuous turn 21 sleep 107 121
+read 63 126 147 167 167 230
+= 3@63 6@142 7@163 8@184 9@205 10@230
+
+# a pin that leaks 1 uA between two times 100 kohm moves the count by 62
+ntc low bits 12 off 7.25 r 99900..100100 leak 1 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 2110
+= 20 to 26, nominal 23
+
+ntc low bits 12 off 7.25 r 99900..100100 leak 0.15 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 2057
+= 24 to 26, nominal 25
+
+ntc high bits 12 off 7.25 r 99900..100100 leak 1 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 1986
+= 20 to 26, nominal 23
+
+ntc low bits 12 off 7 r 9900..10100 leak 1 vref 3.234..3.366 rows 0/31100..34300 25/9900..10100 50/3500..3700
+count 3120
+= none
+
+ntc high bits 10 off 2 r 46500..47500 leak 5 vref 4.9..5.1 rows 0/150000..165000 25/46500..47500 60/11500..12000 90/4200..4500
+count 512
+= 0 to 60, nominal 30
+
+ntc low bits 10 off 2 r 46500..47500 leak 5 vref 4.9..5.1 rows 0/150000..165000 25/46500..47500 60/11500..12000 90/4200..4500
+count 225
+= 25 to 60, nominal 42.5
+
+ntc low bits 12 off 7.25 r 99900..100100 leak 5 vref 3.3 rows 20/124000..126000 25/99500..100500 30/80000..81000
+count 2048
+= none
+
+ntc low bits 12 off 7.25 r 99900..100100 leak 1 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 2001
+= 24 to 30, nominal 27
+
+ntc low bits 12 off 7.25 r 99900..100100 leak 1 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 2024
+= 23 to 30, nominal 26.5
+
+ntc low bits 12 off 7.25 r 99900..100100 leak 1 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 2047
+= 23 to 27, nominal 25
+
+ntc low bits 12 off 7.25 r 99900..100100 leak 1 vref 3.3 rows 20/124000..126000 23/108500..109500 24/104000..105000 25/99500..100500 26/95000..96000 27/90500..91500 30/80000..81000
+count 2070
+= 20 to 27, nominal 23.5

@@ -15,7 +15,7 @@ fn codes(ds: &[Diagnostic]) -> Vec<String> {
 }
 
 // Behaviour (lithos 10.2): a workspace manifest without `[workspace]` and `[toolchain]` is
-// refused `M00125 manifest_incomplete`, never defaulted.
+// refused `M00125 project_invalid`, never defaulted.
 #[test]
 fn the_slice_3_manifest_reader_refuses_a_bare_manifest() {
     let ds = READ_MANIFEST("lithos.toml", b"edition = \"0.1\"\n").expect_err("a bare manifest");
@@ -39,7 +39,7 @@ fn the_slice_3_package_reader_refuses_an_empty_manifest() {
     assert!(!ds.is_empty(), "a refusal holds a diagnostic");
     assert!(
         codes(&ds).iter().all(|c| c == "M00125"),
-        "want only M00125 manifest_incomplete: {ds:?}"
+        "want only M00125 project_invalid: {ds:?}"
     );
 }
 

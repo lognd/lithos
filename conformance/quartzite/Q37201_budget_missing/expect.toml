@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q37201_budget_missing/
+schema = 1
+code = "Q37201"
+slug = "budget_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["monitor", "budget"]
+witness = {}
+[accept]
+allow = []

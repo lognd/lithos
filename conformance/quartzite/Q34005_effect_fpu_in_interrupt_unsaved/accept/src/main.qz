@@ -1,4 +1,0 @@
-source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
-shared level: u16 = 0;
-fn on_edge(m: shared u16) inside interrupt { lock m budget 5us { m +|= 1; } }
-rx_edge -> on_edge(level) budget 2us;

@@ -1,0 +1,13 @@
+page	command	seconds	wants
+01a	python3 -I nets.py --check nets.txt	1
+01a	python3 -I nets_attack.py 1500 1	5	, 0 differ[;]
+01a	python3 -I nets_wrong.py 0 6	6	, 0 not seen$
+05	python3 -I ranges.py --check ranges.txt	20
+05	python3 -I ranges_wrong.py 0 1	9	^2 wrong versions, 0 not seen$
+05	python3 -I ranges_attack.py 200 1	18	, 0 accepted but broken,
+06	python3 -I times.py --check times.txt	1
+06	python3 -I times_attack.py --wrong 0 15	9	, 0 not seen$
+06	python3 -I times_attack.py 1800 1	11	^seed 1: (?!.*BROKEN)
+07	python3 -I drawing.py --check drawing.txt	1
+07	python3 -I drawing_attack.py 3000 1	2	, 0 differ$
+07	python3 -I drawing_attack.py --wrong	1	, 0 not seen$

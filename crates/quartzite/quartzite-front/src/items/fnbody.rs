@@ -1204,7 +1204,7 @@ impl Ty<'_> {
     }
 
     /// The constant `c` read at scale `s0`: exact there, else `R25009`.
-    /// `Q25512 pct_literal_unitless`: a bare number beside a `pct` value.
+    /// `Q25512 percent_sign_missing`: a bare number beside a `pct` value.
     fn bare_pct(&mut self, s: &S) -> Fail {
         let t = self.text(s);
         self.dg(

@@ -1,0 +1,499 @@
+; 1kV => const 1000 V
+; 1mV => const 0.001 V
+; 1uA => const 0.000001 A
+; 1nA => const 0.000000001 A
+; 1kohm => const 1000 ohm
+; 1Mohm => const 1000000 ohm
+; 1mW => const 0.001 W
+; 1kHz => const 1000 Hz
+; 1GHz => const 1000000000 Hz
+; 1pF => const 0.000000000001 F
+; 1uH => const 0.000001 H
+; 1mC => const 0.001 C
+; 1kg => const 1 kg
+; 1g => const 0.001 kg
+; 1mg => const 0.000001 kg
+; 1kN => const 1000 N
+; 1kJ => const 1000 J
+; 1kPa => const 1000 Pa
+; 1hPa => const 100 Pa
+; 1bar => const 100000 Pa
+; 1mbar => const 100 Pa
+; 1mAh => const 3.6 C
+; 1kWh => const 3600000 J
+; 1cm => const 0.01 m
+; 1mm => const 0.001 m
+; 1um => const 0.000001 m
+; 1km => const 1000 m
+; 1us => const 0.000001 s
+; 1ns => const 0.000000001 s
+; 1min => const 60 s
+; 1h => const 3600 s
+; 1d => const 86400 s
+; 1mrad => const 0.001 rad
+; 1rev => const 1 rev
+; 90deg => const 0.25 rev
+; 60rpm => const 1 [rev/s]
+; 50ppm => const 0.00005
+; 5% => const 0.05
+; 20degC => const 20 degC
+; 1K => const 1 K
+; 1mK => const 0.001 K
+; 1cV => R25313
+; 1foo => R25313
+; 5mv => R25313
+; 1kdeg => R25313
+; 1kmin => R25313
+; 1[N*m] => const 1 J
+; 1[kg*m^2/s^2] => const 1 J
+; 1[W*s] => const 1 J
+; 1[V*A] => const 1 W
+; 1[J/s] => const 1 W
+; 1[N/m^2] => const 1 Pa
+; 1[1/s] => const 1 Hz
+; 1[A*s/V] => const 1 F
+; 1[V/A] => const 1 ohm
+; 1[V/(A*s)] => const 1 [1/F]
+; 1[V/A*s] => const 1 H
+; 1[%/K] => const 0.01 [1/K]
+; 1[degC/s] => R25303
+; 1[K/s] => const 1 [K/s]
+; 1[m/s^2] => const 1 [m/s^2]
+; 36[km/h] => const 10 [m/s]
+; 1[deg/s] => const 1/360 [rev/s]
+v: mV<u16> ; v ; v=3300mV => 0..=65.535 step 1/1000 V i32; 3.3
+v: V<u8> ; v ; v=5V => 0..=255 step 1 V i32; 5
+v: [mV]<u16> ; v ; v=3300mV => 0..=65.535 step 1/1000 V i32; 3.3
+p: hPa<u16> ; p ; p=1013hPa => 0..=6553500 step 100 Pa i32; 101300
+p: Pa<u32> ; p > 1bar ; p=101325Pa => bool: p > 100000; true
+s: [km/h]<u8> ; s ; s=36[km/h] => 0..=425/6 step 5/18 [m/s] i32; 10
+s: [km/h]<u8> ; s.to([m/s]<u8>, .round) ; s=50[km/h] => 0..=71 step 1 [m/s] i32; 14
+t: min<u8> ; t ; t=2min => 0..=15300 step 60 s i32; 120
+t: h<u8> ; t.to(s<u32>) ; t=2h => 0..=918000 step 1 s i32; 7200
+q: mAh<u16> ; q.to(C<u32>, .round) ; q=1000mAh => 0..=235926 step 1 C i32; 3600
+v: mV ; v => R20102
+i: A ; i > 1A => R20102
+r: ohm<> ; r => R20102
+a: deg<i16> ; a ; a=-90deg => -4096/45..=32767/360 step 1/360 rev i32; -0.25
+v: mV<bool> ; v => R20102
+f: Hz ; f => R20102
+unit dps = deg/s, x: dps<i16> ; x ; x=250[deg/s] => -4096/45..=32767/360 step 1/360 [rev/s] i32; 25/36
+unit dps = deg/s, x: dps<i16>, y: [deg/s]<i16> ; x + y ; x=1[deg/s] y=2[deg/s] => -8192/45..=32767/180 step 1/360 [rev/s] i32; 1/120
+unit dps = deg/s ; 5dps => const 1/72 [rev/s]
+unit tick = 0.5us, n: tick<u16> ; n > 1ms ; n=2.001ms => bool: n > 2000; true
+unit step = 1.8deg, n: step<i16> ; n ; n=9deg => -163.84..=163.835 step 1/200 rev i32; 0.025
+unit m = cm ; 5m => R25315
+unit mV = 1V ; 5mV => R25315
+unit a = 5V, unit a = 6V ; 1a => R25315
+unit lsb = foo ; 1lsb => R25313
+unit gee = 9.80665[m/s^2], a: [m/s^2]<i16> ; a > 2gee ; a=20[m/s^2] => bool: a > 19; true
+v: mV<u16>, i: mA<i16> ; v * i ; v=5V i=100mA => -2147.45088..=2147.385345 step 1/1000000 W i32; 0.5
+v: mV<u16>, i: mA<i16> ; let p: W<i32> = v * i => R25009
+v: mV<u16>, i: mA<i16> ; let p: mW<i32> = (v * i).to(mW<i32>, .round) ; v=5V i=100mA => ok; 0.5
+v: mV<u16> ; v / 47ohm ; v=4.7V => 0..=13107/9400 step 1/47000 A i32; 0.1
+v: mV<u16> ; v / 24V ; v=12V => 0..=2.730625 step 1/24000 i32; 0.5
+v: mV<u16> ; v / 24 ; v=24V => 0..=2.730625 step 1/24000 V i32; 1
+i: mA<i16> ; i * 0.05[V/A] ; i=100mA => -1.6384..=1.63835 step 1/20000 V i32; 0.005
+i: mA<i16> ; i * 0.05[V/A] > 1V ; i=21A => bool: i > 20000; true
+f: N<u8>, s: m<u8> ; f * s ; f=3N s=2m => 0..=65025 step 1 J i32; 6
+f: N<u8>, s: [m/s]<u8> ; f * s > 5W ; f=3N s=2[m/s] => bool: f * s > 5; true
+m: kg<u8>, a: [m/s^2]<u8> ; let f: N<u16> = m * a ; m=2kg a=10[m/s^2] => ok; 20
+v: mV<u16>, i: mA<u16> != 0 ; (v / i).to(ohm<u16>, .round, .sat) ; v=5V i=100mA => 0..=65535 step 1 ohm i32; 50
+v: mV<u16>, t: ms<u8> ; let q: C<u32> = v * t => R25301
+v: mV<u16>, w: mV<u16> != 0 ; (v / w).to(u16, .round, .sat) ; v=5V w=2V => 0..=65535 step 1 i32; 3
+f: Hz<u16>, t: ms<u16> ; f * t ; f=100Hz t=50ms => 0..=4294836.225 step 1/1000 u32; 5
+f: Hz<u16> != 0 ; (1 / f).to(us<u32>, .round) ; f=3Hz => 0.000015..=1 step 1/1000000 s i32; 0.333333
+f: Hz<u16> != 0 ; (1 / f).to(us<u32>, .round) > 5ms ; f=100Hz => bool: (1 / f).to(us<u32>, .round) > 5000; true
+e: J<u16>, t: s<u8> != 0 ; (e / t).to(W<u16>, .round) ; e=100J t=3s => 0..=65535 step 1 W i32; 33
+c: uF<u16>, v: V<u8> ; let q: uC<u32> = c * v ; c=100uF v=5V => ok; 0.0005
+l: uH<u8>, i: A<u8> ; let e: uJ<u32> = l * i * i ; l=10uH i=3A => ok; 0.00009
+r: ohm<u16>, c: nF<u16> ; let t: ns<u32> = r * c ; r=1000ohm c=100nF => ok; 0.0001
+sqrt_in: [V^2]<f32<0..=100>> ; sqrt(sqrt_in) ; sqrt_in=4[V^2] => 0..=10 f32 V; 2
+; sqrt(4[V^2]) => const 2 V
+; sqrt(4V) => R25414
+; 5V * 2A => const 10 W
+; 12V / 4ohm => const 3 A
+; 1 / 50Hz => const 0.02 s
+; 3.3V / 4096 => const 0.0008056640625 V
+v: mV<u16>, i: mA<i16> ; v + i => R25301
+v: mV<u16>, i: mA<i16> ; v > i => R25301
+v: mV<u16> ; v > 3.2A => R25301
+v: mV<u16> ; v > 3.2 => R25201
+v: mV<u16> ; v > 0 => R25201
+v: mV<u16> ; v > 0V ; v=1mV => bool: v > 0; true
+v: mV<u16>, i: mA<u16> ; let w: mV<u16> = i => R25301
+v: mV<u16> ; let w: u16 = v => R25301
+n: u16 ; let v: mV<u16> = n => R25301
+n: u16 ; let v: mV<u16> = n * 1mV ; n=5 => ok; 0.005
+v: mV<u16> ; let n: u16 = v / 1mV ; v=5mV => ok; 5
+v: mV<u16>, w: V<u8> ; min(v, w) ; v=3000mV w=2V => 0..=65.535 step 1/1000 V i32, w * 1000; 2
+v: mV<u16>, i: mA<u16> ; max(v, i) => R25301
+v: mV<u16>, c: bool ; if c { v } else { 5V } ; c=false v=1V => 0..=65.535 step 1/1000 V i32; 5
+v: mV<u16>, c: bool ; if c { v } else { 5A } => R25301
+v: mV<u16>, c: bool ; if c { v } else { 5 } => R25201
+v: mV<u16> ; clamp(v, 1V, 2V) ; v=3V => 1..=2 step 1/1000 V i32; 2
+v: mV<u16> ; clamp(v, 1, 2) => R25201
+v: mV<u16> ; v in 1V..=2V ; v=1.5V => bool: v >= 1000 and v <= 2000; true
+v: mV<u16> ; v in 1A..=2A => R25301
+p: W<u16>, e: J<u16> ; p + e => R25301
+f: Hz<u16>, t: s<u16> ; f < t => R25301
+v: mV<u16> ; v +| 5mV ; v=65535mV => 0.005..=65.535 step 1/1000 V i32; 65.535
+v: mV<u16> ; v +| 5 => R25201
+v: mV<u16> ; v -| 5mA => R25301
+v: mV<u16> ; v % 1V ; v=3300mV => 0..=0.999 step 1/1000 V i32; 0.3
+v: mV<u16> ; v /_ 1V ; v=3300mV => 0..=65 step 1 i32; 3
+v: mV<u16> ; v /_ 1A => R25301
+v: mV<u16> ; v & 5 => R25414
+d: Duty ; d + 1ppm => 0.000001..=1.000001 step 1/1000000 i32, d * 100
+x: u8 ; let d: Duty = x * 1% ; x=50 => R25001
+d: Duty, v: mV<u16> ; d * v ; d=50% v=12V => 0..=65.535 step 1/10000000 V i32; 6
+d: Duty ; let v: mV<u32> = (d * 24V).to(mV<u32>, .round) ; d=33.33% => ok; 7.999
+const k: [V/A] = 0.22[V/A], i: A<fixed<i16, frac: 8>> ; k * i ; i=10A => -28.16..=28.159140625 step 11/12800 V i32; 2.2
+const k: [V/A] = 0.22[V] ; k => R25301
+const k: [V/A] = 1/3[V/A] ; k => R25301
+const k: [V/A] = 1[V/A] / 3 ; k => const 1/3 ohm
+const t: duration = 5ms ; t => const 0.005 s
+const t: duration = 5V ; t => R25301
+const t: s = 5ms ; t => const 0.005 s
+i: A<u8> ; let v: [V/A] = i => R20102
+let v: mV = 5mV => ok
+i: mA<u8> ; let v: mA = i => R20102
+const k: V<u8> = 5V ; k * 2 => const 10 V
+const k: V<u8> = 0.5V ; k => R25009
+k: [V/A] ; k * 2A => R20102
+t: duration ; t > 5s => R20102
+t: degC<i16> ; t ; t=-5degC => -32768..=32767 step 1 degC i32; -5
+t: degC<i16>, u: degC<i16> ; t - u ; t=20degC u=-5degC => -65535..=65535 step 1 K i32; 25
+t: degC<i16> ; t + 5K ; t=20degC => -32763..=32772 step 1 degC i32; 25
+t: degC<i16> ; 5K + t ; t=20degC => -32763..=32772 step 1 degC i32; 25
+t: degC<i16> ; t - 5K ; t=20degC => -32773..=32762 step 1 degC i32; 15
+t: degC<i16> ; 5K - t => R25303
+t: degC<i16> ; t + 5degC => R25303
+t: degC<i16>, u: degC<i16> ; t + u => R25303
+t: degC<i16>, u: degC<i16> ; (t + u) / 2 => R25303
+t: degC<i16>, u: degC<i16> ; t + (u - t) / 2 ; t=20degC u=25degC => -65535.5..=65534.5 step 1/2 degC i32, t * 2; 22.5
+t: degC<i16> ; t * 2 => R25303
+t: degC<i16> ; t / 2 => R25303
+t: degC<i16> ; -t => R25303
+t: degC<i16> ; abs(t) => R25303
+t: degC<i16> ; abs(t - 20degC) ; t=-5degC => 0..=32788 step 1 K i32; 25
+t: degC<i16> ; t % 5K => R25303
+t: degC<i16> ; t > 80degC ; t=81degC => bool: t > 80; true
+t: degC<i16> ; t > -5degC ; t=-5degC => bool: t > -5; false
+t: degC<i16> ; t > 80 => R25201
+t: degC<i16> ; t > 80K => R25303
+t: degC<i16> ; t > 80V => R25301
+t: degC<i16>, u: degC<i16> ; t > u + 2K ; t=10degC u=7degC => bool; true
+t: degC<i16>, u: degC<i16> ; t - u > 2K ; t=10degC u=7degC => bool: t - u > 2; true
+t: degC<i16>, u: degC<i16> ; t - u > 2degC => R25303
+t: degC<i16> ; t in 10degC..=20degC ; t=15degC => bool: t >= 10 and t <= 20; true
+t: degC<i16> ; t in 10K..=20K => R25303
+t: degC<i16>, u: degC<i16> ; max(t, u) ; t=3degC u=4degC => -32768..=32767 step 1 degC i32; 4
+t: degC<i16> ; max(t, 0degC) ; t=-3degC => 0..=32767 step 1 degC i32; 0
+t: degC<i16> ; clamp(t, 0degC, 50degC) ; t=99degC => 0..=50 step 1 degC i32; 50
+t: degC<i16> ; clamp(t, 0K, 50K) => R25303
+t: degC<i16>, c: bool ; if c { t } else { 20degC } ; c=false t=1degC => -32768..=32767 step 1 degC i32; 20
+t: degC<i16>, c: bool ; if c { t } else { 20K } => R25303
+t: degC<i16>, d: K<i16>, c: bool ; if c { t } else { d } => R25303
+t: degC<fixed<i16, frac: 5>> ; let u: degC<i16> = t.to(degC<i16>, .round) ; t=20.5degC => ok; 21
+t: degC<fixed<i16, frac: 5>> ; let u: degC<i16> = t => R25009
+t: degC<i16> ; let k: K<i16> = t => R25303
+t: degC<i16> ; let k: K<i32> = t - 0degC ; t=20degC => ok; 20
+t: degC<i16> ; let k: K<i32> = t - -273degC ; t=20degC => ok; 293
+t: degC<i16> ; t.to(K<i16>) => R25303
+d: K<i16> ; let t: degC<i16> = d => R25303
+d: K<i16> ; let t: degC<i32> = 0degC + d ; d=20K => ok; 20
+d: K<i16> ; d * 2 ; d=20K => -65536..=65534 step 2 K i32; 40
+d: K<i16>, e: K<i16> ; d + e ; d=20K e=1K => -65536..=65534 step 1 K i32; 21
+t: degC<i16> ; let u: degC<i16> = 20degC => ok
+let u: degC<i16> = 20K => R25303
+let u: degC<i16> = 20 => R25201
+let u: K<i16> = 20degC => R25303
+t: degC<i16>, u: degC<i16> ; t + (u - 0degC) => -65536..=65534 step 1 degC i32
+; 20degC - 15degC => const 5 K
+; 20degC + 15K => const 35 degC
+; 20degC + 15degC => R25303
+; -20degC => const -20 degC
+; 2 * 20degC => R25303
+; 293.15K - 273.15K => const 20 K
+t: degC<i16> sat ; t += 5K ; t=32767degC => ok; 32767
+t: degC<i16> sat ; t += 5degC => R25303
+t: degC<i16> ; t +| 5K ; t=32767degC => -32763..=32767 step 1 degC i32; 32767
+kp: [%/K]<fixed<u8, frac: 4>>, t: degC<i16>, r: degC<i16> ; kp * (r - t) ; kp=4[%/K] t=20degC r=25degC => -10444.640625..=10444.640625 step 1/1600 i32; 0.2
+kp: [%/K]<fixed<u8, frac: 4>>, t: degC<i16> ; kp * t => R25303
+t: degC<f32<-40..=125>> ; t + 1.5K ; t=20degC => -38.5..=126.5 f32 degC; 21.5
+t: degC<f32<-40..=125>>, u: degC<f32<-40..=125>> ; t - u ; t=20degC u=20.5degC => -165..=165 f32 K; -0.5
+t: degC<f32<-40..=125>> ; t * 2 => R25303
+t: degC<i16> ; t.to(degC<f32>) ; t=20degC => -32768..=32767 f32 degC; 20
+t: degC<i16> ; t == 5degC ; t=5degC => bool: t == 5; true
+t: degC<i16> ; t == 5K => R25303
+now: Instant, t0: Instant ; now - t0 ; now=7s t0=1s => -9223372036854775.807..=9223372036854775.807 step 1/1000 s i64; 6
+now: Instant, t0: Instant ; now - t0 > 5s ; now=6s t0=1s => bool: now - t0 > 5000; false
+now: Instant, t0: Instant ; now - t0 >= 5s ; now=6s t0=1s => bool: now - t0 >= 5000; true
+now: Instant, t0: Instant ; now - t0 > 2.5ms ; now=3ms t0=0ms => bool: now - t0 > 2; true
+now: Instant, t0: Instant ; now > t0 ; now=6s t0=1s => bool; true
+now: Instant, t0: Instant ; now + t0 => R25303
+now: Instant ; now + 5s ; now=1s => -4611686018427382.904..=4611686018427392.903 step 1/1000 Instant i64; 6
+now: Instant ; 5s + now ; now=1s => -4611686018427382.904..=4611686018427392.903 step 1/1000 Instant i64; 6
+now: Instant ; now - 5s ; now=1s => -4611686018427392.904..=4611686018427382.903 step 1/1000 Instant i64; -4
+now: Instant ; 5s - now => R25303
+now: Instant ; now + 2.5ms => R25009
+now: Instant, d: ms<u32> ; now + d ; now=1s d=5ms => -4611686018427387.904..=4611686022722355.198 step 1/1000 Instant i64; 1.005
+now: Instant, d: us<u32> ; now + d => R25009
+now: Instant, d: us<u32> ; now + d.to(ms<u32>, .ceil) ; now=1s d=5001us => -4611686018427387.904..=4611686018431682.871 step 1/1000 Instant i64; 1.006
+now: Instant, d: s<u8> ; now + d ; now=1s d=3s => -4611686018427387.904..=4611686018427642.903 step 1/1000 Instant i64, d * 1000; 4
+now: Instant ; now + 5 => R25201
+now: Instant ; now + 5V => R25301
+now: Instant ; now > 5s => R25303
+now: Instant ; now > 5 => R25201
+now: Instant ; now * 2 => R25303
+now: Instant ; now.to(ms<u32>) => R25303
+now: Instant ; let due: Instant = now + 5s ; now=1s => ok; 6
+now: Instant ; let due: Instant = 5s => R25303
+now: Instant ; let due: Instant = 5 => R25201
+now: Instant, t0: Instant ; let age: ms<u32> = now - t0 => R25001
+now: Instant, t0: Instant ; let age: ms<u32> = (now - t0).to(ms<u32>, .sat) ; now=1s t0=2s => ok; 0
+now: Instant, t0: Instant ; let age: ms<u32> = (now - t0).to(ms<u32>, .sat) ; now=2s t0=1s => ok; 1
+now: Instant, t0: Instant ; (now - t0) * 2 => -18446744073709551.614..=18446744073709551.614 step 1/500 s i64
+now: Instant, t0: Instant ; now -| t0 => R25303
+now: Instant, t0: Instant, c: bool ; if c { now } else { t0 } ; c=true now=1s t0=2s => -4611686018427387.904..=4611686018427387.903 step 1/1000 Instant i64; 1
+now: Instant, t0: Instant ; max(now, t0) ; now=1s t0=2s => -4611686018427387.904..=4611686018427387.903 step 1/1000 Instant i64; 2
+now: Instant, t: degC<i16> ; now - t => R25301
+now: Instant, x: f32<0..=1> ; now + x * 1s => Q25502
+now: Instant, a: Instant, b: Instant ; now in a..=b ; now=2s a=1s b=3s => bool; true
+a: deg<i16> ; a + 1rev ; a=90deg => -4051/45..=33127/360 step 1/360 rev i32; 1.25
+a: deg<i16> ; a > 0.5rev ; a=181deg => bool: a > 180; true
+w: rpm<u16> ; w.to([deg/s]<u32>) ; w=60rpm => 0..=1092.25 step 1/360 [rev/s] i32; 1
+w: rpm<u16> ; w > 6[deg/s] ; w=2rpm => bool: w > 1; true
+w: rpm<u16> ; w > 6Hz => R25314
+w: rpm<u16> ; w / 1rev > 1Hz ; w=61rpm => bool: w > 60; true
+a: deg<i16> ; a + 1rad => R25314
+a: deg<i16> ; a > 1rad => R25314
+a: deg<i16> ; a > 1 => R25201
+a: deg<i16> ; let r: rad<fixed<i16, frac: 8>> = a.to(rad<fixed<i16, frac: 8>>, .round) => R25314
+a: deg<i16> ; a.to(rad<f32>, .round) ; a=180deg => -571.9095..=571.892 f32 rad; 3.1415927
+a: deg<i16> ; a.to(rad<f32>, .round) ; a=90deg => -571.9095..=571.892 f32 rad; 1.5707964
+a: deg<i16> ; a.to(rad<f32>) => R25009
+a: deg<i16> ; a.to(rad<f32<-1..=1>>, .round, .sat) ; a=90deg => -1..=1 f32 rad; 1
+w: [deg/s]<i16> ; w.to([rad/s]<f32>, .round) ; w=57[deg/s] => -571.9095..=571.892 f32 [rad/s]; 0.99483764
+w: [rad/s]<f32<-40..=40>> ; w.to([deg/s]<f32>, .round) ; w=1[rad/s] => -6.36619806..=6.36619806 f32 [rev/s]; 0.159154944
+w: [rad/s]<f32<-40..=40>> ; w.to(rpm<i16>, .round) ; w=1[rad/s] => R25314
+w: [rad/s]<f32<-40..=40>> ; w > 90[deg/s] ; w=1.6[rad/s] => bool; true
+w: [rad/s]<f32<-40..=40>> ; w > 90rpm ; w=9.5[rad/s] => bool; true
+w: [rad/s]<f32<-40..=40>> ; w > 90Hz => R25314
+w: [rad/s]<f32<-40..=40>>, v: [deg/s]<f32<-40..=40>> ; w + v => R25314
+x: rad<f32<-4..=4>> ; let y: rad<f32<-4..=4>> = 180deg => ok
+x: rad<f32<-4..=4>> ; let y: rad<f32<-4..=4>> = 1 => R25201
+x: rad<f32<-4..=4>> ; min(x, 45deg) ; x=1rad => -4..=0.7853982 f32 rad; 0.7853982
+x: rad<f32<-4..=4>> ; clamp(x, -45deg, 45deg) ; x=1rad => -0.7853982..=0.7853982 f32 rad; 0.7853982
+x: rad<f32<-4..=4>> ; x / 1rad ; x=1rad => -4..=4 f32; 1
+x: rad<f32<-4..=4>> ; x + 1 => R25201
+w: [rad/s]<f32<0..=100>>, r: m<f32<0..=1>> ; let v: [m/s]<f32<0..=100>> = w * r => R25314
+w: [rad/s]<f32<0..=100>>, r: m<f32<0..=1>> ; let v: [m/s]<f32<0..=100>> = w * r / 1rad ; w=10[rad/s] r=0.5m => ok; 5
+w: [rad/s]<f32<0..=100>>, t: ms<u8> ; w * t => Q25502
+; 180deg - 0.5rev => const 0 rev
+; 1rad + 1deg => R25314
+; 360deg / 1rev => const 1
+a: rot2<u16> ; a ; a=90deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.25
+a: rot2<u8> ; a => R20102
+a: rot2 ; a => R20102
+a: rot2<u16>, b: rot2<u16> ; a + b ; a=270deg b=180deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.25
+a: rot2<u16>, b: rot2<u16> ; a - b ; a=90deg b=180deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16>, b: rot2<u16> ; (a - b).signed() ; a=90deg b=180deg => -0.5..=0.4999847412109375 step 1/65536 rev i32; -0.25
+a: rot2<u16>, b: rot2<u16> ; (a - b).signed() > 45deg ; a=90deg b=0deg => bool: (a - b).signed() > 8192; true
+a: rot2<u16>, b: rot2<u16> ; (a - b).signed() ; a=0deg b=180deg => -0.5..=0.4999847412109375 step 1/65536 rev i32; -0.5
+a: rot2<u16> ; a.signed() ; a=270deg => -0.5..=0.4999847412109375 step 1/65536 rev i32; -0.25
+a: rot2<u16> ; a + 90deg ; a=315deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.125
+a: rot2<u16> ; a - 90deg ; a=45deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.875
+a: rot2<u16> ; a + 1deg => R25009
+a: rot2<u16> ; a + 1rad => R25314
+a: rot2<u16> ; a + 0.25 => R25201
+a: rot2<u16> ; a.wind(7) ; a=90deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16> ; a.wind(-1) ; a=90deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16>, k: u8 ; a.wind(k) ; a=90deg k=3 => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16> ; a.wind(0.5) => R25414
+a: rot2<u16> ; a * 7 => R25214
+a: rot2<u16> ; a / 2 => R25214
+a: rot2<u16> ; -a => 0..=0.9999847412109375 step 1/65536 rot2 i32
+a: rot2<u16>, b: rot2<u16> ; a < b => R25214
+a: rot2<u16> ; a > 90deg => R25214
+a: rot2<u16> ; a.signed() > 90deg ; a=135deg => bool: a.signed() > 16384; true
+a: rot2<u16>, b: rot2<u16> ; a == b ; a=90deg b=90deg => bool; true
+a: rot2<u16> ; a == 90deg ; a=90deg => bool; true
+a: rot2<u16> ; a != 0rev ; a=90deg => bool; true
+a: rot2<u16>, b: rot2<u16> ; min(a, b) => R25214
+a: rot2<u16> ; a in 0deg..=90deg => R25214
+a: rot2<u16> ; let b: rot2<u16> = 450deg ; a=0deg => ok; 0.25
+let b: rot2<u16> = 90deg => ok
+let b: rot2<u16> = 37.5deg => R25009
+; 37.5deg.to(rot2<u16>, .round) => 0..=0.9999847412109375 step 1/65536 rot2 i32
+x: deg<i16> ; x.to(rot2<u16>, .round) ; x=-90deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+x: deg<i16> ; x.to(rot2<u16>, .round) ; x=450deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.25
+x: deg<i16> ; x.to(rot2<u16>) ; x=45deg => R25009
+x: rad<f32<-4..=4>> ; x.to(rot2<u16>, .round) => R25314
+a: rot2<u16> ; a.to(deg<u16>, .round) => R25214
+a: rot2<u16> ; a.signed().to(deg<i16>, .round) ; a=270deg => -0.5..=0.5 step 1/360 rev i32; -0.25
+a: rot2<u16> ; a.signed().to(rad<f32<-4..=4>>, .round) ; a=270deg => -3.1415927..=3.141497 f32 rad; -1.5707964
+a: rot2<u16>, c: bool ; if c { a } else { 0deg } ; c=false a=90deg => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0
+a: rot2<u16>, b: deg<i16> ; a + b => R25009
+v: mV<u16> ; v.wind(2) => R20204
+v: mV<u16> ; v.signed() => R20204
+wait 100ms ; 1kHz => 101 ticks, 100ms to 101ms
+wait 100ms ; 1kHz +/- 1% => 102 ticks, 100ms to 103.030304ms
+wait 100ms ; 1kHz +/- 50ppm => 102 ticks, 100.99495ms to 102.005101ms
+wait 1ms ; 1kHz => 2 ticks, 1ms to 2ms
+wait 2.5ms ; 1kHz => 4 ticks, 3ms to 4ms
+wait 1us ; 1kHz => 2 ticks, 1ms to 2ms
+wait 10ms ; 100Hz +/- 2% => 3 ticks, 19.607843ms to 30.612245ms
+wait 1s ; 1kHz +/- 10% => 1101 ticks, 1000ms to 1223.333334ms
+wait 0s ; 1kHz => 1 ticks, 0ms to 1ms
+wait 5ms ; 32768Hz +/- 20ppm => 165 ticks, 5.004782ms to 5.035502ms
+wait 1h ; 1kHz +/- 50ppm => 3600181 ticks, 3600000ms to 3600361.018051ms
+every 5ms ; 1kHz => 5 ticks
+every 2.5ms ; 1kHz => Q34808
+every 2.5ms ; 2kHz => 5 ticks
+every 1s ; 1kHz => 1000 ticks
+every 50us ; 20kHz => 1 ticks
+every 1ms ; 32768Hz => Q34808
+every 125ms ; 32768Hz => 4096 ticks
+every 0.1ms ; 1kHz => Q34808
+t: degC<i16>, d: K<i16> ; d - t => R25303
+t: degC<i16>, d: K<i16> ; let y: K<i32> = d - t => R25303
+t: degC<i16>, d: K<i16> ; d - t > 3K => R25303
+t: Instant ; 10s - t => R25303
+t: Instant, d: ms<u16> ; let y: Instant = d - t => R25303
+t: degC<i16>, d: K<i16> ; d + t ; d=2K t=20degC => -65536..=65534 step 1 degC i32; 22
+t: degC<i16>, u: degC<i16> ; (t - u) + u ; t=30degC u=20degC => -98303..=98302 step 1 degC i32; 30
+t: degC<i16>, u: degC<i16> ; t - (u - t) ; t=30degC u=20degC => -98303..=98302 step 1 degC i32; 40
+a: rad<i16>, b: deg<i16> ; a + b => R25314
+a: rad<i16>, b: rev<i16> ; min(a, b) => R25314
+w: [rad/s]<i16>, f: Hz<u16> ; w > f => R25314
+w: rpm<u16>, f: Hz<u16> ; w > f => R25314
+w: rpm<u16>, f: Hz<u16> ; w / 1rev > f ; w=120rpm f=1Hz => bool, f * 60; true
+e: Wh<u8> ; e > 100kJ ; e=27Wh | e=28Wh => bool: e > 27; false | true
+e: Wh<u8>, p: W<u8> != 0 ; (e / p).to(min<u16>, .round) ; e=10Wh p=5W => 0..=918000 step 60 s i32; 7200
+e: J<u32> ; let y: Wh<u16> = (e / 3600J * 1Wh).to(Wh<u16>, .round) ; e=7200J => R25001
+e: Wh<u8> ; e.to(J<u32>) ; e=1Wh => 0..=918000 step 1 J i32; 3600
+e: mWh<u16> ; e.to(J<u16>, .round) ; e=1000mWh => R25001
+c: mAh<u16>, v: V<u8> ; (c * v).to(Wh<u16>, .round) ; c=2000mAh v=12V => 0..=60159600 step 3600 J i32; 86400
+c: mAh<u16>, i: mA<u16> != 0 ; (c / i).to(h<u8>, .floor, .sat) ; c=2000mAh i=500mA => 0..=918000 step 3600 s i32; 14400
+c: uF<u8>, l: mH<u8> ; c + l => R25301
+c: uF<u8>, l: mH<u8> ; c > l => R25301
+c: uF<u8> ; let y: H<u8> = c => R25301
+l: mH<u8> ; let y: F<u8> = l => R25301
+c: F<u8>, v: V<u8> ; c * v ; c=2F v=5V => 0..=65025 step 1 C i32; 10
+l: mH<u8>, i: A<u8>, t: ms<u8> != 0 ; (l * i / t).to(mV<u32>, .round) ; l=10mH i=2A t=1ms => 0..=65025 step 1/1000 V i32; 20
+c: uF<u8>, r: ohm<u16> ; (c * r).to(us<u32>) ; c=10uF r=100ohm => 0..=16.711425 step 1/1000000 s i32; 0.001
+l: uH<u8>, r: ohm<u8> != 0 ; (l / r).to(us<u8>, .round) ; l=100uH r=10ohm => 0..=0.000255 step 1/1000000 s i32; 0.00001
+a: rot2<u16> ; a >= 90deg => R25214
+a: rot2<u16>, b: rot2<u16> ; max(a, b) => R25214
+a: rot2<u16>, b: rot2<u16> ; if a > b { a } else { b } => R25214
+a: rot2<u16> ; a.signed() >= 90deg ; a=0.25rev | a=0.75rev => bool: a.signed() >= 16384; true | false
+a: rot2<u16>, b: rot2<u16> ; a + b ; a=0.75rev b=0.5rev => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.25
+a: rot2<u16>, b: rot2<u16> ; a - b ; a=0.25rev b=0.5rev => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16> ; a + 270deg ; a=0.5rev => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.25
+a: rot2<u16> ; a - 90deg ; a=0rev => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16> ; -a ; a=0.25rev => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16> ; a.signed() ; a=0.75rev | a=0.5rev | a=0.25rev => -0.5..=0.4999847412109375 step 1/65536 rev i32; -0.25 | -0.5 | 0.25
+a: rot2<u16>, b: rot2<u16> ; (b - a).signed() ; a=0.875rev b=0.125rev => -0.5..=0.4999847412109375 step 1/65536 rev i32; 0.25
+a: rot2<u16>, b: rot2<u16> ; (b - a).signed() ; a=0.125rev b=0.875rev => -0.5..=0.4999847412109375 step 1/65536 rev i32; -0.25
+a: rot2<u16> ; a.wind(7) ; a=0.25rev => 0..=0.9999847412109375 step 1/65536 rot2 i32; 0.75
+a: rot2<u16> ; a - 7deg => R25009
+a: rot2<u16> ; a == 1deg => R25009
+a: rot2<u16> ; let b: rot2<u16> = 10deg => R25009
+a: rot2<u16> ; let b: rot2<u16> = 10deg.to(rot2<u16>, .round) => ok
+a: rot2<u16> ; a + 0.3rev => R25009
+w: [rad/s]<f32<-50..=50>> ; w > 90[deg/s] ; w=1.5[rad/s] | w=1.6[rad/s] => bool; false | true
+w: [rad/s]<f32<-50..=50>> ; w + 90[deg/s] ; w=0[rad/s] => -48.429203..=51.570797 f32 [rad/s]; 1.5707964
+w: [rad/s]<f32<-50..=50>> ; w - 60rpm ; w=0[rad/s] => -56.283184..=43.716816 f32 [rad/s]; -6.2831855
+w: [rad/s]<f32<-50..=50>> ; min(w, 1[rev/s]) ; w=10[rad/s] => -50..=6.2831855 f32 [rad/s]; 6.2831855
+a: rad<f32<-10..=10>> ; a + 1rev ; a=0rad => -3.7168145..=16.283186 f32 rad; 6.2831855
+a: rad<f32<-10..=10>> ; clamp(a, -90deg, 90deg) ; a=2rad => -1.5707964..=1.5707964 f32 rad; 1.5707964
+a: rev<f32<-10..=10>> ; a + 1rad ; a=0rev => -9.840845..=10.159155 f32 rev; 0.15915494
+w: [deg/s]<f32<-2000..=2000>> ; w.to([rad/s]<f32>, .round) ; w=1[deg/s] | w=90[deg/s] | w=200[deg/s] | w=-333[deg/s] | w=1234.5[deg/s] => -34.906586..=34.906586 f32 [rad/s]; 0.017453292 | 1.5707964 | 3.4906585 | -5.8119464 | 21.54609
+w: rpm<f32<0..=9000>> ; w.to([rad/s]<f32>, .round) ; w=1rpm | w=60rpm | w=3000rpm | w=8999rpm => 0..=942.47784 f32 [rad/s]; 0.10471976 | 6.2831855 | 314.15927 | 942.3731
+a: deg<f32<-360..=360>> ; a.to(rad<f32>, .round) ; a=1deg | a=30deg | a=45deg | a=60deg | a=359deg => -6.2831855..=6.2831855 f32 rad; 0.017453292 | 0.5235988 | 0.7853982 | 1.0471976 | 6.265732
+a: rev<f32<-9..=9>> ; a.to(rad<f32>, .round) ; a=0.1rev | a=0.3rev | a=0.7rev | a=8.9rev => -56.548668..=56.548668 f32 rad; 0.62831855 | 1.8849558 | 4.3982296 | 55.92035
+a: rad<f32<-9..=9>> ; a.to(deg<f32>, .round) ; a=0.1rad | a=1rad | a=2rad | a=3rad => -1.43239458..=1.43239458 f32 rev; 0.0159154944 | 0.159154944 | 0.318309889 | 0.477464833
+w: [rad/s]<f32<0..=900>> ; w.to(rpm<f32>, .round) ; w=1[rad/s] | w=7[rad/s] | w=314[rad/s] => 0..=143.23945 f32 [rev/s]; 0.159154933 | 1.11408467 | 49.97465
+g: [V/A*s]<u8> ; g ; g=1[V/A*s] => 0..=255 step 1 H i32; 1
+g: [V/A*s]<u8>, h: [V*s/A]<u8> ; g > h => bool
+g: [V/A*s]<u8>, h: [V/(A*s)]<u8> ; g > h => R25301
+g: [m/s*s]<u8>, d: m<u8> ; g > d => bool
+k: [W/m*K]<u8>, h: [W/(m*K)]<u8> ; k + h => R25301
+k: [1/s*A]<u8>, i: A<u8>, f: Hz<u8> ; k > i * f => bool
+unit V = mV ; 3V => R25315
+unit rpm = Hz ; 3rpm => R25315
+unit percent = 1% ; 3percent => const 0.03
+unit k = 1000m ; 3k => const 3000 m
+unit dps = deg/s, unit dps = rad/s ; 3dps => R25315
+unit min = 1s ; 3min => R25315
+unit step = 1.8deg, n: step<u16> ; n > 1rev ; n=200step | n=201step => bool: n > 200; false | true
+unit mil = 25.4um, d: mil<u16> ; d.to(um<u16>, .round, .sat) ; d=100mil => 0..=0.065535 step 1/1000000 m i32; 0.00254
+every 1ms ; 1024Hz => Q34808
+every 10ms ; 1024Hz => Q34808
+every 125ms ; 1024Hz => 128 ticks
+every 0.5ms ; 10kHz => 5 ticks
+every 0.55ms ; 10kHz => Q34808
+every 1s ; 32768Hz => 32768 ticks
+t: Instant ; t + 2.5ms => R25009
+t: Instant ; t - 0.1ms => R25009
+t: Instant, d: us<u32> ; t + d => R25009
+t: Instant, d: us<u32> ; t + d.to(ms<u32>, .ceil) ; t=1s d=1500us => -4611686018427387.904..=4611686018431682.871 step 1/1000 Instant i64; 1.002
+t: Instant ; t + 1/3s => R25301
+t: Instant ; let y: Instant = t + 5s ; t=1s => ok; 6
+t: Instant, u: Instant ; t - u > 2.5ms ; t=1.003s u=1s | t=1.002s u=1s => bool: t - u > 2; true | false
+x: [km/h]<f32<0..=400>> ; x.to([m/s]<f32>, .round) ; x=36[km/h] | x=3[km/h] | x=1.7[km/h] | x=3.3[km/h] => 0..=111.111115 f32 [m/s]; 10 | 0.8333333 | 0.4722222 | 0.9166667
+x: [m/s]<f32<0..=100>> ; x.to([km/h]<f32>, .round) ; x=10[m/s] | x=3[m/s] | x=0.9[m/s] => 0..=100 f32 [m/s]; 10 | 3 | 0.899999944
+x: [m/s]<f32<-9..=9>> ; x.to([km/h]<f32>, .round) ; x=-1.1[m/s] | x=1.7[m/s] => -9..=9 f32 [m/s]; -1.10000008 | 1.7
+x: mm<f32<0..=5000>> ; x.to(m<f32>, .round) ; x=5mm | x=9mm | x=1500mm => 0..=5 f32 m; 0.005 | 0.009 | 1.5
+t: min<f32<0..=1440>> ; t.to(h<f32>, .round) ; t=3min | t=90min => 0..=86400 f32 s; 180 | 5400
+x: [m/h]<f32<0..=100>> ; x.to([cm/min]<f32>, .round) ; x=7[m/h] | x=1.3[m/h] => 0..=0.0277777783 f32 [m/s]; 0.0019444445 | 0.000361111117
+a: deg<f32<0..=360>> ; a.to(rev<f32>, .round) ; a=65deg | a=90deg => 0..=1 f32 rev; 0.18055555 | 0.25
+e: Wh<f32<0..=100>> ; e.to(kJ<f32>, .round) ; e=3Wh | e=0.9Wh | e=1.1Wh => 0..=360000 f32 J; 10800 | 3239.9998 | 3960.0003
+x: [m/s]<f32<0..=100>> ; x.to([km/h]<f32<0..=200>>, .round, .sat) ; x=100[m/s] => 0..=55.5555556 f32 [m/s]; 55.5555556
+x: [km/h]<u16> ; x.to([m/s]<f32>, .round) ; x=36[km/h] | x=7[km/h] => 0..=18204.166 f32 [m/s]; 10 | 1.9444444
+x: mm<f32> ; x.to(m<f32>, .round) ; x=7mm => -3.4028234e+35..=3.4028234e+35 f32 m; 0.007
+x: [km/h]<f32> ; x.to([m/s]<f32>, .round) => R25001
+x: [km/h]<f32> ; x.to([m/s]<f32>, .round, .sat) => R25001
+x: [m/s]<f32> ; x.to([km/h]<f32>, .round) => R25001
+x: [km/h]<f32<0..=400>> ; x.to([m/s]<f32>) => R25009
+x: [km/h]<f32<0..=400>>, y: [m/s]<f32<0..=100>> ; x > y => R25009
+x: [km/h]<f32<0..=400>> ; x > 10[m/s] ; x=36[km/h] | x=36.1[km/h] => bool; false | true
+x: [m/h]<f32> ; x.to([cm/min]<f32>, .round) => R25001
+x: [km/h]<f32<-7e37..=0>> ; x.to([m/s]<f32>, .round) => R25001
+x: [km/h]<f32<-6e37..=0>> ; x.to([m/s]<f32>, .round) ; x=-36[km/h] => -1.6666667e+37..=0 f32 [m/s]; -10
+x: [m/s]<f32> ; x.to([km/h]<f32>, .round, .sat) => R25001
+x: [m/h]<f32> ; x.to([cm/min]<f32>, .round, .check) => R25001
+x: [km/h]<f32> ; x.to([m/s]<f32<0..=100>>, .round, .sat) => R25001
+x: [km/h]<f32> ; x.to([m/s]<f32<0..=100>>, .round, .trap) => R25001
+x: m<f32> ; x.to(cm<f32>, .round, .sat) ; x=2m => -3.4028235e+36..=3.4028235e+36 f32 m; 2
+unit bits = 1 ; 3bits => R25315
+unit cycles = 1 ; 3cycles => R25315
+x: bits<u8> ; x => R25313
+; 4cycles => R25313
+; 3[mV/V] => const 0.003
+x: [mV/V]<u8> ; x > 0.002 ; x=2[mV/V] | x=3[mV/V] => bool: x > 2; false | true
+x: [mV/V]<u8>, v: V<u8> ; x * v ; x=2[mV/V] v=10V => 0..=65.025 step 1/1000 V i32; 0.02
+x: [mV/V]<u8> ; x > 1% => Q25512
+x: mV<mV<u8>> ; x => R20102
+x: [m/s]<degC<i16>> ; x => R20102
+x: V<Duty> ; x => R20102
+v: mV<u16> ; v * 50% + 1V ; v=2V => 1..=33.7675 step 1/2000 V i32; 2
+v: mV<u16>, w: mV<u16> != 0 ; let r: Duty = (v * 50% / w).to(Duty, .round, .sat) ; v=2V w=4V => ok; 0.25
+v: mV<u16>, w: mV<u16> != 0 ; ((v * 50% + 1V) / w).to(Duty, .round, .sat) => Q25512
+v: mV<u16>, w: mV<u16> != 0 ; ((v * 50% + 1V) / w * 100%).to(Duty, .round, .sat) ; v=2V w=4V => 0.0153..=1 step 1/10000 i32; 0.5
+n: u8 ; n * 1ppm + 1% ; n=100 => 0.01..=0.010255 step 1/1000000 i32; 0.0101
+e: K<i16>, k: [%/K]<u8> ; let d: Duty = (k * e + 5%).to(Duty, .sat) ; e=3K k=4[%/K] => ok; 0.17
+e: K<i16>, k: [%/K]<u8> ; k * e + 5 => Q25512
+e: K<i16>, k: [%/K]<u8> ; (k * e).to(u8, .sat) => Q25512
+; 0.2[V / A] => R25313
+x: [V / A]<u8> ; x => R25313
+x: [m/ s]<u8> ; x => R25313
+; 0.2[V/A] => const 0.2 ohm
+v: mV<u16> ; v in 2V..=1V => Q25514
+t: degC<i16> ; t in 30degC..=20degC => Q25514
+v: mV<int<9..=3>> ; v => Q25514
+a: rot2<u16>, b: rot2<u16> ; a > b => R25214
+a: rot2<u16>, b: rot2<u16> ; a <= b => R25214
+a: rot2<u16> ; a >= 0rev => R25214

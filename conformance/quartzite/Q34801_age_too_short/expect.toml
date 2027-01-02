@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q34801"
+slug = "age_too_short"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/13_watchdog_and_age.md"
+message_contains = []

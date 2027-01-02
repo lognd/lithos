@@ -5,7 +5,7 @@ Cases the patch of ~1R78AA0 lists that cannot be a diagnostic stub: "refused as 
 exit class 3 refusal by name, not a registered code, and the vectors and emulator cases are not
 `expect.toml` diagnostic cases. The wave that writes the code converts each row to a case, a
 vector or a test, and removes the row. The four rows with a code are stubs beside the cases of
-their code (`Q31105 routed_channel_read_without_stream`, `Q03301 route_none`, `Q33602 commit_after_event`, `R25301 kind_mismatch`).
+their code (`Q31105 read_without_eos`, `Q03301 route_none`, `Q33602 commit_after_event`, `R25301 kind_mismatch`).
 
 | row | expect | ruling |
 |---|---|---|

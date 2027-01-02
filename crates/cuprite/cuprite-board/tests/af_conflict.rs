@@ -1,4 +1,4 @@
-//! E-facet `C52202 af_conflict` (cuprite 7.3 `af`), beyond the corpus case: one signal on two
+//! E-facet `C52202 pin_function_taken` (cuprite 7.3 `af`), beyond the corpus case: one signal on two
 //! pins, one pin with two functions, a strap on a pad that carries a peripheral signal.
 
 use cuprite_board::{Compiled, compile_board};

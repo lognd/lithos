@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q37203"
+slug = "reset_cause_unread"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/15_start_and_memory.md"
+message_contains = []

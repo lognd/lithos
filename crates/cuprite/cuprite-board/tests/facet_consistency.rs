@@ -1,4 +1,4 @@
-//! E13 `C51301 facet_mismatch` over the facets one identity is loaded with (cuprite 7.5 E13,
+//! E13 `C51301 part_facts_differ` over the facets one identity is loaded with (cuprite 7.5 E13,
 //! 7.3b), beyond the corpus cases.
 
 use cuprite_board::{Compiled, compile_board};
@@ -7,7 +7,7 @@ use regolith_diag::{Registry, render_json};
 
 const FX: &str = include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp");
 const BOARD: &str = include_str!(
-    "../../../../conformance/cuprite/C51301_facet_mismatch__identity_agrees/accept/src/board.cup"
+    "../../../../conformance/cuprite/C51301_part_facts_differ__identity_agrees/accept/src/board.cup"
 );
 
 /// The board with the `u1` line replaced by `part u1: <facet>;` under `use lib.fx.<facet>;`.

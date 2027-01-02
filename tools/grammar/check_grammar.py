@@ -178,6 +178,7 @@ def main():
         return cst_checks.check(root, text, hs, g('rows'), g('statements'), units, g('code'), g('record'), g('bind'), g('declare'), base)
     blocks = []
     for dp, dn, fn in os.walk(H):
+        dn[:] = [d for d in dn if d != '1.0']   # the pages of 1.0 have a grammar of their own: tools/reference_grammar.py
         for f in sorted(fn):
             if not f.endswith('.md'): continue
             p = os.path.join(dp, f); rel = os.path.relpath(p, H).replace('\\', '/')   # one key on every host: the `/cards/` test and the baseline read it

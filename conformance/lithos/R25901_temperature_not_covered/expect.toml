@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R25901"
+slug = "temperature_not_covered"
+stage = 2
+emitter = "kernel(type_spine)"
+tier = "v0"
+section = "cuprite/1.0/02_part_files.md"
+message_contains = []

@@ -1,0 +1,45 @@
+//! std.control: the transforms of a motor with three phases, the voltage circle and the space vector.
+
+const inv_sqrt3 = (1 / sqrt(3)).to(fixed<i32, frac: 24>, .round);
+const half_sqrt3 = (sqrt(3) / 2).to(fixed<i32, frac: 24>, .round);
+
+/// Along the magnet of the rotor (d) and a quarter turn ahead of it (q).
+pub layout Dq<T> { d: T, q: T }
+
+/// Along the winding of phase a (alpha) and a quarter turn ahead of it (beta).
+pub layout AlphaBeta<T> { alpha: T, beta: T }
+
+pub layout Duty3 { a: Duty, b: Duty, c: Duty }
+
+/// What is left of a circle of radius `r` when one side has taken `x`: the largest whole step with a square of at most r * r - x * x.
+pub fn circle_rest<U>(r: U, x: U) -> U {
+    let left = max((r * r - x * x) / (U.step * U.step), 0).to(u32);
+    return (std.math.isqrt(left) * U.step).to(U, .sat);
+}
+
+/// The currents of two phases, seen from the rotor. The third phase carries what the two leave, so their sum is zero.
+pub fn clarke_park<I>(ia: I +/- auto, ib: I +/- auto, theta: rot2<u16>) -> Dq<I> +/- auto {
+    let beta = (ia + 2 * ib) * inv_sqrt3;
+    let c = cos(theta);
+    let s = sin(theta);
+    return Dq(d: (ia * c + beta * s).to(I, .round, .sat), q: (beta * c - ia * s).to(I, .round, .sat));
+}
+
+/// A voltage of the rotor, seen from the windings.
+pub fn inv_park<U>(v: Dq<U>, theta: rot2<u16>) -> AlphaBeta<U> {
+    let c = cos(theta);
+    let s = sin(theta);
+    return AlphaBeta(alpha: (v.d * c - v.q * s).to(U, .round, .sat), beta: (v.d * s + v.q * c).to(U, .round, .sat));
+}
+
+/// The duties of three half bridges on a supply of `bus` that make the voltage `v` between the phases.
+pub fn svm<U>(v: AlphaBeta<U>, const bus: [U]) -> Duty3 {
+    let w = v.beta * half_sqrt3;
+    let a = v.alpha;
+    let b = w - v.alpha / 2;
+    let c = -w - v.alpha / 2;
+    let m = (max(a, b, c) + min(a, b, c)) / 2;                       // moves all three to the middle of the supply
+    return Duty3(a: (50% + (a - m) / bus * 100%).to(Duty, .round, .sat),
+                 b: (50% + (b - m) / bus * 100%).to(Duty, .round, .sat),
+                 c: (50% + (c - m) / bus * 100%).to(Duty, .round, .sat));
+}

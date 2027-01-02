@@ -155,7 +155,7 @@ fn arbitrated_by_noted_is_unproved_in_notes_and_not_in_skipped() {
 
 #[test]
 fn arbitrated_by_noted_keeps_a_rail_clause_in_skipped() {
-    // E4 (C50401 rail_source) reads the rail clause; E3 does not
+    // E4 (C50401 supply_back_fed) reads the rail clause; E3 does not
     let body = "port j: Power.dc.in { v_oc: 3.0Vdc..=3.6Vdc, i: 0mA..=100mA, transient: none(because: \"case fixture\") }\n  part a: fx_in;\n  unused { j.gnd }: nc;\n  rail v from j.vin arbitrated_by u9 { a.i }";
     let out = compile(&board(body)).expect("accepted");
     assert!(

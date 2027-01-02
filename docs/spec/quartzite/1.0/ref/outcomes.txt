@@ -1,0 +1,6922 @@
+// Bodies in quartzite, each with its findings or with all its runs (pages 6 and 14.5). Check: python3 -I outcomes.py --check <this file>
+// They stand in the order in which a compiler can be built: a group needs nothing of a later one.
+// ---- branches ----
+// a value on every way
+fn f(a: u8) -> u8 {
+    if a == 0 { return 1; }
+    return a;
+}
+= f(0): -> 1
+= f(1): -> 1
+
+// a way reaches the last brace
+fn f(a: u8) -> u8 {
+    if a == 0 { return 1; }
+}
+= Q25833 4:1
+
+// a last line gives no value: its own goes nowhere, and the way reaches the brace
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8 { half(a); }
+= Q20328 3:21
+= Q25833 3:30
+
+// an if as a value, one branch leaves
+fn f(a: u8) -> u8 {
+    let s = if a == 0 { 7 } else { return 9; };
+    return s;
+}
+= f(0): -> 7
+= f(1): -> 9
+
+// the right side of `and` and `or` runs only when it is needed
+fn ready() -> bool;
+fn level() -> u8;
+fn f() -> u8 {
+    if ready() and level() == 1 { return 5; }
+    if ready() or level() == 1 { return 6; }
+    return 7;
+}
+= f(): ready()=false ready()=false level()=0 -> 7
+= f(): ready()=false ready()=false level()=1 -> 6
+= f(): ready()=false ready()=true -> 6
+= f(): ready()=true level()=0 ready()=false level()=0 -> 7
+= f(): ready()=true level()=0 ready()=false level()=1 -> 6
+= f(): ready()=true level()=0 ready()=true -> 6
+= f(): ready()=true level()=1 -> 5
+
+// the first arm that fits
+fn f(a: u8) -> u8 {
+    return match a { 0 => 10, 1..=9 => 11, _ => 12 };
+}
+= f(0): -> 10
+= f(1): -> 11
+= f(9): -> 11
+
+// ranges that fill the type need no `_`
+fn f(a: u8) -> u8 {
+    return match a { 0 | 1 => 10, 2..=255 => 11 };
+}
+= f(0): -> 10
+= f(1): -> 10
+= f(2): -> 11
+= f(255): -> 11
+
+// 200 to 255 have no arm
+fn f(a: u8) -> u8 {
+    return match a { 0 => 10, 1..=199 => 11 };
+}
+= Q25831 3:12
+
+// 5 goes to the first arm
+fn note(k: u8);
+fn f(a: u8) {
+    match a { 0..=9 => note(1), 5 => note(2), _ => note(3) }
+}
+= Q25832 4:33
+
+// `_` behind arms that take everything
+fn f(a: u8) -> u8 {
+    return match a { 0..=9 => 1, 10..=255 => 2, _ => 3 };
+}
+= Q25832 3:49
+
+// every member of an enum has an arm
+enum Mode: u8 { idle, run, stop }
+fn f(m: Mode) -> u8 {
+    return match m { .idle => 0, .run | .stop => 1 };
+}
+= f(.idle): -> 0
+= f(.run): -> 1
+= f(.stop): -> 1
+
+// .stop has none
+enum Mode: u8 { idle, run, stop }
+fn f(m: Mode) -> u8 {
+    return match m { .idle => 0, .run => 1 };
+}
+= Q25831 4:12
+
+// `else if` in a value
+fn f(a: u8) -> u8 {
+    return if a == 0 { 7 } else if a == 1 { 8 } else { 9 };
+}
+= f(0): -> 7
+= f(1): -> 8
+
+// a value in a value, and one branch that leaves
+fn note(k: u8);
+fn f(a: u8, b: bool) -> u8 {
+    let s = match a { 0 => if b { 7 } else { return 1; }, _ => 8 };
+    note(s);
+    return 2;
+}
+= f(0, false): -> 1
+= f(0, true): note(7) -> 2
+= f(1, false): note(8) -> 2
+= f(1, true): note(8) -> 2
+
+// the value of a call goes nowhere
+fn level() -> u8;
+fn f() { level(); }
+= Q20328 3:10
+
+// `_ =` says that it is not needed
+fn level() -> u8;
+fn f() { _ = level(); }
+= f(): level()=0 -> ok
+= f(): level()=1 -> ok
+
+// a line that does nothing
+fn f(a: u8) { a == 1; }
+= Q20328 2:15
+
+// an arm whose value goes nowhere
+fn level() -> u8;
+fn note(k: u8);
+fn f(a: u8) {
+    match a { 0 => level(), _ => note(1) }
+}
+= Q20328 5:20
+
+// an arm may leave
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    match a { 0 => note(10), 1 => return 1, _ => { note(11); note(12); } }
+    return 2;
+}
+= f(0): note(10) -> 2
+= f(1): -> 1
+
+// panic ends the program, and nothing behind it runs
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    if a == 0 { panic(.valve_stuck); }
+    note(10);
+    return 1;
+}
+= f(0): -> panic.valve_stuck
+= f(1): note(10) -> 1
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) {
+    note(10);
+    if a >= 1 or not ready() { if not ready() { let v3 = a; } }
+}
+= f(0): note(10) ready()=false ready()=false -> ok
+= f(0): note(10) ready()=false ready()=true -> ok
+= f(0): note(10) ready()=true -> ok
+= f(1): note(10) ready()=false -> ok
+= f(1): note(10) ready()=true -> ok
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) {
+    if a < 1 and ready() { note(2); }
+}
+= f(0): ready()=false -> ok
+= f(0): ready()=true note(2) -> ok
+= f(1): -> ok
+
+fn f(a: u8) -> bool {
+    let v2 = match 0 { 0 | 1 => 1, 2..=255 => 2 };
+}
+= Q25833 3:1
+
+fn f() -> u8 {
+    let v9 = 0;
+    return match 1 { 0 | 1 => 1, 2..=255 => 1 };
+}
+= f(): -> 1
+
+fn note(k: u8);
+fn f(a: u8) -> bool {
+    note(27);
+}
+= Q25833 4:1
+
+// ---- loops ----
+// once for each number, the end is not among them
+fn note(k: u8);
+fn f() { for i in 0..3 { note(i); } }
+= f(): note(0) note(1) note(2) -> ok
+
+// a loop that needs no name for its number
+fn note(k: u8);
+fn f() { for _ in 0..2 { note(10); } }
+= f(): note(10) note(10) -> ok
+
+// `break` leaves the loop, `continue` begins the next round
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    for i in 0..3 {
+        if i == 1 { continue; }
+        if ready() { break; }
+        note(i);
+    }
+    note(10);
+}
+= f(): ready()=false note(0) ready()=false note(2) note(10) -> ok
+= f(): ready()=false note(0) ready()=true note(10) -> ok
+= f(): ready()=true note(10) -> ok
+
+// at most two rounds; the condition is asked once more behind the last
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    while ready() bound 2 { note(10); } orelse { note(11); }
+}
+= f(): ready()=false -> ok
+= f(): ready()=true note(10) ready()=false -> ok
+= f(): ready()=true note(10) ready()=true note(10) ready()=false -> ok
+= f(): ready()=true note(10) ready()=true note(10) ready()=true note(11) -> ok
+
+// a loop that a `break` ends does not run the part behind `orelse`
+fn note(k: u8);
+fn ready() -> bool;
+fn f() -> u8 {
+    loop bound 2 { if ready() { break; } note(10); } orelse { return 0; }
+    return 1;
+}
+= f(): ready()=false note(10) ready()=false note(10) -> 0
+= f(): ready()=false note(10) ready()=true -> 1
+= f(): ready()=true -> 1
+
+// `continue` counts as a round
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    loop bound 2 { if ready() { continue; } note(10); break; } orelse { note(11); }
+}
+= f(): ready()=false note(10) -> ok
+= f(): ready()=true ready()=false note(10) -> ok
+= f(): ready()=true ready()=true note(11) -> ok
+
+// the count is used up and nobody says what happens then
+fn note(k: u8);
+fn ready() -> bool;
+fn f() { while ready() bound 8 { note(10); } }
+= Q34245 4:10
+
+// `orelse { }` says that it is no harm
+fn note(k: u8);
+fn ready() -> bool;
+fn f() { while ready() bound 2 { note(10); } orelse { } }
+= f(): ready()=false -> ok
+= f(): ready()=true note(10) ready()=false -> ok
+= f(): ready()=true note(10) ready()=true note(10) ready()=false -> ok
+= f(): ready()=true note(10) ready()=true note(10) ready()=true -> ok
+
+// no bound
+fn note(k: u8);
+fn f() { loop { note(10); break; } }
+= Q34203 3:10
+
+// no bound
+fn note(k: u8);
+fn ready() -> bool;
+fn f() { while ready() { note(10); } }
+= Q34203 4:10
+
+// no loop around it
+fn ready() -> bool;
+fn f() { if ready() { continue; } }
+= Q34242 3:23
+
+// no loop around it
+fn ready() -> bool;
+fn f() { if ready() { break; } }
+= Q34242 3:23
+
+// the inner loop only
+fn note(k: u8);
+fn f() {
+    for i in 0..2 {
+        for k in 0..3 { if k == 1 { break; } note(k); }
+        note(10);
+    }
+}
+= f(): note(0) note(10) note(0) note(10) -> ok
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f() -> u8 {
+    while ready() bound 1 { loop bound 2 { note(10); } orelse { note(11); } } orelse { }
+    return 1;
+}
+= f(): ready()=false -> 1
+= f(): ready()=true note(10) note(10) note(11) ready()=false -> 1
+= f(): ready()=true note(10) note(10) note(11) ready()=true -> 1
+
+// ---- outcomes ----
+// each case goes its way
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> u8 {
+    return match rd(1) { ok(v) => v, none => 10, error.Nack => 11 };
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=none -> 10
+= f(): rd(1)=error.Nack -> 11
+
+// `orelse` for what is absent
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 { return slot(1) orelse 10; }
+= f(): slot(1)=0 -> 0
+= f(): slot(1)=1 -> 1
+= f(): slot(1)=none -> 10
+
+// `catch` for what failed; the call behind it runs only then
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn level() -> u8;
+fn f() -> u8 { return rd(1) catch level(); }
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Nack level()=0 -> 0
+= f(): rd(1)=error.Nack level()=1 -> 1
+
+// a block behind `catch` that leaves
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8 {
+    let v = rd(1) catch { note(10); return 11; };
+    return v;
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Nack note(10) -> 11
+
+// the block reaches its end and has no value to give
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8 {
+    let v = rd(1) catch { note(10); };
+    return v;
+}
+= Q25833 6:37
+
+// for void it may
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() { send(1) catch { note(10); }; }
+= f(): send(1)=ok -> ok
+= f(): send(1)=error.Nack note(10) -> ok
+
+// an error dropped without a trace
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn f() { send(1) catch { }; }
+= Q34123 4:18
+
+// here nobody takes the 0, so the error is gone all the same
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f() { _ = rd(1) catch 0; }
+= Q34123 4:20
+
+// a call may leave a trace
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn missed() -> u8;
+fn f() { _ = rd(1) catch missed(); }
+= f(): rd(1)=0 -> ok
+= f(): rd(1)=1 -> ok
+= f(): rd(1)=error.Nack missed()=0 -> ok
+= f(): rd(1)=error.Nack missed()=1 -> ok
+
+// that a value was absent may be passed over
+fn slot(k: u8) -> ?u8;
+fn f() { _ = slot(1) orelse 0; }
+= f(): slot(1)=0 -> ok
+= f(): slot(1)=1 -> ok
+= f(): slot(1)=none -> ok
+
+// the same in an arm
+error BusError = Nack | Lost;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() {
+    match send(1) { ok => note(10), error.Nack => { }, error.Lost => note(11) }
+}
+= Q34123 6:37
+
+// `_` that takes an error is one too
+error BusError = Nack | Lost;
+fn rd(k: u8) -> ?u8!BusError;
+fn note(k: u8);
+fn f() {
+    match rd(1) { ok(v) => note(v), _ => { } }
+}
+= Q34123 6:37
+
+// `_` that takes only what is absent is none
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() {
+    match slot(1) { ok(v) => note(v), _ => { } }
+}
+= f(): slot(1)=0 note(0) -> ok
+= f(): slot(1)=1 note(1) -> ok
+= f(): slot(1)=none -> ok
+
+// `try` hands none and the errors on
+error BusError = Nack | Lost;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> ?u8!BusError {
+    let v = try rd(1);
+    return if v == 1 { 10 } else { v };
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 10
+= f(): rd(1)=none -> none
+= f(): rd(1)=error.Lost -> error.Lost
+= f(): rd(1)=error.Nack -> error.Nack
+
+// the header lacks Lost
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8!Nack { return try rd(1); }
+= Q25805 4:28
+
+// the header lacks none
+error BusError = Nack | Lost;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> u8!BusError { return try rd(1); }
+= Q25806 4:32
+
+// the header lacks both: the error is said first
+error BusError = Nack | Lost;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> u8!Nack { return try rd(1); }
+= Q25805 4:28
+
+// the result is plain
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8 { return try rd(1); }
+= Q25807 4:23
+
+// `return error.Lost` where the header lacks it
+error BusError = Nack | Lost;
+fn f(a: u8) -> u8!Nack {
+    if a == 0 { return error.Lost; }
+    return a;
+}
+= Q25805 4:24
+
+// `return none` where the header has no `?`
+error BusError = Nack;
+fn f(a: u8) -> u8!BusError {
+    if a == 0 { return none; }
+    return a;
+}
+= Q25806 4:24
+
+// an outcome is handed on as it is
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!Nack;
+fn f() -> ?u8!BusError { return rd(1); }
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Nack -> error.Nack
+
+// an outcome where a plain value has to stand
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() { note(slot(1)); }
+= Q25802 4:15
+
+// the same in a condition
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 {
+    if slot(1) == 1 { return 10; }
+    return 11;
+}
+= Q25802 4:8
+
+// the same in a branch
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) { note(if a == 0 { slot(1) } else { 2 }); }
+= Q25802 4:32
+
+// the same at `return`
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8 { return rd(1); }
+= Q25802 4:23
+
+// nothing to answer
+fn f(a: u8) -> u8 { return a orelse 0; }
+= Q25815 2:30
+
+// nothing to answer
+fn level() -> u8;
+fn f() -> ?u8 { return try level(); }
+= Q25815 3:24
+
+// nothing to answer
+fn level() -> u8;
+fn f() -> u8 { return match level() { ok(v) => v, none => 0 }; }
+= Q25815 3:23
+
+// a choice between two outcomes
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> u8 {
+    return match (if a == 0 { rd(1) } else { slot(2) }) { ok(v) => v, none => 10, error.Nack => 11 };
+}
+= f(0): rd(1)=0 -> 0
+= f(0): rd(1)=1 -> 1
+= f(0): rd(1)=error.Nack -> 11
+= f(1): slot(2)=0 -> 0
+= f(1): slot(2)=1 -> 1
+= f(1): slot(2)=none -> 10
+
+// one answer to two facts
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> u8 { return rd(1) orelse 0; }
+= Q25818 4:29
+
+// one answer to two facts
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> u8 { return rd(1) catch 0; }
+= Q25818 4:29
+
+// the word for what failed is `catch`
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8 { return rd(1) orelse 0; }
+= Q20324 4:29
+
+// the word for what is absent is `orelse`
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 { return slot(1) catch 0; }
+= Q20324 3:31
+
+// two answers to one fact
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8!BusError { return try rd(1) catch 0; }
+= Q15801 4:32
+
+// this is what `try` says
+fn slot(k: u8) -> ?u8;
+fn f() -> ?u8 {
+    let v = slot(1) orelse return none;
+    return v;
+}
+= Q25829 4:21
+
+// and so is this block
+fn slot(k: u8) -> ?u8;
+task t() {
+    let v = slot(1) orelse { return none; };
+    if v == 1 { panic(.full); }
+}
+= Q25829 4:21
+
+// a match whose arms all hand on
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8!BusError {
+    let v = match rd(1) { ok(x) => x, error.Nack => return error.Nack, error(e) => return e };
+    return v;
+}
+= Q25829 5:13
+
+// one arm does something else
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8!BusError {
+    let v = match rd(1) { ok(x) => x, error.Nack => 10, error(e) => return e };
+    return v;
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Lost -> error.Lost
+= f(): rd(1)=error.Nack -> 10
+
+// `error(e)` has the errors that no arm above it takes
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8!Lost {
+    let v = match rd(1) { ok(x) => x, error.Nack => 10, error(e) => return e };
+    return v;
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Lost -> error.Lost
+= f(): rd(1)=error.Nack -> 10
+
+// here it has Nack too, which the header lacks
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8!Lost {
+    match rd(1) { ok(x) => note(x), error(e) => return e }
+    return 10;
+}
+= Q25805 6:56
+
+// none has no arm
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn f() -> u8 { return match rd(1) { ok(v) => v, error.Nack => 0 }; }
+= Q25831 4:23
+
+// Lost has no arm
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8 { return match rd(1) { ok(v) => v, error.Nack => 0 }; }
+= Q25831 4:23
+
+// this error cannot come
+error BusError = Nack;
+error FrameError = Short;
+fn rd(k: u8) -> u8!BusError;
+fn f() -> u8 { return match rd(1) { ok(v) => v, error.Nack => 0, error.Short => 1 }; }
+= Q25832 5:66
+
+// nobody takes it
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn f() { send(1); }
+= Q45801 4:10
+
+// `_ =` does not take it
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn f() { _ = send(1); }
+= Q45801 4:14
+
+// a name takes nothing
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return 10;
+}
+= Q45801 4:13
+
+// taken on one way, dropped on the other
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    if ready() { return 10; }
+    return v orelse 11;
+}
+= Q45801 5:13
+
+// with the question in front
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    if ready() { return 10; }
+    let v = slot(1);
+    return v orelse 11;
+}
+= f(): ready()=false slot(1)=0 -> 0
+= f(): ready()=false slot(1)=1 -> 1
+= f(): ready()=false slot(1)=none -> 11
+= f(): ready()=true -> 10
+
+// taken in both branches
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn ready() -> bool;
+fn f() -> u8!BusError {
+    let v = rd(1);
+    if ready() { return try v; } else { return v catch 10; }
+}
+= f(): rd(1)=0 ready()=false -> 0
+= f(): rd(1)=0 ready()=true -> 0
+= f(): rd(1)=1 ready()=false -> 1
+= f(): rd(1)=1 ready()=true -> 1
+= f(): rd(1)=error.Nack ready()=false -> 10
+= f(): rd(1)=error.Nack ready()=true -> error.Nack
+
+// taken in one branch only
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn ready() -> bool;
+fn note(k: u8);
+fn f() {
+    let v = rd(1);
+    if ready() { note(v catch 10); }
+}
+= Q45801 7:13
+
+// the `try` of w leaves, and nobody has taken v
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8!BusError {
+    let v = rd(1);
+    let w = try rd(2);
+    note(v catch 10);
+    return w;
+}
+= Q45801 6:13
+
+// the right side of `and` may not run
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    if ready() and (v orelse 0) == 1 { return 10; }
+    return 11;
+}
+= Q45801 5:13
+
+// the left side always runs
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    if (v orelse 0) == 1 and ready() { return 10; }
+    return 11;
+}
+= f(): slot(1)=0 -> 11
+= f(): slot(1)=1 ready()=false -> 11
+= f(): slot(1)=1 ready()=true -> 10
+= f(): slot(1)=none -> 11
+
+// nor that of `or`
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    if ready() or (v orelse 0) == 1 { return 10; }
+    return 11;
+}
+= Q45801 5:13
+
+// in an argument it is the same
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn ready() -> bool;
+fn show(b: bool);
+fn f() {
+    let v = rd(1);
+    show(ready() and (v catch 0) == 1);
+}
+= Q45801 7:13
+
+// of three only the first one always runs
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn level() -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    if ready() and level() == 1 and (v orelse 0) == 1 { return 10; }
+    return 11;
+}
+= Q45801 6:13
+
+// in a value
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    return if ready() or (v orelse 0) == 1 { 10 } else { 11 };
+}
+= Q45801 5:13
+
+// and here it is taken again behind it
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    if ready() and (v orelse 0) == 1 { return v orelse 10; }
+    return v orelse 11;
+}
+= f(): slot(1)=0 ready()=false -> 0
+= f(): slot(1)=0 ready()=true -> 0
+= f(): slot(1)=1 ready()=false -> 1
+= f(): slot(1)=1 ready()=true -> 1
+= f(): slot(1)=none ready()=false -> 11
+= f(): slot(1)=none ready()=true -> 11
+
+// a second name: now that one has to be taken
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 {
+    let v = slot(1);
+    let w = v;
+    return 10;
+}
+= Q45801 5:13
+
+// a loop may run no round
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() {
+    let v = slot(1);
+    for i in 0..2 { note(v orelse 10); }
+}
+= Q45801 5:13
+
+// each round leaves the block of v
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn note(k: u8);
+fn f() {
+    for i in 0..2 {
+        let v = slot(i);
+        if ready() { continue; }
+        note(v orelse 10);
+    }
+}
+= Q45801 7:17
+
+// a `break` leaves it too
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn note(k: u8);
+fn f() {
+    for i in 0..2 {
+        let v = slot(i);
+        if ready() { break; }
+        note(v orelse 10);
+    }
+}
+= Q45801 7:17
+
+// a panic is no way out
+fn slot(k: u8) -> ?u8;
+fn ready() -> bool;
+fn f() -> u8 {
+    let v = slot(1);
+    if ready() { panic(.full); }
+    return v orelse 11;
+}
+= f(): slot(1)=0 ready()=false -> 0
+= f(): slot(1)=0 ready()=true -> panic.full
+= f(): slot(1)=1 ready()=false -> 1
+= f(): slot(1)=1 ready()=true -> panic.full
+= f(): slot(1)=none ready()=false -> 11
+= f(): slot(1)=none ready()=true -> panic.full
+
+// an outcome that comes as a parameter
+fn f(a: ?u8) -> u8 { return a orelse 10; }
+= f(0): -> 0
+= f(1): -> 1
+= f(none): -> 10
+
+// a parameter that nobody takes
+fn f(a: ?u8) -> u8 { return 10; }
+= Q45801 2:6
+
+// to pass it on takes it
+fn show(r: ?u8);
+fn f(a: ?u8) { show(a); }
+= f(0): show(0) -> ok
+= f(1): show(1) -> ok
+= f(none): show(none) -> ok
+
+// what stands for `!auto`: the errors of `try` and of `return`, not those that are answered
+error BusError = Nack | Lost;
+error FrameError = Short;
+fn rd(k: u8) -> u8!BusError;
+fn send(k: u8) -> void!Short;
+fn f(a: u8) -> u8!auto {
+    if a == 0 { return error.Short; }
+    let v = rd(1) catch 10;
+    return if v == 1 { try rd(2) } else { v };
+}
+= auto f u8!(Lost | Nack | Short)
+= f(0): -> error.Short
+= f(1): rd(1)=0 -> 0
+= f(1): rd(1)=1 rd(2)=0 -> 0
+= f(1): rd(1)=1 rd(2)=1 -> 1
+= f(1): rd(1)=1 rd(2)=error.Lost -> error.Lost
+= f(1): rd(1)=1 rd(2)=error.Nack -> error.Nack
+= f(1): rd(1)=error.Lost -> 10
+= f(1): rd(1)=error.Nack -> 10
+
+// a function above it has the same
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn low(k: u8) -> u8!auto { return try rd(k); }
+fn f() -> u8!auto {
+    return match low(1) { ok(v) => v, error.Lost => 10, error(e) => return e };
+}
+= auto low u8!(Lost | Nack)
+= auto f u8!Nack
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Lost -> 10
+= f(): rd(1)=error.Nack -> error.Nack
+
+// `!auto` does not collect none
+fn slot(k: u8) -> ?u8;
+fn f() -> u8!auto { return try slot(1); }
+= Q25806 3:28
+
+// a public function writes its set
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+pub fn f() -> u8!auto { return try rd(1); }
+= Q25811 4:18
+
+// also when it can be absent
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+pub fn f() -> ?u8!auto { return try rd(1); }
+= Q25811 4:19
+
+// and when no error leaves it
+pub fn f(a: u8) -> u8!auto { return a; }
+= Q25811 2:23
+
+// a set that its helper collects is no harm
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn low(k: u8) -> u8!auto { return try rd(k); }
+pub fn f() -> u8!BusError { return low(1); }
+= auto low u8!(Lost | Nack)
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Lost -> error.Lost
+= f(): rd(1)=error.Nack -> error.Nack
+
+// what can leave a task
+error BusError = Nack | Lost;
+fn rd(k: u8) -> ?u8!BusError;
+fn note(k: u8);
+task t() {
+    let v = try rd(1);
+    if v == 1 { return; }
+    note(v);
+}
+= leaves t none | Lost | Nack
+= t(): rd(1)=0 note(0) -> ok
+= t(): rd(1)=1 -> ok
+= t(): rd(1)=none -> none
+= t(): rd(1)=error.Lost -> error.Lost
+= t(): rd(1)=error.Nack -> error.Nack
+
+// `_` beside a named error, with nothing in it
+error BusError = Nack | Lost;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() {
+    match send(1) { ok => note(10), error.Nack => note(11), _ => { } }
+}
+= Q34123 6:61
+
+// `_` for none and an error together
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn note(k: u8);
+task t() {
+    match rd(1) { ok(v) => note(v), _ => { } }
+}
+= Q34123 6:37
+
+// `_` that does something is accepted
+error BusError = Nack | Lost;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() {
+    match send(1) { ok => { }, _ => note(11) }
+}
+= f(): send(1)=ok -> ok
+= f(): send(1)=error.Lost note(11) -> ok
+= f(): send(1)=error.Nack note(11) -> ok
+
+// `_` first takes everything
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() {
+    match send(1) { _ => { }, ok => note(10) }
+}
+= Q34123 6:21
+= Q25832 6:31
+
+// in a loop as well
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() {
+    for i in 0..2 { match send(i) { ok => note(i), _ => { } } }
+}
+= Q34123 6:52
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn note(k: u8);
+fn f() {
+    let v1 = conv(1) catch { note(10); };
+    let v2 = try conv(v1);
+    note(11);
+}
+= Q25833 5:40
+= Q25807 6:14
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+task f() {
+    let v1 = conv(1);
+    let v2 = v1;
+    let v3 = try v1;
+}
+= Q45801 5:14
+
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() -> void!auto {
+    for v2 in 0..2 { note(17); }
+    let v3 = try ask(0) catch 0;
+}
+= Q15801 5:14
+
+fn level() -> u8;
+task f() {
+    _ = level();
+}
+= leaves f nothing
+= f(): level()=0 -> ok
+= f(): level()=1 -> ok
+
+fn some(k: u8) -> ?u8!A;
+fn half(k: u8) -> u8;
+task f() {
+    let v1 = some(2);
+    let v2 = v1;
+    _ = half(half(0));
+}
+= Q45801 5:14
+
+fn half(k: u8) -> u8;
+task f() {
+    _ = half(2);
+}
+= leaves f nothing
+= f(): half(2)=0 -> ok
+= f(): half(2)=1 -> ok
+
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> bool {
+    let v3 = ask(a);
+    let v4 = v3 orelse { note(10); };
+    match v3 { ok(v5) => { _ = v3; } }
+    panic(.x);
+}
+= Q25833 5:36
+= Q25831 6:5
+= Q45801 6:32
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn f() -> bool {
+    let v1 = conv(1);
+    _ = v1 catch 0;
+    return 1 < 0;
+}
+= Q34123 5:12
+
+fn f(a: ?u8) -> bool {
+    let v4 = a orelse (a orelse 1);
+    match a { ok(v5) => { }, _ => { let v6 = try a; let v7 = a orelse panic(.x); } }
+    let v8 = a;
+    let v9 = a orelse return error.A;
+    panic(.x);
+}
+= Q25807 3:46
+= Q45801 4:14
+= Q25805 5:30
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+task f() {
+    if false { panic(.x); }
+    _ = conv(0) catch return;
+}
+= leaves f nothing
+= f(): conv(0)=0 -> ok
+= f(): conv(0)=1 -> ok
+= f(): conv(0)=error.B -> ok
+= f(): conv(0)=error.C -> ok
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: ?u8) -> bool {
+    let v7 = a orelse 2;
+    let v8 = a orelse { note(20); };
+    return not ready();
+}
+= Q25833 5:35
+
+fn show(r: ?u8);
+fn f(a: ?u8) -> ?u8!auto {
+    show(a);
+    let v1 = a;
+    return error.A;
+}
+= Q45801 4:14
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!A {
+    loop bound 2 { let v3 = conv(0); _ = v3 catch 1; } orelse { }
+    return error.A;
+}
+= Q34123 4:45
+
+task f() {
+    let v1 = match 1 { 0 | 1 => 0, 2..=255 => 0 };
+}
+= leaves f nothing
+= f(): -> ok
+
+fn f(a: ?u8) {
+    let v1 = a orelse (a orelse 0);
+    let v2 = a;
+}
+= Q45801 3:14
+
+fn ready() -> bool;
+fn note(k: u8);
+task f() {
+    if 1 == 0 and not ready() { if ready() { note(10); panic(.x); } }
+}
+= leaves f nothing
+= f(): -> ok
+
+fn ask(k: u8) -> ?u8;
+fn f() -> ?u8!auto {
+    let v1 = ask(1);
+    match v1 { ok(v2) => panic(.x), _ => 1 }
+    return error.B;
+}
+= Q20328 4:42
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+task f() {
+    let v26 = conv(0);
+    _ = v26 catch 0;
+}
+= Q34123 5:13
+
+error E = A | B;
+fn ask(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f() -> void!E {
+    let v1 = 2;
+    let v2 = v1;
+    for v3 in 0..1 { let v4 = ask(0); return error.A; let v5 = ask(0); }
+    let v6 = pick(2, 0);
+}
+= Q45801 7:31
+= Q45801 8:14
+
+error F = B | C;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+task f() {
+    note(10);
+    match tell(1) { ok => { }, error.C => note(71), error(v19) => return v19 }
+}
+= leaves f B
+= f(): note(10) tell(1)=ok -> ok
+= f(): note(10) tell(1)=error.B -> error.B
+= f(): note(10) tell(1)=error.C note(71) -> ok
+
+task f() {
+    let v1 = match 1 { 0 | 1 => 2, 2..=255 => 0 };
+}
+= leaves f nothing
+= f(): -> ok
+
+fn ask(k: u8) -> ?u8;
+task f() {
+    if 1 >= 0 { return; }
+    let v9 = ask(1) orelse return none;
+}
+= Q25829 4:21
+
+error F = B | C;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!F {
+    if ready() { note(0); while not ready() bound 2 { break; } orelse { note(13); } }
+    panic(.x);
+}
+= f(0): ready()=false -> panic.x
+= f(0): ready()=true note(0) ready()=false -> panic.x
+= f(0): ready()=true note(0) ready()=true -> panic.x
+= f(1): ready()=false -> panic.x
+= f(1): ready()=true note(0) ready()=false -> panic.x
+= f(1): ready()=true note(0) ready()=true -> panic.x
+
+fn ready() -> bool;
+fn note(k: u8);
+task f() {
+    note(10);
+    if ready() or ready() { let v1 = match 0 { 0 => 0, 1..=9 => 2, _ => 1 }; }
+    for _ in 0..1 { let v3 = 1; }
+}
+= leaves f nothing
+= f(): note(10) ready()=false ready()=false -> ok
+= f(): note(10) ready()=false ready()=true -> ok
+= f(): note(10) ready()=true -> ok
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f() -> u8!auto {
+    while not ready() bound 2 { note(15); } orelse { note(16); }
+    return error.A;
+}
+= auto f u8!A
+= f(): ready()=false note(15) ready()=false note(15) ready()=false note(16) -> error.A
+= f(): ready()=false note(15) ready()=false note(15) ready()=true -> error.A
+= f(): ready()=false note(15) ready()=true -> error.A
+= f(): ready()=true -> error.A
+
+fn show(r: ?u8);
+fn note(k: u8);
+fn f(a: ?u8) {
+    show(a);
+    let v5 = a orelse { note(11); };
+}
+= Q25833 5:35
+
+fn f(a: ?u8) -> u8!A {
+    let v1 = a orelse 0;
+}
+= Q25833 3:1
+
+fn half(k: u8) -> u8;
+fn f() -> u8!auto {
+    let v1 = half(0);
+}
+= Q25833 4:1
+
+fn note(k: u8);
+fn f(a: ?u8) -> u8!A {
+    let v3 = a orelse (a orelse 1);
+    match a { ok(v4) => { }, none => note(12) }
+    match a { ok(v7) => note(15), _ => { let v9 = a orelse return error.A; } }
+    let v10 = a catch (a orelse 1);
+    loop bound 2 { match a { ok(v12) => { } } } orelse { note(27); }
+    return error.A;
+}
+= Q20324 6:17
+= Q25831 7:20
+
+error F = B | C;
+fn tell(k: u8) -> void!F;
+task f() {
+    let v1 = tell(1);
+    match v1 { ok => { }, error(v11) => return v11 }
+}
+= Q25829 5:5
+
+fn ready() -> bool;
+fn f(a: ?u8) -> u8!auto {
+    if ready() { return error.A; }
+    panic(.x);
+}
+= Q45801 2:6
+
+error F = B | C;
+fn half(k: u8) -> u8;
+fn tell(k: u8) -> void!F;
+fn f(a: u8) -> ?u8!auto {
+    let v1 = tell(half(2));
+    match v1 { ok => { }, error(v4) => return v4 }
+    if a != 0 { panic(.x); }
+    return error.A;
+}
+= Q25829 6:5
+
+error F = B | C;
+fn tell(k: u8) -> void!F;
+fn f(a: u8) -> u8!auto {
+    match tell(1) { ok => { }, error(v5) => return v5 }
+    if true { tell(a) catch { let v6 = 1; }; }
+    let v7 = 2;
+    return v7;
+}
+= Q25829 4:5
+
+fn note(k: u8);
+fn f(a: ?u8) -> bool {
+    note(10);
+    let v1 = if 1 == 1 { 1 } else if 1 == 1 { 0 } else { return 1 >= 0; };
+    return v1 == 0;
+}
+= Q45801 2:6
+
+fn level() -> u8;
+fn note(k: u8);
+fn f() -> ?u8!auto {
+    while level() != 0 bound 2 { note(10); } orelse { note(11); }
+    panic(.x);
+}
+= auto f ?u8
+= f(): level()=0 -> panic.x
+= f(): level()=1 note(10) level()=0 -> panic.x
+= f(): level()=1 note(10) level()=1 note(10) level()=0 -> panic.x
+= f(): level()=1 note(10) level()=1 note(10) level()=1 note(11) -> panic.x
+
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) {
+    let v4 = ask(0);
+    match v4 { ok(v5) => { } }
+    loop bound 2 {
+        if a != 1 { let v12 = a; note(22); let v13 = ask(1) orelse 1; }
+        if true { return; }
+    } orelse { note(a); if true { panic(.x); } panic(.x); }
+}
+= Q25831 5:5
+
+// ---- cleanups ----
+// the latest first, whatever way leaves
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn note(k: u8);
+fn f() -> ?u8!BusError {
+    defer note(10);
+    errdefer note(11);
+    let v = try rd(1);
+    defer note(12);
+    if v == 1 { return error.Nack; }
+    return v;
+}
+= f(): rd(1)=0 note(12) note(10) -> 0
+= f(): rd(1)=1 note(12) note(11) note(10) -> error.Nack
+= f(): rd(1)=none note(10) -> none
+= f(): rd(1)=error.Nack note(11) note(10) -> error.Nack
+
+// inner block before outer block
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    defer note(10);
+    if a == 0 {
+        defer note(11);
+        defer note(12);
+        return 1;
+    }
+    note(13);
+    return 2;
+}
+= f(0): note(12) note(11) note(10) -> 1
+= f(1): note(13) note(10) -> 2
+
+// `errdefer` runs on an error that `return` hands on, and not on none
+error BusError = Nack;
+fn rd(k: u8) -> ?u8!BusError;
+fn note(k: u8);
+fn f() -> ?u8!BusError {
+    errdefer note(10);
+    return rd(1);
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=none -> none
+= f(): rd(1)=error.Nack note(10) -> error.Nack
+
+// a cleanup counts from its line on
+fn note(k: u8);
+fn f(a: u8) {
+    if a == 0 { return; }
+    defer note(10);
+    note(11);
+}
+= f(0): -> ok
+= f(1): note(11) note(10) -> ok
+
+// each round of a loop leaves its block
+fn note(k: u8);
+fn f() {
+    for i in 0..3 {
+        defer note(10);
+        if i == 1 { continue; }
+        if i == 2 { break; }
+        note(i);
+    }
+    note(11);
+}
+= f(): note(0) note(10) note(10) note(10) note(11) -> ok
+
+// the value is fixed before the cleanups run
+fn level() -> u8;
+fn note(k: u8);
+fn f() -> u8 {
+    defer { let v = level(); note(v); }
+    return level();
+}
+= f(): level()=0 level()=0 note(0) -> 0
+= f(): level()=0 level()=1 note(1) -> 0
+= f(): level()=1 level()=0 note(0) -> 1
+= f(): level()=1 level()=1 note(1) -> 1
+
+// a panic runs none
+fn note(k: u8);
+fn f(a: u8) {
+    defer note(10);
+    errdefer note(11);
+    if a == 0 { panic(.stuck); }
+}
+= f(0): -> panic.stuck
+= f(1): note(10) -> ok
+
+// a cleanup takes an outcome on every way behind it
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    let v = slot(1);
+    defer note(v orelse 10);
+    if a == 0 { return 1; }
+    return 2;
+}
+= f(0): slot(1)=0 note(0) -> 1
+= f(0): slot(1)=1 note(1) -> 1
+= f(0): slot(1)=none note(10) -> 1
+= f(1): slot(1)=0 note(0) -> 2
+= f(1): slot(1)=1 note(1) -> 2
+= f(1): slot(1)=none note(10) -> 2
+
+// `errdefer` takes it on an error only
+error BusError = Nack;
+fn slot(k: u8) -> ?u8;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8!BusError {
+    let v = slot(1);
+    errdefer note(v orelse 10);
+    return rd(2);
+}
+= Q45801 7:13
+
+// a `try` would leave the cleanup
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn f() -> void!BusError {
+    defer { try send(1); }
+}
+= R25816 5:13
+
+// a `return` too, also where no way reaches it
+fn note(k: u8);
+fn f() {
+    return;
+    defer { note(10); return; }
+}
+= R25816 5:23
+
+// a `break` out of it
+fn note(k: u8);
+fn f() {
+    for i in 0..2 { defer { break; } note(i); }
+}
+= R25816 4:29
+
+// a loop inside it has its own `break`
+fn note(k: u8);
+fn f() {
+    defer { for i in 0..3 { if i == 1 { break; } note(i); } }
+    note(10);
+}
+= f(): note(10) note(0) -> ok
+
+// an error in it is answered in it
+error BusError = Nack;
+fn send(k: u8) -> void!BusError;
+fn note(k: u8);
+fn f() {
+    defer { send(1) catch { note(10); }; }
+    note(11);
+}
+= f(): note(11) send(1)=ok -> ok
+= f(): note(11) send(1)=error.Nack note(10) -> ok
+
+// a panic in a cleanup ends the program
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    defer note(10);
+    defer { if ready() { panic(.stuck); } }
+    note(11);
+}
+= f(): note(11) ready()=false note(10) -> ok
+= f(): note(11) ready()=true -> panic.stuck
+
+// `continue` in a block of its own leaves both blocks
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    for i in 0..2 {
+        defer note(10);
+        if ready() { defer note(11); continue; }
+        note(i);
+    }
+}
+= f(): ready()=false note(0) note(10) ready()=false note(1) note(10) -> ok
+= f(): ready()=false note(0) note(10) ready()=true note(11) note(10) -> ok
+= f(): ready()=true note(11) note(10) ready()=false note(1) note(10) -> ok
+= f(): ready()=true note(11) note(10) ready()=true note(11) note(10) -> ok
+
+// `continue` behind an `orelse`
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() {
+    for i in 0..2 {
+        defer note(10);
+        let v = slot(i) orelse continue;
+        note(v);
+    }
+}
+= f(): slot(0)=0 note(0) note(10) slot(1)=0 note(0) note(10) -> ok
+= f(): slot(0)=0 note(0) note(10) slot(1)=1 note(1) note(10) -> ok
+= f(): slot(0)=0 note(0) note(10) slot(1)=none note(10) -> ok
+= f(): slot(0)=1 note(1) note(10) slot(1)=0 note(0) note(10) -> ok
+= f(): slot(0)=1 note(1) note(10) slot(1)=1 note(1) note(10) -> ok
+= f(): slot(0)=1 note(1) note(10) slot(1)=none note(10) -> ok
+= f(): slot(0)=none note(10) slot(1)=0 note(0) note(10) -> ok
+= f(): slot(0)=none note(10) slot(1)=1 note(1) note(10) -> ok
+= f(): slot(0)=none note(10) slot(1)=none note(10) -> ok
+
+// `continue` runs no `errdefer`
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    loop bound 2 { errdefer note(10); defer note(11); if ready() { continue; } break; } orelse { note(12); }
+}
+= f(): ready()=false note(11) -> ok
+= f(): ready()=true note(11) ready()=false note(11) -> ok
+= f(): ready()=true note(11) ready()=true note(11) note(12) -> ok
+
+// `continue` of the inner loop leaves the outer one alone
+fn note(k: u8);
+fn f() {
+    for i in 0..2 {
+        defer note(10);
+        for k in 0..2 { defer note(11); if k == 0 { continue; } note(k); }
+    }
+}
+= f(): note(11) note(1) note(11) note(10) note(11) note(1) note(11) note(10) -> ok
+
+// `break` in a block of its own leaves both blocks
+fn note(k: u8);
+fn ready() -> bool;
+fn f() {
+    while true bound 2 {
+        defer note(10);
+        if ready() { defer note(11); break; }
+        note(12);
+    } orelse { note(13); }
+}
+= f(): ready()=false note(12) note(10) ready()=false note(12) note(10) note(13) -> ok
+= f(): ready()=false note(12) note(10) ready()=true note(11) note(10) -> ok
+= f(): ready()=true note(11) note(10) -> ok
+
+// `break` behind a `catch`
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() {
+    for i in 0..2 {
+        defer note(10);
+        let v = rd(i) catch break;
+        note(v);
+    }
+}
+= f(): rd(0)=0 note(0) note(10) rd(1)=0 note(0) note(10) -> ok
+= f(): rd(0)=0 note(0) note(10) rd(1)=1 note(1) note(10) -> ok
+= f(): rd(0)=0 note(0) note(10) rd(1)=error.Nack note(10) -> ok
+= f(): rd(0)=1 note(1) note(10) rd(1)=0 note(0) note(10) -> ok
+= f(): rd(0)=1 note(1) note(10) rd(1)=1 note(1) note(10) -> ok
+= f(): rd(0)=1 note(1) note(10) rd(1)=error.Nack note(10) -> ok
+= f(): rd(0)=error.Nack note(10) -> ok
+
+// `break` runs no `errdefer`
+fn note(k: u8);
+fn f() {
+    for i in 0..2 { errdefer note(10); defer note(11); break; }
+}
+= f(): note(11) -> ok
+
+fn note(k: u8);
+fn f() -> u8!A {
+    defer note(12);
+    note(2);
+    panic(.x);
+}
+= f(): note(2) -> panic.x
+
+fn level() -> u8;
+fn f() -> u8!A {
+    defer { if level() >= 0 { panic(.x); } panic(.x); }
+    panic(.x);
+}
+= f(): -> panic.x
+
+error F = B | C;
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn tell(k: u8) -> void!F;
+fn f() -> ?u8!F {
+    let v1 = ask(1);
+    let v2 = ask(1);
+    let v3 = (v1 orelse 1);
+    let v4 = tell((v1 orelse 0));
+    defer { v4 catch { v4 catch panic(.x); if ready() { panic(.x); } }; }
+    let v5 = try v1;
+    return v3;
+}
+= Q45801 7:14
+
+error F = B | C;
+fn level() -> u8;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!F {
+    note(10);
+    if true or level() < 0 { errdefer note(12); }
+    if a == 1 and a != 1 { if false { panic(.x); } let v1 = 0; }
+    let v2 = a;
+    panic(.x);
+}
+= f(0): note(10) -> panic.x
+= f(1): note(10) -> panic.x
+
+fn note(k: u8);
+fn f() -> ?u8 {
+    errdefer note(10);
+    return none;
+}
+= f(): -> none
+
+fn note(k: u8);
+task f() {
+    if 1 >= 1 { return; }
+    note(10);
+    defer note(13);
+    errdefer { if 1 >= 1 { panic(.x); } }
+}
+= leaves f nothing
+= f(): -> ok
+
+fn some(k: u8) -> ?u8!A;
+fn note(k: u8);
+fn f() {
+    errdefer note(12);
+    let v3 = match some(1) { ok(v4) => 1, none => 2, error.A => 7 };
+    loop bound 1 { note(13); }
+}
+= Q34245 6:5
+
+error E = A | B;
+fn note(k: u8);
+fn f() -> ?u8!E {
+    defer note(20);
+    panic(.x);
+}
+= f(): -> panic.x
+
+fn note(k: u8);
+fn f() -> ?u8 {
+    defer note(12);
+    panic(.x);
+}
+= f(): -> panic.x
+
+fn ready() -> bool;
+fn note(k: u8);
+task f() {
+    return error.A;
+    defer { if ready() { panic(.x); } note(1); }
+}
+= leaves f A
+= f(): -> error.A
+
+error F = B | C;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f() -> ?u8!F {
+    errdefer { let v1 = pick(1, 1); let v2 = v1 orelse panic(.x); }
+    return 0;
+}
+= f(): -> 0
+
+error E = A | B;
+fn f() -> u8!E {
+    errdefer { if false { panic(.x); } if 1 >= 1 { panic(.x); } }
+    errdefer { if true { panic(.x); } }
+    return error.B;
+}
+= f(): -> panic.x
+
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    errdefer note(15);
+    if a != 0 { return none; }
+    return none;
+}
+= f(0): -> none
+= f(1): -> none
+
+error F = B | C;
+fn level() -> u8;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!A {
+    errdefer { if level() != 0 { panic(.x); } let v1 = conv(0); _ = v1 catch panic(.x); }
+    return a;
+}
+= f(0): -> 0
+= f(1): -> 1
+
+error F = B | C;
+fn f(a: u8) -> ?u8!F {
+    errdefer { panic(.x); panic(.x); }
+    return error.B;
+}
+= f(0): -> panic.x
+= f(1): -> panic.x
+
+error F = B | C;
+fn ready() -> bool;
+fn some(k: u8) -> ?u8!A;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    while a >= 0 bound 2 {
+        if ready() {
+            if ready() { return some(2); }
+        } else {
+            let v2 = tell(2);
+            if a == 0 { continue; }
+            match v2 { ok => note(11), error.C => note(13), error.B => return a }
+            if false { return 0; }
+        }
+        if ready() { note(35); let v16 = tell(1); _ = v16; }
+    } orelse { }
+    defer { if not ready() { return 0; } if a >= 1 { panic(.x); } }
+    return a;
+}
+= Q25805 9:33
+= Q45801 11:22
+= Q45801 16:55
+= R25816 18:30
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+task f() {
+    let v1 = try pick(2, 0);
+    defer { if true { panic(.x); } }
+    defer note(19);
+}
+= leaves f none
+= f(): pick(2, 0)=0 note(19) -> panic.x
+= f(): pick(2, 0)=1 note(19) -> panic.x
+= f(): pick(2, 0)=none -> none
+
+fn note(k: u8);
+fn f() -> bool {
+    defer note(12);
+    if true { panic(.x); }
+    return 1 < 1;
+}
+= f(): -> panic.x
+
+fn ready() -> bool;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+task f() {
+    while ready() bound 1 { errdefer { if ready() { panic(.x); } } } orelse { note(11); }
+    while 1 < 1 bound 2 { _ = half(0); let v8 = half(1); } orelse { }
+}
+= leaves f nothing
+= f(): ready()=false -> ok
+= f(): ready()=true ready()=false -> ok
+= f(): ready()=true ready()=true note(11) -> ok
+
+fn note(k: u8);
+task f() {
+    for v9 in 0..2 { defer note(20); defer note(23); }
+}
+= leaves f nothing
+= f(): note(23) note(20) note(23) note(20) -> ok
+
+fn level() -> u8;
+fn note(k: u8);
+fn f() -> u8 {
+    defer note(11);
+    return level();
+}
+= f(): level()=0 note(11) -> 0
+= f(): level()=1 note(11) -> 1
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f() -> void!auto {
+    while ready() bound 2 { defer { if ready() { panic(.x); } } note(12); } orelse { }
+}
+= auto f void
+= f(): ready()=false -> ok
+= f(): ready()=true note(12) ready()=false ready()=false -> ok
+= f(): ready()=true note(12) ready()=false ready()=true note(12) ready()=false ready()=false -> ok
+= f(): ready()=true note(12) ready()=false ready()=true note(12) ready()=false ready()=true -> ok
+= f(): ready()=true note(12) ready()=false ready()=true note(12) ready()=true -> panic.x
+= f(): ready()=true note(12) ready()=true -> panic.x
+
+fn note(k: u8);
+task f() {
+    defer { if true { panic(.x); } }
+    defer note(27);
+}
+= leaves f nothing
+= f(): note(27) -> panic.x
+
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    note(10);
+    errdefer note(13);
+    return none;
+}
+= f(0): note(10) -> none
+= f(1): note(10) -> none
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    let v5 = pick(1, 0);
+    defer note(16);
+    let v6 = v5 orelse return none;
+    return 2;
+}
+= Q25829 6:17
+
+error E = A | B;
+error F = B | C;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn f(a: u8) -> u8!E {
+    let v7 = a;
+    let v8 = tell(0);
+    for v9 in 0..2 { note(16); }
+    errdefer { let v10 = v8; match v10 { ok => { }, _ => panic(.x) } }
+    return error.A;
+}
+= f(0): tell(0)=ok note(16) note(16) -> error.A
+= f(0): tell(0)=error.B note(16) note(16) -> panic.x
+= f(0): tell(0)=error.C note(16) note(16) -> panic.x
+= f(1): tell(0)=ok note(16) note(16) -> error.A
+= f(1): tell(0)=error.B note(16) note(16) -> panic.x
+= f(1): tell(0)=error.C note(16) note(16) -> panic.x
+
+fn note(k: u8);
+fn f(a: ?u8) -> void!auto {
+    let v1 = a orelse 0;
+    match a { ok(v2) => 2, _ => { let v6 = a orelse 1; } }
+    defer { note(15); }
+    note(16);
+}
+= Q20328 4:25
+
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    errdefer note(12);
+    return none;
+}
+= f(0): -> none
+= f(1): -> none
+
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    errdefer note(17);
+    return none;
+}
+= f(0): -> none
+= f(1): -> none
+
+fn ready() -> bool;
+fn note(k: u8);
+fn f() -> void!auto {
+    while ready() bound 1 {
+        defer { if ready() { panic(.x); } }
+        if ready() {
+            if ready() { break; }
+            note(10);
+        } else { if ready() { return; } note(11); }
+    } orelse { note(12); }
+}
+= auto f void
+= f(): ready()=false -> ok
+= f(): ready()=true ready()=false ready()=false note(11) ready()=false ready()=false -> ok
+= f(): ready()=true ready()=false ready()=false note(11) ready()=false ready()=true note(12) -> ok
+= f(): ready()=true ready()=false ready()=false note(11) ready()=true -> panic.x
+= f(): ready()=true ready()=false ready()=true ready()=false -> ok
+= f(): ready()=true ready()=false ready()=true ready()=true -> panic.x
+= f(): ready()=true ready()=true ready()=false note(10) ready()=false ready()=false -> ok
+= f(): ready()=true ready()=true ready()=false note(10) ready()=false ready()=true note(12) -> ok
+= f(): ready()=true ready()=true ready()=false note(10) ready()=true -> panic.x
+= f(): ready()=true ready()=true ready()=true ready()=false -> ok
+= f(): ready()=true ready()=true ready()=true ready()=true -> panic.x
+
+error E = A | B;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!E {
+    errdefer note(15);
+    return none;
+}
+= f(0): -> none
+= f(1): -> none
+
+fn f(a: u8) -> ?u8 {
+    defer { panic(.x); }
+}
+= Q25833 3:1
+
+fn ready() -> bool;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    let v3 = ask(2);
+    let v4 = v3 catch 1;
+    if not ready() and ready() { let v5 = v3; match v5 { ok(v6) => return 2 } defer note(16); }
+    let v10 = v4;
+    panic(.x);
+}
+= Q20324 6:17
+= Q25831 7:47
+
+fn ready() -> bool;
+fn show(r: ?u8);
+fn note(k: u8);
+fn f(a: ?u8) -> ?u8 {
+    show(a);
+    errdefer { let v3 = a orelse panic(.x); }
+    defer { if ready() { panic(.x); } note(13); }
+    let v4 = a orelse return none;
+    panic(.x);
+}
+= Q25829 8:16
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> u8!A {
+    errdefer note(10);
+    let v1 = pick(2, 0);
+    defer { panic(.x); }
+    return error.A;
+}
+= f(0): pick(2, 0)=0 -> panic.x
+= f(0): pick(2, 0)=1 -> panic.x
+= f(0): pick(2, 0)=none -> panic.x
+= f(1): pick(2, 0)=0 -> panic.x
+= f(1): pick(2, 0)=1 -> panic.x
+= f(1): pick(2, 0)=none -> panic.x
+
+error E = A | B;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!E {
+    if not ready() and ready() { note(11); errdefer { note(12); } }
+    note(13);
+    return 1;
+}
+= f(0): ready()=false ready()=false note(13) -> 1
+= f(0): ready()=false ready()=true note(11) note(13) -> 1
+= f(0): ready()=true note(13) -> 1
+= f(1): ready()=false ready()=false note(13) -> 1
+= f(1): ready()=false ready()=true note(11) note(13) -> 1
+= f(1): ready()=true note(13) -> 1
+
+error F = B | C;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn conv(k: u8) -> u8!F;
+fn note(k: u8);
+pub fn h0() -> u8!A {
+    let v1 = conv(1);
+    panic(.x);
+    panic(.x);
+}
+fn f() -> u8!A {
+    while ready() { errdefer note(26); }
+    note(27);
+    loop bound 2 {
+        if ready() { note(28); } else { let v13 = 1; }
+        let v14 = h0();
+        while not ready() bound 2 { let v16 = pick(1, 2); let v17 = v16 orelse v16; }
+    } orelse { let v18 = try h0(); }
+    note(30);
+    return error.A;
+}
+= Q34203 12:5
+= Q45801 16:19
+= Q34245 17:9
+= Q25802 17:80
+
+// ---- limits ----
+// the limit adds Timeout
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn f() -> u8 {
+    return match (rd(1) within 5ms) { ok(v) => v, error.Nack => 10, error.Timeout => 11 };
+}
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Nack -> 10
+= f(): rd(1)=stopped -> 11
+
+// and `Timeout` has no arm here
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn f() -> u8 {
+    return match (rd(1) within 5ms) { ok(v) => v, error.Nack => 10 };
+}
+= Q25831 5:12
+
+// `try` hands the end of the limit on
+fn nap() waits;
+fn f() -> void!Timeout { try nap() within 5ms; }
+= f(): nap()=ok -> ok
+= f(): nap()=stopped -> error.Timeout
+
+// a stopped wait leaves a function below as an error does
+fn nap() waits;
+fn note(k: u8);
+fn low() {
+    defer note(10);
+    errdefer note(11);
+    nap();
+    note(12);
+}
+fn f() {
+    low() within 5ms catch { note(13); };
+}
+= f(): nap()=ok note(12) note(10) -> ok
+= f(): nap()=stopped note(11) note(10) note(13) -> ok
+
+// a block with a limit
+fn nap() waits;
+fn note(k: u8);
+fn f() {
+    within 5ms { defer note(10); errdefer note(11); nap(); note(12); } catch { note(13); }
+    note(14);
+}
+= f(): nap()=ok note(12) note(10) note(14) -> ok
+= f(): nap()=stopped note(11) note(10) note(13) note(14) -> ok
+
+// nobody answers it
+fn nap() waits;
+fn f() { within 5ms { nap(); } }
+= Q45801 3:10
+
+// the answer is empty
+fn nap() waits;
+fn f() { within 5ms { nap(); } catch { } }
+= Q34123 3:32
+
+// two limits: the outer one leaves the inner block and its `catch` alone
+fn nap() waits;
+fn note(k: u8);
+fn f() {
+    within 9ms {
+        defer note(10);
+        within 5ms { defer note(11); nap(); } catch { note(12); }
+        note(13);
+    } catch { note(14); }
+}
+= f(): nap()=ok note(11) note(13) note(10) -> ok
+= f(): nap()=stopped note(11) note(12) note(13) note(10) -> ok
+= f(): nap()=stopped.2 note(11) note(10) note(14) -> ok
+
+// no limit from outside stops a cleanup
+fn nap() waits;
+fn note(k: u8);
+fn low() { defer { nap(); note(10); } note(11); }
+fn f() {
+    low() within 5ms catch { note(12); };
+}
+= f(): note(11) nap() note(10) -> ok
+
+// one inside it does
+fn nap() waits;
+fn note(k: u8);
+fn f() {
+    within 9ms {
+        defer { nap() within 1ms catch { note(10); }; note(11); }
+        nap();
+    } catch { note(12); }
+}
+= f(): nap()=ok nap()=ok note(11) -> ok
+= f(): nap()=ok nap()=stopped note(10) note(11) -> ok
+= f(): nap()=stopped nap()=ok note(11) note(12) -> ok
+= f(): nap()=stopped nap()=stopped note(10) note(11) note(12) -> ok
+
+// v is open while nap waits, and the limit leaves the block
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn f() {
+    within 5ms { let v = slot(1); nap(); note(v orelse 10); } catch { note(11); }
+}
+= Q45801 6:26
+
+// nobody puts a limit around low
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn f() { low(); }
+= f(): slot(1)=0 nap() note(0) -> ok
+= f(): slot(1)=1 nap() note(1) -> ok
+= f(): slot(1)=none nap() note(10) -> ok
+
+// here somebody does
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn f() { low() within 5ms catch { note(11); }; }
+= Q45801 5:20
+
+// and here it stands two calls above
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn mid() { low(); }
+fn f() { mid() within 5ms catch { note(11); }; }
+= Q45801 5:20
+
+// the wait stands two calls below
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { nap(); }
+fn f() {
+    within 5ms { let v = slot(1); low(); note(v orelse 10); } catch { note(11); }
+}
+= Q45801 7:26
+
+// a cleanup cannot be stopped, so nothing is dropped
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); defer { nap(); note(v orelse 10); } note(12); }
+fn f() { low() within 5ms catch { note(11); }; }
+= f(): slot(1)=0 note(12) nap() note(0) -> ok
+= f(): slot(1)=1 note(12) nap() note(1) -> ok
+= f(): slot(1)=none note(12) nap() note(10) -> ok
+
+// callers of a public function may put a limit around it
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+pub fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn f() { low(); }
+= Q45801 5:24
+
+// the limit alone can end it
+fn nap() waits;
+fn f() -> u8 {
+    nap() within 5ms catch return 10;
+    return 11;
+}
+= f(): nap()=ok -> 11
+= f(): nap()=stopped -> 10
+
+// `match` on a call that cannot fail but for the limit
+fn slow(k: u8) -> u8 waits;
+fn f() -> u8 {
+    return match (slow(1) within 5ms) { ok(v) => v, error.Timeout => 10 };
+}
+= f(): slow(1)=0 -> 0
+= f(): slow(1)=1 -> 1
+= f(): slow(1)=stopped -> 10
+
+// the header lacks Timeout
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn f() -> u8!BusError { return try rd(1) within 5ms; }
+= Q25805 4:32
+
+// absent, or too late
+fn slot(k: u8) -> ?u8 waits;
+fn f() -> u8 { return slot(1) within 5ms orelse 0; }
+= Q25818 3:42
+
+// `!auto` with a limit
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn f() -> u8!auto { return try rd(1) within 5ms; }
+= auto f u8!(Nack | Timeout)
+= f(): rd(1)=0 -> 0
+= f(): rd(1)=1 -> 1
+= f(): rd(1)=error.Nack -> error.Nack
+= f(): rd(1)=stopped -> error.Timeout
+
+// the caller of the caller has the limit, as a block
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn mid() { note(12); low(); }
+fn f() {
+    within 5ms { mid(); } catch { note(11); }
+}
+= Q45801 5:20
+
+// two calls between them
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = rd(1); nap(); note(v catch 10); }
+fn mid() { low(); }
+fn high() { mid(); }
+fn f() { high() within 5ms catch { note(11); }; }
+= Q45801 6:20
+
+// the call that has the limit goes another way, so low is not stopped
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn mid() { note(12); nap(); }
+fn f() {
+    mid() within 5ms catch { note(11); };
+    low();
+}
+= f(): note(12) nap()=ok slot(1)=0 nap() note(0) -> ok
+= f(): note(12) nap()=ok slot(1)=1 nap() note(1) -> ok
+= f(): note(12) nap()=ok slot(1)=none nap() note(10) -> ok
+= f(): note(12) nap()=stopped note(11) slot(1)=0 nap() note(0) -> ok
+= f(): note(12) nap()=stopped note(11) slot(1)=1 nap() note(1) -> ok
+= f(): note(12) nap()=stopped note(11) slot(1)=none nap() note(10) -> ok
+
+// a cleanup in between: what it calls is not stopped
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+fn mid() { defer low(); nap(); }
+fn f() { mid() within 5ms catch { note(11); }; }
+= f(): nap()=ok slot(1)=0 nap() note(0) -> ok
+= f(): nap()=ok slot(1)=1 nap() note(1) -> ok
+= f(): nap()=ok slot(1)=none nap() note(10) -> ok
+= f(): nap()=stopped slot(1)=0 nap() note(0) note(11) -> ok
+= f(): nap()=stopped slot(1)=1 nap() note(1) note(11) -> ok
+= f(): nap()=stopped slot(1)=none nap() note(10) note(11) -> ok
+
+// a public function in between
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); nap(); note(v orelse 10); }
+pub fn mid() { low(); }
+fn f() { mid(); }
+= Q45801 5:20
+
+// two limits: each one answers for itself only
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn note(k: u8);
+fn f() {
+    within 9ms { let v = rd(1) within 5ms catch 10; note(v); } catch { note(11); }
+}
+= f(): rd(1)=0 note(0) -> ok
+= f(): rd(1)=1 note(1) -> ok
+= f(): rd(1)=error.Nack note(10) -> ok
+= f(): rd(1)=stopped note(10) -> ok
+= f(): rd(1)=stopped.2 note(11) -> ok
+
+// one in a function, one around its call
+fn nap() waits;
+fn note(k: u8);
+fn low() { nap() within 1ms catch { note(10); }; note(11); }
+fn f() { low() within 5ms catch { note(12); }; }
+= f(): nap()=ok note(11) -> ok
+= f(): nap()=stopped note(10) note(11) -> ok
+= f(): nap()=stopped.2 note(12) -> ok
+
+// `try` hands on the end of the inner one, not that of the outer one
+fn nap() waits;
+fn note(k: u8);
+fn low() -> void!Timeout { errdefer note(10); try nap() within 1ms; note(11); }
+fn f() {
+    within 5ms { low() catch { note(12); }; } catch { note(13); }
+}
+= f(): nap()=ok note(11) -> ok
+= f(): nap()=stopped note(10) note(12) -> ok
+= f(): nap()=stopped.2 note(10) note(13) -> ok
+
+// three limits
+fn nap() waits;
+fn note(k: u8);
+fn low() { nap() within 1ms catch { note(10); }; }
+fn mid() { low() within 2ms catch { note(11); }; }
+fn f() { mid() within 3ms catch { note(12); }; }
+= f(): nap()=ok -> ok
+= f(): nap()=stopped note(10) -> ok
+= f(): nap()=stopped.2 note(11) -> ok
+= f(): nap()=stopped.3 note(12) -> ok
+
+// a limit in a value of a `match`
+fn slow(k: u8) -> u8 waits;
+fn note(k: u8);
+fn f(a: u8) {
+    within 9ms {
+        note(match a { 0 => slow(1) within 5ms catch 10, _ => slow(2) });
+    } catch { note(11); }
+}
+= f(0): slow(1)=0 note(0) -> ok
+= f(0): slow(1)=1 note(1) -> ok
+= f(0): slow(1)=stopped note(10) -> ok
+= f(0): slow(1)=stopped.2 note(11) -> ok
+= f(1): slow(2)=0 note(0) -> ok
+= f(1): slow(2)=1 note(1) -> ok
+= f(1): slow(2)=stopped note(11) -> ok
+
+// a parameter that is open while low waits, and the limit stands above mid
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low(a: ?u8) { nap(); note(a orelse 10); }
+fn mid() { low(slot(1)); }
+fn f() { mid() within 5ms catch { note(11); }; }
+= Q45801 5:8
+
+// with an `errdefer` that takes it then
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() { let v = slot(1); errdefer note(v orelse 12); nap(); note(v orelse 10); }
+fn mid() { low(); }
+fn f() { mid() within 5ms catch { note(11); }; }
+= f(): slot(1)=0 nap()=ok note(0) -> ok
+= f(): slot(1)=0 nap()=stopped note(0) note(11) -> ok
+= f(): slot(1)=1 nap()=ok note(1) -> ok
+= f(): slot(1)=1 nap()=stopped note(1) note(11) -> ok
+= f(): slot(1)=none nap()=ok note(10) -> ok
+= f(): slot(1)=none nap()=stopped note(12) note(11) -> ok
+
+// in a loop of the function in between
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn nap() waits;
+fn note(k: u8);
+fn low(k: u8) { let v = rd(k); nap(); note(v catch 10); }
+fn mid() { for i in 0..2 { low(i); } }
+fn f() {
+    within 5ms { mid(); } catch { note(11); }
+}
+= Q45801 6:25
+
+// under the limit stands another function that calls it
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() -> u8 { let v = slot(1); nap(); return v orelse 10; }
+fn mid(a: u8) -> u8 { return if a == 0 { low() } else { a }; }
+fn f(a: u8) -> u8 { return mid(a) within 5ms catch 11; }
+= Q45801 5:26
+
+// a public function writes that its limit can end
+fn nap() waits;
+pub fn f() -> void!auto { try nap() within 5ms; }
+= Q25811 3:20
+
+// what goes on to its end is no way out: v is taken
+error FlashError = Protected;
+fn erase(k: u8) -> void!FlashError waits to its end;
+fn slot(k: u8) -> ?u8;
+fn note(k: u8);
+fn low() {
+    let v = slot(1);
+    erase(3) catch { note(10); };
+    note(v orelse 11);
+}
+fn f() { low() within 30ms catch { note(12); }; }
+= f(): slot(1)=0 erase(3)=ok note(0) -> ok
+= f(): slot(1)=0 erase(3)=error.Protected note(10) note(0) -> ok
+= f(): slot(1)=1 erase(3)=ok note(1) -> ok
+= f(): slot(1)=1 erase(3)=error.Protected note(10) note(1) -> ok
+= f(): slot(1)=none erase(3)=ok note(11) -> ok
+= f(): slot(1)=none erase(3)=error.Protected note(10) note(11) -> ok
+
+// a wait behind it is one
+error FlashError = Protected;
+fn erase(k: u8) -> void!FlashError waits to its end;
+fn slot(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+fn low() {
+    let v = slot(1);
+    erase(3) catch { note(10); };
+    nap();
+    note(v orelse 11);
+}
+fn f() { low() within 30ms catch { note(12); }; }
+= Q45801 8:13
+
+// the limit stands around both, and stops one of them
+error FlashError = Protected;
+fn erase(k: u8) -> void!FlashError waits to its end;
+fn nap() waits;
+fn note(k: u8);
+fn f() {
+    within 30ms {
+        errdefer note(10);
+        erase(3) catch { note(11); };
+        nap();
+    } catch { note(12); }
+}
+= f(): erase(3)=ok nap()=ok -> ok
+= f(): erase(3)=ok nap()=stopped note(10) note(12) -> ok
+= f(): erase(3)=error.Protected note(11) nap()=ok -> ok
+= f(): erase(3)=error.Protected note(11) nap()=stopped note(10) note(12) -> ok
+
+// a limit can end an expression in the middle: before add gets v, and then nobody has taken it
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return add(slow(2), v) within 5ms catch 10;
+}
+= Q45801 6:13
+
+// v is computed before the wait, so it is taken
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(r: ?u8, n: u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return add(v, slow(2)) within 5ms catch 10;
+}
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=1 add(0, 1)=0 -> 0
+= f(): slot(1)=0 slow(2)=1 add(0, 1)=1 -> 1
+= f(): slot(1)=0 slow(2)=stopped -> 10
+= f(): slot(1)=1 slow(2)=0 add(1, 0)=0 -> 0
+= f(): slot(1)=1 slow(2)=0 add(1, 0)=1 -> 1
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=stopped -> 10
+= f(): slot(1)=none slow(2)=0 add(none, 0)=0 -> 0
+= f(): slot(1)=none slow(2)=0 add(none, 0)=1 -> 1
+= f(): slot(1)=none slow(2)=1 add(none, 1)=0 -> 0
+= f(): slot(1)=none slow(2)=1 add(none, 1)=1 -> 1
+= f(): slot(1)=none slow(2)=stopped -> 10
+
+// the limit stands around the first argument alone
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return add((slow(2) within 5ms catch 10), v);
+}
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=1 add(1, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=1 add(1, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=stopped add(10, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=stopped add(10, 0)=1 -> 1
+= f(): slot(1)=1 slow(2)=0 add(0, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=0 add(0, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=stopped add(10, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=stopped add(10, 1)=1 -> 1
+= f(): slot(1)=none slow(2)=0 add(0, none)=0 -> 0
+= f(): slot(1)=none slow(2)=0 add(0, none)=1 -> 1
+= f(): slot(1)=none slow(2)=1 add(1, none)=0 -> 0
+= f(): slot(1)=none slow(2)=1 add(1, none)=1 -> 1
+= f(): slot(1)=none slow(2)=stopped add(10, none)=0 -> 0
+= f(): slot(1)=none slow(2)=stopped add(10, none)=1 -> 1
+
+// two limits, and the outer one can end the first argument too
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return add((slow(2) within 1ms catch 10), v) within 5ms catch 11;
+}
+= Q45801 6:13
+
+// the wait stands in a function below
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn low() -> u8 { return slow(2); }
+fn f() -> bool {
+    let v = slot(1);
+    return (add(low(), v) within 5ms catch 10) == 1;
+}
+= Q45801 7:13
+
+// what stands behind `catch` takes v on this way
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return add(slow(2), v) within 5ms catch (v orelse 10);
+}
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=1 add(1, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=1 add(1, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=stopped -> 0
+= f(): slot(1)=1 slow(2)=0 add(0, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=0 add(0, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=stopped -> 1
+= f(): slot(1)=none slow(2)=0 add(0, none)=0 -> 0
+= f(): slot(1)=none slow(2)=0 add(0, none)=1 -> 1
+= f(): slot(1)=none slow(2)=1 add(1, none)=0 -> 0
+= f(): slot(1)=none slow(2)=1 add(1, none)=1 -> 1
+= f(): slot(1)=none slow(2)=stopped -> 10
+
+// and so does the arm for the end by the limit
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return match (add(slow(2), v) within 5ms) { ok(x) => x, error.Timeout => v orelse 10 };
+}
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=0 add(0, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=1 add(1, 0)=0 -> 0
+= f(): slot(1)=0 slow(2)=1 add(1, 0)=1 -> 1
+= f(): slot(1)=0 slow(2)=stopped -> 0
+= f(): slot(1)=1 slow(2)=0 add(0, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=0 add(0, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=0 -> 0
+= f(): slot(1)=1 slow(2)=1 add(1, 1)=1 -> 1
+= f(): slot(1)=1 slow(2)=stopped -> 1
+= f(): slot(1)=none slow(2)=0 add(0, none)=0 -> 0
+= f(): slot(1)=none slow(2)=0 add(0, none)=1 -> 1
+= f(): slot(1)=none slow(2)=1 add(1, none)=0 -> 0
+= f(): slot(1)=none slow(2)=1 add(1, none)=1 -> 1
+= f(): slot(1)=none slow(2)=stopped -> 10
+
+// an argument that goes on to its end is not ended
+fn wipe(k: u8) -> u8 waits to its end;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return add(wipe(3), v) within 30ms catch 10;
+}
+= f(): slot(1)=0 wipe(3)=0 add(0, 0)=0 -> 0
+= f(): slot(1)=0 wipe(3)=0 add(0, 0)=1 -> 1
+= f(): slot(1)=0 wipe(3)=1 add(1, 0)=0 -> 0
+= f(): slot(1)=0 wipe(3)=1 add(1, 0)=1 -> 1
+= f(): slot(1)=1 wipe(3)=0 add(0, 1)=0 -> 0
+= f(): slot(1)=1 wipe(3)=0 add(0, 1)=1 -> 1
+= f(): slot(1)=1 wipe(3)=1 add(1, 1)=0 -> 0
+= f(): slot(1)=1 wipe(3)=1 add(1, 1)=1 -> 1
+= f(): slot(1)=none wipe(3)=0 add(0, none)=0 -> 0
+= f(): slot(1)=none wipe(3)=0 add(0, none)=1 -> 1
+= f(): slot(1)=none wipe(3)=1 add(1, none)=0 -> 0
+= f(): slot(1)=none wipe(3)=1 add(1, none)=1 -> 1
+
+// in a cleanup
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f() {
+    defer { let v = slot(1); note(add(slow(2), v) within 5ms catch 10); }
+    note(11);
+}
+= Q45801 7:21
+
+// a handler that forgets v
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return match (add(slow(2), v) within 5ms) { ok(x) => x, error.Timeout => 10 };
+}
+= Q45801 6:13
+
+// a limit around what never waits: no way comes to `catch`
+fn half(k: u8) -> u8;
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 {
+    let v = slot(1);
+    let h = half(2) within 5ms catch return 10;
+    return v orelse h;
+}
+= f(): slot(1)=0 half(2)=0 -> 0
+= f(): slot(1)=0 half(2)=1 -> 0
+= f(): slot(1)=1 half(2)=0 -> 1
+= f(): slot(1)=1 half(2)=1 -> 1
+= f(): slot(1)=none half(2)=0 -> 0
+= f(): slot(1)=none half(2)=1 -> 1
+
+// a value that is kept has all its ways: the arm asks for v, but nobody knows any more which way it was
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    let w = add(slow(2), v) within 5ms;
+    return match w { ok(x) => x, error.Timeout => v orelse 10 };
+}
+= Q45801 6:13
+
+error F = B | C;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+task f() {
+    within 5ms {
+        if 1 == 1 { note(11); if 1 != 1 { return none; } }
+        match tell(0) { ok => note(13), error.B => note(26), error(v4) => return v4 }
+    } catch { note(28); }
+}
+= leaves f none | C
+= f(): note(11) tell(0)=ok note(13) -> ok
+= f(): note(11) tell(0)=error.B note(26) -> ok
+= f(): note(11) tell(0)=error.C -> error.C
+
+fn ask(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+fn f() -> void!auto {
+    _ = half(half(2));
+    within 5ms {
+        note(10);
+        while false bound 1 {
+            let v2 = pick(1, ask(1));
+            if 1 >= 0 { continue; }
+            match v2 { ok(v3) => { if false { return error.B; } }, none => note(14) }
+        } orelse { }
+        note(16);
+    } catch { note(17); }
+}
+= Q45801 10:22
+= Q25802 10:30
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) {
+    loop bound 2 {
+        note(10);
+        for _ in 0..2 { if ready() { return; } }
+        loop bound 2 {
+            let v4 = get(0) catch { note(1); };
+            let v5 = get(2);
+            match v5 {
+                ok(v6) => { let v7 = try v5; if ready() { break; } return; },
+                _ => { let v8 = v5 catch continue; }
+            }
+            let v9 = v5 catch 1;
+        } orelse { }
+    } orelse { }
+    if ready() { defer note(20); let v11 = 2; }
+    let v12 = 1;
+    note(21);
+}
+= Q25833 10:46
+= Q25807 13:38
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn nap() waits;
+pub fn h0(a: u8) {
+    let v1 = send(1);
+    nap();
+    v1 catch { if a >= 1 { return; } };
+    if a < 0 { return; }
+    nap();
+}
+fn f(a: u8) -> void!E {
+    defer { h0(0); }
+}
+= Q45801 5:14
+
+fn only(k: u8) -> u8!A waits;
+fn level() -> u8;
+fn note(k: u8);
+task f() {
+    errdefer note(12);
+    _ = level();
+    note(13);
+    while true bound 2 { _ = try only(0); }
+}
+= Q34245 8:5
+
+error E = A | B;
+fn some(k: u8) -> ?u8!A;
+fn both(k: u8) -> ?u8!E waits;
+task f() {
+    errdefer { if 1 >= 0 { panic(.x); } }
+    defer {
+        let v1 = some(1);
+        if 1 == 0 { panic(.x); }
+        let v2 = match v1 { ok(v3) => 0, none | error.A => 0 };
+    }
+    let v4 = both(0);
+    let v5 = v4 orelse panic(.x);
+    for _ in 0..1 { let v7 = some(0); let v8 = v4 orelse 1; }
+}
+= Q25818 12:17
+= Q45801 13:30
+= Q25818 13:51
+
+error F = B | C;
+fn nap() waits;
+fn note(k: u8);
+fn f(a: ?u8) -> ?u8!F {
+    within 5ms {
+        nap();
+        for v6 in 0..2 { note(16); if v6 < 1 { break; } if v6 >= 1 { continue; } }
+        defer { nap(); if 1 == 0 { return 2; } }
+    } catch { note(17); }
+    panic(.x);
+    defer note(18);
+    defer note(1);
+    return error.B;
+}
+= R25816 8:36
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ready() -> bool;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+fn f() {
+    let v1 = get(0);
+    if ready() and (v1 catch 1) == 1 {
+        if ready() or (v1 catch 1) == 1 {
+            note(10);
+            if ready() { break; }
+        } else { if 1 < 0 { return; } }
+        let v2 = half((v1 catch 0));
+    }
+}
+= Q45801 7:14
+= Q34242 11:26
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn note(k: u8);
+task f() {
+    let v19 = get(0) within 2ms;
+    let v20 = v19 catch { note(31); };
+    let v21 = try v19 catch 0;
+}
+= Q25833 6:37
+= Q15801 7:15
+
+fn nap() waits;
+fn note(k: u8);
+fn f(a: u8) -> u8!auto {
+    within 5ms { if a == 1 { panic(.x); } note(17); } catch { if a != 1 { return 0; } }
+    note(18);
+    within 5ms {
+        errdefer note(19);
+        errdefer { if true { return error.A; } }
+    } catch { if a < 1 { return error.B; } nap(); }
+    note(21);
+    panic(.x);
+}
+= R25816 8:30
+
+fn nap() waits;
+fn f() -> ?u8!auto {
+    errdefer nap();
+    return 2;
+}
+= auto f ?u8
+= f(): -> 2
+
+error F = B | C;
+fn nap() waits;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn h0() {
+    nap();
+    nap();
+}
+fn f(a: u8) -> u8 {
+    defer nap();
+    let v1 = 1;
+    within 5ms {
+        let v2 = tell(1);
+        h0();
+        match v2 { ok => { }, error.C => panic(.x), error.B => note(16) }
+        defer { if v1 == 1 { panic(.x); } }
+    } catch {
+        h0();
+        if a < 0 { return match 1 { 0 | 1 => 1, 2..=255 => 0 }; }
+        let v6 = match a { ok(x) => x, none => 0 };
+    }
+    return 0;
+}
+= Q45801 13:18
+= Q25815 20:18
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+task f() {
+    defer note(10);
+    loop bound 2 {
+        let v2 = send(0);
+        defer { if 1 >= 0 { panic(.x); } }
+        match v2 { ok => note(0), error.A => continue, _ => return none }
+        let v30 = try get(0);
+    } orelse { let v31 = if true { 1 } else { 0 }; }
+}
+= leaves f none | A | B
+= f(): send(0)=ok note(0) get(0)=0 -> panic.x
+= f(): send(0)=ok note(0) get(0)=1 -> panic.x
+= f(): send(0)=ok note(0) get(0)=error.A -> panic.x
+= f(): send(0)=ok note(0) get(0)=error.B -> panic.x
+= f(): send(0)=error.A -> panic.x
+= f(): send(0)=error.B -> panic.x
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn note(k: u8);
+task f() {
+    _ = get(2) catch { note(1); };
+}
+= Q25833 5:33
+
+error F = B | C;
+fn ask(k: u8) -> ?u8;
+fn conv(k: u8) -> u8!F;
+fn note(k: u8);
+fn f() -> ?u8 {
+    errdefer note(12);
+    if true { break; }
+    within 5ms {
+        errdefer {
+            let v1 = conv(0) catch panic(.x);
+            let v2 = ask(2) within 2ms;
+            let v3 = match v2 { ok(v4) => 0, error.Timeout => v2, none => v1, error.C => 7 };
+        }
+        let v5 = conv(2);
+        _ = v5;
+        errdefer { let v6 = ask(0) orelse panic(.x); }
+    } catch { }
+    let v7 = ask(0);
+    let v8 = try v7;
+    return ask(1) orelse return 0;
+}
+= Q34242 7:15
+= Q45801 12:22
+= Q25832 12:79
+= Q45801 15:13
+= Q34123 17:7
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn note(k: u8);
+task f() {
+    defer { note(10); }
+    let v1 = get(0);
+    match v1 { ok(v2) => note(11), error.A => note(1), error(v4) => return v4 }
+}
+= leaves f B
+= f(): get(0)=0 note(11) note(10) -> ok
+= f(): get(0)=1 note(11) note(10) -> ok
+= f(): get(0)=error.A note(1) note(10) -> ok
+= f(): get(0)=error.B note(10) -> error.B
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn nap() waits;
+task f() {
+    defer nap();
+    panic(.x);
+    match (send(0) within 2ms) { ok => { }, error(v10) => return v10 }
+}
+= Q25829 7:5
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+task f() {
+    let v2 = get(1);
+    match v2 { ok(v3) => { }, error(v10) => return v10 }
+}
+= Q25829 5:5
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn f() -> ?u8 {
+    defer { let v6 = send(2); v6 catch panic(.x); }
+    panic(.x);
+}
+= f(): -> panic.x
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn note(k: u8);
+fn f() -> void!auto {
+    if true { within 5ms { if 1 != 0 { return; } panic(.x); } catch { note(10); } }
+    note(11);
+    defer { if 1 < 1 { panic(.x); } let v3 = get(0) catch 2; }
+    defer { if true { panic(.x); } }
+}
+= auto f void
+= f(): -> ok
+
+error E = A | B;
+fn both(k: u8) -> ?u8!E waits;
+fn nap() waits;
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    within 5ms {
+        match (both(1) within 2ms) {
+            ok(v5) => return 0,
+            error.B => { note(0); },
+            error.A => note(30),
+            none => { },
+            error.Timeout => note(33)
+        }
+        errdefer nap();
+        let v15 = a;
+    } catch { note(37); }
+    return 2;
+}
+= f(0): both(1)=0 -> 0
+= f(0): both(1)=1 -> 0
+= f(0): both(1)=none -> 2
+= f(0): both(1)=error.A note(30) -> 2
+= f(0): both(1)=error.B note(0) -> 2
+= f(0): both(1)=stopped note(33) -> 2
+= f(0): both(1)=stopped.2 note(37) -> 2
+= f(1): both(1)=0 -> 0
+= f(1): both(1)=1 -> 0
+= f(1): both(1)=none -> 2
+= f(1): both(1)=error.A note(30) -> 2
+= f(1): both(1)=error.B note(0) -> 2
+= f(1): both(1)=stopped note(33) -> 2
+= f(1): both(1)=stopped.2 note(37) -> 2
+
+error E = A | B;
+fn nap() waits;
+fn f() -> u8!E {
+    errdefer { panic(.x); }
+    defer nap();
+    return error.A;
+}
+= f(): nap() -> panic.x
+
+fn nap() waits;
+fn f(a: u8) -> u8!A {
+    errdefer nap();
+    return error.A;
+}
+= f(0): nap() -> error.A
+= f(1): nap() -> error.A
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn both(k: u8) -> ?u8!E waits;
+fn note(k: u8);
+task f() {
+    within 5ms {
+        match send(1) { ok => note(17), error.A | error.B => note(both(0)), error.C => note(21) }
+        errdefer note(23);
+    } catch { note(24); }
+}
+= Q25802 7:67
+= Q25832 7:77
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn f() -> ?u8!E {
+    let v6 = try get(2);
+    errdefer { if v6 != 1 { panic(.x); } }
+    errdefer { if true { panic(.x); } }
+    panic(.x);
+}
+= f(): get(2)=0 -> panic.x
+= f(): get(2)=1 -> panic.x
+= f(): get(2)=error.A -> error.A
+= f(): get(2)=error.B -> error.B
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn f(a: ?u8) -> u8!E {
+    if 1 == 0 { return error.B; }
+    let v1 = send(0);
+    match v1 { ok => panic(.x), error(v13) => return v13 }
+    errdefer { if 1 != 1 { panic(.x); } if false { panic(.x); } }
+    return if true { 1 } else { 1 };
+}
+= Q45801 3:6
+
+error E = A | B;
+error F = B | C;
+fn get(k: u8) -> u8!E waits;
+fn send(k: u8) -> void!E waits;
+fn nap() waits;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn h0() {
+    let v1 = tell(0);
+    nap();
+    match v1 {
+        ok => { let v3 = send(1); _ = v3; },
+        error.B | error.C => panic(.x),
+        error.C => note(0)
+    }
+    note(15);
+}
+fn f(a: u8) {
+    errdefer { let v5 = get(2) within 2ms; nap(); let v6 = v5 catch panic(.x); }
+    errdefer note(16);
+    h0();
+}
+= Q45801 12:39
+= Q25832 14:9
+
+fn only(k: u8) -> u8!A waits;
+fn note(k: u8);
+fn f() -> ?u8!auto {
+    if true { return error.B; }
+    note(10);
+    if 1 >= 1 { defer { _ = only(0) catch panic(.x); } }
+    if true { for _ in 0..2 { let v2 = 0; if false { return v2; } } }
+    return error.B;
+}
+= auto f ?u8!B
+= f(): -> error.B
+
+fn nap() waits;
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+pub fn h0(a: ?u8) {
+    let v1 = a orelse 0;
+    let v2 = pick(2, 1);
+    nap();
+    let v3 = v2 orelse return;
+    defer nap();
+}
+fn f(a: u8) -> bool {
+    loop bound 2 { h0(2); } orelse { note(12); }
+    return a >= 1;
+}
+= Q45801 6:14
+
+fn nap() waits;
+fn note(k: u8);
+fn f() -> void!auto {
+    within 5ms { defer nap(); note(14); } catch { note(15); }
+}
+= auto f void
+= f(): note(14) nap() -> ok
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn f(a: u8) -> ?u8!E {
+    errdefer { let v1 = get(0); _ = v1 catch panic(.x); }
+    let v2 = if true { 2 } else { a };
+    panic(.x);
+}
+= f(0): -> panic.x
+= f(1): -> panic.x
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn ask(k: u8) -> ?u8;
+pub fn h0(a: u8) {
+    let v1 = get(1);
+    nap();
+    let v2 = v1 orelse panic(.x);
+    nap();
+    if v2 < 1 { return; }
+}
+fn f() -> u8!E {
+    within 5ms {
+        h0(0);
+        let v3 = ask(0);
+        h0(0);
+        let v4 = try v3;
+        h0(1);
+    } catch { if 1 < 1 { return 2; } panic(.x); }
+    h0(0);
+    panic(.x);
+}
+= Q45801 6:14
+= Q20324 8:17
+= Q45801 15:18
+= Q25806 17:18
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn f(a: u8) -> ?u8 {
+    let v2 = get(0) within 2ms;
+    _ = v2 catch 1;
+    _ = v2 catch panic(.x);
+    return a;
+}
+= Q34123 5:12
+
+error E = A | B;
+error F = B | C;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+fn f() -> ?u8!F {
+    within 5ms {
+        let v1 = send(2) within 2ms;
+        match v1 { ok => note(1), error.B | error.A => note(13), error.Timeout => panic(.x) }
+        let v8 = v1;
+        match v8 { ok => { }, error.B => note(21), _ => panic(.x) }
+    } catch { note(25); }
+    let v10 = 2;
+    panic(.x);
+}
+= f(): send(2)=ok note(1) -> panic.x
+= f(): send(2)=error.A note(13) -> panic.x
+= f(): send(2)=error.B note(13) note(21) -> panic.x
+= f(): send(2)=stopped -> panic.x
+= f(): send(2)=stopped.2 note(25) -> panic.x
+
+error E = A | B;
+fn nap() waits;
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+pub fn h0(a: u8) {
+    let v1 = pick(2, 2);
+    nap();
+    match v1 { ok(v2) => note(11), none => { } }
+    nap();
+}
+fn f(a: u8) -> u8!E {
+    h0(1);
+    panic(.x);
+}
+= Q45801 6:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn note(k: u8);
+pub fn h0(a: u8) {
+    let v1 = get(0);
+    nap();
+    _ = v1 catch 1;
+    note(10);
+    note(11);
+}
+task f() {
+    errdefer { note(0); h0(0); }
+}
+= Q45801 6:14
+= Q34123 8:12
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn level() -> u8;
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    let v16 = get(ask(2));
+    let v17 = try v16;
+    let v18 = v16 catch { note(34); };
+    return level();
+}
+= Q25802 7:19
+= Q25807 8:15
+= Q25833 9:37
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn f() -> ?u8 {
+    let v1 = get(1);
+    _ = v1 catch panic(.x);
+    return 0;
+}
+= f(): get(1)=0 -> 0
+= f(): get(1)=1 -> 0
+= f(): get(1)=error.A -> panic.x
+= f(): get(1)=error.B -> panic.x
+
+error F = B | C;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    let v1 = tell(1);
+    match v1 { ok => note(11), _ => return none }
+    within 5ms {
+        defer { panic(.x); }
+        note(1);
+        let v22 = v1;
+        return match 0 { 0 => 2, 3..=255 => a };
+        match v22 { ok => note(42), error.C => note(45), error.B => 1 }
+    }
+    let v26 = a;
+    let v27 = v26;
+    panic(.x);
+}
+= Q45801 7:5
+= Q25831 11:16
+= Q20328 12:69
+
+error E = A | B;
+fn ask(k: u8) -> ?u8;
+fn some(k: u8) -> ?u8!A;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+fn f() -> u8 {
+    let v1 = send(0);
+    let v2 = match some(0) { ok(v3) => v3, none => 7, error.A => panic(.x), error.C => 7 };
+    v1 catch return 1;
+    note(ask(1));
+    within 5ms {
+        while v2 != 1 bound 1 {
+            let v5 = v1;
+            match v5 { ok => continue, error.A => note(v2), error.B => continue }
+        } orelse { note(21); }
+        loop bound 2 { if true { return v2; } }
+    } catch { note(22); }
+    note(23);
+    panic(.x);
+}
+= Q25832 8:77
+= Q25802 10:10
+= Q34245 16:9
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+task f() {
+    for v9 in 0..2 { defer { _ = get(1) catch 0; if v9 != 0 { panic(.x); } } }
+}
+= Q34123 4:41
+
+fn nap() waits;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() -> void!auto {
+    within 5ms { let v1 = ask(1); match v1 { ok(v2) => 1 } nap(); } catch { note(2); }
+    let v3 = 2;
+    errdefer { note(15); }
+}
+= Q25831 5:35
+= Q20328 5:56
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+fn f() -> void!auto {
+    if false { panic(.x); }
+    match (send(1) within 2ms) { ok => note(11), error.B => panic(.x), error(v2) => return v2 }
+}
+= auto f void!(A | Timeout)
+= f(): send(1)=ok note(11) -> ok
+= f(): send(1)=error.A -> error.A
+= f(): send(1)=error.B -> panic.x
+= f(): send(1)=stopped -> error.Timeout
+
+fn level() -> u8;
+fn note(k: u8);
+fn f() -> u8!auto {
+    let v5 = 2;
+    while true bound 2 {
+        defer note(0);
+        note(13);
+        within 5ms {
+            let v7 = v5;
+            continue;
+            if level() != 0 { return error.A; }
+        } catch { let v8 = 2; if v8 >= 1 { break; } }
+    } orelse { }
+    let v14 = v5;
+    note(20);
+    panic(.x);
+}
+= auto f u8!A
+= f(): note(13) note(0) note(13) note(0) note(20) -> panic.x
+
+error E = A | B;
+fn both(k: u8) -> ?u8!E waits;
+task f() {
+    let v1 = both(1);
+    let v2 = v1;
+}
+= Q45801 5:14
+
+fn nap() waits;
+fn note(k: u8);
+fn f(a: u8) -> bool {
+    within 5ms { defer nap(); note(12); } catch { note(13); }
+    panic(.x);
+}
+= f(0): note(12) nap() -> panic.x
+= f(1): note(12) nap() -> panic.x
+
+fn nap() waits;
+fn f(a: u8) -> ?u8!auto {
+    defer nap();
+}
+= Q25833 4:1
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+task f() {
+    loop bound 2 {
+        defer { if true { panic(.x); } }
+        send(0) catch continue;
+        defer note(11);
+    } orelse { }
+    defer { note(26); }
+}
+= leaves f nothing
+= f(): send(0)=ok note(11) -> panic.x
+= f(): send(0)=error.A -> panic.x
+= f(): send(0)=error.B -> panic.x
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn level() -> u8;
+fn note(k: u8);
+fn h0(a: u8) -> u8!E {
+    let v1 = get(a);
+    nap();
+    match v1 { ok(v2) => note(10), error.B => note(13), error.A => return error.A }
+    within 5ms { if level() != 1 { return 0; } if a >= 0 { return; } } catch { nap(); }
+    panic(.x);
+}
+pub fn h1() -> void!E {
+    let v4 = h0(1);
+    nap();
+    v4;
+    errdefer nap();
+}
+fn f() -> ?u8 {
+    nap();
+    h1() catch panic(.x);
+    return level();
+}
+= Q45801 7:14
+= Q45801 14:14
+= Q45801 16:5
+
+fn nap() waits;
+fn note(k: u8);
+fn f() {
+    within 5ms {
+        note(10);
+        errdefer note(12);
+        nap();
+    } catch { note(2); }
+    nap();
+}
+= f(): note(10) nap()=ok nap() -> ok
+= f(): note(10) nap()=stopped note(12) note(2) nap() -> ok
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn both(k: u8) -> ?u8!E waits;
+fn note(k: u8);
+fn f() -> u8!A {
+    let v57 = pick(1, 2);
+    let v58 = get(0) within 2ms;
+    if ready() { let v59 = v57 orelse return both(2); }
+    let v60 = ask((v57 orelse 0));
+    errdefer note(73);
+    match v60 { ok(v61) => note(76), none => { } }
+    return error.A;
+}
+= Q45801 10:15
+= Q25805 11:46
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn f(a: u8) -> void!auto {
+    let v1 = get(0);
+    let v2 = v1;
+}
+= Q45801 5:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ready() -> bool;
+fn note(k: u8);
+task f() {
+    if 1 == 0 {
+        let v1 = get(2);
+        if ready() and (v1 catch 0) == 1 { let v2 = (v1 catch 1); }
+        errdefer note(0);
+    } else { errdefer note(13); }
+    note(16);
+}
+= Q45801 7:18
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn nap() waits;
+fn note(k: u8);
+fn f() -> void!E {
+    nap();
+    let v4 = send(2);
+    match v4 {
+        ok => { },
+        error.B => note(0),
+        error.A => { if false { break; } return; },
+        error.C => note(25)
+    }
+}
+= Q34242 11:33
+= Q25832 12:9
+
+error E = A | B;
+error F = B | C;
+fn some(k: u8) -> ?u8!A;
+fn conv(k: u8) -> u8!F;
+fn both(k: u8) -> ?u8!E waits;
+fn note(k: u8);
+fn f() -> u8!E {
+    if 1 != 0 {
+        let v1 = conv(2) catch return try some(some(1)) within 2ms;
+        if true { note(10); _ = conv(both(1)) catch 2; }
+    }
+    return try conv(1) catch 0;
+}
+= Q25805 9:39
+= Q25802 9:48
+= Q25802 10:38
+= Q34123 10:47
+= Q15801 12:12
+
+error F = B | C;
+fn find(k: u8) -> ?u8!F waits;
+fn some(k: u8) -> ?u8!A;
+fn note(k: u8);
+fn f() -> ?u8 {
+    note(10);
+    errdefer { note(11); }
+    let v1 = some(1);
+    match v1 { ok(v2) => return v1, none => { }, error.A => note(18), error.C => note(20) }
+    if 1 >= 1 {
+        errdefer { note(21); }
+        if false { return match v1 { ok(v12) => 0, _ => panic(.x) }; }
+    } else {
+        let v13 = try 0;
+        let v14 = match (find(1) within 2ms) {
+            ok(v15) => 1,
+            none => panic(.x),
+            error.Timeout => 0,
+            _ => return none
+        };
+    }
+    panic(.x);
+}
+= Q25805 9:33
+= Q25832 9:71
+= Q25815 14:19
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f() -> u8!A {
+    loop {
+        if 1 != 1 {
+            if ready() { return pick(1, 1) orelse 0; }
+            if ready() { return get(1) catch continue; }
+        } else { return match 1 { 1 => 0, _ => 2 }; }
+        if ready() { if ready() { break; } }
+        let v18 = get(2);
+    }
+    let v19 = if 1 >= 0 { 2 } else { 1 };
+    panic(.x);
+}
+= Q34203 6:5
+= Q45801 12:19
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn f(a: u8) -> u8!E {
+    match send(2) {
+        ok => { },
+        error.A | error.B => { if a != 0 { panic(.x); } },
+        error(e) => return e
+    }
+    break;
+}
+= Q25832 7:9
+= Q25805 7:28
+= Q34242 9:5
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn send(k: u8) -> void!E waits;
+fn nap() waits;
+fn level() -> u8;
+fn note(k: u8);
+fn h0(a: u8) {
+    let v1 = send(1);
+    nap();
+    v1 catch panic(.x);
+    loop bound 2 { if a == 0 { return; } if level() < 0 { return; } } orelse { }
+    note(12);
+}
+task f() {
+    within 5ms {
+        let v4 = 2;
+        let v5 = get(0);
+        h0(0);
+        let v6 = v5 catch { if level() != 1 { panic(.x); } return; };
+    } catch { note(13); }
+    note(14);
+}
+= Q45801 8:14
+= Q45801 17:18
+
+fn nap() waits;
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    within 5ms { defer nap(); note(12); } catch { nap(); }
+    errdefer note(0);
+    panic(.x);
+}
+= f(0): note(12) nap() -> panic.x
+= f(1): note(12) nap() -> panic.x
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+pub fn h1() -> u8 {
+    let v2 = send(0);
+    if 1 == 0 { panic(.x); }
+    match v2 { ok => note(12), error.A | error.B => note(13), error.C => note(15) }
+    break;
+}
+fn f(a: u8) -> bool {
+    if a < 0 or a != 0 {
+        note(16);
+    } else {
+        errdefer {
+            let v5 = send(half(2));
+            match v5 { ok => panic(.x), error.B => { _ = h1(); }, error.A => note(22) }
+        }
+    }
+    panic(.x);
+}
+= Q25832 8:63
+= Q34242 9:5
+
+error F = B | C;
+fn nap() waits;
+fn pick(n: u8, k: u8) -> ?u8;
+fn conv(k: u8) -> u8!F;
+fn note(k: u8);
+fn h0(a: u8) -> u8 {
+    let v1 = conv(2);
+    nap();
+    let v2 = v1 catch return a;
+    if true { return a; }
+    defer { panic(.x); note(10); }
+    errdefer { if a != 0 { panic(.x); } }
+    panic(.x);
+}
+fn f(a: u8) -> ?u8!auto {
+    within 5ms {
+        errdefer nap();
+        let v6 = pick(0, 0);
+        let v7 = h0(2);
+        let v8 = try v6;
+    } catch { if a == 1 { return 2; } }
+    return pick(a, 0);
+}
+= Q45801 7:14
+= Q45801 18:18
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!F {
+    note(10);
+    note(11);
+    let v1 = tell(2);
+    v1 catch { return try 1; };
+    while true { defer note(14); if true { return conv(1) within 2ms; } errdefer note(17); }
+    panic(.x);
+}
+= Q25815 9:23
+= Q34203 10:5
+= Q25805 10:51
+
+fn only(k: u8) -> u8!A waits;
+fn note(k: u8);
+fn f(a: ?u8) -> u8!A {
+    let v1 = a orelse 0;
+    let v2 = only(0) orelse { note(1); };
+    return only(v2);
+}
+= Q20324 5:22
+= Q25833 5:40
+
+fn ask(k: u8) -> ?u8;
+fn level() -> u8;
+fn f() -> void!auto {
+    let v1 = ask(level()) within 2ms;
+    let v2 = ask(1);
+    for v3 in 0..2 { let v4 = v2 orelse 1; }
+}
+= Q45801 4:14
+= Q45801 5:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn half(k: u8) -> u8;
+pub fn h0() {
+    let v1 = get(half(half(half(2))));
+    nap();
+    let v2 = v1 orelse 1;
+    defer { panic(.x); }
+}
+task f() {
+    h0();
+}
+= Q45801 6:14
+= Q20324 8:17
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+fn f() -> ?u8 {
+    within 5ms {
+        errdefer { if true { panic(.x); } }
+        let v4 = get(2) catch half(0);
+        defer { if true { panic(.x); } }
+    } catch { let v5 = 0; }
+    note(16);
+    return none;
+}
+= f(): get(2)=0 -> panic.x
+= f(): get(2)=1 -> panic.x
+= f(): get(2)=error.A half(0)=0 -> panic.x
+= f(): get(2)=error.A half(0)=1 -> panic.x
+= f(): get(2)=error.B half(0)=0 -> panic.x
+= f(): get(2)=error.B half(0)=1 -> panic.x
+= f(): get(2)=stopped -> panic.x
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn send(k: u8) -> void!E waits;
+fn f() -> ?u8!E {
+    let v4 = send(0);
+    let v5 = if true { 1 } else { 1 };
+    while v5 != 1 bound 2 { v4 catch break; } orelse { }
+    return get(1);
+}
+= Q45801 5:14
+
+error E = A | B;
+fn both(k: u8) -> ?u8!E waits;
+fn note(k: u8);
+fn f() -> u8!A {
+    note(11);
+    return both(1);
+}
+= Q25805 6:12
+
+fn nap() waits;
+fn note(k: u8);
+fn f() -> ?u8 {
+    within 5ms {
+        errdefer { nap(); }
+        errdefer nap();
+        nap();
+    } catch { note(14); }
+    return none;
+}
+= f(): nap()=ok -> none
+= f(): nap()=stopped nap() nap() note(14) -> none
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn f(a: ?u8) -> void!E {
+    let v4 = a orelse 1;
+    let v5 = send(0);
+    match v5 { ok => { }, error(v23) => return v23 }
+}
+= Q25829 6:5
+
+fn only(k: u8) -> u8!A waits;
+fn level() -> u8;
+fn note(k: u8);
+task f() {
+    for v7 in 0..2 { let v8 = only(0); if false { break; } let v9 = try v8; }
+    note(12);
+    let v10 = only(level());
+    let v11 = try v10;
+    let v12 = if true { 1 } else { 0 };
+}
+= Q45801 5:31
+
+error E = A | B;
+fn only(k: u8) -> u8!A waits;
+fn some(k: u8) -> ?u8!A;
+fn half(k: u8) -> u8;
+fn f(a: ?u8) -> u8!E {
+    _ = only(some(0)) catch half(0);
+}
+= Q45801 5:6
+= Q25802 6:14
+= Q25833 7:1
+
+error E = A | B;
+error F = B | C;
+fn send(k: u8) -> void!E waits;
+fn tell(k: u8) -> void!F;
+fn note(k: u8);
+fn h1(a: u8) -> u8!E {
+    let v1 = send(0) within 2ms;
+    v1 catch return 0;
+    match tell(1) { ok => note(11), _ => note(14) }
+    panic(.x);
+}
+task f() {
+    let v5 = try h1(0) within 2ms;
+    note(16);
+}
+= leaves f A | B | Timeout
+= f(): send(0)=ok tell(1)=ok note(11) -> panic.x
+= f(): send(0)=ok tell(1)=error.B note(14) -> panic.x
+= f(): send(0)=ok tell(1)=error.C note(14) -> panic.x
+= f(): send(0)=error.A note(16) -> ok
+= f(): send(0)=error.B note(16) -> ok
+= f(): send(0)=stopped note(16) -> ok
+= f(): send(0)=stopped.2 -> error.Timeout
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn send(k: u8) -> void!E waits;
+fn nap() waits;
+fn note(k: u8);
+pub fn h0(a: u8) -> u8 {
+    let v1 = send(2);
+    nap();
+    v1 catch panic(.x);
+    defer note(10);
+    if a == 1 { return a; }
+    panic(.x);
+}
+fn f() -> u8!auto {
+    within 5ms {
+        errdefer { if true { panic(.x); } }
+        let v2 = send(1);
+        let v3 = h0(0);
+        if v3 == 1 { panic(.x); }
+        v2 catch panic(.x);
+    } catch { note(12); }
+    return get(1);
+}
+= Q45801 7:14
+= Q45801 17:18
+
+fn nap() waits;
+fn f(a: ?u8) {
+    nap();
+    defer { if false { panic(.x); } if true { panic(.x); } }
+}
+= Q45801 2:6
+
+error E = A | B;
+error F = B | C;
+fn level() -> u8;
+fn find(k: u8) -> ?u8!F waits;
+fn note(k: u8);
+fn f(a: u8) -> void!E {
+    let v7 = find(0);
+    let v8 = try v7;
+    defer note(19);
+    let v9 = a;
+    let v10 = level();
+}
+= Q25805 8:14
+
+error E = A | B;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+task f() {
+    within 5ms {
+        note(12);
+        defer { note(13); }
+    } catch { note(14); match (send(2) within 2ms) { ok => { }, error(v4) => return v4 } }
+}
+= Q25829 8:25
+
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn give(r: ?u8, n: u8) -> u8;
+fn f() -> u8!auto {
+    let v13 = ask(rest(1));
+    let v14 = give(v13, (ask(2) orelse rest(0))) within 2ms;
+    _ = v14 catch 1;
+    return v14 catch give(0, 0);
+}
+= Q34123 7:13
+
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+task f() {
+    defer { let v12 = ask(1); let v13 = hold(1, v12) within 2ms; _ = v13 catch 1; }
+    defer note(15);
+}
+= Q34123 5:74
+
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn give(r: ?u8, n: u8) -> u8;
+task f() {
+    let v1 = ask(0);
+    let v2 = give(v1, hold(rest(1), none)) within 2ms;
+    _ = v2 catch 1;
+}
+= Q34123 8:12
+
+fn ask(k: u8) -> ?u8;
+fn give(r: ?u8, n: u8) -> u8;
+task f() {
+    let v5 = ask(give(none, give(0, 1)));
+    let v6 = give(v5, 0) within 2ms;
+    _ = v6 catch 1;
+}
+= Q34123 6:12
+
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn wipe(k: u8) -> void!A waits to its end;
+fn wipe(k: u8) -> void!A waits to its end;
+fn f(a: u8) -> ?u8 {
+    let v3 = ask(1);
+    let v4 = hold(try ask(1), v3) within 2ms;
+    let v5 = v4 catch a;
+    return 0;
+}
+= Q45801 6:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+task f() {
+    let v9 = ask(0);
+    let v10 = match (hold(get(1), v9) within 2ms) {
+        error.Timeout => (v9 orelse 1),
+        ok(xv10) => xv10
+    };
+}
+= Q25802 7:27
+
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> ?u8!auto {
+    let v8 = ask(2);
+    let v9 = hold(try ask(1), v8) within 2ms;
+    let v10 = try v9;
+    return v9;
+}
+= Q45801 4:14
+
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+task f() {
+    let v1 = ask(0);
+    let v2 = match (hold(try ask(1), v1) within 2ms) {
+        error.Timeout => return error.A,
+        ok(xv2) => xv2
+    };
+}
+= Q45801 4:14
+
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> ?u8 {
+    let v4 = ask(0);
+    let v5 = hold(hold(hold(rest(1), none), v4), none) within 2ms catch 0;
+    let v6 = ask(0);
+    let v7 = hold(rest(1), v6) within 2ms catch (v6 orelse 1);
+}
+= Q45801 5:14
+= Q25833 9:1
+
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+task f() {
+    let v8 = ask(1);
+    let v9 = hold(try ask(1), v8) within 2ms;
+    match v9 { ok(v10) => { }, _ => note(12) }
+}
+= Q45801 5:14
+
+error E = A | B;
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> void!E {
+    let v1 = ask(0);
+    let v2 = match (hold(hold((ask(2) orelse rest(0)), v1), none) within 2ms) {
+        ok(xv2) => xv2,
+        error.Timeout => panic(.x)
+    };
+    let v3 = ask(1);
+    let v4 = hold((ask(2) orelse rest(0)), v3) within 2ms catch return error.B;
+    let v5 = 1;
+    let v6 = a;
+}
+= Q45801 11:14
+
+error E = A | B;
+error F = B | C;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn nap() waits;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!F {
+    let v3 = ask(1);
+    let v4 = (if ready() { 1 } else { get(v3 orelse 1) }) catch return 0;
+    note(v3 catch v4);
+    nap();
+    nap();
+    panic(.x);
+}
+= Q20324 11:13
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f() -> ?u8 {
+    errdefer {
+        let v1 = ask(hold(2, none));
+        let v2 = match (hold((get(1) catch panic(.x)), v1) within 2ms) {
+            ok(xv2) => xv2,
+            error.Timeout => (v1 orelse 1)
+        };
+    }
+    return none;
+}
+= f(): -> none
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f() {
+    within 5ms {
+        let v7 = ask(1);
+        let v8 = (if false { get(v7 orelse 1) } else { 1 }) catch 0;
+        note(v8);
+        let v9 = ask(1);
+        let v10 = (if false { get(v9 orelse 1) } else { 1 }) catch return;
+        note(v9 orelse v10);
+        errdefer note(18);
+    } catch { note(19); }
+}
+= Q45801 7:18
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+task f() {
+    let v4 = ask(0);
+    let v5 = hold((get(1) catch panic(.x)), v4) within 2ms;
+    let v6 = try v5;
+    errdefer note(1);
+    defer note(1);
+    let v7 = ask(1);
+    let v8 = (if true { 1 } else { get(v7 orelse 1) }) catch return;
+    note(v7 orelse v8);
+}
+= Q45801 7:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn wipe(k: u8) -> void!A waits to its end;
+fn note(k: u8);
+fn f(a: u8) -> void!E {
+    let v3 = wipe(2);
+    v3 catch return error.B;
+    if true { panic(.x); }
+    let v4 = ask(1);
+    let v5 = (if true { 1 } else { get(v4 orelse 1) }) catch return;
+    note(v4 orelse v5);
+}
+= f(0): wipe(2)=ok -> panic.x
+= f(0): wipe(2)=error.A -> error.B
+= f(1): wipe(2)=ok -> panic.x
+= f(1): wipe(2)=error.A -> error.B
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn nap() waits;
+fn note(k: u8);
+task f() {
+    errdefer { if true { panic(.x); } }
+    within 5ms {
+        let v9 = ask(1);
+        let v10 = (if true { 1 } else { get(v9 orelse 1) }) catch return none;
+        note(v9 orelse v10);
+        defer nap();
+    }
+}
+= Q45801 8:5
+
+fn ask(k: u8) -> ?u8;
+fn nap() waits;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f() -> bool {
+    if true { errdefer note(0); errdefer { note(12); } nap(); }
+    errdefer {
+        let v2 = ask(0);
+        let v3 = match (hold(rest(2), v2) within 2ms) {
+            error.Timeout => panic(.x),
+            ok(xv3) => xv3
+        };
+    }
+    return false;
+}
+= f(): nap() -> false
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) -> bool {
+    let v5 = ask(1);
+    let v6 = (if true { 1 } else { get(v5 orelse 1) }) catch return not ready();
+    note(v5 orelse v6);
+    let v7 = ask(0);
+    let v8 = hold((ask(2) orelse rest(0)), v7);
+    return none;
+}
+= Q25806 14:12
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn nap() waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f() -> u8 {
+    let v10 = get(0) within 2ms;
+    nap();
+    _ = v10 catch 2;
+    let v11 = ask(1);
+    let v12 = (if true { 1 } else { get(v11 orelse 1) }) catch return hold(hold(2, 2), none);
+    note(v11 orelse v12);
+    if false { return v12; }
+    return 1;
+}
+= Q34123 10:13
+
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> void!auto {
+    let v13 = 0;
+    let v14 = ask(0);
+    let v15 = match (hold(rest(a), v14) within 2ms) {
+        ok(xv15) => xv15,
+        error.Timeout => (v14 catch 1)
+    };
+}
+= Q20324 9:31
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f(a: u8) -> void!E {
+    let v6 = ask(1);
+    let v7 = match (hold(rest(1), v6) within 2ms) {
+        error.Timeout => (v6 orelse 1),
+        ok(xv7) => xv7
+    };
+    let v8 = ask(1);
+    let v9 = (if a >= 0 { 1 } else { get(v8 orelse 1) }) catch panic(.x);
+    note(v9);
+}
+= Q45801 13:14
+
+// ---- chains ----
+// what stands behind `catch` takes it then
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return rd(2) !> add($, v) catch (v orelse 10);
+}
+= f(): slot(1)=0 rd(2)=0 add(0, 0)=0 -> 0
+= f(): slot(1)=0 rd(2)=0 add(0, 0)=1 -> 1
+= f(): slot(1)=0 rd(2)=1 add(1, 0)=0 -> 0
+= f(): slot(1)=0 rd(2)=1 add(1, 0)=1 -> 1
+= f(): slot(1)=0 rd(2)=error.Nack -> 0
+= f(): slot(1)=1 rd(2)=0 add(0, 1)=0 -> 0
+= f(): slot(1)=1 rd(2)=0 add(0, 1)=1 -> 1
+= f(): slot(1)=1 rd(2)=1 add(1, 1)=0 -> 0
+= f(): slot(1)=1 rd(2)=1 add(1, 1)=1 -> 1
+= f(): slot(1)=1 rd(2)=error.Nack -> 1
+= f(): slot(1)=none rd(2)=0 add(0, none)=0 -> 0
+= f(): slot(1)=none rd(2)=0 add(0, none)=1 -> 1
+= f(): slot(1)=none rd(2)=1 add(1, none)=0 -> 0
+= f(): slot(1)=none rd(2)=1 add(1, none)=1 -> 1
+= f(): slot(1)=none rd(2)=error.Nack -> 10
+
+// an error goes past the step that would have taken v
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return rd(2) !> add($, v) catch 10;
+}
+= Q45801 7:13
+
+// a chain whose first step waits, and a limit around the whole
+fn slow(k: u8) -> u8 waits;
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, r: ?u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return slow(2) |> add($, v) within 5ms catch 10;
+}
+= Q45801 6:13
+
+// the value goes through both steps
+fn half(k: u8) -> u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8 { return a |> half |> pick(3, $); }
+= f(0): half(0)=0 pick(3, 0)=0 -> 0
+= f(0): half(0)=0 pick(3, 0)=1 -> 1
+= f(0): half(0)=1 pick(3, 1)=0 -> 0
+= f(0): half(0)=1 pick(3, 1)=1 -> 1
+= f(1): half(1)=0 pick(3, 0)=0 -> 0
+= f(1): half(1)=0 pick(3, 0)=1 -> 1
+= f(1): half(1)=1 pick(3, 1)=0 -> 0
+= f(1): half(1)=1 pick(3, 1)=1 -> 1
+
+// what stands in front is computed first, then the other arguments
+fn level() -> u8;
+fn half(k: u8) -> u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f() -> u8 { return level() |> pick(half(7), $); }
+= f(): level()=0 half(7)=0 pick(0, 0)=0 -> 0
+= f(): level()=0 half(7)=0 pick(0, 0)=1 -> 1
+= f(): level()=0 half(7)=1 pick(1, 0)=0 -> 0
+= f(): level()=0 half(7)=1 pick(1, 0)=1 -> 1
+= f(): level()=1 half(7)=0 pick(0, 1)=0 -> 0
+= f(): level()=1 half(7)=0 pick(0, 1)=1 -> 1
+= f(): level()=1 half(7)=1 pick(1, 1)=0 -> 0
+= f(): level()=1 half(7)=1 pick(1, 1)=1 -> 1
+
+// a step that can be absent has `!>`
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 { return a !> slot |> half; }
+= f(0): slot(0)=0 half(0)=0 -> 0
+= f(0): slot(0)=0 half(0)=1 -> 1
+= f(0): slot(0)=1 half(1)=0 -> 0
+= f(0): slot(0)=1 half(1)=1 -> 1
+= f(0): slot(0)=none -> none
+= f(1): slot(1)=0 half(0)=0 -> 0
+= f(1): slot(1)=0 half(0)=1 -> 1
+= f(1): slot(1)=1 half(1)=0 -> 0
+= f(1): slot(1)=1 half(1)=1 -> 1
+= f(1): slot(1)=none -> none
+
+// and `|>` there hides it
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 { return a |> slot |> half; }
+= Q25803 4:31
+
+// the value in front can be absent
+fn half(k: u8) -> u8;
+fn f(a: ?u8) -> ?u8 { return a !> half; }
+= f(0): half(0)=0 -> 0
+= f(0): half(0)=1 -> 1
+= f(1): half(1)=0 -> 0
+= f(1): half(1)=1 -> 1
+= f(none): -> none
+
+// and `|>` there hides it
+fn half(k: u8) -> u8;
+fn f(a: ?u8) -> ?u8 { return a |> half; }
+= Q25801 3:32
+
+// nothing can go wrong here
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8 { return a !> half; }
+= Q25804 3:30
+
+// a plain step behind one that can fail has the plain mark
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 { return a !> slot !> half; }
+= Q25804 4:39
+
+// the second step can fail with the same error as the first: it has `!>` too
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f(a: u8) -> u8!BusError { return a !> rd !> rd; }
+= f(0): rd(0)=0 rd(0)=0 -> 0
+= f(0): rd(0)=0 rd(0)=1 -> 1
+= f(0): rd(0)=0 rd(0)=error.Nack -> error.Nack
+= f(0): rd(0)=1 rd(1)=0 -> 0
+= f(0): rd(0)=1 rd(1)=1 -> 1
+= f(0): rd(0)=1 rd(1)=error.Nack -> error.Nack
+= f(0): rd(0)=error.Nack -> error.Nack
+= f(1): rd(1)=0 rd(0)=0 -> 0
+= f(1): rd(1)=0 rd(0)=1 -> 1
+= f(1): rd(1)=0 rd(0)=error.Nack -> error.Nack
+= f(1): rd(1)=1 rd(1)=0 -> 0
+= f(1): rd(1)=1 rd(1)=1 -> 1
+= f(1): rd(1)=1 rd(1)=error.Nack -> error.Nack
+= f(1): rd(1)=error.Nack -> error.Nack
+
+// and `|>` there hides it
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn f(a: u8) -> u8!BusError { return a !> rd |> rd; }
+= Q25803 4:45
+
+// none and errors go to the end of the chain, and there `catch` takes them, not the caller
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8!BusError {
+    errdefer note(10);
+    let v = rd(1) !> rd catch 11;
+    note(v);
+    return v;
+}
+= f(): rd(1)=0 rd(0)=0 note(0) -> 0
+= f(): rd(1)=0 rd(0)=1 note(1) -> 1
+= f(): rd(1)=0 rd(0)=error.Lost note(11) -> 11
+= f(): rd(1)=0 rd(0)=error.Nack note(11) -> 11
+= f(): rd(1)=1 rd(1)=0 note(0) -> 0
+= f(): rd(1)=1 rd(1)=1 note(1) -> 1
+= f(): rd(1)=1 rd(1)=error.Lost note(11) -> 11
+= f(): rd(1)=1 rd(1)=error.Nack note(11) -> 11
+= f(): rd(1)=error.Lost note(11) -> 11
+= f(): rd(1)=error.Nack note(11) -> 11
+
+// with `try` they go to the caller
+error BusError = Nack | Lost;
+fn rd(k: u8) -> u8!BusError;
+fn note(k: u8);
+fn f() -> u8!BusError {
+    errdefer note(10);
+    let v = try rd(1) !> rd;
+    note(v);
+    return v;
+}
+= f(): rd(1)=0 rd(0)=0 note(0) -> 0
+= f(): rd(1)=0 rd(0)=1 note(1) -> 1
+= f(): rd(1)=0 rd(0)=error.Lost note(10) -> error.Lost
+= f(): rd(1)=0 rd(0)=error.Nack note(10) -> error.Nack
+= f(): rd(1)=1 rd(1)=0 note(0) -> 0
+= f(): rd(1)=1 rd(1)=1 note(1) -> 1
+= f(): rd(1)=1 rd(1)=error.Lost note(10) -> error.Lost
+= f(): rd(1)=1 rd(1)=error.Nack note(10) -> error.Nack
+= f(): rd(1)=error.Lost note(10) -> error.Lost
+= f(): rd(1)=error.Nack note(10) -> error.Nack
+
+// the cases of all steps come together
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 {
+    return match (rd(1) !> slot) { ok(v) => v, none => 10, error.Nack => 11 };
+}
+= f(): rd(1)=0 slot(0)=0 -> 0
+= f(): rd(1)=0 slot(0)=1 -> 1
+= f(): rd(1)=0 slot(0)=none -> 10
+= f(): rd(1)=1 slot(1)=0 -> 0
+= f(): rd(1)=1 slot(1)=1 -> 1
+= f(): rd(1)=1 slot(1)=none -> 10
+= f(): rd(1)=error.Nack -> 11
+
+// two kinds of cases, one word
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn f() -> u8 { return rd(1) !> slot orelse 0; }
+= Q25818 5:37
+
+// a chain that nobody takes
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f() { slot(1) !> half; }
+= Q45801 4:10
+
+// a chain as a plain value
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f() -> u8 { return slot(1) !> half; }
+= Q25802 4:23
+
+// the limit stands around the whole chain
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn slow(k: u8) -> u8 waits;
+fn f() -> u8!(BusError | Timeout) { return rd(1) !> slow within 5ms; }
+= f(): rd(1)=0 slow(0)=0 -> 0
+= f(): rd(1)=0 slow(0)=1 -> 1
+= f(): rd(1)=0 slow(0)=stopped -> error.Timeout
+= f(): rd(1)=1 slow(1)=0 -> 0
+= f(): rd(1)=1 slow(1)=1 -> 1
+= f(): rd(1)=1 slow(1)=stopped -> error.Timeout
+= f(): rd(1)=error.Nack -> error.Nack
+= f(): rd(1)=stopped -> error.Timeout
+
+// v is taken in a step that may not run
+fn slot(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f() -> ?u8 {
+    let v = slot(1);
+    return slot(2) !> pick(v orelse 3, $);
+}
+= Q45801 5:13
+
+// and here in one that always runs
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8 {
+    let v = slot(1);
+    return a |> pick(v orelse 3, $) |> half;
+}
+= f(0): slot(1)=0 pick(0, 0)=0 half(0)=0 -> 0
+= f(0): slot(1)=0 pick(0, 0)=0 half(0)=1 -> 1
+= f(0): slot(1)=0 pick(0, 0)=1 half(1)=0 -> 0
+= f(0): slot(1)=0 pick(0, 0)=1 half(1)=1 -> 1
+= f(0): slot(1)=1 pick(1, 0)=0 half(0)=0 -> 0
+= f(0): slot(1)=1 pick(1, 0)=0 half(0)=1 -> 1
+= f(0): slot(1)=1 pick(1, 0)=1 half(1)=0 -> 0
+= f(0): slot(1)=1 pick(1, 0)=1 half(1)=1 -> 1
+= f(0): slot(1)=none pick(3, 0)=0 half(0)=0 -> 0
+= f(0): slot(1)=none pick(3, 0)=0 half(0)=1 -> 1
+= f(0): slot(1)=none pick(3, 0)=1 half(1)=0 -> 0
+= f(0): slot(1)=none pick(3, 0)=1 half(1)=1 -> 1
+= f(1): slot(1)=0 pick(0, 1)=0 half(0)=0 -> 0
+= f(1): slot(1)=0 pick(0, 1)=0 half(0)=1 -> 1
+= f(1): slot(1)=0 pick(0, 1)=1 half(1)=0 -> 0
+= f(1): slot(1)=0 pick(0, 1)=1 half(1)=1 -> 1
+= f(1): slot(1)=1 pick(1, 1)=0 half(0)=0 -> 0
+= f(1): slot(1)=1 pick(1, 1)=0 half(0)=1 -> 1
+= f(1): slot(1)=1 pick(1, 1)=1 half(1)=0 -> 0
+= f(1): slot(1)=1 pick(1, 1)=1 half(1)=1 -> 1
+= f(1): slot(1)=none pick(3, 1)=0 half(0)=0 -> 0
+= f(1): slot(1)=none pick(3, 1)=0 half(0)=1 -> 1
+= f(1): slot(1)=none pick(3, 1)=1 half(1)=0 -> 0
+= f(1): slot(1)=none pick(3, 1)=1 half(1)=1 -> 1
+
+// v is taken in a step behind an error
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn pick(n: u8, k: u8) -> u8;
+fn f() -> u8!BusError {
+    let v = rd(1);
+    return rd(2) !> pick(v catch 3, $);
+}
+= Q45801 6:13
+
+// in the second step
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f(a: u8) -> ?u8 {
+    let v = slot(1);
+    return a !> slot |> pick(v orelse 3, $);
+}
+= Q45801 6:13
+
+// in the first step behind a value that is there
+fn slot(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f(a: u8) -> ?u8 {
+    let v = slot(1);
+    return a !> pick(v orelse 3, $);
+}
+= f(0): slot(1)=0 pick(0, 0)=0 -> 0
+= f(0): slot(1)=0 pick(0, 0)=1 -> 1
+= f(0): slot(1)=0 pick(0, 0)=none -> none
+= f(0): slot(1)=1 pick(1, 0)=0 -> 0
+= f(0): slot(1)=1 pick(1, 0)=1 -> 1
+= f(0): slot(1)=1 pick(1, 0)=none -> none
+= f(0): slot(1)=none pick(3, 0)=0 -> 0
+= f(0): slot(1)=none pick(3, 0)=1 -> 1
+= f(0): slot(1)=none pick(3, 0)=none -> none
+= f(1): slot(1)=0 pick(0, 1)=0 -> 0
+= f(1): slot(1)=0 pick(0, 1)=1 -> 1
+= f(1): slot(1)=0 pick(0, 1)=none -> none
+= f(1): slot(1)=1 pick(1, 1)=0 -> 0
+= f(1): slot(1)=1 pick(1, 1)=1 -> 1
+= f(1): slot(1)=1 pick(1, 1)=none -> none
+= f(1): slot(1)=none pick(3, 1)=0 -> 0
+= f(1): slot(1)=none pick(3, 1)=1 -> 1
+= f(1): slot(1)=none pick(3, 1)=none -> none
+
+// in a chain that a `catch` answers
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return rd(2) !> pick(v orelse 3, $) catch 4;
+}
+= Q45801 7:13
+
+// taken in the step and at the end: every way has it
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError;
+fn slot(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> u8;
+fn f() -> u8 {
+    let v = slot(1);
+    return rd(2) !> pick(v orelse 3, $) catch (v orelse 4);
+}
+= f(): slot(1)=0 rd(2)=0 pick(0, 0)=0 -> 0
+= f(): slot(1)=0 rd(2)=0 pick(0, 0)=1 -> 1
+= f(): slot(1)=0 rd(2)=1 pick(0, 1)=0 -> 0
+= f(): slot(1)=0 rd(2)=1 pick(0, 1)=1 -> 1
+= f(): slot(1)=0 rd(2)=error.Nack -> 0
+= f(): slot(1)=1 rd(2)=0 pick(1, 0)=0 -> 0
+= f(): slot(1)=1 rd(2)=0 pick(1, 0)=1 -> 1
+= f(): slot(1)=1 rd(2)=1 pick(1, 1)=0 -> 0
+= f(): slot(1)=1 rd(2)=1 pick(1, 1)=1 -> 1
+= f(): slot(1)=1 rd(2)=error.Nack -> 1
+= f(): slot(1)=none rd(2)=0 pick(3, 0)=0 -> 0
+= f(): slot(1)=none rd(2)=0 pick(3, 0)=1 -> 1
+= f(): slot(1)=none rd(2)=1 pick(3, 1)=0 -> 0
+= f(): slot(1)=none rd(2)=1 pick(3, 1)=1 -> 1
+= f(): slot(1)=none rd(2)=error.Nack -> 4
+
+// one limit in a chain, one around it
+error BusError = Nack;
+fn rd(k: u8) -> u8!BusError waits;
+fn f() -> u8 { return (rd(1) within 5ms) !> rd within 9ms catch 10; }
+= f(): rd(1)=0 rd(0)=0 -> 0
+= f(): rd(1)=0 rd(0)=1 -> 1
+= f(): rd(1)=0 rd(0)=error.Nack -> 10
+= f(): rd(1)=0 rd(0)=stopped -> 10
+= f(): rd(1)=1 rd(1)=0 -> 0
+= f(): rd(1)=1 rd(1)=1 -> 1
+= f(): rd(1)=1 rd(1)=error.Nack -> 10
+= f(): rd(1)=1 rd(1)=stopped -> 10
+= f(): rd(1)=error.Nack -> 10
+= f(): rd(1)=stopped -> 10
+= f(): rd(1)=stopped.2 -> 10
+
+// pair 1, the chain
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 { return slot(1) !> half; }
+= f(0): slot(1)=0 half(0)=0 -> 0
+= f(0): slot(1)=0 half(0)=1 -> 1
+= f(0): slot(1)=1 half(1)=0 -> 0
+= f(0): slot(1)=1 half(1)=1 -> 1
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 half(0)=0 -> 0
+= f(1): slot(1)=0 half(0)=1 -> 1
+= f(1): slot(1)=1 half(1)=0 -> 0
+= f(1): slot(1)=1 half(1)=1 -> 1
+= f(1): slot(1)=none -> none
+
+// pair 1, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 {
+    let s0 = try slot(1);
+    return half(s0);
+}
+= f(0): slot(1)=0 half(0)=0 -> 0
+= f(0): slot(1)=0 half(0)=1 -> 1
+= f(0): slot(1)=1 half(1)=0 -> 0
+= f(0): slot(1)=1 half(1)=1 -> 1
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 half(0)=0 -> 0
+= f(1): slot(1)=0 half(0)=1 -> 1
+= f(1): slot(1)=1 half(1)=0 -> 0
+= f(1): slot(1)=1 half(1)=1 -> 1
+= f(1): slot(1)=none -> none
+
+// pair 2, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!auto { return rd(a) !> slot; }
+= auto f ?u8!(A | B)
+= f(0): rd(0)=0 slot(0)=0 -> 0
+= f(0): rd(0)=0 slot(0)=1 -> 1
+= f(0): rd(0)=0 slot(0)=none -> none
+= f(0): rd(0)=1 slot(1)=0 -> 0
+= f(0): rd(0)=1 slot(1)=1 -> 1
+= f(0): rd(0)=1 slot(1)=none -> none
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 slot(0)=0 -> 0
+= f(1): rd(1)=0 slot(0)=1 -> 1
+= f(1): rd(1)=0 slot(0)=none -> none
+= f(1): rd(1)=1 slot(1)=0 -> 0
+= f(1): rd(1)=1 slot(1)=1 -> 1
+= f(1): rd(1)=1 slot(1)=none -> none
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 2, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!auto {
+    let s0 = try rd(a);
+    return slot(s0);
+}
+= auto f ?u8!(A | B)
+= f(0): rd(0)=0 slot(0)=0 -> 0
+= f(0): rd(0)=0 slot(0)=1 -> 1
+= f(0): rd(0)=0 slot(0)=none -> none
+= f(0): rd(0)=1 slot(1)=0 -> 0
+= f(0): rd(0)=1 slot(1)=1 -> 1
+= f(0): rd(0)=1 slot(1)=none -> none
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 slot(0)=0 -> 0
+= f(1): rd(1)=0 slot(0)=1 -> 1
+= f(1): rd(1)=0 slot(0)=none -> none
+= f(1): rd(1)=1 slot(1)=0 -> 0
+= f(1): rd(1)=1 slot(1)=1 -> 1
+= f(1): rd(1)=1 slot(1)=none -> none
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 3, the chain
+error E = A | B;
+error F = B | C;
+fn rd(k: u8) -> u8!E;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!auto { return a !> conv !> rd; }
+= auto f u8!(A | B | C)
+= f(0): conv(0)=0 rd(0)=0 -> 0
+= f(0): conv(0)=0 rd(0)=1 -> 1
+= f(0): conv(0)=0 rd(0)=error.A -> error.A
+= f(0): conv(0)=0 rd(0)=error.B -> error.B
+= f(0): conv(0)=1 rd(1)=0 -> 0
+= f(0): conv(0)=1 rd(1)=1 -> 1
+= f(0): conv(0)=1 rd(1)=error.A -> error.A
+= f(0): conv(0)=1 rd(1)=error.B -> error.B
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 rd(0)=0 -> 0
+= f(1): conv(1)=0 rd(0)=1 -> 1
+= f(1): conv(1)=0 rd(0)=error.A -> error.A
+= f(1): conv(1)=0 rd(0)=error.B -> error.B
+= f(1): conv(1)=1 rd(1)=0 -> 0
+= f(1): conv(1)=1 rd(1)=1 -> 1
+= f(1): conv(1)=1 rd(1)=error.A -> error.A
+= f(1): conv(1)=1 rd(1)=error.B -> error.B
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 3, the function that it stands for
+error E = A | B;
+error F = B | C;
+fn rd(k: u8) -> u8!E;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!auto {
+    let s0 = a;
+    let s1 = try conv(s0);
+    return rd(s1);
+}
+= auto f u8!(A | B | C)
+= f(0): conv(0)=0 rd(0)=0 -> 0
+= f(0): conv(0)=0 rd(0)=1 -> 1
+= f(0): conv(0)=0 rd(0)=error.A -> error.A
+= f(0): conv(0)=0 rd(0)=error.B -> error.B
+= f(0): conv(0)=1 rd(1)=0 -> 0
+= f(0): conv(0)=1 rd(1)=1 -> 1
+= f(0): conv(0)=1 rd(1)=error.A -> error.A
+= f(0): conv(0)=1 rd(1)=error.B -> error.B
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 rd(0)=0 -> 0
+= f(1): conv(1)=0 rd(0)=1 -> 1
+= f(1): conv(1)=0 rd(0)=error.A -> error.A
+= f(1): conv(1)=0 rd(0)=error.B -> error.B
+= f(1): conv(1)=1 rd(1)=0 -> 0
+= f(1): conv(1)=1 rd(1)=1 -> 1
+= f(1): conv(1)=1 rd(1)=error.A -> error.A
+= f(1): conv(1)=1 rd(1)=error.B -> error.B
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 4, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!auto { return slot(1) !> rd; }
+= auto f ?u8!(A | B)
+= f(0): slot(1)=0 rd(0)=0 -> 0
+= f(0): slot(1)=0 rd(0)=1 -> 1
+= f(0): slot(1)=0 rd(0)=error.A -> error.A
+= f(0): slot(1)=0 rd(0)=error.B -> error.B
+= f(0): slot(1)=1 rd(1)=0 -> 0
+= f(0): slot(1)=1 rd(1)=1 -> 1
+= f(0): slot(1)=1 rd(1)=error.A -> error.A
+= f(0): slot(1)=1 rd(1)=error.B -> error.B
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 rd(0)=0 -> 0
+= f(1): slot(1)=0 rd(0)=1 -> 1
+= f(1): slot(1)=0 rd(0)=error.A -> error.A
+= f(1): slot(1)=0 rd(0)=error.B -> error.B
+= f(1): slot(1)=1 rd(1)=0 -> 0
+= f(1): slot(1)=1 rd(1)=1 -> 1
+= f(1): slot(1)=1 rd(1)=error.A -> error.A
+= f(1): slot(1)=1 rd(1)=error.B -> error.B
+= f(1): slot(1)=none -> none
+
+// pair 4, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!auto {
+    let s0 = try slot(1);
+    return rd(s0);
+}
+= auto f ?u8!(A | B)
+= f(0): slot(1)=0 rd(0)=0 -> 0
+= f(0): slot(1)=0 rd(0)=1 -> 1
+= f(0): slot(1)=0 rd(0)=error.A -> error.A
+= f(0): slot(1)=0 rd(0)=error.B -> error.B
+= f(0): slot(1)=1 rd(1)=0 -> 0
+= f(0): slot(1)=1 rd(1)=1 -> 1
+= f(0): slot(1)=1 rd(1)=error.A -> error.A
+= f(0): slot(1)=1 rd(1)=error.B -> error.B
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 rd(0)=0 -> 0
+= f(1): slot(1)=0 rd(0)=1 -> 1
+= f(1): slot(1)=0 rd(0)=error.A -> error.A
+= f(1): slot(1)=0 rd(0)=error.B -> error.B
+= f(1): slot(1)=1 rd(1)=0 -> 0
+= f(1): slot(1)=1 rd(1)=1 -> 1
+= f(1): slot(1)=1 rd(1)=error.A -> error.A
+= f(1): slot(1)=1 rd(1)=error.B -> error.B
+= f(1): slot(1)=none -> none
+
+// pair 5, the chain
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8 { return match (slot(1) !> half |> add(4, $)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 half(0)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=0 half(0)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=0 half(0)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=0 half(0)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=1 half(1)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=1 half(1)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=1 half(1)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=1 half(1)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 half(0)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=0 half(0)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=0 half(0)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=0 half(0)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=1 half(1)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=1 half(1)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=1 half(1)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=1 half(1)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=none -> 10
+
+// pair 5, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn add(n: u8, k: u8) -> u8;
+fn all(a: u8) -> ?u8 {
+    let s0 = try slot(1);
+    let s1 = half(s0);
+    return add(4, s1);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 half(0)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=0 half(0)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=0 half(0)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=0 half(0)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=1 half(1)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=1 half(1)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=1 half(1)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=1 half(1)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 half(0)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=0 half(0)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=0 half(0)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=0 half(0)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=1 half(1)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=1 half(1)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=1 half(1)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=1 half(1)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=none -> 10
+
+// pair 6, the chain
+error F = B | C;
+fn pick(n: u8, k: u8) -> ?u8!B;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> ?u8!auto { return a !> conv !> pick(4, $); }
+= auto f ?u8!(B | C)
+= f(0): conv(0)=0 pick(4, 0)=0 -> 0
+= f(0): conv(0)=0 pick(4, 0)=1 -> 1
+= f(0): conv(0)=0 pick(4, 0)=none -> none
+= f(0): conv(0)=0 pick(4, 0)=error.B -> error.B
+= f(0): conv(0)=1 pick(4, 1)=0 -> 0
+= f(0): conv(0)=1 pick(4, 1)=1 -> 1
+= f(0): conv(0)=1 pick(4, 1)=none -> none
+= f(0): conv(0)=1 pick(4, 1)=error.B -> error.B
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 pick(4, 0)=0 -> 0
+= f(1): conv(1)=0 pick(4, 0)=1 -> 1
+= f(1): conv(1)=0 pick(4, 0)=none -> none
+= f(1): conv(1)=0 pick(4, 0)=error.B -> error.B
+= f(1): conv(1)=1 pick(4, 1)=0 -> 0
+= f(1): conv(1)=1 pick(4, 1)=1 -> 1
+= f(1): conv(1)=1 pick(4, 1)=none -> none
+= f(1): conv(1)=1 pick(4, 1)=error.B -> error.B
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 6, the function that it stands for
+error F = B | C;
+fn pick(n: u8, k: u8) -> ?u8!B;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> ?u8!auto {
+    let s0 = a;
+    let s1 = try conv(s0);
+    return pick(4, s1);
+}
+= auto f ?u8!(B | C)
+= f(0): conv(0)=0 pick(4, 0)=0 -> 0
+= f(0): conv(0)=0 pick(4, 0)=1 -> 1
+= f(0): conv(0)=0 pick(4, 0)=none -> none
+= f(0): conv(0)=0 pick(4, 0)=error.B -> error.B
+= f(0): conv(0)=1 pick(4, 1)=0 -> 0
+= f(0): conv(0)=1 pick(4, 1)=1 -> 1
+= f(0): conv(0)=1 pick(4, 1)=none -> none
+= f(0): conv(0)=1 pick(4, 1)=error.B -> error.B
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 pick(4, 0)=0 -> 0
+= f(1): conv(1)=0 pick(4, 0)=1 -> 1
+= f(1): conv(1)=0 pick(4, 0)=none -> none
+= f(1): conv(1)=0 pick(4, 0)=error.B -> error.B
+= f(1): conv(1)=1 pick(4, 1)=0 -> 0
+= f(1): conv(1)=1 pick(4, 1)=1 -> 1
+= f(1): conv(1)=1 pick(4, 1)=none -> none
+= f(1): conv(1)=1 pick(4, 1)=error.B -> error.B
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 7, the chain
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8 { return match (slot(1) !> slot |> add(4, $)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 slot(0)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=0 slot(0)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=0 slot(0)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=0 slot(0)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=0 slot(0)=none -> 10
+= f(0): slot(1)=1 slot(1)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=1 slot(1)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=1 slot(1)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=1 slot(1)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=1 slot(1)=none -> 10
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 slot(0)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=0 slot(0)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=0 slot(0)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=0 slot(0)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=0 slot(0)=none -> 10
+= f(1): slot(1)=1 slot(1)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=1 slot(1)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=1 slot(1)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=1 slot(1)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=1 slot(1)=none -> 10
+= f(1): slot(1)=none -> 10
+
+// pair 7, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, k: u8) -> u8;
+fn all(a: u8) -> ?u8 {
+    let s0 = try slot(1);
+    let s1 = try slot(s0);
+    return add(4, s1);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 slot(0)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=0 slot(0)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=0 slot(0)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=0 slot(0)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=0 slot(0)=none -> 10
+= f(0): slot(1)=1 slot(1)=0 add(4, 0)=0 -> 0
+= f(0): slot(1)=1 slot(1)=0 add(4, 0)=1 -> 1
+= f(0): slot(1)=1 slot(1)=1 add(4, 1)=0 -> 0
+= f(0): slot(1)=1 slot(1)=1 add(4, 1)=1 -> 1
+= f(0): slot(1)=1 slot(1)=none -> 10
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 slot(0)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=0 slot(0)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=0 slot(0)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=0 slot(0)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=0 slot(0)=none -> 10
+= f(1): slot(1)=1 slot(1)=0 add(4, 0)=0 -> 0
+= f(1): slot(1)=1 slot(1)=0 add(4, 0)=1 -> 1
+= f(1): slot(1)=1 slot(1)=1 add(4, 1)=0 -> 0
+= f(1): slot(1)=1 slot(1)=1 add(4, 1)=1 -> 1
+= f(1): slot(1)=1 slot(1)=none -> 10
+= f(1): slot(1)=none -> 10
+
+// pair 8, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> u8 { return match (rd(a) !> slot) { ok(v) => v, none => 10, error.A => 11, error.B => 12 }; }
+= f(0): rd(0)=0 slot(0)=0 -> 0
+= f(0): rd(0)=0 slot(0)=1 -> 1
+= f(0): rd(0)=0 slot(0)=none -> 10
+= f(0): rd(0)=1 slot(1)=0 -> 0
+= f(0): rd(0)=1 slot(1)=1 -> 1
+= f(0): rd(0)=1 slot(1)=none -> 10
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 slot(0)=0 -> 0
+= f(1): rd(1)=0 slot(0)=1 -> 1
+= f(1): rd(1)=0 slot(0)=none -> 10
+= f(1): rd(1)=1 slot(1)=0 -> 0
+= f(1): rd(1)=1 slot(1)=1 -> 1
+= f(1): rd(1)=1 slot(1)=none -> 10
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 8, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn all(a: u8) -> ?u8!auto {
+    let s0 = try rd(a);
+    return slot(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10, error.A => 11, error.B => 12 }; }
+= auto all ?u8!(A | B)
+= f(0): rd(0)=0 slot(0)=0 -> 0
+= f(0): rd(0)=0 slot(0)=1 -> 1
+= f(0): rd(0)=0 slot(0)=none -> 10
+= f(0): rd(0)=1 slot(1)=0 -> 0
+= f(0): rd(0)=1 slot(1)=1 -> 1
+= f(0): rd(0)=1 slot(1)=none -> 10
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 slot(0)=0 -> 0
+= f(1): rd(1)=0 slot(0)=1 -> 1
+= f(1): rd(1)=0 slot(0)=none -> 10
+= f(1): rd(1)=1 slot(1)=0 -> 0
+= f(1): rd(1)=1 slot(1)=1 -> 1
+= f(1): rd(1)=1 slot(1)=none -> 10
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 9, the chain
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!auto { return a !> conv; }
+= auto f u8!(B | C)
+= f(0): conv(0)=0 -> 0
+= f(0): conv(0)=1 -> 1
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 -> 0
+= f(1): conv(1)=1 -> 1
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 9, the function that it stands for
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!auto {
+    let s0 = a;
+    return conv(s0);
+}
+= auto f u8!(B | C)
+= f(0): conv(0)=0 -> 0
+= f(0): conv(0)=1 -> 1
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 -> 0
+= f(1): conv(1)=1 -> 1
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 10, the chain
+error E = A | B;
+error F = B | C;
+fn rd(k: u8) -> u8!E;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8 { return match (rd(1) !> conv) { ok(v) => v, error.A => 11, error.B => 12, error.C => 13 }; }
+= f(0): rd(1)=0 conv(0)=0 -> 0
+= f(0): rd(1)=0 conv(0)=1 -> 1
+= f(0): rd(1)=0 conv(0)=error.B -> 12
+= f(0): rd(1)=0 conv(0)=error.C -> 13
+= f(0): rd(1)=1 conv(1)=0 -> 0
+= f(0): rd(1)=1 conv(1)=1 -> 1
+= f(0): rd(1)=1 conv(1)=error.B -> 12
+= f(0): rd(1)=1 conv(1)=error.C -> 13
+= f(0): rd(1)=error.A -> 11
+= f(0): rd(1)=error.B -> 12
+= f(1): rd(1)=0 conv(0)=0 -> 0
+= f(1): rd(1)=0 conv(0)=1 -> 1
+= f(1): rd(1)=0 conv(0)=error.B -> 12
+= f(1): rd(1)=0 conv(0)=error.C -> 13
+= f(1): rd(1)=1 conv(1)=0 -> 0
+= f(1): rd(1)=1 conv(1)=1 -> 1
+= f(1): rd(1)=1 conv(1)=error.B -> 12
+= f(1): rd(1)=1 conv(1)=error.C -> 13
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 10, the function that it stands for
+error E = A | B;
+error F = B | C;
+fn rd(k: u8) -> u8!E;
+fn conv(k: u8) -> u8!F;
+fn all(a: u8) -> u8!auto {
+    let s0 = try rd(1);
+    return conv(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, error.A => 11, error.B => 12, error.C => 13 }; }
+= auto all u8!(A | B | C)
+= f(0): rd(1)=0 conv(0)=0 -> 0
+= f(0): rd(1)=0 conv(0)=1 -> 1
+= f(0): rd(1)=0 conv(0)=error.B -> 12
+= f(0): rd(1)=0 conv(0)=error.C -> 13
+= f(0): rd(1)=1 conv(1)=0 -> 0
+= f(0): rd(1)=1 conv(1)=1 -> 1
+= f(0): rd(1)=1 conv(1)=error.B -> 12
+= f(0): rd(1)=1 conv(1)=error.C -> 13
+= f(0): rd(1)=error.A -> 11
+= f(0): rd(1)=error.B -> 12
+= f(1): rd(1)=0 conv(0)=0 -> 0
+= f(1): rd(1)=0 conv(0)=1 -> 1
+= f(1): rd(1)=0 conv(0)=error.B -> 12
+= f(1): rd(1)=0 conv(0)=error.C -> 13
+= f(1): rd(1)=1 conv(1)=0 -> 0
+= f(1): rd(1)=1 conv(1)=1 -> 1
+= f(1): rd(1)=1 conv(1)=error.B -> 12
+= f(1): rd(1)=1 conv(1)=error.C -> 13
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 11, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> u8 { return match (slot(1) !> rd) { ok(v) => v, none => 10, error.A => 11, error.B => 12 }; }
+= f(0): slot(1)=0 rd(0)=0 -> 0
+= f(0): slot(1)=0 rd(0)=1 -> 1
+= f(0): slot(1)=0 rd(0)=error.A -> 11
+= f(0): slot(1)=0 rd(0)=error.B -> 12
+= f(0): slot(1)=1 rd(1)=0 -> 0
+= f(0): slot(1)=1 rd(1)=1 -> 1
+= f(0): slot(1)=1 rd(1)=error.A -> 11
+= f(0): slot(1)=1 rd(1)=error.B -> 12
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 rd(0)=0 -> 0
+= f(1): slot(1)=0 rd(0)=1 -> 1
+= f(1): slot(1)=0 rd(0)=error.A -> 11
+= f(1): slot(1)=0 rd(0)=error.B -> 12
+= f(1): slot(1)=1 rd(1)=0 -> 0
+= f(1): slot(1)=1 rd(1)=1 -> 1
+= f(1): slot(1)=1 rd(1)=error.A -> 11
+= f(1): slot(1)=1 rd(1)=error.B -> 12
+= f(1): slot(1)=none -> 10
+
+// pair 11, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn all(a: u8) -> ?u8!auto {
+    let s0 = try slot(1);
+    return rd(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10, error.A => 11, error.B => 12 }; }
+= auto all ?u8!(A | B)
+= f(0): slot(1)=0 rd(0)=0 -> 0
+= f(0): slot(1)=0 rd(0)=1 -> 1
+= f(0): slot(1)=0 rd(0)=error.A -> 11
+= f(0): slot(1)=0 rd(0)=error.B -> 12
+= f(0): slot(1)=1 rd(1)=0 -> 0
+= f(0): slot(1)=1 rd(1)=1 -> 1
+= f(0): slot(1)=1 rd(1)=error.A -> 11
+= f(0): slot(1)=1 rd(1)=error.B -> 12
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 rd(0)=0 -> 0
+= f(1): slot(1)=0 rd(0)=1 -> 1
+= f(1): slot(1)=0 rd(0)=error.A -> 11
+= f(1): slot(1)=0 rd(0)=error.B -> 12
+= f(1): slot(1)=1 rd(1)=0 -> 0
+= f(1): slot(1)=1 rd(1)=1 -> 1
+= f(1): slot(1)=1 rd(1)=error.A -> 11
+= f(1): slot(1)=1 rd(1)=error.B -> 12
+= f(1): slot(1)=none -> 10
+
+// pair 12, the chain
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> u8 { return match (slot(1) !> slot) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 slot(0)=0 -> 0
+= f(0): slot(1)=0 slot(0)=1 -> 1
+= f(0): slot(1)=0 slot(0)=none -> 10
+= f(0): slot(1)=1 slot(1)=0 -> 0
+= f(0): slot(1)=1 slot(1)=1 -> 1
+= f(0): slot(1)=1 slot(1)=none -> 10
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 slot(0)=0 -> 0
+= f(1): slot(1)=0 slot(0)=1 -> 1
+= f(1): slot(1)=0 slot(0)=none -> 10
+= f(1): slot(1)=1 slot(1)=0 -> 0
+= f(1): slot(1)=1 slot(1)=1 -> 1
+= f(1): slot(1)=1 slot(1)=none -> 10
+= f(1): slot(1)=none -> 10
+
+// pair 12, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn all(a: u8) -> ?u8 {
+    let s0 = try slot(1);
+    return slot(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 slot(0)=0 -> 0
+= f(0): slot(1)=0 slot(0)=1 -> 1
+= f(0): slot(1)=0 slot(0)=none -> 10
+= f(0): slot(1)=1 slot(1)=0 -> 0
+= f(0): slot(1)=1 slot(1)=1 -> 1
+= f(0): slot(1)=1 slot(1)=none -> 10
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 slot(0)=0 -> 0
+= f(1): slot(1)=0 slot(0)=1 -> 1
+= f(1): slot(1)=0 slot(0)=none -> 10
+= f(1): slot(1)=1 slot(1)=0 -> 0
+= f(1): slot(1)=1 slot(1)=1 -> 1
+= f(1): slot(1)=1 slot(1)=none -> 10
+= f(1): slot(1)=none -> 10
+
+// pair 13, the chain
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> ?u8 { return a |> add(3, $) !> slot; }
+= f(0): add(3, 0)=0 slot(0)=0 -> 0
+= f(0): add(3, 0)=0 slot(0)=1 -> 1
+= f(0): add(3, 0)=0 slot(0)=none -> none
+= f(0): add(3, 0)=1 slot(1)=0 -> 0
+= f(0): add(3, 0)=1 slot(1)=1 -> 1
+= f(0): add(3, 0)=1 slot(1)=none -> none
+= f(1): add(3, 1)=0 slot(0)=0 -> 0
+= f(1): add(3, 1)=0 slot(0)=1 -> 1
+= f(1): add(3, 1)=0 slot(0)=none -> none
+= f(1): add(3, 1)=1 slot(1)=0 -> 0
+= f(1): add(3, 1)=1 slot(1)=1 -> 1
+= f(1): add(3, 1)=1 slot(1)=none -> none
+
+// pair 13, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> ?u8 {
+    let s0 = a;
+    let s1 = add(3, s0);
+    return slot(s1);
+}
+= f(0): add(3, 0)=0 slot(0)=0 -> 0
+= f(0): add(3, 0)=0 slot(0)=1 -> 1
+= f(0): add(3, 0)=0 slot(0)=none -> none
+= f(0): add(3, 0)=1 slot(1)=0 -> 0
+= f(0): add(3, 0)=1 slot(1)=1 -> 1
+= f(0): add(3, 0)=1 slot(1)=none -> none
+= f(1): add(3, 1)=0 slot(0)=0 -> 0
+= f(1): add(3, 1)=0 slot(0)=1 -> 1
+= f(1): add(3, 1)=0 slot(0)=none -> none
+= f(1): add(3, 1)=1 slot(1)=0 -> 0
+= f(1): add(3, 1)=1 slot(1)=1 -> 1
+= f(1): add(3, 1)=1 slot(1)=none -> none
+
+// pair 14, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8!auto { return rd(1) !> add(4, $); }
+= auto f u8!(A | B)
+= f(0): rd(1)=0 add(4, 0)=0 -> 0
+= f(0): rd(1)=0 add(4, 0)=1 -> 1
+= f(0): rd(1)=1 add(4, 1)=0 -> 0
+= f(0): rd(1)=1 add(4, 1)=1 -> 1
+= f(0): rd(1)=error.A -> error.A
+= f(0): rd(1)=error.B -> error.B
+= f(1): rd(1)=0 add(4, 0)=0 -> 0
+= f(1): rd(1)=0 add(4, 0)=1 -> 1
+= f(1): rd(1)=1 add(4, 1)=0 -> 0
+= f(1): rd(1)=1 add(4, 1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 14, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8!auto {
+    let s0 = try rd(1);
+    return add(4, s0);
+}
+= auto f u8!(A | B)
+= f(0): rd(1)=0 add(4, 0)=0 -> 0
+= f(0): rd(1)=0 add(4, 0)=1 -> 1
+= f(0): rd(1)=1 add(4, 1)=0 -> 0
+= f(0): rd(1)=1 add(4, 1)=1 -> 1
+= f(0): rd(1)=error.A -> error.A
+= f(0): rd(1)=error.B -> error.B
+= f(1): rd(1)=0 add(4, 0)=0 -> 0
+= f(1): rd(1)=0 add(4, 0)=1 -> 1
+= f(1): rd(1)=1 add(4, 1)=0 -> 0
+= f(1): rd(1)=1 add(4, 1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 15, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn f(a: u8) -> u8!auto { return rd(a) !> rd; }
+= auto f u8!(A | B)
+= f(0): rd(0)=0 rd(0)=0 -> 0
+= f(0): rd(0)=0 rd(0)=1 -> 1
+= f(0): rd(0)=0 rd(0)=error.A -> error.A
+= f(0): rd(0)=0 rd(0)=error.B -> error.B
+= f(0): rd(0)=1 rd(1)=0 -> 0
+= f(0): rd(0)=1 rd(1)=1 -> 1
+= f(0): rd(0)=1 rd(1)=error.A -> error.A
+= f(0): rd(0)=1 rd(1)=error.B -> error.B
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 rd(0)=0 -> 0
+= f(1): rd(1)=0 rd(0)=1 -> 1
+= f(1): rd(1)=0 rd(0)=error.A -> error.A
+= f(1): rd(1)=0 rd(0)=error.B -> error.B
+= f(1): rd(1)=1 rd(1)=0 -> 0
+= f(1): rd(1)=1 rd(1)=1 -> 1
+= f(1): rd(1)=1 rd(1)=error.A -> error.A
+= f(1): rd(1)=1 rd(1)=error.B -> error.B
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 15, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn f(a: u8) -> u8!auto {
+    let s0 = try rd(a);
+    return rd(s0);
+}
+= auto f u8!(A | B)
+= f(0): rd(0)=0 rd(0)=0 -> 0
+= f(0): rd(0)=0 rd(0)=1 -> 1
+= f(0): rd(0)=0 rd(0)=error.A -> error.A
+= f(0): rd(0)=0 rd(0)=error.B -> error.B
+= f(0): rd(0)=1 rd(1)=0 -> 0
+= f(0): rd(0)=1 rd(1)=1 -> 1
+= f(0): rd(0)=1 rd(1)=error.A -> error.A
+= f(0): rd(0)=1 rd(1)=error.B -> error.B
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 rd(0)=0 -> 0
+= f(1): rd(1)=0 rd(0)=1 -> 1
+= f(1): rd(1)=0 rd(0)=error.A -> error.A
+= f(1): rd(1)=0 rd(0)=error.B -> error.B
+= f(1): rd(1)=1 rd(1)=0 -> 0
+= f(1): rd(1)=1 rd(1)=1 -> 1
+= f(1): rd(1)=1 rd(1)=error.A -> error.A
+= f(1): rd(1)=1 rd(1)=error.B -> error.B
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 16, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn f(a: u8) -> u8 { return match (rd(a) !> rd) { ok(v) => v, error.A => 11, error.B => 12 }; }
+= f(0): rd(0)=0 rd(0)=0 -> 0
+= f(0): rd(0)=0 rd(0)=1 -> 1
+= f(0): rd(0)=0 rd(0)=error.A -> 11
+= f(0): rd(0)=0 rd(0)=error.B -> 12
+= f(0): rd(0)=1 rd(1)=0 -> 0
+= f(0): rd(0)=1 rd(1)=1 -> 1
+= f(0): rd(0)=1 rd(1)=error.A -> 11
+= f(0): rd(0)=1 rd(1)=error.B -> 12
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 rd(0)=0 -> 0
+= f(1): rd(1)=0 rd(0)=1 -> 1
+= f(1): rd(1)=0 rd(0)=error.A -> 11
+= f(1): rd(1)=0 rd(0)=error.B -> 12
+= f(1): rd(1)=1 rd(1)=0 -> 0
+= f(1): rd(1)=1 rd(1)=1 -> 1
+= f(1): rd(1)=1 rd(1)=error.A -> 11
+= f(1): rd(1)=1 rd(1)=error.B -> 12
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 16, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn all(a: u8) -> u8!auto {
+    let s0 = try rd(a);
+    return rd(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, error.A => 11, error.B => 12 }; }
+= auto all u8!(A | B)
+= f(0): rd(0)=0 rd(0)=0 -> 0
+= f(0): rd(0)=0 rd(0)=1 -> 1
+= f(0): rd(0)=0 rd(0)=error.A -> 11
+= f(0): rd(0)=0 rd(0)=error.B -> 12
+= f(0): rd(0)=1 rd(1)=0 -> 0
+= f(0): rd(0)=1 rd(1)=1 -> 1
+= f(0): rd(0)=1 rd(1)=error.A -> 11
+= f(0): rd(0)=1 rd(1)=error.B -> 12
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 rd(0)=0 -> 0
+= f(1): rd(1)=0 rd(0)=1 -> 1
+= f(1): rd(1)=0 rd(0)=error.A -> 11
+= f(1): rd(1)=0 rd(0)=error.B -> 12
+= f(1): rd(1)=1 rd(1)=0 -> 0
+= f(1): rd(1)=1 rd(1)=1 -> 1
+= f(1): rd(1)=1 rd(1)=error.A -> 11
+= f(1): rd(1)=1 rd(1)=error.B -> 12
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 17, the chain
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8 { return match (a !> conv) { ok(v) => v, error.B => 11, error.C => 12 }; }
+= f(0): conv(0)=0 -> 0
+= f(0): conv(0)=1 -> 1
+= f(0): conv(0)=error.B -> 11
+= f(0): conv(0)=error.C -> 12
+= f(1): conv(1)=0 -> 0
+= f(1): conv(1)=1 -> 1
+= f(1): conv(1)=error.B -> 11
+= f(1): conv(1)=error.C -> 12
+
+// pair 17, the function that it stands for
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn all(a: u8) -> u8!auto {
+    let s0 = a;
+    return conv(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, error.B => 11, error.C => 12 }; }
+= auto all u8!(B | C)
+= f(0): conv(0)=0 -> 0
+= f(0): conv(0)=1 -> 1
+= f(0): conv(0)=error.B -> 11
+= f(0): conv(0)=error.C -> 12
+= f(1): conv(1)=0 -> 0
+= f(1): conv(1)=1 -> 1
+= f(1): conv(1)=error.B -> 11
+= f(1): conv(1)=error.C -> 12
+
+// pair 18, the chain
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, k: u8) -> u8;
+fn f(a: u8) -> u8 { return match (slot(1) !> add(3, $)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 add(3, 0)=0 -> 0
+= f(0): slot(1)=0 add(3, 0)=1 -> 1
+= f(0): slot(1)=1 add(3, 1)=0 -> 0
+= f(0): slot(1)=1 add(3, 1)=1 -> 1
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 add(3, 0)=0 -> 0
+= f(1): slot(1)=0 add(3, 0)=1 -> 1
+= f(1): slot(1)=1 add(3, 1)=0 -> 0
+= f(1): slot(1)=1 add(3, 1)=1 -> 1
+= f(1): slot(1)=none -> 10
+
+// pair 18, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn add(n: u8, k: u8) -> u8;
+fn all(a: u8) -> ?u8 {
+    let s0 = try slot(1);
+    return add(3, s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10 }; }
+= f(0): slot(1)=0 add(3, 0)=0 -> 0
+= f(0): slot(1)=0 add(3, 0)=1 -> 1
+= f(0): slot(1)=1 add(3, 1)=0 -> 0
+= f(0): slot(1)=1 add(3, 1)=1 -> 1
+= f(0): slot(1)=none -> 10
+= f(1): slot(1)=0 add(3, 0)=0 -> 0
+= f(1): slot(1)=0 add(3, 0)=1 -> 1
+= f(1): slot(1)=1 add(3, 1)=0 -> 0
+= f(1): slot(1)=1 add(3, 1)=1 -> 1
+= f(1): slot(1)=none -> 10
+
+// pair 19, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8!auto { return rd(a) !> half |> half; }
+= auto f u8!(A | B)
+= f(0): rd(0)=0 half(0)=0 half(0)=0 -> 0
+= f(0): rd(0)=0 half(0)=0 half(0)=1 -> 1
+= f(0): rd(0)=0 half(0)=1 half(1)=0 -> 0
+= f(0): rd(0)=0 half(0)=1 half(1)=1 -> 1
+= f(0): rd(0)=1 half(1)=0 half(0)=0 -> 0
+= f(0): rd(0)=1 half(1)=0 half(0)=1 -> 1
+= f(0): rd(0)=1 half(1)=1 half(1)=0 -> 0
+= f(0): rd(0)=1 half(1)=1 half(1)=1 -> 1
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 half(0)=0 half(0)=0 -> 0
+= f(1): rd(1)=0 half(0)=0 half(0)=1 -> 1
+= f(1): rd(1)=0 half(0)=1 half(1)=0 -> 0
+= f(1): rd(1)=0 half(0)=1 half(1)=1 -> 1
+= f(1): rd(1)=1 half(1)=0 half(0)=0 -> 0
+= f(1): rd(1)=1 half(1)=0 half(0)=1 -> 1
+= f(1): rd(1)=1 half(1)=1 half(1)=0 -> 0
+= f(1): rd(1)=1 half(1)=1 half(1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 19, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8!auto {
+    let s0 = try rd(a);
+    let s1 = half(s0);
+    return half(s1);
+}
+= auto f u8!(A | B)
+= f(0): rd(0)=0 half(0)=0 half(0)=0 -> 0
+= f(0): rd(0)=0 half(0)=0 half(0)=1 -> 1
+= f(0): rd(0)=0 half(0)=1 half(1)=0 -> 0
+= f(0): rd(0)=0 half(0)=1 half(1)=1 -> 1
+= f(0): rd(0)=1 half(1)=0 half(0)=0 -> 0
+= f(0): rd(0)=1 half(1)=0 half(0)=1 -> 1
+= f(0): rd(0)=1 half(1)=1 half(1)=0 -> 0
+= f(0): rd(0)=1 half(1)=1 half(1)=1 -> 1
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 half(0)=0 half(0)=0 -> 0
+= f(1): rd(1)=0 half(0)=0 half(0)=1 -> 1
+= f(1): rd(1)=0 half(0)=1 half(1)=0 -> 0
+= f(1): rd(1)=0 half(0)=1 half(1)=1 -> 1
+= f(1): rd(1)=1 half(1)=0 half(0)=0 -> 0
+= f(1): rd(1)=1 half(1)=0 half(0)=1 -> 1
+= f(1): rd(1)=1 half(1)=1 half(1)=0 -> 0
+= f(1): rd(1)=1 half(1)=1 half(1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 20, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn f(a: u8) -> u8 { return match (rd(1) !> slot) { ok(v) => v, none => 10, error.A => 11, error.B => 12 }; }
+= f(0): rd(1)=0 slot(0)=0 -> 0
+= f(0): rd(1)=0 slot(0)=1 -> 1
+= f(0): rd(1)=0 slot(0)=none -> 10
+= f(0): rd(1)=1 slot(1)=0 -> 0
+= f(0): rd(1)=1 slot(1)=1 -> 1
+= f(0): rd(1)=1 slot(1)=none -> 10
+= f(0): rd(1)=error.A -> 11
+= f(0): rd(1)=error.B -> 12
+= f(1): rd(1)=0 slot(0)=0 -> 0
+= f(1): rd(1)=0 slot(0)=1 -> 1
+= f(1): rd(1)=0 slot(0)=none -> 10
+= f(1): rd(1)=1 slot(1)=0 -> 0
+= f(1): rd(1)=1 slot(1)=1 -> 1
+= f(1): rd(1)=1 slot(1)=none -> 10
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 20, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn slot(k: u8) -> ?u8;
+fn all(a: u8) -> ?u8!auto {
+    let s0 = try rd(1);
+    return slot(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, none => 10, error.A => 11, error.B => 12 }; }
+= auto all ?u8!(A | B)
+= f(0): rd(1)=0 slot(0)=0 -> 0
+= f(0): rd(1)=0 slot(0)=1 -> 1
+= f(0): rd(1)=0 slot(0)=none -> 10
+= f(0): rd(1)=1 slot(1)=0 -> 0
+= f(0): rd(1)=1 slot(1)=1 -> 1
+= f(0): rd(1)=1 slot(1)=none -> 10
+= f(0): rd(1)=error.A -> 11
+= f(0): rd(1)=error.B -> 12
+= f(1): rd(1)=0 slot(0)=0 -> 0
+= f(1): rd(1)=0 slot(0)=1 -> 1
+= f(1): rd(1)=0 slot(0)=none -> 10
+= f(1): rd(1)=1 slot(1)=0 -> 0
+= f(1): rd(1)=1 slot(1)=1 -> 1
+= f(1): rd(1)=1 slot(1)=none -> 10
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 21, the chain
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 { return slot(1) !> slot |> half; }
+= f(0): slot(1)=0 slot(0)=0 half(0)=0 -> 0
+= f(0): slot(1)=0 slot(0)=0 half(0)=1 -> 1
+= f(0): slot(1)=0 slot(0)=1 half(1)=0 -> 0
+= f(0): slot(1)=0 slot(0)=1 half(1)=1 -> 1
+= f(0): slot(1)=0 slot(0)=none -> none
+= f(0): slot(1)=1 slot(1)=0 half(0)=0 -> 0
+= f(0): slot(1)=1 slot(1)=0 half(0)=1 -> 1
+= f(0): slot(1)=1 slot(1)=1 half(1)=0 -> 0
+= f(0): slot(1)=1 slot(1)=1 half(1)=1 -> 1
+= f(0): slot(1)=1 slot(1)=none -> none
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 slot(0)=0 half(0)=0 -> 0
+= f(1): slot(1)=0 slot(0)=0 half(0)=1 -> 1
+= f(1): slot(1)=0 slot(0)=1 half(1)=0 -> 0
+= f(1): slot(1)=0 slot(0)=1 half(1)=1 -> 1
+= f(1): slot(1)=0 slot(0)=none -> none
+= f(1): slot(1)=1 slot(1)=0 half(0)=0 -> 0
+= f(1): slot(1)=1 slot(1)=0 half(0)=1 -> 1
+= f(1): slot(1)=1 slot(1)=1 half(1)=0 -> 0
+= f(1): slot(1)=1 slot(1)=1 half(1)=1 -> 1
+= f(1): slot(1)=1 slot(1)=none -> none
+= f(1): slot(1)=none -> none
+
+// pair 21, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8 {
+    let s0 = try slot(1);
+    let s1 = try slot(s0);
+    return half(s1);
+}
+= f(0): slot(1)=0 slot(0)=0 half(0)=0 -> 0
+= f(0): slot(1)=0 slot(0)=0 half(0)=1 -> 1
+= f(0): slot(1)=0 slot(0)=1 half(1)=0 -> 0
+= f(0): slot(1)=0 slot(0)=1 half(1)=1 -> 1
+= f(0): slot(1)=0 slot(0)=none -> none
+= f(0): slot(1)=1 slot(1)=0 half(0)=0 -> 0
+= f(0): slot(1)=1 slot(1)=0 half(0)=1 -> 1
+= f(0): slot(1)=1 slot(1)=1 half(1)=0 -> 0
+= f(0): slot(1)=1 slot(1)=1 half(1)=1 -> 1
+= f(0): slot(1)=1 slot(1)=none -> none
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 slot(0)=0 half(0)=0 -> 0
+= f(1): slot(1)=0 slot(0)=0 half(0)=1 -> 1
+= f(1): slot(1)=0 slot(0)=1 half(1)=0 -> 0
+= f(1): slot(1)=0 slot(0)=1 half(1)=1 -> 1
+= f(1): slot(1)=0 slot(0)=none -> none
+= f(1): slot(1)=1 slot(1)=0 half(0)=0 -> 0
+= f(1): slot(1)=1 slot(1)=0 half(0)=1 -> 1
+= f(1): slot(1)=1 slot(1)=1 half(1)=0 -> 0
+= f(1): slot(1)=1 slot(1)=1 half(1)=1 -> 1
+= f(1): slot(1)=1 slot(1)=none -> none
+= f(1): slot(1)=none -> none
+
+// pair 22, the chain
+fn slot(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8!B;
+fn f(a: u8) -> ?u8!auto { return a !> slot !> pick(3, $); }
+= auto f ?u8!B
+= f(0): slot(0)=0 pick(3, 0)=0 -> 0
+= f(0): slot(0)=0 pick(3, 0)=1 -> 1
+= f(0): slot(0)=0 pick(3, 0)=none -> none
+= f(0): slot(0)=0 pick(3, 0)=error.B -> error.B
+= f(0): slot(0)=1 pick(3, 1)=0 -> 0
+= f(0): slot(0)=1 pick(3, 1)=1 -> 1
+= f(0): slot(0)=1 pick(3, 1)=none -> none
+= f(0): slot(0)=1 pick(3, 1)=error.B -> error.B
+= f(0): slot(0)=none -> none
+= f(1): slot(1)=0 pick(3, 0)=0 -> 0
+= f(1): slot(1)=0 pick(3, 0)=1 -> 1
+= f(1): slot(1)=0 pick(3, 0)=none -> none
+= f(1): slot(1)=0 pick(3, 0)=error.B -> error.B
+= f(1): slot(1)=1 pick(3, 1)=0 -> 0
+= f(1): slot(1)=1 pick(3, 1)=1 -> 1
+= f(1): slot(1)=1 pick(3, 1)=none -> none
+= f(1): slot(1)=1 pick(3, 1)=error.B -> error.B
+= f(1): slot(1)=none -> none
+
+// pair 22, the function that it stands for
+fn slot(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8!B;
+fn f(a: u8) -> ?u8!auto {
+    let s0 = a;
+    let s1 = try slot(s0);
+    return pick(3, s1);
+}
+= auto f ?u8!B
+= f(0): slot(0)=0 pick(3, 0)=0 -> 0
+= f(0): slot(0)=0 pick(3, 0)=1 -> 1
+= f(0): slot(0)=0 pick(3, 0)=none -> none
+= f(0): slot(0)=0 pick(3, 0)=error.B -> error.B
+= f(0): slot(0)=1 pick(3, 1)=0 -> 0
+= f(0): slot(0)=1 pick(3, 1)=1 -> 1
+= f(0): slot(0)=1 pick(3, 1)=none -> none
+= f(0): slot(0)=1 pick(3, 1)=error.B -> error.B
+= f(0): slot(0)=none -> none
+= f(1): slot(1)=0 pick(3, 0)=0 -> 0
+= f(1): slot(1)=0 pick(3, 0)=1 -> 1
+= f(1): slot(1)=0 pick(3, 0)=none -> none
+= f(1): slot(1)=0 pick(3, 0)=error.B -> error.B
+= f(1): slot(1)=1 pick(3, 1)=0 -> 0
+= f(1): slot(1)=1 pick(3, 1)=1 -> 1
+= f(1): slot(1)=1 pick(3, 1)=none -> none
+= f(1): slot(1)=1 pick(3, 1)=error.B -> error.B
+= f(1): slot(1)=none -> none
+
+// pair 23, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn f(a: u8) -> u8!auto { return a !> rd; }
+= auto f u8!(A | B)
+= f(0): rd(0)=0 -> 0
+= f(0): rd(0)=1 -> 1
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 -> 0
+= f(1): rd(1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 23, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn f(a: u8) -> u8!auto {
+    let s0 = a;
+    return rd(s0);
+}
+= auto f u8!(A | B)
+= f(0): rd(0)=0 -> 0
+= f(0): rd(0)=1 -> 1
+= f(0): rd(0)=error.A -> error.A
+= f(0): rd(0)=error.B -> error.B
+= f(1): rd(1)=0 -> 0
+= f(1): rd(1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 24, the chain
+error F = B | C;
+fn slot(k: u8) -> ?u8;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> ?u8!auto { return slot(1) !> conv; }
+= auto f ?u8!(B | C)
+= f(0): slot(1)=0 conv(0)=0 -> 0
+= f(0): slot(1)=0 conv(0)=1 -> 1
+= f(0): slot(1)=0 conv(0)=error.B -> error.B
+= f(0): slot(1)=0 conv(0)=error.C -> error.C
+= f(0): slot(1)=1 conv(1)=0 -> 0
+= f(0): slot(1)=1 conv(1)=1 -> 1
+= f(0): slot(1)=1 conv(1)=error.B -> error.B
+= f(0): slot(1)=1 conv(1)=error.C -> error.C
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 conv(0)=0 -> 0
+= f(1): slot(1)=0 conv(0)=1 -> 1
+= f(1): slot(1)=0 conv(0)=error.B -> error.B
+= f(1): slot(1)=0 conv(0)=error.C -> error.C
+= f(1): slot(1)=1 conv(1)=0 -> 0
+= f(1): slot(1)=1 conv(1)=1 -> 1
+= f(1): slot(1)=1 conv(1)=error.B -> error.B
+= f(1): slot(1)=1 conv(1)=error.C -> error.C
+= f(1): slot(1)=none -> none
+
+// pair 24, the function that it stands for
+error F = B | C;
+fn slot(k: u8) -> ?u8;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> ?u8!auto {
+    let s0 = try slot(1);
+    return conv(s0);
+}
+= auto f ?u8!(B | C)
+= f(0): slot(1)=0 conv(0)=0 -> 0
+= f(0): slot(1)=0 conv(0)=1 -> 1
+= f(0): slot(1)=0 conv(0)=error.B -> error.B
+= f(0): slot(1)=0 conv(0)=error.C -> error.C
+= f(0): slot(1)=1 conv(1)=0 -> 0
+= f(0): slot(1)=1 conv(1)=1 -> 1
+= f(0): slot(1)=1 conv(1)=error.B -> error.B
+= f(0): slot(1)=1 conv(1)=error.C -> error.C
+= f(0): slot(1)=none -> none
+= f(1): slot(1)=0 conv(0)=0 -> 0
+= f(1): slot(1)=0 conv(0)=1 -> 1
+= f(1): slot(1)=0 conv(0)=error.B -> error.B
+= f(1): slot(1)=0 conv(0)=error.C -> error.C
+= f(1): slot(1)=1 conv(1)=0 -> 0
+= f(1): slot(1)=1 conv(1)=1 -> 1
+= f(1): slot(1)=1 conv(1)=error.B -> error.B
+= f(1): slot(1)=1 conv(1)=error.C -> error.C
+= f(1): slot(1)=none -> none
+
+// pair 25, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn pick(n: u8, k: u8) -> ?u8!B;
+fn f(a: u8) -> ?u8!auto { return rd(1) !> pick(4, $); }
+= auto f ?u8!(A | B)
+= f(0): rd(1)=0 pick(4, 0)=0 -> 0
+= f(0): rd(1)=0 pick(4, 0)=1 -> 1
+= f(0): rd(1)=0 pick(4, 0)=none -> none
+= f(0): rd(1)=0 pick(4, 0)=error.B -> error.B
+= f(0): rd(1)=1 pick(4, 1)=0 -> 0
+= f(0): rd(1)=1 pick(4, 1)=1 -> 1
+= f(0): rd(1)=1 pick(4, 1)=none -> none
+= f(0): rd(1)=1 pick(4, 1)=error.B -> error.B
+= f(0): rd(1)=error.A -> error.A
+= f(0): rd(1)=error.B -> error.B
+= f(1): rd(1)=0 pick(4, 0)=0 -> 0
+= f(1): rd(1)=0 pick(4, 0)=1 -> 1
+= f(1): rd(1)=0 pick(4, 0)=none -> none
+= f(1): rd(1)=0 pick(4, 0)=error.B -> error.B
+= f(1): rd(1)=1 pick(4, 1)=0 -> 0
+= f(1): rd(1)=1 pick(4, 1)=1 -> 1
+= f(1): rd(1)=1 pick(4, 1)=none -> none
+= f(1): rd(1)=1 pick(4, 1)=error.B -> error.B
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 25, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn pick(n: u8, k: u8) -> ?u8!B;
+fn f(a: u8) -> ?u8!auto {
+    let s0 = try rd(1);
+    return pick(4, s0);
+}
+= auto f ?u8!(A | B)
+= f(0): rd(1)=0 pick(4, 0)=0 -> 0
+= f(0): rd(1)=0 pick(4, 0)=1 -> 1
+= f(0): rd(1)=0 pick(4, 0)=none -> none
+= f(0): rd(1)=0 pick(4, 0)=error.B -> error.B
+= f(0): rd(1)=1 pick(4, 1)=0 -> 0
+= f(0): rd(1)=1 pick(4, 1)=1 -> 1
+= f(0): rd(1)=1 pick(4, 1)=none -> none
+= f(0): rd(1)=1 pick(4, 1)=error.B -> error.B
+= f(0): rd(1)=error.A -> error.A
+= f(0): rd(1)=error.B -> error.B
+= f(1): rd(1)=0 pick(4, 0)=0 -> 0
+= f(1): rd(1)=0 pick(4, 0)=1 -> 1
+= f(1): rd(1)=0 pick(4, 0)=none -> none
+= f(1): rd(1)=0 pick(4, 0)=error.B -> error.B
+= f(1): rd(1)=1 pick(4, 1)=0 -> 0
+= f(1): rd(1)=1 pick(4, 1)=1 -> 1
+= f(1): rd(1)=1 pick(4, 1)=none -> none
+= f(1): rd(1)=1 pick(4, 1)=error.B -> error.B
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 26, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8 { return match (rd(a) !> half |> half) { ok(v) => v, error.A => 11, error.B => 12 }; }
+= f(0): rd(0)=0 half(0)=0 half(0)=0 -> 0
+= f(0): rd(0)=0 half(0)=0 half(0)=1 -> 1
+= f(0): rd(0)=0 half(0)=1 half(1)=0 -> 0
+= f(0): rd(0)=0 half(0)=1 half(1)=1 -> 1
+= f(0): rd(0)=1 half(1)=0 half(0)=0 -> 0
+= f(0): rd(0)=1 half(1)=0 half(0)=1 -> 1
+= f(0): rd(0)=1 half(1)=1 half(1)=0 -> 0
+= f(0): rd(0)=1 half(1)=1 half(1)=1 -> 1
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 half(0)=0 half(0)=0 -> 0
+= f(1): rd(1)=0 half(0)=0 half(0)=1 -> 1
+= f(1): rd(1)=0 half(0)=1 half(1)=0 -> 0
+= f(1): rd(1)=0 half(0)=1 half(1)=1 -> 1
+= f(1): rd(1)=1 half(1)=0 half(0)=0 -> 0
+= f(1): rd(1)=1 half(1)=0 half(0)=1 -> 1
+= f(1): rd(1)=1 half(1)=1 half(1)=0 -> 0
+= f(1): rd(1)=1 half(1)=1 half(1)=1 -> 1
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 26, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn half(k: u8) -> u8;
+fn all(a: u8) -> u8!auto {
+    let s0 = try rd(a);
+    let s1 = half(s0);
+    return half(s1);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, error.A => 11, error.B => 12 }; }
+= auto all u8!(A | B)
+= f(0): rd(0)=0 half(0)=0 half(0)=0 -> 0
+= f(0): rd(0)=0 half(0)=0 half(0)=1 -> 1
+= f(0): rd(0)=0 half(0)=1 half(1)=0 -> 0
+= f(0): rd(0)=0 half(0)=1 half(1)=1 -> 1
+= f(0): rd(0)=1 half(1)=0 half(0)=0 -> 0
+= f(0): rd(0)=1 half(1)=0 half(0)=1 -> 1
+= f(0): rd(0)=1 half(1)=1 half(1)=0 -> 0
+= f(0): rd(0)=1 half(1)=1 half(1)=1 -> 1
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 half(0)=0 half(0)=0 -> 0
+= f(1): rd(1)=0 half(0)=0 half(0)=1 -> 1
+= f(1): rd(1)=0 half(0)=1 half(1)=0 -> 0
+= f(1): rd(1)=0 half(0)=1 half(1)=1 -> 1
+= f(1): rd(1)=1 half(1)=0 half(0)=0 -> 0
+= f(1): rd(1)=1 half(1)=0 half(0)=1 -> 1
+= f(1): rd(1)=1 half(1)=1 half(1)=0 -> 0
+= f(1): rd(1)=1 half(1)=1 half(1)=1 -> 1
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 27, the chain
+error F = B | C;
+fn add(n: u8, k: u8) -> u8;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8 { return match (a !> conv |> add(4, $)) { ok(v) => v, error.B => 11, error.C => 12 }; }
+= f(0): conv(0)=0 add(4, 0)=0 -> 0
+= f(0): conv(0)=0 add(4, 0)=1 -> 1
+= f(0): conv(0)=1 add(4, 1)=0 -> 0
+= f(0): conv(0)=1 add(4, 1)=1 -> 1
+= f(0): conv(0)=error.B -> 11
+= f(0): conv(0)=error.C -> 12
+= f(1): conv(1)=0 add(4, 0)=0 -> 0
+= f(1): conv(1)=0 add(4, 0)=1 -> 1
+= f(1): conv(1)=1 add(4, 1)=0 -> 0
+= f(1): conv(1)=1 add(4, 1)=1 -> 1
+= f(1): conv(1)=error.B -> 11
+= f(1): conv(1)=error.C -> 12
+
+// pair 27, the function that it stands for
+error F = B | C;
+fn add(n: u8, k: u8) -> u8;
+fn conv(k: u8) -> u8!F;
+fn all(a: u8) -> u8!auto {
+    let s0 = a;
+    let s1 = try conv(s0);
+    return add(4, s1);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, error.B => 11, error.C => 12 }; }
+= auto all u8!(B | C)
+= f(0): conv(0)=0 add(4, 0)=0 -> 0
+= f(0): conv(0)=0 add(4, 0)=1 -> 1
+= f(0): conv(0)=1 add(4, 1)=0 -> 0
+= f(0): conv(0)=1 add(4, 1)=1 -> 1
+= f(0): conv(0)=error.B -> 11
+= f(0): conv(0)=error.C -> 12
+= f(1): conv(1)=0 add(4, 0)=0 -> 0
+= f(1): conv(1)=0 add(4, 0)=1 -> 1
+= f(1): conv(1)=1 add(4, 1)=0 -> 0
+= f(1): conv(1)=1 add(4, 1)=1 -> 1
+= f(1): conv(1)=error.B -> 11
+= f(1): conv(1)=error.C -> 12
+
+// pair 28, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8!auto { return rd(1) !> half; }
+= auto f u8!(A | B)
+= f(0): rd(1)=0 half(0)=0 -> 0
+= f(0): rd(1)=0 half(0)=1 -> 1
+= f(0): rd(1)=1 half(1)=0 -> 0
+= f(0): rd(1)=1 half(1)=1 -> 1
+= f(0): rd(1)=error.A -> error.A
+= f(0): rd(1)=error.B -> error.B
+= f(1): rd(1)=0 half(0)=0 -> 0
+= f(1): rd(1)=0 half(0)=1 -> 1
+= f(1): rd(1)=1 half(1)=0 -> 0
+= f(1): rd(1)=1 half(1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 28, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> u8!auto {
+    let s0 = try rd(1);
+    return half(s0);
+}
+= auto f u8!(A | B)
+= f(0): rd(1)=0 half(0)=0 -> 0
+= f(0): rd(1)=0 half(0)=1 -> 1
+= f(0): rd(1)=1 half(1)=0 -> 0
+= f(0): rd(1)=1 half(1)=1 -> 1
+= f(0): rd(1)=error.A -> error.A
+= f(0): rd(1)=error.B -> error.B
+= f(1): rd(1)=0 half(0)=0 -> 0
+= f(1): rd(1)=0 half(0)=1 -> 1
+= f(1): rd(1)=1 half(1)=0 -> 0
+= f(1): rd(1)=1 half(1)=1 -> 1
+= f(1): rd(1)=error.A -> error.A
+= f(1): rd(1)=error.B -> error.B
+
+// pair 29, the chain
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn f(a: u8) -> u8 { return match (a !> rd) { ok(v) => v, error.A => 11, error.B => 12 }; }
+= f(0): rd(0)=0 -> 0
+= f(0): rd(0)=1 -> 1
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 -> 0
+= f(1): rd(1)=1 -> 1
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 29, the function that it stands for
+error E = A | B;
+fn rd(k: u8) -> u8!E;
+fn all(a: u8) -> u8!auto {
+    let s0 = a;
+    return rd(s0);
+}
+fn f(a: u8) -> u8 { return match (all(a)) { ok(v) => v, error.A => 11, error.B => 12 }; }
+= auto all u8!(A | B)
+= f(0): rd(0)=0 -> 0
+= f(0): rd(0)=1 -> 1
+= f(0): rd(0)=error.A -> 11
+= f(0): rd(0)=error.B -> 12
+= f(1): rd(1)=0 -> 0
+= f(1): rd(1)=1 -> 1
+= f(1): rd(1)=error.A -> 11
+= f(1): rd(1)=error.B -> 12
+
+// pair 30, the chain
+error F = B | C;
+fn half(k: u8) -> u8;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!auto { return a !> conv |> half; }
+= auto f u8!(B | C)
+= f(0): conv(0)=0 half(0)=0 -> 0
+= f(0): conv(0)=0 half(0)=1 -> 1
+= f(0): conv(0)=1 half(1)=0 -> 0
+= f(0): conv(0)=1 half(1)=1 -> 1
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 half(0)=0 -> 0
+= f(1): conv(1)=0 half(0)=1 -> 1
+= f(1): conv(1)=1 half(1)=0 -> 0
+= f(1): conv(1)=1 half(1)=1 -> 1
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+// pair 30, the function that it stands for
+error F = B | C;
+fn half(k: u8) -> u8;
+fn conv(k: u8) -> u8!F;
+fn f(a: u8) -> u8!auto {
+    let s0 = a;
+    let s1 = try conv(s0);
+    return half(s1);
+}
+= auto f u8!(B | C)
+= f(0): conv(0)=0 half(0)=0 -> 0
+= f(0): conv(0)=0 half(0)=1 -> 1
+= f(0): conv(0)=1 half(1)=0 -> 0
+= f(0): conv(0)=1 half(1)=1 -> 1
+= f(0): conv(0)=error.B -> error.B
+= f(0): conv(0)=error.C -> error.C
+= f(1): conv(1)=0 half(0)=0 -> 0
+= f(1): conv(1)=0 half(0)=1 -> 1
+= f(1): conv(1)=1 half(1)=0 -> 0
+= f(1): conv(1)=1 half(1)=1 -> 1
+= f(1): conv(1)=error.B -> error.B
+= f(1): conv(1)=error.C -> error.C
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+fn f(a: u8) -> u8 {
+    match (1 |> half |> ask !> half) { ok(v1) => note(0), _ => { } }
+    if a >= 1 and ready() { let v27 = a; note(35); }
+    let v28 = get(2) catch return 0;
+    panic(.x);
+}
+= Q25803 8:22
+= Q25804 8:29
+
+error E = A | B;
+fn some(k: u8) -> ?u8!A;
+fn note(k: u8);
+fn f() -> void!E {
+    let v8 = 2 !> some;
+    let v9 = match v8 { ok(v10) => 1, error.A => panic(.x) };
+    while v9 >= 0 bound 1 { let v12 = 0; } orelse { note(12); }
+}
+= Q25831 6:14
+
+error E = A | B;
+fn only(k: u8) -> u8!A waits;
+fn ready() -> bool;
+fn some(k: u8) -> ?u8!A;
+fn note(k: u8);
+fn h0(a: u8) -> u8!E {
+    let v1 = a;
+    if not ready() { return v1; }
+    within 5ms { note(10); if a >= 0 { panic(.x); } if ready() { return 1; } }
+    return none;
+}
+task f() {
+    if true {
+        let v2 = h0(0) !> only;
+        panic(.x);
+        _ = v2;
+        if ready() { return; }
+    } else { if not ready() or 1 == 1 { let v3 = try some(0) !> h0($) within 2ms; } }
+}
+= Q45801 9:5
+= Q25806 10:12
+= Q45801 16:13
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f() -> bool {
+    let v15 = 2 !> ask($) !> ask orelse return ready();
+    let v16 = pick(1, v15);
+    let v17 = match (get(2) |> ask($) !> pick((v16 orelse 1), $) !> pick((v16 orelse 0), $)) {
+        ok(v18) => v18,
+        error.A | none => panic(.x),
+        _ => 0
+    };
+    return (v16 orelse 1) < 0;
+}
+= Q25801 9:29
+
+fn only(k: u8) -> u8!A waits;
+fn note(k: u8);
+fn f(a: u8) -> u8!auto {
+    note(10);
+    let v1 = 1 !> only($) !> only;
+    let v2 = try only(2);
+    let v3 = try v1;
+    panic(.x);
+}
+= Q45801 5:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn some(k: u8) -> ?u8!A;
+fn note(k: u8);
+fn f(a: u8) -> bool {
+    note(some(0) within 2ms);
+    for _ in 0..2 {
+        while ready() bound 1 { return a == 1; continue; }
+        loop bound 2 {
+            note(0);
+            let v4 = 0 !> some !> ask($) !> some($);
+            match v4 { ok(v5) => { } }
+        } orelse { note(17); }
+        for v10 in 0..1 { let v11 = ask(v10); v11; }
+    }
+    let v12 = get(0);
+    panic(.x);
+}
+= Q25802 8:10
+= Q34245 10:9
+= Q25831 14:13
+= Q45801 16:47
+
+error E = A | B;
+fn both(k: u8) -> ?u8!E waits;
+fn level() -> u8;
+task f() {
+    _ = try both(level()) |> both($) within 2ms;
+    let v1 = match 2 { 1 => 2, _ => 0 };
+}
+= Q25801 5:27
+
+fn ready() -> bool;
+fn half(k: u8) -> u8;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> bool {
+    note(1);
+    for v1 in 0..2 { note(11); }
+    if true {
+        let v2 = a |> half($) |> ask;
+        let v3 = v2 orelse return a >= 0;
+        within 5ms {
+            note(12);
+            let v4 = ask(1);
+            let v5 = try v4;
+        } catch { if a < 0 { panic(.x); } }
+    }
+    return ready();
+}
+= Q25803 9:31
+= Q25807 14:22
+
+error F = B | C;
+fn find(k: u8) -> ?u8!F waits;
+fn only(k: u8) -> u8!A waits;
+fn conv(k: u8) -> u8!F;
+fn ready() -> bool;
+fn note(k: u8);
+fn f() {
+    note(10);
+    let v1 = only(1);
+    _ = v1 catch 2;
+    let v2 = try only(1) catch 0;
+    let v3 = conv(0) !> find !> conv($);
+    if not ready() { return; }
+    let v4 = match v3 { ok(v5) => return, error.C => 2, none => 7, error.B => 1 };
+}
+= Q34123 10:12
+= Q15801 11:14
+= Q45801 12:14
+
+error E = A | B;
+fn both(k: u8) -> ?u8!E waits;
+fn some(k: u8) -> ?u8!A;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f() {
+    let v1 = match (some(2) |> both !> both($) !> pick(1, $)) {
+        ok(v2) => 0,
+        error.A => return,
+        _ => 7
+    };
+}
+= Q25801 6:29
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) {
+    note(10);
+    if a < 1 {
+        let v1 = pick(a, 0) orelse return;
+        let v2 = v1;
+        if a == 1 { return; }
+    } else {
+        if a >= 0 { return; }
+        loop bound 2 { match (ask(a) |> ask($)) { ok => { note(13); }, _ => note(15) } } orelse { }
+    }
+}
+= Q25801 12:38
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn only(k: u8) -> u8!A waits;
+fn f() -> void!E {
+    errdefer { _ = get(0) !> only($) !> get !> only catch panic(.x); }
+    nap();
+}
+= f(): nap() -> ok
+
+error E = A | B;
+fn only(k: u8) -> u8!A waits;
+fn half(k: u8) -> u8;
+fn f(a: u8) -> ?u8!E {
+    let v1 = 1;
+    let v2 = only(0) !> half !> half($);
+    if v1 < 1 { panic(.x); }
+    let v3 = try v2;
+    return v2;
+}
+= Q25804 6:30
+
+error E = A | B;
+fn ready() -> bool;
+fn both(k: u8) -> ?u8!E waits;
+fn some(k: u8) -> ?u8!A;
+fn f(a: u8) -> u8!A {
+    if ready() { panic(.x); }
+    let v1 = some(1) !> both;
+    match v1 { ok(v2) => { }, _ => return v1 }
+    return 1;
+}
+= Q25805 8:43
+
+error E = A | B;
+fn ask(k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!E {
+    let v6 = 1 !> ask($) orelse return none;
+    let v7 = 2;
+    panic(.x);
+}
+= Q25829 4:26
+
+error E = A | B;
+error F = B | C;
+fn half(k: u8) -> u8;
+fn both(k: u8) -> ?u8!E waits;
+fn find(k: u8) -> ?u8!F waits;
+fn note(k: u8);
+fn f(a: ?u8) -> u8!auto {
+    let v3 = a orelse 1;
+    let v4 = a;
+    let v5 = v4 orelse panic(.x);
+    within 5ms {
+        note(11);
+        let v6 = find(v5) !> find !> half($) !> both;
+        let v7 = match v6 {
+            ok(v8) => 1,
+            error.B | error.A => both(0),
+            none => 0,
+            error.C => panic(.x)
+        };
+    }
+}
+= Q45801 11:5
+= Q25804 13:35
+= Q45801 14:18
+= Q25833 21:1
+
+error E = A | B;
+fn nap() waits;
+fn get(k: u8) -> u8!E waits;
+fn f(a: u8) -> ?u8 {
+    let v3 = 2 !> get($) !> get |> get;
+    let v4 = v3 catch panic(.x);
+    errdefer nap();
+    return none;
+}
+= Q25803 5:33
+
+fn ask(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8;
+task f() {
+    if 1 >= 0 { panic(.x); }
+    let v1 = try pick(1, 2) !> ask($) |> pick(1, $) !> ask;
+}
+= Q25803 5:39
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!auto {
+    let v1 = try get(a) !> get catch 0;
+    if v1 >= 1 {
+        let v2 = 1 !> ask !> pick(v1, $) !> ask;
+        let v3 = 0;
+        let v4 = ask(2);
+        match v2 { ok(v5) => note(10), _ => { } }
+    }
+    let v7 = 1;
+    return get(2);
+}
+= Q15801 7:14
+= Q45801 11:18
+
+fn some(k: u8) -> ?u8!A;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> u8!A {
+    match (ask(2) !> some |> some($)) { ok(v4) => note(15), none => { }, _ => note(18) }
+    return 1 catch 0;
+}
+= Q25803 5:27
+= Q25815 6:14
+
+fn ask(k: u8) -> ?u8;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!auto {
+    let v1 = 2;
+    let v2 = ask(0) !> pick(0, $) |> pick(0, $);
+    let v3 = (v2 orelse 0);
+    return error.B;
+}
+= Q25803 5:35
+
+fn only(k: u8) -> u8!A waits;
+fn ready() -> bool;
+fn ask(k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+task f() {
+    errdefer { note(10); }
+    while not ready() bound 2 {
+        defer note(12);
+        if 1 != 1 {
+            note(half(1));
+            let v2 = ask(2) !> only;
+            let v3 = try v2;
+        } else { break; if 1 == 0 { break; } }
+        loop bound 2 {
+            if ready() { return error.A; }
+            let v5 = half(half(0));
+        } orelse { note(half(half(1))); }
+    } orelse { note(16); }
+}
+= leaves f none | A
+= f(): ready()=false note(12) -> ok
+= f(): ready()=true -> ok
+
+fn only(k: u8) -> u8!A waits;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!auto {
+    defer { let v5 = only(a) !> only($); _ = v5 catch panic(.x); }
+    defer note(13);
+    panic(.x);
+    return only(1);
+}
+= auto f ?u8!A
+= f(0): -> panic.x
+= f(1): -> panic.x
+
+fn only(k: u8) -> u8!A waits;
+fn f(a: u8) -> u8!A {
+    let v2 = 0;
+    _ = only(2) !> only within 2ms catch 2;
+    panic(.x);
+}
+= Q34123 4:36
+
+error E = A | B;
+fn ask(k: u8) -> ?u8;
+fn f(a: u8) -> void!E {
+    let v1 = ask(1) !> ask($) |> ask;
+}
+= Q45801 4:14
+= Q25803 4:31
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn only(k: u8) -> u8!A waits;
+fn f(a: u8) -> u8!auto {
+    let v3 = pick(1, 1) !> pick(0, $) !> only($);
+    let v4 = match v3 { ok(v5) => v5, error.A => 1 };
+    panic(.x);
+}
+= Q25831 5:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+pub fn h0(a: u8) -> u8 {
+    for _ in 0..1 { panic(.x); }
+    defer note(10);
+    panic(.x);
+}
+fn f() -> void!E {
+    while not ready() bound 1 {
+        let v4 = 2 !> ask($) !> pick(h0(0), $) |> h0;
+        loop bound 2 { if ready() { return; } } orelse { }
+        let v6 = v4;
+        match v4 { ok(v7) => note(20), _ => break }
+        let v27 = v6 orelse return;
+    } orelse { let v28 = try get(0); }
+}
+= Q45801 14:18
+= Q45801 16:18
+
+error E = A | B;
+fn ready() -> bool;
+fn only(k: u8) -> u8!A waits;
+fn half(k: u8) -> u8;
+fn send(k: u8) -> void!E waits;
+fn f() {
+    send(2) catch panic(.x);
+    let v1 = only(0) !> only($) !> half;
+    if not ready() { panic(.x); }
+    _ = v1 catch 0;
+}
+= Q25804 8:33
+= Q34123 10:12
+
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> ?u8 {
+    let v1 = 1 !> ask($);
+    for _ in 0..2 {
+        let v3 = try v1;
+        for v4 in 0..2 { let v5 = try v1; match v1 { ok(v6) => return none, _ => note(13) } }
+        note(2);
+    }
+    return none;
+}
+= Q45801 4:14
+
+error E = A | B;
+fn level() -> u8;
+fn some(k: u8) -> ?u8!A;
+fn send(k: u8) -> void!E waits;
+fn note(k: u8);
+task f() {
+    note(0);
+    for v1 in 0..1 {
+        loop bound 1 { match (level() !> some($) !> some) { ok(v3) => note(1), _ => { } } }
+    }
+    let v9 = send(some(level()));
+    v9 catch {
+        let v10 = level();
+        let v11 = some(level());
+        let v12 = match v11 { ok(v13) => panic(.x), none => 1, error.A => return };
+        if true { return error.A; }
+    };
+    let v14 = 2;
+}
+= Q34245 9:9
+= Q34123 9:80
+= Q25802 11:19
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+pub fn h0(a: u8) -> u8 {
+    note(10);
+    defer { if a >= 0 { panic(.x); } }
+    panic(.x);
+}
+fn f() -> void!auto {
+    let v1 = pick(0, 0) !> pick(h0(h0(1)), $);
+    for v2 in 0..1 { let v3 = v1 orelse panic(.x); }
+}
+= Q45801 9:14
+
+error F = B | C;
+fn pick(n: u8, k: u8) -> ?u8;
+fn conv(k: u8) -> u8!F;
+fn note(k: u8);
+fn f() -> ?u8 {
+    let v1 = 0 !> conv !> conv($) !> pick(0, $);
+    note(2);
+    for v2 in 0..2 {
+        _ = match v1 { ok(v3) => 1, error.C => v2, none => return none, error.B => 7 };
+    }
+    return pick(0, 0) !> pick(0, $);
+}
+= Q45801 6:14
+
+error E = A | B;
+fn only(k: u8) -> u8!A waits;
+fn f(a: ?u8) -> void!E {
+    let v4 = only(1) !> only !> only;
+    let v5 = try v4;
+    let v6 = 0;
+}
+= Q45801 3:6
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+task f() {
+    let v1 = 2 !> get($) |> get;
+}
+= Q45801 4:14
+= Q25803 4:26
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+task f() {
+    let v8 = pick(half(1), 2) !> half($) !> pick(half(1), $) orelse { note(12); };
+}
+= Q25833 5:81
+
+error E = A | B;
+error F = B | C;
+fn ask(k: u8) -> ?u8;
+fn show(r: ?u8);
+fn tell(k: u8) -> void!F;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn f(a: ?u8) -> ?u8!E {
+    show(a);
+    let v1 = pick(1, 1) !> ask;
+    let v2 = tell(0);
+    match v2 { ok => { if ready() { return 0; } }, error.C => panic(.x), error(v4) => return v4 }
+    return error.A;
+}
+= Q45801 10:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn level() -> u8;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn h0(a: ?u8) {
+    let v1 = a orelse 1;
+    let v2 = get(0);
+    nap();
+    let v3 = v2 catch 0;
+    defer { if level() == 1 { panic(.x); } panic(.x); }
+}
+fn f(a: ?u8) {
+    let v4 = a orelse level();
+    within 5ms {
+        if level() < 1 { return; }
+        let v5 = 1 !> ask($) !> get($) !> ask($);
+        h0(level());
+        let v6 = match v5 { ok(v7) => 1, none | error.A => 2, error.B => 2 };
+    } catch { note(0); }
+    let v8 = get(level()) catch panic(.x);
+}
+= Q45801 9:14
+= Q45801 18:18
+
+error F = B | C;
+fn conv(k: u8) -> u8!F;
+fn ask(k: u8) -> ?u8;
+fn some(k: u8) -> ?u8!A;
+fn note(k: u8);
+task f() {
+    let v1 = try 0 !> ask !> some !> conv($);
+    if v1 != 1 { note(10); let v2 = ask(0) orelse return none; }
+    let v3 = 2;
+}
+= Q25829 8:44
+
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn pick(n: u8, k: u8) -> ?u8;
+fn level() -> u8;
+task f() {
+    for v6 in 0..2 {
+        let v7 = v6;
+        if ready() {
+            let v8 = match (ask(v7) within 2ms) { ok(v9) => 2, none => v7 };
+            if not ready() { return; }
+        } else {
+            if not ready() { return none; }
+            let v10 = try ask(level());
+            let v11 = ask(ask(ask(v6)) !> pick(v7, $) within 2ms);
+            if ready() { break; }
+            v11;
+        }
+    }
+}
+= Q25831 9:22
+= Q45801 14:23
+= Q25802 14:27
+= Q25802 14:31
+= Q45801 16:13
+
+fn ask(k: u8) -> ?u8;
+fn ready() -> bool;
+fn note(k: u8);
+fn f(a: u8) -> u8!A {
+    let v4 = a !> ask;
+    match v4 { ok(v5) => { if ready() { return error.A; } } }
+    while not ready() { note(18); }
+    defer note(20);
+    let v11 = v4 orelse { note(22); };
+}
+= Q25831 6:5
+= Q34203 7:5
+= Q25833 9:37
+= Q25833 10:1
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ready() -> bool;
+fn half(k: u8) -> u8;
+fn note(k: u8);
+task f() {
+    let v2 = get(1) !> half;
+    if ready() and (v2 catch 1) == 1 {
+        let v3 = try v2;
+        match v2 { ok(v4) => break, error.B => return none, _ => return none }
+        note(22);
+    }
+}
+= Q45801 7:14
+= Q34242 10:30
+
+error E = A | B;
+fn ask(k: u8) -> ?u8;
+fn note(k: u8);
+fn f(a: u8) -> void!E {
+    let v2 = 1 !> ask($) orelse { note(11); };
+}
+= Q25833 5:45
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn note(k: u8);
+fn f() -> ?u8 {
+    let v20 = 0 !> pick(1, $);
+    let v21 = v20 orelse return none;
+    match v20 { ok(v22) => note((v20 orelse 0)), none => return ((v20 orelse 0)) }
+    panic(.x);
+}
+= Q25829 5:19
+
+fn some(k: u8) -> ?u8!A;
+fn ask(k: u8) -> ?u8;
+fn f(a: u8) -> ?u8!auto {
+    let v1 = 1;
+    if false {
+        loop bound 2 {
+            let v3 = some(1) !> some !> ask |> ask;
+            let v4 = v1;
+            match v3 {
+                ok(v5) => { let v6 = v3; continue; },
+                none => {
+                    let v9 = v3;
+                    let v10 = match v9 { ok(v11) => 2, error.A | none => continue };
+                    let v12 = 0;
+                },
+                error(v8) => return v8
+            }
+            if false { return none; }
+            if v1 == 1 { break; }
+        } orelse { }
+    }
+    panic(.x);
+}
+= Q25803 7:45
+= Q45801 10:38
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn nap() waits;
+fn f() -> void!auto {
+    nap();
+    let v10 = 0 !> get;
+    nap();
+    defer { let v11 = v10; let v12 = v11 catch panic(.x); }
+}
+= auto f void
+= f(): nap() get(0)=0 nap() -> ok
+= f(): nap() get(0)=1 nap() -> ok
+= f(): nap() get(0)=error.A nap() -> panic.x
+= f(): nap() get(0)=error.B nap() -> panic.x
+
+fn pick(n: u8, k: u8) -> ?u8;
+fn f(a: u8) {
+    let v1 = pick(0, 1) !> pick(a, $);
+    while a < 1 bound 1 {
+        let v3 = v1 orelse 1;
+        let v4 = v1;
+        match v1 { ok(v5) => break, _ => return }
+    } orelse { }
+}
+= Q45801 3:14
+= Q45801 6:18
+
+fn ready() -> bool;
+fn only(k: u8) -> u8!A waits;
+fn note(k: u8);
+fn f() -> bool {
+    while 1 >= 0 bound 2 {
+        match (0 !> only) { ok(v4) => { break; }, error.A => panic(.x) }
+    } orelse { note(1); }
+    return ready();
+}
+= f(): only(0)=0 ready()=false -> false
+= f(): only(0)=0 ready()=true -> true
+= f(): only(0)=1 ready()=false -> false
+= f(): only(0)=1 ready()=true -> true
+= f(): only(0)=error.A -> panic.x
+
+error F = B | C;
+fn ask(k: u8) -> ?u8;
+fn give(r: ?u8, n: u8) -> u8;
+fn f(a: u8) -> ?u8!F {
+    errdefer { let v3 = ask(a); let v4 = give(v3, 1) |> give(none, $) within 2ms; _ = v4 catch 1; }
+    return error.C;
+}
+= Q34123 5:90
+
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+task f() {
+    let v4 = ask(0);
+    let v5 = hold(try ask(1), v4) |> hold($, none);
+}
+= Q45801 4:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> void!auto {
+    let v4 = ask(2);
+    let v5 = get(1) !> hold($, v4) catch (v4 catch 1);
+}
+= Q20324 7:46
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> void!auto {
+    defer { if a != 0 { panic(.x); } }
+    let v17 = ask(1);
+    let v18 = hold(try get(1), v17) |> hold($, none);
+}
+= Q45801 7:15
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> u8!auto {
+    for v12 in 0..2 { let v13 = ask(1); let v14 = get(1) !> hold($, v13) catch break; }
+    panic(.x);
+}
+= Q45801 6:33
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+task f() {
+    let v11 = ask(0);
+    let v12 = get(1) !> hold($, v11) catch return;
+}
+= Q45801 6:15
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f() -> void!E {
+    let v12 = ask(1);
+    let v13 = get(1) !> hold($, v12) catch 0;
+}
+= Q45801 6:15
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+task f() {
+    let v24 = ask(1);
+    errdefer note(v24 orelse 1);
+    let v25 = try get(1) !> hold($, v24);
+}
+= leaves f A | B
+= f(): ask(1)=0 get(1)=0 hold(0, 0)=0 -> ok
+= f(): ask(1)=0 get(1)=0 hold(0, 0)=1 -> ok
+= f(): ask(1)=0 get(1)=1 hold(1, 0)=0 -> ok
+= f(): ask(1)=0 get(1)=1 hold(1, 0)=1 -> ok
+= f(): ask(1)=0 get(1)=error.A note(0) -> error.A
+= f(): ask(1)=0 get(1)=error.B note(0) -> error.B
+= f(): ask(1)=1 get(1)=0 hold(0, 1)=0 -> ok
+= f(): ask(1)=1 get(1)=0 hold(0, 1)=1 -> ok
+= f(): ask(1)=1 get(1)=1 hold(1, 1)=0 -> ok
+= f(): ask(1)=1 get(1)=1 hold(1, 1)=1 -> ok
+= f(): ask(1)=1 get(1)=error.A note(1) -> error.A
+= f(): ask(1)=1 get(1)=error.B note(1) -> error.B
+= f(): ask(1)=none get(1)=0 hold(0, none)=0 -> ok
+= f(): ask(1)=none get(1)=0 hold(0, none)=1 -> ok
+= f(): ask(1)=none get(1)=1 hold(1, none)=0 -> ok
+= f(): ask(1)=none get(1)=1 hold(1, none)=1 -> ok
+= f(): ask(1)=none get(1)=error.A note(1) -> error.A
+= f(): ask(1)=none get(1)=error.B note(1) -> error.B
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f(a: u8) -> u8!auto {
+    within 5ms {
+        let v15 = ask(2);
+        errdefer note(v15 catch 1);
+        let v16 = try get(1) !> hold($, v15);
+        loop bound 2 { if a >= 1 { return error.B; } } orelse { note(a); }
+    } catch { note(25); }
+    return a;
+}
+= Q20324 9:27
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f() -> void!E {
+    let v17 = get(get(0));
+    let v18 = ask(v17);
+    errdefer note(v18 orelse 1);
+    let v19 = try get(1) !> hold($, v18);
+    errdefer { let v20 = ask(v17); let v21 = hold(rest(v19), v20); }
+    errdefer note(27);
+}
+= Q25802 8:19
+= Q25802 9:19
+= Q25802 12:30
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f(a: u8) -> void!E {
+    errdefer { let v3 = ask(0); let v4 = get(1) !> hold($, v3) catch panic(.x); }
+}
+= f(0): -> ok
+= f(1): -> ok
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn f() -> u8!auto {
+    let v12 = ask(ask(0));
+    let v13 = get(1) !> hold($, v12) catch panic(.x);
+    return get(1);
+}
+= Q25802 6:19
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f(a: u8) -> ?u8!auto {
+    let v2 = ask(1);
+    let v3 = match (hold((ask(1) orelse panic(.x)), v2) within 2ms) {
+        error.Timeout => 0,
+        ok(xv3) => xv3
+    };
+    let v4 = ask(2);
+    errdefer note(v4 orelse 1);
+    let v5 = try get(1) |> hold($, v4);
+    return none;
+}
+= Q25801 14:25
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn give(r: ?u8, n: u8) -> u8;
+fn f(a: u8) -> bool {
+    let v1 = ask(2);
+    let v2 = match (hold((get(1) orelse 0), v1) |> give(none, $) within 2ms) {
+        error.Timeout => (v1 orelse 1),
+        ok(xv2) => xv2
+    };
+    return a == 1;
+}
+= Q20324 8:34
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn rest(k: u8) -> u8 waits;
+fn hold(n: u8, r: ?u8) -> u8;
+fn show(r: ?u8);
+fn note(k: u8);
+fn f(a: ?u8) -> u8!auto {
+    show(a);
+    let v2 = ask(1);
+    errdefer note(v2 orelse 1);
+    let v3 = try get(1) !> hold($, v2);
+    let v4 = ask(v3);
+    let v5 = hold(rest(1), v4) within 2ms;
+    match v5 { ok(v6) => { }, _ => return (match 1 { 1 => 2, _ => 0 }) }
+    return v3;
+}
+= Q45801 13:14
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+task f() {
+    let v18 = ask(1);
+    let v19 = hold(hold((get(1) catch return error.A), v18), none) within 2ms;
+    let v20 = try v19;
+    let v21 = ask(2);
+    errdefer note(v21 orelse 1);
+    let v22 = try get(1) !> hold($, v21);
+}
+= Q45801 7:15
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f() -> u8!E {
+    let v4 = ask(1);
+    errdefer note(v4 orelse 1);
+    let v5 = try get(1) !> hold($, v4);
+    return v5;
+}
+= f(): ask(1)=0 get(1)=0 hold(0, 0)=0 -> 0
+= f(): ask(1)=0 get(1)=0 hold(0, 0)=1 -> 1
+= f(): ask(1)=0 get(1)=1 hold(1, 0)=0 -> 0
+= f(): ask(1)=0 get(1)=1 hold(1, 0)=1 -> 1
+= f(): ask(1)=0 get(1)=error.A note(0) -> error.A
+= f(): ask(1)=0 get(1)=error.B note(0) -> error.B
+= f(): ask(1)=1 get(1)=0 hold(0, 1)=0 -> 0
+= f(): ask(1)=1 get(1)=0 hold(0, 1)=1 -> 1
+= f(): ask(1)=1 get(1)=1 hold(1, 1)=0 -> 0
+= f(): ask(1)=1 get(1)=1 hold(1, 1)=1 -> 1
+= f(): ask(1)=1 get(1)=error.A note(1) -> error.A
+= f(): ask(1)=1 get(1)=error.B note(1) -> error.B
+= f(): ask(1)=none get(1)=0 hold(0, none)=0 -> 0
+= f(): ask(1)=none get(1)=0 hold(0, none)=1 -> 1
+= f(): ask(1)=none get(1)=1 hold(1, none)=0 -> 0
+= f(): ask(1)=none get(1)=1 hold(1, none)=1 -> 1
+= f(): ask(1)=none get(1)=error.A note(1) -> error.A
+= f(): ask(1)=none get(1)=error.B note(1) -> error.B
+
+error E = A | B;
+fn get(k: u8) -> u8!E waits;
+fn ask(k: u8) -> ?u8;
+fn hold(n: u8, r: ?u8) -> u8;
+fn note(k: u8);
+fn f() -> void!auto {
+    note(10);
+    let v1 = ask(0);
+    errdefer note(v1 orelse 1);
+    let v2 = try get(1) !> hold($, v1);
+    if v2 == 1 { errdefer note(1); }
+    errdefer {
+        let v3 = ask(0);
+        let v4 = hold((get(1) catch 0), v3) within 2ms catch (v3 orelse 1);
+    }
+}
+= auto f void!(A | B)
+= f(): note(10) ask(0)=0 get(1)=0 hold(0, 0)=0 -> ok
+= f(): note(10) ask(0)=0 get(1)=0 hold(0, 0)=1 -> ok
+= f(): note(10) ask(0)=0 get(1)=1 hold(1, 0)=0 -> ok
+= f(): note(10) ask(0)=0 get(1)=1 hold(1, 0)=1 -> ok
+= f(): note(10) ask(0)=0 get(1)=error.A note(0) -> error.A
+= f(): note(10) ask(0)=0 get(1)=error.B note(0) -> error.B
+= f(): note(10) ask(0)=1 get(1)=0 hold(0, 1)=0 -> ok
+= f(): note(10) ask(0)=1 get(1)=0 hold(0, 1)=1 -> ok
+= f(): note(10) ask(0)=1 get(1)=1 hold(1, 1)=0 -> ok
+= f(): note(10) ask(0)=1 get(1)=1 hold(1, 1)=1 -> ok
+= f(): note(10) ask(0)=1 get(1)=error.A note(1) -> error.A
+= f(): note(10) ask(0)=1 get(1)=error.B note(1) -> error.B
+= f(): note(10) ask(0)=none get(1)=0 hold(0, none)=0 -> ok
+= f(): note(10) ask(0)=none get(1)=0 hold(0, none)=1 -> ok
+= f(): note(10) ask(0)=none get(1)=1 hold(1, none)=0 -> ok
+= f(): note(10) ask(0)=none get(1)=1 hold(1, none)=1 -> ok
+= f(): note(10) ask(0)=none get(1)=error.A note(1) -> error.A
+= f(): note(10) ask(0)=none get(1)=error.B note(1) -> error.B

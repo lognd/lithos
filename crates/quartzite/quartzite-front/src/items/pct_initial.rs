@@ -3,7 +3,7 @@
 //! decimals, type-based (the stored scale is `10^-dec` of a fraction, so `pct<u8>` holds whole
 //! percents and `pct<u16>` two percent decimals): more written decimals is `R25009
 //! fixed_precision_lost` whatever the value, a value outside the interval is `R25001
-//! narrowing_without_mode`, a bare number is `Q25512 pct_literal_unitless`. A name or another
+//! narrowing_without_mode`, a bare number is `Q25512 percent_sign_missing`. A name or another
 //! form is left to the mid end, which refuses what it cannot build.
 
 use regolith_syntax::Span;

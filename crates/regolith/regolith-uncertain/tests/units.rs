@@ -90,7 +90,7 @@ fn angle_only_difference_is_angle_exponent_mismatch() {
         matches!(e, BandError::AngleExponentMismatch { .. }),
         "{e:?}"
     );
-    assert_eq!(e.code(), Some("R25314 angle_exponent_mismatch"));
+    assert_eq!(e.code(), Some("R25314 angle_unit_mismatch"));
 }
 
 #[test]

@@ -4,6 +4,8 @@ Up: [4. regolith](README.md) | Prev: [4.11 The diagnostic registry](4_11_diagnos
 
 Status: current
 
+Since 1.0: [21. The library: control](../../quartzite/1.0/21_library.md) goes before this text.
+
 CANON K28 places the specification of the control primitives here; galena ships none (galena 6.4 rule R5). The specification is the package `packages/std.control`: regolith-checked source holding the types, the update laws below as total functions over exact values, and their lifecycle defaults. **The package is the single source (decision N14-L364).** Quartzite does not keep a second implementation beside it: the device code is the lowering of this package's laws (quartzite s34.0), the kernel evaluates the same law text for proofs and constants, and the conformance corpus tests the lowering against the kernel evaluation of the law by the CANON K19 compare modes (fixed point `bitexact`; `f32` as below), not the agreement of two hand-written texts. A lowering conforms when, on every step, it computes the law below in the order stated.
 
 ## Types

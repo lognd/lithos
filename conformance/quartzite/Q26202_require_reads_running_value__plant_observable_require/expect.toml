@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q26202_require_reads_running_value__plant_observable_require/
+schema = 1
+code = "Q26202"
+slug = "require_reads_running_value"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "quartzite/1.0/18a_require.md"
+message_contains = []

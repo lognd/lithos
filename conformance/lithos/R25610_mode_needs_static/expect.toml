@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R25610"
+slug = "mode_needs_static"
+stage = 2
+emitter = "kernel(type_spine)"
+tier = "v0"
+section = "quartzite/1.0/04b_debounce_and_hyst.md"
+message_contains = []

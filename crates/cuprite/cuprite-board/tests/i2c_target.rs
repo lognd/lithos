@@ -1,6 +1,6 @@
 //! E10 `C51001 bus_conflict` from weighted address straps and the `i2c_target` reader (cuprite
 //! 7.3b, 7.5, decisions N14-L909, N14-L910): the 7-bit address is `addr` plus the weight of each
-//! `strap` pin held high; a bad `addr` or weight is `C53125 facet_value_out_of_range`, a string
+//! `strap` pin held high; a bad `addr` or weight is `C53125 value_out_of_range`, a string
 //! `addr` or a list `strap` is `R10201 syntax_unexpected`.
 
 use cuprite_board::{Compiled, compile_board};

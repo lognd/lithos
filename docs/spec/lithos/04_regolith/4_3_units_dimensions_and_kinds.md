@@ -11,7 +11,7 @@ Status: current
 | Base group | Bases | Note |
 |---|---|---|
 | SI | m, kg, s, A, K, mol, cd | rational exponents, so `V/sqrt(Hz)` is a dimension |
-| Angle | rad | a base like any other, never set to 1 (decision N14-L318); `Hz` has angle exponent 0, `rad/s` has +1, kind `torque` has -1; a mismatch is `R25314 angle_exponent_mismatch` |
+| Angle | rad | a base like any other, never set to 1 (decision N14-L318); `Hz` has angle exponent 0, `rad/s` has +1, kind `torque` has -1; a mismatch is `R25314 angle_unit_mismatch` |
 | Count | `Sa`, `count`, `cycles`, `levels`, `bit` | `Sa` is the sample base; `fs` is the view `1/ts`; `levels` counts logic levels, a dimensionless measure of combinational depth |
 | Extensible | registered per kernel version (`op`, `currency`) | a product may add a base through its table |
 
@@ -33,9 +33,9 @@ Status: current
 
 Rules:
 
-- **Absolutes do not scale, except on the ratio scale.** `2 * 80degC` and `80degC + 60degC` are errors (`R25303 absolute_in_delta_position`). Only differences of absolutes are deltas. An absolute temperature may stand in a multiplicative position (`*`, `/`, a power, the argument of an elementary function once dimensionless) only in `K`, whose offset is 0: `p * v / (n * r * t)` with `t` in `K`, `sigma * pow(t, 4)`; `degC` there is `R25303 absolute_in_delta_position` with fix-it `.to(K)`; the result has dimension `K` and no temperature kind. A sum of two absolutes is refused in every unit. Absolute pressure (offset 0) multiplies freely; a gauge pressure never multiplies (`R25302 gauge_absolute_mixed`) (decision N14-L319).
+- **Absolutes do not scale, except on the ratio scale.** `2 * 80degC` and `80degC + 60degC` are errors (`R25303 point_and_difference_mixed`). Only differences of absolutes are deltas. An absolute temperature may stand in a multiplicative position (`*`, `/`, a power, the argument of an elementary function once dimensionless) only in `K`, whose offset is 0: `p * v / (n * r * t)` with `t` in `K`, `sigma * pow(t, 4)`; `degC` there is `R25303 point_and_difference_mixed` with fix-it `.to(K)`; the result has dimension `K` and no temperature kind. A sum of two absolutes is refused in every unit. Absolute pressure (offset 0) multiplies freely; a gauge pressure never multiplies (`R25302 gauge_absolute_mixed`) (decision N14-L319).
 - **Equal dimension and kind compare.** Units whose dimension and kind match compare and add after exact scaling: `V/ohm` against `mA`, `V*A` against `W`. Unequal dimensions in a sum or comparison are `R25301 kind_mismatch`, printed with both exponent vectors (every kind fixes its dimension; decision Q286).
-- **No bare kind-ambiguous types.** `Hz` alone as a type is `R20102 kind_ambiguous_type`; write `[Hz]<u32>` or `[rad/s]<f32>` with the kind explicit. An angle without a unit is `R20103 angle_untyped`; a rotation without a representation is `R20104 rotation_representation_missing`.
+- **No bare kind-ambiguous types.** `Hz` alone as a type is `R20102 unit_without_number`; write `[Hz]<u32>` or `[rad/s]<f32>` with the kind explicit. An angle without a unit is `R20103 angle_untyped`; a rotation without a representation is `R20104 rotation_representation_missing`.
 - **Angle never mixes with a dimensionless value (owner decision N14-L318).** `rad` is a base, so `1rad + 0.5`, a comparison of an angle with a ratio, and an angle passed where a dimensionless value is expected (an emissivity, a gain) are `R25301 kind_mismatch`. `sin`, `cos` and `tan` take an angle; `exp` and `ln` take a dimensionless value; `atan2` returns an angle. `.value_in(rad)` is the explicit exit.
 - **Inverse functions and powers (decision N14-L386, the power spelling amended by N14-L400: a power is the call `pow(x, e)`, and `^` is bitwise xor, 3.2; values in 4.7).**
 
@@ -49,7 +49,7 @@ Rules:
   | `root(x, n)`, `n` an odd positive integer literal | any dimension | dimension `dim(x) / n` |
 
   An exact angle result is `r * pi rad`, so `.to(deg)` and `.to(rev)` stay exact. `atan(3V)`, `tan(0.5)` and a mismatched `atan2` pair are `R25301 kind_mismatch` (fix-its `atan2(y, x)`, `0.5rad`); a dimensioned base under a non-constant exponent is `R25301 kind_mismatch` with the fix-it `pow(x / 1V, g)` or `pow(x.value_in(V), g)`, so the product of `S_max` to the power `1 - g` and `S_a` to the power `g` is written `S_max * pow(S_a / S_max, g)`. A non-integer exponent needs `x >= 0` proved (`x > 0` for a negative exponent), else `R25414 operand_outside_domain`; `sqrt(x)` is `pow(x, 1/2)`.
-- **Angle exponents are checked.** An angular rate passed where a cyclic frequency is expected (or the reverse) is `R25314 angle_exponent_mismatch`; an operation that drops the exponent (`rpm * m` against `m/s`) is `R25304 angle_exponent_lost`, whose fix-it is `.tangential(r)`, the regolith call that consumes one radian explicitly (CANON K22).
+- **Angle exponents are checked.** An angular rate passed where a cyclic frequency is expected (or the reverse) is `R25314 angle_unit_mismatch`; an operation that drops the exponent (`rpm * m` against `m/s`) is `R25304 angle_exponent_lost`, whose fix-it is `.tangential(r)`, the regolith call that consumes one radian explicitly (CANON K22).
 - **One Fourier convention.** The continuous-time transform is defined in `Hz` (`exp(-j*2*pi*f*t)`). No product defines another (4.9 `lti`, Transforms).
 - **Prefixes and the symbol list.** The symbols the front ends resolve are listed in `registry/units.tsv` (symbol, kind, prefix family); units.toml contains at least them. SI prefixes `y z a f p n u m k M G T P` apply to a symbol of family `si`, binary prefixes `Ki Mi Gi Ti` to `bit` and `B`; there is no `c`, `d`, `da` or `h` prefix (`cm` is a whole symbol; `d` is the day and the delta marker). A whole symbol shadows its prefix split (`min`, `cd`, `dB`, `mil`), so no symbol has two readings.
 - **Prefixes are case-sensitive; time units are fixed.** `mohm` is milliohm and `Mohm` megaohm, `mV` millivolt and `MV` megavolt; the case decides and a wrong case is a unit error (`R25313 unit_unknown`, or `R25301 kind_mismatch` at the use), never a coercion. The time units are `ns us ms s min h d` with `d` exactly 86400 s; `m` is never a minute.
@@ -67,4 +67,4 @@ const dt = 85degC - 60degC;                     // 25K (delta)
 require margin: t_max + 5K <= 90degC;           // delta + absolute is the one mixed form; 5K is a difference by the other operand
 ```
 
-Expected diagnostics: none. Writing `p_tank + 101.3kPa` would be `R25302 gauge_absolute_mixed`; writing `85degC + 60degC` would be `R25303 absolute_in_delta_position`.
+Expected diagnostics: none. Writing `p_tank + 101.3kPa` would be `R25302 gauge_absolute_mixed`; writing `85degC + 60degC` would be `R25303 point_and_difference_mixed`.

@@ -232,7 +232,7 @@ class Matcher:
         if m:
             w = WORD.match(text, s0).group(0)
             want = near_miss(w, self.tables.get(m.group(1)) or set(), guesses.get(m.group(1), {}))
-            if want: return ('R10212 keyword_near_miss', s0, f'`{w}` is not a word of this product here. Did you mean ' + ' or '.join(f'`{x}`' for x in want.split(' or ')) + '?')
+            if want: return ('R10212 word_misspelt', s0, f'`{w}` is not a word of this product here. Did you mean ' + ' or '.join(f'`{x}`' for x in want.split(' or ')) + '?')
             return ('R10201 syntax_unexpected', s0, f'unexpected `{w}`; expected a registered {m.group(1).lower()} word.')
         code = re.match(r'(R\d{5} [a-z_]+)', note).group(1)
         ws = list(WORD.finditer(text, s0, e0))

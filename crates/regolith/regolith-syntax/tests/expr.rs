@@ -126,13 +126,13 @@ fn R10103_unit_bare_si_prefix__accept() {
 }
 
 #[test]
-fn R10104_unit_compound_suffix__refuse() {
+fn R10104_unit_without_brackets__refuse() {
     refuse("let a = 400mm^2;", QZ, "R10104", 1, 12);
     refuse("let q = 0.5L/s;", QZ, "R10104", 1, 12);
 }
 
 #[test]
-fn R10104_unit_compound_suffix__accept() {
+fn R10104_unit_without_brackets__accept() {
     accept("let a = 400[mm^2];\nlet q = 0.5[L/s];\nlet h = 5mm/2;", QZ);
 }
 
@@ -190,14 +190,14 @@ fn R10204_keyword_foreign__accept() {
 }
 
 #[test]
-fn R10205_precedence_undefined_between_groups__refuse() {
+fn R10205_brackets_missing__refuse() {
     refuse("let x = a and b or c;", QZ, "R10205", 1, 17);
     refuse("let x = a & b == c;", QZ, "R10205", 1, 9);
     refuse("require a implies b until c;", QZ, "R10205", 1, 21);
 }
 
 #[test]
-fn R10205_precedence_undefined_between_groups__accept() {
+fn R10205_brackets_missing__accept() {
     accept("let x = (a and b) or c;\nlet y = (a & b) == c;", QZ);
 }
 
@@ -212,18 +212,18 @@ fn R10206_comparison_chained__accept() {
 }
 
 #[test]
-fn R10207_operator_whitespace_asymmetric__refuse() {
+fn R10207_blanks_uneven__refuse() {
     refuse("let x = a -b;", QZ, "R10207", 1, 11);
     refuse("let x = a* b;", QZ, "R10207", 1, 10);
 }
 
 #[test]
-fn R10207_operator_whitespace_asymmetric__accept() {
+fn R10207_blanks_uneven__accept() {
     accept("let x = a - b;\nlet y = a*b;\nlet z = -1V;", QZ);
 }
 
 #[test]
-fn R10207_operator_whitespace_asymmetric__unary_tilde_accept() {
+fn R10207_blanks_uneven__unary_tilde_accept() {
     // prefix `~` (grammar `unary`) after a clause word is not a binary operator (X8)
     accept("fn f(a: u8) -> u8 {\n    return ~a;\n}\n", QZ);
     accept(
@@ -268,12 +268,12 @@ fn R10210_argument_positional_after_named__accept() {
 }
 
 #[test]
-fn R10212_keyword_near_miss__refuse() {
+fn R10212_word_misspelt__refuse() {
     refuse("tsak blink { }", QZ, "R10212", 1, 1);
 }
 
 #[test]
-fn R10212_keyword_near_miss__accept() {
+fn R10212_word_misspelt__accept() {
     accept("task blink { }", QZ);
 }
 
@@ -343,7 +343,7 @@ fn R10201_syntax_unexpected__tight_lt_accept() {
 }
 
 #[test]
-fn R10207_operator_whitespace_asymmetric__uneven_lt_unchanged() {
+fn R10207_blanks_uneven__uneven_lt_unchanged() {
     refuse("let x = i <n;", QZ, "R10207", 1, 11);
     refuse("let x = i< n;", QZ, "R10207", 1, 10);
     assert_eq!(codes("let x = i< n;", QZ), ["R10207"]);

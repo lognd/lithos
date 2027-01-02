@@ -59,7 +59,7 @@ type ProductRow<'a> = (&'a str, Option<&'a str>, (String, u32, u32));
 /// A dependency as `(name, version, path, (file, line, col))`.
 type DepRow<'a> = (&'a str, &'a str, Option<&'a str>, (String, u32, u32));
 
-// Row 41 (E3; 10.2: an unknown key is `M00104 argument_unresolved` naming the nearest keys; plan D2: one
+// Row 41 (E3; 10.2: an unknown key is `M00104 word_unknown` naming the nearest keys; plan D2: one
 // diagnostic, no cascade into a missing `members`).
 
 #[test]
@@ -74,10 +74,7 @@ fn unknown_key_is_m00104() {
     // The key at its first character (10.1 Spans): line 6 of the example.
     assert_eq!(span, Some(("lithos.toml".to_owned(), 6, 1)));
     let printed = text(&ds[0]);
-    assert!(
-        printed.starts_with("M00104 argument_unresolved"),
-        "{printed}"
-    );
+    assert!(printed.starts_with("M00104 word_unknown"), "{printed}");
     assert!(
         printed.contains("members"),
         "the nearest name is printed: {printed}"
@@ -104,10 +101,7 @@ fn a_missing_required_key_is_m00125_naming_the_line_to_add() {
     assert_eq!(code, "M00125");
     assert_eq!(span, Some(("lithos.toml".to_owned(), 1, 1)));
     let printed = text(&ds[0]);
-    assert!(
-        printed.starts_with("M00125 manifest_incomplete"),
-        "{printed}"
-    );
+    assert!(printed.starts_with("M00125 project_invalid"), "{printed}");
     assert!(printed.contains("`edition`"), "names the key: {printed}");
     assert!(
         fix(&ds[0]).contains("edition = \"0.1\""),
@@ -314,7 +308,7 @@ fn a_member_manifest_without_its_package_keys_is_m00125() {
     assert!(ds.iter().all(|d| place(d).0 == "M00125"), "{ds:?}");
     assert_eq!(place(&ds[0]).1, Some((rel.to_owned(), 1, 1)));
 
-    // A key outside the 10.2 package grammar is `M00104 argument_unresolved`, nearest name printed.
+    // A key outside the 10.2 package grammar is `M00104 word_unknown`, nearest name printed.
     let ds =
         read_package(rel, src.replacen("products", "product", 1).as_bytes()).expect_err("refused");
     assert_eq!(ds.len(), 1, "{ds:?}");

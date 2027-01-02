@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34301"
+slug = "watch_time_too_short"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:48"
+message_contains = ["blink"]
+witness = {}
+[accept]
+allow = []

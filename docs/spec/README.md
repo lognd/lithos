@@ -61,8 +61,10 @@ docs/spec/          (named handoff/ in older documents)
   CODES.md         every diagnostic code: <code> <slug> | emitter | stage/family | owning section
   lithos/          umbrella and regolith kernel: 00_README.md, chapters 01, 02, 03, 04, 10, 11, 13, 14, registry/
   quartzite/       quartzite sections s00-s41 in parts 00_front .. 08_appendices, cards/
+  quartzite/1.0/   the compact reference of the release 1.0: a page there goes before every older text on its topic
   galena/          galena chapter 6, one file per section 6.1-6.16, cards/
   cuprite/         cuprite chapter 7, one file per section 7.1-7.22, cards/
+  cuprite/1.0/     the same for boards
   hematite/        hematite specification in three parts (sections 0-19, appendices A-C), cards/
   fluorite/        fluorite specification in three parts (sections 0-13, appendices), cards/
 ```

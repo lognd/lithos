@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10104_unit_without_brackets/
+schema = 1
+code = "R10104"
+slug = "unit_without_brackets"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:17"
+message_contains = ["bare suffix"]
+witness = {}
+[accept]
+allow = []

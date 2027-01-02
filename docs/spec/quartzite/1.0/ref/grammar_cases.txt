@@ -1,0 +1,1836 @@
+# Accepted and refused lines for the productions of 02_grammar.md. Format and check: grammar_random.py --check.
+# `[start: production]`: the start rule reads a `+` line to its end through that production and refuses a `-` line.
+
+# ---- items of a program ----
+[item: use]
++ use std.control.{pid, lowpass};
++ use filters.{Biquad,};
+- use filters;
+- use std.control.pid;
+- use std.control.*;
+- use std.control.{};
+- use std::control::pid;
+- use std.control as c;
+
+[item: netlist]
++ use cuprite:sensor_board@b.board_netlist as board;
+- use cuprite:sensor_board.board_netlist as board;
+- use cuprite:sensor_board@b.board_netlist;
+
+[item: policy]
++ policy { ..std.policy, waivers: 1 }
++ policy { input.bounce: ..=10ms, release.bench: optional assumed("no board on the bench", expires: 2027-06), }
+- policy { waivers: 1 startup.identity: check }
+- policy { }
+- policy { release.bench: optional assumed("no board on the bench") }
+- policy { release.bench: optional assumed(expires: 2027-06) }
+- policy { release.bench: optional assumed("no board", expires: 2027-13) }
+- policy strict { waivers: 1 }
+- policy { waivers: 1 assumed("one is left", expires: 2027-00) }
+- policy { waivers: 1 assumed("one is left", expires: 2027-06,) }
+- policy { waivers: 1 assumed("", expires: 2027-06) }
+- policy { waivers: 1 assumed("one is left", expires: 2027-13-01) }
+- policy { waivers: 1 assumed("one is left", expires: 2027-99) }
+- policy { waivers: 1 assumed("one is left", expires: 2027-20-20) }
+
+[item: runtime]
++ runtime { ..board.runtime }
++ runtime { tick: periodic(board.tim6, at: 1kHz), stack: 4KiB, idle: wfi }
+- runtime { tick = board.tim6 }
+- runtime { ..board.runtime; idle: wfi }
+- runtime { idle: wfi, ..board.runtime }
+- runtime ..board.runtime;
+- runtime { }
+- runtime {}
+- runtime { ..a.runtime, ..b.runtime }
+- runtime { idle: wfi, tick: t, ..a.runtime }
+- runtime { ..a.runtime, idle: wfi, ..b.runtime }
+
+[item: budget]
++ budget { flash: 8KiB, ram: 1KiB, stack: 512B }
+- budget { flash 8KiB }
+- budget flash: 8KiB;
+- budget { }
+- budget {}
+- budget { flash: 8KiB, ..std.budget }
+
+[item: let]
++ let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
++ let (tx, rx) = uart.split();
+- let x = ;
+- let x;
+- let tim1 = board.tim1.claim(count: .center, 20kHz);
+- let mut x = 3;
+- let imu = board.i2c1.part(bno055) on .init_error -> degrade;
+- let uart = board.usart1.claim(baud: 115_200, .n81);
+
+[item: fuses]
++ fuses { clock: crystal, bod: 2.7V }
+- fuses clock: crystal;
+- fuses { }
+
+[item: const]
++ const steps: [4]pct<u16> = [0%, 5%, 25%, 100%];
++ pub const period = 500ms;
+- const steps = ;
++ const n = if big { 8 } else { 4 };
++ const n = match rev { .a => 8, .b => 4 };
++ const n: u8 = slot(3) orelse 0;
++ const n = if a { 1 } else if b { 2 } else { 3 };
++ const n = root(7) catch 0;
+- const n = big ? 8 : 4;
+- const int steps = 4;
+- const Period = 500ms;
+- pub let period = 500ms;
+
+[item: layout]
++ layout Status: u8 { low: bool, mode: Mode, _: u5 }
++ layout ImuBurst: be { gyro: [3]i16, accel: [3]i16 }
+- layout Settings: le version 1 store two_slot { kp: u16 }
++ layout LowpassState<Q> { y: Q, primed: bool }
++ layout RateCfg<U> { up: [U/s], down: [U/s] }
+- layout Status: u8 { low, _: u7 }
+- layout status { low: bool }
+- layout Status { low: bool; full: bool; }
+- layout Status { low: bool full: bool }
+- layout Status { }
++ layout Setup { in: u8, loop: u16, match: bool }
+- layout Setup { In: u8 }
+- layout Log_Row { at: u32 }
+- layout P { a: u8 b: u8, c: u8 }
+- layout P { a: u8, b: u8 c: u8 }
+- layout ImuBurst: be { gyro: [3]i16 accel: [3]i16 }
+- layout P { a: []u8 }
+- layout Status: u8 { low: bool full: bool _: u6 }
+
+[item: enum]
++ enum Mode: u2 { off, armed, failsafe = 3 }
+- enum Mode { off; armed }
++ enum Drive { manual, auto, static }
++ enum Op { and, or, not }
++ enum Dir: u1 { in, out }
++ enum Kind: u2 { none = 0, one = 1 }
++ enum Door { lock, unlock }
+- enum Mode { Off, Armed }
+- enum Valve_State { open, closed }
+- enum Mode = off | armed;
+- enum Mode { off armed }
+- enum Mode { off = 3V, armed }
+- enum Mode { off = 0.5 }
+- flags Faults: u8 { over, under }
+
+[item: errors]
++ error LinkError = Timeout | Crc;
+- error LinkError = ;
+- error LinkError { Timeout, Crc }
+- error LinkError = timeout;
+- error Link_Error = Timeout;
+- error LinkError = Time_Out;
+
+[item: unit]
++ unit dps = deg/s;
++ unit gee = 9.80665[m/s^2];
+- unit gee = 9.80665 m/s^2;
++ unit rate = 1/s;
+- unit dps;
++ unit per_volt = 1/V;
++ unit slope = 1/(V*s);
++ unit sq = 1/s^2;
++ unit per_m = 1*m^-1;
+
+[item: fn]
++ fn mean(a: u8, b: u8) -> u8 { return (a + b) / 2; }
++ fn upto<T>(x: T, hi: T) -> T { if x > hi { return hi; } return x; }
++ fn on_edge(e: event) inside interrupt { e.signal(); }
++ pub fn crc(bytes: &[]u8) -> u16;
++ fn get(k: u8) -> u8!Timeout waits;
++ fn drain() waits;
++ fn save(k: u8) -> void!FlashError waits to its end;
+- fn save(k: u8) -> void!FlashError waits to the end;
+- fn get(k: u8) -> u8 waits { return 1; }
+- fn get(k: u8) waits -> u8;
++ fn number<T>(text: &[]u8, T) -> T!BadNumber { return error.BadNumber; }
++ fn ramp<U>(x: U, const cfg: RateCfg<U>, st: &mut RateState<U>) -> U { require moves: cfg.up > 0[U/s]; return x; }
+- fn mean(a, b) -> u8 { return a; }
+- fn mean(u8 a) -> u8 { return a; }
+- fn mean(a: u8) -> u8 { return 1 }
+- fn mean(a: u8) -> u8 { a / 2 }
+- fn on_edge(e: event) inside thread { e.signal(); }
+- const fn mean(a: u8) -> u8 { return a; }
+- fn mean(const u8) -> u8 { return 1; }
+- fn mean(in: u8) -> u8 { return 1; }
+- fn mean(a: u8, not: u8) -> u8 { return a; }
+- fn mean(const for: u8) -> u8 { return 1; }
+- fn wait(for: s<u16>) { }
+- fn on_edge(match: event) inside interrupt { }
++ fn fire(s: &mut OneShot[Armed -> _], for: s<u16>) -> void!Broken waits to its end;
++ fn between(in: u8, not: u8) -> bool;
++ fn scale(const in: u8) -> u8;
++ fn claim(t: Timer, break: BreakAction) -> Motor waits;
++ fn emit(const: u8) { put(const); }
++ fn half(const: u8) -> u8 { return const / 2; }
+- fn emit(x: [U/s] +/- auto) { }
++ fn emit(const: [4]u8, n: u8) { }
++ fn emit(a: u8, const: u8) { }
++ fn emit(const: &[]u8) -> u8;
++ fn slope(x: V) -> [V/s] { return x / 1ms; }
+- fn emit(x: []u8) { }
+
+[item: task]
++ task blink(led: Pin[Output]) { static on: bool = false; on = not on; led.set(on); }
+- task blink { }
+- task blink(led) { }
+- task blink(in: Pin[Output]) { }
+- task blink(led: Pin[Output]) { led.set(true) }
+- task blink(led: Pin[Output]) -> u8 { }
+- task blink(led: Pin[Output]) every 500ms { led.set(true); }
++ task emit(const: u8) { }
+
+[item: shared]
++ shared mode: Mode = .off;
++ shared errs: u16 sat = 0;
++ shared fix: Fix age ..=200ms;
++ shared q: queue<u8, 64>;
+- shared mode: Mode;
+- shared mode = 0;
+- shared fix: Fix = Fix(alt: 0) age ..=200ms;
+- shared q: queue<u8, 64> = 0;
+- shared errs: u16 wrap = 0;
+- shared q: queue<u8, 64> = .empty;
+- shared q: queue<u8, 64> sat = 0;
+- shared log: queue<Row, 8> age ..=1s;
+- shared q: queue<Msg, 4> = none;
+- shared buf: []u8 = .zero;
+
+[item: event]
++ event launch;
+- event launch: bool;
+- event launch, land;
+
+[item: run]
++ run blink(board.led) every 500ms budget 20us;
++ run monitor(batt) every 1s deadline 100ms budget 1ms on .error -> count(errs, consecutive: 5, then: panic);
++ run console(tx) background;
+- run blink(board.led) every;
+- run blink(board.led);
+- run blink every 500ms budget 20us;
+- run blink(board.led) every 500ms every 600ms;
+- run blink(board.led) budget 20us every 500ms;
+- run blink(board.led) every 500ms startup 1s;
+- run console(tx) background budget 1ms;
+- run blink(board.led) every 500ms on .fault -> restart;
++ run read(imu) every 5ms on .error -> ignore;
++ run read(imu) every 5ms on .error -> panic;
++ run read(imu) every 5ms on .error -> count(errs);
++ run read(imu) every 5ms on .error -> ignore(consecutive: 5, then: panic);
+- run read(imu) every 5ms on .error -> restart;
+- run read(imu) every 5ms on .error -> reset_system;
+- run read(imu) every 5ms on .error -> count;
+- run read(imu) every 5ms on .error -> count(errs, consecutive: 5);
+- run read(imu) every 5ms on .error -> count(errs, then: panic, consecutive: 5);
+- run a();
+- run blink(board.led) deadline 5ms;
+- run blink(board.led) budget 20us;
+- run blink(board.led) on .error -> count(errs);
+
+[item: arrow]
++ board.btn.falling -> on_btn(pressed) every >= 5ms budget 2us;
++ adc1.eos -> run current(ia, pwm) deadline 40us budget 18us;
++ board.btn.falling -> pressed;
++ board.adc1.data -> samples: ring<u16, 64>;
++ samples.part -> run eat(samples) deadline 900us budget 200us;
+- board.btn.falling -> ;
+- board.btn.falling -> on_btn(pressed) every 5ms;
+- board.adc1.data -> samples: ring<u16, 64> { half -> pack; };
+- run eat(samples) -> samples.part;
+- board.btn.falling -> on_btn(pressed) budget 2us on .error -> ignore;
++ adc1.eos -> current(ia);
++ board.btn.rising -> up.handle(x) budget 2us;
++ board.btn.falling -> run on_btn(x) every >= 5ms deadline 1ms budget 20us;
+- board.btn.falling -> run on_btn(x) budget 20us deadline 1ms;
+- board.btn.falling -> on_btn(x) budget 2us every >= 5ms;
+
+[item: watchdog]
++ watchdog board.iwdg every 250ms startup 1.5s window 50% { watch control; }
++ watchdog board.iwdg every 250ms startup 1.5s { watch control; watch console within 10s assumed("reads a terminal", expires: 2027-06); }
+- watchdog board.iwdg every 250ms startup 1.5s { }
+- watchdog board.iwdg every 250ms { watch control; }
+- watchdog board.iwdg every 250ms startup 1.5s { watch control, watch console }
+- watchdog board.iwdg { watch control; }
+- watchdog board.iwdg every 250ms startup 1.5s window 50% { }
+- watchdog board.wdt every 2s startup 8s { }
+- watchdog board.wdt every 1s startup 2s window 25% { }
+- watchdog w every 100ms startup 1s { }
+
+[item: mode]
++ mode pad entry { on .launch -> flight; }
++ mode flight { stops [report]; arms [sq_a, sq_b]; idle: sleep(stop2); on .landed -> pad; }
+- mode pad entry { on launch -> flight; }
+- mode flight { stops report; }
+- mode flight { on .landed -> pad, }
+- mode flight case pm.run { }
+
+[item: require]
++ require dc_gain: h_s.gain() > 2;
++ require fires_armed: fire implies armed and ready;
+- require h_s.gain() > 2;
+- require r: always a;
+- require r: a implies b implies c;
+- require r: x > 2 evidence sweep;
+
+[item: foreign]
++ extern "C" lib "filter/fir.o" { fn fir_q15(x: &[]i16) -> i16 budget 20us stack 64B assumed("64 samples took 9us on the bench", expires: 2027-12); }
++ extern "C" lib "filter/fir.o", "filter/libgcc.a" { fn reset() budget 1us stack 8B assumed("ten lines", expires: 2027-12); fn step(x: i16) -> i16 budget 2us stack 16B assumed("ten lines", expires: 2027-12); }
++ extern "C" lib "filter/fir.o" { fn fir_q15(in: &[]i16, out: &mut []i16) budget 20us stack 64B assumed("64 samples took 9us on the bench", expires: 2027-12); }
+- extern "C" lib "filter/fir.o" { fn fir_q15(x: &[]i16) -> i16 budget 20us assumed("9us on the bench", expires: 2027-12); }
+- extern "C" lib "filter/fir.o" { fn fir_q15(x: &[]i16) -> i16 budget 20us stack 64B; }
+- extern "C" lib "filter/fir.o" { fn fir_q15(x: &[]i16) -> i16 stack 64B budget 20us assumed("9us on the bench", expires: 2027-12); }
+- extern "C" lib "filter/fir.o" { }
+- extern "C" { fn fir_q15(x: &[]i16) -> i16 budget 20us stack 64B assumed("9us on the bench", expires: 2027-12); }
+- extern "C" fn fir_q15(x: &[]i16) -> i16;
+
+[program: attribute]
++ #[place(sram2)] shared buf: [64]u16 = .zero;
++ #[allow(comparison_known, "kept for the next part", expires: 2027-01-31)] fn f(a: u8) -> bool { return a >= 0; }
+- #[inline] fn f() { }
+- #![profile(bringup)]
+- #[allow(comparison_known)] fn f() { }
+- #[place(sram2)]
+
+# ---- tests ----
+[item: probe]
++ probe rises: board.led.rose();
++ probe launches: launch;
+- probe board.led.rose();
+- probe rises: board.led.rose
+
+[item: test]
++ test toggles { duration 2s; expect rises: count(led) in 2..=3; }
++ test later skip assumed("no model yet", expires: 2027-06) { duration 2s; }
++ test idle skip assumed("no source yet", expires: 2027-06) { duration 1s; }
+- test toggles { expect rises: count(led) in 2..=3; }
+- test toggles for blinky runs [sim] { duration 2s; }
+- test toggles for blinky { duration 2s; }
+- test later for blinky skip assumed("no model yet", expires: 2027-06) { duration 2s; }
+- test idle for blink { duration 5s; expect low: count(led) in 0..=0; }
+- test idle for blink runs [sim] skip assumed("no model yet", expires: 2027-06) { duration 2s; }
+- test toggles runs [sim] { duration 2s; }
+- test toggles { duration 2s; seed 1; }
+- test toggles { expect rises: count(led) in 2..=3; duration 2s; }
+- test later skip { duration 2s; }
+
+[drive: drive]
++ drive board.vbat: 3.7V;
++ drive refs.iq: step(0A -> 5A, at: 1ms), ramp(5A -> 0A, over: 10ms);
++ drive board.rx: text("on\r\n", 115_200, at: 20ms);
++ drive board.btn: pulse(closed, at: 5ms, for: 40ms);
+- drive board.vbat = 3.7V;
+- drive refs.iq: step(0A, 5A, at: 1ms);
+- drive board.btn: pulse(closed, for: 40ms, at: 5ms);
+
+[fault: fault]
++ fault board.sda1: stuck_low at 20ms for 20ms;
++ fault board.imu: absent;
+- fault board.sda1 stuck_low;
+- fault board.sda1: stuck_low for 20ms at 20ms;
+
+[expect: expect]
++ expect said: text(board.tx, 115_200) == "hello, world\n" within 1500ms;
++ expect off: count(fires) in 0..=0 within 1s after launch;
++ expect settles: i_dq.d in 4.5A..=5.5A after 3ms;
++ expect armed: mode == .armed within 1s;
++ expect half: mix4(0V, 0V) == 50%;
++ expect all: mix4 matches table("mix4.csv");
++ expect clamp: holds(board.vbus_clamp);
+- expect count(fires) in 0..=0;
+- expect off: count(fires) == 0;
+- expect half: mix4(0V, 0V) ==50%;
+- expect armed: mode== .armed;
+- expect said: text(board.tx, 115_200)== "hello\n";
+- expect off: i_dq.d < 5A;
+- expect off: count(fires) in 0..=0 aftr 20ms;
+- expect all: mix4 gives table("mix4.csv");
+
+[item: bringup]
++ test bringup board { step blink observe "the LED blinks once a second"; step period measure "time of 20 blinks" in 19.8s..=20.2s; }
+- test bringup board { }
+- test bringup board { step blink observe; }
+- test bringup board { step blink observe "it blinks" { } }
+- test bringup for board { step blink observe "it blinks"; }
+- test bringup { step blink observe "it blinks"; }
+
+# ---- statements ----
+[statement: let]
++ let v = batt.read() catch return;
++ let n: u8 = 3;
++ let hold = 3;
++ let every = 5ms;
++ let (ch, buf, _) = t.cancel();
++ let (ch, buf, _,) = t.cancel();
+- let (ch,) = t.cancel();
+- let v == 3;
+- let myVar = 1;
+- let error E = 3;
+- let match = 3;
+- let x: u8;
+- let (a, b);
+- let done: bool;
+- let m: Mode;
+- let try = 3;
+- let or = a;
+
+[statement: var]
++ var n: u8 sat = 0;
++ var sum = 0;
+- var n: u8;
+- var n sat = 0;
+- u8 n = 0;
+- var loop = 0;
+
+[statement: static]
++ static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
++ retained flights: u32 = 0;
++ static st: PidState<A<i16>> = .zero on [mode.drive.entry, .disarm] -> init;
++ #[place(sram2)] static h: [8]u16 = .zero;
+- static on = false;
++ static n: u8 = if big { 8 } else { 4 };
++ static st: PidState<Duty> = .zero on [mode.drive.entry, mode.test.entry,] -> init;
+- static n: u8 = 0 on [mode.drive.entry];
+- static n: u8 = 0 -> init;
++ static n: u8 = 3 on [.arm] -> init;
+- static low: bool hyst(on: hi < 3100mV) = false;
+- static st: PidState<A<i16>> = .zero on mode.drive.entry -> init;
+- retained static flights: u32 = 0;
+- state on: bool = false;
++ static n: u8 = 0 on [mode.drive.entry] -> init;
++ static n: u8 = 0 on [mode.a.entry, mode.b.entry] -> init;
+- static n: u8 = 0 on [mode.drive] -> init;
+- static n: u8 = 0 on [.arm, mode.drive] -> init;
+
+[statement: store]
++ n +|= 1;
++ a[i] = b.x;
++ x[7:4] = 3;
++ _ = r.lost;
+- 3 = a;
+- f() = a;
+- n =+ 1;
+- a, b = b, a;
+- n++;
+- f(x).y = 1;
+- a[i]() = 1;
+- "x" = y;
+- n |= 1;
+
+[statement: if]
++ if n == 0 { led.set(true); } else if n > 5 { led.set(false); } else { n = 0; }
+- if n == 0 led.set(true);
+- if n = 0 { led.set(true); }
+- if n == 0 { led.set(true) }
+- if n == 0 { } elif n > 5 { }
+- if n == 0 && m == 0 { }
+- if n == 0 { f() } else { g() };
++ if up { go(); } else { stop(); }
++ if a > b { } else if a < b { } else { }
++ if x in 0..5 { n = 1; } else { n = 2; }
++ if b { } else { if c { } else { } }
+- if up { 1 } else { 2 };
+- if a { b } else if c { d } else { e };
+- if a { f() } else if b { g() } else { h() };
+- if a { return; } else { 1 };
+- if a { b } else if c { return; } else { d };
+- if x > hi { go(); } else stop();
+
+[statement: match]
++ match k.read() { ok(v) => show(v), error.Timeout | error.Crc => { bad += 1; }, none => return, }
++ match n { 0 => stop(), 1..=9 | 20 => go(n), 'a' => step(), _ => {} }
+- match n { }
+- match n { 0 => stop(); _ => go(); }
+- match n { 0: stop(), _: go() }
++ match f.erase(3) { ok => done(), error.Protected => stop(), error(e) => { last = e; } }
+- match k.read() { ok(v) => show(v), Err(e) => log(e) }
+- match n { case 0 => stop() }
++ match n { 0..=9 => a(), _ => b() }
++ match c { 'a'..='z' => a(), _ => b() }
++ match n { 0 | 5..10 => a(), _ => b() }
++ match t { -40degC..=0degC => cold(), _ => warm() }
+- match n { 0 => stop(); _ => go() }
+- match k.read() { ok(v) => f(v); none => g() }
+- match n { 0 => { }; _ => { } }
+- match m { .a => a(), .b => b(); _ => c() }
+- match n { 1 => a(); 2 => b(); _ => c() }
+
+[statement: for]
++ for i in 0..8 { s = s +% a[i]; }
++ for x in a { put(x); }
+- for (int i = 0; i < 8; i++) { }
+- for i in 0..8 put(i);
+- for i = 0..8 { }
+- for if in 0..3 { }
+
+[statement: while]
++ while q.len() > 0 bound 64 { put(q.pop() orelse 0); }
++ while err > 1mA bound 16 { err = refine(err); } orelse { bad.set(true); }
+- while (true);
+- while err > 1mA { err = refine(err); } orelse { }
+- while err > 1mA bound 16 { } orelse return;
+- while a { } orelse { }
+- while not done { } orelse { }
+- while a { f() }
+- while q.len() > 0 { put(1); } orelse { return; }
+- while a and b { n += 1; } orelse { n = 0; }
+
+[statement: loop]
++ loop { await e; put(1); }
++ loop bound 8 { if done() { break; } } orelse { return; }
+- loop bound { }
+- loop 8 { }
+- loop() { }
+
+[statement: leave]
++ return x orelse 0;
++ break;
+- return
+- break 2;
+- return a, b;
+
+[statement: cleanup]
++ defer f.lock();
++ errdefer { let (ch, buf, _) = t.cancel(); }
+- defer;
+- defer f.lock()
+- errdefer f.lock(), g.lock();
+
+[statement: lock]
++ lock n { n = n + 1; }
++ lock (a, b) budget 5us { a = b; }
++ lock (a, b, c,) { a = b; }
+- lock (a) { a = 1; }
+- lock { n = 1; }
+- lock a, b { a = b; }
+- lock n within 5us { n = 1; }
+
+[statement: limited]
++ within 20ms { await e; put(1); } catch { bad.set(true); }
+- within { await e; }
+- within 20ms { await e; } orelse { }
+- within 20ms await e;
+
+[statement: require]
++ require rising: xs[i - 1] < xs[i];
+- require xs[i - 1] < xs[i];
+
+[statement: action]
++ pwm.duty(svm(v)) commit at tim1.update;
++ try f.erase(page) within 100ms;
++ await e within 1ms catch return;
++ sq_a.fire() catch { bad += 1; };
+- f(), g();
+- pwm.duty(svm(v)) commit tim1.update;
+- f(a b);
+- f(a: 1, 2);
+- hold 5ms { }
+- unsafe { kick(p); }
++ kick(unsafe);
+- atomic { n = 1; }
+- release ch;
+- f(a, b: 1, c);
+- clamp(x, lo: 0, 3);
+
+# ---- values ----
+[expr: handled]
++ q.pop() orelse 0
++ k.read() catch { bad.set(true); return; }
+- k.read() catch { bad.set(true); 0 }
+- k.read() catch |e| { return; }
+- q.pop() orelse k.read() catch 0
+- q.pop() ?? 0
+- a() orelse b() orelse 0
+- a() catch b() orelse 0
+- a() orelse return orelse 0
+- a() catch { return; } catch 0
+= try f(x) orelse 0 ==> ((try f(x)) orelse 0)
+= a catch b + 1 ==> (a catch (b + 1))
+= try f(x) within 5ms catch return ==> ((try f(x) within 5ms) catch return)
+= f(a + b) orelse g(c, d: -e) ==> (f((a + b)) orelse g(c, d: (-e)))
+
+[expr: if_value]
++ if x > hi { hi } else if x < lo { lo } else { x }
++ if up { 1 } else { return none; }
+- if up { 1 } else { return none }
+- if up { 1 } else return none
+- if up { 1 } else { n = 0; 2 }
+- if x > hi { hi }
+- x > hi ? hi : x
+- if x > hi { hi; } else { x; }
+- hi if x > hi else x
+- if up { n = 1; n } else { 2 }
+- if up { } else { 2 }
+- if up { 1 } else { }
+
+[expr: match_value]
++ match m { .off => 0, .armed | .failsafe => n + 1 }
+- match m { .off => 0, .armed => { count(); 1 } }
+- match m { .off, 0 }
+
+[expr: attempt]
++ try f(x) within 5ms
++ try await done within 5ms
+- a + try f(x)
+- f(x)?
+- within 5ms f(x)
++ try await e
++ try await dma.done(b) within 1ms
++ f(x) |> g within 5ms
++ try read(b) |> scale within 5ms
++ x |> a |> b within 1ms
+- await try done
+- await try f() within 5ms
+- f(x) within 5ms |> g
+- try f(x) within 5ms |> g
+= try await a |> f within 2 * t ==> (try await (a |> f) within (2 * t))
+
+[expr: chain]
++ raw |> scale |> clamp($, 0, 100) !> check
+- raw |> scale()
+- raw |> clamp(0, 100)
+- raw |> clamp($ + 1, 0, 100)
+- raw !> check(8)
+- raw |> f(a: 1)
+- raw |> f(x, 0)
+= a |> f(b, $) !> g ==> (a |> f(b, $) !> g)
+= a + 1 |> f ==> ((a + 1) |> f)
+= not a |> f ==> ((not a) |> f)
+
+[expr: logic]
++ a and b and not c
++ (a and b) or c
+- a and b or c
+- a && b
+- !a
+- not not a
+- a or b and c
+- a and b and c or d
+- not a and b or c
+- a == 1 or b == 2 and c == 3
+= not a and b ==> ((not a) and b)
+= a == 1 and b == 2 and c ==> ((a == 1) and (b == 2) and c)
+= a or not b or c ==> (a or (not b) or c)
+= a and (b or c) ==> (a and ((b or c)))
+
+[expr: condition]
+= not a == b ==> (not (a == b))
+= not a in 0..5 ==> (not (a in (0..5)))
+- not not a == b
+- not not (a or b)
+- a and not not b
+- not not x in 0..5
+- not
+- a not b
+- not , a
+
+[expr: comparison]
++ x in 3V..=5V
++ (flags & mask) == mask
++ v == 3.3V +/- 1%
+- 0 < x < 5
+- flags & mask == mask
+- x<y
+- x === y
+- x == 0b1or y
+- x in 3V ..=5V
++ v == 5V +/- 1% + 10mV
++ i in 0A..=2A +/- 1% + 5mA
+- a == b == c
+- a < b <= c
+- x in 0..5 in y
+- a != b != c
+- a ==b
+- a== b
+- a !=b
+- a>= b
+- a <=b
+- a<b
+- n>0
+- x+1>y
+- a<b and c
+- n == 0x1For m
+- a == 0xFFor b
+- a < 0b10and b
+- x in 0..0b11and y
+= x == 5V +/- 1% ==> (x == (5V +/- 1%))
+= a == not b ==> (a == (not b))
+= not a == not b and c ==> ((not (a == (not b))) and c)
+- a == not not b
+- a in not b
+- a + not b
+- a == -not b
+= a + b < c * d ==> ((a + b) < (c * d))
+= x in 3V..=5V ==> (x in (3V..=5V))
+= -a <= b.c[1] ==> ((-a) <= b.c[1])
+
+[expr: bits]
++ a & b & ~c
++ 1 << 5
+- a & b | c
+- a + b << 1
++ (a & b) | c
+- a | b & c
+- (a & b) | c & d
+- a | b | c & d
+- a & 1 | b & 2
+- a + b & c
+- a - 1 & mask
+- 1 + n << 4
+- a * 2 | b
+= a & b & ~c ==> (a & b & (~c))
+= -a << 2 ==> ((-a) << 2)
+
+[expr: band]
++ 5V +/- 1% + 10mV
++ 3.3V +/- 50mV + 2%
++ 1ms +/- 2us + 1us
+- 5V +/- 1% +/- 2%
+- 5V +/-1%
+= 3.3V +/- 50mV + 2% ==> (3.3V +/- (50mV + 2%))
+= a..b +/- 1% ==> ((a..b) +/- 1%)
+
+[expr: range]
++ 0..n - 1
++ -5 .. 5
+- 0 ..5
+- 0.. 5
+- 0 ..=5
+- 0..5..9
+- 0...5
+= 0..n - 1 ==> (0..(n - 1))
+= -5..=5 ==> ((-5)..=5)
+
+[expr: joined]
+= a ++ b + c ++ d ==> (a ++ (b + c) ++ d)
++ "a" ++ name ++ "b"
+- a ++b
+- a++ b
+- a ++ ++ b
+
+[expr: sum]
++ a + b * 2 - c
++ a+b
++ n +| 1
+- a +b
+- a + + b
+- a ++
+- a+ b
+- a -b
+- a +|b
+- a - b -c
+- 3m/s
+- 5kHz/V
+- 3V/us
+- 010
+= a + b * c - d ==> (a + (b * c) - d)
+= a - b - c ==> (a - b - c)
+= a +| b -% c ==> (a +| b -% c)
+
+[expr: product]
++ a /_ 4 % 3
++ t[k - 1] * 2
+- a ** 2
+- a /% b
+- a * / b
+- a *b
+- a* b
+- a /b
+- a %b
+- a* 2 + 1
+= a * b / c ==> (a * b / c)
+= a * -b % c ==> (a * (-b) % c)
+= a.b(c) * d[e] /_ 2 ==> (a.b(c) * d[e] /_ 2)
+
+[expr: unary]
++ -x + 3
++ &mut st
+- - x
+- --x
+- +x
+- *p
+- ~-x
+- -~x
+- ~~x
+- &-x
+- -&x
+- a * - b
+- a + - b
+- (- 3)
+- f(- 1)
+= -x + 3 ==> ((-x) + 3)
+= &a.b[1] ==> (&a.b[1])
+= -a.b ==> (-a.b)
+= &mut a.b + 1 ==> ((&mut a.b) + 1)
+
+[expr: postfix]
++ board.tim1.ch(1).pwm(out: board.led)
++ x[7:4]
++ buf[..n]
++ buf[ ..n ]
++ buf[.. n]
++ buf[n.. ]
++ buf[k ..]
++ a[ ..=3]
++ buf[n..]
++ buf[2..n]
+- buf[2 ..n]
+- buf[..]
++ a[head & 63]
+- x.
+- a[]
+- a[..]
+- p->f
+- f(a,, b)
++ buf[head & 63]
++ map[a | b]
++ t[i << 1]
++ t[x >> 4]
++ a[i].b
++ a[0].b.c
++ a[i](x)
++ a[i][j]
++ t.a[i].b(x)[2]
++ x.match
++ x.in
++ a.lock().or
++ p.as.if
++ f(a,)
++ f(a, b,)
++ f(a: 1,)
++ f(x, a: 1, b: 2,)
++ f(g(x,),)
+- a[1 ..4]
+- f(,)
+- f(a;)
+
+[expr: primary]
++ 0.8[V/A]
++ -40degC..=85degC
++ .8n1
++ 0x1F + 0b0101_0000 + 115_200
++ 'q'
++ '\n'
++ '\x1B'
++ 2.5e-3
+- 2.5e-
+- 1__0
+- 0B101
++ "v = {v:.2[V]} at {t.x:ms}\n"
++ fixed<i16, frac: 11>
++ [V/A]<f32>(x)
++ error.Timeout
++ [1, 2, 3,]
+- 0.8V/A
+- 400mm^2
+- 500 ms
+- 007
+- 0X1F
+- .5
+- 1_
+- 'qq'
+- "a	b"
+- "v = {v + 1}"
+- "v = {v: mV}"
+- "open
+- ()
+- {1, 2}
++ u16<0..=99>(3)
++ table<u8, 4>(0)
++ Fir<f32, taps: 8>(x)
++ int<0..=3>(x)
++ [m/s]<i16>(v)
++ [1/s]<u16>(n)
++ [rad/s]<f32>(w) * 2
++ [V/A]<fixed<i16, frac: 11>>(g)
+- 'ab'
+- '12'
+- '\n\r'
+- 'a '
+- 00.5
+- 9.81m/s^2
++ error.last
++ error * 3
+
+# ---- types ----
+[type: type]
++ mV<u16> +/- auto
++ ?u8!(Crc | Timeout)
++ void!auto
++ &mut [64]u8
++ &[]u8
++ shared Flash[Locked]
++ [V/A]<fixed<i16, frac: 11>>
++ [4]pct<u16>
++ int<lo..=hi>
++ fixed<i16, auto: 3>
++ std.text.Line
+- u8!
+- u8!Crc | Timeout
+- ?(?u8)
+- u8[64]
+- []u8
+- &&u8
+- u8*
+- mV <u16>
+- ()
++ int<lo..=9>
++ u8<min.x..=max.x>
++ fixed<a..b>
++ Ring<u8, lo..=hi>
++ Fir<auto: 3>
++ Fir<f32, auto: 8, taps: 4>
++ Fir<auto, auto: 3>
++ Fir<auto: x>
+- [V/A] +/- auto
+- [V/A] +/- 1%
+- &[V/A] +/- 1%
+- [V/A]!Crc
+- [][4]u8
+- ??u8
+- ??u8!Crc
+- shared ??u8
+- ??[4]u8
+- ? ?u8
+
+[type: states]
++ Pin[Output]
++ &mut Flash[Locked -> Unlocked]
++ &mut Transfer[Running -> Done, on error | cancelled -> same]
++ Flash[_]
+- Flash[Locked, Unlocked]
+- Flash[locked]
+- Flash[Locked][Unlocked]
+- &mut Flash[Locked, on error -> Locked]
+- Pin[Open_Drain]
+- Flash[Open, on error -> Failed]
+- &mut Transfer[Running, on cancelled -> Running]
+- &mut Dma[_, on error | cancelled -> same]
+- Bus[Idle | Busy, on Timeout -> Idle]
+
+# ---- a board ----
+[board: board_block]
++ use lib.st.stm32g474ceu6 as mcu; board blink rev a { }
+- board blink { }
+- proto tap { }
+- board blink rev a;
+- board blink rev a { net led: push_pull { u2.pa5, r.p1 }; }
+
+[board: module]
++ module divider(r_top: Resistance, r_bottom: Resistance) { port a: Signal.in; }
+- module divider { port a: Signal.in; }
+- module divider() { power_mode run { u2: run } }
+
+[board: board_test]
++ test contention expects driver_contention { board t rev a { net n: push_pull { a.o, b.o } } }
+- test contention expects driver_contention { net n: push_pull { a.o, b.o } }
+- test contention { board t rev a { } }
+
+[board_row: board_row]
++ boundary { temp_amb: -20degC..=60degC source "product text 4.2" }
++ derating: none;
++ mech { outline: rect(40mm, 30mm), mounting_holes: { mh1: { pos: [2.5mm, 2.5mm], d: 3.2mm +/- 0.1mm } } }
++ refdes { parts: { r_led: "R1" } }
++ plant drive_a { motor: motor_a, valid: { v_bus: 9V..=35V } }
+- derating: std.policy.derating;
+- derating: none
+- boundary { temp_amb = 60degC }
+- axis fitted: [no, yes];
+
+[board_row: drawing]
++ layout: none source "nothing drawn yet";
++ layout: kicad_pcb("blink.kicad_pcb", origin: [100mm, 100mm]);
+- layout: "blink.kicad_pcb";
+- layout: kicad_pcb(origin: [100mm, 100mm], "blink.kicad_pcb");
+- layout: none source "{v}";
+- layout: none source "plan {n:mV}";
+
+[board_row: identity]
++ identity: strap(u2.pc13, u2.pc14, levels: [low, low]);
++ identity: none;
++ identity: none(because: "one revision only");
+- identity: low;
+- identity: none(because: "{x}");
+
+[board_row: power_mode]
++ power_mode run { u2: run(sysclk: 170MHz), u3: normal }
++ power_mode drive(f_pwm: 20kHz) brake { drv: active }
+- power_mode { u2: run }
+- power_mode run { u2: run };
+
+[row: part]
++ part r[2]: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
++ part u2: mcu;
+- part u2;
+- part u2: mcu assumed(net_unreachable, "under the package", expires: 2027-06);
+- part r[2ohm]: generic.resistor;
+- part r[]: generic.resistor;
+- part r1: generic.resistor { r: 2.2kohm +/- 1% };
+- part r1: generic.resistor(r: 2.2kohm);
+- resistor r1 { r: 2.2kohm }
+- part d1: generic.diode { type: 0402A }
+- part c1: generic.capacitor { size: 0603X }
+- part c1: generic.capacitor { 1a.b: 3 }
+- part c1: generic.capacitor { a: 00 }
+- part c1: generic.capacitor { a: 0x }
+- part c1: generic.capacitor { a: 1a.b }
+
+[row: connector]
++ connector j1: jst_ph.receptacle(2) { side: .top }
+- connector j1 { side: .top }
+- connector j1: jst_ph.receptacle(2);
+
+[row: port]
++ port vin: Power.dc.in on j1 { v_oc: 3.0V..=4.2V source "cell", pins { vin: 1, gnd: [2, 3] } }
++ port a: Signal.in;
+- port vin on j1 { pins { vin: 1 } }
+- port vin: power on j1;
+
+[row: ref]
++ ref gnd: ground { j1.2, u2.vss }
++ ref chassis: chassis;
+- ref gnd: ground;
+- ground gnd { j1.2 }
+
+[row: bond]
++ bond gnd -> chassis at mh1;
+- bond gnd, chassis at mh1;
+
+[row: rail]
++ rail v3v3 from u1.out { u2.vdd, c1.p1 }
++ rail v5 from [d1.k, d2.k] { u1.in } leak_allowed: 0uA..=5uA source "ds 7.1";
+- rail v3v3 from { u2.vdd }
++ rail v3v3 from j1.vin { }
+- rail v3v3 from u1.out { u2.vdd } safe(off: low);
+- rail v5 from [] { u1.in }
+- rail v3v3 { u2.vdd }
+- rail v3v3 from u1.out { u2.vdd; c1.p1; }
+- rail v5 from u1.out { u2.vin };
+- rail v3 from [d1.k, d2.k] { u1.in };
+- rail v3 from u1.out { };
+- rail v5 from u1.out { u2.vin } leak_allowed: 0uA..=5uA assumed("measured on two", expires: 2027-06)
+- rail v3 from u1.out { u2.vdd } safe(off: low)
+- rail v5 from u1.out { u2.vin } leak_allowed: 0uA..=5uA source "ds 7.1"
+- rail v3v3 from u1.out { u2.vdd } assumed(net_unreachable, "under the package", expires: 2027-06);
++ rail v5 from u1.out { u2.vin } leak_allowed: 0uA..=5uA assumed("measured on two", expires: 2027-06);
+- rail v5 from u1.out { u2.vin } leak_allowed: 0uA..=5uA;
+- rail v5 from u1.out { u2.vin } leak_allowed: 0uA..=5uA source "ds {n}";
+
+[row: net]
++ net led: push_pull { u2.pa5 as gpio.out, r_led.p1 } safe(off: low);
++ net btn: open_drain { u2.pc13 as gpio.in pull(up) active_low, sw1.a }
+- net id0: strap { u2.pc13, r_id0.p1 } assumed(net_unreachable, "under the package", expires: 2027-03-01);
+- net id0: strap { u2.pc13, r_id0.p1 } assumed("under the package", expires: 2027-03-01);
++ net led: push_pull { u2.pa5 as gpio.out or tim2.ch1, r_led.p1 } safe(off: low);
+- net led: push_pull { u2.pa5 as gpio.out | tim2.ch1, r_led.p1 }
++ net in: analog { u2.pa0 as adc1.in1, r1.p1 }
++ net lock: open_drain { u2.pb4 as gpio.in pull(up) active_low, key.p1 }
+- net led: push_pull { u2.pa5 } leak_allowed: 0uA..=5uA source "ds 7.1";
+- net led: { u2.pa5 }
+- net led { u2.pa5 }
+- net led: push_pull { u2.pa5 r_led.p1 }
+- net led: push_pull { u2.pa5 } safe(off: low)
++ net pwm: push_pull { u2.pa0 as tim2.ch1 or tim5.ch1 }
++ net tx: push_pull { u2.pa9 as usart1.tx or gpio.out, j1.1 }
++ net a: analog { u2.pa0 as adc1.in1 or adc2.in1, r1.p1 }
++ net k: open_drain { u2.pb4 as gpio.in or tim3.ch1 pull(up) active_low, key.p1 }
+- net sda: { u2.pb7, u3.sda }
+- net a: { }
+- net led: { u2.pa5, r_led.p1 }
++ net loop: open_drain { u2.pb4 as gpio.in pull(up), key.p1 }
++ net auto: analog { u2.pa1 as adc1.in2, r2.p1 }
++ net not: push_pull { u3.y, u4.a }
+- net led: { u2.pa5 as gpio.out } safe(off: low);
+- net n: arbitrated_by u3.cs { a.o }
+
+[row: parasitic]
++ parasitic sda1 { c: 15pF..=40pF ~ uniform source "rule: 100mm at most" }
++ parasitic sda1 { c: 15pF..=40pF assumed("measured on two", expires: 2027-06) }
+- parasitic { c: 15pF }
+
+[row: unused]
++ unused { u3.int, u3.res_1 }: nc;
++ unused u2: pull_down;
+- unused u3.int;
++ unused u2: pull_up;
+- unused u2: low;
+- unused { u3.int as gpio.out }: nc;
+- unused { }: nc;
+- unused { u3.int }: open;
+
+[row: boot]
++ boot u2 { mode: strap(boot0) -> .flash, debug: swd, reset: u2.nrst }
+- boot { mode: strap(boot0) -> .flash }
+
+[row: inst]
++ inst brake = std.chopper(r: r_brake, high: q[0], low: q[1]);
+- inst brake: std.chopper(r: r_brake);
+- inst brake = std.chopper;
+
+[row: sense_chain]
++ sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a); stage adc = mcu.adc1.ch(1); in_modes [drive]; plant drive_a; }
+- sense_chain i_a: Current { }
++ sense_chain i_a: Current { stage adc = mcu.adc1.ch(1); in_modes [run, loop]; }
+- sense_chain i_a { stage shunt = rs[0]; }
+
+[row: limit]
++ require budget: v3v3.i_load <= u1.out.i_max over power_mode;
++ require hard_fault: off(bridge_a) within 8ms source "switches, 24 V";
+- require v3v3.i_load <= 80mA;
+- require budget: v3v3.i_load in 0mA..=80mA;
+- require budget: v3v3.i_load <=80mA;
++ require quiet: off(bridge_a, brake_a) within 8ms;
+- require quiet: off() within 8ms;
+- require part_temp u1: <= 85degC;
+- require hard_fault: off(bridge_a) within 8ms source "{n}";
+
+[row: testpoint]
++ testpoint tp_gnd: Probe { net: gnd, side: .top }
+- testpoint tp_gnd { net: gnd }
+
+# ---- facts ----
+[part_file: facet]
++ facet led_green { mpn: "X-1", class: led, pins: { a: { pads: [2] }, k: { pads: [1] } }, v_f: 1.8V..=2.1V limit source datasheet(page: 2, table: "1") }
++ facet mcu { pins: { pa[0..=3]: { pads: [10, 11, 12, 13] } }, vih_min: 0.7 * vdd, i_max: <= 20mA, joins: [1 <-> 2] } source "ds rev 3";
+- facet led_green { mpn = "X-1" }
+- facet led_green { mpn: "X-1"; class: led; }
+- facet led_green: { mpn: "X-1" }
+- part led_green { mpn: "X-1" }
++ facet buck { v_in: 4.5V..=28V limit source "DS 5.1", f_sw: 500kHz typical source "DS 5.4" }
++ facet buck { i: 0mA..=12mA assumed("measured on two", expires: 2027-06), v: 5V limit, w: 2W source "DS 5.1" }
+- facet buck { i: 0mA..=12mA limit assumed("old sheet", expires: 2027-06) }
+- facet buck { f_sw: 500kHz typical assumed("old sheet", expires: 2027-06) }
+- facet buck { f_sw: 500kHz measured assumed("old sheet", expires: 2027-06), v: 5V }
+- facet buck { f_sw: 500kHz exact assumed("old sheet", expires: 2027-06) }
+- facet buck { f_sw: 500kHz written assumed("old sheet", expires: 2027-06) }
+- facet buck { f_sw: 500kHz source "DS 5.4" assumed("old sheet", expires: 2027-06) }
+- facet buck { v_in: 4.5V..=28V source "DS 5.1" limit }
+- facet buck { f_sw: 500kHz source datasheet(page: 5) typical }
+
+[record: datum]
++ { c: 100nF.tol(-20%, +10%) ~ uniform, i_v: pwl(i -> v, [{ i: 0mA, v: 0V }]), ticks: 0 by 1, gain: register(csa.gain, reset: 20) values [5, 10, 20] }
+- { c: }
+- { c: 100nF +/- }
+- { c: 1 < 2 }
+- { c: unsafe { f() } }
+- { r: 10kohm source "DS 2" exact }
+- { r: 10kohm source "DS 2" measured }
+
+[fact: region]
++ region sram1: data[0x2000_0000..0x2001_4000] { rw, cacheable, dma(dma1, dma2) }
+- region sram1: data { rw }
+- region sram1: data[0..1.5] { rw }
+
+[fact: peripheral]
++ peripheral tim6: TIM_BASIC @ 0x4000_1000 { vector: tim6; gate: rcc.APB1ENR1.TIM6EN; }
+- peripheral tim6: TIM_BASIC { vector: tim6; }
+- peripheral tim6: TIM_BASIC @ 0x4000_1000 { vector: tim6, }
+
+[fact: register]
++ register CR1 @ 0x00: Cr1 { CEN: bool rw, _: u31 };
++ register IDR @ 0x10: u32 ro;
++ register WINR @ 0x10: Winr { WIN: u12 rw, _: u20 } = 0x0FFF;
++ register DR @ 0x40: u16 ro = unknown;
++ register SR @ 0x44: u16 ro = 0b0010;
+- register SR @ 0x44: u16 ro = 3.5;
+- register IDR @ 0x10: u32;
+- register CR1 @ 0x00: Cr1 { CEN: rw, _: u31 };
+- register CR1: Cr1 { CEN: bool rw };
+- register IDR @ 0x10: u32 = 0;
+- register WINR @ 0x10: u16;
+- register CR1 @ 0x00: u32 = 0x83;
+- register DR @ 0x40: u16 = unknown;
+
+[fact: sequence]
++ sequence start(t, psc) { t.PSC = psc; wait 20us; await t.SR.UIF == true within 1ms; }
++ sequence take_byte(u) -> u8 { return u.RDR.RDR; }
++ sequence unlock(w) { window 4cycles { w.WDTCSR = 0x18; w.WDTCSR = 0; } }
+- sequence start(t) { t.CR1.CEN = true }
+- sequence start(t) { await t.SR.UIF == true; }
+- sequence start(t) { if t.CR1.CEN { t.PSC = 1; } }
+- sequence unlock(w) { window 4cycles { } }
+- sequence s(t) { window 6cycles { } t.PSC = 1; }
+- sequence s(t) { t.PSC = 1; window 6cycles { } }
+- sequence s(t) -> u8 { window 1us { } return t.RDR.RDR; }
+- sequence s() { window 4cycles { } }
+
+
+[fact: fact_row]
++ priority_bits: 4;
++ convert: { cycles: 12.5 };
+- priority_bits: 4
+- priority_bits = 4;
+
+[fact: fact]
++ vectors { usart2: { word: 54, level: nvic.IPR9.PRI_38 }, spare(0): { word: 101 } }
++ reset_cause { read: rcc.CSR, map { BORRSTF => PowerOn, IWDGRSTF => Watchdog } }
++ addrspace flash { word: 8bit, access: ro }
++ source "RM0440 Rev 9, 7.4";
++ part imu { bus: spi(mode: 0, max: 10MHz), ready: pin(int), start: [after(15ms), identity(0x00, 0x6A)] }
+- vectors { usart2 { word: 54 } }
+- reset_cause { map { BORRSTF -> PowerOn } }
+- search period objective [min_error];
+- group ch { register CR @ 0x00: u32 rw; }
+
+# ---- a line for each small change of each rule (grammar_small.py) ----
+[program: program]
++ 
++ // a note alone
+- ;
+
+[program: item]
++ event a; event b;
++ #[place(sram2)] #[allow(comparison_known, "kept", expires: 2027-06)] shared a: u8 = 0; fn f() { }
+- event a; event b
+- ; event a;
+
+[item: use]
++ use std.control.{pid, lowpass, rate_limit, };
+- use std.control.{pid lowpass};
+
+[item: policy]
++ policy { ..std.policy }
++ policy { ..std.policy, waivers: 1, startup.identity: check, a.b.c: ..=5ms, }
+- policy { a.b.: 1 }
+
+[item: runtime]
++ runtime { tick: a, idle: wfi, panic: reset_system, }
+- runtime { tick: a idle: wfi }
+
+[item: layout]
++ layout P { x: u8 }
++ layout P { x: u8, y: u8, z: u8, }
+- layout P { x: u8,, y: u8 }
+
+[item: enum]
++ enum E { a }
++ enum E { a, b, c, }
+- enum E { a b }
+
+[item: errors]
++ error E = A;
++ error E = A | B | C;
+- error E = A | ;
+
+[item: fn]
++ fn f() { }
++ fn f(a: u8, b: u8, c: u8,) { }
++ fn f<T, U, V,>(a: T) -> U { return a; }
++ fn f<T>(a: T) { }
++ fn f(a: u8, b: u8, c: u8,);
++ fn f(T);
++ fn f() inside interrupt;
++ fn f();
+- fn f <T>(a: T) { }
+- fn f(,) { }
+- fn f(,);
+
+[item: arrow]
++ board.btn.falling -> run f(a) every >= 5ms deadline 5ms budget 2us on .error -> panic;
+- board.btn.falling -> run f(a) on .error -> panic every >= 5ms;
+
+[item: watchdog]
++ watchdog board.iwdg every 250ms startup 1s { watch a; watch b within 10s; watch c within 10s assumed("reads a terminal", expires: 2027-06); }
+- watchdog board.iwdg every 250ms startup 1s { watch a assumed("reads a terminal", expires: 2027-06); }
+
+[item: mode]
++ mode m { }
++ mode m { stops [a, b, c,]; arms [a]; idle: wfi; on .a -> n; }
+- mode m { stops [a b]; }
+
+[item: foreign]
++ extern "C" lib "a.o", "b.o", "c.o" { fn f() budget 1us stack 8B assumed("ten lines", expires: 2027-12); }
+- extern "C" lib "a.o" "b.o" { fn f() budget 1us stack 8B assumed("ten lines", expires: 2027-12); }
+
+[item: unit]
++ unit turn = 6.283rad;
+- unit in = 2.54cm;
+- unit loop = 1[1/s];
+- unit for = 1s;
+- unit true = 1;
+- unit as = 1ms;
+
+[item: test]
++ test a { duration 1s; }
++ test a { duration 1s; drive board.x: 1V; fault board.y: stuck_low at 1ms for 2ms; fault board.y: open; expect b: high(board.x) in 1%..=2%; expect c: count(p) in 1..=2 during 1ms..=2ms; }
++ test a { duration 1s; drive board.x: trace("a.csv"), true, false; expect b: f(1) in 1..=2; expect c: f(1) == 2; }
+- test a { duration 1s; fault board.y: ; }
+- test a { duration 1s; expect c: f(1) ==2; }
+
+[item: shared]
++ shared q: queue<u8, 4>;
+- shared q: queue<u8, 4> = .zero;
+- shared q: queue = .zero;
+
+[item: require]
++ require a: b implies c;
++ require a: b;
+- require a: b implies;
+
+[statement: let]
++ let (a, _, b,) = f();
++ let (_, a) = f();
+- let (a) = f();
+
+[statement: var]
++ var a: u8 = 0;
++ var a: u8 sat = 0;
++ var a = 0;
+- var a sat = 0;
+
+[statement: static]
++ #[place(sram2)] #[place(sram2)] static a: u8 = 0;
++ static a: bool debounce(5ms) = false;
++ static a: bool debounce(5ms, .up) = false;
++ static a: bool hyst(on: x.hi > 3V, off: x.lo < 2V) = false;
++ static a: bool hyst(on: x.hi > 3V, off: x.lo < 2V, trip_within: 50mV) = false;
++ static a: u8 = 0 on [mode.a.entry, .b, mode.c.entry,] -> init;
+- static a: bool debounce() = false;
+
+[statement: store]
++ a.b = 1;
++ a.b.c[1][2] = 1;
++ a[1] = 1;
++ a = 1;
++ a=1;
++ a=-1;
++ a = -1;
++ a -= 1;
++ a-=1;
++ _ = f();
++ _=f();
+- n -=1;
+- n =-1;
+- n= 1;
+- n +%=1;
+- _ =f();
+- a.b =1;
+- a[1]= 1;
+- a *=2;
+- f() = 1;
+- a.b() += 1;
+- a[1](2) = 3;
+- (a) = 1;
+- a -|=1;
+
+[statement: if]
++ if a { } else if b { } else if c { } else { }
++ if a { } else if b { } else if c { } else if d { }
+- if a { } else if b { } else { } else if c { }
+
+[statement: match]
++ match a { 1 => { } }
++ match a { 1 | 2 | 3 => { }, 4 => break, 5 => continue, 6 => return, 7 => return 1, _ => f(), }
+- match a { 1 => { } 2 => { } }
+
+[statement: for]
++ for _ in 0..3 { }
++ for i in 0..3 { }
+- for 1 in 0..3 { }
+
+[statement: while]
++ while a { }
++ while a bound 3 { }
++ while a bound 3 { } orelse { }
+- while a { } orelse { }
+
+[statement: loop]
++ loop { }
++ loop bound 3 { }
++ loop bound 3 { } orelse { }
+- loop { } orelse { }
+
+[statement: leave]
++ continue;
++ break;
++ return;
++ return 1;
+- continue
+
+[statement: limited]
++ within 5ms { f(); }
++ within 5ms { f(); } catch { g(); }
+- within 5ms { f(); } catch
+
+[statement: lock]
++ lock (a, b, c,) { }
++ lock a budget 5us { }
+- lock (a b) { }
+
+# ---- values ----
+[expr: match_value]
++ match a { 1 => 2, 2 => return, 3 => break, 4 => return 1, _ => 3, }
++ match a { 1 => 2 }
+- match a { 1 => { }, _ => 3 }
+
+[expr: way_out]
++ a orelse return
++ a orelse return 1
++ a orelse break
++ a catch continue
+- a orelse
+
+[expr: chain]
++ a |> f !> g |> h
++ a|>f
+- a |>f
+- a|> f
+- a !>f
+
+[expr: stage]
++ a |> f($)
++ a |> f($,)
++ a |> f(1, 2, $, 3, 4, x: 5, y: 6,)
++ a |> f($, x: 5)
+- a |> f(x: 5, $)
+- a |> f(lo: 0, $, 3)
+- a |> f(lo: 0, $)
+- a |> f(1, lo: 0, $)
+- a |> f(1, lo: 0, hi: 1, $, 3)
+- a |> f($, lo: 0, 3)
+- a |> f($, x: 5, 6)
+
+[expr: bits]
++ a & b & c & d
++ a | b | c | d
++ a ^ b ^ c ^ d
++ a << b << c << d
++ a >> b >> c >> d
++ a ^ b
++ a|b
+- a &b
+- a |b
+- a ^b
+- a <<b
+- a >>b
+- a & b |c
+
+[expr: args]
++ f(1, 2, 3, a: 4, b: 5, c: 6,)
++ f(a: 1, b: 2, c: 3)
+- f(a: 1, 2)
+
+[expr: unary]
++ -2.5
++ -x.f()
++ -(2.5.to(i8, .floor))
++ (-2.5).to(i8, .floor)
++ -5..x
++ 3 - 2.5.to(i8, .floor)
+= -x.f() ==> (-x.f())
+- -2.5.to(i8, .floor)
+- -200.to(i8, .sat)
+- -5V.lo
+- 3 * -2.5.to(i8, .floor)
+- -0x1F.bits()
+- f(-1.lo)
+
+[expr: list]
++ []
++ [1]
++ [1, 2, 3,]
+- [,]
+
+[expr: primary]
++ error.Crc
++ f<u8>(1)
++ [V/A]<u8>
+- error.
+
+[expr: index]
++ a[1..]
++ a[..1]
++ a[x & 3]
+- a[1 ..2]
+
+[expr: STRING]
++ ""
++ "a"
++ "{a}{b.c.d}{e:ms}{f:[V/A]}{g:.2}{h:.2V}{i:.2[V/A]} \n\r\t\\\"\{\}\0\x1B"
++ "a\0"
++ "a\0b"
+- "{a:}"
+- "\033[2J"
+- "\012"
+- "\0\01"
+- "a\00"
+- "{v} \09"
+- "\q"
+
+[expr: CHAR]
++ 'a'
++ '\0'
++ '\''
++ '\\'
++ '\n'
+- '\012'
+- ''
+- '\"'
+
+# ---- types ----
+[type: type]
++ &[]u8
++ &mut []u8
++ &?u8
++ &u8
++ shared ?u8
++ u8!E
++ u8!(A | B | C)
++ u8 +/- auto
++ u8 +/- 2
+- u8 !E
+- u8!(A)
+- &
+
+[type: base]
++ [4]?u8
++ [4]u8
++ [V/A]<u8>
++ [m*s*K/A]<u8>
+- [4]
+
+[type: type_args]
++ a<u8, 3, auto, x: 2, 0..=3,>
+- a<>
+
+[type: states]
++ H[A]
++ H[A | B | C]
++ H[_ -> same]
++ H[A -> B, on error -> A, on none | cancelled | Crc -> B,]
+- H [A]
+- H[A -> B, error -> A]
+
+# ---- boards ----
+[board: module]
++ module m() { }
++ module m(a: u8) { part u2: a.b; part u3: a.b; }
+- module m { }
+
+[board: board_block]
++ board a rev b { }
++ board a rev b { derating: none; derating: none; part u2: a.b; }
+- board a { }
+
+[board: board]
++ 
++ module a() { } module b() { }
+- board a { }
+
+[board: import]
++ use a.b;
++ use a.b as c; use a.c as d;
+- use a.b as;
+
+[board_row: power_mode]
++ power_mode run;
++ power_mode run sleep(a: 1) off { x: 1 }
+- power_mode;
+
+[row: part]
++ part u2: a.b { x: 1 } source "ds";
++ part u2: a.b { x: 1 }
++ part u2: a.b;
+- part u2: a.b { x: 1 } source "ds"
+- part u2: a.b { x: 1 };
+
+[row: connector]
++ connector j1: a.b { x: 1 }
++ connector j1: a.b(x: 1) { x: 1 }
+- connector j1: a.b;
+
+[row: port]
++ port usb: Usb;
++ port usb: Usb.a.b on j1(x: 1) { pins { a: b }, x: 1, pins { c: d }, }
++ port usb: Usb on j1 { x: 1 }
++ port usb: Usb { }
+- port usb: Usb { x: 1 y: 2 }
+
+[row: net]
++ net a: analog { u2.pa1, u2.pa2, u2.pa3, }
++ net a: strap { u2.pa1 }
++ net a: inherited arbitrated_by u3.x { u2.pa1 } safe(off: high);
++ net a: open_drain { u2.pa1 as gpio.in or exti.a or tim1.ch1 pull(down) active_low } safe(off: low);
+- net a: analog { u2.pa1 u2.pa2 }
+
+[row: unused]
++ unused { u2.pa1, u2.pa2, u2.pa3, }: nc;
++ unused u2: analog;
++ unused u2: drive_low;
++ unused u2: pull_down;
++ unused u2: pull_up;
+- unused u2: high;
+
+[row: inst]
++ inst a = b.c(x: 1);
++ inst a = b.c(x: 1) source "ds";
+- inst a = b.c;
+
+[row: sense_chain]
++ sense_chain a: Volts { stage b = c; }
++ sense_chain a: Volts { stage b = c(x: 1); stage d = e; in_modes [f, g, h,]; plant i; }
+- sense_chain a: Volts { }
+
+[row: limit]
++ require a: 1V <= u2.x over power_mode.run;
++ require a: 1V <= u2.x over power_mode;
++ require a: 1V <= u2.x;
+- require a: 1V <=u2.x;
+
+# ---- facts ----
+[part_file: part_file]
++ 
++ facet a { } facet b { } facet c { }
+- facet
+
+[part_file: facet]
++ facet a { }
++ facet a { x: 1 } source "ds"; facet b { y: 2, z: 3, w: 4, } facet c { }
+- facet a { x: 1 } source "ds"
+- facet a { } source "ds" facet b { }
+- facet a { } source ds(page: 1)
+- facet a { x: 1 };
+
+[record: datum]
++ { a: 1 exact, b: 1 limit, c: 1 typical, d: 1 measured, e: 1 fitted, f: 1 written source "ds" }
++ { a: 1 source "ds", 3v3: 2 }
++ { a: 1 + 2 + 3 - 4, b: 2 * 3 * 4, c: 1 +/- 2, d: 1+2 }
++ { a: [1, 2, 3,], b: [] }
++ { a: b(1, 2, 3, x: 4, y: 5, z: 6,), c: b(), d: b(x: 1), e: pa[0], f: pa[0..=3].x, g: u2.pa[1], h: b[1] }
+- { a: 1 + 2 +3 }
+- { a: 2 *3 }
+- { a: 1 +/-2 }
+- { a: [,] }
+
+[fact_file: fact_file]
++ 
++ source "a"; source "b"; source "c";
+- source;
+
+[fact_file: fact]
++ source "a"; source "b";
++ layout P { x: u8 } enum E { a } unit u = 1V;
+- layout P { x: u8 };
+
+[fact: region]
++ region r: code[1..2] { }
++ region r: code[1..2] { rx }
++ region r: code[1..2] { rw(1) }
++ region r: code[1..2] { rx, rw(1), cacheable, }
+- region r: code[1..2] { rx rw }
+
+[fact: peripheral]
++ peripheral a: B @ 0x10 { }
++ peripheral a: B @ 0x10 { irq: 1; clock: b; }
+- peripheral a: B { }
+
+[fact: register]
++ register A @ 0x10: B { _: u1 };
++ register A @ 0x10: B { a: u1 rw, b: u1 ro, c: u1 wo, d: u1 w1c, e: u1 w0c, f: u1 w1s, g: u1 rc, _: u25, } = 0;
++ register A @ 0x10: u32 rw = unknown;
+- register A @ 0x10: B { a: u1 xx };
+
+[fact: sequence]
++ sequence a() { }
++ sequence a(b) { b.c = 1; }
++ sequence a(b, c, d,) -> u8 { b.c = 1; b.c=2; wait 1us; return b.c; }
+- sequence a(b) { b.c =1; }
+- sequence a(b) { b.c =-1; }
+
+[fact: table]
++ pins { }
++ pins { a: 1 }
++ pins { a: 1, b: 2, map { 0 => a, 1 => b, 2 => c, }, map { 0 => a }, }
+- pins { a: 1 b: 2 }
+
+[fact: fact_row]
++ lsi: 1kHz limit source "ds 1";
++ lsi: 1kHz source "ds 1";
+- lsi: 1kHz
+
+# ---- reserved words as names ----
+[statement: NAME]
++ let ands = 1;
+- let and = 1;
+- let as = 1;
+- let auto = 1;
+- let await = 1;
+- let break = 1;
+- let catch = 1;
+- let continue = 1;
+- let defer = 1;
+- let else = 1;
+- let errdefer = 1;
+- let false = 1;
+- let for = 1;
+- let if = 1;
+- let implies = 1;
+- let in = 1;
+- let let = 1;
+- let lock = 1;
+- let loop = 1;
+- let match = 1;
+- let mut = 1;
+- let none = 1;
+- let not = 1;
+- let or = 1;
+- let orelse = 1;
+- let retained = 1;
+- let return = 1;
+- let shared = 1;
+- let static = 1;
+- let true = 1;
+- let try = 1;
+- let var = 1;
+- let while = 1;
+- let within = 1;
+
+# ---- characters, and what stands on which line ----
+[program: bytes]
++ event a; // note\x0D\x0A event b;
++ event a;\x09event b;\x0D\x0A
+- event a; // note\x0Devent b;
+- event a;\x0D
+- event a; // 5 \xB5s
+- event a; // \x00
+- event a; // \x1B[1m
+- event a; // \x7F
+- \xEF\xBB\xBFevent a;
+- event a;\x0Cevent b;
+
+[block: bytes]
++ { return a // the value\n ; }
++ { return // nothing\n ; }
++ { return; go(); }
++ { await go within 10s catch return; try sq.fire(for: 50ms); }
++ { let v = f() catch return\n ; }
+- { await go within 10s catch return\n try sq.fire(for: 50ms); }
+- { await go within 10s orelse return\n try sq.fire(for: 50ms); }
+- { return\n go(); }
+- { return\n f().g(); }
+- { return\n (a); }
+- { return\n x = 1; }
+- { return\n\n  f(1); g(); }
+- { if a { return\n 1; } }
+- { return // now\n go(); }
+- { save(1) catch return\n led_on(); }
+- { let v = f() orelse return // gone\n g(); }
+- { f() catch return\x0D\n g(); }
+- { let v = match a { 1 => return\n b, _ => 2 }; }
+
+[fact_file: bytes]
++ lsi: 1kHz limit source "ds 1";\n hsi: 16MHz exact\n ;
++ source "ds 1";\n lsi: 1kHz;\n source "ds 2";
+- lsi: 1kHz\n source "ds 2";\n hsi: 16MHz;
+- lsi: 1kHz limit\n source "ds 2";\n hsi: 16MHz;
+- lsi: 1kHz // about\n source "ds 2";
+- lsi: 1kHz..=2kHz\n\n source "ds 2";
+- a: 1 exact // x\n source ds(page: 1);
+- a: { b: 1 }\n source "ds 2";
+
+[program: attribute]
++ #[allow(a, "b", expires: 2028-02-29)] fn f() { }
++ #[allow(a, "b", expires: 2000-02-29)] fn f() { }
++ #[allow(a, "b", expires: 2027-12-31)] fn f() { }
++ #[allow(a, "b", expires: 2027-04-30)] fn f() { }
++ #[allow(a, "b", expires: 2027-04)] fn f() { }
+- #[allow(a, "b", expires: 2027-02-29)] fn f() { }
+- #[allow(a, "b", expires: 2100-02-29)] fn f() { }
+- #[allow(a, "b", expires: 2027-02-31)] fn f() { }
+- #[allow(a, "b", expires: 2027-04-31)] fn f() { }
+- #[allow(a, "b", expires: 2027-06-31)] fn f() { }
+- #[allow(a, "b", expires: 2027-02-30)] fn f() { }
+- #[allow(a, "b", expires: 2027-13)] fn f() { }
+- #[allow(a, "b", expires: 2027-14)] fn f() { }
+- #[allow(a, "b", expires: 2027-19)] fn f() { }
+- #[allow(a, "b", expires: 2027-15)] fn f() { }
+- #[allow(a, "b", expires: 2027-01-00)] fn f() { }
+- #[allow(a, "b", expires: 2027-01-32)] fn f() { }
+- #[allow(a, "b", expires: 2027-1)] fn f() { }
+
+# ---- the lines of page 2a ----
+[item: item]
++ use std.control.{pid, lowpass};
++ use cuprite:nucleo_g474re@c.board_netlist as board;
++ policy { ..std.policy, waivers: 1 }
++ runtime { ..board.runtime, idle: wfi }
++ budget { flash: 28KiB, ram: 2KiB, stack: 1KiB }
++ fuses { clock: crystal, bod: 2.7V }
++ let tim2 = board.tim2.claim(at: 20kHz);
++ const steps: [4]pct<u16> = [0%, 5%, 25%, 100%];
++ layout Sample { at: Instant, height: m<i16>, phase: Phase }
++ enum Mode: u2 { off, armed, failsafe }
++ error StoreError = Crc | Version;
++ unit turn = 360deg;
++ fn upto<T>(x: T, hi: T) -> T { if x > hi { return hi; } return x; }
++ fn get(k: u8) -> u8!Timeout waits;
++ fn on_btn(n: shared u16) inside interrupt { n.set(0); }
++ task blink(led: Output) { static on: bool = false; on = not on; led.set(on); }
++ shared goal: degC<fixed<i16, frac: 4>> = 20degC;
++ shared want: Speed age ..=200ms;
++ shared q: queue<u8, 16>;
++ event pressed;
++ run blink(board.led) every 500ms budget 20us;
++ run read(batt) every 1s deadline 1s budget 1ms on .error -> count(errs, consecutive: 5, then: panic);
++ run console(tx, rx) background;
++ board.btn.falling -> pressed;
++ board.btn.falling -> on_btn(presses) every >= 5ms budget 2us;
++ adc.data -> samples: ring<u16, 64>;
++ watchdog board.iwdg every 250ms startup 1.5s { watch blink; watch console within 10s; }
++ mode ground { stops [control]; idle: sleep(stop1); on .launch -> flight; }
++ require fits: samples < 100;
++ extern "C" lib "fir.o" { fn fir_q15(x: &[]i16) -> i16 budget 20us stack 64B assumed("64 samples took 9us", expires: 2027-12); }
++ probe falls: board.led.fell();
++ test blinks { duration 5s; drive board.vbat: step(0V -> 3.7V, at: 2ms); expect period: count(falls) in 4..=5; }
++ test bringup power { step supply measure "3V3 at C5" in 3.2V..=3.4V; }
+- run;
+
+[statement: statement]
++ let t = now();
++ let (ch, buf, _) = t.cancel();
++ var sum: u32 = 0;
++ static down: bool debounce(20ms) = false;
++ static st: PidState<Duty> = .zero on [mode.drive.entry] -> init;
++ retained boots: u16 = 0;
++ a.b[2] += 1;
++ _ = q.push(x);
++ if on { f(); } else if up { g(); } else { h(); }
++ match rx.read() { ok(b) => put(b), none => { }, error.Lost => return, error(e) => { lost += 1; } }
++ for i in 0..8 { sum += t[i]; }
++ while not ready.get() bound 100 { step(); } orelse { return error.Timeout; }
++ return x;
++ defer led.set(false);
++ lock (a, b) { a = b; }
++ within 30ms { await go; } catch { f(); }
++ fan.duty(50%) commit at tim2.update;
+- let;
+
+[expr: expr]
++ x.to(u8, .sat)
++ q.pop() orelse 0
++ try load(k)
++ await e within 5ms catch return
++ raw |> scale($, 3) |> clamp($, 0, 99)
++ if on { 1 } else { 0 }
++ match m { .off => 0, .armed | .failsafe => 1 }
++ (flags & 0x0F) == 3
++ x in 3..=9
++ &t[2..n]
++ x[7:4]
++ "{v:.2} at {t:ms}\n"
+- +
+
+[type: type]
++ &mut Flash[Locked -> Unlocked, on error | cancelled -> Locked]
++ &[]u8
++ ?u16!FrameError
++ V<fixed<i16, frac: 11>>
++ int<0..=99>
++ mV<u16> +/- auto
++ [16]Sample
+- <u8>

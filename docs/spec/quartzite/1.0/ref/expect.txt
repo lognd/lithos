@@ -1,0 +1,3596 @@
+# Runs for the reference of chapter 17, each with its result. Check: python3 -I expect.py --check <this file>
+# The first ones are written by hand, one for each point of the chapter; those from "random runs" on are chosen so that each
+# wrong version of the reference is seen by at least five.
+
+# ---- blink, times in ms: the LED changes every 500ms
+# four falls in 5s, five rises, half of the time on
+run 5000
+net led 0 500:1 1000:0 1500:1 2000:0 2500:1 3000:0 3500:1 4000:0 4500:1
+expect period count led.fell 4..5
+expect rises count led.rose 5..5
+expect all count led.edges 9..9
+expect half high led 0.5..0.5
+expect pause count led.edges 1..1 within 500 after led.fell
+= period:passed rises:passed all:passed half:passed pause:passed
+
+# with `every 400ms` six falls, the last at 4.8s
+run 5000
+net led 0 400:1 800:0 1200:1 1600:0 2000:1 2400:0 2800:1 3200:0 3600:1 4000:0 4400:1 4800:0
+expect period count led.fell 4..5
+= period:failed
+
+# an LED that lights at low level: `high` speaks of the net, not of the light
+run 1000
+net led 1 100:0 350:1
+expect lit high led 0.75..0.75
+expect on count led.fell 1..1
+= lit:passed on:passed
+
+# ---- where a window begins and ends
+# what happens at the first moment is in it, what happens at its end is not
+run 100
+event go 20 50
+expect begin count go 1..1 during 20..50
+expect both count go 2..2 during 20..51
+expect none count go 0..0 during 21..50
+expect rest count go 1..1 after 50
+expect first count go 1..1 within 50
+= begin:passed both:passed none:passed rest:passed first:passed
+
+# the event that opens a window is in it: this says that the valve closes once within 10
+run 100
+event closes 20 60
+expect once count closes 1..1 within 10 after closes
+= once:passed
+
+# the reaction comes in time after the first event and too late after the second
+run 1000
+event over 100 600
+event brake 180 760
+expect reacts count brake 1.. within 125 after over
+= reacts:failed
+
+# it comes in time both times
+run 1000
+event over 100 600
+event brake 180 700
+expect reacts count brake 1.. within 125 after over
+= reacts:passed
+
+# the last event comes 50 before the end of the run: this window is not judged
+run 1000
+event over 100 950
+event brake 180
+expect reacts count brake 1.. within 125 after over
+= reacts:passed
+
+# the only event comes too late to be judged, or never, or the window lies behind the run: open
+run 1000
+event over 950
+event launch
+event brake
+expect reacts count brake 1.. within 125 after over
+expect quiet count brake 0..0 within 100 after launch
+expect late count brake 0..0 after 1000
+expect long count brake 0..0 during 900..1100
+expect longer count brake 0..0 within 2000
+= reacts:open quiet:open late:open long:open longer:open
+
+# a window may end exactly with the run
+run 1000
+event over 875
+event brake 999 1000
+expect reacts count brake 1..1 within 125 after over
+expect whole count brake 1..1 within 1000
+= reacts:passed whole:passed
+
+# two events close together have two windows, and both are judged
+run 200
+event go 10 30
+event beep 45
+expect one count beep 1..1 within 40 after go
+= one:passed
+
+run 200
+event go 10 30
+event beep 35
+expect none count beep 0..0 within 10 after go
+= none:failed
+
+# ---- a quantity: inside the band at every moment of the window
+# the current settles after 3ms, in us
+run 6000
+value i 0 1000:3 1500:5.8 2500:4.9 4000:5.1
+expect settles value i 4.5..5.5 after 3000
+expect always value i 4.5..5.5
+expect limit value i ..5.8
+= settles:passed always:failed limit:passed
+
+# what stands at the beginning of the window counts, also when it changes a moment later
+run 100
+value v 24 10:31 40:24
+expect quiet value v 20..30 during 39..60
+expect calm value v 20..30 during 40..60
+= quiet:failed calm:passed
+
+# it leaves the band exactly at the end of the window: not in it
+run 100
+value v 24 60:31
+expect quiet value v 20..30 during 0..60
+= quiet:passed
+
+# ---- the time at high level
+# fade: 12 of 100 in each period
+run 400
+net led 0 100:1 112:0 200:1 212:0 300:1 312:0
+expect duty high led 0.12..0.12 during 100..400
+expect first high led 1..1 during 100..112
+expect dark high led 0..0 during 112..200
+= duty:passed first:passed dark:passed
+
+# the period is judged after each rise
+run 400
+net led 0 100:1 112:0 200:1 225:0 300:1 312:0
+expect duty high led 0.12..0.12 within 100 after led.rose
+= duty:failed
+
+# ---- what a terminal reads: 8 units for a bit
+# "A", 65: the start bit, then 1 0 0 0 0 0 1 0, then the stop bit
+run 200
+net tx 1 10:0 18:1 26:0 66:1 74:0 82:1
+expect said text tx 8 65
+expect none text tx 8 - within 10
+expect begins text tx 8 65 within 11
+expect rest text tx 8 - after 11
+= said:passed none:passed begins:passed rest:passed
+
+# the same line read at half the speed: the start bit is taken for a spike, and another byte comes out
+run 300
+net tx 1 10:0 18:1 26:0 66:1 74:0 82:1
+expect said text tx 16 65
+expect other text tx 16 254
+= said:failed other:passed
+
+# "AA" without a pause, then the same with the stop bit of the first byte broken: a byte like none that was sent
+run 400
+net tx 1 10:0 18:1 26:0 66:1 74:0 82:1 90:0 98:1 106:0 146:1 154:0 162:1
+expect said text tx 8 65,65
+expect one text tx 8 65
+= said:passed one:failed
+
+run 400
+net tx 1 10:0 18:1 26:0 66:1 74:0 170:1
+expect said text tx 8 65
+= said:failed
+
+# a spike that is shorter than half a bit is no start bit
+run 200
+net tx 1 4:0 6:1 20:0 28:1 36:0 76:1 84:0 92:1
+expect said text tx 8 65
+= said:passed
+
+# the run ends before the stop bit of the second byte: it is not read
+run 165
+net tx 1 10:0 18:1 26:0 66:1 74:0 82:1 90:0 98:1 106:0 146:1 154:0 162:1
+expect said text tx 8 65
+= said:passed
+
+# at 115200 a bit lasts 78125/9 ns; a sender that is 2 percent fast is read, "U" = 85
+run 200000
+net tx 1 10000:0 18507:1 27014:0 35521:1 44028:0 52535:1 61042:0 69549:1 78056:0 86563:1
+expect said text tx 78125/9 85
+= said:passed
+
+# one that is 6 percent slow is not
+run 200000
+net tx 1 10000:0 19201:1 28402:0 37603:1 46804:0 56005:1 65206:0 74407:1 83608:0 92809:1
+expect said text tx 78125/9 85
+= said:failed
+
+# ---- a contact that bounces for 10, times in ms
+# pressed at 100: closed until 102, open until 108, then closed; released at 300 the same way
+run 500
+switch key 10 0 100:1 300:0
+expect closes count key.rose 2..2 during 100..300
+expect opens count key.fell 1..1 during 100..300
+expect all count key.edges 6..6
+expect closed high key 0.4..0.4 during 100..110
+expect later high key 1..1 during 108..300
+= closes:passed opens:passed all:passed closed:passed later:passed
+
+# without bounce there is one edge for each change
+run 500
+switch key 0 0 100:1 300:0
+expect all count key.edges 2..2
+= all:passed
+
+# let go after 5, while it still bounces: the new change ends the old pattern and begins its own, and the key was closed twice
+run 100
+switch key 10 0 20:1 25:0
+expect closed high key 0.08..0.08
+expect edges count key.edges 4..4
+= closed:passed edges:passed
+
+# held for 9: the pattern of the press is just over
+run 100
+switch key 10 0 20:1 29:0
+expect edges count key.edges 6..6
+= edges:passed
+
+# ---- random runs
+run 40
+net a 1 6:1 16:0 26:0 30:1 43:0 49:0
+net b 1 4:1 5:0 9:1 11:0 15:1 43:1
+switch key 10 0 16:1 23:0 25:0 40:1
+value v 5
+expect e0 high key 0..0.5 during 8..17
+expect e1 high b 0.5..1.0 within 10 after b.rose
+expect e2 count a.edges 1..2 within 5 after key.rose
+expect e3 count a.fell 0..0 within 10 after key.fell
+expect e4 value v 0..7 during 9..26
+expect e5 high key 0..0.5 within 60 after key.fell
+= e0:passed e1:passed e2:failed e3:passed e4:passed e5:open
+
+run 100
+net a 1 9:1 22:0 37:0 41:1 52:1 62:1 72:1 99:0 107:1 109:1 113:0 116:0
+value v 3 26:7 91:0
+event go
+net tx 1 13:0 14:1 15:0 18:1 22:0 26:0 29:0 32:0 36:0 40:1 43:0 46:1 50:1 80:0 84:1 87:0 90:0 94:0 98:0 101:0 104:1 108:0 112:1 115:1
+expect e0 text tx 7/2 - within 20 after a.edges
+expect e1 high a 0..0.25 within 10 after a.edges
+expect e2 value v 6..8 within 20 after a.edges
+= e0:passed e1:failed e2:failed
+
+run 40
+net a 1 13:0 29:1 50:1
+switch key 7 0 2:1 3:1 30:0 43:1
+value v 4
+event go 17 39
+expect e0 count go 2.. within 60 after go
+expect e1 count key.rose 2..2
+expect e2 count a.rose 2.. within 20 after go
+expect e3 high key 0..0.5 after 34
+expect e4 high key 0.25..0.5 during 0..5
+= e0:open e1:failed e2:failed e3:passed e4:passed
+
+run 40
+net a 1
+switch key 1 0 15:0 32:1
+value v 2 37:9 53:0
+net tx 1 18:0 22:1 26:1 30:1 34:1 38:1 42:1 47:1 51:1 55:1 59:1
+expect e0 count key.fell 1..1 within 39
+expect e1 value v 5..13
+expect e2 text tx 4 255 within 5 after key.rose
+expect e3 text tx 4 - during 9..15
+expect e4 count key.rose 0..1 within 10 after key.rose
+= e0:passed e1:failed e2:failed e3:passed e4:open
+
+run 40
+net a 1
+net b 0 6:0
+value v 5 28:0 57:6
+event go 0 31
+net tx 1 5:0 8:1 12:0 16:0 19:0 22:1 26:0 30:1 33:0 36:1 40:1
+expect e0 value v 4..8
+expect e1 count b.edges ..1 within 20 after a.rose
+expect e2 count b.edges ..1 within 60 after go
+expect e3 text tx 7/2 81 within 26
+expect e4 text tx 7/2 81 after 7
+expect e5 text tx 7/2 81 within 60 after a.rose
+= e0:failed e1:open e2:open e3:passed e4:failed e5:open
+
+run 40
+net a 0 15:1 27:1 35:1 40:1 44:1 55:0
+switch key 5 0 2:1 19:1 22:0 29:1 31:0 32:1 37:1 40:1
+value v 7
+expect e0 value v 2..7
+expect e1 high key 0.25..0.75 after 31
+expect e2 value v 0..6 within 5 after key.fell
+expect e3 high key 0.25..0.5 within 10 after key.fell
+expect e4 count a.rose 1..1 within 10 after key.fell
+expect e5 high a 0.5..0.75 within 43
+= e0:passed e1:passed e2:failed e3:failed e4:failed e5:open
+
+run 100
+net a 1 9:0 13:1 32:1 58:0 84:1 116:1
+value v 3 43:1 52:3
+event go 58
+net tx 1 10:0 14:1 17:1 20:1 24:1 28:0 31:0 34:0 38:0 42:1 45:1 46:0 47:1 48:0 52:0 55:0 58:0 62:0 66:0 69:0 72:0 76:0 80:1 83:1
+expect e0 text tx 7/2 15,0 within 65
+expect e1 text tx 7/2 15,0,7 after 16
+expect e2 text tx 7/2 15,0 within 5 after a.edges
+expect e3 high a 0..0.5 after 43
+= e0:passed e1:failed e2:failed e3:failed
+
+run 100
+net a 1 2:0 22:1 41:1 52:1 80:0 90:1
+switch key 10 0 12:1 13:1 36:0 38:1 41:0 98:0 102:1 116:0
+value v 4 25:5 35:5
+event go
+net tx 1 2:0 7:1 12:1 17:1 22:1 27:1 32:1 37:1 42:1 47:0 52:0 57:1 62:1 67:1 72:0 77:1 82:0 87:0 92:0 97:1 102:1
+expect e0 text tx 5 255,23 during 42..82
+expect e1 text tx 5 - within 20 after a.fell
+expect e2 text tx 5 23
+expect e3 text tx 5 255,23
+= e0:failed e1:failed e2:failed e3:failed
+
+run 40
+net a 0 5:0 6:0 10:0 12:0 34:1 47:0
+switch key 10 0 1:1 5:1 10:0 11:1 14:0 18:1 22:0 49:1
+value v 3 29:9 37:6
+expect e0 count a.edges 0.. within 5 after a.edges
+expect e1 count a.fell ..2
+expect e2 count a.fell ..3 within 39
+expect e3 count key.rose ..3 within 10 after key.rose
+expect e4 value v 5..13
+expect e5 high a 0..0.25 within 20 after a.rose
+= e0:passed e1:passed e2:passed e3:passed e4:failed e5:open
+
+run 100
+net a 0
+net b 1 59:0
+value v 6
+net tx 1 15:0 16:1 17:0 20:1 24:0 28:1 31:0 34:1 38:0 42:1 45:0 48:1 52:0 56:1 59:0 62:0 66:0 70:0 73:0 76:1 80:0 84:1 87:1 90:0 94:1 97:1 100:1 104:1 108:1 111:1 114:1 118:1 122:1 125:1
+expect e0 text tx 7/2 85,65
+expect e1 value v 0..3 within 5 after a.rose
+expect e2 text tx 7/2 85,65,255 within 1 after b.fell
+expect e3 text tx 7/2 85,65,255,7
+expect e4 value v 4..7
+= e0:passed e1:open e2:failed e3:failed e4:passed
+
+run 100
+net a 1
+net b 1 14:0 29:1 58:0 79:0 110:1 114:0
+switch key 7 0 40:0
+value v 8 93:4 115:0
+event go
+net tx 1 17:0 21:1 24:0 28:1 32:0 36:1 39:0 43:1 47:0 50:1 54:0 58:1 61:0 65:0 69:0 73:0 76:0 80:1 84:0 87:1 91:1 92:0 93:1 100:0 104:1 107:0 111:0 115:0 119:0 122:0 126:1 130:0 133:1 137:1
+expect e0 value v 1..8 after 102
+expect e1 text tx 4 - within 36
+expect e2 value v 4..10
+= e0:open e1:failed e2:passed
+
+run 40
+net a 0 51:0
+net b 0
+switch key 1 0 2:0 7:0 15:1 29:0 31:1 32:1 54:0 55:0
+value v 2 15:1 49:7
+expect e0 count key.fell ..1 within 1 after key.fell
+expect e1 count a.edges 0..2
+expect e2 count key.edges 1..3
+expect e3 count a.fell ..0 during 6..35
+expect e4 value v 2..7 within 20 after key.edges
+= e0:failed e1:passed e2:failed e3:passed e4:failed
+
+run 60
+net a 0 9:0 39:1 66:1
+net b 1 55:1
+switch key 7 0 32:0 33:0 63:1 64:0
+value v 2 42:2 77:6
+net tx 1 20:0 21:1 28:0 32:1 36:1 40:1 44:1 48:1 52:1 57:1 61:1 65:1 69:1
+expect e0 high a 0.5..0.75 within 1 after a.fell
+expect e1 value v 2..9 within 1 after b.rose
+expect e2 value v 1..10
+expect e3 text tx 4 - during 1..32
+expect e4 count a.edges 3..3 within 5 after b.rose
+= e0:open e1:open e2:passed e3:passed e4:open
+
+run 100
+net a 1
+value v 0
+event go
+net tx 1 17:0 19:1 21:0 29:1 37:0 45:0 53:0 61:0 69:0 77:1 85:0 93:1 101:1
+expect e0 text tx 8 65 during 21..49
+expect e1 count a.fell 3..4 after 25
+expect e2 count a.edges 3..5 within 5 after go
+expect e3 high a 0..0.5
+expect e4 text tx 8 65
+expect e5 count a.edges 3.. after 21
+= e0:failed e1:failed e2:open e3:failed e4:passed e5:failed
+
+run 200
+net a 1 74:0
+value v 5 67:4 112:6 142:6 164:4 187:6
+net tx 1 17:0 25:0 32:0 40:0 48:0 56:0 64:0 71:0 79:0 87:1 94:0 102:0 110:0 117:0 125:0 133:1 140:1 148:1 156:0 164:1 172:1
+expect e0 text tx 25/3 -
+expect e1 count a.edges ..3
+expect e2 value v 0..9 during 83..102
+expect e3 text tx 25/3 0,112
+expect e4 text tx 25/3 0,112
+= e0:failed e1:passed e2:passed e3:failed e4:failed
+
+run 40
+net a 1 23:0
+value v 7 5:3 9:7 36:1 39:5 54:1
+event go 19 23
+net tx 1 5:0 7:1 9:1 11:1 12:1 14:1 16:1 18:1 20:1 22:1 24:0 26:1 28:1 30:1 31:1 33:1 35:1 37:1 39:1 41:1 43:1
+expect e0 count a.rose ..1 within 1 after a.edges
+expect e1 text tx 2 255
+expect e2 count a.fell 0..0
+expect e3 text tx 2 255,255,7 within 20 after a.rose
+expect e4 count a.fell 3..5 after 32
+expect e5 text tx 2 255 after 10
+= e0:passed e1:failed e2:failed e3:open e4:failed e5:failed
+
+run 60
+net a 1 73:0
+net b 0 21:1 23:0 27:1
+switch key 20 0 35:0 37:1 38:0 45:0
+value v 6 49:5 56:0
+event go 20 26
+net tx 1 19:0 24:1 29:0 34:0 38:0 43:0 48:0 53:1 58:0 63:1 68:1
+expect e0 text tx 5 65 within 5 after key.edges
+expect e1 count b.rose 3..3 during 10..49
+expect e2 count go ..0 within 42
+expect e3 high key 0.25..0.5
+expect e4 count key.fell ..2 within 5 after key.fell
+= e0:failed e1:failed e2:failed e3:failed e4:passed
+
+run 60
+net a 0 19:1 20:0 36:1 38:0 41:1 42:0
+value v 6
+net tx 1 8:0 11:1 15:0 18:1 22:0 25:1 28:0 32:1 35:0 39:1 42:1 43:0 44:1 45:0 48:1 52:1 55:1 59:1 62:1 65:1 69:1 72:1 76:1 79:1
+expect e0 count a.fell 1..1
+expect e1 text tx 7/2 - within 5 after a.fell
+expect e2 count a.fell 3.. within 1 after a.edges
+expect e3 value v 6..15 after 0
+expect e4 count a.edges 2..3 within 17
+= e0:failed e1:passed e2:failed e3:passed e4:failed
+
+run 100
+net a 0
+value v 6 46:1 87:5
+event go
+net tx 1 19:0 21:1 23:0 32:0 40:0 48:0 57:0 66:0 74:0 82:0 91:0 100:1 108:1
+expect e0 text tx 25/3 -
+expect e1 value v 6..15 within 1 after a.rose
+expect e2 count a.edges 1..2 during 22..58
+= e0:failed e1:open e2:failed
+
+run 60
+net a 1 6:0 53:1 63:1
+net b 1 20:0
+value v 9 28:4 38:2 39:9 64:2 73:8
+event go 11 12 25 42
+net tx 1 15:0 19:1 23:1 27:1 31:1 35:1 39:1 44:1 48:1 52:0 56:1
+expect e0 text tx 4 255
+expect e1 text tx 4 255 within 39
+expect e2 value v 6..15
+expect e3 count a.edges ..0 during 13..31
+= e0:failed e1:failed e2:failed e3:passed
+
+run 100
+net a 1 32:0 46:0 86:1 90:1 93:1 105:0
+value v 0 39:4 59:4 69:1 88:8 95:1
+expect e0 count a.fell 1..1
+expect e1 count a.fell 1..1 within 1 after a.fell
+expect e2 high a 0.25..0.75 after 47
+= e0:passed e1:passed e2:passed
+
+run 40
+net a 1 8:0 16:1 30:1
+switch key 7 0 6:0 9:0 12:1 17:0 22:1 23:1 27:0 37:0
+value v 9
+event go 30 33 39 44
+net tx 1 7:0 11:0 15:0 19:0 23:0 27:0 31:0 35:0 39:0 43:1 47:1
+expect e0 count key.edges 3..3 within 21
+expect e1 value v 2..11 during 4..29
+expect e2 text tx 4 0
+= e0:passed e1:passed e2:failed
+
+run 40
+net a 0 10:1 12:1 18:0 19:1 25:1 28:0 37:1 38:1 45:1 51:0 55:1 57:1
+switch key 5 0 3:0 4:1 8:0 11:1 26:0 41:1 46:1 59:1
+value v 7
+net tx 1 5:0 7:1 9:1 11:1 12:1 14:1 16:1 18:1 20:1 22:1 24:0 26:0 28:0 30:0 31:0 33:0 35:0 37:0 39:0 41:1 43:1
+expect e0 text tx 2 -
+expect e1 text tx 2 255,0,7 within 19
+expect e2 text tx 2 255,0 within 38
+expect e3 value v 4..13 during 29..29
+expect e4 text tx 2 255,0,7 after 25
+= e0:failed e1:failed e2:failed e3:open e4:failed
+
+run 60
+net a 0 67:1
+value v 4
+event go 55
+net tx 1 11:0 12:1 19:0 23:0 27:0 31:0 35:1 39:1 43:1 48:0 52:0 56:1 60:1
+expect e0 text tx 4 56 after 19
+expect e1 count go ..3 within 60 after a.rose
+expect e2 text tx 4 56
+= e0:passed e1:open e2:passed
+
+run 40
+net a 0 19:0 26:0 32:0 36:0 42:1 56:0
+net b 1
+switch key 5 0 6:0 18:1 22:0 26:0 32:1 34:0 42:0 53:0
+value v 2 14:9 23:4 43:8 49:4 58:7
+event go
+expect e0 count go ..3 during 19..34
+expect e1 count key.fell 3..3 within 20 after key.rose
+expect e2 count a.rose 1..1 within 9
+expect e3 count b.rose 3..3 within 60 after key.edges
+= e0:passed e1:passed e2:failed e3:open
+
+run 40
+net a 0 8:1 9:1 10:0 15:1 18:0 20:1 21:0 28:1 34:1 48:0 58:0 59:1
+switch key 1 0 41:0
+value v 0 13:5 27:1
+event go 13
+net tx 1 20:0 22:0 24:0 26:0 28:0 30:0 32:0 34:0 36:0 38:0 40:1
+expect e0 count key.edges 1.. within 10 after key.edges
+expect e1 text tx 2 0
+expect e2 count a.edges ..3 within 5 after a.rose
+= e0:open e1:failed e2:passed
+
+run 60
+net a 0 7:1 19:0 34:1 36:0 41:1 60:0
+net b 1 6:0
+switch key 0 0 21:1 23:0
+value v 9 21:5 36:7
+net tx 1 12:0 16:1 19:0 22:0 26:0 30:0 33:0 36:1 40:0 44:1 47:1 48:0 52:1 55:0 58:1 62:0 66:1 69:0 72:1 76:0 80:1 83:1
+expect e0 count b.edges 3.. during 6..29
+expect e1 text tx 7/2 - within 5 after a.edges
+expect e2 text tx 7/2 65,85 within 34
+expect e3 value v 3..5
+= e0:failed e1:passed e2:failed e3:failed
+
+run 40
+net a 0 56:1
+switch key 10 0 2:0 3:0 4:1 10:1 12:0 16:0 26:0 44:0
+value v 3 37:9 45:3
+event go 16 41
+expect e0 high key 0.25..0.5
+expect e1 count a.edges ..2 after 23
+expect e2 count a.rose 0..0 within 5 after go
+expect e3 high key 0.25..0.5 within 29
+expect e4 count key.edges 2..
+expect e5 value v 0..3
+= e0:failed e1:passed e2:passed e3:passed e4:passed e5:failed
+
+run 300
+net a 0 222:1
+switch key 5 0 52:1 77:0 145:0 257:1
+value v 6
+event go 137 218
+expect e0 value v 3..9 during 7..237
+expect e1 high key 0..0.5
+expect e2 value v 0..7 after 87
+expect e3 count a.edges 0..0 after 238
+expect e4 value v 5..8
+expect e5 count go 0.. within 6
+= e0:passed e1:passed e2:passed e3:passed e4:passed e5:passed
+
+run 200
+net a 0 8:0 20:1 46:0 96:0 106:0 119:0 126:0 137:0 151:1 158:0 173:1 211:1
+value v 8
+expect e0 count a.edges 2.. after 7
+expect e1 count a.fell 2..2
+expect e2 count a.rose 2..3 during 14..180
+expect e3 value v 4..10 within 10 after a.fell
+expect e4 high a 0.5..1.0 within 1 after a.rose
+= e0:passed e1:passed e2:passed e3:passed e4:passed
+
+run 100
+net a 0 69:1 70:0 102:1
+value v 6
+event go 72 96
+expect e0 value v 3..10 within 20 after go
+expect e1 high a 0.25..0.75 within 60 after a.edges
+expect e2 count a.rose 1..1 within 86
+expect e3 high a 0..0.5
+expect e4 count go ..2 during 44..81
+expect e5 value v 5..9 during 6..62
+= e0:passed e1:open e2:passed e3:passed e4:passed e5:passed
+
+run 200
+net a 0 176:0
+net b 1 108:0
+value v 5 194:2 214:7
+event go 62
+expect e0 value v 2..5
+expect e1 count b.fell 1..1 within 10 after b.edges
+expect e2 value v 3..8 within 10 after b.edges
+expect e3 value v 5..14 within 5 after go
+expect e4 count b.edges 1..1 within 118
+= e0:passed e1:passed e2:passed e3:passed e4:passed
+
+run 40
+net a 0
+net b 0 23:1 25:0 26:1
+value v 5 23:4 34:2
+event go
+net tx 1 2:1 4:0 6:1 8:0 10:1 12:0 14:1 16:0 18:1 20:0 22:0 24:0 26:0 28:0 30:0 32:0 34:0 36:0 38:1 40:1
+expect e0 count a.rose 1..1 within 5 after a.fell
+expect e1 count a.rose ..2 after 2
+expect e2 high b 0.25..0.5 within 20 after b.fell
+expect e3 text tx 2 85
+expect e4 text tx 2 85,0,7 within 1 after b.rose
+= e0:open e1:passed e2:open e3:failed e4:failed
+
+run 300
+net a 0 16:1
+value v 2 133:3 155:4
+event go 61 230
+expect e0 high a 0.5..0.75 during 29..113
+expect e1 value v 2..10 within 60 after a.edges
+expect e2 count a.fell 0..0
+expect e3 value v 0..9 after 263
+expect e4 count go 0..2
+expect e5 value v 2..6 within 192
+= e0:failed e1:passed e2:passed e3:passed e4:passed e5:passed
+
+run 300
+net a 1 52:0 61:0 109:1 146:1 186:0 187:1
+switch key 1 0 98:1
+value v 0 13:2 256:0
+event go 100 229
+expect e0 high a 0.25..0.5 within 20 after key.rose
+expect e1 high a 0..0.5 within 5 after key.fell
+expect e2 count key.rose ..1 after 230
+expect e3 count a.fell ..2
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 0 15:1 16:0 29:0 36:0 54:0 57:1
+value v 6 21:3 25:4
+event go
+expect e0 high a 0..0.5
+expect e1 count a.fell 0..1 during 24..27
+expect e2 value v 1..8 after 27
+expect e3 count a.edges 1.. within 10 after a.fell
+expect e4 value v 1..9 during 23..36
+= e0:passed e1:passed e2:passed e3:passed e4:passed
+
+run 40
+net a 0 27:0 38:0 39:0 40:1 49:0 52:0
+net b 0 45:1
+value v 6
+event go 4 20 27 35
+expect e0 high a 0..0.5 during 26..35
+expect e1 count a.rose ..0 within 1 after b.edges
+expect e2 value v 4..10
+expect e3 count b.fell 0..1 during 2..4
+expect e4 value v 6..12 within 3
+expect e5 value v 6..9
+= e0:passed e1:open e2:passed e3:passed e4:passed e5:passed
+
+run 100
+net a 0 35:0 56:1 112:1
+net b 0 1:0 7:0 58:0 59:0 63:0 83:1
+value v 9
+event go
+expect e0 count b.rose 1.. within 5 after b.edges
+expect e1 value v 2..11 within 1 after a.edges
+expect e2 count b.edges 1..1
+expect e3 value v 2..9 within 20 after a.edges
+expect e4 count go ..3 during 62..88
+expect e5 count a.rose 0..0
+= e0:passed e1:passed e2:passed e3:passed e4:passed e5:failed
+
+run 200
+net a 0 51:1
+value v 6
+event go
+expect e0 count a.fell ..2 within 111
+expect e1 count go ..1
+expect e2 count go 1..1 within 66
+expect e3 high a 0.5..1.0 within 10 after a.edges
+expect e4 count a.fell ..3 during 125..174
+= e0:passed e1:passed e2:failed e3:passed e4:passed
+
+run 40
+net a 0 8:1 9:1 21:0 31:0 47:1 55:1
+net b 1 1:1 2:0 3:0 6:0 15:1 19:0 24:0 31:0 36:1 43:0 50:1 55:1
+switch key 10 0 4:0 25:1 38:1 51:0
+value v 6
+net tx 1 18:0 26:0 34:0 42:0 50:0 58:0 66:0 74:0 82:0 90:1 98:1
+expect e0 text tx 8 -
+expect e1 text tx 8 -
+expect e2 value v 5..11
+expect e3 value v 4..8 within 8
+expect e4 text tx 8 - within 10 after a.fell
+expect e5 value v 3..8
+= e0:passed e1:passed e2:passed e3:passed e4:passed e5:passed
+
+run 40
+net a 1 14:1 18:1 25:0
+value v 4
+net tx 1 15:0 17:1 19:0 21:0 22:0 24:0 26:0 28:1 30:0 32:1 34:1
+expect e0 count a.rose 0.. within 21
+expect e1 count a.edges 3..3 within 10 after a.edges
+expect e2 value v 3..8 after 37
+expect e3 high a 0..0.5 after 17
+expect e4 count a.edges ..2
+expect e5 text tx 2 - during 7..8
+= e0:passed e1:failed e2:passed e3:passed e4:passed e5:passed
+
+run 200
+net a 0 17:0 53:0 134:1
+value v 5 178:8 190:7
+event go
+expect e0 count a.rose ..2 within 187
+expect e1 value v 4..11 within 60 after a.fell
+expect e2 count go ..2 within 5 after a.rose
+expect e3 value v 6..12
+expect e4 count a.edges ..2
+expect e5 count a.edges ..2
+= e0:passed e1:open e2:passed e3:failed e4:passed e5:passed
+
+run 300
+net a 1 17:0
+value v 3 69:7 70:5
+event go 67 137
+expect e0 value v 3..12
+expect e1 count a.edges ..0 after 177
+expect e2 high a 0..0.5 during 78..120
+expect e3 count a.edges ..3 within 10 after a.fell
+= e0:passed e1:passed e2:passed e3:passed
+
+run 100
+net a 1 61:1
+net b 0 10:1 50:1 83:1
+value v 2 69:2 117:1
+event go
+expect e0 high b 0.25..0.75
+expect e1 high b 0.5..1.0
+expect e2 value v 0..9
+expect e3 value v 0..2 after 78
+expect e4 count a.rose 0.. after 11
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 60
+net a 1 5:1 14:0 50:0
+switch key 0 0 74:1
+value v 9
+event go
+expect e0 high key 0.5..1.0
+expect e1 high a 0.25..0.75 within 45
+expect e2 count a.rose 0..
+expect e3 count a.edges 1..1 within 43
+expect e4 count a.rose ..1 within 32
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 40
+net a 1 6:0 10:1 52:1
+net b 0 1:0 2:0 7:0 26:1 33:1 35:1
+value v 8
+event go 1 5
+net tx 1 20:0 22:1 24:0 26:1 28:0 30:1 32:0 34:1 36:0 38:1 40:1
+expect e0 count go 0..2 within 20 after a.edges
+expect e1 count a.rose ..2
+expect e2 high b 0..0.25 within 20 after b.rose
+expect e3 text tx 2 85 during 15..33
+expect e4 text tx 2 85
+expect e5 count b.rose ..2
+= e0:passed e1:passed e2:open e3:passed e4:passed e5:passed
+
+run 40
+net a 0 16:1 28:0 38:1
+value v 4
+event go 25 32 38 40
+expect e0 high a 0.25..0.75 within 38
+expect e1 count a.rose ..0 within 5 after a.fell
+expect e2 count a.edges ..3 within 5 after go
+expect e3 count a.edges ..3 after 14
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 0 10:1 28:1 34:0 43:1 53:1 57:1
+value v 6 16:9 19:4 22:4 31:7 45:3
+net tx 1 20:0 28:1 36:0 44:0 52:0 60:1 68:1 76:0 84:1 92:1 100:1
+expect e0 count a.fell 0.. during 3..30
+expect e1 count a.fell 1.. within 39
+expect e2 count a.edges ..3 within 20 after a.rose
+expect e3 count a.rose 1..3
+expect e4 high a 0.5..1.0 within 20 after a.edges
+= e0:passed e1:passed e2:passed e3:passed e4:passed
+
+run 300
+net a 0 35:1 46:0 137:0 212:1 258:1 287:1
+value v 9
+event go 103 120 181 284
+expect e0 count a.rose 1.. within 93
+expect e1 high a 0.25..0.5
+expect e2 high a 0.25..0.5 after 80
+expect e3 value v 5..13 within 10 after a.fell
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 0 7:0 12:0 14:0 21:0 24:0 26:1 38:1 39:0 42:1 51:1 55:1 57:0
+net b 0 9:0 12:1 35:0
+switch key 20 0 3:0 7:1 23:0 51:1
+value v 7
+event go 14 18 19 38
+expect e0 high a 0..0.25 within 12
+expect e1 high key 0.5..1.0 after 37
+expect e2 high a 0.25..0.75 after 8
+expect e3 count go 2.. after 15
+= e0:passed e1:passed e2:passed e3:passed
+
+run 100
+net a 0
+value v 9
+event go 83 87 93 103
+expect e0 count a.edges ..0
+expect e1 high a 0..0.5
+expect e2 count a.edges ..1
+= e0:passed e1:passed e2:passed
+
+run 100
+net a 0 114:0
+value v 9 74:4 86:2
+expect e0 count a.rose 0..2
+expect e1 high a 0..0.5
+expect e2 count a.edges 0..
+= e0:passed e1:passed e2:passed
+
+run 40
+net a 1 12:0
+net b 0 40:1
+value v 7
+expect e0 value v 5..10
+expect e1 count b.fell 0.. during 2..16
+expect e2 count b.fell ..3 within 37
+expect e3 count b.rose 3..4 after 5
+expect e4 count b.fell 0..1 within 9
+= e0:passed e1:passed e2:passed e3:failed e4:passed
+
+run 40
+net a 0 9:0 11:1 17:1 18:1 19:0 29:1 32:0 36:1 45:0 47:1 51:1 54:1
+value v 7
+event go 6
+expect e0 count a.rose ..2
+expect e1 count a.rose 0..1 during 3..20
+expect e2 count go 1..
+expect e3 high a 0.25..0.5
+expect e4 count a.edges ..2 within 5 after a.edges
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 300
+net a 0 11:0 29:1 51:0 78:0 79:1 90:1 147:1 189:1 248:0 277:0 292:1 301:0
+value v 7
+event go 256
+expect e0 high a 0.25..0.75 within 190
+expect e1 count go 2..3
+expect e2 count go 1..
+expect e3 high a 0.25..0.75 after 216
+expect e4 value v 4..8
+= e0:passed e1:failed e2:passed e3:passed e4:passed
+
+run 200
+net a 0 157:0 169:1 194:1
+value v 0 133:4 214:8
+expect e0 count a.rose ..1 within 1 after a.rose
+expect e1 value v 3..12 within 1 after a.edges
+expect e2 count a.edges 0.. within 5 after a.rose
+expect e3 count a.rose ..2 within 1 after a.rose
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 1 8:0 13:1 14:0 19:1 21:0 29:0 33:0 34:0 35:0 47:1 48:1 56:1
+net b 1
+switch key 5 0 27:1
+value v 4
+event go 37 41
+expect e0 count b.rose 0..0
+expect e1 high a 0..0.25 within 20 after a.fell
+expect e2 value v 1..8
+expect e3 count b.fell 0.. within 20 after a.edges
+= e0:passed e1:passed e2:passed e3:passed
+
+run 200
+net a 0 28:0 50:1 62:0 66:0 78:1 80:1 93:1 102:1 110:1 133:1 155:0 172:0
+value v 4 113:3 146:7 166:5 190:2 218:2
+expect e0 high a 0..0.25 after 195
+expect e1 value v 2..9 within 1 after a.fell
+expect e2 value v 5..9 after 96
+expect e3 value v 1..7
+expect e4 count a.rose 2..2
+= e0:passed e1:passed e2:failed e3:passed e4:passed
+
+run 300
+net a 1 64:1 72:1 184:1
+value v 3 207:8 311:6
+event go 124
+expect e0 count go ..3 during 106..241
+expect e1 value v 5..9 within 60 after a.fell
+expect e2 count go 0..0 within 10 after go
+expect e3 count go 1..
+expect e4 count go 1..1 within 209
+expect e5 count a.rose 0..1
+= e0:passed e1:open e2:failed e3:passed e4:passed e5:passed
+
+run 200
+net a 1 15:1 36:0 65:1 140:0 145:0 151:1
+net b 1 20:0 24:0 41:0 43:1 87:0 116:0 119:1 141:0 157:0 173:0 184:1 205:0
+value v 8
+expect e0 high b 0.5..0.75 within 114
+expect e1 count a.fell ..3
+expect e2 high b 0.25..0.75 within 173
+expect e3 value v 0..8
+expect e4 high b 0..0.5 within 1 after a.fell
+= e0:passed e1:passed e2:passed e3:passed e4:failed
+
+run 300
+net a 0 156:1
+value v 1
+expect e0 high a 0.25..0.5
+expect e1 count a.fell ..2 after 92
+expect e2 count a.fell ..1 during 15..147
+expect e3 count a.fell 0..0 within 5 after a.fell
+= e0:passed e1:passed e2:passed e3:open
+
+run 300
+net a 1
+net b 0 88:0 138:1 196:0
+value v 0
+event go 81 129
+expect e0 count b.fell 1..1 during 7..206
+expect e1 high b 0..0.25
+expect e2 count a.edges 0..0 within 297
+expect e3 count a.edges ..3 after 85
+expect e4 count go 3..3
+expect e5 value v 4..10 within 60 after go
+= e0:passed e1:passed e2:passed e3:passed e4:failed e5:failed
+
+run 60
+net a 0 5:1
+value v 8 17:8 49:7
+event go 5 6 16 20
+expect e0 high a 0..0.25
+expect e1 count go 3..
+expect e2 count a.rose 1..1
+expect e3 count go 3..3 within 60 after go
+expect e4 count a.fell 0..0 within 56
+= e0:failed e1:passed e2:passed e3:open e4:passed
+
+run 200
+net a 1 15:1 39:0 85:0 140:1 145:1 155:1
+value v 4
+event go 9 112 121 202
+expect e0 value v 5..12 within 1 after a.rose
+expect e1 count a.rose 1.. after 112
+expect e2 value v 0..8 within 20 after go
+expect e3 high a 0.25..0.5 during 76..186
+expect e4 count a.fell 3..
+expect e5 high a 0..0.25 during 108..127
+= e0:failed e1:passed e2:passed e3:passed e4:failed e5:passed
+
+run 200
+net a 0
+switch key 20 0 101:1
+value v 3
+expect e0 count a.rose 0..0 during 16..199
+expect e1 count key.edges 3..3
+expect e2 value v 1..8 during 77..193
+expect e3 high a 0.5..0.75
+= e0:passed e1:passed e2:passed e3:failed
+
+run 60
+net a 1 27:1 30:0 33:0 45:1 52:0 54:0 55:1 60:0 61:0 67:1 70:1 76:1
+switch key 7 0 18:1 54:0 58:0 66:0
+value v 3
+expect e0 high key 0.5..1.0
+expect e1 value v 2..10
+expect e2 count key.fell ..3 within 20
+expect e3 count key.edges ..2 during 43..51
+= e0:passed e1:passed e2:passed e3:passed
+
+run 200
+net a 1 37:0 43:0 138:1 148:0 158:0 195:0
+value v 4 18:2 133:5
+event go 34 157
+expect e0 count a.fell 0..
+expect e1 count a.fell 0..1 within 60 after a.edges
+expect e2 count a.edges 0..1
+expect e3 count a.fell ..1 within 10 after go
+expect e4 high a 0..0.25 during 58..193
+= e0:passed e1:passed e2:failed e3:passed e4:passed
+
+run 300
+net a 0 43:1 69:1 139:0
+net b 1 117:1
+switch key 5 0 91:0 205:1 228:1 295:0
+value v 9 142:8 290:4
+expect e0 count key.edges ..2 within 20 after a.edges
+expect e1 count key.rose ..1
+expect e2 high key 0..0.5
+expect e3 count b.fell 0.. within 51
+expect e4 high a 0..0.5
+= e0:passed e1:failed e2:passed e3:passed e4:passed
+
+run 40
+net a 0 3:1 8:0 11:0 13:1 17:0 24:1 25:1 34:0 35:0 39:1 45:0 53:1
+value v 7
+event go 13
+expect e0 value v 6..9 after 5
+expect e1 count go 0.. within 10 after a.fell
+expect e2 high a 0.25..0.5
+expect e3 value v 3..6
+expect e4 value v 1..8 during 10..40
+expect e5 count a.fell 3.. after 29
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 100
+net a 0 44:0 53:0 73:1 102:1 111:0 114:0
+switch key 1 0 13:0 64:0
+value v 0 29:6 104:1
+expect e0 count a.rose 1..3
+expect e1 count key.edges ..3 within 47
+expect e2 value v 4..11
+expect e3 count a.fell ..1
+= e0:passed e1:passed e2:failed e3:passed
+
+run 40
+net a 0 5:1 6:0 36:0 44:0 47:0 50:1
+switch key 5 0 24:1 41:0 49:0 53:1
+value v 8
+event go
+expect e0 count key.rose 1..1 during 20..40
+expect e1 value v 3..8
+expect e2 value v 5..11 within 10 after a.edges
+expect e3 high a 0..0.5 during 18..33
+expect e4 high key 0..0.5 within 10 after a.edges
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 200
+net a 1 69:0 128:0 210:0
+switch key 7 0 30:1 64:1 163:1 178:1 183:0 195:0 201:1 212:0
+value v 4
+expect e0 high key 0.5..1.0 within 20 after key.rose
+expect e1 value v 3..6
+expect e2 value v 0..8
+expect e3 count a.rose 1..
+= e0:passed e1:passed e2:passed e3:failed
+
+run 40
+net a 0
+value v 6
+event go 20 43
+expect e0 high a 0.25..0.75 within 10 after go
+expect e1 value v 3..8
+expect e2 count a.fell 0..0 after 16
+expect e3 count go 0..2
+= e0:failed e1:passed e2:passed e3:passed
+
+run 40
+net a 1 18:0 42:0 52:1
+switch key 20 0 15:1
+value v 5 32:0 47:7
+event go 38
+net tx 1 13:0 16:1 20:0 24:1 27:0 30:1 34:0 38:1 41:0 44:0 48:1
+expect e0 high key 0.25..0.75 within 20 after key.fell
+expect e1 high a 0..0.5
+expect e2 value v 2..6 during 5..21
+expect e3 value v 2..10 within 10 after key.fell
+expect e4 text tx 7/2 85
+= e0:passed e1:passed e2:passed e3:passed e4:failed
+
+run 40
+net a 1 7:1 15:1 19:0 34:0 37:1 58:0
+value v 3 6:3 20:0 30:5 40:7 57:4
+expect e0 high a 0.25..0.5 after 9
+expect e1 count a.rose ..0 within 1 after a.fell
+expect e2 count a.fell 0.. after 13
+expect e3 value v 6..11 within 5 after a.fell
+expect e4 high a 0.25..0.75
+expect e5 count a.fell 3..3
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 60
+net a 1 5:0 12:0 17:0
+value v 6
+expect e0 value v 3..9 during 6..18
+expect e1 value v 6..13 within 5 after a.fell
+expect e2 count a.fell 2..2
+expect e3 high a 0..0.25
+= e0:passed e1:passed e2:failed e3:passed
+
+run 300
+net a 0 23:0 105:0 201:1 230:1 281:1 306:0
+value v 8
+event go 31
+expect e0 value v 6..11 within 1 after a.edges
+expect e1 count go ..3 within 20 after a.rose
+expect e2 count go ..0 after 221
+= e0:passed e1:passed e2:passed
+
+run 60
+net a 1
+switch key 20 0 26:0 29:0 40:1 44:0 64:0 65:0 67:0 74:0
+value v 6 18:6 36:7 39:2 50:4 71:2
+event go 15 27 44 53
+expect e0 high key 0.25..0.75
+expect e1 count go 2..3 after 36
+expect e2 value v 1..7
+expect e3 count a.fell 3..3 after 11
+expect e4 high key 0.25..0.75
+expect e5 value v 4..12 during 15..49
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 60
+net a 0 3:0 9:1 38:0
+net b 1 72:0
+switch key 1 0 9:1 17:0 26:0 45:0
+value v 4 5:8 8:8 34:8 45:4 65:7
+expect e0 count a.edges 2..2
+expect e1 value v 4..9
+expect e2 value v 2..10 within 50
+= e0:passed e1:passed e2:passed
+
+run 60
+net a 1 69:0
+switch key 0 0 50:1 62:0
+value v 3
+event go 37 43 45 60
+expect e0 value v 0..6 within 60 after key.edges
+expect e1 value v 2..5 within 11
+expect e2 value v 1..5 after 57
+expect e3 count key.rose 0..2 during 25..42
+expect e4 high a 0.5..1.0
+expect e5 count key.rose 1.. during 0..10
+= e0:open e1:passed e2:passed e3:passed e4:passed e5:failed
+
+run 60
+net a 1 2:1 12:0 48:1
+switch key 10 0 63:0 79:1
+value v 9
+net tx 1 12:0 17:1 22:0 27:0 32:0 38:0 43:0 48:1 53:0 58:1 63:1
+expect e0 count key.rose ..0
+expect e1 count key.rose 0.. after 47
+expect e2 text tx 5 65
+expect e3 value v 4..8 within 5 after a.rose
+expect e4 count a.edges 2..4 during 14..28
+expect e5 value v 4..10
+= e0:passed e1:passed e2:passed e3:failed e4:failed e5:passed
+
+run 200
+net a 0 133:0 179:0 206:1
+switch key 10 0 129:1
+value v 7
+expect e0 count key.rose 3..3 during 6..93
+expect e1 count a.fell 0..0
+expect e2 count key.edges 2.. after 52
+expect e3 count a.rose ..1 after 14
+= e0:failed e1:passed e2:passed e3:passed
+
+run 200
+net a 0 91:0 123:1 147:0
+value v 5 2:2 15:0 100:0 107:5 152:8
+event go 43 80 161 193
+expect e0 value v 3..7 within 60 after a.edges
+expect e1 count a.edges 1.. within 1 after a.fell
+expect e2 count a.rose 0.. during 16..178
+expect e3 count a.rose ..2 within 10 after go
+expect e4 count a.rose ..2 during 111..173
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 100
+net a 0 5:1 16:0 17:0 21:0 49:1 108:0
+switch key 5 0 102:1 118:0
+value v 6
+event go 24 38 97 104
+expect e0 count key.rose 3..3 within 44
+expect e1 count go 2..2 during 20..92
+expect e2 count key.rose ..3 during 25..87
+expect e3 count a.rose 2..2 within 86
+expect e4 count a.fell ..3
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 60
+net a 0 1:0 4:1 21:0 65:1 66:0 74:0
+net b 0 6:1 9:1 14:1 20:0 29:1 33:0 39:0 46:1 58:0 60:1 67:0 78:1
+switch key 1 0 57:1
+value v 3 38:5 54:8
+event go 4
+expect e0 high b 0.5..1.0
+expect e1 high b 0.5..1.0
+expect e2 count key.fell 0.. within 1 after b.rose
+expect e3 high b 0..0.5
+= e0:passed e1:passed e2:passed e3:passed
+
+run 60
+net a 0 79:0
+value v 2
+event go 19
+net tx 1 18:0 26:0 34:1 42:0 51:1 59:1 67:0 75:0 83:1 91:1 100:1
+expect e0 count a.edges 2.. within 10 after a.fell
+expect e1 value v 6..9 after 20
+expect e2 high a 0..0.5 within 29
+expect e3 count a.edges ..1
+expect e4 text tx 8 - within 28
+expect e5 value v 0..9 within 1 after go
+= e0:open e1:failed e2:passed e3:passed e4:passed e5:passed
+
+run 40
+net a 1 9:0
+net b 1 10:1 15:1 57:0
+switch key 1 0 9:0 56:0
+value v 4
+event go 30 41
+expect e0 value v 2..8 after 27
+expect e1 count key.rose ..3 after 6
+expect e2 high a 0.25..0.5 within 35
+= e0:passed e1:passed e2:passed
+
+run 60
+net a 1 15:0 20:1 23:1 33:0 36:0 58:0
+switch key 5 0 72:1
+value v 4
+event go 61
+expect e0 value v 2..11 within 10 after a.rose
+expect e1 value v 4..10 during 12..31
+expect e2 count a.rose ..1
+= e0:passed e1:passed e2:passed
+
+run 60
+net a 0
+net b 0 10:1 32:1 50:0 54:0 61:1 73:0
+switch key 20 0 1:1 72:0
+value v 2
+expect e0 value v 5..7 during 26..48
+expect e1 value v 2..6 within 10 after key.fell
+expect e2 count b.edges 1..1 during 6..8
+expect e3 value v 1..9 within 1 after key.rose
+expect e4 count b.edges 2..3
+expect e5 count b.edges ..3 within 27
+= e0:failed e1:passed e2:failed e3:passed e4:passed e5:passed
+
+run 100
+net a 1 39:0 94:1 100:0 103:1 112:1 116:1
+net b 1 9:0 20:1 24:1 36:1 51:0 64:0 78:0 79:0 91:0 109:1 110:1 117:1
+value v 9
+event go 0 7 38 79
+expect e0 high a 0.25..0.5
+expect e1 count a.fell 1..1 within 43
+expect e2 high b 0.5..1.0 within 10 after a.edges
+expect e3 value v 6..8 within 20 after a.fell
+expect e4 high a 0.5..0.75 during 13..53
+= e0:passed e1:passed e2:passed e3:failed e4:passed
+
+run 40
+net a 1 12:0 17:0 29:1 34:0 49:0 50:1
+switch key 1 0 18:0
+value v 6 39:6 40:9
+event go 13
+expect e0 value v 5..7 during 9..21
+expect e1 count go 1..1
+expect e2 high a 0.25..0.75
+= e0:passed e1:passed e2:passed
+
+run 300
+net a 1 25:0 48:0 282:0
+switch key 0 0 112:0 114:1 251:1 285:0
+value v 5
+event go 162
+expect e0 value v 5..7
+expect e1 value v 5..13 within 60 after key.rose
+expect e2 high a 0..0.25
+= e0:passed e1:passed e2:passed
+
+run 60
+net a 0 8:0 21:1 33:0 34:0 43:0 51:1
+switch key 10 0 62:0
+value v 6 9:2 11:3 13:0 28:3 54:4
+event go 62
+expect e0 high key 0..0.5 within 20 after a.fell
+expect e1 high a 0.25..0.5
+expect e2 count a.fell ..1 during 41..53
+expect e3 high a 0..0.5 after 6
+expect e4 count a.fell 0..0 during 12..54
+= e0:passed e1:passed e2:passed e3:passed e4:failed
+
+run 200
+net a 1 40:0 91:1 140:0 159:1 163:1 195:1
+switch key 20 0 33:1 84:1
+value v 9 79:3 102:6
+event go 103
+expect e0 value v 5..13
+expect e1 count go 1..1
+expect e2 value v 3..9
+expect e3 high a 0.5..1.0 after 121
+expect e4 count a.edges 0..1
+= e0:failed e1:passed e2:passed e3:passed e4:failed
+
+run 60
+net a 0
+net b 0 34:0
+switch key 10 0 42:0
+value v 5
+event go 28
+expect e0 count key.edges 1..1 within 5 after b.rose
+expect e1 value v 3..12 during 48..50
+expect e2 count key.edges 0..0 within 20 after go
+expect e3 value v 2..11
+expect e4 high key 0.5..1.0 during 11..26
+expect e5 value v 5..8
+= e0:open e1:passed e2:passed e3:passed e4:failed e5:passed
+
+run 100
+net a 1 29:0
+value v 0 29:4 109:9
+net tx 1 13:0 21:1 29:0 37:1 46:0 54:1 62:0 70:1 78:0 86:1 95:1
+expect e0 value v 3..6 within 1 after a.fell
+expect e1 value v 1..10 after 52
+expect e2 count a.rose 0..1 within 10 after a.edges
+expect e3 text tx 8 85 within 1 after a.fell
+expect e4 text tx 8 85 within 30
+expect e5 text tx 8 85 within 20 after a.edges
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 40
+net a 0
+net b 0 16:1
+switch key 7 0 11:1 14:0
+value v 9 2:0 15:3 20:6 29:6 58:0
+event go
+expect e0 high key 0..0.25 during 8..35
+expect e1 count a.fell 1..
+expect e2 count b.fell 0..0
+expect e3 count b.rose 1..1
+= e0:passed e1:failed e2:passed e3:passed
+
+run 100
+net a 1 9:1 33:1 37:0 51:1 52:1 64:0 79:1 88:0 99:1 101:1 104:1 107:0
+switch key 1 0 4:1 55:0
+value v 8 25:6 31:1
+event go
+expect e0 count key.rose 2.. within 13
+expect e1 high key 0..0.5 after 19
+expect e2 count key.fell ..0
+expect e3 count a.fell ..2 during 11..80
+expect e4 high a 0.5..0.75
+expect e5 count a.edges 3..3 after 95
+= e0:passed e1:passed e2:failed e3:passed e4:passed e5:failed
+
+run 100
+net a 0 4:1 26:0 42:1
+net b 0 3:1 13:0 34:1 67:0 68:1 84:1
+switch key 7 0 2:1 18:1 23:0 30:1 52:0 53:0 66:1 71:1
+value v 5
+expect e0 value v 4..12
+expect e1 count b.fell 2..2
+expect e2 count key.fell ..3 during 71..82
+expect e3 high a 0.5..0.75 within 83
+expect e4 count b.edges 0.. during 4..31
+= e0:passed e1:passed e2:passed e3:failed e4:passed
+
+run 100
+net a 0 17:1 47:0 63:1
+net b 0 4:1 66:1 86:1
+value v 9 4:5 12:6 60:7 94:6 97:7
+event go 62 76
+expect e0 count b.edges ..0 within 20 after a.edges
+expect e1 count b.fell ..1 after 30
+expect e2 high b 0.5..1.0
+= e0:passed e1:passed e2:passed
+
+run 100
+net a 1 4:0 10:1 60:0 84:1 91:1 114:0
+value v 1 8:3 104:5
+event go
+expect e0 value v 0..8 within 49
+expect e1 value v 2..6 within 20 after a.fell
+expect e2 count a.edges 0.. during 30..69
+expect e3 value v 3..6
+expect e4 count a.fell ..3
+= e0:passed e1:failed e2:passed e3:failed e4:passed
+
+run 300
+net a 0 171:1
+net b 1 2:0 269:1 279:1
+switch key 7 0 31:1 55:0 185:0 251:0
+value v 6 126:9 263:6
+event go 173 228 266 285
+expect e0 count key.edges 0.. within 5 after go
+expect e1 value v 4..12 within 10 after key.fell
+expect e2 count b.edges 0..
+expect e3 value v 6..11 within 43
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 0
+switch key 7 0 9:0 15:0 35:0 51:0
+value v 4
+event go 31
+expect e0 high key 0..0.5 during 37..39
+expect e1 value v 2..8 after 40
+expect e2 value v 3..5
+expect e3 count key.edges 0..2 during 9..11
+= e0:passed e1:open e2:passed e3:passed
+
+run 100
+net a 0 26:1 29:1 31:1 43:0 44:0 45:0 59:1 72:0 86:0 87:1 107:0 115:1
+value v 3
+expect e0 count a.rose 1..1 after 79
+expect e1 value v 6..11
+expect e2 count a.fell ..3
+expect e3 count a.rose 2..2 during 16..83
+= e0:passed e1:failed e2:passed e3:passed
+
+run 300
+net a 0 245:1
+value v 9
+event go
+expect e0 value v 3..12
+expect e1 count a.edges 0..0 within 1 after a.rose
+expect e2 value v 1..8 after 296
+expect e3 value v 5..10 within 20 after a.rose
+expect e4 count a.fell ..1
+= e0:passed e1:failed e2:failed e3:passed e4:passed
+
+run 40
+net a 0 11:1
+switch key 7 0 2:0 6:0 19:0 22:1 35:0 47:1 53:0 59:1
+value v 1
+event go 35 41
+net tx 1 16:0 19:0 23:1 26:0 30:0 33:1 36:1 40:0 43:1 47:1 50:1
+expect e0 count key.fell 1..
+expect e1 high a 0..0.5 within 1 after a.rose
+expect e2 count key.edges 1.. within 36
+expect e3 count a.fell ..0
+expect e4 value v 1..8
+= e0:passed e1:failed e2:passed e3:passed e4:passed
+
+run 60
+net a 0 79:1
+value v 1 30:9 78:4
+expect e0 count a.edges 0.. after 59
+expect e1 count a.rose 1.. after 6
+expect e2 high a 0..0.5 after 8
+expect e3 value v 2..6 within 5 after a.rose
+expect e4 value v 1..10
+= e0:passed e1:failed e2:passed e3:open e4:passed
+
+run 40
+net a 0 1:1 3:1 23:0
+net b 0
+switch key 1 0 23:0 25:0 33:1 46:0
+value v 5
+expect e0 high key 0.5..0.75 within 20 after b.rose
+expect e1 high b 0..0.5
+expect e2 count b.edges ..2 within 4
+expect e3 high b 0.25..0.75 after 17
+expect e4 count a.edges ..1 during 12..40
+expect e5 count a.rose ..3 after 2
+= e0:open e1:passed e2:passed e3:failed e4:passed e5:passed
+
+run 100
+net a 0 61:1
+net b 1 46:1 84:0 106:0
+value v 9 1:9 11:9 19:1 84:5 102:2
+event go 24 28 47 63
+expect e0 high b 0..0.5 within 60 after b.rose
+expect e1 count a.fell 0.. within 1 after b.fell
+expect e2 count go 1..2 after 35
+expect e3 high b 0..0.25 during 64..92
+expect e4 count b.fell 1..1 within 10 after b.edges
+expect e5 count a.edges 1..1
+= e0:open e1:passed e2:passed e3:failed e4:passed e5:passed
+
+run 300
+net a 0 37:0 98:0 164:1
+value v 1 33:5 46:1 170:1 196:1 255:9
+expect e0 count a.fell 2..4 after 139
+expect e1 count a.fell 0..0 within 60 after a.rose
+expect e2 count a.fell ..3 within 73
+expect e3 count a.fell 2..
+expect e4 count a.edges 1..1 within 5 after a.edges
+expect e5 count a.fell 0.. within 20 after a.rose
+= e0:failed e1:passed e2:passed e3:failed e4:passed e5:passed
+
+run 60
+net a 1 8:1 9:0 15:0 21:1 30:1 39:0 47:1 49:1 54:0 61:0 65:0 72:0
+value v 6
+expect e0 count a.edges 1..2 within 60 after a.rose
+expect e1 value v 1..10
+expect e2 value v 2..11 after 42
+expect e3 count a.rose 0.. after 52
+= e0:open e1:passed e2:passed e3:passed
+
+run 40
+net a 1 12:0 28:0 30:0 34:1 37:0 50:0
+switch key 0 0 37:0 43:1
+value v 9
+expect e0 count key.rose 0.. during 10..16
+expect e1 count a.edges 3..5
+expect e2 value v 1..5 during 13..28
+expect e3 high key 0..0.5
+= e0:passed e1:passed e2:failed e3:passed
+
+run 200
+net a 1 6:0 26:0 102:0
+switch key 0 0 169:1
+value v 6 21:6 215:5
+event go 13 94 184 193
+expect e0 value v 1..9
+expect e1 value v 5..9 within 5 after key.edges
+expect e2 value v 4..12 within 60 after go
+= e0:passed e1:passed e2:passed
+
+run 40
+net a 0
+switch key 1 0 2:1 52:1
+value v 3 29:6 32:8 33:8 36:2 40:3
+event go 21 30
+expect e0 count key.rose ..3 after 24
+expect e1 count key.rose ..1 after 35
+expect e2 value v 2..10 within 5 after go
+expect e3 count go 2..2 within 7
+expect e4 count key.fell ..1 within 1 after key.rose
+expect e5 value v 3..7 after 20
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 200
+net a 1 10:0 13:1 33:1 35:0 53:1 61:0 68:0 74:0 95:0 144:1 177:1 217:1
+net b 1 26:1 49:1 94:1 113:0 132:1 175:0
+value v 0
+event go 117
+expect e0 count b.edges 2..4
+expect e1 count go 0..0 within 1 after b.rose
+expect e2 count b.edges ..3 within 1 after b.edges
+expect e3 count a.fell 1.. within 20 after a.fell
+= e0:passed e1:passed e2:passed e3:passed
+
+run 200
+net a 0 73:1 79:0 118:1 147:0 164:1 214:0
+value v 4
+expect e0 count a.edges 0..
+expect e1 value v 2..6 within 1 after a.edges
+expect e2 value v 3..5
+expect e3 high a 0.25..0.5 within 20 after a.fell
+= e0:passed e1:passed e2:passed e3:failed
+
+run 40
+net a 0 2:1 8:0 10:1 11:0 18:0 25:0 28:0 31:0 36:0 38:0 40:1 59:0
+value v 6
+event go 28 35
+expect e0 count a.fell 0..0 during 19..21
+expect e1 count a.edges 3..3 after 6
+expect e2 count a.fell 1.. within 20 after a.rose
+expect e3 count a.rose 2.. within 60 after a.fell
+= e0:passed e1:passed e2:passed e3:open
+
+run 300
+net a 1 277:0
+net b 1 1:1 112:0 252:1
+value v 7
+expect e0 value v 3..9 within 5 after b.fell
+expect e1 high a 0.25..0.75 within 20 after a.edges
+expect e2 count a.edges ..1 within 1 after b.rose
+expect e3 count a.rose ..3 within 5 after b.fell
+expect e4 count a.fell 0..1 within 10 after b.edges
+= e0:passed e1:failed e2:passed e3:passed e4:passed
+
+run 60
+net a 0 34:0 66:0 74:0
+value v 8
+event go 31
+net tx 1 4:0 12:1 21:1 29:1 37:1 46:1 54:1 62:1 71:1 79:1 87:1
+expect e0 text tx 25/3 255 within 11
+expect e1 value v 2..10
+expect e2 text tx 25/3 255 within 14
+expect e3 count go 0.. within 1 after go
+expect e4 count a.rose ..3
+expect e5 count go ..2 within 5 after go
+= e0:failed e1:passed e2:failed e3:passed e4:passed e5:passed
+
+run 60
+net a 0 1:1 3:0 6:0 7:0 14:1 25:1 46:1 55:0 62:0 63:1 72:1 76:1
+value v 1
+event go 31 51
+expect e0 value v 0..3 within 5 after a.rose
+expect e1 count go 0.. within 60 after a.fell
+expect e2 count a.rose ..0 during 15..57
+expect e3 high a 0.5..1.0 after 30
+= e0:passed e1:open e2:passed e3:passed
+
+run 40
+net a 1
+switch key 20 0 14:0
+value v 3
+event go 9 10 21 32
+expect e0 count key.rose 0..0
+expect e1 value v 5..11
+expect e2 count key.fell 0..
+expect e3 count a.fell ..2
+expect e4 high a 0.5..0.75 during 15..24
+= e0:passed e1:failed e2:passed e3:passed e4:failed
+
+run 60
+net a 1 21:1 24:0 38:1
+value v 0 1:9 5:6 8:4 54:4 66:8
+event go 3 35
+expect e0 value v 4..6 after 14
+expect e1 high a 0..0.5 within 20 after a.fell
+expect e2 count a.fell 2..2 within 60 after a.fell
+expect e3 count go ..3 within 5 after go
+expect e4 value v 1..10
+= e0:passed e1:passed e2:open e3:passed e4:failed
+
+run 60
+net a 0 11:0 21:1 37:1 38:1 40:0 58:1
+net b 1 14:0 38:1 69:1
+value v 8 12:1 34:9 66:5 71:8 73:3
+expect e0 count b.fell 0..1 after 48
+expect e1 value v 2..10 after 40
+expect e2 count a.fell 2..2
+expect e3 count a.fell 1..1
+= e0:passed e1:passed e2:failed e3:passed
+
+run 40
+net a 0 10:1 13:1 46:1 47:0 53:1 59:0
+net b 0 12:1 18:1 56:1
+switch key 20 0 15:1 19:0
+value v 8 25:1 52:0
+net tx 1 3:0 11:1 20:0 28:0 36:0 45:0 53:0 61:1 70:0 78:1 86:1
+expect e0 high key 0.5..0.75 after 24
+expect e1 high b 0.25..0.75 within 34
+expect e2 count a.rose 1.. within 39
+= e0:passed e1:passed e2:passed
+
+run 300
+net a 0 6:0 87:1 120:1 121:0 137:1 158:0
+switch key 10 0 169:0 276:0
+value v 4
+expect e0 count a.rose ..2 within 1 after a.fell
+expect e1 high key 0.5..0.75
+expect e2 high key 0..0.5
+expect e3 value v 3..9
+= e0:passed e1:failed e2:passed e3:passed
+
+run 40
+net a 0 5:1 7:0 11:1 14:1 29:1 33:0 39:0 43:0 44:1 49:0 52:0 57:1
+value v 4 24:4 30:8 37:0 51:6 59:9
+expect e0 count a.edges 2.. after 4
+expect e1 count a.fell 2..
+expect e2 value v 1..7 after 27
+expect e3 value v 4..11 within 20 after a.fell
+expect e4 count a.fell 1..
+expect e5 count a.edges 0..0 within 20 after a.edges
+= e0:passed e1:passed e2:failed e3:passed e4:passed e5:failed
+
+run 40
+net a 0
+net b 1 32:1
+value v 0
+expect e0 value v 0..7
+expect e1 high a 0..0.5
+expect e2 value v 5..9 during 18..34
+= e0:passed e1:passed e2:failed
+
+run 300
+net a 1 9:1 14:1 29:1 37:0 63:1 70:0 76:1 96:1 138:1 205:1 276:1 304:0
+switch key 0 0 178:0 227:1 247:1 257:1
+value v 7
+expect e0 count key.fell 0..0
+expect e1 count a.rose ..2
+expect e2 value v 0..9 within 5 after a.edges
+= e0:passed e1:passed e2:passed
+
+run 60
+net a 0 7:0 41:0 50:1
+net b 1 6:1 12:0 16:1 23:0 27:0 37:0 46:0 60:1 62:1 69:1 72:0 78:0
+switch key 7 0 5:0 18:0 63:0 69:0
+value v 9 21:0 53:9
+event go 51 63
+expect e0 count key.edges 0..
+expect e1 count key.fell 0.. after 25
+expect e2 count b.edges 1..
+expect e3 high key 0.5..0.75
+expect e4 count key.edges ..0
+= e0:passed e1:passed e2:passed e3:failed e4:passed
+
+run 60
+net a 1
+net b 0 14:1 47:1 63:0
+switch key 0 0 37:1
+value v 4
+event go 21 37
+expect e0 count b.edges ..2
+expect e1 high b 0.5..0.75 after 3
+expect e2 value v 2..6 within 13
+expect e3 value v 4..6 during 1..32
+= e0:passed e1:failed e2:passed e3:passed
+
+run 40
+net a 1 24:0 30:0 53:1
+value v 2
+event go 8 28
+expect e0 count a.edges 0..2
+expect e1 count a.rose ..2 within 10 after a.fell
+expect e2 count a.edges 1..1
+expect e3 value v 2..4 within 60 after go
+expect e4 value v 3..5 within 10 after a.rose
+= e0:passed e1:passed e2:passed e3:open e4:open
+
+run 300
+net a 1 32:1 34:0 292:0
+value v 1
+event go 9 128 196 295
+expect e0 value v 3..6
+expect e1 value v 0..7 within 1 after a.edges
+expect e2 count go 0..2 within 5 after a.fell
+expect e3 count a.edges ..1 within 5 after a.edges
+= e0:failed e1:passed e2:passed e3:passed
+
+run 40
+net a 1 3:0 5:1 10:0 24:1 26:0 28:1 35:1 36:1 40:0 43:1 54:1 58:1
+switch key 5 0 28:1
+value v 6 15:1 24:8 33:3 34:6 47:5
+event go 10 35
+expect e0 count a.fell 1..1 during 22..36
+expect e1 count a.edges 2..
+expect e2 count a.fell 3..3
+= e0:passed e1:passed e2:passed
+
+run 100
+net a 0
+net b 0 24:1 35:0 41:0 45:1 63:0 68:0
+switch key 20 0 1:1 25:1 93:0 108:0
+value v 4 24:5 29:0 35:2 44:1 113:2
+event go 3 14 19 77
+expect e0 count go 2..4
+expect e1 high b 0..0.25 within 88
+expect e2 value v 4..10 within 25
+expect e3 value v 5..11
+expect e4 high b 0.25..0.75
+expect e5 high b 0.25..0.75 within 60 after b.rose
+= e0:passed e1:failed e2:passed e3:failed e4:passed e5:passed
+
+run 40
+net a 0 1:1 7:1 10:0 17:1 19:0 37:0 39:1 50:0 52:1 53:0 55:1 59:0
+net b 0 1:0 15:0 18:0 26:1 27:1 31:1 37:0 42:0 43:1 47:0 50:1 52:1
+switch key 7 0 33:0 52:0
+value v 0
+event go 1 24 30 42
+expect e0 count key.rose 0..0 within 5 after b.edges
+expect e1 count a.fell 2..
+expect e2 count key.rose ..3
+expect e3 high b 0.25..0.75 after 30
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 1 9:0
+value v 3
+expect e0 count a.rose 1..
+expect e1 count a.fell 0..
+expect e2 count a.edges 1..2 within 5 after a.fell
+= e0:failed e1:passed e2:passed
+
+run 300
+net a 1 57:0 83:0 93:1 96:1 126:1 145:1 146:0 250:0 278:1 280:0 290:1 299:1
+value v 5 64:5 72:5 87:4 102:4 264:6
+event go 298
+expect e0 value v 1..7 after 167
+expect e1 count go ..1
+expect e2 count a.edges ..2 after 108
+expect e3 value v 1..4 during 141..265
+expect e4 value v 1..6
+expect e5 value v 1..7 within 20 after a.edges
+= e0:passed e1:passed e2:failed e3:failed e4:passed e5:passed
+
+run 200
+net a 1 42:1 66:1 199:1
+net b 0
+switch key 7 0 38:1 40:0 68:1 75:0 92:1 113:0 157:0 170:0
+value v 8
+event go 75
+expect e0 count b.rose 0..
+expect e1 count b.fell 0..0 within 20 after go
+expect e2 high key 0..0.5 after 194
+= e0:passed e1:passed e2:passed
+
+run 300
+net a 1
+net b 1
+value v 5
+expect e0 value v 0..2
+expect e1 count b.fell 0..0
+expect e2 count a.edges ..0 during 47..202
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 0 3:0 21:1 33:0 48:0 51:0 57:0
+net b 0 19:0 20:0 36:0
+value v 9
+event go
+net tx 1 4:0 8:0 12:0 16:0 20:0 24:0 29:0 33:0 37:0 41:1
+expect e0 high b 0..0.5 during 10..17
+expect e1 text tx 4 - during 4..20
+expect e2 high a 0.25..0.5
+= e0:passed e1:passed e2:passed
+
+run 300
+net a 1
+value v 1 29:5 68:4 79:8 165:3 210:0
+event go
+expect e0 high a 0.5..1.0
+expect e1 value v 6..8 after 251
+expect e2 value v 1..4
+expect e3 value v 4..9 within 10 after a.fell
+expect e4 value v 2..11 during 30..42
+expect e5 count a.fell 0..0
+= e0:passed e1:failed e2:failed e3:open e4:passed e5:passed
+
+run 40
+net a 1 13:1 21:1 28:0
+net b 1 26:0
+value v 5 18:0 19:6 24:5 26:8 32:7
+event go
+expect e0 count b.fell ..1
+expect e1 count a.rose 1..3
+expect e2 value v 4..10 after 27
+expect e3 high a 0.5..1.0 within 1
+expect e4 count go 3..3 within 10 after b.rose
+= e0:passed e1:failed e2:passed e3:passed e4:open
+
+run 100
+net a 1
+net b 0 6:1 9:0 25:1 31:1 40:1 45:1 52:0 67:1 69:0 80:1 91:0 94:1
+switch key 10 0 19:1 35:1 60:1 68:0
+value v 5
+expect e0 count key.fell ..3
+expect e1 count b.fell 0..
+expect e2 value v 0..8 within 20 after key.rose
+expect e3 count a.fell 2..2 within 26
+expect e4 value v 3..6 after 26
+expect e5 count b.edges ..3
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 40
+net a 1
+net b 0 4:0 8:0 9:0 11:0 21:1 26:0 36:0 40:1 46:1 47:1 56:0 58:1
+value v 2 46:1 56:0
+event go 9 10 21 41
+expect e0 value v 1..5 within 20 after a.fell
+expect e1 count b.edges 2..2 after 10
+expect e2 value v 0..4
+expect e3 count b.rose 3..4 within 10 after b.rose
+expect e4 count a.edges 0..2 within 10 after b.fell
+expect e5 value v 1..6 during 10..31
+= e0:open e1:passed e2:passed e3:failed e4:passed e5:passed
+
+run 40
+net a 1 12:0 14:1 42:0 55:1 56:1 57:0
+net b 0 4:1 9:0 20:0 21:1 25:0 43:0
+switch key 5 0 51:1
+value v 6
+event go 12
+expect e0 value v 4..8 within 10 after a.edges
+expect e1 high b 0..0.25
+expect e2 value v 5..14 within 9
+expect e3 value v 6..12 within 20 after key.fell
+expect e4 value v 2..11
+expect e5 count a.edges 2..2 within 1 after a.fell
+= e0:passed e1:passed e2:passed e3:open e4:passed e5:failed
+
+run 60
+net a 0 17:0
+value v 6
+event go
+expect e0 value v 0..8 within 57
+expect e1 count a.fell 3..5 after 40
+expect e2 value v 1..6
+= e0:passed e1:failed e2:passed
+
+run 300
+net a 0 188:1 202:0 307:1
+switch key 20 0 53:0 221:0
+value v 9
+expect e0 high a 0..0.25
+expect e1 value v 0..4
+expect e2 count a.fell 0..0 during 275..285
+expect e3 count key.rose ..2 after 210
+expect e4 high a 0.5..0.75 within 244
+= e0:passed e1:failed e2:passed e3:passed e4:failed
+
+run 40
+net a 0
+net b 0
+switch key 1 0 41:0
+value v 5
+event go 16 24 35 44
+net tx 1 4:0 12:0 21:0 29:0 37:0 46:0 54:0 62:0 71:0 79:1 87:1
+expect e0 count b.edges ..0
+expect e1 count b.fell 0..
+expect e2 count key.rose ..1 during 18..20
+= e0:passed e1:passed e2:passed
+
+run 100
+net a 1 56:0 59:1 64:0 70:0 95:1 119:0
+switch key 5 0 36:1 49:1 81:1 83:0
+value v 5 39:6 104:7
+event go 18
+expect e0 value v 5..9 within 5 after key.rose
+expect e1 value v 4..7 within 5 after a.rose
+expect e2 value v 4..8 during 47..81
+expect e3 count a.edges 3.. after 68
+expect e4 high a 0..0.5
+expect e5 value v 1..7 within 75
+= e0:passed e1:passed e2:passed e3:failed e4:failed e5:passed
+
+run 300
+net a 0 89:0 134:1 235:1 268:0 282:0 302:0
+value v 5 58:6 157:1 193:0 251:7 284:8
+event go 200
+expect e0 high a 0.5..1.0 within 1 after a.rose
+expect e1 value v 3..5
+expect e2 value v 0..8 during 24..205
+expect e3 count a.rose ..3 within 29
+= e0:passed e1:failed e2:passed e3:passed
+
+run 40
+net a 0 15:0
+value v 3 9:2 55:9
+event go
+expect e0 value v 0..4 during 22..40
+expect e1 count go ..1 within 14
+expect e2 count a.edges 1.. within 20 after a.edges
+expect e3 value v 0..4
+expect e4 count a.edges 3..3 within 60 after a.fell
+= e0:passed e1:passed e2:open e3:passed e4:open
+
+run 300
+net a 0
+switch key 5 0 86:1
+value v 2 209:7 285:7
+event go 76 295
+expect e0 value v 4..10
+expect e1 high a 0..0.25 within 20 after key.rose
+expect e2 value v 2..6 within 51
+expect e3 high a 0..0.25 after 103
+expect e4 value v 3..11
+expect e5 value v 5..11
+= e0:failed e1:passed e2:passed e3:passed e4:failed e5:failed
+
+run 100
+net a 1
+switch key 5 0 21:1
+value v 8 21:8 24:3 34:9 58:6 69:4
+expect e0 count key.fell 0..2 during 20..39
+expect e1 count a.edges 2..
+expect e2 count a.edges ..2
+expect e3 count a.fell 0..0
+expect e4 count a.rose ..0 during 21..21
+= e0:passed e1:failed e2:passed e3:passed e4:open
+
+run 60
+net a 0 7:1 20:1 29:1 34:1 42:0 47:1 50:1 51:0 70:0 71:0 73:0 78:1
+switch key 0 0 43:1 57:1
+value v 5
+event go 10 12 36 46
+expect e0 count a.fell 0..2
+expect e1 high a 0.5..1.0 during 8..19
+expect e2 count a.rose 0..0
+expect e3 value v 5..11
+= e0:passed e1:passed e2:failed e3:passed
+
+run 40
+net a 0 49:1
+net b 0
+switch key 20 0 6:1 11:1 12:0 14:1 25:1 41:0 42:1 46:1
+value v 0 26:1 52:1
+event go
+expect e0 value v 0..5 after 31
+expect e1 value v 1..4 after 27
+expect e2 count go 0..0
+expect e3 high a 0..0.25 within 60 after b.fell
+= e0:passed e1:passed e2:passed e3:open
+
+run 300
+net a 0 103:0 122:1 259:1
+net b 0 160:1
+switch key 10 0 266:0
+value v 5
+expect e0 value v 2..11 during 18..92
+expect e1 count key.fell ..1
+expect e2 count a.edges 1..1 within 10 after a.rose
+expect e3 count key.edges 1.. within 60 after a.edges
+= e0:passed e1:passed e2:passed e3:failed
+
+run 100
+net a 1 13:1 32:1 40:1
+value v 5
+expect e0 count a.rose 3..4 during 9..76
+expect e1 value v 3..5
+expect e2 value v 1..5 during 83..89
+= e0:failed e1:passed e2:passed
+
+run 60
+net a 1 18:1
+switch key 0 0 64:1 69:0
+value v 5
+event go 0 2 9 46
+expect e0 value v 4..8
+expect e1 high key 0.25..0.75
+expect e2 high key 0..0.25 within 5 after key.rose
+expect e3 high key 0.25..0.5
+expect e4 count a.rose ..0
+expect e5 high key 0..0.5
+= e0:passed e1:failed e2:open e3:failed e4:passed e5:passed
+
+run 200
+net a 0 17:1
+value v 0 10:8 57:2 101:1 143:5 168:8
+expect e0 count a.edges ..0 within 5 after a.edges
+expect e1 high a 0..0.25 during 20..86
+expect e2 count a.fell ..2 within 173
+expect e3 count a.rose ..3
+expect e4 value v 0..9 within 5 after a.edges
+= e0:failed e1:failed e2:passed e3:passed e4:passed
+
+run 300
+net a 1 288:1
+value v 3
+expect e0 count a.rose 1..2
+expect e1 high a 0.5..0.75 within 1 after a.edges
+expect e2 count a.edges 2..2 after 136
+expect e3 count a.rose 0..0
+expect e4 count a.edges 0.. after 136
+expect e5 value v 0..9 during 26..48
+= e0:failed e1:open e2:failed e3:passed e4:passed e5:passed
+
+run 40
+net a 1
+value v 5
+event go 16 29
+expect e0 high a 0.5..1.0 after 11
+expect e1 count a.edges ..0 during 10..14
+expect e2 count go 0..0 during 2..29
+= e0:passed e1:passed e2:failed
+
+run 100
+net a 0 17:0 49:0 66:1
+switch key 1 0 48:1 119:0
+value v 6 12:4 13:5 15:5 77:7 98:5
+event go 26 82
+expect e0 high key 0.5..1.0
+expect e1 count go ..0 after 92
+expect e2 count a.fell ..0 within 10 after a.edges
+expect e3 high key 0.5..0.75 within 5 after go
+= e0:passed e1:passed e2:passed e3:failed
+
+run 60
+net a 0
+value v 5 20:7 76:2
+expect e0 value v 6..11 during 36..48
+expect e1 count a.rose ..1 within 21
+expect e2 high a 0.25..0.5 within 10 after a.fell
+expect e3 high a 0.5..0.75 within 28
+expect e4 high a 0..0.5
+expect e5 count a.edges 2..2
+= e0:passed e1:passed e2:open e3:failed e4:passed e5:failed
+
+run 60
+net a 0 15:1 48:0 50:1 57:1 68:1 78:0
+switch key 5 0 2:1 9:1 11:1 12:0 16:1 26:1 29:1 74:1
+value v 8 18:6 41:6
+event go
+expect e0 high a 0.5..1.0
+expect e1 count key.fell ..0 within 1 after a.fell
+expect e2 count go 2..2
+expect e3 high a 0.5..1.0 after 52
+= e0:passed e1:passed e2:failed e3:passed
+
+run 40
+net a 0 5:0 11:0 21:0 25:0 31:0 32:0 33:0 37:1 48:1 50:1 54:0 56:0
+value v 3
+event go
+expect e0 count a.edges ..1
+expect e1 count go ..3 after 13
+expect e2 value v 5..14 during 10..27
+expect e3 high a 0..0.25
+expect e4 high a 0.25..0.75 within 60 after a.fell
+= e0:passed e1:passed e2:failed e3:passed e4:open
+
+run 100
+net a 1 47:0 63:1 100:0
+value v 8
+event go
+expect e0 value v 0..5 during 47..62
+expect e1 count a.rose ..2
+expect e2 value v 6..10
+expect e3 count a.rose 3..3 within 60 after a.edges
+expect e4 count go 1..3 within 38
+expect e5 value v 6..8 within 1 after a.rose
+= e0:failed e1:passed e2:passed e3:open e4:failed e5:passed
+
+run 300
+net a 0 23:0 28:0 43:0 75:1 79:0 132:1 198:0 244:0 278:0 279:1 284:1 318:1
+switch key 5 0 225:0
+value v 9 12:7 72:8
+expect e0 value v 3..11
+expect e1 count a.fell 1.. within 5 after key.edges
+expect e2 value v 3..8 after 216
+expect e3 value v 5..12
+= e0:passed e1:open e2:passed e3:passed
+
+run 100
+net a 0 36:1 43:1 64:1
+value v 9 82:1 90:5
+event go 43
+expect e0 high a 0..0.5 within 20 after a.edges
+expect e1 count a.fell 1..1 within 10 after a.fell
+expect e2 high a 0.25..0.75
+expect e3 count a.fell 0..0 within 10 after go
+expect e4 value v 3..10 after 55
+expect e5 count a.rose 0..2
+= e0:failed e1:open e2:passed e3:passed e4:failed e5:passed
+
+run 40
+net a 1 4:1 20:0 22:0
+value v 5
+expect e0 count a.edges ..2 during 7..40
+expect e1 high a 0.5..0.75 during 5..14
+expect e2 count a.rose 0..0 within 5 after a.fell
+expect e3 high a 0.5..1.0 after 12
+expect e4 count a.fell ..3
+expect e5 value v 0..3 after 32
+= e0:passed e1:failed e2:passed e3:failed e4:passed e5:failed
+
+run 300
+net a 0 52:0 103:0 115:0 193:1 201:1 317:1
+net b 1 38:1 80:0 116:0 184:1 236:0 319:0
+value v 6 121:1 201:1
+expect e0 high a 0.25..0.5
+expect e1 value v 0..3 within 60 after b.rose
+expect e2 high a 0..0.25
+expect e3 count a.fell 3..
+expect e4 count b.edges 3..4
+= e0:passed e1:passed e2:failed e3:failed e4:passed
+
+run 100
+net a 1 81:1
+net b 0 8:0 24:1 39:1
+switch key 0 0 12:1 73:0
+value v 0 20:5 60:7 65:5 71:2 103:5
+expect e0 value v 3..8 within 5 after b.fell
+expect e1 count key.rose 0..
+expect e2 count key.edges 0.. within 60 after b.rose
+expect e3 count key.rose 0..0 during 41..53
+expect e4 count a.fell 2.. within 1 after b.rose
+expect e5 count a.edges ..0 after 6
+= e0:open e1:passed e2:passed e3:passed e4:failed e5:passed
+
+run 40
+net a 0 1:1 15:0 42:1
+net b 1 14:1
+switch key 5 0 9:0 13:1 39:0 55:0
+value v 6
+event go 12 32
+net tx 1 19:0 21:1 23:0 25:1 27:0 29:1 31:0 33:1 35:0 37:1 39:1
+expect e0 high b 0.5..1.0 during 15..36
+expect e1 count key.rose 2..4
+expect e2 text tx 2 85 within 20 after go
+expect e3 high key 0.5..0.75 within 17
+= e0:passed e1:passed e2:passed e3:failed
+
+run 60
+net a 1
+value v 6 5:7 58:9
+event go 10
+expect e0 value v 6..14 within 5 after a.edges
+expect e1 count go 1..1 within 27
+expect e2 count go 0.. within 58
+= e0:open e1:passed e2:passed
+
+run 300
+net a 1 16:0 52:1 58:0 68:1 82:1 118:0 124:1 133:0 182:1 210:1 253:1 284:0
+value v 4
+event go
+expect e0 high a 0.25..0.75 within 267
+expect e1 value v 4..13 within 11
+expect e2 count a.fell 0..0
+expect e3 value v 3..10 within 10 after a.fell
+= e0:passed e1:passed e2:failed e3:passed
+
+run 60
+net a 1 15:0 21:1 49:0 58:1 62:0 72:1
+value v 9 39:7 46:2
+expect e0 count a.rose 1..
+expect e1 value v 0..4 after 53
+expect e2 count a.edges ..0
+= e0:passed e1:passed e2:failed
+
+run 40
+net a 1 8:1 28:0 38:1 49:1 52:1 59:0
+value v 0 7:9 14:4 28:4 30:8 58:4
+event go 18
+expect e0 high a 0.5..0.75
+expect e1 high a 0.25..0.5 within 60 after a.rose
+expect e2 count a.fell 0.. within 10 after a.fell
+expect e3 count a.fell ..2 within 5 after a.edges
+= e0:passed e1:open e2:passed e3:passed
+
+run 300
+net a 1 3:1 37:1 69:0 92:0 171:1 213:0
+net b 1
+switch key 7 0 72:0 152:1 170:0 227:1
+value v 2 109:1 247:0
+event go 43 299
+expect e0 value v 0..9
+expect e1 high b 0.25..0.5 after 105
+expect e2 count a.fell 2..2
+expect e3 value v 0..6 during 0..61
+= e0:passed e1:failed e2:passed e3:passed
+
+run 200
+net a 1
+value v 0 164:7 173:6
+expect e0 count a.edges ..2 within 20 after a.fell
+expect e1 count a.edges 0..0 after 45
+expect e2 count a.fell 0..0
+= e0:open e1:passed e2:passed
+
+run 100
+net a 1 28:0 39:0 40:0 46:1 49:1 53:0 80:1 85:0 89:1 94:1 104:0 106:0
+value v 3
+expect e0 high a 0.25..0.5 within 20 after a.fell
+expect e1 count a.rose 1..1 within 68
+expect e2 count a.rose 2.. within 60 after a.edges
+expect e3 count a.fell 2..
+expect e4 high a 0.5..0.75 after 32
+= e0:failed e1:passed e2:passed e3:passed e4:failed
+
+run 40
+net a 0
+net b 0 4:1 14:0 16:1 19:0 22:0 28:1 29:1 30:1 32:0 55:1 57:0 58:1
+value v 5
+event go 3 9 42 44
+expect e0 value v 5..14
+expect e1 count b.rose 2..3 during 0..19
+expect e2 value v 2..10 after 22
+expect e3 count b.fell 2.. within 5 after a.edges
+= e0:passed e1:passed e2:passed e3:open
+
+run 300
+net a 0 20:1 169:1 294:0
+value v 8
+expect e0 count a.fell 3.. within 5 after a.fell
+expect e1 count a.rose ..2 within 1 after a.fell
+expect e2 value v 4..7 within 60 after a.fell
+expect e3 count a.edges ..2 during 22..29
+expect e4 value v 2..10 within 48
+= e0:failed e1:passed e2:open e3:passed e4:passed
+
+run 100
+net a 1 24:0 25:1 26:1 47:1 49:0 66:0
+value v 0 16:5 18:2
+event go 93
+net tx 1 9:0 14:1 19:0 24:0 29:0 34:0 40:0 45:1 50:0 55:0 60:0 65:1 70:0 75:0 80:0 86:0 91:0 96:1 101:0 106:1 111:1
+expect e0 high a 0.5..0.75 after 18
+expect e1 value v 0..2 after 95
+expect e2 value v 0..5
+expect e3 text tx 5 - within 1 after a.edges
+expect e4 value v 0..3 after 37
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 100
+net a 1 65:1 77:1 92:1
+net b 0 110:1
+switch key 0 0 11:0 26:1 38:0 80:1 89:0 104:1 106:0 113:0
+value v 5 9:2 44:5
+expect e0 count key.edges 1.. within 10 after b.rose
+expect e1 high b 0..0.5
+expect e2 high b 0..0.5 during 37..72
+expect e3 count a.edges ..2
+= e0:open e1:passed e2:passed e3:passed
+
+run 200
+net a 1 26:0 28:0 38:0 51:1 84:1 105:1 156:1 170:1 181:0 188:0 213:0 217:0
+switch key 10 0 24:0 28:0 118:1 185:1
+value v 1 19:9 100:3 114:3 181:7 217:3
+expect e0 count a.fell 0..0 within 10 after key.fell
+expect e1 count key.edges ..1 within 93
+expect e2 value v 0..9
+expect e3 count a.edges ..3 within 20 after key.rose
+expect e4 count a.rose 0..0 within 5 after a.rose
+= e0:passed e1:passed e2:passed e3:passed e4:failed
+
+run 100
+net a 0
+value v 1
+event go 43 47 57 100
+expect e0 count a.edges 2..2 within 10 after a.fell
+expect e1 count go 1..3 within 5 after go
+expect e2 count a.rose ..3
+= e0:open e1:passed e2:passed
+
+run 60
+net a 0 41:0
+net b 0 1:0 14:1 16:0 17:0 24:1 26:0 35:0 52:0 54:1 63:1 67:0 71:0
+value v 9 15:1 19:3 20:8 54:8 68:8
+event go 42 49 53 60
+expect e0 count b.rose ..2 during 7..26
+expect e1 high a 0..0.5 within 55
+expect e2 value v 2..8 during 25..58
+= e0:passed e1:passed e2:passed
+
+run 40
+net a 1 28:1 34:1 37:0
+value v 1
+event go 25
+expect e0 high a 0.5..0.75 after 16
+expect e1 count go 0..0 during 15..18
+expect e2 count go ..1 within 9
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 0 36:0 41:0 47:0
+switch key 0 0 18:1
+value v 2
+event go
+expect e0 count a.fell 3..3
+expect e1 count key.edges 1..1 within 36
+expect e2 count key.rose 1..1
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 0 2:0 5:1 15:1 17:1 20:1 28:1 32:1 34:1 45:0 48:1 56:0 57:1
+net b 1 21:0
+switch key 1 0 14:1
+value v 0 20:9 24:4 25:9 37:6 50:0
+event go 0 4 8 10
+expect e0 count key.fell ..1
+expect e1 high a 0.5..1.0 within 5 after key.fell
+expect e2 count a.fell ..3
+expect e3 value v 5..14 within 5 after key.edges
+expect e4 count a.fell 0.. after 31
+expect e5 high b 0.5..1.0 within 20 after a.fell
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:open
+
+run 200
+net a 0 19:0 38:1 76:0 78:1 103:1 209:1
+switch key 1 0 196:0
+value v 4 128:7 191:8
+event go 55 86 195 203
+expect e0 value v 4..11 within 60 after a.rose
+expect e1 count a.rose ..0 within 5 after go
+expect e2 high a 0.25..0.75
+expect e3 high a 0.5..1.0 during 2..96
+= e0:passed e1:passed e2:failed e3:passed
+
+run 60
+net a 1 11:1
+value v 7
+event go 48
+expect e0 count go 2..2 within 56
+expect e1 count a.rose 0..0
+expect e2 count a.fell 2..2
+expect e3 count a.edges 0..
+= e0:failed e1:passed e2:failed e3:passed
+
+run 100
+net a 0 29:0
+value v 7
+event go 12 72
+net tx 1 11:0 19:1 28:0 36:1 44:0 53:1 61:0 69:1 78:0 86:1 94:1
+expect e0 high a 0.25..0.75 within 28
+expect e1 text tx 25/3 85 within 74
+expect e2 count go 0..1 after 25
+expect e3 text tx 25/3 85 after 93
+expect e4 high a 0.5..1.0 within 23
+expect e5 text tx 25/3 85
+= e0:failed e1:passed e2:passed e3:failed e4:failed e5:passed
+
+run 40
+net a 1 9:0 36:1 46:0 48:0 49:0 50:0
+switch key 0 0 25:0
+value v 3
+event go 30
+expect e0 value v 0..9
+expect e1 high a 0..0.25 within 60 after a.fell
+expect e2 value v 1..3 within 20 after a.rose
+expect e3 count key.fell ..0
+expect e4 count a.edges ..3 after 16
+= e0:passed e1:open e2:open e3:passed e4:passed
+
+run 300
+net a 1 35:0 180:1 182:0
+switch key 20 0 220:0 302:0 304:0 315:1
+value v 9
+event go 27 49
+expect e0 count a.rose 1..1
+expect e1 high key 0.5..0.75
+expect e2 count a.edges 0.. within 5 after go
+expect e3 high a 0.25..0.5
+expect e4 value v 3..9 after 81
+= e0:passed e1:failed e2:passed e3:failed e4:passed
+
+run 100
+net a 0
+switch key 1 0 23:0 92:1
+value v 5
+expect e0 high key 0..0.5
+expect e1 value v 3..5 within 1 after a.fell
+expect e2 count key.edges 1.. during 3..95
+= e0:passed e1:open e2:passed
+
+run 60
+net a 1
+value v 7 1:6 16:1
+event go 7 21
+expect e0 count a.edges 1..
+expect e1 count go 2..2 within 5 after go
+expect e2 value v 0..6 during 8..29
+expect e3 count a.edges ..0 after 8
+expect e4 count a.edges ..3 within 5 after go
+expect e5 count go 0..0
+= e0:failed e1:failed e2:passed e3:passed e4:passed e5:failed
+
+run 100
+net a 1 8:0 37:1 46:0 66:0 75:1 94:1
+value v 8 27:2 47:1
+event go 11 22 57 76
+expect e0 value v 2..11
+expect e1 value v 1..3 after 43
+expect e2 count a.edges 3.. within 60 after a.rose
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 0 37:0 42:0 59:0
+switch key 20 0 5:0 16:0 17:0 33:1
+value v 3
+expect e0 value v 3..11
+expect e1 count key.fell 3..3 within 1 after a.fell
+expect e2 count key.fell 1..
+= e0:passed e1:open e2:passed
+
+run 300
+net a 0
+value v 1
+event go
+expect e0 value v 0..2 within 64
+expect e1 count go 1.. within 1 after a.edges
+expect e2 value v 5..7 within 94
+expect e3 high a 0..0.5
+= e0:passed e1:open e2:failed e3:passed
+
+run 60
+net a 1 6:0 8:0 21:1 23:1 26:0 28:0 35:1 38:1 59:1 67:0 69:1 79:1
+switch key 20 0 9:1 22:1 26:0 28:1 43:0 45:1 63:0 64:1
+value v 7
+event go
+expect e0 high key 0.25..0.75
+expect e1 count key.rose 0..0 during 10..19
+expect e2 value v 3..12
+expect e3 count a.rose ..2 during 11..13
+= e0:failed e1:passed e2:passed e3:passed
+
+run 100
+net a 0 42:1
+net b 0 6:0 67:0 96:0
+value v 8 9:8 56:4 73:8 81:9 100:6
+expect e0 count a.edges 0.. within 10 after b.rose
+expect e1 count a.edges ..0
+expect e2 count a.rose ..3
+expect e3 high a 0.25..0.75 within 62
+expect e4 count a.rose 3.. within 65
+expect e5 count b.rose ..3
+= e0:open e1:failed e2:passed e3:passed e4:failed e5:passed
+
+run 200
+net a 0
+switch key 1 0 103:1 143:0 183:1 208:1
+value v 0
+event go 99
+expect e0 count a.edges ..1 within 5 after a.rose
+expect e1 count a.rose 0..0 during 39..178
+expect e2 high a 0..0.5 within 5 after key.edges
+expect e3 count a.edges ..1 within 10 after go
+= e0:open e1:passed e2:passed e3:passed
+
+run 100
+net a 1 93:0
+net b 1
+value v 0 91:4 92:1
+expect e0 high a 0..0.5 within 20 after b.fell
+expect e1 count b.edges 0..0
+expect e2 count b.rose 0..0 during 44..99
+= e0:open e1:passed e2:passed
+
+run 40
+net a 1
+value v 9 5:4 26:6 30:0 51:0 57:1
+event go 27
+expect e0 count a.fell ..0
+expect e1 value v 4..7 within 5 after a.fell
+expect e2 count go 1..1 after 26
+= e0:passed e1:open e2:passed
+
+run 200
+net a 1 73:0 82:1 170:0
+net b 0
+switch key 7 0 14:0 121:0 124:0 147:1 167:1 199:0 204:1 218:1
+value v 5 113:4 129:3
+event go 5 125
+expect e0 value v 1..5 after 157
+expect e1 count go 0.. within 81
+expect e2 value v 0..4 during 126..192
+expect e3 high key 0.25..0.5 after 76
+expect e4 value v 6..12 within 60 after b.rose
+expect e5 count b.fell 3.. within 5 after a.edges
+= e0:passed e1:passed e2:passed e3:passed e4:open e5:failed
+
+run 300
+net a 0 79:0 116:1 206:1
+value v 1 149:0 162:1
+event go
+expect e0 count a.rose ..1 within 166
+expect e1 high a 0..0.25
+expect e2 count go ..1 within 10 after a.rose
+= e0:passed e1:failed e2:passed
+
+run 40
+net a 1 8:1 17:1 49:1 52:1 56:0 59:0
+value v 4 1:6 56:3
+event go 15 40
+expect e0 high a 0..0.25
+expect e1 value v 5..10 during 2..32
+expect e2 count go 0.. within 2
+expect e3 count a.edges 0..0
+expect e4 high a 0..0.25 during 17..19
+expect e5 value v 1..3 during 12..36
+= e0:failed e1:passed e2:passed e3:passed e4:failed e5:failed
+
+run 100
+net a 0 5:1 15:1 16:0 94:1 107:1 110:1
+net b 0
+value v 3 23:2 76:5 89:2 99:8 106:4
+event go
+expect e0 count go ..3 during 15..72
+expect e1 value v 0..8 after 77
+expect e2 high a 0..0.25 after 60
+expect e3 count b.fell 2..
+expect e4 value v 2..11 within 10 after go
+= e0:passed e1:passed e2:passed e3:failed e4:open
+
+run 40
+net a 1 38:1
+switch key 10 0 2:0 41:0
+value v 8
+event go
+expect e0 value v 6..14
+expect e1 count a.edges ..3 within 28
+expect e2 count key.fell 1..1 after 16
+expect e3 count a.fell 2..4 within 30
+expect e4 count key.fell 0..1
+expect e5 count key.rose 3..
+= e0:passed e1:passed e2:failed e3:failed e4:passed e5:failed
+
+run 300
+net a 0
+switch key 20 0 8:0 143:0 156:1 316:1
+value v 0 9:2 144:4
+event go 178 236
+expect e0 value v 1..10 during 149..235
+expect e1 count a.edges 0..0 within 20 after key.edges
+expect e2 count key.rose 1..1
+expect e3 count a.edges 3..
+expect e4 count key.rose ..1 within 153
+= e0:passed e1:passed e2:failed e3:failed e4:passed
+
+run 40
+net a 1
+value v 7 11:4 12:7 20:1 21:7 29:7
+event go
+expect e0 count a.rose ..3 after 10
+expect e1 count a.fell 2.. within 1 after a.fell
+expect e2 high a 0.5..1.0 during 8..10
+= e0:passed e1:open e2:passed
+
+run 100
+net a 1 45:1
+value v 5 57:2 77:6
+event go 44
+expect e0 count a.fell 2..
+expect e1 value v 5..12 within 20 after a.edges
+expect e2 count a.edges ..2 during 19..80
+expect e3 count a.fell 2.. after 90
+expect e4 value v 2..11 after 65
+expect e5 value v 1..7 within 12
+= e0:failed e1:open e2:passed e3:failed e4:passed e5:passed
+
+run 200
+net a 0
+switch key 10 0 37:0 55:1 128:1 138:1
+value v 4 79:5 203:9
+event go 1
+expect e0 count key.fell ..0
+expect e1 value v 1..9 during 35..83
+expect e2 value v 4..8
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 0 3:0 5:0 34:1 50:0 55:1 58:1
+net b 1 17:1 30:0 44:0
+value v 5
+expect e0 high a 0.25..0.75
+expect e1 count a.rose 0.. after 6
+expect e2 high b 0.5..1.0
+= e0:failed e1:passed e2:passed
+
+run 100
+net a 0 19:0 107:1 110:0
+net b 1 41:1
+value v 0 46:5 91:8
+event go 18 40 59 75
+expect e0 count a.fell ..3 within 41
+expect e1 count b.fell 1.. within 20 after b.rose
+expect e2 count a.edges ..3
+expect e3 high b 0..0.25 during 44..78
+expect e4 count a.rose 0..2 within 97
+= e0:passed e1:open e2:passed e3:failed e4:passed
+
+run 100
+net a 1 23:0 28:1 34:1 38:1 54:0 116:1
+value v 1 37:4 50:5
+event go 15 43 51 101
+expect e0 count go 1.. during 3..56
+expect e1 count go 2..3 during 14..89
+expect e2 value v 2..7
+= e0:passed e1:passed e2:failed
+
+run 300
+net a 0 117:1 121:1 125:0 134:1 162:0 268:0
+value v 1 5:1 210:0
+expect e0 count a.rose 0.. within 1 after a.fell
+expect e1 count a.edges 0.. within 10 after a.fell
+expect e2 count a.fell 0.. during 185..199
+expect e3 high a 0.25..0.5 within 1 after a.rose
+= e0:passed e1:passed e2:passed e3:failed
+
+run 40
+net a 0 3:1 7:1 18:0 25:0 39:1 43:0 45:0 46:0 49:0 52:0 56:0 59:0
+net b 1 2:0 22:1 38:0
+value v 9
+event go 29
+net tx 1 15:0 19:1 23:0 27:1 31:0 35:1 39:0 43:1 47:0 51:0 55:1
+expect e0 count a.rose 1..
+expect e1 high a 0..0.5
+expect e2 count a.edges 2..
+expect e3 count a.fell 2..2 during 21..30
+expect e4 count a.edges ..0 after 33
+expect e5 value v 5..14 after 2
+= e0:passed e1:passed e2:passed e3:failed e4:failed e5:passed
+
+run 40
+net a 0 5:0 43:1 55:1
+switch key 10 0 31:0 44:1
+value v 1
+expect e0 value v 0..3
+expect e1 count key.fell 2.. after 21
+expect e2 high a 0..0.5 during 29..40
+expect e3 count a.fell ..2
+expect e4 high key 0.5..0.75 after 36
+expect e5 count a.rose 1..2 within 20
+= e0:passed e1:failed e2:passed e3:passed e4:failed e5:failed
+
+run 100
+net a 1 37:0 52:1 55:1 67:1 79:1 85:1 86:0 94:1 97:0 103:1 105:0 110:0
+value v 7 34:2 61:4
+event go 0 31 43 49
+net tx 1 17:0 24:1 32:1 39:1 47:1 54:1 62:1 69:1 77:1 84:1 91:1
+expect e0 high a 0.5..1.0
+expect e1 text tx 8 255
+expect e2 text tx 8 255 during 14..37
+expect e3 value v 0..3 within 5 after go
+= e0:passed e1:passed e2:passed e3:failed
+
+run 100
+net a 0 12:1 28:1 53:0 54:0 68:1 105:0
+value v 2 14:7 23:6 67:9 81:4 95:2
+expect e0 value v 3..8
+expect e1 count a.rose ..3
+expect e2 count a.edges 1..2
+expect e3 high a 0.5..0.75 within 60 after a.fell
+expect e4 count a.edges 1..2 after 17
+expect e5 count a.fell ..1 within 1 after a.fell
+= e0:failed e1:passed e2:failed e3:open e4:passed e5:passed
+
+run 60
+net a 0 10:0 28:0 42:1
+switch key 7 0 12:0 73:0
+value v 3 33:6 44:1 57:8 67:4 73:1
+expect e0 high key 0.25..0.75
+expect e1 count key.edges 0..0
+expect e2 count a.edges 1..2 within 24
+expect e3 high key 0.5..1.0 within 28
+expect e4 high a 0.5..0.75 after 28
+expect e5 count key.edges ..2
+= e0:failed e1:passed e2:failed e3:failed e4:passed e5:passed
+
+run 200
+net a 0 87:1 153:0 178:0
+net b 1
+switch key 1 0 34:1 55:0
+value v 5 141:4 212:0
+event go 7 69
+net tx 1 19:0 21:1 35:0 43:1 51:1 59:1 67:1 75:1 83:1 91:1 99:1 107:1 115:1 123:0 131:0 139:0 147:0 155:0 163:0 171:0 179:0 187:0 195:1 203:1
+expect e0 text tx 8 255,0
+expect e1 text tx 8 255,0,7 within 60 after a.fell
+expect e2 count go 0..
+expect e3 count b.edges ..3 within 138
+expect e4 text tx 8 255,0
+= e0:passed e1:open e2:passed e3:passed e4:passed
+
+run 100
+net a 0
+value v 8 22:9 71:4 80:9 90:0 99:1
+event go 13 46 59 98
+expect e0 count a.fell 2..2 during 86..94
+expect e1 count a.fell 0..
+expect e2 count a.fell ..1
+= e0:failed e1:passed e2:passed
+
+run 300
+net a 0 59:1 142:0 200:0 224:1 252:0 305:1
+value v 7 14:4 151:3 195:7 213:9 272:5
+event go 95 162
+expect e0 value v 0..6 within 10 after go
+expect e1 value v 3..5 within 1 after a.fell
+expect e2 count a.edges ..0 after 172
+expect e3 value v 1..10 within 10 after a.edges
+expect e4 high a 0.25..0.5 after 227
+= e0:passed e1:failed e2:failed e3:passed e4:passed
+
+run 40
+net a 1 36:1
+switch key 7 0 13:1 21:0
+value v 7 39:5 50:9
+event go
+expect e0 high key 0.25..0.5 within 5 after go
+expect e1 value v 2..6
+expect e2 count go ..2 within 10 after key.rose
+expect e3 count key.edges 3..3 during 4..32
+expect e4 value v 3..10
+expect e5 count a.fell ..0 within 36
+= e0:open e1:failed e2:passed e3:failed e4:passed e5:passed
+
+run 100
+net a 1 20:1 33:1 59:0 73:0 95:1 118:0
+switch key 10 0 64:0
+value v 6 25:6 95:4
+net tx 1 8:0 12:1 16:0 20:0 24:1 28:1 32:1 36:0 40:1 44:1 48:0 52:1 56:1 60:1 64:1 68:1 72:1 76:1 80:1 84:1 88:0 92:0 96:0 100:0 104:0 108:0 112:0 116:0 120:0 124:0 128:1
+expect e0 value v 3..7
+expect e1 value v 3..8
+expect e2 count a.edges 2.. after 24
+expect e3 high a 0.5..0.75 within 88
+= e0:passed e1:passed e2:passed e3:passed
+
+run 40
+net a 0 5:1 14:0 16:1 22:1 34:0 35:1 39:1 41:1 43:1 49:0 50:1 54:0
+switch key 1 0 1:0 10:0 13:1 25:0 29:0 49:1 50:0 53:0
+value v 6 17:3 18:1
+event go
+net tx 1 15:0 23:1 31:0 39:0 47:0 55:0 64:0 72:1 80:0 88:1 96:1
+expect e0 count key.fell 2.. within 36
+expect e1 count key.fell ..3
+expect e2 high key 0..0.5 within 32
+expect e3 text tx 25/3 65 within 1 after go
+expect e4 value v 1..10
+= e0:passed e1:passed e2:passed e3:open e4:passed
+
+run 300
+net a 1
+net b 1 202:1
+switch key 0 0 286:1
+value v 7
+event go 97 100 111 296
+expect e0 count b.rose 0..1 during 23..57
+expect e1 count a.rose ..0 within 281
+expect e2 high b 0.5..0.75 within 229
+expect e3 value v 6..11 within 20 after key.edges
+expect e4 count b.fell 0..
+= e0:passed e1:passed e2:failed e3:open e4:passed
+
+run 300
+net a 1 48:1 148:0 313:0
+value v 2
+expect e0 count a.edges 1..2 during 132..190
+expect e1 value v 6..10 during 81..300
+expect e2 value v 1..3 after 113
+expect e3 value v 2..11
+expect e4 high a 0.25..0.75 within 20 after a.edges
+expect e5 count a.rose 3..3 within 42
+= e0:passed e1:failed e2:passed e3:passed e4:failed e5:failed
+
+run 200
+net a 1 8:0 101:1 105:0 184:0 189:1 191:1
+switch key 7 0 172:1
+value v 2
+expect e0 value v 6..10 within 5 after a.fell
+expect e1 high key 0..0.25 after 23
+expect e2 value v 4..8
+expect e3 count a.fell 0..0
+expect e4 count key.rose 0..
+expect e5 value v 0..2 within 102
+= e0:failed e1:passed e2:failed e3:failed e4:passed e5:passed
+
+run 100
+net a 1 17:0 25:0 27:1 29:1 40:1 45:1 69:0 75:0 83:1 90:1 94:1 96:0
+net b 0 21:0 68:1 89:0
+value v 9 31:8 72:1 86:1 105:8 110:3
+event go
+expect e0 count a.rose 2..
+expect e1 count b.rose 2..
+expect e2 count b.fell 1..
+expect e3 count a.fell 3..5
+expect e4 value v 2..8 during 17..55
+= e0:passed e1:failed e2:passed e3:passed e4:failed
+
+run 100
+net a 0 46:1
+switch key 7 0 11:0 20:0 75:1 86:1
+value v 8 115:0 119:5
+event go 32
+net tx 1 12:0 20:0 28:0 36:0 44:1 52:1 60:1 69:0 77:0 85:1 93:0 95:1 97:0 105:1 113:0 121:1 129:0 137:1 146:0 154:1 162:0 170:1 178:1
+expect e0 text tx 25/3 56,85
+expect e1 value v 2..8 during 65..75
+expect e2 count a.rose ..3 within 5 after key.rose
+expect e3 high a 0.5..0.75
+expect e4 count a.rose ..1
+= e0:failed e1:passed e2:passed e3:passed e4:passed
+
+run 200
+net a 0
+net b 0 147:1
+switch key 5 0 33:1 155:0 158:1 161:0
+value v 1 37:7 204:9
+net tx 1 10:0 12:1 14:0 22:0 31:0 39:0 47:0 56:0 64:0 72:0 81:0 89:1 97:1 98:0 106:1 115:1 123:1 131:1 140:1 148:1 156:1 165:1 173:1 181:1
+expect e0 count key.edges 1..
+expect e1 text tx 25/3 0,255 within 160
+expect e2 count a.edges ..2 within 82
+expect e3 text tx 25/3 0,255,7 within 108
+expect e4 text tx 25/3 0,255
+= e0:passed e1:passed e2:passed e3:failed e4:passed
+
+run 300
+net a 1 29:1 55:1 112:0 117:0 200:0 259:0
+net b 1 61:0
+switch key 20 0 5:1 49:0 51:0 91:0 94:0 114:0 124:1 242:1
+value v 7 168:9 293:3
+event go
+expect e0 high key 0.5..1.0
+expect e1 value v 6..13 within 133
+expect e2 high b 0.25..0.75 within 158
+expect e3 count key.rose 2.. within 5 after b.edges
+expect e4 value v 6..14 during 25..192
+expect e5 count b.edges ..3 within 60 after b.rose
+= e0:passed e1:passed e2:passed e3:failed e4:passed e5:open
+
+run 40
+net a 1 27:1
+net b 0 2:1 13:0 14:0 19:1 20:0 25:0 33:0 35:1 41:0 48:0 50:1 51:1
+value v 3
+expect e0 count b.edges 0..2 after 35
+expect e1 value v 3..7 within 2
+expect e2 count b.fell ..1 within 20 after b.fell
+expect e3 value v 2..8 within 20 after b.rose
+expect e4 high a 0.5..0.75 during 23..32
+= e0:passed e1:passed e2:failed e3:passed e4:failed
+
+run 60
+net a 1
+switch key 0 0 7:1
+value v 9
+event go 9 14 17 62
+expect e0 count key.rose 0..1 within 14
+expect e1 high a 0.25..0.75 within 60 after a.edges
+expect e2 value v 6..9
+= e0:passed e1:open e2:passed
+
+run 40
+net a 1
+switch key 10 0 8:1 18:0 28:0 37:0 40:1 43:0 56:1 57:1
+value v 4
+expect e0 value v 6..9 within 60 after key.fell
+expect e1 value v 0..9 during 3..32
+expect e2 value v 4..6
+= e0:open e1:passed e2:passed
+
+run 200
+net a 0
+switch key 20 0 9:1 186:0
+value v 0 10:0 13:0 27:6 31:1 117:7
+event go 147 172 175 192
+expect e0 count go 3..
+expect e1 count go ..1 during 2..32
+expect e2 count a.fell 1..1 within 64
+expect e3 high a 0.25..0.5 after 34
+expect e4 high a 0..0.5 within 20 after go
+= e0:passed e1:passed e2:failed e3:failed e4:passed
+
+run 300
+net a 0 119:0
+switch key 0 0 56:0 59:1 85:1 96:0 160:1 203:1 234:0 297:1
+value v 6
+expect e0 count key.rose 2..2 within 20 after a.edges
+expect e1 high a 0.5..0.75
+expect e2 value v 4..11 during 275..285
+expect e3 count a.fell ..3 after 140
+expect e4 high key 0.25..0.5 within 144
+= e0:open e1:failed e2:passed e3:passed e4:passed
+
+run 200
+net a 0 10:0 122:1 172:0
+value v 7 41:5 77:7 86:2 132:9 157:3
+expect e0 value v 4..7
+expect e1 count a.edges 1.. within 10 after a.fell
+expect e2 value v 2..4 within 5 after a.fell
+= e0:failed e1:passed e2:passed
+
+run 100
+net a 0
+net b 0
+switch key 7 0 56:1 88:0
+value v 6
+event go 33 36 61 69
+expect e0 value v 4..9 within 39
+expect e1 value v 5..7
+expect e2 count a.rose 1..3
+expect e3 value v 3..6 within 4
+expect e4 high a 0..0.5 within 5 after b.edges
+expect e5 count b.rose 1..1 after 78
+= e0:passed e1:passed e2:failed e3:passed e4:open e5:failed
+
+run 40
+net a 0 35:1
+net b 0 4:0 20:0 29:1 45:1 46:1 59:1
+switch key 0 0 17:1 37:1
+value v 5 46:7 54:2
+event go 37
+expect e0 value v 6..9
+expect e1 count a.edges 2..2 within 1 after b.edges
+expect e2 count b.fell 0.. after 21
+expect e3 count key.edges 0..
+expect e4 count b.rose ..2
+= e0:failed e1:failed e2:passed e3:passed e4:passed
+
+run 60
+net a 1 2:1 12:1 21:1 26:1 29:1 37:0 40:1 47:0 49:1 61:1 64:0 71:1
+value v 7
+event go 31
+expect e0 high a 0..0.5 after 59
+expect e1 count go 1..2
+expect e2 count a.rose 3..4 within 20 after go
+expect e3 value v 2..11
+expect e4 count a.edges 3..5
+expect e5 high a 0.5..1.0 within 5 after a.fell
+= e0:failed e1:passed e2:failed e3:passed e4:passed e5:failed
+
+run 40
+net a 0 6:1 16:1 21:0 40:1 41:1 55:0
+net b 0 1:1 4:0 13:1 14:1 16:1 29:0
+switch key 5 0 54:1
+value v 4
+event go 29 31 32 44
+expect e0 count a.rose 3.. after 8
+expect e1 count a.fell ..1 during 2..25
+expect e2 count b.fell ..3 within 1 after go
+expect e3 high b 0..0.5 after 24
+= e0:failed e1:passed e2:passed e3:passed
+
+run 40
+net a 1 27:1 28:0 51:1
+switch key 10 0 9:0 46:1
+value v 8 7:9 22:8 33:2 44:4 54:0
+event go 44
+expect e0 count key.edges ..2 within 10 after a.fell
+expect e1 count go 3.. during 27..41
+expect e2 value v 6..13 after 31
+expect e3 count a.fell 0.. after 26
+expect e4 count key.rose 0..0
+= e0:passed e1:open e2:failed e3:passed e4:passed
+
+run 100
+net a 1 78:0
+switch key 7 0 16:0 26:1 43:0 106:0
+value v 1
+event go
+expect e0 value v 1..3 during 64..94
+expect e1 value v 2..10
+expect e2 value v 6..14 within 58
+expect e3 value v 0..3
+expect e4 count a.rose 0..0 during 34..60
+expect e5 count a.edges 0..1 within 20 after go
+= e0:passed e1:failed e2:failed e3:passed e4:passed e5:open
+
+run 100
+net a 0 6:1 8:1 21:1 33:1 40:0 42:0 48:0 58:0 79:1 82:0 99:1 116:1
+net b 0 23:1 32:1 41:0 49:1 55:1 66:0 71:0 96:1 107:0 110:1 111:1 113:1
+value v 3
+event go 73
+expect e0 count b.fell 1..1 within 91
+expect e1 count b.fell ..2 after 62
+expect e2 count b.rose 1..2 within 60 after a.edges
+expect e3 value v 0..8 within 69
+expect e4 count a.rose 0.. during 17..63
+expect e5 value v 5..9
+= e0:failed e1:passed e2:passed e3:passed e4:passed e5:failed
+
+run 60
+net a 1 76:0
+value v 5
+expect e0 high a 0.5..1.0 during 9..17
+expect e1 count a.edges 3..4 within 35
+expect e2 value v 2..11 after 11
+expect e3 high a 0.25..0.5 within 20 after a.rose
+= e0:passed e1:failed e2:passed e3:open
+
+run 60
+net a 1 36:0
+value v 7 27:5 67:4
+expect e0 count a.edges 0.. within 5 after a.fell
+expect e1 count a.rose ..2
+expect e2 count a.rose 1..2 within 20
+expect e3 high a 0..0.25
+= e0:passed e1:passed e2:failed e3:failed
+
+run 300
+net a 1 62:0 81:1 84:0 91:0 100:0 160:0 177:0 255:0 269:1 280:0 285:0 309:0
+value v 0
+event go 50
+expect e0 count a.edges 3..
+expect e1 value v 1..9
+expect e2 value v 0..8
+= e0:passed e1:failed e2:passed
+
+run 300
+net a 1 26:1 70:1 96:1 106:1 137:1 146:0 179:0 234:0 252:0 268:1 274:1 317:1
+value v 0 67:7 220:8
+expect e0 count a.fell ..1
+expect e1 high a 0.25..0.75 within 10 after a.edges
+expect e2 high a 0.5..0.75
+expect e3 high a 0.25..0.5 during 225..279
+expect e4 value v 6..14
+expect e5 count a.fell 0..
+= e0:passed e1:failed e2:passed e3:failed e4:failed e5:passed
+
+run 100
+net a 0 26:1 34:1 40:1 44:1 63:0 84:0
+value v 8 10:6 32:4 40:3 70:2 113:5
+event go 64 75
+expect e0 value v 5..14 after 59
+expect e1 high a 0.25..0.5
+expect e2 count go 1..3
+expect e3 value v 6..11 within 20 after a.edges
+expect e4 high a 0..0.25 after 59
+expect e5 high a 0.5..1.0
+= e0:failed e1:passed e2:passed e3:failed e4:passed e5:failed
+
+run 40
+net a 1 14:0
+value v 7 10:0 25:0
+event go 1 7 8 39
+expect e0 count a.edges 2.. within 15
+expect e1 count a.edges 0..0 after 4
+expect e2 count a.edges ..2 within 39
+expect e3 count a.fell ..1
+expect e4 count a.fell ..3 within 1 after go
+expect e5 count a.rose 3..5 within 4
+= e0:failed e1:failed e2:passed e3:passed e4:passed e5:failed
+
+run 100
+net a 1 15:0 26:0 31:0 40:0 46:1 57:1 62:0 85:1 91:1 94:0 95:0 114:0
+net b 0 98:1
+switch key 20 0 9:0 22:0
+value v 0 41:2 67:7
+expect e0 high key 0..0.25 after 96
+expect e1 value v 0..7 within 30
+expect e2 count a.fell 1..1 within 5 after key.edges
+expect e3 high key 0..0.25
+= e0:passed e1:passed e2:open e3:passed
+
+run 200
+net a 1 203:0
+net b 0 1:0 25:1 33:1 56:0 58:0 85:0 91:0 141:1 150:1 172:0 187:1 210:0
+switch key 10 0 33:1 82:1 143:1 150:1
+value v 7
+event go
+expect e0 count a.edges 0..2
+expect e1 value v 6..8 during 89..153
+expect e2 high a 0.5..0.75 within 1 after b.rose
+expect e3 high a 0.25..0.5
+expect e4 value v 4..12 within 5 after b.rose
+expect e5 count b.rose 1.. within 158
+= e0:passed e1:passed e2:failed e3:failed e4:passed e5:passed
+
+run 60
+net a 0 6:1 9:0 32:1 39:1 43:0 54:0 56:1 63:0 65:1 66:1 67:1 69:0
+net b 1 1:0 22:0 44:0 48:1 63:0 75:1
+value v 9
+net tx 1 14:0 15:1 18:0 20:0 22:0 24:0 26:0 28:0 30:0 32:0 34:0 36:1 38:1
+expect e0 count b.fell 0..2
+expect e1 count b.rose 0..2 within 20 after b.edges
+expect e2 count b.fell ..2
+expect e3 text tx 2 0 during 43..54
+expect e4 value v 6..8 within 1 after a.edges
+expect e5 text tx 2 0
+= e0:passed e1:passed e2:passed e3:failed e4:failed e5:passed
+
+run 60
+net a 1 24:1
+net b 1 33:0
+switch key 7 0 13:0 31:1 39:0 50:0 60:0 61:0 76:0 78:0
+value v 2
+event go
+net tx 1 5:0 13:1 21:1 28:1 36:1 44:1 52:1 59:1 67:1 75:1 83:1
+expect e0 text tx 8 - during 0..7
+expect e1 count key.rose 3..3
+expect e2 value v 2..8 within 10 after b.fell
+expect e3 text tx 8 - within 10 after go
+= e0:passed e1:passed e2:passed e3:open
+
+run 40
+net a 1 3:0 9:0 10:1 11:1 18:1 19:0 24:0 31:0 32:0 37:1 40:0 46:0
+switch key 7 0 25:1 31:0 32:0 34:0 38:0 41:0 45:0 56:0
+value v 8 51:9 55:0
+expect e0 count key.fell ..3
+expect e1 value v 5..9 within 60 after key.rose
+expect e2 count key.rose 1..
+expect e3 count a.edges 3..5
+expect e4 value v 0..5
+= e0:passed e1:open e2:passed e3:passed e4:failed
+
+run 200
+net a 1 11:1 69:0 78:1 168:0 187:1 210:0
+value v 1
+event go 23 60
+expect e0 high a 0.5..1.0 during 98..147
+expect e1 value v 0..7 after 60
+expect e2 count a.rose 3..3 during 127..160
+= e0:passed e1:passed e2:failed
+
+run 200
+net a 0
+net b 1 102:0 124:0 157:1 173:1 198:0 214:1
+value v 2
+expect e0 count a.rose 0..
+expect e1 count a.edges ..2 within 5 after a.rose
+expect e2 count b.rose ..0 within 10 after b.edges
+expect e3 count b.rose 1..
+expect e4 count b.fell ..0 within 10 after b.rose
+expect e5 high a 0.25..0.5 within 20 after b.rose
+= e0:passed e1:open e2:failed e3:passed e4:passed e5:failed
+
+run 200
+net a 0 33:0 47:1 124:0
+value v 0
+expect e0 count a.edges 3..3 within 60 after a.fell
+expect e1 high a 0..0.25 within 10 after a.fell
+expect e2 high a 0..0.25 within 5 after a.fell
+= e0:failed e1:passed e2:passed
+
+run 100
+net a 0 32:0
+net b 1
+value v 3 13:0 45:1 69:8 99:2 101:4
+expect e0 high b 0.5..1.0 during 18..54
+expect e1 count a.edges ..3
+expect e2 count a.edges 1..1 within 36
+expect e3 value v 2..7 within 72
+= e0:passed e1:passed e2:failed e3:failed
+
+run 300
+net a 1 45:1 67:1 111:0 129:1 136:0 185:0 190:0 195:1 199:0 212:0 288:0 307:1
+switch key 1 0 13:0
+value v 6
+expect e0 count a.edges 0..
+expect e1 value v 3..12 within 60 after a.fell
+expect e2 value v 5..7 within 5 after a.fell
+expect e3 high key 0..0.5 within 20 after key.rose
+= e0:passed e1:passed e2:passed e3:open
+
+run 40
+net a 0 10:1 19:1 30:1 47:0 48:1 50:0
+switch key 5 0 29:0
+value v 1 6:2 25:2 26:5 34:3 51:7
+expect e0 value v 0..5 after 33
+expect e1 high key 0.25..0.5 after 30
+expect e2 count key.rose 2..2 within 34
+expect e3 count a.fell 0..0 within 31
+expect e4 count a.rose 0.. during 11..19
+= e0:passed e1:failed e2:failed e3:passed e4:passed
+
+run 40
+net a 0 28:1
+switch key 20 0 34:1 36:0 40:0 51:0
+value v 2
+event go
+expect e0 high a 0..0.25 within 1 after go
+expect e1 count a.fell ..3
+expect e2 count key.rose 1.. after 0
+expect e3 count a.edges 1..2 within 10 after key.fell
+expect e4 value v 4..9
+expect e5 count a.edges 0..1 after 8
+= e0:open e1:passed e2:passed e3:open e4:failed e5:passed
+
+run 40
+net a 1 2:1 3:1 6:0 10:0 11:0 17:1 19:1 21:0 34:1 41:0 42:0 47:0
+net b 1 1:1
+value v 8 56:2 58:0
+event go
+net tx 1 7:0 12:0 17:0 22:1 27:0 32:1 37:0 42:0 47:1 52:1 57:1
+expect e0 text tx 5 -
+expect e1 count a.fell ..1 during 13..39
+expect e2 text tx 5 -
+expect e3 text tx 5 - within 10 after go
+= e0:passed e1:passed e2:passed e3:open
+
+run 100
+net a 1 68:0 71:1 77:0 92:0 101:1 112:1
+net b 1 64:0 81:0 98:0
+switch key 5 0 2:1 10:0 43:0 51:1 72:0 93:1 103:0 108:0
+value v 6
+event go 96
+expect e0 count key.edges 2.. within 97
+expect e1 count a.fell ..1
+expect e2 high key 0.25..0.5
+expect e3 count a.fell 0.. within 10 after key.fell
+= e0:passed e1:failed e2:passed e3:passed
+
+run 40
+net a 1 22:1
+switch key 10 0 20:1 33:0
+value v 7 8:7 33:5
+event go 2
+expect e0 value v 1..7 after 18
+expect e1 count key.fell 0.. during 26..30
+expect e2 high a 0..0.5 within 10 after go
+= e0:passed e1:passed e2:failed
+
+run 100
+net a 0 66:1 82:0 92:1 106:1 109:0 110:1
+net b 1 115:0
+value v 4
+event go 1 22 99 102
+expect e0 value v 5..11 within 29
+expect e1 value v 1..9 within 20 after a.rose
+expect e2 value v 1..5 within 80
+expect e3 count a.edges ..2 within 5 after b.fell
+expect e4 count b.edges 0.. during 29..87
+= e0:failed e1:passed e2:passed e3:open e4:passed
+
+run 100
+net a 0 16:1 82:0 98:0
+switch key 5 0 5:0 50:0 94:0 108:0
+value v 9 45:9 51:3
+event go 52 66
+expect e0 count a.fell 1..1
+expect e1 count go 1.. within 5 after go
+expect e2 count a.edges 2..4 within 1 after key.rose
+expect e3 value v 2..7 after 73
+expect e4 value v 2..8 within 20 after key.fell
+= e0:passed e1:passed e2:open e3:passed e4:open
+
+run 60
+net a 1 2:1 12:1 30:0
+value v 5 52:6 57:5 63:8 71:8 75:6
+event go 17 24 27 38
+expect e0 value v 4..9 within 31
+expect e1 value v 3..6
+expect e2 high a 0.25..0.75 within 60 after a.fell
+expect e3 value v 4..10 after 24
+expect e4 count a.fell 2..2 during 3..60
+expect e5 high a 0..0.5 within 1 after go
+= e0:passed e1:passed e2:open e3:passed e4:failed e5:failed
+
+run 60
+net a 1 11:1 14:0 23:0
+net b 0 4:1 33:0 59:0
+value v 8
+event go 14
+expect e0 value v 0..7 within 20 after a.edges
+expect e1 count b.edges 1..
+expect e2 high a 0.25..0.75 within 48
+expect e3 count a.edges 2..2 within 1 after a.rose
+expect e4 value v 4..6
+expect e5 value v 1..8 within 5 after b.fell
+= e0:failed e1:passed e2:passed e3:open e4:failed e5:passed
+
+run 100
+net a 0 12:0 47:1 62:1 66:0 78:0 89:1
+switch key 1 0 76:1
+value v 8 27:2 39:2
+event go 82 93
+expect e0 count a.edges 0..0 after 10
+expect e1 count a.fell ..3 during 49..70
+expect e2 value v 1..5 within 4
+expect e3 value v 2..7 during 49..57
+expect e4 count a.rose ..3 during 36..50
+= e0:failed e1:passed e2:failed e3:passed e4:passed
+
+run 100
+net a 1
+net b 0 109:1
+switch key 0 0 14:1
+value v 2 17:8 83:6
+event go
+expect e0 value v 3..10
+expect e1 high a 0.5..1.0
+expect e2 count key.rose 1..1 within 60 after key.rose
+expect e3 high b 0.5..0.75 within 5 after a.edges
+expect e4 high a 0..0.25 within 10 after key.edges
+expect e5 count a.edges ..3 during 75..89
+= e0:failed e1:passed e2:passed e3:open e4:failed e5:passed
+
+run 200
+net a 0 26:1 139:0 212:0
+net b 0
+switch key 20 0 2:1 32:0 56:0 136:0 162:0 173:0 180:0 201:1
+value v 1
+expect e0 count b.edges 3..4 within 1 after key.rose
+expect e1 count a.rose ..2 within 60 after a.rose
+expect e2 count b.fell 0..0
+expect e3 count b.rose 0..0 within 1 after a.rose
+= e0:failed e1:passed e2:passed e3:passed
+
+run 40
+net a 1 6:1 37:0 38:0 43:1 53:0 54:0
+switch key 10 0 30:1 44:0
+value v 8 16:0 37:2 38:4 44:5 46:7
+event go 3 34
+expect e0 value v 0..2 during 17..21
+expect e1 high a 0.5..0.75
+expect e2 count go ..2 within 10 after key.edges
+expect e3 high a 0.5..0.75 within 20 after key.edges
+expect e4 count a.fell 0..
+= e0:passed e1:failed e2:passed e3:open e4:passed
+
+run 40
+net a 1 29:0
+net b 0 11:1 12:0 40:0 43:1 50:1 59:1
+value v 7 15:4 48:8
+expect e0 count b.fell ..2 during 0..6
+expect e1 count b.edges 0..1 during 25..38
+expect e2 high a 0.5..0.75 within 10
+expect e3 count a.fell 2..2
+expect e4 high b 0..0.25 within 10 after b.fell
+expect e5 value v 5..12
+= e0:passed e1:passed e2:failed e3:failed e4:passed e5:failed
+
+run 60
+net a 1 17:0 36:1 40:0 41:1 71:0 72:0
+value v 3 2:4 19:6 28:9 38:5 57:7
+event go
+expect e0 value v 5..13 within 5 after a.rose
+expect e1 value v 3..11
+expect e2 count a.fell ..1 within 45
+= e0:passed e1:passed e2:failed
+
+run 40
+net a 0
+net b 1 7:1 11:0 12:1 36:0 37:1 38:0 39:0 41:0 42:1 52:0 53:0 54:0
+switch key 5 0 38:1
+value v 4
+net tx 1 4:0 6:1 8:0 16:1 24:1 32:1 40:1 48:1 56:1 64:1 72:1 80:1 88:1
+expect e0 value v 2..7 within 1 after key.rose
+expect e1 text tx 8 - within 5 after b.fell
+expect e2 text tx 8 - within 29
+= e0:passed e1:passed e2:passed
+
+run 200
+net a 1 183:1
+net b 0 1:0 27:0 29:1 73:0 91:0 93:1 146:0 165:1 174:1 191:0 195:1 216:0
+value v 7 66:6 194:5
+event go
+expect e0 count go 2..4 within 10 after b.edges
+expect e1 value v 2..11 within 10 after b.rose
+expect e2 value v 2..9 during 41..64
+expect e3 value v 2..7 within 137
+= e0:failed e1:passed e2:passed e3:passed
+
+run 60
+net a 1 7:1 8:0 15:0 16:0 31:1 34:0 36:1 49:1 53:0 65:0 66:0 75:0
+value v 6 14:1 63:9
+event go
+expect e0 high a 0..0.25
+expect e1 count a.edges 3..3 within 5 after a.edges
+expect e2 count a.fell 2..2 within 53
+expect e3 count a.rose 2..2 after 6
+expect e4 high a 0.5..1.0 within 36
+expect e5 count a.fell 3..
+= e0:failed e1:failed e2:passed e3:passed e4:failed e5:passed
+
+run 40
+net a 1 18:0
+value v 9 9:6 17:3 29:9 39:3 47:4
+event go 17 35
+expect e0 count a.rose ..2 within 60 after a.edges
+expect e1 count a.edges 1..1 during 5..38
+expect e2 count a.edges ..0 after 34
+= e0:open e1:passed e2:passed
+
+run 100
+net a 1 20:1 30:1 39:0 52:1 66:0 72:1 75:1 93:1 104:1 108:0 110:0 115:1
+net b 0 5:1 10:1 31:0 36:1 64:0 68:0 73:0 74:1 83:0 84:1 113:1 115:1
+value v 0 19:9 36:1 76:0 80:5 101:0
+event go
+expect e0 count a.rose 1.. within 54
+expect e1 value v 0..3 after 16
+expect e2 count b.rose 3..
+expect e3 high a 0.5..1.0 after 65
+expect e4 high a 0.25..0.75 during 1..52
+expect e5 high b 0.25..0.5 during 70..95
+= e0:passed e1:failed e2:passed e3:passed e4:passed e5:failed
+
+run 40
+net a 1 29:0 36:1 55:1
+net b 1
+switch key 0 0 33:1
+value v 4
+event go 16 39
+expect e0 count key.edges ..3 within 23
+expect e1 count b.edges 1..
+expect e2 value v 4..11
+expect e3 high key 0.25..0.75
+expect e4 count b.rose ..1 within 10 after a.edges
+expect e5 value v 5..14 within 60 after a.edges
+= e0:passed e1:failed e2:passed e3:failed e4:passed e5:open
+
+run 100
+net a 1 31:0 76:1 84:0
+net b 0 68:1 106:1 116:0
+switch key 20 0 7:0 8:1 10:0 28:1 32:0 57:0 65:1 105:0
+value v 7
+event go
+expect e0 high a 0.25..0.5
+expect e1 high b 0.5..0.75 after 55
+expect e2 value v 4..8 within 54
+expect e3 count key.fell ..0 after 65
+expect e4 count b.edges 0..0 within 60 after a.fell
+= e0:passed e1:passed e2:passed e3:failed e4:failed
+
+run 60
+net a 1
+net b 1
+value v 5 14:0 35:6 57:0 59:6 75:0
+event go 17 24 45 62
+expect e0 count a.rose ..1 during 31..44
+expect e1 count b.rose ..3 within 1 after a.fell
+expect e2 count go 1..
+= e0:passed e1:open e2:passed
+
+run 60
+net a 1 28:0
+value v 8
+event go
+net tx 1 14:0 18:1 22:0 26:0 30:0 33:0 37:0 41:1 45:0 49:1 53:1
+expect e0 high a 0.5..0.75
+expect e1 text tx 4 65
+expect e2 high a 0.5..0.75
+expect e3 high a 0.25..0.5
+= e0:failed e1:passed e2:failed e3:passed
+
+run 100
+net a 0 29:0 48:0 57:1
+switch key 10 0 1:0 18:0 29:1 46:1
+value v 5
+expect e0 value v 0..2 during 31..58
+expect e1 value v 3..5 after 56
+expect e2 count a.edges ..1 within 5 after a.rose
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 0 15:0 28:0 56:1
+value v 3
+expect e0 high a 0..0.25 during 2..6
+expect e1 count a.fell ..0 after 6
+expect e2 count a.edges 2..2 within 1 after a.edges
+expect e3 count a.edges 2..2 after 26
+= e0:passed e1:passed e2:open e3:failed
+
+run 60
+net a 1
+value v 7 9:8 19:3 51:1 63:1 74:3
+event go 4
+net tx 1 18:0 20:1 22:1 24:1 26:1 28:1 30:1 32:1 34:1 35:1 37:1
+expect e0 count go 0.. within 7
+expect e1 text tx 2 255 within 20 after go
+expect e2 text tx 2 255 after 18
+expect e3 value v 4..6 within 44
+expect e4 text tx 2 255 within 10 after a.rose
+= e0:passed e1:passed e2:passed e3:failed e4:open
+
+run 200
+net a 1
+net b 0 87:1
+value v 9 12:1 74:3 110:2 115:1 152:1
+event go 94 200
+expect e0 high b 0.5..0.75 after 108
+expect e1 high a 0.5..1.0 during 47..116
+expect e2 count a.rose 0..0 within 20 after go
+= e0:failed e1:passed e2:passed
+
+run 40
+net a 1 43:0
+net b 0 2:1 3:0 14:0 35:0 38:0 51:1
+value v 1
+event go 25 43
+expect e0 count b.edges 0..2 after 4
+expect e1 count a.fell ..1
+expect e2 count a.fell 3.. within 5 after b.edges
+= e0:passed e1:passed e2:failed
+
+run 60
+net a 0
+switch key 10 0 7:1 55:1
+value v 6 17:9 21:5 33:0 67:3 77:8
+expect e0 value v 6..10 within 1 after key.rose
+expect e1 high a 0.5..1.0 during 21..56
+expect e2 count key.rose ..3
+= e0:passed e1:failed e2:passed
+
+run 200
+net a 0 173:1
+switch key 7 0 47:0 66:0 98:1 140:0
+value v 9 118:7 136:6 154:1 157:7 169:5
+expect e0 high a 0..0.5
+expect e1 count a.edges 1..1 within 12
+expect e2 value v 4..9 during 11..16
+= e0:passed e1:failed e2:passed
+
+run 100
+net a 1 1:0 11:0 17:1 63:0 76:0 98:1
+value v 4 7:1 77:4 92:3 109:6 117:7
+event go
+expect e0 high a 0..0.5 after 93
+expect e1 count a.rose 3.. within 5 after a.edges
+expect e2 high a 0.25..0.75
+= e0:passed e1:failed e2:passed
+
+run 60
+net a 1 66:1
+switch key 5 0 23:0 47:1
+value v 7
+event go
+expect e0 high a 0..0.25 after 27
+expect e1 value v 0..8 within 15
+expect e2 value v 6..12
+expect e3 value v 2..7 within 10 after a.rose
+= e0:failed e1:passed e2:passed e3:open
+
+run 300
+net a 1 50:1 90:1 104:1 138:1 140:1 153:0 171:0 173:0 255:0 305:0 310:1 312:1
+value v 1 7:3 66:6 163:7 253:7 288:3
+expect e0 high a 0.25..0.75 within 20 after a.edges
+expect e1 high a 0.25..0.5
+expect e2 high a 0.25..0.75
+expect e3 high a 0.25..0.75
+expect e4 count a.rose 0..0 after 295
+= e0:failed e1:failed e2:passed e3:passed e4:passed
+
+run 60
+net a 0 1:0 4:1 9:1 27:1 69:1 76:1
+net b 0 7:1 16:1 29:0
+value v 8
+event go
+expect e0 count a.edges 3.. within 60 after a.fell
+expect e1 count a.fell 0..
+expect e2 value v 6..8 during 2..28
+= e0:open e1:passed e2:passed
+
+run 40
+net a 0
+net b 1 18:0
+switch key 1 0 31:1 32:0
+value v 3 8:6 29:3
+event go
+expect e0 count a.rose ..1 within 17
+expect e1 value v 0..6
+expect e2 count a.edges ..0 within 10 after a.edges
+expect e3 count key.fell 2..2
+= e0:passed e1:passed e2:open e3:failed
+
+run 200
+net a 1 84:0
+value v 4 157:5 182:1
+event go 13
+expect e0 count a.fell ..0 within 1 after a.edges
+expect e1 value v 6..9 within 1 after a.rose
+expect e2 count a.fell ..3
+expect e3 count a.fell 1..
+= e0:failed e1:open e2:passed e3:passed

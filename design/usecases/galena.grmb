@@ -21,7 +21,7 @@ goal fpga_engineer {
     verified_by "crates/galena/gln/tests/build.rs::slice2_bitstream_builds_with_the_open_flow";
   }
   prove_board_rows requires publish_interface {
-    verified_by "conformance/galena/C53701_settle_window/expect.toml";
+    verified_by "conformance/galena/C53701_current_sampled_early/expect.toml";
     // planned: toolchain 0.2 (T26/T44), no test or case yet
     verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_f_heartbeat_and_window_rows_proved";
   }

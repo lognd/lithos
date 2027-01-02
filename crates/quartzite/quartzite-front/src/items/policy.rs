@@ -3,10 +3,10 @@
 //!
 //! Every key is one of 27.5 or refused: a deleted entry is `Q10321 spelling_deleted_policy_entry`,
 //! a key this toolchain does not know is a located refusal. A std entry set to a value that
-//! relaxes it without `assumed(..)` is `Q17203 policy_relaxation_unwaived`; a waiver without a
-//! non-empty `because:` is `Q10207 waiver_because_missing`, without `expires:` `Q10211
+//! relaxes it without `assumed(..)` is `Q17203 policy_loosened_without_waiver`; a waiver without a
+//! non-empty `because:` is `Q10207 waiver_reason_missing`, without `expires:` `Q10211
 //! waiver_expires_missing`. Over the resolved record, [`decisions`] raises `Q07216
-//! decision_startup_identity_missing` (stage 0) and `R26344 waiver_ceiling_exceeded`.
+//! startup_identity_undecided` (stage 0) and `R26344 too_many_waivers`.
 
 use regolith_diag::Symbol;
 use regolith_syntax::Span;
@@ -535,8 +535,8 @@ fn fact_gaps(rd: &mut Rd<'_>, span: &regolith_diag::Span) {
     }
 }
 
-/// `Q07216 decision_startup_identity_missing` (16.2): `startup.identity` is `check` over a board
-/// that states an identity, or `unchecked assumed(..)`; and `R26344 waiver_ceiling_exceeded`:
+/// `Q07216 startup_identity_undecided` (16.2): `startup.identity` is `check` over a board
+/// that states an identity, or `unchecked assumed(..)`; and `R26344 too_many_waivers`:
 /// the counted waivers are at most `waivers` (0 unless written; 27.4, CANON K10). Both at the
 /// policy item, which carries no entry spans.
 pub(super) fn decisions(rd: &mut Rd<'_>, p: &Policy) {

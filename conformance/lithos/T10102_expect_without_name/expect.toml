@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "T10102"
+slug = "expect_without_name"
+stage = 1
+emitter = "runner"
+tier = "v0"
+section = "quartzite/1.0/17_tests_and_bringup.md"
+message_contains = []

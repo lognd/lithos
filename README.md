@@ -56,7 +56,7 @@ R25201 dimensionless_literal: `500` has no unit where `a duration` is expected. 
 ```
 
 Delete the `watchdog` line, so that nothing restarts the chip if `blink` hangs, and it reports
-`Q37202 decision_watchdog_missing` and says which line to write.
+`Q37202 watchdog_missing` and says which line to write.
 
 ## Quickstart
 
@@ -74,7 +74,7 @@ cd examples/blinky
 ```
 
 Run these from `examples/blinky` (from the repository root they stop with `M00125
-manifest_incomplete`). If you set `CARGO_TARGET_DIR`, use that directory instead of `target`.
+project_invalid`). If you set `CARGO_TARGET_DIR`, use that directory instead of `target`.
 Run `cup check` first. `cup check` prints the path of the netlist it wrote and the rows it did
 not check: a screenful of names (`not checked: assumed, carry, erc:E10 ..`) and an `unchecked
 claims` line. Both are expected: they list what was read and not evaluated (see "What is not
@@ -130,7 +130,7 @@ templates for what builds today; `examples/hello` builds but prints nothing, and
 that does not build yet as a `.gap` record (its README lists what is not built).
 
 Mistakes and what they report: `every 500` is `R25201 dimensionless_literal`; deleting the
-`watchdog` line is `Q37202 decision_watchdog_missing`; `led.set(1)` is `R25301 kind_mismatch`
+`watchdog` line is `Q37202 watchdog_missing`; `led.set(1)` is `R25301 kind_mismatch`
 (the `= note:` line says a number was written where a bool is expected).
 
 ## What works today

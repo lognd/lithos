@@ -154,7 +154,7 @@ Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_ma
 | 2 | the ADC owner (quartzite for an MCU ADC, galena for an RTL ADC) | cuprite; the prover when it is not the ADC owner | `board.<chain>.t_sample` (`Register@1`), only for a chain with a window row | K2, K4 | hv |
 | 3 | cuprite | quartzite, galena | `board.<chain>.duty_max_allowed` (`DutyMaxAllowed@1`; `computed_from` = the three registers, the `SenseChain@1`, the `PowerModes@1`, the current `Fit@1`) | K2, K8 | hv |
 | 4 | cuprite | the K6a commit owner | `require duty_max <= board.<chain>.duty_max_allowed` (`Obligation@1`, `named_carries: [board.<chain>.duty_max_allowed]`) and the derived `dead_time` row per bridge (`named_carries: [board.<part>.driver_config]`, the FET corners and `margin` in `bounds`) | K2, K6, K8 | hi |
-| 5 | the K6a commit owner | cuprite (ledger) | `Proof@1 settle_window` (refuted `C53701 settle_window`, absent `C53724 settle_window_unproved`); `Proof@1 dead_time` (refuted `C53703 dead_time_short`, absent `C53722 dead_time_unproved`) | K2, K3, K6 | hp |
+| 5 | the K6a commit owner | cuprite (ledger) | `Proof@1 settle_window` (refuted `C53701 current_sampled_early`, absent `C53724 settle_window_unproved`); `Proof@1 dead_time` (refuted `C53703 dead_time_short`, absent `C53722 dead_time_unproved`) | K2, K3, K6 | hp |
 
 A writer that derives a register from `duty_max_allowed` closes a value cycle (`R26205 carry_cycle`, CANON K36). A reader that authors a `SenseChain@1` or `DutyMaxAllowed@1` value is `C53706 sense_fact_restated`; a `DriverConfig@1` field, `C53710 driver_setting_restated` (CANON K3).
 

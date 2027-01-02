@@ -1,7 +1,7 @@
 //! The name checks of a member's `tests/` sources (quartzite 28.4, decision N14-L469):
 //! every name a test file uses resolves against the board, the program, the file's probes and
 //! worlds and the test's own bindings, or is refused with `R20201 name_unresolved` or
-//! `Q18212 expect_not_probe` at its place. Run over the blinky program and its board.
+//! `Q18212 expect_inside_program` at its place. Run over the blinky program and its board.
 
 use std::path::{Path, PathBuf};
 
@@ -172,7 +172,7 @@ fn the_conformance_cases_of_the_name_checks_refuse_and_accept() {
         "R20201_name_unresolved__test_unknown_task_param",
         "R20201_name_unresolved__test_unknown_world",
         "R20201_name_unresolved__test_expect_unknown_name",
-        "Q18212_expect_not_probe__state_of_a_task",
+        "Q18212_expect_inside_program__state_of_a_task",
     ];
     for case in cases {
         let dir = format!("conformance/quartzite/{case}");

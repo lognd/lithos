@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53814_short_ended_late__fet_turn_off/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53814"
+slug = "short_ended_late"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/7_5_erc_obligations.md"
+message_contains = ["t_fet_off"]

@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [14. Errors, cleanups and panics](../../1.0/14_errors_and_panics.md) goes before this text.
+
 ```quartzite
 runtime { panic: reset_after(blackbox) }                    // system default: halt | reset_system | reset_after(blackbox)
 run dsp(pack_buf, pack_out) every 1ms deadline 1ms budget 400us on .fault -> restart(max: 3, within: 1s, then: panic);   // this instance alone

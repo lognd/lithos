@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q43104"
+slug = "exit_state_unspecified"
+stage = 4
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/07_handles.md"
+message_contains = []

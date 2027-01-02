@@ -106,7 +106,7 @@ pub struct UnitTable { .. }                                      // from data/un
 impl UnitTable {
     pub fn load(core: &str, fragments: &[(&str, &str)]) -> Result<UnitTable, TableError>;   // duplicate symbol = build failure
     pub fn parse_unit(&self, s: &str) -> Result<Unit, UnitError>;                         // R25313 unit_unknown
-    pub fn convert(&self, q: &Quantity, to: &Unit) -> Result<Quantity, UnitError>;         // exact; R25301 kind_mismatch, R25314 angle_exponent_mismatch
+    pub fn convert(&self, q: &Quantity, to: &Unit) -> Result<Quantity, UnitError>;         // exact; R25301 kind_mismatch, R25314 angle_unit_mismatch
     pub fn kind_op(&self, a: KindId, op: Op, b: KindId) -> Result<KindId, KindError>;    // table lookup; a missing row is the refusal
     pub fn tangential(&self, omega: &Quantity, r: &Quantity) -> Result<Quantity, UnitError>;
     pub fn to_kind(&self, q: &Quantity, kind: KindId, method: Method) -> Result<Quantity, UnitError>;
@@ -114,7 +114,7 @@ impl UnitTable {
 pub struct Quantity { mag: Exact, unit: Unit, kind: KindId }
 ```
 
-Invariants: one table and one lexer for unit literals (shared with `syntax`); prefixes case-sensitive; `m` is never a minute; a leading `d` on a pressure delta is a kind marker; kinds compose by table only (products add rows, never rules); `data/units.toml` carries its `seeded_from` provenance line. CANON K22. Codes: `R25201 dimensionless_literal`, `R25301 kind_mismatch` to `R25314 angle_exponent_mismatch`, `R20102 kind_ambiguous_type`, `R20103 angle_untyped`, `R20104 rotation_representation_missing`. Tier v0.
+Invariants: one table and one lexer for unit literals (shared with `syntax`); prefixes case-sensitive; `m` is never a minute; a leading `d` on a pressure delta is a kind marker; kinds compose by table only (products add rows, never rules); `data/units.toml` carries its `seeded_from` provenance line. CANON K22. Codes: `R25201 dimensionless_literal`, `R25301 kind_mismatch` to `R25314 angle_unit_mismatch`, `R20102 unit_without_number`, `R20103 angle_untyped`, `R20104 rotation_representation_missing`. Tier v0.
 
 ## IC-BAND: `regolith-uncertain`
 
@@ -173,7 +173,7 @@ pub fn narrows_ok<Q>(new: &Band<Q>, old: &Band<Q>, instrument_res: &Interval<Exa
 pub fn drift<Q>(a: Interval<Exact>, life: &Interval<Exact>, unit: &Unit) -> Band<Q>;   // life: the boundary.life axis as a span
 ```
 
-Invariants: every `+` and `-` cancels shared sources exactly; a nonlinear step adds a fresh remainder marked conservative; declaring a distribution never changes `.wc`; `.stat` requires every tolerance source symmetric; a `Stat` is never stored; containment property (4.4): for every corpus expression, every vertex and every sampled interior point `p` of its source box, `V(p)` lies inside `wc()`. CANON K5 E1, K9 (band forms of terms), K17 (short fits narrow nothing), K35 (coefficients). Codes: the `R254nn` band codes of 4.4 (`R25403 interval_as_number` to `R25413 nominal_in_proof`), `R26330 narrow_not_enclosed`, `R26326 fit_escapes_envelope`. Tier v0.
+Invariants: every `+` and `-` cancels shared sources exactly; a nonlinear step adds a fresh remainder marked conservative; declaring a distribution never changes `.wc`; `.stat` requires every tolerance source symmetric; a `Stat` is never stored; containment property (4.4): for every corpus expression, every vertex and every sampled interior point `p` of its source box, `V(p)` lies inside `wc()`. CANON K5 E1, K9 (band forms of terms), K17 (short fits narrow nothing), K35 (coefficients). Codes: the `R254nn` band codes of 4.4 (`R25403 range_as_number` to `R25413 nominal_in_proof`), `R26330 narrow_not_enclosed`, `R26326 fit_escapes_envelope`. Tier v0.
 
 ## IC-LEX, IC-CST, IC-AST: `regolith-syntax`
 
@@ -266,7 +266,7 @@ pub fn closed_loop_cert(k: &Mat<Exact>, plant: &Ss) -> Certificate;
 pub enum Norm { Sum, Unitary, Mean, CtDensity }
 pub fn dft(x: &[Interval<Exact>], ts: Exact, window: Window, norm: Norm, fuel: Fuel) -> Result<Spectrum, LtiError>;   // radix-2 v0; Bluestein v0.5
 pub fn idft(x: &Spectrum, norm: Norm, fuel: Fuel) -> Result<Vec<Interval<Exact>>, LtiError>;
-pub fn mag_at(h: &Tf<impl Domain>, f: &Quantity) -> Result<Interval<Exact>, LtiError>;  // Hz only; rad/s is R25314 angle_exponent_mismatch
+pub fn mag_at(h: &Tf<impl Domain>, f: &Quantity) -> Result<Interval<Exact>, LtiError>;  // Hz only; rad/s is R25314 angle_unit_mismatch
 pub fn discrete_plant(p: &PlantView, ts: Exact, m: Discretization) -> DiscretePlantView;   // read-only (CANON K4)
 pub enum Certificate { Proved, ProvedUnder(Vec<Premise>), Unknown, Refuted { vertex: Point, witness: Witness }, Bounded(u32) }
 ```
@@ -469,7 +469,7 @@ Invariants: `before` is correct only within half the counter range, refuses a `w
 
 ```rust
 pub enum Schema { PartIdentity, Material, Medium, Boundary, CapabilityRow, InstrumentRow, PlantTermsFacet }
-pub fn validate(rec: &Record, schema: Schema) -> Result<(), Vec<Diagnostic>>;   // R25901 outside_validity_domain, R25902 capability_expired, R25903 row_without_source
+pub fn validate(rec: &Record, schema: Schema) -> Result<(), Vec<Diagnostic>>;   // R25901 temperature_not_covered, R25902 capability_expired, R25903 row_without_source
 pub fn narrow(row: &Record, valid: &SourceBox) -> NarrowedRecord;            // carries its validity box
 pub fn facet_consistency(header: &PartIdentity, facets: &[FacetView]) -> Vec<Diagnostic>;
 ```

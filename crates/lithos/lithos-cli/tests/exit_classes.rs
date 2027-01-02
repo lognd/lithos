@@ -112,7 +112,7 @@ fn a_non_unicode_argument_is_m00104_not_a_panic() {
         assert!(
             String::from_utf8(o.stdout)
                 .unwrap()
-                .starts_with("M00104 argument_unresolved")
+                .starts_with("M00104 word_unknown")
         );
     }
 }

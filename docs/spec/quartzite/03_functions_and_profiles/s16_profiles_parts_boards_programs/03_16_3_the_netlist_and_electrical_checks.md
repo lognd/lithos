@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [3. What a program knows of its board](../../../cuprite/1.0/03_netlist.md) goes before this text.
+
 The board netlist is written in cuprite's net grammar and elaborated by cuprite into the `board_netlist` carry ([cuprite](../../../cuprite/)); its value forms, slots, net types and import rules are cuprite's. A fragment, as the checks below read it:
 
 ```cuprite
@@ -23,7 +25,7 @@ Electrical checks split by the fact they protect (CANON K3, code-owner rule).
 | Check | Cuprite row |
 | --- | --- |
 | every pin connected or covered by an `unused` line (`unused { .. }: nc;` for a pin left open) | E1 `C50101 unconnected_pin` |
-| two push-pull drivers on one net; an open-drain net with zero or two pull paths | E3 `C50301 driver_contention`, `C50302 pull_path_count` |
+| two push-pull drivers on one net; an open-drain net with zero or two pull paths | E3 `C50301 driver_contention`, `C50302 pull_wrong` |
 | a net above a pin's operating or `abs_max` voltage (a 5 V net on a pin that is not 5 V tolerant; over-voltage into an ADC input) | E5 `C50501 pin_voltage` |
 | LED, pin, port and package current against the ratings | E6 `C50601 current_rating` |
 | driver output levels against receiver thresholds, an MCU output into a part input of lower `io_voltage` included; a FET gate's receiver threshold is the voltage its `rds_on` is rated at, not `Vth` | E8 `C50801 logic_level` |
@@ -39,5 +41,5 @@ The quartzite codes these checks carried are retired and never reused; s32 and t
 - SPI fit at the configuration the program chooses (12.4): the `(idle, sample)` pair producible by the master (`Q03511 elec_spi_mode_unproducible`), the chosen clock against every slave's `max` (`Q03512 elec_spi_clock_above_max`), CS polarity against the net's declared polarity (`Q03513 elec_spi_cs_polarity_mismatch`), setup and hold at the slave (`Q03514 elec_setup_violation`, `Q03526 elec_hold_violation`, 16.4).
 - I2C fit at the speed the claim chooses: the speed grade against every part's `max` (`Q03516 elec_i2c_speed_above_part_max`), rise time at that speed (`Q03517 elec_bus_rise_time`, 16.4). Cuprite's E10 checks rise time at the mode the board declares; quartzite checks it at the speed the program runs, so a board fit for 100 kHz refuses a 400 kHz claim.
 - A digital output configured on an analog net (`Q03518 elec_analog_net_digital_output`); a digital input buffer left on for an analog net (`Q03519 elec_analog_net_digital_buffer_on`): the pin mode is chosen from the net, not the program.
-- A digital input on a net whose voltage interval reaches into the pin's `[Vil max, Vih min]` band reads three-valued (`.inside`), and a read with no arm for `.inside` is `Q03528 elec_digital_read_in_threshold_band: btn_sense: net 1.2V..1.9V overlaps Vil 0.99V..Vih 2.31V; the read can be either level; handle .inside or move the threshold` (the same shape as `R25406 side_as_bool`).
+- A digital input on a net whose voltage interval reaches into the pin's `[Vil max, Vih min]` band reads three-valued (`.inside`), and a read with no arm for `.inside` is `Q03528 elec_digital_read_in_threshold_band: btn_sense: net 1.2V..1.9V overlaps Vil 0.99V..Vih 2.31V; the read can be either level; handle .inside or move the threshold` (the same shape as `R25406 end_not_chosen`).
 - Configuring as an output a pin that the board lists in `unused { .. }: nc;` or covers only by an `unused <part>:` line is `Q03529 elec_output_on_undeclared_pin: pb3 is configured as output and the board lists it as unused; declare its net in the board or stop driving it` (B16.7).

@@ -30,7 +30,7 @@ facet osc_8m_50ppm {
 // ~RT0SAZS: the bridge FET of `esc_a` and the cards (`lib.example.fet_40v_2m5`, 7.3b Excerpt). FIXTURE VALUES:
 // the `switching` and `dissipation` rows are the 7.3b excerpt's; the header, pins, pin roles and ratings that
 // the excerpt omits are fixture values, not a vendor datasheet's. No switching-time bands, so the dead-time
-// row uses the gate-charge bound (7.19, 14.5.5; `C53726 switching_band_missing` does not apply).
+// row uses the gate-charge bound (7.19, 14.5.5; `C53726 switching_facts_missing` does not apply).
 facet fet_40v_2m5 {
     mpn: "FX-FET-40V-2M5", maker: "fixture", class: fet, package: "FX-PQFN-5x6", origin: .vendor, author: "t43",
     document: { name: "docs/fx_fet_40v_2m5.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },

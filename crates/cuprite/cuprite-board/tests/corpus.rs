@@ -297,8 +297,8 @@ fn refuse_sides_of_release_5_reader() {
         "C53146_pin_in_two_nets__nc",
         "C50101_unconnected_pin__part_in_module",
         "C50101_unconnected_pin__safe_gate_behind_nc",
-        "C50402_power_in_unrailed__in_module",
-        "C50402_power_in_unrailed__supply_port_left_open",
+        "C50402_supply_pin_unfed__in_module",
+        "C50402_supply_pin_unfed__supply_port_left_open",
     ] {
         let dir = corpus().join(name);
         let case: toml::Table = read(&dir.join("expect.toml")).parse().expect("expect.toml");

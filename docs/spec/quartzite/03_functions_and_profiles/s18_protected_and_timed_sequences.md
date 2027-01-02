@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [16. Fact files](../1.0/16_fact_files.md) goes before this text.
+
 Declared in architecture, IP-block or part fact files, never in a program:
 
 ```qzp
@@ -30,7 +32,7 @@ Why: checked where it can fail, in the binary, which C cannot check at all.
 **B18.2 -- `while (!(SR & RDY));`.** zephyr@01ff7ba6e (2020-06-03: stm32_lptim waited forever on ARROK when ARR had never been written) *(verified)*. [I-30] Holzmann rule 2.
 
 C: `while (!(ADC1->ISR & ADC_ISR_EOC));`
-Quartzite, naive: `loop { if adc.isr.read().eoc { break; } }` -- `Q34203 loop_unbounded_in_budgeted: unbounded loop in a budgeted context; write poll_until(..) within d or await`.
+Quartzite, naive: `loop { if adc.isr.read().eoc { break; } }` -- `Q34203 loop_without_bound: unbounded loop in a budgeted context; write poll_until(..) within d or await`.
 Quartzite, correct: `poll_until(adc.isr.read().eoc, every: 1us) within 50us catch return error.AdcStuck;` -- or nothing, since `adc.read()` already has the bound from the profile.
 C, correct: `uint32_t t = 1000; while (!(ADC1->ISR & ADC_ISR_EOC) && --t); if (!t) return -ETIMEDOUT;`
 Why: identical in length to the fixed C; the unbounded form has no spelling, and the timeout is a number from the profile rather than a count of loop iterations whose duration nobody knows.

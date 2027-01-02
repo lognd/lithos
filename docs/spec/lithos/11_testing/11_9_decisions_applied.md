@@ -112,4 +112,4 @@ This chapter has no open item. Every question the base text left to a later deci
 | L6-D7 | oracle and tool versions pinned as of 2026-11-08 (11.12, 11.15) | parity needs fixed oracles |
 | L6-D9 | a `bench_result` is a bench-level `TestResult@2`, not a separate kind | one result kind (CANON K8, fluorite 3.10) |
 | L6-D10 | new code `T10104 suite_flag_widens` | Q282 needs a refusal |
-| L6-D11 | new codes `R26342 gating_debt_exceeded`, `R26343 residual_open_at_release`, `R26344 waiver_ceiling_exceeded` | CANON K10, K35 refuse release without a code |
+| L6-D11 | new codes `R26342 gating_debt_exceeded`, `R26343 release_refused`, `R26344 too_many_waivers` | CANON K10, K35 refuse release without a code |

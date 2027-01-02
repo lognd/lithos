@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50401_supply_back_fed__nothing_behind_a_port/
+schema = 1
+code = "C50401"
+slug = "supply_back_fed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:19:16"
+message_contains = ["vl", "s.o.vin"]
+witness = { rail = "vl", from = "s.o.vin" }
+[accept]
+allow = []

@@ -14,7 +14,7 @@ and an older copy were not imported). Python standard library only, run as
 | `peg.py` | grammar loader, closure check, packrat matcher, refusal selection, tree matcher | byte copy |
 | `cst_checks.py` | CST checks 1, 3, 5, 6, 9, 10, 13, the galena `params` part of 7, `Q10339` | patched (below) |
 | `step6.py` | Refusals step 6 marker predicates (16 rows) | patched (below) |
-| `check_keywords.py <spec>` | registry words vs parsed blocks, meanings, homonyms | stack-size patch only |
+| `check_keywords.py <spec>` | registry words vs parsed blocks, meanings, homonyms | patched (below) |
 | `gen_keywords.py <spec> --check`, `gen_keywords_tsv.py <spec> --check` | keywords.md generated block; tsv bootstrap | byte copy. WITHOUT `--check` `gen_keywords.py` REWRITES docs/spec keywords.md: always pass `--check` |
 | `keywords_allow.tsv`, `baseline.tsv` | allow list; empty baseline (header only) | byte copy |
 
@@ -39,6 +39,8 @@ Patches to the copies (diff against the source is exactly these):
    `4k7` in a quartzite file to `Q20308`, `Q20315` (N14-Q182).
 6. Decision N14-M276: `watchdog` heads an item again, so `step6.py` has no predicate for the retired `Q10347`;
    the seeds that tested a comment in front of it use `Q10311`.
+7. Pages of 1.0: `check_grammar.py`, `check_keywords.py` and the programs of `indep/` do not go into folders named `1.0`.
+   `tools/reference_grammar.py` reads those pages with the grammar of `quartzite/1.0/02_grammar.md`.
 
 Source sha256 (of the originals):
 

@@ -42,7 +42,7 @@ fn a_null_span_and_null_fixit_are_accepted() {
 
 #[test]
 fn emitter_and_witness_are_read_when_present() {
-    let line = r#"{"v":1,"code":"C53701","slug":"settle_window","severity":"error","span":null,"message":"m","fixit":null,"notes":[],"emitter":"quartzite","witness":{"duty_max":"0.95"}}"#;
+    let line = r#"{"v":1,"code":"C53701","slug":"current_sampled_early","severity":"error","span":null,"message":"m","fixit":null,"notes":[],"emitter":"quartzite","witness":{"duty_max":"0.95"}}"#;
     let d: Diagnostic = serde_json::from_str(line).expect("diagnostic");
     assert_eq!(d.emitter.as_deref(), Some("quartzite"));
     assert_eq!(d.witness.expect("witness")["duty_max"], "0.95");

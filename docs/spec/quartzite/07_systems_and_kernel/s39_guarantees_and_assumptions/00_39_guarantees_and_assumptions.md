@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [20. The guarantees and what they rest on](../../1.0/20_guarantees.md) goes before this text.
+
 This section states in one place what "if it compiles, it works" (0.1) means: which properties a build proves, under which assumptions, and what it does not claim. A build that succeeds prints `guarantees: G1-G13 proved_under(A1a-A5, A7, A11)` and, after it, every waiver by ID; a waiver adds its ID to the assumptions and nothing else does. Assumption ids are ordered A1a, A1b, A2, A3, ..., A11, and a range names every id between its ends in that order (`A1a-A5` is A1a, A1b, A2, A3, A4, A5). A3 in the line means A3a in every build, and A3b as well only in a build that reads a `cc` pin (the 41.10a header check); the report then prints `A3: a, b` under the line; the list is ascending, with a range for consecutive ids. A6 is a premise of the release relation only (39.1a) and is never in the guarantee line.
 
 A build that uses a feature set of section 40 or 41 adds that set's guarantee and its assumptions to the line, by number, and nothing else:

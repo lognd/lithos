@@ -1,0 +1,375 @@
+v: mV<u16> +/- 40mV ; v ; v=3V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 2% ; v ; v=3V | v=0V => 0..=65.535 step 1/1000 V i32 +/- 2%; 3 +/- 0.06 | 0 +/- 0
+v: mV<u16> +/- (24mV, 1.3%) ; v ; v=3812mV | v=0V => 0..=65.535 step 1/1000 V i32 +/- 0.024 and 1.3%; 3.812 +/- 0.073556 | 0 +/- 0.024
+v: mV<u16> +/- (24mV, 1.3%, 5V) ; v ; v=3812mV | v=5V => 0..=65.535 step 1/1000 V i32 +/- 0.024 and 1.3% from 5; 3.812 +/- 0.039444 | 5 +/- 0.024
+v: mV<u16> +/- 0.04V ; v ; v=3V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 40mA ; v => R25301
+v: mV<u16> +/- 40 ; v => R25201
+v: mV<u16> +/- 100% ; v => Q25514
+v: mV<u16> +/- 0V ; v ; v=3V => 0..=65.535 step 1/1000 V i32 +/- 0; 3 +/- 0
+t: degC<i16> +/- 2K ; t ; t=20degC => -32768..=32767 step 1 degC i32 +/- 2; 20 +/- 2
+t: degC<i16> +/- 2degC ; t => R25303
+n: u16 +/- 3 ; n ; n=5 => 0..=65535 step 1 i32 +/- 3; 5 +/- 3
+d: Duty +/- 1% ; d.hi ; d=50% => 0.01..=1.01 step 1/10000 i32; 0.51
+a: deg<i16> +/- 0.5deg ; a ; a=90deg => -4096/45..=32767/360 step 1/360 rev i32 +/- 1/720; 0.25 +/- 1/720
+v: mV<u16> +/- 40mV ; v.hi ; v=3V => 0.04..=65.575 step 1/1000 V i32; 3.04
+v: mV<u16> +/- 40mV ; v.lo ; v=3V | v=0V => -0.04..=65.495 step 1/1000 V i32; 2.96 | -0.04
+v: mV<u16> +/- 40mV ; v.nominal ; v=3V => 0..=65.535 step 1/1000 V i32; 3
+v: mV<u16> +/- (24mV, 1.3%) ; v.hi ; v=3812mV => 0.024..=66.411 step 1/1000 V i32; 3.886
+v: mV<u16> +/- (24mV, 1.3%) ; v.lo ; v=3812mV => -0.024..=64.659 step 1/1000 V i32; 3.738
+v: mV<u16> +/- 0.5mV ; v.hi ; v=5mV => 0.001..=65.536 step 1/1000 V i32; 0.006
+v: mV<u16> +/- 0.5mV ; v.lo ; v=5mV => -0.001..=65.534 step 1/1000 V i32; 0.004
+v: mV<u16> ; v.hi => R20204
+v: mV<u16> ; v.nominal => R20204
+n: u16 ; n.lo => R20204
+v: mV<u64> +/- 1V ; v.hi => R25101
+t: degC<i16> +/- 2K ; t.lo ; t=20degC => -32770..=32765 step 1 degC i32; 18
+v: mV<u16> +/- 40mV ; v < 3.3V => R25406
+v: mV<u16> +/- 40mV ; v == 3.3V => R25406
+v: mV<u16> +/- 40mV ; 3.3V > v => R25406
+v: mV<u16> +/- 40mV ; v in 3V..=4V => R25406
+v: mV<u16> +/- 40mV ; v.hi < 3.3V ; v=3259mV | v=3260mV => bool: v < 3260; true | false
+v: mV<u16> +/- 40mV ; v.lo < 3.3V ; v=3339mV | v=3340mV => bool: v < 3340; true | false
+v: mV<u16> +/- 40mV ; v.lo > 3.3V ; v=3340mV | v=3341mV => bool: v >= 3341; false | true
+v: mV<u16> +/- 40mV ; v.hi <= 3.3V ; v=3260mV | v=3261mV => bool: v < 3261; true | false
+v: mV<u16> +/- 40mV ; v.hi >= 3.3V ; v=3260mV | v=3259mV => bool: v >= 3260; true | false
+v: mV<u16> +/- 40mV ; v.lo >= 3.3V ; v=3340mV | v=3339mV => bool: v >= 3340; true | false
+v: mV<u16> +/- 40mV ; 3.3V > v.hi ; v=3259mV => bool: v < 3260; true
+v: mV<u16> +/- 40mV ; not (v.hi < 3.3V) ; v=3259mV => bool; false
+v: mV<u16> +/- 40mV ; v.nominal < 3.3V ; v=3299mV => bool: v.nominal < 3300; true
+v: mV<u16> +/- (24mV, 1.3%) ; v.hi < 3.3V ; v=3232mV | v=3233mV => bool: v < 3233; true | false
+v: mV<u16> +/- (24mV, 1.3%) ; v.lo > 3.3V ; v=3368mV | v=3369mV => bool: v >= 3369; false | true
+v: mV<u16> +/- 2% ; v.hi < 3.3V ; v=3235mV | v=3236mV => bool: v < 3235; false | false
+v: mV<u16> +/- 40mV ; v.hi < 20mV => Q29901
+v: mV<u16> +/- 40mV ; v.lo < 70V => Q29901
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; v.hi < w.lo ; v=3V w=3051mV | v=3V w=3050mV => bool; true | false
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; v < w => R25406
+v: mV<u16> +/- 40mV, w: mV<u16> ; v.hi < w ; v=3V w=3041mV => bool; true
+v: mV<u16> +/- 40mV ; v.hi < 3 => R25201
+v: mV<u16> +/- 40mV ; v.hi < 3A => R25301
+v: mV<u16> +/- 40mV ; v.hi in 3V..=4V ; v=3.5V => bool: v.hi >= 3000 and v.hi <= 4000; true
+t: degC<i16> +/- 2K ; t.lo > 80degC ; t=82degC | t=83degC => bool: t >= 83; false | true
+t: degC<i16> +/- 2K ; t.lo > 80K => R25303
+v: mV<u16> +/- 40mV ; (5V - v).hi < 2V ; v=3040mV | v=3041mV => bool: v >= 3041; false | true
+v: mV<u16> +/- 40mV ; (5V - v).lo > 2V ; v=2959mV | v=2960mV => bool: v < 2960; true | false
+v: mV<u16> +/- (24mV, 1.3%) ; (5V - v).hi < 2V ; v=3064mV | v=3065mV => bool: v >= 3065; false | true
+v: mV<u16> +/- (24mV, 1.3%) ; v.lo > 3V ; v=3064mV | v=3065mV => bool: v >= 3065; false | true
+v: mV<u16> +/- 40mV ; (2 * v).hi < 6.6V ; v=3259mV | v=3260mV => bool: v < 3260; true | false
+v: mV<u16> +/- 40mV ; (v / 2).hi < 1.65V ; v=3259mV | v=3260mV => bool: v < 3260; true | false
+v: mV<u16> +/- 40mV ; (-v).hi < -3V ; v=3040mV | v=3041mV => bool: v >= 3041; false | true
+v: mV<u16> +/- 40mV ; 5V - v.hi => R25406
+v: mV<u16> +/- 40mV ; 5V - v.hi < 2V => R25406
+v: mV<u16> +/- 40mV ; v.lo * 2 => R25406
+v: mV<u16> +/- 40mV ; -v.hi => R25406
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 40mV ; max(v.hi, w.hi) => R25406
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; max(v, w).hi ; v=3V w=3.1V => 0.04..=65.575 step 1/1000 V i32; 3.14
+v: mV<u16> +/- 40mV, c: bool ; if c { v.hi } else { v.lo } ; c=true v=3V => R25406
+v: mV<u16> +/- (24mV, 1.3%) ; v + 1V ; v=3812mV => 1..=66.535 step 1/1000 V i32 +/- 0.024 and 1.3% from 1; 4.812 +/- 0.073556
+v: mV<u16> +/- (24mV, 1.3%) ; v - 1V ; v=3812mV => -1..=64.535 step 1/1000 V i32 +/- 0.024 and 1.3% from -1; 2.812 +/- 0.073556
+v: mV<u16> +/- (24mV, 1.3%) ; 5V - v ; v=3812mV => -60.535..=5 step 1/1000 V i32 +/- 0.024 and 1.3% from 5; 1.188 +/- 0.073556
+v: mV<u16> +/- (24mV, 1.3%) ; -v ; v=3812mV => -65.535..=0 step 1/1000 V i32 +/- 0.024 and 1.3%; -3.812 +/- 0.073556
+v: mV<u16> +/- (24mV, 1.3%) ; 2 * v ; v=3812mV => 0..=131.07 step 1/500 V i32 +/- 0.048 and 1.3%; 7.624 +/- 0.147112
+v: mV<u16> +/- (24mV, 1.3%) ; v / 4 ; v=3812mV => 0..=16.38375 step 1/4000 V i32 +/- 0.006 and 1.3%; 0.953 +/- 0.018389
+v: mV<u16> +/- (24mV, 1.3%) ; v / 47ohm ; v=4.7V => 0..=13107/9400 step 1/47000 A i32 +/- 3/5875 and 1.3%; 0.1 +/- 851/470000
+v: mV<u16> +/- (24mV, 1.3%) ; v / 5V ; v=3812mV => 0..=13.107 step 1/5000 i32 +/- 0.0048 and 1.3%; 0.7624 +/- 0.0147112
+v: mV<u16> +/- (24mV, 1.3%) ; (v - 1V) * -2 ; v=3812mV => -129.07..=2 step 1/500 V i32 +/- 0.048 and 1.3% from 2; -5.624 +/- 0.147112
+v: mV<i16> +/- (24mV, 1.3%) ; abs(v) ; v=-3812mV => 0..=32.768 step 1/1000 V i32 +/- 0.024 and 1.3%; 3.812 +/- 0.073556
+v: mV<i16> +/- (24mV, 1.3%) ; abs(v - 1V) ; v=-3812mV => 0..=33.768 step 1/1000 V i32 +/- 0.037 and 1.3%; 4.812 +/- 0.099556
+t: degC<i16> +/- (1K, 0.5%, 25degC) ; t - 25degC ; t=85degC => -32793..=32742 step 1 K i32 +/- 1 and 0.5%; 60 +/- 1.3
+t: degC<i16> +/- 2K ; t + 5K ; t=85degC => -32763..=32772 step 1 degC i32 +/- 2; 90 +/- 2
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; v - w ; v=3V w=1V => -65.535..=65.535 step 1/1000 V i32 +/- 0.05; 2 +/- 0.05
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; v + w ; v=3V w=1V => 0..=131.07 step 1/1000 V i32 +/- 0.05; 4 +/- 0.05
+v: mV<u16> +/- 40mV, w: mV<u16> ; v - w ; v=3V w=1V => -65.535..=65.535 step 1/1000 V i32 +/- 0.04; 2 +/- 0.04
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 2% ; v + w ; v=3V w=1V => 0..=10 step 1/1000 V i32 +/- 2%; 4 +/- 0.08
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> ; v + w ; v=3V w=1V => 0..=10 step 1/1000 V i32 +/- 0.05; 4 +/- 0.05
+v: mV<int<0..=16000>> +/- 100mV, i: mA<int<0..=3000>> +/- 40mA ; v * i ; v=12V i=2A => 0..=48 step 1/1000000 W i32 +/- 0.944; 24 +/- 0.944
+v: mV<int<0..=16000>> +/- 100mV, i: mA<int<0..=3000>> ; v * i ; v=12V i=2A => 0..=48 step 1/1000000 W i32 +/- 0.3; 24 +/- 0.3
+v: mV<int<0..=16000>> +/- 100mV ; v * v ; v=12V => 0..=256 step 1/1000000 [V^2] i32 +/- 3.21; 144 +/- 3.21
+v: mV<int<0..=16000>> +/- 100mV, d: Duty ; v * d ; v=12V d=50% => 0..=16 step 1/10000000 V i32 +/- 0.1; 6 +/- 0.1
+i: mA<int<-3000..=3000>> +/- 40mA, s: fixed<i16, frac: 15> ; i * s ; i=2A s=0.5 => -3..=3 step 1/32768000 A i32 +/- 0.04; 1 +/- 0.04
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; max(v, w) ; v=3V w=1V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV ; min(v, w) ; v=3V w=1V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 1 +/- 0.04
+v: mV<u16> +/- 40mV ; clamp(v, 1V, 4V) ; v=5V => 1..=4 step 1/1000 V i32 +/- 0.04; 4 +/- 0.04
+v: mV<u16> +/- 40mV ; max(v, 1V) ; v=0.5V => 1..=65.535 step 1/1000 V i32 +/- 0.04; 1 +/- 0.04
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 10mV, c: bool ; if c { v } else { w } ; c=true v=3V w=1V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 40mV, c: bool ; if c { v } else { v } ; c=true v=3V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 40mV, c: bool ; if c { v } else { 0V } ; c=false v=3V => 0..=65.535 step 1/1000 V i32 +/- 0.04; 0 +/- 0.04
+v: mV<int<0..=5000>> +/- 40mV, n: int<2..=10> ; (v / n).to(mV<u16>, .round) ; v=3V n=7 => 0..=2.5 step 1/1000 V i32 +/- 0.0205; 0.429 +/- 0.0205
+v: mV<int<0..=5000>> +/- 40mV, i: mA<int<100..=3000>> +/- 10mA ; (v / i).to(ohm<u16>, .round, .sat) => R25401
+v: mV<int<0..=5000>> +/- 40mV, i: mA<int<100..=3000>> +/- 10mA ; (v / i.nominal).to(ohm<u16>, .round, .sat) ; v=3V i=100mA => 0..=50 step 1 ohm i32 +/- 0.9; 30 +/- 0.9
+v: mV<u16> +/- 40mV ; v.to(V<fixed<u16, frac: 4>>, .round) ; v=3.3V => 0..=65.5625 step 1/16 V i32 +/- 0.07125, v * 2/125; 3.3125 +/- 0.07125
+v: mV<u16> +/- 40mV ; v.to(V<fixed<u16, frac: 4>>, .floor) ; v=3.3V => 0..=65.5 step 1/16 V i32 +/- 0.1025, v * 2/125; 3.25 +/- 0.1025
+v: mV<u16> +/- 40mV ; v.to(V<fixed<u16, frac: 4>>) => R25009
+v: mV<u16> +/- (40mV, 1%) ; v.to(V<fixed<u16, frac: 4>>, .round) ; v=3.3V => 0..=65.5625 step 1/16 V i32 +/- 0.0715625 and 1%, v * 2/125; 3.3125 +/- 0.1046875
+v: V<u8> +/- 1V ; v.to(mV<u32>) ; v=3V => 0..=255 step 1/1000 V i32 +/- 1, v * 1000; 3 +/- 1
+v: mV<u16> +/- 40mV ; v.to(mV<u8>, .sat) ; v=3V => 0..=0.255 step 1/1000 V i32 +/- 0.04; 0.255 +/- 0.04
+v: mV<u16> +/- (24mV, 1.3%) ; v.to(mV<u8>, .sat) ; v=3V => 0..=0.255 step 1/1000 V i32 +/- 0.024 and 1.3%; 0.255 +/- 0.027315
+v: mV<u16> +/- 40mV ; v.to(mV<u8>, .wrap) => R25401
+v: mV<u16> +/- 40mV ; v.to(mV<u8>, .check) ; v=3V | v=20mV => 0..=0.255 step 1/1000 V or error.RangeError i32 +/- 0.04; error.RangeError | 0.02 +/- 0.04
+v: mV<u16> +/- 40mV ; v +| 1V ; v=3V => 1..=65.535 step 1/1000 V i32 +/- 0.04; 4 +/- 0.04
+v: mV<u16> +/- 40mV ; v.nominal.to(V<u8>, .round, .sat) ; v=3.3V => 0..=66 step 1 V i32; 3
+v: mV<u16> +/- 40mV ; let w: mV<u16> = v => R25401
+v: mV<u16> +/- 40mV ; let w: mV<u16> = v.nominal ; v=3V => ok; 3
+v: mV<u16> +/- 40mV ; let w: mV<u32> = v.hi ; v=3V => ok; 3.04
+v: mV<u16> +/- 40mV ; let w: mV<u16> = v.hi => R25001
+v: mV<u16> +/- 40mV ; let w: mV<u16> +/- 40mV = v ; v=3V => ok +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 40mV ; let w: mV<u16> +/- 50mV = v ; v=3V => ok +/- 0.05; 3 +/- 0.05
+v: mV<u16> +/- 50mV ; let w: mV<u16> +/- 40mV = v => R25401
+v: mV<u16> +/- 40mV ; let w: mV<u16> +/- auto = v ; v=3V => ok +/- 0.04; 3 +/- 0.04
+v: mV<u16> +/- 1% ; let w: mV<u16> +/- 700mV = v ; v=3V => ok +/- 0.7; 3 +/- 0.7
+v: mV<u16> +/- 1% ; let w: mV<u16> +/- 600mV = v => R25401
+v: mV<int<1000..=5000>> +/- 10mV ; let w: mV<u16> +/- 1% = v ; v=3V => ok +/- 1%; 3 +/- 0.03
+v: mV<int<900..=5000>> +/- 10mV ; let w: mV<u16> +/- 1% = v => R25401
+v: mV<u16> +/- (24mV, 1.3%) ; let w: mV<u16> +/- (24mV, 1.3%) = v ; v=3V => ok +/- 0.024 and 1.3%; 3 +/- 0.063
+v: mV<u16> +/- (24mV, 1.3%) ; let w: mV<u16> +/- (23mV, 2%) = v => R25401
+v: mV<u16> ; let w: mV<u16> +/- 10mV = v ; v=3V => ok +/- 0.01; 3 +/- 0.01
+v: mV<u16> +/- 40mV ; let w: V<fixed<u16, frac: 8>> +/- 50mV = v => R25009
+v: mV<u16> +/- 40mV ; let w: V<fixed<u16, frac: 8>> +/- 50mV = v.to(V<fixed<u16, frac: 8>>, .round) ; v=3V => ok +/- 0.05, v * 32/125; 3 +/- 0.05
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 50mV ; w = v ; v=3V w=0V => ok +/- 0.05; 3 +/- 0.05
+v: mV<u16> +/- 40mV, w: mV<u16> +/- 30mV ; w = v => R25401
+v: mV<u16> +/- 40mV, w: mV<u16> ; w = v => R25401
+let w: mV<u16> +/- 40mV = 3V => ok +/- 0.04
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; r ; r=5V => 0..=10.2375 step 1/400 V i32 +/- 0.004 and 1%; 5 +/- 0.054
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; r.hi < 5V ; r=4.945V | r=4.9475V => bool: r < 1978; false | false
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u16> +/- auto = r ; r=2.5mV | r=5V => ok +/- 0.004505 and 1%, r * 5/2; 0.003 +/- 0.004535 | 5 +/- 0.054505
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u16> +/- 110mV = r ; r=5V => ok +/- 0.11, r * 5/2; 5 +/- 0.11
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u16> +/- 100mV = r => R25401
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u16> = r => R25401
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u16> = r.nominal => R25009
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u8> +/- auto = r => R25001
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: V<fixed<u16, frac: 11>> +/- auto = r ; r=5V => ok +/- 0.00424658203125 and 1%, r * 128/25; 5 +/- 0.05424658203125
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mA<u16> +/- auto = r => R25301
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: mV<u16> +/- auto = r * 2 ; r=5V => ok +/- 0.008 and 1%; 10 +/- 0.108
+r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) ; let v: V<fixed<u16, frac: 11>> +/- auto = r * 2 => R25009
+r: reading<0..=4095, 10mA, -20.48A> +/- (0.1A, 1%) ; r ; r=5A | r=-20.48A => -20.48..=20.47 step 1/100 A i32 +/- 0.1 and 1%; 5 +/- 0.15 | -20.48 +/- 0.3048
+r: reading<0..=4095, 10mA, -20.48A> +/- (0.1A, 1%) ; r.hi > 5A ; r=4.85A | r=4.86A => bool: r >= 2534; false | true
+r: reading<0..=4095, 10mA, -20.48A> +/- (0.1A, 1%) ; r.lo < -5A ; r=-4.85A | r=-4.86A => bool: r < 1563; false | true
+r: reading<0..=4095, 10mA, -20.48A> +/- (0.1A, 1%) ; let i: A<fixed<i16, frac: 8>> +/- auto = r ; r=5A => ok +/- 0.10197265625 and 1%, (r) * 64/25; 5 +/- 0.15197265625
+r: reading<0..=4095, 10mA, -20.48A> +/- (0.1A, 1%) ; let i: A<fixed<u16, frac: 8>> +/- auto = r => R25001
+r: reading<0..=4095, 10mA, -20.48A> +/- (0.1A, 1%) ; (r / 2).hi > 5A ; r=9.8A => bool: r >= 3029; false
+v: mV<u16> +/- 40mV ; v /_ 1V => R25401
+v: mV<u16> +/- 40mV ; v % 1V => R25401
+v: mV<u16> +/- 40mV ; v.nominal /_ 1V ; v=3.3V => 0..=65 step 1 i32; 3
+n: u16 +/- 1 ; n & 3 => R25401
+n: u16 +/- 1 ; n >> 2 => R25401
+n: u16 +/- 1 ; ~n => R25401
+n: u16 +/- 1 ; n[3] => R25401
+n: u16 +/- 1 ; n +% 5 => R25401
+v: mV<u16> +/- 40mV ; v.to(V<f32>, .round) => R25401
+v: mV<u16> +/- 40mV ; v.nominal.to(V<f32>, .round) ; v=3.3V => 0..=65.535 f32 V; 3.3
+v: mV<u16> +/- 40mV ; sqrt(v) => R25401
+v: mV<u16> +/- 40mV, i: mA<i16> ; v + i => R25301
+v: mV<u16> +/- 40mV ; v + 5 => R25201
+v: mV<u16> +/- 40mV, b: bool ; v.hi < 3V and b ; v=2V b=true => bool; true
+v: mV<u16> +/- 40mV ; let low: bool = v.hi < 3V ; v=2V => ok; true
+d: Duty +/- 1% ; d ; d=50% => 0..=1 step 1/10000 i32 +/- 0.01; 0.5 +/- 0.01
+d: Duty +/- 1% ; d.lo > 48% ; d=49.01% | d=49% => bool: d >= 4901; true | false
+d: Duty +/- 1% ; d.lo > 0.48 => Q25512
+x0: mV<i16> +/- (3mV, 0%), c: bool ; (-((x0).to(V<fixed<u8, frac: 4>>, .floor, .sat))) ; c=false x0=32.767V => -15.9375..=0 step 1/16 V i32 +/- 0.0655, x0 * 2/125; -15.9375 +/- 0.0655
+x0: V<int<0..=30>> +/- (3000mV, 0%), x1: V<i8> +/- (500mV, 5%), c: bool ; (x0 + clamp(x1, -1V, 1V)) ; c=true x0=0V x1=91V => -1..=31 step 1 V i32 +/- 3.55; 1 +/- 3.55
+x0: V<i8> +/- (0mV, 0%), x1: V<i8>, c: bool ; (x0 - x1) ; c=true x0=-123V x1=127V => -255..=255 step 1 V i32 +/- 0; -250 +/- 0
+x0: mV<int<-5..=5>>, c: bool ; clamp(x0, -1V, 4V) ; c=true x0=-0.005V => -0.005..=0.005 step 1/1000 V i32; -0.005
+x0: mV<i16> +/- (0.5mV, 5%), x1: mV<int<-5..=5>> +/- (3mV, 0%), x2: mV<i16> +/- (0.5mV, 5%), x3: V<fixed<u8, frac: 4>> +/- (31.25mV, 5%), c: bool ; (if c { min(x0, x1) } else { (x2 + x3) }) ; c=false x0=32.767V x1=0.005V x2=11.251V x3=0V => -32.768..=48.7045 step 1/2000 V i32 +/- 2.467025, x2 * 2, x3 * 125, min(x0, x1) * 2; 11.251 +/- 2.467025
+x0: V<fixed<u8, frac: 4>> +/- (62.5mV, 0%), c: bool ; (max(x0, (-3V))).to(mV<int<-5..=5>>, .round, .sat) ; c=false x0=0V => 0..=0.005 step 1/1000 V i32 +/- 0.063, max(x0, (-3V)) * 125/2; 0 +/- 0.063
+x0: V<int<0..=30>> +/- (2000mV, 3%), x1: V<fixed<i16, frac: 8>> +/- (11.71875mV, 0%), c: bool ; abs((x0 + x1)) ; c=true x0=0V x1=127.99609375V => 0..=157.99609375 step 1/256 V i32 +/- 2.91171875, x0 * 256; 127.99609375 +/- 2.91171875
+x0: V<i8>, c: bool ; (if c { clamp(3.3V, -1V, 4V) } else { x0 }) ; c=true x0=-128V => -128..=127 step 1/10 V i32, x0 * 10; 3.3
+x0: V<i8> +/- (1000mV, 0%), c: bool ; (-(x0)) ; c=false x0=127V => -127..=128 step 1 V i32 +/- 1; -127 +/- 1
+x0: mV<int<-5..=5>>, c: bool ; (if c { x0 } else { 5V }) ; c=false x0=-0.004V => -0.005..=5 step 1/1000 V i32; 5
+x0: V<int<0..=30>> +/- (7000mV, 10%), x1: mV<int<-5..=5>> +/- (0mV, 0%), c: bool ; (x0 - x1) ; c=true x0=30V x1=0.005V => -0.005..=30.005 step 1/1000 V i32 +/- 10, x0 * 1000; 29.995 +/- 10
+x0: V<fixed<u8, frac: 4>> +/- (0mV, 0%), x1: V<int<0..=30>> +/- (7000mV, 10%), c: bool ; max((x0 + x1), min(1V, 0.5V)) ; c=false x0=15.9375V x1=0V => 0.5..=45.9375 step 1/16 V i32 +/- 10, x1 * 16; 15.9375 +/- 10
+x0: mV<i16> +/- (3mV, 0%), x1: V<fixed<i16, frac: 8>> +/- (11.71875mV, 0%), c: bool ; max(x0, (x1 + (-3V))) ; c=true x0=-9.908V x1=-128V => -32.768..=124.99609375 step 1/32000 V i32 +/- 0.01171875, x0 * 32, (x1 + (-3V)) * 125; -9.908 +/- 0.01171875
+x0: int<1..=9>, x1: mV<i16> +/- (0.5mV, 5%), c: bool ; ((x1).to(V<fixed<i16, frac: 8>>, .ceil) / x0).to(V<fixed<i16, frac: 8>>, .floor, .sat) ; c=false x0=1 x1=32.767V => -32.765625..=32.76953125 step 1/256 V i32 +/- 0.008703125 and 5%, x1 * 32/125; 32.76953125 +/- 1.6471796875
+x0: V<int<0..=30>> +/- (1000mV, 0%), c: bool ; clamp(x0, -1V, 4V) ; c=true x0=17V => 0..=4 step 1 V i32 +/- 1; 4 +/- 1
+x0: V<int<0..=30>> +/- (0mV, 1%), x1: mV<u8> +/- (0mV, 1%), c: bool ; (x0 - (x1).to(V<i8>, .ceil, .sat)) ; c=false x0=30V x1=0V => -1..=30 step 1 V i32 +/- 1.32, x1 * 1/1000; 30 +/- 1.32
+x0: mV<int<-5..=5>> +/- (0mV, 0%), c: bool ; (-((-(x0)))) ; c=true x0=0.005V => -0.005..=0.005 step 1/1000 V i32 +/- 0; 0.005 +/- 0
+x0: fixed<i8, frac: 7>, c: bool ; (5V * x0) ; c=true x0=0.9921875 => -5..=4.9609375 step 5/128 V i32; 4.9609375
+x0: V<i8> +/- (1000mV, 0%), c: bool ; clamp(x0, -1V, 1V) ; c=true x0=26V => -1..=1 step 1 V i32 +/- 1; 1 +/- 1
+x0: int<1..=9>, c: bool ; (if c { (0.5V / (-4)) } else { (1V * x0) }) ; c=false x0=1 => -0.125..=9 step 1/8 V i32; 1
+x0: V<int<0..=30>>, x1: V<fixed<u8, frac: 4>> +/- (125mV, 3%), c: bool ; ((x0 / (3)) + x1) ; c=true x0=24V x1=15.9375V => 0..=25.9375 step 1/48 V i32 +/- 0.603125, x1 * 3; 23.9375 +/- 0.603125
+x0: V<i8> +/- (500mV, 5%), x1: mV<i16> +/- (0mV, 1%), x2: V<fixed<u8, frac: 4>>, c: bool ; (clamp(x0, -1V, 1V) + (x1 + x2)) ; c=false x0=-92V x1=-32.768V x2=15.9375V => -33.768..=49.7045 step 1/2000 V i32 +/- 0.87768, x1 * 2, x2 * 125, clamp(x0, -1V, 1V) * 2000; -17.8305 +/- 0.87768
+x0: V<fixed<i16, frac: 8>> +/- (1.953125mV, 5%), x1: V<fixed<u8, frac: 4>> +/- (437.5mV, 10%), x2: mV<i16>, x3: mV<i16> +/- (0mV, 1%), c: bool ; min((if c { x0 } else { x1 }), (x2 + x3)) ; c=false x0=-128V x1=13.3125V x2=-21.676V x3=-32.768V => -128..=65.534 step 1/32000 V i32 +/- 6.401953125, x1 * 16, if c { x0 } else { x1 } * 125, (x2 + x3) * 32; -54.444 +/- 6.401953125
+x0: mV<u8>, x1: V<i8> +/- (0mV, 0%), c: bool ; (if c { (x0).to(mV<i16>, .ceil) } else { (x1).to(mV<u8>, .round, .sat) }) ; c=false x0=0.132V x1=127V => 0..=0.255 step 1/1000 V i32 +/- 0, x1 * 1000; 0.255 +/- 0
+x0: int<1..=9>, x1: V<i8> +/- (7000mV, 10%), c: bool ; ((x1).to(mV<i16>, .trunc, .sat) / x0).to(mV<i16>, .floor, .sat) ; c=true x0=9 x1=127V => -32.768..=32.767 step 1/1000 V i32 +/- 7.0011 and 10%, x1 * 1000; 3.64 +/- 7.3651
+x0: V<fixed<u8, frac: 4>>, c: bool ; min((-(x0)), 0V) ; c=true x0=15.9375V => -15.9375..=0 step 1/16 V i32; -15.9375
+x0: int<1..=9>, x1: V<int<0..=30>> +/- (1000mV, 0%), c: bool ; (x1 / x0).to(V<i8>, .trunc, .sat) ; c=false x0=7 x1=9V => 0..=30 step 1 V i32 +/- 2; 1 +/- 2
+x0: mV<int<-5..=5>> +/- (3mV, 0%), x1: V<int<0..=30>>, c: bool ; (if c { x0 } else { x1 }) ; c=false x0=-0.004V x1=30V => -0.005..=30 step 1/1000 V i32 +/- 0.003, x1 * 1000; 30 +/- 0.003
+x0: int<-7..=-2>, c: bool ; abs(((-3V) / x0).to(mV<int<-5..=5>>, .trunc, .sat)) ; c=false x0=-7 => 0.005..=0.005 step 1/1000 V i32; 0.005
+x0: mV<int<-5..=5>> +/- (7mV, 10%), x1: V<fixed<u8, frac: 4>> +/- (0mV, 0%), x2: mV<i16> +/- (3mV, 0%), c: bool ; max((x0 - x1), (x2).to(V<i8>, .ceil)) ; c=true x0=-0.003V x1=9.4375V x2=-3.663V => -15.9425..=33 step 1/2000 V i32 +/- 1.003, x0 * 2, x1 * 125, x2 * 1/1000, (x2).to(V<i8>, .ceil) * 2000; -3 +/- 1.003
+x0: mV<i16>, c: bool ; max(x0, (-3V)) ; c=true x0=32.767V => -3..=32.767 step 1/1000 V i32; 32.767
+x0: mV<int<-5..=5>>, x1: V<i8> +/- (7000mV, 10%), x2: mV<i16> +/- (7mV, 10%), x3: V<fixed<u8, frac: 4>>, c: bool ; ((x0 - x1) + (x2 + x3)) ; c=false x0=0.001V x1=-128V x2=32.767V x3=6.3125V => -159.773..=176.7095 step 1/2000 V i32 +/- 23.0838, x1 * 1000, x2 * 2, x3 * 125, (x0 - x1) * 2; 167.0805 +/- 23.0838
+x0: V<fixed<i16, frac: 8>>, x1: u8, c: bool ; ((x0 * x1) / (3)) ; c=false x0=127.99609375V x1=0 => -10880..=10879.66796875 step 1/768 V i32; 0
+x0: V<i8>, x1: int<-7..=-2>, c: bool ; clamp((x0 * x1), -1V, 4V) ; c=true x0=-116V x1=-7 => -1..=4 step 1 V i32; 4
+x0: V<i8> +/- (7000mV, 10%), c: bool ; (-(max(3.3V, x0))) ; c=false x0=22V => -127..=-3.3 step 1/10 V i32 +/- 7 and 10%, x0 * 10; -22 +/- 9.2
+x0: V<fixed<i16, frac: 8>> +/- (11.71875mV, 0%), c: bool ; abs(x0) ; c=true x0=-128V => 0..=128 step 1/256 V i32 +/- 0.01171875; 128 +/- 0.01171875
+x0: V<int<0..=30>>, c: bool ; clamp(x0, -1V, 4V) ; c=true x0=8V => 0..=4 step 1 V i32; 4
+x0: mV<u8>, c: bool ; (x0 - 3.3V) ; c=false x0=0.114V => -3.3..=-3.045 step 1/1000 V i32; -3.186
+x0: int<1..=9>, x1: mV<int<-5..=5>> +/- (3mV, 0%), c: bool ; (x1 / x0).to(V<i8>, .ceil, .sat) ; c=false x0=5 x1=-0.005V => 0..=1 step 1 V i32 +/- 1.003; 0 +/- 1.003
+x0: V<fixed<u8, frac: 4>>, c: bool ; abs((x0).to(V<i8>, .floor)) ; c=false x0=15.9375V => 0..=15 step 1 V i32; 15
+x0: mV<i16> +/- (7mV, 10%), c: bool ; (x0 / (3)) ; c=true x0=0.227V => -4096/375..=32767/3000 step 1/3000 V i32 +/- 7/3000 and 10%; 227/3000 +/- 0.0099
+x0: V<fixed<i16, frac: 8>>, c: bool ; clamp(x0, -1V, 4V) ; c=true x0=-1.12109375V => -1..=4 step 1/256 V i32; -1
+c: bool ; (0 * 1V) ; c=true => const 0 V; 0
+x0: int<-7..=-2>, x1: mV<i16> +/- (7mV, 10%), c: bool ; (x1 / x0).to(mV<u8>, .floor, .sat) ; c=false x0=-4 x1=14.868V => 0..=0.255 step 1/1000 V i32 +/- 0.0046 and 10%; 0 +/- 0.0046
+x0: V<fixed<u8, frac: 4>> +/- (0mV, 0%), x1: mV<u8>, c: bool ; ((x0 + x1) * 5) ; c=false x0=15.9375V x1=0.255V => 0..=80.9625 step 1/400 V i32 +/- 0, x0 * 125, x1 * 2; 80.9625 +/- 0
+x0: V<i8> +/- (0mV, 1%), c: bool ; ((-3V) - x0) ; c=false x0=-7V => -130..=125 step 1 V i32 +/- 1% from -3; 4 +/- 0.07
+x0: mV<i16> +/- (2mV, 3%), c: bool ; clamp(x0, -1V, 1V) ; c=true x0=15.029V => -1..=1 step 1/1000 V i32 +/- 0.002 and 3%; 1 +/- 0.032
+x0: int<1..=9>, x1: mV<u8> +/- (7mV, 10%), c: bool ; ((x1 / x0).to(V<fixed<u8, frac: 4>>, .floor, .sat) / (3)) ; c=true x0=9 x1=0V => 0..=1/12 step 1/48 V i32 +/- 0.02525 and 10%; 0 +/- 0.02525
+x0: mV<i16>, x1: int<1..=9>, x2: mV<i16> +/- (1mV, 0%), c: bool ; min(x0, (x2 / x1).to(mV<i16>, .round, .sat)) ; c=true x0=32.767V x1=1 x2=-32.768V => -32.768..=32.767 step 1/1000 V i32 +/- 0.0015; -32.768 +/- 0.0015
+x0: mV<i16> +/- (1mV, 0%), x1: i8, c: bool ; ((x0 * x1) / (3)) ; c=true x0=-32.768V x1=-128 => -524272/375..=524288/375 step 1/3000 V i32 +/- 16/375; 524288/375 +/- 16/375
+x0: mV<i16> +/- (2mV, 3%), x1: mV<u8> +/- (0.5mV, 5%), c: bool ; max(x0, clamp(x1, -1V, 4V)) ; c=false x0=-32.768V x1=0.1V => 0..=32.767 step 1/1000 V i32 +/- 0.98504; 0.1 +/- 0.98504
+x0: mV<int<-5..=5>> +/- (3mV, 0%), c: bool ; ((5V + 0V) - (x0 - 3.3V)) ; c=true x0=0.005V => 8.295..=8.305 step 1/1000 V i32 +/- 0.003; 8.295 +/- 0.003
+x0: int<1..=9>, c: bool ; (12V * x0) ; c=true x0=1 => 12..=108 step 12 V i32; 12
+x0: i8, c: bool ; ((3.3V * x0)).to(mV<i16>, .ceil, .sat) ; c=false x0=125 => -32.768..=32.767 step 1/1000 V i32; 32.767
+x0: mV<int<-5..=5>> +/- (3mV, 0%), c: bool ; (x0).to(mV<i16>, .round, .sat) ; c=false x0=0.005V => -0.005..=0.005 step 1/1000 V i32 +/- 0.003; 0.005 +/- 0.003
+x0: V<i8>, c: bool ; (if c { x0 } else { (-3V) }) ; c=false x0=127V => -128..=127 step 1 V i32; -3
+x0: int<-7..=-2>, x1: V<i8> +/- (2000mV, 3%), c: bool ; (x1 / x0).to(mV<i16>, .floor, .sat) ; c=true x0=-6 x1=86V => -32.768..=32.767 step 1/1000 V i32 +/- 1.00103 and 3%; -14.334 +/- 1.43105
+x0: i8, x1: V<i8> +/- (0mV, 0%), c: bool ; (x0 * abs(x1)) ; c=true x0=127 x1=-128V => -16384..=16256 step 1 V i32 +/- 0; 16256 +/- 0
+x0: mV<i16> +/- (1mV, 0%), c: bool ; (abs(x0)).to(V<int<0..=30>>, .floor, .sat) ; c=false x0=24.01V => 0..=30 step 1 V i32 +/- 1.001, abs(x0) * 1/1000; 24 +/- 1.001
+c: bool ; (3.3V / (-4)) ; c=false => const -0.825 V; -0.825
+x0: mV<i16> +/- (7mV, 10%), x1: V<fixed<u8, frac: 4>> +/- (0mV, 0%), c: bool ; (if c { x0 } else { x1 }) ; c=true x0=-21.845V x1=0V => -32.768..=32.767 step 1/2000 V i32 +/- 0.007 and 10%, x0 * 2, x1 * 125; -21.845 +/- 2.1915
+x0: mV<int<-5..=5>>, x1: V<int<0..=30>> +/- (1000mV, 0%), x2: mV<u8>, c: bool ; ((x0 - x1) - x2) ; c=true x0=0.005V x1=30V x2=0.255V => -30.26..=0.005 step 1/1000 V i32 +/- 1, x1 * 1000; -30.25 +/- 1
+x0: V<int<0..=30>> +/- (500mV, 5%), c: bool ; (if c { x0 } else { 5V }) ; c=false x0=0V => 0..=30 step 1 V i32 +/- 0.5 and 5%; 5 +/- 0.75
+x0: V<i8> +/- (0mV, 1%), x1: fixed<i8, frac: 7>, c: bool ; (x0 * x1) ; c=true x0=127V x1=0.9921875 => -127..=128 step 1/128 V i32 +/- 1%; 126.0078125 +/- 1.260078125
+x0: int<1..=9>, c: bool ; ((-(1V)) / x0).to(V<i8>, .trunc, .sat) ; c=true x0=1 => -1..=0 step 1 V i32; -1
+x0: mV<i16> +/- (2mV, 3%), c: bool ; abs(x0) ; c=false x0=2.411V => 0..=32.768 step 1/1000 V i32 +/- 0.002 and 3%; 2.411 +/- 0.07433
+x0: mV<u8> +/- (2mV, 3%), x1: V<i8> +/- (0mV, 1%), c: bool ; max(x0, (x1).to(V<int<0..=30>>, .round, .sat)) ; c=true x0=0.255V x1=-115V => 0..=30 step 1/1000 V i32 +/- 0.3, (x1).to(V<int<0..=30>>, .round, .sat) * 1000; 0.255 +/- 0.3
+c: bool ; (5V).to(V<i8>, .floor, .sat) ; c=false => const 5 V; 5
+x0: int<1..=9>, x1: V<int<0..=30>> +/- (2000mV, 3%), x2: V<int<0..=30>> +/- (1000mV, 0%), x3: int<-7..=-2>, c: bool ; max((x1 / x0).to(V<i8>, .round, .sat), (x2 * x3)) ; c=false x0=9 x1=30V x2=30V x3=-2 => 0..=30 step 1 V i32 +/- 7; 3 +/- 7
+x0: mV<i16>, c: bool ; (-(x0)) ; c=false x0=-32.768V => -32.767..=32.768 step 1/1000 V i32; 32.768
+x0: mV<i16> +/- (0mV, 0%), x1: int<1..=9> +/- (0.5, 5%), c: bool ; (x0 * x1) ; c=true x0=-32.768V x1=9 => -294.912..=294.903 step 1/1000 V i32 +/- 16.384 and 5%; -294.912 +/- 31.1296
+x0: mV<u8> +/- (0.5mV, 5%), x1: u8, c: bool ; (x0 * x1) ; c=false x0=0V x1=13 => 0..=65.025 step 1/1000 V i32 +/- 0.1275 and 5%; 0 +/- 0.1275
+x0: mV<u8> +/- (3mV, 0%), x1: V<int<0..=30>>, c: bool ; (if c { x0 } else { x1 }) ; c=false x0=0.087V x1=0V => 0..=30 step 1/1000 V i32 +/- 0.003, x1 * 1000; 0 +/- 0.003
+x0: V<fixed<i16, frac: 8>> +/- (0mV, 0%), x1: V<int<0..=30>> +/- (0mV, 0%), c: bool ; (x0 + x1) ; c=false x0=127.99609375V x1=30V => -128..=157.99609375 step 1/256 V i32 +/- 0, x1 * 256; 157.99609375 +/- 0
+x0: V<int<0..=30>> +/- (3000mV, 0%), x1: mV<u8>, x2: fixed<i8, frac: 7>, c: bool ; ((x0 + x1) * x2) ; c=true x0=30V x1=0.18V x2=-1 => -30.255..=30.0186328125 step 1/128000 V i32 +/- 3, x0 * 1000; -30.18 +/- 3
+x0: mV<int<-5..=5>> +/- (2mV, 3%), c: bool ; max(min(x0, 1V), (-3V)) ; c=false x0=0.002V => -0.005..=0.005 step 1/1000 V i32 +/- 0.002 and 3%; 0.002 +/- 0.00206
+x0: mV<u8> +/- (3mV, 0%), x1: mV<int<-5..=5>> +/- (0.5mV, 5%), x2: mV<i16> +/- (1mV, 0%), c: bool ; max(x0, max(x1, x2)) ; c=false x0=0.255V x1=0.005V x2=-32.768V => 0..=32.767 step 1/1000 V i32 +/- 0.003; 0.255 +/- 0.003
+x0: V<fixed<u8, frac: 4>> +/- (0mV, 1%), c: bool ; min(1V, x0) ; c=true x0=15V => 0..=1 step 1/16 V i32 +/- 1%; 1 +/- 0.01
+x0: V<fixed<i16, frac: 8>>, x1: mV<u8>, x2: mV<int<-5..=5>> +/- (7mV, 10%), x3: V<i8> +/- (1000mV, 0%), c: bool ; max((x0 - x1), max(x2, x3)) ; c=false x0=127.99609375V x1=0V x2=-0.005V x3=-128V => -0.005..=127.99609375 step 1/32000 V i32 +/- 1, x0 * 125, x1 * 32, x3 * 1000, max(x2, x3) * 32; 127.99609375 +/- 1
+x0: V<i8> +/- (0mV, 1%), c: bool ; (x0).to(mV<int<-5..=5>>, .round) ; c=false x0=127V => R25001
+x0: u8, x1: mV<int<-5..=5>> +/- (0mV, 0%), c: bool ; ((5V * x0) + (-(x1))) ; c=true x0=0 x1=-0.005V => -0.005..=1275.005 step 1/1000 V i32 +/- 0; 0.005 +/- 0
+x0: V<int<0..=30>> +/- (0mV, 0%), c: bool ; min(x0, (-3V)) ; c=false x0=8V => -3..=-3 step 1 V i32 +/- 0; -3 +/- 0
+x0: mV<i16> +/- (0mV, 1%), c: bool ; (x0).to(V<int<0..=30>>, .round, .sat) ; c=true x0=0.187V => 0..=30 step 1 V i32 +/- 0.505 and 1%, x0 * 1/1000; 0 +/- 0.505
+x0: mV<i16>, c: bool ; clamp(x0, -1V, 4V) ; c=false x0=32.767V => -1..=4 step 1/1000 V i32; 4
+x0: mV<int<-5..=5>> +/- (0.5mV, 5%), c: bool ; ((-(x0)) / (2)) ; c=false x0=0.005V => -0.0025..=0.0025 step 1/2000 V i32 +/- 0.00025 and 5%; -0.0025 +/- 0.000375
+x0: int<1..=9>, x1: mV<int<-5..=5>> +/- (3mV, 0%), c: bool ; (x1 / x0).to(V<i8>, .floor, .sat) ; c=false x0=9 x1=-0.005V => -1..=0 step 1 V i32 +/- 1.003; -1 +/- 1.003
+x0: mV<int<-5..=5>> +/- (3mV, 0%), x1: V<fixed<u8, frac: 4>> +/- (31.25mV, 5%), c: bool ; (x0 + (-(x1))) ; c=false x0=0.005V x1=8.125V => -15.9425..=0.005 step 1/2000 V i32 +/- 0.831125, x0 * 2, x1 * 125; -8.12 +/- 0.831125
+x0: mV<int<-5..=5>> +/- (2mV, 3%), c: bool ; (1 * x0) ; c=false x0=0.005V => -0.005..=0.005 step 1/1000 V i32 +/- 0.002 and 3%; 0.005 +/- 0.00215
+x0: V<i8> +/- (1000mV, 0%), x1: mV<u8>, c: bool ; min((x0 - x1), (3.3V).to(mV<i16>, .ceil, .sat)) ; c=false x0=127V x1=0.2V => -128.255..=3.3 step 1/1000 V i32 +/- 1, x0 * 1000; 3.3 +/- 1
+x0: mV<i16> +/- (2mV, 3%), c: bool ; (x0 / (-4)) ; c=true x0=2.311V => -8.19175..=8.192 step 1/4000 V i32 +/- 0.0005 and 3%; -0.57775 +/- 0.0178325
+x0: int<1..=9>, x1: mV<u8> +/- (7mV, 10%), x2: mV<u8> +/- (0.5mV, 5%), c: bool ; ((x1 - x2) / x0).to(mV<int<-5..=5>>, .round, .sat) ; c=false x0=1 x1=0V x2=0.2V => -0.005..=0.005 step 1/1000 V i32 +/- 0.04625; -0.005 +/- 0.04625
+x0: V<i8> +/- (0mV, 1%), c: bool ; ((-(x0))).to(mV<int<-5..=5>>, .ceil, .sat) ; c=false x0=127V => -0.005..=0.005 step 1/1000 V i32 +/- 1%, x0 * 1000; -0.005 +/- 0.00005
+x0: V<int<0..=30>>, c: bool ; (x0).to(mV<int<-5..=5>>, .floor, .sat) ; c=false x0=0V => 0..=0.005 step 1/1000 V i32; 0
+x0: V<fixed<u8, frac: 4>> +/- (0mV, 0%), c: bool ; clamp((x0).to(mV<u8>, .trunc), -1V, 1V) ; c=false x0=13.5V => R25001
+c: bool ; ((0V * 3.3)).to(mV<int<-5..=5>>, .ceil, .sat) ; c=true => const 0 V; 0
+x0: V<i8> +/- (2000mV, 3%), x1: mV<i16>, x2: V<fixed<i16, frac: 8>> +/- (0mV, 1%), c: bool ; ((5V - x0) + (x1 + x2)) ; c=true x0=-128V x1=-23.97V x2=126.375V => -282.768..=293.76309375 step 1/32000 V i32 +/- 7.12, x1 * 32, x2 * 125, (5V - x0) * 32000; 235.405 +/- 7.12
+x0: mV<i16> +/- (0mV, 1%), x1: mV<i16>, c: bool ; (min(x0, x1)).to(V<fixed<u8, frac: 4>>, .ceil, .sat) ; c=true x0=32.767V x1=32.767V => 0..=15.9375 step 1/16 V i32 +/- 0.063125 and 1%, min(x0, x1) * 2/125; 15.9375 +/- 0.2225
+x0: V<i8> +/- (3000mV, 0%), c: bool ; (x0 * 5) ; c=false x0=-128V => -640..=635 step 5 V i32 +/- 15; -640 +/- 15
+x0: V<i8> +/- (0mV, 0%), c: bool ; (x0).to(mV<u8>, .trunc) ; c=false x0=87V => R25001
+x0: mV<int<-5..=5>>, c: bool ; (x0 - (0V / (2))) ; c=false x0=0.005V => -0.005..=0.005 step 1/1000 V i32; 0.005
+x0: mV<i16> +/- (2mV, 3%), c: bool ; (0V - x0) ; c=true x0=32.767V => -32.767..=32.768 step 1/1000 V i32 +/- 0.002 and 3%; -32.767 +/- 0.98501
+x0: mV<i16> +/- (1mV, 0%), c: bool ; abs(x0) ; c=false x0=18.645V => 0..=32.768 step 1/1000 V i32 +/- 0.001; 18.645 +/- 0.001
+x0: mV<int<-5..=5>> +/- (7mV, 10%), x1: V<fixed<i16, frac: 8>> +/- (27.34375mV, 10%), x2: V<i8> +/- (0mV, 0%), c: bool ; ((-(x0)) + min(x1, x2)) ; c=true x0=0.005V x1=127.99609375V x2=-128V => -128.005..=127.005 step 1/32000 V i32 +/- 12.83484375, x2 * 256, x0 * 32, min(x1, x2) * 125; -128.005 +/- 12.83484375
+x0: mV<u8>, c: bool ; (x0 / (3)) ; c=true x0=0.043V => 0..=0.085 step 1/3000 V i32; 43/3000
+x0: mV<i16>, x1: int<-7..=-2>, c: bool ; (x0 * x1) ; c=false x0=32.767V x1=-2 => -229.369..=229.376 step 1/1000 V i32; -65.534
+x0: V<fixed<u8, frac: 4>> +/- (62.5mV, 0%), x1: mV<u8> +/- (1mV, 0%), c: bool ; min(x0, x1) ; c=false x0=0V x1=0V => 0..=0.255 step 1/2000 V i32 +/- 0.0625, x0 * 125, x1 * 2; 0 +/- 0.0625
+x0: mV<int<-5..=5>> +/- (0mV, 0%), c: bool ; clamp(x0, -1V, 4V) ; c=false x0=-0.005V => -0.005..=0.005 step 1/1000 V i32 +/- 0; -0.005 +/- 0
+x0: mV<i16>, x1: i8, x2: V<fixed<u8, frac: 4>> +/- (31.25mV, 5%), c: bool ; max((x0 * x1), x2) ; c=false x0=32.767V x1=-128 x2=15.9375V => 0..=4194.304 step 1/2000 V i32 +/- 0.03125 and 5%, (x0 * x1) * 2, x2 * 125; 15.9375 +/- 0.828125
+x0: mV<i16>, x1: V<fixed<u8, frac: 4>> +/- (0mV, 0%), x2: V<i8> +/- (0mV, 1%), x3: mV<u8> +/- (2mV, 3%), c: bool ; ((x0 + x1) - (x2 + x3)) ; c=false x0=-32.768V x1=15.9375V x2=127V x3=0.255V => -160.023..=176.7045 step 1/2000 V i32 +/- 1.28965, x0 * 2, x1 * 125, x2 * 1000, (x2 + x3) * 2; -144.0855 +/- 1.28965
+c: bool ; (12V).to(mV<int<-5..=5>>, .trunc) ; c=true => Q25102
+v: mV<u16> +/- (24mV, 1.3%) ; v.hi ; v=1000mV | v=1001mV | v=1002mV => 0.024..=66.411 step 1/1000 V i32; 1.037 | 1.039 | 1.04
+v: mV<u16> +/- (24mV, 1.3%) ; v.lo ; v=1000mV | v=1001mV | v=1002mV => -0.024..=64.659 step 1/1000 V i32; 0.963 | 0.963 | 0.964
+v: mV<u16> +/- 2% ; v.hi ; v=3301mV | v=3310mV | v=3349mV => 0..=66.846 step 1/1000 V i32; 3.368 | 3.377 | 3.416
+v: mV<u16> +/- 0.4mV ; v.hi ; v=100mV => 0.001..=65.536 step 1/1000 V i32; 0.101
+v: mV<u16> +/- 0.4mV ; v.lo ; v=100mV => -0.001..=65.534 step 1/1000 V i32; 0.099
+t: degC<i16> +/- 0.3K ; t.hi ; t=20degC => -32767..=32768 step 1 degC i32; 21
+t: degC<fixed<i16, frac: 4>> +/- 0.3K ; t.hi ; t=20degC | t=-5degC => -2047.6875..=2048.25 step 1/16 degC i32; 20.3125 | -4.6875
+v: mV<u16> +/- 10.2mV ; v.hi < 100mV => bool: v < 89
+v: V<u8> +/- 1V, w: V<u8> +/- 2V ; v - w ; v=9V w=4V => -255..=255 step 1 V i32 +/- 3; 5 +/- 3
+v: V<u8> +/- 1V, w: V<u8> +/- 1V ; v - w ; v=9V w=4V => -255..=255 step 1 V i32 +/- 2; 5 +/- 2
+v: V<u8> +/- 1V, w: V<u8> +/- 2V ; w - v ; v=9V w=4V => -255..=255 step 1 V i32 +/- 3; -5 +/- 3
+v: V<u8> +/- 1V ; v - v ; v=9V => -255..=255 step 1 V i32 +/- 2; 0 +/- 2
+v: V<u8> +/- 1V, w: V<u8> +/- 2V ; (v - w).hi < 5V => bool: (v - w).hi < 5
+v: V<u8> +/- 1V, w: V<u8> +/- 2V ; let x: V<i16> +/- 1V = v - w => R25401
+v: V<u8> +/- 1V, w: V<u8> +/- 2V ; let x: V<i16> +/- 3V = v - w => ok +/- 3
+v: V<u8> +/- 2% ; 10V - v ; v=5V | v=10V => -245..=10 step 1 V i32 +/- 2% from 10; 5 +/- 0.1 | 0 +/- 0.2
+v: mV<u16> +/- (24mV, 1.3%) ; 5V - v ; v=5V | v=1V => -60.535..=5 step 1/1000 V i32 +/- 0.024 and 1.3% from 5; 0 +/- 0.089 | 4 +/- 0.037
+v: mV<u16> +/- 2% ; (5V - v).hi < 1V => bool: v >= 4083
+v: mV<u16> +/- 2% ; 3 * (5V - v) ; v=5V => -181.605..=15 step 3/1000 V i32 +/- 2% from 15; 0 +/- 0.3
+v: mV<u16> +/- 2% ; -(5V - v) ; v=5V => -5..=60.535 step 1/1000 V i32 +/- 2% from -5; 0 +/- 0.1
+d: Duty +/- 1% ; 100% - d ; d=40% => 0..=1 step 1/10000 i32 +/- 0.01; 0.6 +/- 0.01
+v: V<int<0..=10>> +/- 1V, i: A<int<0..=10>> +/- 1A ; v * i ; v=5V i=5A => 0..=100 step 1 W i32 +/- 21; 25 +/- 21
+v: V<int<0..=10>> +/- 0.5V, i: A<int<0..=4>> +/- 0.5A ; v * i ; v=5V i=2A => 0..=40 step 1 W i32 +/- 7.25; 10 +/- 7.25
+v: V<int<0..=10>> +/- 10%, i: A<int<0..=4>> +/- 10% ; v * i ; v=5V i=2A => 0..=40 step 1 W i32 +/- 21%; 10 +/- 2.1
+v: V<int<0..=10>> +/- 1V, i: A<int<0..=10>> +/- 1A ; let p: W<u8> +/- 20W = v * i => R25401
+v: V<int<0..=10>> +/- 1V, i: A<int<0..=10>> +/- 1A ; let p: W<u8> +/- 21W = v * i => ok +/- 21
+v: V<int<-3..=3>> +/- 1V ; v * v ; v=3V => 0..=9 step 1 [V^2] i32 +/- 7; 9 +/- 7
+v: V<u8> +/- 8V, n: int<4..=9> ; (v / n).to(V<u8>, .round) ; v=100V n=4 => 0..=64 step 1 V i32 +/- 2.5; 25 +/- 2.5
+v: V<u8> +/- 8V, n: int<4..=9> ; (v / n).to(V<u8>, .floor) ; v=100V n=4 => 0..=63 step 1 V i32 +/- 3; 25 +/- 3
+v: V<u8> +/- 8V, n: int<4..=9> ; let w: V<u8> +/- 3V = (v / n).to(V<u8>, .round) => ok +/- 3
+v: V<u8> +/- 8V, n: int<4..=9> ; let w: V<u8> +/- 2V = (v / n).to(V<u8>, .round) => R25401
+v: V<u8> +/- 1V, x: fixed<int<4..=40>, frac: 4> ; (v / x).to(V<u16>, .round) ; v=10V x=0.25 => 0..=1020 step 1 V i32 +/- 4.5; 40 +/- 4.5
+v: V<u8> +/- 1V, x: fixed<int<4..=40>, frac: 4> ; let w: V<u16> +/- 4V = (v / x).to(V<u16>, .round) => R25401
+v: mV<u16> +/- (24mV, 1.3%) ; v.to(V<fixed<u8, frac: 4>>, .round, .sat) ; v=3V | v=40V => 0..=15.9375 step 1/16 V i32 +/- 0.05565625 and 1.3%, v * 2/125; 3 +/- 0.09465625 | 15.9375 +/- 0.26284375
+v: mV<u16> +/- 1% ; v.to(mV<int<0..=5000>>, .sat) ; v=3V | v=40V => 0..=5 step 1/1000 V i32 +/- 1%; 3 +/- 0.03 | 5 +/- 0.05
+v: mV<u16> +/- 1% ; clamp(v, 1V, 4V) ; v=3V | v=40V | v=0V => 1..=4 step 1/1000 V i32 +/- 1%; 3 +/- 0.03 | 4 +/- 0.04 | 1 +/- 0.01
+v: mV<u16> +/- 1%, n: mV<u16> ; min(v, n) ; v=3V n=1V | v=1V n=3V => 0..=65.535 step 1/1000 V i32 +/- 1%; 1 +/- 0.01 | 1 +/- 0.01
+v: mV<u16> +/- 1%, w: mV<u16> +/- 2% ; min(v, w) ; v=3V w=1V => 0..=65.535 step 1/1000 V i32 +/- 1.3107; 1 +/- 1.3107
+v: mV<u16> +/- 1%, c: bool ; if c { v } else { 5V } ; c=true v=3V | c=false v=3V => 0..=65.535 step 1/1000 V i32 +/- 1%; 3 +/- 0.03 | 5 +/- 0.05
+v: mV<u16> +/- 1%, w: mV<u16> +/- 1%, c: bool ; if c { v } else { w } ; c=true v=3V w=1V => 0..=65.535 step 1/1000 V i32 +/- 1%; 3 +/- 0.03
+v: mV<u16> +/- 1% ; clamp(v, 1V, 4V).hi < 3V => bool: clamp(v, 1V, 4V).hi < 3000
+v: mV<u16> +/- 2% ; abs(v - 3V) ; v=3V | v=1V => 0..=62.535 step 1/1000 V i32 +/- 0.06 and 2%; 0 +/- 0.06 | 2 +/- 0.1
+v: mV<u16> +/- 2% ; abs(2V - v) ; v=2V | v=5V => 0..=63.535 step 1/1000 V i32 +/- 0.04 and 2%; 0 +/- 0.04 | 3 +/- 0.1
+v: mV<u16> +/- 2% ; let w: mV<u16> +/- 100mV = abs(v - 3V) => R25401
+v: mV<i16> +/- 2% ; abs(v) ; v=-3V => 0..=32.768 step 1/1000 V i32 +/- 2%; 3 +/- 0.06
+v: mV<i16> +/- 2% ; abs(v + 1V).hi < 2V => bool: abs(v + 1V).hi < 2000
+t: degC<i16> +/- 0.5K ; abs(t - 20degC) ; t=18degC => 0..=32788 step 1 K i32 +/- 0.5; 2 +/- 0.5
+v: mV<u16> +/- auto ; let w: mV<u16> = v => R25401
+v: mV<u16> +/- 40mV, w: mV<u16> sat ; w = v + 1mV => R25401
+v: mV<u16> +/- 40mV, w: mV<u16> ; w = v.nominal => ok
+v: mV<u16> +/- 40mV, n: mV<u16> ; let w: mV<u32> = v + n => R25401
+v: mV<u16> +/- (0mV, 2%) ; let w: mV<u16> +/- (100mV, 1%) = v => R25401
+v: mV<int<0..=5000>> +/- 2% ; let w: mV<u16> +/- (50mV, 1%) = v => ok +/- 0.05 and 1%
+v: mV<int<0..=5000>> +/- 2% ; let w: mV<u16> +/- (49mV, 1%) = v => R25401
+v: mV<int<0..=5000>> +/- (10mV, 1%) ; let w: mV<u16> +/- 3% = v => R25401
+v: mV<int<1000..=5000>> +/- (10mV, 1%) ; let w: mV<u16> +/- 2% = v => ok +/- 2%
+v: mV<int<900..=5000>> +/- (10mV, 1%) ; let w: mV<u16> +/- 2% = v => R25401
+v: mV<u16> +/- 1%, w: mV<u16> +/- 1% ; v + w ; v=3V w=3V => 0..=131.07 step 1/1000 V i32 +/- 1%; 6 +/- 0.06
+v: mV<u16> +/- (10mV, 1%), w: mV<u16> +/- (24mV, 1.3%) ; v + w ; v=3V w=3V => 0..=131.07 step 1/1000 V i32 +/- 0.034 and 1.3%; 6 +/- 0.112
+v: mV<i16> +/- 1%, w: mV<u16> +/- 1% ; v + w ; v=3V w=3V => -32.768..=98.302 step 1/1000 V i32 +/- 0.98303; 6 +/- 0.98303
+v: mV<u16> +/- 1%, w: mV<u16> +/- 1% ; v - w ; v=3V w=3V => -65.535..=65.535 step 1/1000 V i32 +/- 1.3107; 0 +/- 1.3107
+v: mV<int<-5000..=0>> +/- 1%, w: mV<int<0..=5000>> +/- 1% ; w - v ; v=-3V w=3V => 0..=10 step 1/1000 V i32 +/- 1%; 6 +/- 0.06
+v: mV<u16> +/- 1%, w: mV<u16> +/- 1% ; (5V - v) + (5V - w) ; v=3V w=3V => -121.07..=10 step 1/1000 V i32 +/- 1% from 10; 4 +/- 0.06
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 1% ; (5V - v) + (5V - w) ; v=3V w=3V => 0..=10 step 1/1000 V i32 +/- 1% from 10; 4 +/- 0.06
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 1% ; v - (w - 5V) ; v=3V w=3V => 0..=10 step 1/1000 V i32 +/- 0.1; 5 +/- 0.1
+v: mV<int<0..=16000>> +/- 100mV, i: mA<int<0..=3000>> +/- 40mA ; (v * i).to(mW<u32>, .round) ; v=12V i=1A => 0..=48 step 1/1000 W i32 +/- 0.9445, (v * i) * 1/1000; 12 +/- 0.9445
+v: mV<int<0..=16000>> +/- 1%, i: mA<int<0..=3000>> +/- 2% ; (v * i).to(mW<u32>, .round) ; v=12V i=1A | v=12V i=10mA => 0..=48 step 1/1000 W i32 +/- 0.0005151 and 3.02%, (v * i) * 1/1000; 12 +/- 0.3629151 | 0.12 +/- 0.0041391
+v: mV<int<0..=16000>> +/- (24mV, 1.3%), i: mA<int<0..=3000>> +/- (5mA, 1%) ; (v * i).to(mW<u32>, .round) ; v=12V i=1A | v=12V i=10mA => 0..=48 step 1/1000 W i32 +/- 0.154391565 and 2.313%, (v * i) * 1/1000; 12 +/- 0.431951565 | 0.12 +/- 0.157167165
+v: mV<u16> +/- 1%, n: int<1..=9> ; (v / n).to(mV<u16>, .round) ; v=9V n=3 => 0..=65.535 step 1/1000 V i32 +/- 0.000505 and 1%; 3 +/- 0.030505
+v: mV<u16> +/- (30mV, 1%), n: int<3..=9> ; (v / n).to(mV<u16>, .round) ; v=9V n=3 => 0..=21.845 step 1/1000 V i32 +/- 0.010505 and 1%; 3 +/- 0.040505
+v: mV<int<0..=5000>> +/- 1%, n: int<1..=9> ; ((5V - v) / n).to(mV<i16>, .round) ; v=2V n=3 => 0..=5 step 1/1000 V i32 +/- 0.050505 and 1%; 1 +/- 0.060505
+v: mV<int<0..=5000>> +/- 1%, i: A<int<0..=3>> +/- 1% ; (5V - v) * i ; v=2V i=1A => 0..=15 step 1/1000 W i32 +/- 0.1515 and 2.01%; 3 +/- 0.2118
+v: mV<u16> +/- 1%, k: u8 ; v * k ; v=2V k=3 => 0..=16711.425 step 1/1000 V i32 +/- 1%; 6 +/- 0.06
+v: mV<u16> +/- 1%, w: mV<u16> +/- 1%, u: mV<u16> +/- 1% ; v + w + u ; v=2V w=2V u=2V => 0..=196.605 step 1/1000 V i32 +/- 1%; 6 +/- 0.06
+v: mV<u16> +/- 1%, w: mV<u16> +/- 3% ; v + w ; v=2V w=1V => 0..=131.07 step 1/1000 V i32 +/- 3%; 3 +/- 0.09
+v: mV<u16> +/- 2%, w: mV<int<0..=500>> +/- 10mV ; v + w ; v=2V w=0V => 0..=66.035 step 1/1000 V i32 +/- 0.01 and 2%; 2 +/- 0.05
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 2% ; (5V - v) + (5V - w) ; v=5V w=5V => 0..=10 step 1/1000 V i32 +/- 2% from 10; 0 +/- 0.2
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 2% ; (v + 1V) + (w + 1V) ; v=1V w=1V => 2..=12 step 1/1000 V i32 +/- 2% from 2; 4 +/- 0.04
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 2% ; (v + 1V) + w ; v=1V w=1V => 1..=11 step 1/1000 V i32 +/- 2% from 1; 3 +/- 0.04
+v: mV<int<0..=5000>> +/- 1%, w: mV<int<-5000..=0>> +/- 2% ; (v + 1V) - (w - 1V) ; v=1V w=-1V => 2..=12 step 1/1000 V i32 +/- 2% from 2; 4 +/- 0.04
+v: mV<int<1000..=5000>> +/- 1%, w: mV<int<0..=5000>> +/- 2% ; (v - 1V) + w ; v=1V w=1V => 0..=9 step 1/1000 V i32 +/- 2% from -1; 1 +/- 0.04
+v: mV<int<0..=5000>> +/- 3%, w: mV<int<0..=5000>> +/- 1% ; let x: mV<u16> +/- 2% = v + w => R25401
+v: mV<int<0..=5000>> +/- 3%, w: mV<int<0..=5000>> +/- 1% ; let x: mV<u16> +/- 3% = v + w => ok +/- 3%
+v: mV<u16> +/- 40mV, n: u8 in 1..=9 ; let q = v / n => Q25304
+v: mV<u16> +/- 40mV, n: u8 in 1..=9 ; let q = (v / n).to(mV<u16>, .round) ; v=3000mV n=3 => 0..=65.535 step 1/1000 V i32 +/- 0.0405; 1 +/- 0.0405
+v: mV<u16> +/- 40mV ; let q = v / 3 ; v=3000mV => 0..=21.845 step 1/3000 V i32 +/- 1/75; 1 +/- 1/75
+v: mV<u16> +/- 40mV ; v in 2V..=1V => Q25514
+v: mV<u16> +/- 40mV ; v.hi in 2V..=1V => Q25514
+v: mV<int<9..=3>> +/- 40mV ; v => Q25514
+v: mV<u16> +/- 40mV ; v.lo in 1V..=2V ; v=1500mV => bool: v.lo >= 1000 and v.lo <= 2000; true
+v: V<u8> +/- (1V, 2%, 50V) ; abs(v) ; v=100V => 0..=255 step 1 V i32 +/- 2 and 2%; 100 +/- 4
+v: V<i8> +/- (0V, 4%, 25V) ; abs(v) ; v=-100V | v=25V => 0..=128 step 1 V i32 +/- 1 and 4%; 100 +/- 5 | 25 +/- 2
+v: mV<u16> +/- 1% ; abs(v - 2V) ; v=5V => 0..=63.535 step 1/1000 V i32 +/- 0.02 and 1%; 3 +/- 0.05
+v: mV<u16> +/- (10mV, 2%) ; abs(3V - v) ; v=1V => 0..=62.535 step 1/1000 V i32 +/- 0.07 and 2%; 2 +/- 0.11
+v: mV<int<0..=5000>> +/- 50mV ; let w: mV<u16> +/- 1% = v => R25401
+v: mV<int<0..=5000>> +/- (40mV, 0.1%) ; let w: mV<u16> +/- (10mV, 1%) = v => R25401
+v: V<int<-9..=9>> +/- 50mV ; let w: V<i8> +/- 1% = v => R25401
+v: mV<int<100..=5000>> +/- 20mV ; let w: mV<u16> +/- 1% = v => R25401

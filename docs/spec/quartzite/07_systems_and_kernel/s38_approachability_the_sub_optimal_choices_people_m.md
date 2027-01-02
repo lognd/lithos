@@ -7,7 +7,7 @@ The expert corpus of "what firmware engineers choose because they do not know be
 | People choose | Because they do not know | Quartzite |
 | --- | --- | --- |
 | a blocking delay to debounce; an edge ISR per bounce | bounce is usually under 6.2 ms, multi-edge, and one measured switch bounced 157 ms | `debounce(20ms)` on a periodic task, checked against the switch part's `bounce`; the ISR form cannot be written (10.2, B10.2) |
-| `for (i < N)` delay loops | the compiler may delete them; they block and burn power | `after d { }`, `sleep(d)`, `within d`; a bare loop with no bound is `Q34203 loop_unbounded_in_budgeted` |
+| `for (i < N)` delay loops | the compiler may delete them; they block and burn power | `after d { }`, `sleep(d)`, `within d`; a bare loop with no bound is `Q34203 loop_without_bound` |
 | a superloop polling everything | latency is the sum of all handlers; it cannot sleep | `run .. every d`, `await`, `sleep_until`; priorities derived from deadlines (20) |
 | blocking in threads everywhere; priority inversion by accident | SRP exists | `lock` is a ceiling; `hold` is ordered; inversion is bounded by theorem (21.2, B21.8) |
 | flags as a state machine | combinations form illegal states | `enum State` + exhaustive `match (state, event)`; a missing arm is an error (35.2) |
@@ -18,12 +18,12 @@ The expert corpus of "what firmware engineers choose because they do not know be
 | `float` by habit on an FPU-less part; `x * 0.5` promoting to double | cost; promotion | `budget { softfloat: 0 }`; untyped literals never promote (9, B9.5) |
 | `==` on floats; float timers | drift, NaN | `R25506 float_equality`; `Instant`/`Ticks` are integers (9, 13) |
 | arbitrary interrupt priority numbers | lower-is-higher, syscall ceilings | no numbers; deadline-monotonic plus `above/below` (20.1, B20.5) |
-| the watchdog kicked from a timer ISR; or no watchdog | it proves nothing; fear of resets | `watchdog .. { watch t; .. }` (the kick is derived); a manual kick is `Q34304 wdt_manual_kick`; `supervision.watchdog: required` policy (21.4) |
+| the watchdog kicked from a timer ISR; or no watchdog | it proves nothing; fear of resets | `watchdog .. { watch t; .. }` (the kick is derived); a manual kick is `Q34304 watchdog_kick_in_program`; `supervision.watchdog: required` policy (21.4) |
 | ignoring the reset cause | it exists | `board.reset_cause` typed; `must_read` policy (16.2) |
 | EEPROM written on every change | endurance | `budget { eeprom_writes }`; `Q32201 storage_write_rate_over_budget` from the period (25, B25.2) |
 | flash writes with no power-loss thinking | torn records | transactional `store()` (a core that stops inside its rated range), `Retained<T>` validated (25, 19.1) |
 | staying in run mode | sleep looks hard | `idle: sleep(m)` in `runtime { }`, with the sleep table checked (20.4, 21.1, 22.3) |
-| I2C/SPI with no timeout; `while (!(SR & RDY));` | the bus can hang | every transaction bounded; `poll_until(..) within d`; `Q34203 loop_unbounded_in_budgeted` (12.3, B18.2) |
+| I2C/SPI with no timeout; `while (!(SR & RDY));` | the bus can hang | every transaction bounded; `poll_until(..) within d`; `Q34203 loop_without_bound` (12.3, B18.2) |
 | ADC with a high-impedance source, Vcc as reference, oversampling for free bits | sampling cap, reference noise, dither | sampling time from the circuit model; `ref` required; `Q25607 sensor_oversample_no_dither` on oversampling without noise (12.2, B12.6) |
 | PWM motor drive with no dead time | shoot-through | a complementary channel `.ch(n).pwm(out:, out_n:, dead_time:)` of a timer claim; `out_n:` without `dead_time:` is `Q43015 dead_time_missing`; the solved dead time is the bridge's `t_dead_ctl` and is proved against the bridge's dead-time row (CANON K6b, refutation `C53703 dead_time_short`) (5.1, B5.5) |
 | `printf` debugging | timing and stack | the black box, `trace(..)` instrumentation that cannot change behavior (23.3, 27.2) |
@@ -38,7 +38,7 @@ The expert corpus of "what firmware engineers choose because they do not know be
 | the vendor HAL example as the architecture | demos block and drop errors | the profile is a datasheet, not a HAL; blocking is an effect; errors are values |
 | copying a design's "tuned" constants (alpha, dead time, delays) to a new board | they encode the old board | every such constant is derived from a physical declaration (tau, Qg, R*C) and recomputed (10.2, 16.4) |
 
-What makes these approachable rather than merely enforced: the error names the concept and prints the replacement (`Q34203 loop_unbounded_in_budgeted: unbounded loop in a budgeted context; write poll_until(..) within d or await`); the replacement is shorter than the mistake in every card where the mistake has a spelling; `lithos explain <code|slug>` is the long form; `..std.policy` is the starter kit with the safe opinions wired in, and the strict empty `policy { }` is there when a team wants to see every opinion written down.
+What makes these approachable rather than merely enforced: the error names the concept and prints the replacement (`Q34203 loop_without_bound: unbounded loop in a budgeted context; write poll_until(..) within d or await`); the replacement is shorter than the mistake in every card where the mistake has a spelling; `lithos explain <code|slug>` is the long form; `..std.policy` is the starter kit with the safe opinions wired in, and the strict empty `policy { }` is there when a team wants to see every opinion written down.
 
 ---
 

@@ -2,8 +2,8 @@
 //! then the closed key sets of edition 0.1. Pure: bytes in, records or diagnostics out.
 //!
 //! Order of refusal (plan D2, no cascade): a parse failure alone; else every unknown key
-//! (`M00104 argument_unresolved`, nearest names printed); else every missing required key
-//! (`M00125 manifest_incomplete`, the line to add). A key missing from a written table spans the
+//! (`M00104 word_unknown`, nearest names printed); else every missing required key
+//! (`M00125 project_invalid`, the line to add). A key missing from a written table spans the
 //! table's header; a missing top-level key or table spans line 1 column 1 (10.1 Spans).
 
 use std::ops::Range;
@@ -142,7 +142,7 @@ impl<'s> Ctx<'s> {
         }
     }
 
-    /// `M00104 argument_unresolved` at the key, the nearest names of its table as the fix-it.
+    /// `M00104 word_unknown` at the key, the nearest names of its table as the fix-it.
     fn unknown(&mut self, key: &Spanned<std::borrow::Cow<'_, str>>, table: &str, known: &[&str]) {
         let name = key.get_ref().as_ref();
         let near = nearest(name, known);
@@ -166,7 +166,7 @@ impl<'s> Ctx<'s> {
         self.unknown.push((key.span().start, d));
     }
 
-    /// `M00125 manifest_incomplete` naming `key` and the line to add, at `at` (a header) or 1:1.
+    /// `M00125 project_invalid` naming `key` and the line to add, at `at` (a header) or 1:1.
     fn missing(&mut self, at: Option<Range<usize>>, key: &str, line: &str) {
         let (order, span) = match at {
             Some(r) => (r.start, self.span(&r)),
@@ -181,7 +181,7 @@ impl<'s> Ctx<'s> {
     }
 
     /// A value of the wrong type. No M code is registered for it (reported as a spec hole); it is
-    /// refused as `M00125 manifest_incomplete` at the value, naming the key and the form to write.
+    /// refused as `M00125 project_invalid` at the value, naming the key and the form to write.
     fn wrong(&mut self, value: &Range<usize>, key: &str, line: &str) {
         let d = Diagnostic::new(code(MANIFEST_INCOMPLETE))
             .arg("file", self.file)

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q43022"
+slug = "outputs_never_enabled"
+stage = 4
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/09c_bridges_steps_encoders.md"
+message_contains = []

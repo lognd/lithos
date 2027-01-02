@@ -6,5 +6,5 @@ slug = "region_capacity_exceeded"
 stage = 8
 emitter = "quartzite"
 tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/08_stage_8.md"
+section = "quartzite/1.0/15_start_and_memory.md"
 message_contains = []

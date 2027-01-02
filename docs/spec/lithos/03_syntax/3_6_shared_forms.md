@@ -6,6 +6,8 @@ Status: current
 
 ## Imports
 
+Since 1.0: [1. Programs, files and packages](../../quartzite/1.0/01_programs.md) goes before this text.
+
 ```
 use std.control.{lqr, lyap};                          // module items; no wildcard (`*`) import
 use lib.ti.tps7a0233pdbvr as ldo;                     // library part facet; `as` because the path is vendor-shaped
@@ -78,6 +80,8 @@ A **lock** pins a `derived` carry at its content hash in the workspace `lithos.l
 
 ## Obligations: require, proves, assume, evidence
 
+Since 1.0: [18. What a build says: rows, waivers, the report, the release](../../quartzite/1.0/18_rows_and_release.md) and [18a. `require`: a sentence of your own](../../quartzite/1.0/18a_require.md) go before this text.
+
 The kernel records are [lithos 4](../04_regolith/README.md) (obligation spine) and the ledger join is [lithos 2.4](../02_boundaries/2_4_interface_catalogue.md); this is their spelling.
 
 | Form | Spelling | Meaning |
@@ -94,7 +98,7 @@ The kernel records are [lithos 4](../04_regolith/README.md) (obligation spine) a
 | Runtime check | `assert expr;` | quartzite only as a runtime check, a panic site counted in `budget { panic_sites: n }`; galena's immediate `assert` and `cover` are checked properties, not runtime checks (an `assume` in an impl body is `G20402 assume_in_impl`) |
 | Ceiling | `policy { .., waivers: 0, dep_waivers: 0, retire_waivers: 0 }` | zero by default; counts written waivers and the ladder waivers of CANON K10; `budget { }` never holds a waiver count |
 
-**Exported rows and row kinds (decision N14-L346).** Every claim one product asks another to prove is a `require` with `proved_by`, or a `require` whose first word is a row kind. There is no other head: before this decision five of nine kinds had their own head (`temp_assumed`, `part_temp`, `drive_limit`, `dead_time`) or a headless comparison (`require duty_max <= ..`), and writing `require` before the wrong one was a syntax error. A row kind fixes what the general Export form leaves open: who may write the row, what its subject is, the shape of its claim, and which checks key on its presence (a board with a bridge and no `hard_fault` row is still `C53813 hard_fault_row_missing`). The claim is an ordinary predicate over std functions (`off(<actuator>)`, `beats(..)`, `i_phase(..)`, `shaft_power(..)`), or, where the kind fixes the quantity, a bound on it (`<= limit`, `a..=b`). The set is closed and registered in `std.rows@n` (`registry/row_kinds.tsv`); a row kind is not a grammar terminal, it is reserved as a `require` name in every product, and adding one is a kernel decision row.
+**Exported rows and row kinds (decision N14-L346).** Every claim one product asks another to prove is a `require` with `proved_by`, or a `require` whose first word is a row kind. There is no other head: before this decision five of nine kinds had their own head (`temp_assumed`, `part_temp`, `drive_limit`, `dead_time`) or a headless comparison (`require duty_max <= ..`), and writing `require` before the wrong one was a syntax error. A row kind fixes what the general Export form leaves open: who may write the row, what its subject is, the shape of its claim, and which checks key on its presence (a board with a bridge and no `hard_fault` row is still `C53813 bridge_off_time_missing`). The claim is an ordinary predicate over std functions (`off(<actuator>)`, `beats(..)`, `i_phase(..)`, `shaft_power(..)`), or, where the kind fixes the quantity, a bound on it (`<= limit`, `a..=b`). The set is closed and registered in `std.rows@n` (`registry/row_kinds.tsv`); a row kind is not a grammar terminal, it is reserved as a `require` name in every product, and adding one is a kernel decision row.
 
 | Row kind | Written by | Subject | Claim | Proved by |
 |---|---|---|---|---|
@@ -220,7 +224,7 @@ A product keeps a clause word of its own only for a one-operand relation that re
 | `repeat` | `once` or `many` |
 | `meaning`, `section`, `tier` | as in `registry/keywords.tsv` |
 
-The table is loaded before the parse, as the unit table is, so the parser still resolves no names: a fact word outside the table is `R10212 keyword_near_miss` or `R10201 syntax_unexpected` at stage 1 by the near-miss test over the table, and a fact in a slot whose kind does not admit it, a repeated `once` fact and two words of one group are `R10201 syntax_unexpected` naming the table row (grammar CST check 14). Outside a fact slot a fact word is an ordinary name. In v0 only `std` supplies the table; a package cannot add a fact word.
+The table is loaded before the parse, as the unit table is, so the parser still resolves no names: a fact word outside the table is `R10212 word_misspelt` or `R10201 syntax_unexpected` at stage 1 by the near-miss test over the table, and a fact in a slot whose kind does not admit it, a repeated `once` fact and two words of one group are `R10201 syntax_unexpected` naming the table row (grammar CST check 14). Outside a fact slot a fact word is an ordinary name. In v0 only `std` supplies the table; a package cannot add a fact word.
 
 **The shared register row (decision N14-L351).** A register is written in one order by both products that write one, since a galena `regmap` is the map quartzite drives:
 

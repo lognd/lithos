@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [2. The grammar](../quartzite/1.0/02_grammar.md) goes before this text.
+
 Up: [cuprite index](README.md) | Prev: [7.3 Board model](7_3_board_model.md) | Next: [7.3b Facet files](7_3b_facet_files.md)
 
 This section is the cuprite delta over the shared grammar ([lithos 3, consolidated EBNF](../lithos/03_syntax/grammar.ebnf.md)). Tokens, quantities (a unit may be written as a suffix, `1.6mm`, or in brackets, `30[mm^2]` for a compound unit; both denote the same quantity and no behaviour differs, decision N14-L628), bands, `source`, `use`, `require` (the obligation row form included), `carry`, `assume(..)`, `assumed(..)`, `select`, `any_of`, `correlated`, `policy` and `test` are the shared productions and are not repeated. Every production below is normative; the Objects table of [7.3](7_3_board_model.md#objects) is its prose index, and a form that appears in an example and has no production here is a defect of the example. A construct marked `// v0.5` or `// v1` parses in every tier and is refused below its tier with `C10001 construct_outside_tier`.
@@ -146,7 +148,7 @@ plant_entry   := "interface" type_ident "=" "[" obs ("," obs)* "]" ";"
                | "compose" ident "=" subject_ref ("." ident)+ ["#fit=" digits] ";"   // the pin follows the final ident: hematite:arm.rotor.dynamics#fit=2 (decision N14-C48); absent, R26332 fit_unpinned; the line itself is optional, 7.13
                | "electrical" "{" (ident "=" expr ";")* "}"
                | "unmodelled" ident "{" (term ",")* "}"                // term: CANON K34, verbatim (lithos 3 grammar section 7)
-               | "valid" ":" record ";"                                // valid: { omega_m: 0[rad/s]..=600[rad/s], temp_amb: board.boundary.temp_amb } (the shared `valid:` key form, lithos 3; R25901 outside_validity_domain)
+               | "valid" ":" record ";"                                // valid: { omega_m: 0[rad/s]..=600[rad/s], temp_amb: board.boundary.temp_amb } (the shared `valid:` key form, lithos 3; R25901 temperature_not_covered)
 obs           := ident [":" "class" ident]
 ```
 

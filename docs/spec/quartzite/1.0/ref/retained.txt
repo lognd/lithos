@@ -1,0 +1,3184 @@
+# `retained` values: what a start gives, and the stores (15.6). Check: python3 -I retained.py --check <this file>
+
+# both copies are right: the other one is stored again all the same
+retained main().boots:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 01 check b7 ee 2d 18
+b 01 check b7 ee 2d 18
+= value 01
+= b 01 check b7 ee 2d 18
+
+# a reset came between the two copies: the first one is new, the second old
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 02 check 24 30 da 95
+b 03 check b2 00 dd e2
+= value 02
+= b 02 check 24 30 da 95
+
+# a reset came in the first copy: the second one has the old value
+retained motor(board.pump).tries:u32 = 00 00 00 00
+a 00 00 ff 00 check cc 84 28 bd
+b ae fc ff 00 check cc 84 28 bd
+write 00 10 21 00
+write 00 3c 89 00
+= value ae fc ff 00
+= a ae fc ff 00 check cc 84 28 bd
+= a 00 10 21 00 check af 2b df af
+= b 00 10 21 00 check af 2b df af
+= a 00 3c 89 00 check ca a2 56 f8
+= b 00 3c 89 00 check ca a2 56 f8
+
+# a reset came in the second copy
+retained warmer(st,board.up).hours:u8 = ff
+a 2c check 24 63 f7 c0
+b ff check 24 63 f7 c0
+write 7d
+write 00
+= value 2c
+= b 2c check 24 63 f7 c0
+= a 7d check 46 02 9b dc
+= b 7d check 46 02 9b dc
+= a 00 check c7 0f 2f f2
+= b 00 check c7 0f 2f f2
+
+# no copy is right: the first value of the text
+retained warmer(st,board.up).hours:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a fe 77 19 9f 00 22 e9 81 54 6c 63 6c check 16 32 25 23
+b df 36 77 f4 82 34 77 75 42 fd 81 ac check 16 32 25 23
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 83 f6 40 c2
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 83 f6 40 c2
+
+# behind a loss of power
+retained warmer(st,board.up).hours:[4]u8 = 00 00 00 00
+a 34 c8 0d ea check 02 d8 56 f1
+b 74 e6 6f 7b check d8 de 55 0f
+write 01 ea 35 ff
+= value 00 00 00 00
+= a 00 00 00 00 check 94 ab 4e e4
+= b 00 00 00 00 check 94 ab 4e e4
+= a 01 ea 35 ff check bc b4 b4 77
+= b 01 ea 35 ff check bc b4 b4 77
+
+# another name lay there
+retained fly(imu).height:u16 = 00 00
+a 0d 02 check 01 75 93 53
+b 0d 02 check 01 75 93 53
+= value 00 00
+= a 00 00 check 4d 16 37 04
+= b 00 00 check 4d 16 37 04
+
+# another type lay there
+retained motor(board.pump).tries:f32 = 00 6c a9 00
+a 0e 00 5c c6 check 19 98 f8 03
+b 0e 00 5c c6 check 19 98 f8 03
+= value 00 6c a9 00
+= a 00 6c a9 00 check 8b 2e 58 57
+= b 00 6c a9 00 check 8b 2e 58 57
+
+# a check word with the high byte first is wrong
+retained main().boots:u16 = 00 00
+a ff ff check eb 09 91 a1
+b e3 2c check 92 4f a4 12
+write d1 45
+write 00 cb
+= value e3 2c
+= a e3 2c check 92 4f a4 12
+= a d1 45 check 1f c2 ba cb
+= b d1 45 check 1f c2 ba cb
+= a 00 cb check 66 98 99 59
+= b 00 cb check 66 98 99 59
+
+# a check word without the text is wrong
+retained fly(imu).phase:u16 = 00 00
+a 73 ff check 47 d7 c9 68
+b 19 43 check bb 2f 6e 23
+write 28 c3
+= value 19 43
+= a 19 43 check bb 2f 6e 23
+= a 28 c3 check 29 ab 8b 08
+= b 28 c3 check 29 ab 8b 08
+
+# a RAM full of zeros
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+= value 00
+= a 00 check 2a bb 6b 3a
+= b 00 check 2a bb 6b 3a
+
+# a RAM full of ones
+retained log(board.can1).serial:f32 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+write ff aa ce 7d
+= value 00 00 00 00
+= a 00 00 00 00 check 15 e4 80 26
+= b 00 00 00 00 check 15 e4 80 26
+= a ff aa ce 7d check 13 cd a7 57
+= b ff aa ce 7d check 13 cd a7 57
+
+# `bump(&mut tries)`: the function would store one copy and no check word
+retained motor(board.fan).tries:u8 = 00
+a 02 check 3a 2a 2f e5
+b 02 check 3a 2a 2f e5
+lend
+= refused Q43014
+
+# `odo.rest = 4;`: the whole value is stored, with its check word
+retained main().odo:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 07 00 00 00 03 00 00 00 check de 0d 20 41
+b 07 00 00 00 03 00 00 00 check de 0d 20 41
+gaps 6 7
+store 4 04 00
+= value 07 00 00 00 03 00 00 00
+= b 07 00 00 00 03 00 00 00 check de 0d 20 41
+= a 07 00 00 00 04 00 00 00 check 67 35 f7 dc
+= b 07 00 00 00 04 00 00 00 check 67 35 f7 dc
+
+# the core holds something in the gap of a layout: zeros are stored
+retained main().odo:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 aa 55
+a 00 00 00 00 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 00 00 00 00 check 00 00 00 00
+gaps 6 7
+write 08 00 00 00 03 00 10 20
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 29 ab 50 59
+= b 00 00 00 00 00 00 00 00 check 29 ab 50 59
+= a 08 00 00 00 03 00 00 00 check 72 1f 00 98
+= b 08 00 00 00 03 00 00 00 check 72 1f 00 98
+
+# `t[2] = 9;`
+retained main().t:[4]u8 = 00 00 00 00
+a 01 02 03 04 check 5e d7 f7 28
+b 01 02 03 04 check 5e d7 f7 28
+store 2 09
+= value 01 02 03 04
+= b 01 02 03 04 check 5e d7 f7 28
+= a 01 02 09 04 check d4 3f 18 d2
+= b 01 02 09 04 check d4 3f 18 d2
+
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 08 51 d4 7b
+b 00 check 08 51 d4 7b
+write 03
+write 00
+= value 00
+= b 00 check 08 51 d4 7b
+= a 03 check b2 00 dd e2
+= b 03 check b2 00 dd e2
+= a 00 check 08 51 d4 7b
+= b 00 check 08 51 d4 7b
+
+retained main().boots:m<i16> = 72 00
+a 47 bb check 47 90 32 95
+b ff ff check 7e 31 9f c8
+write 00 00
+= value 47 bb
+= b 47 bb check 47 90 32 95
+= a 00 00 check 81 23 b9 76
+= b 00 00 check 81 23 b9 76
+
+retained warmer(st,board.up).hours:u16 = ff d4
+a 00 00 check 00 00 00 00
+b 00 00 check 00 00 00 00
+write 0f 00
+= value ff d4
+= a ff d4 check df 81 a9 1a
+= b ff d4 check df 81 a9 1a
+= a 0f 00 check af 76 ab 8f
+= b 0f 00 check af 76 ab 8f
+
+retained main().boots:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 00 00 00 00 00 00 00 00 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 00 00 00 00 00 00 00 00 check 00 00 00 00
+gaps 1 2 3 9 10 11
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 1d 14 9a 2a
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 1d 14 9a 2a
+
+retained motor(board.fan).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a ff d1 59 ff 00 00 00 00 check c6 6f 9b 67
+b e4 00 13 a7 37 8c 00 00 check 17 31 79 c9
+gaps 6 7
+store 4 00 1a
+store 0 00 ff ff 79
+= value e4 00 13 a7 37 8c 00 00
+= a e4 00 13 a7 37 8c 00 00 check 17 31 79 c9
+= a e4 00 13 a7 00 1a 00 00 check 4d 35 1b 5d
+= b e4 00 13 a7 00 1a 00 00 check 4d 35 1b 5d
+= a 00 ff ff 79 00 1a 00 00 check 27 4e f4 9f
+= b 00 ff ff 79 00 1a 00 00 check 27 4e f4 9f
+
+retained log(board.can1).serial:[4]u8 = 00 00 00 00
+a 34 ac 00 29 check f2 97 be 6b
+b 34 ac 00 29 check f2 97 be 6b
+lend
+= refused Q43014
+
+retained main().boots:Trim{at:u8,k:i32,on:bool} = 00 ff d7 56 ff 3e 79 a3 d3 ff de 3d
+a 00 00 00 00 00 51 84 00 67 00 00 00 check 8c e8 6f 6a
+b 82 00 00 00 ff 9a ff ff 8d 00 00 00 check 50 c8 06 fa
+gaps 1 2 3 9 10 11
+write ff ff 9f f5 a1 ff ff b8 64 ff 99 17
+write ff ff ff ff de ff d3 7a f8 d0 ff ff
+= value 82 00 00 00 ff 9a ff ff 8d 00 00 00
+= a 82 00 00 00 ff 9a ff ff 8d 00 00 00 check 50 c8 06 fa
+= a ff 00 00 00 a1 ff ff b8 64 00 00 00 check 17 40 65 98
+= b ff 00 00 00 a1 ff ff b8 64 00 00 00 check 17 40 65 98
+= a ff 00 00 00 de ff d3 7a f8 00 00 00 check c1 e3 38 f9
+= b ff 00 00 00 de ff d3 7a f8 00 00 00 check c1 e3 38 f9
+
+retained motor(board.pump).tries:u32 = ec 96 b4 ff
+a f7 4a e5 7f check f1 da 68 74
+b 30 a2 e7 6b check f1 da 68 74
+= value ec 96 b4 ff
+= a ec 96 b4 ff check cf 23 fa f7
+= b ec 96 b4 ff check cf 23 fa f7
+
+retained motor(board.pump).tries:f32 = 00 00 00 00
+a dd 56 21 c5 check 96 f0 c9 a6
+b 2f 92 3d 74 check 03 d9 ca 3e
+= value 00 00 00 00
+= a 00 00 00 00 check 6f 1b 50 69
+= b 00 00 00 00 check 6f 1b 50 69
+
+retained motor(board.fan).tries:u8 = da
+a 0c check 3d 07 97 02
+b 98 check 60 50 f5 f5
+write c6
+write 00
+= value 0c
+= b 0c check 3d 07 97 02
+= a c6 check 93 2c 26 79
+= b c6 check 93 2c 26 79
+= a 00 check 16 4b 21 0b
+= b 00 check 16 4b 21 0b
+
+retained main().boots:u16 = 00 00
+a 13 00 check 4c 83 b7 ec
+b 98 00 check 4c 83 b7 ec
+write 00 ff
+= value 98 00
+= a 98 00 check 4c 83 b7 ec
+= a 00 ff check d3 6c 2d 78
+= b 00 ff check d3 6c 2d 78
+
+retained fly(imu).phase:u64 = 00 00 00 00 00 00 00 00
+a d3 ee 00 50 7a fd 48 ff check d7 1d b3 f6
+b ff ee 00 50 7a fd 48 ff check d7 1d b3 f6
+write 6c ff ff 00 35 ff 1f 1f
+write 00 00 d0 00 c9 00 3d 00
+= value d3 ee 00 50 7a fd 48 ff
+= b d3 ee 00 50 7a fd 48 ff check d7 1d b3 f6
+= a 6c ff ff 00 35 ff 1f 1f check 4f 9f 18 71
+= b 6c ff ff 00 35 ff 1f 1f check 4f 9f 18 71
+= a 00 00 d0 00 c9 00 3d 00 check 4f 01 02 ca
+= b 00 00 d0 00 c9 00 3d 00 check 4f 01 02 ca
+
+retained motor(board.fan).tries:u32 = 00 00 00 00
+a 04 00 18 00 check f2 58 c5 07
+b 04 00 18 00 check f2 58 c5 07
+= value 00 00 00 00
+= a 00 00 00 00 check 30 62 92 82
+= b 00 00 00 00 check 30 62 92 82
+
+retained motor(board.fan).tries:u16 = 00 00
+a 3b c7 check d8 13 5a 92
+b 4d d5 check aa f5 cf 52
+write d3 80
+= value 4d d5
+= a 4d d5 check aa f5 cf 52
+= a d3 80 check 45 f7 0c a6
+= b d3 80 check 45 f7 0c a6
+
+retained log(board.can1).serial:f32 = 90 4c ff ea
+a 00 f3 ff be check e1 5f 90 d9
+b 2e 00 ff be check e1 5f 90 d9
+= value 2e 00 ff be
+= a 2e 00 ff be check e1 5f 90 d9
+
+retained warmer(st,board.up).hours:bool = 00
+a a3 check 29 f9 c2 51
+b 69 check 85 8b 87 a2
+= value 00
+= a 00 check f7 68 04 5b
+= b 00 check f7 68 04 5b
+
+retained motor(board.pump).tries:u32 = 00 00 00 00
+a ff 2e ff 00 check 55 0d 94 40
+b 00 00 ff ff check c3 8f 40 81
+write 20 64 ff 00
+= value ff 2e ff 00
+= b ff 2e ff 00 check 55 0d 94 40
+= a 20 64 ff 00 check 8c ac ae 43
+= b 20 64 ff 00 check 8c ac ae 43
+
+retained motor(board.fan).tries:u64 = 00 00 00 00 00 00 00 00
+a ba 84 08 11 90 cd b3 1a check 1b 8d 16 cd
+b a7 72 94 66 76 67 40 c9 check 1b 8d 16 cd
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check a9 80 ce 4f
+= b 00 00 00 00 00 00 00 00 check a9 80 ce 4f
+
+retained fly(imu).height:bool = 00
+a 00 check da 14 00 57
+b 00 check da 14 00 57
+write 01
+write 01
+= value 00
+= b 00 check da 14 00 57
+= a 01 check 4c 24 07 20
+= b 01 check 4c 24 07 20
+= a 01 check 4c 24 07 20
+= b 01 check 4c 24 07 20
+
+retained warmer(st,board.up).hours:f32 = f7 ff ff 74
+a ff 2d 4a ff check bc 13 24 f6
+b 00 00 8f ff check bc 13 24 f6
+write ff 8c 00 00
+write 05 5c a0 64
+= value 00 00 8f ff
+= a 00 00 8f ff check bc 13 24 f6
+= a ff 8c 00 00 check a0 9c 17 51
+= b ff 8c 00 00 check a0 9c 17 51
+= a 05 5c a0 64 check fb 46 9d d1
+= b 05 5c a0 64 check fb 46 9d d1
+
+retained fly(imu).phase:u16 = 00 00
+a ff ff check ff ff ff ff
+b ff ff check ff ff ff ff
+= value 00 00
+= a 00 00 check 89 96 bb 57
+= b 00 00 check 89 96 bb 57
+
+retained main().boots:u64 = 00 00 00 00 00 00 00 00
+a 00 db ff 00 00 91 a4 14 check 4d 5c 42 04
+b 00 c8 00 8a 33 00 ff 00 check 48 b1 12 5a
+write 3d 00 00 ff cd ff 00 86
+write 00 51 00 60 00 ff 43 ff
+= value 00 c8 00 8a 33 00 ff 00
+= a 00 c8 00 8a 33 00 ff 00 check 48 b1 12 5a
+= a 3d 00 00 ff cd ff 00 86 check a9 c7 c4 c5
+= b 3d 00 00 ff cd ff 00 86 check a9 c7 c4 c5
+= a 00 51 00 60 00 ff 43 ff check 42 30 52 7b
+= b 00 51 00 60 00 ff 43 ff check 42 30 52 7b
+
+retained fly(imu).phase:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff 00 00 00 ff da 00 6c a7 00 00 00 check ad 35 f7 19
+b ff 00 00 00 ff da 00 6c a7 00 00 00 check ad 35 f7 19
+gaps 1 2 3 9 10 11
+store 8 82
+write ff 39 26 00 00 ff 83 00 00 a5 a2 93
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check f0 8c 1d bd
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check f0 8c 1d bd
+= a 00 00 00 00 00 00 00 00 82 00 00 00 check 40 f2 4d fa
+= b 00 00 00 00 00 00 00 00 82 00 00 00 check 40 f2 4d fa
+= a ff 00 00 00 00 ff 83 00 00 00 00 00 check d3 d1 16 81
+= b ff 00 00 00 00 ff 83 00 00 00 00 00 check d3 d1 16 81
+
+retained motor(board.pump).tries:f32 = 00 00 00 00
+a ff df 00 a4 check 62 08 3b e0
+b ff df 00 a4 check 62 08 3b e0
+lend
+= refused Q43014
+
+retained motor(board.fan).tries:u8 = 00
+a 00 check 0b 21 4b 16
+b 9a check 4c 31 fb 1b
+= value 9a
+= a 9a check 4c 31 fb 1b
+
+retained fly(imu).phase:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff 00 ff 25 00 00 76 93 f9 7f ff ff check 96 1f f6 61
+b ac 00 ff 25 00 00 76 93 f9 7f ff ff check 96 1f f6 61
+= value ff 00 ff 25 00 00 76 93 f9 7f ff ff
+= b ff 00 ff 25 00 00 76 93 f9 7f ff ff check 96 1f f6 61
+
+retained motor(board.fan).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 00 00 00 00 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 00 00 00 00 check 00 00 00 00
+gaps 6 7
+store 0 e3 39 47 ff
+store 4 c1 00
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+= b 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+= a e3 39 47 ff 00 00 00 00 check 98 34 e8 e4
+= b e3 39 47 ff 00 00 00 00 check 98 34 e8 e4
+= a e3 39 47 ff c1 00 00 00 check fb bd 19 2a
+= b e3 39 47 ff c1 00 00 00 check fb bd 19 2a
+
+retained motor(board.pump).tries:u32 = 00 00 00 00
+a 3c 52 00 00 check 81 df 73 a5
+b 3c 52 00 00 check 81 df 73 a5
+= value 00 00 00 00
+= a 00 00 00 00 check 3c 9d 66 3f
+= b 00 00 00 00 check 3c 9d 66 3f
+
+retained main().boots:m<i16> = 00 ce
+a ff ff check ff ff ff ff
+b ff ff check ff ff ff ff
+write ff 8d
+write 68 ff
+= value 00 ce
+= a 00 ce check 36 cc 65 0a
+= b 00 ce check 36 cc 65 0a
+= a ff 8d check 6e 21 94 76
+= b ff 8d check 6e 21 94 76
+= a 68 ff check a3 2d 9f f6
+= b 68 ff check a3 2d 9f f6
+
+retained warmer(st,board.up).hours:i32 = c8 ff 73 00
+a 06 00 ff 34 check 6e 8f 7f ed
+b ff ff 5f 34 check 6e 8f 7f ed
+lend
+= refused Q43014
+
+retained motor(board.fan).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 27 check 69 5d 93 7c
+b c5 check 84 f3 3a c2
+= value 00
+= a 00 check 65 1c 56 b7
+= b 00 check 65 1c 56 b7
+
+retained motor(board.fan).tries:bool = 01
+a 01 check b8 d0 91 c5
+b 01 check b8 d0 91 c5
+= value 01
+= b 01 check b8 d0 91 c5
+
+retained motor(board.fan).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a fd cf 00 ff 92 92 00 00 check 69 fc 68 90
+b fd cf 00 ff 92 92 00 00 check 69 fc 68 90
+gaps 6 7
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+= b 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+
+retained warmer(st,board.up).hours:m<i16> = 00 00
+a ed 6c check 53 ed d7 7d
+b 8e 70 check 53 ed d7 7d
+write ec 61
+write 00 cc
+= value 00 00
+= a 00 00 check ac ff f1 c3
+= b 00 00 check ac ff f1 c3
+= a ec 61 check 82 12 8f 0b
+= b ec 61 check 82 12 8f 0b
+= a 00 cc check 37 71 23 51
+= b 00 cc check 37 71 23 51
+
+retained log(board.can1).serial:m<i16> = 00 00
+a ff 00 check aa 1c 42 86
+b c6 00 check aa 1c 42 86
+write ff 63
+= value ff 00
+= b ff 00 check aa 1c 42 86
+= a ff 63 check 48 2c f9 52
+= b ff 63 check 48 2c f9 52
+
+retained warmer(st,board.up).hours:f32 = 00 00 00 00
+a 00 00 1f ff check b9 78 db 05
+b 00 00 1f ff check b9 78 db 05
+= value 00 00 00 00
+= a 00 00 00 00 check b5 78 3d 67
+= b 00 00 00 00 check b5 78 3d 67
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a ae 54 c9 fc aa b1 c2 ac 76 fc 1f 16 check 15 7d ce 99
+b 13 7b 93 ab 87 2f 46 61 60 a2 04 25 check 15 7d ce 99
+gaps 1 2 3 9 10 11
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check fe 72 3c 68
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check fe 72 3c 68
+
+retained motor(board.fan).tries:bool = 00
+a d4 check cb bd b3 51
+b 82 check 54 3b f0 e7
+write 00
+write 01
+= value 00
+= a 00 check 2e e0 96 b2
+= b 00 check 2e e0 96 b2
+= a 00 check 2e e0 96 b2
+= b 00 check 2e e0 96 b2
+= a 01 check b8 d0 91 c5
+= b 01 check b8 d0 91 c5
+
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 03
+a 03 check 90 ea 62 a3
+b 00 check 90 ea 62 a3
+lend
+= refused Q43014
+
+retained motor(board.fan).tries:m<i16> = 00 00
+a 24 00 check 2b 27 78 2f
+b 7c 00 check 2b 27 78 2f
+= value 7c 00
+= a 7c 00 check 2b 27 78 2f
+
+retained motor(board.fan).tries:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 20 45 85 a8 65 32 6e 77 d2 8b c1 04 check c5 03 83 48
+b 9e e2 56 08 43 98 50 7d a0 ca 52 d2 check 95 28 31 f7
+gaps 1 2 3 9 10 11
+store 8 00
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 56 ed f3 5b
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 56 ed f3 5b
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 56 ed f3 5b
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 56 ed f3 5b
+
+retained fly(imu).height:u32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+= value 00 00 00 00
+= a 00 00 00 00 check 1a 95 92 48
+= b 00 00 00 00 check 1a 95 92 48
+
+retained fly(imu).height:u32 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check 1a 95 92 48
+= b 00 00 00 00 check 1a 95 92 48
+
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 03
+a 02 check 06 da 65 d4
+b 03 check 90 ea 62 a3
+= value 02
+= b 02 check 06 da 65 d4
+
+retained motor(board.pump).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff check ff ff ff ff
+gaps 6 7
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check fd d4 40 c6
+= b 00 00 00 00 00 00 00 00 check fd d4 40 c6
+
+retained fly(imu).phase:bool = 00
+a 79 check 1a 01 9c ae
+b 2f check 65 f3 63 21
+write 00
+= value 00
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+
+retained motor(board.pump).tries:u32 = 00 00 00 00
+a 00 f2 f9 ff check fb 8f 5a 61
+b 00 f2 f9 ff check fb 8f 5a 61
+write 7e ff 00 a7
+= value 00 f2 f9 ff
+= b 00 f2 f9 ff check fb 8f 5a 61
+= a 7e ff 00 a7 check 35 48 ac 42
+= b 7e ff 00 a7 check 35 48 ac 42
+
+retained main().boots:u64 = 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff check ff ff ff ff
+lend
+= refused Q43014
+
+retained log(board.can1).serial:u16 = 00 00
+a 00 ff check 9b 27 25 a5
+b f2 bd check 18 84 7d 1b
+write f3 53
+= value 00 ff
+= b 00 ff check 9b 27 25 a5
+= a f3 53 check 26 7a d4 45
+= b f3 53 check 26 7a d4 45
+
+retained warmer(st,board.up).hours:bool = 00
+a 01 check 4c 24 07 20
+b 01 check 4c 24 07 20
+write 01
+write 00
+= value 00
+= a 00 check f7 68 04 5b
+= b 00 check f7 68 04 5b
+= a 01 check 61 58 03 2c
+= b 01 check 61 58 03 2c
+= a 00 check f7 68 04 5b
+= b 00 check f7 68 04 5b
+
+retained motor(board.pump).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 02 check fc 97 7f af
+b 02 check fc 97 7f af
+write 00
+= value 00
+= a 00 check e2 48 88 8d
+= b 00 check e2 48 88 8d
+= a 00 check e2 48 88 8d
+= b 00 check e2 48 88 8d
+
+retained log(board.can1).serial:bool = 00
+a 01 check 17 fa 17 ac
+b 01 check 17 fa 17 ac
+write 00
+write 00
+= value 01
+= b 01 check 17 fa 17 ac
+= a 00 check 81 ca 10 db
+= b 00 check 81 ca 10 db
+= a 00 check 81 ca 10 db
+= b 00 check 81 ca 10 db
+
+retained fly(imu).height:[6]u16 = ff fb a9 00 00 9a 9d fa 3f ff 00 63
+a f2 d6 6d 00 00 00 00 00 00 ff 89 83 check b7 9a 9a f6
+b f2 d6 6d 00 00 00 00 00 00 ff 89 83 check b7 9a 9a f6
+= value f2 d6 6d 00 00 00 00 00 00 ff 89 83
+= b f2 d6 6d 00 00 00 00 00 00 ff 89 83 check b7 9a 9a f6
+
+retained main().boots:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 86 check b7 ee 2d 18
+b 2b check b7 ee 2d 18
+write 01
+= value 00
+= a 00 check 21 de 2a 6f
+= b 00 check 21 de 2a 6f
+= a 01 check b7 ee 2d 18
+= b 01 check b7 ee 2d 18
+
+retained motor(board.fan).tries:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a 00 3e 00 a1 95 00 91 8d ff 00 1d ff check b8 e1 f6 bd
+b 00 ff 00 00 ff f7 43 8f 00 60 33 bd check 86 36 cd ee
+write c5 c6 00 ff d7 4d d6 db ff 00 ff ff
+= value 00 3e 00 a1 95 00 91 8d ff 00 1d ff
+= b 00 3e 00 a1 95 00 91 8d ff 00 1d ff check b8 e1 f6 bd
+= a c5 c6 00 ff d7 4d d6 db ff 00 ff ff check 8d 12 43 7b
+= b c5 c6 00 ff d7 4d d6 db ff 00 ff ff check 8d 12 43 7b
+
+retained motor(board.fan).tries:u32 = 6e ff d1 36
+a 7f 00 5e 58 check f0 46 7b e6
+b 00 00 ed 88 check 83 e4 21 8a
+= value 00 00 ed 88
+= a 00 00 ed 88 check 83 e4 21 8a
+
+retained motor(board.pump).tries:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 0e 8d c6 ad
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 0e 8d c6 ad
+
+retained motor(board.fan).tries:bool = 00
+a 01 check 1b df 05 a5
+b 01 check b8 d0 91 c5
+write 01
+write 00
+= value 01
+= a 01 check b8 d0 91 c5
+= a 01 check b8 d0 91 c5
+= b 01 check b8 d0 91 c5
+= a 00 check 2e e0 96 b2
+= b 00 check 2e e0 96 b2
+
+retained main().boots:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check f6 23 8f 9b
+b 00 check 21 de 2a 6f
+write 03
+write 00
+= value 00
+= a 00 check 21 de 2a 6f
+= a 03 check 9b 8f 23 f6
+= b 03 check 9b 8f 23 f6
+= a 00 check 21 de 2a 6f
+= b 00 check 21 de 2a 6f
+
+retained main().boots:Odo{km:u32,rest:u16} = 00 ff dd 59 7d 5f 00 b0
+a 00 d8 ff 00 00 ff 00 00 check 6a 0d 52 a7
+b ff ff ff e0 69 00 00 00 check 65 38 97 23
+gaps 6 7
+write ff 6a fa 08 ff 21 7a 62
+write 08 9e 15 00 00 00 ff 3f
+= value ff ff ff e0 69 00 00 00
+= a ff ff ff e0 69 00 00 00 check 65 38 97 23
+= a ff 6a fa 08 ff 21 00 00 check fc ee aa 77
+= b ff 6a fa 08 ff 21 00 00 check fc ee aa 77
+= a 08 9e 15 00 00 00 00 00 check d5 25 dd 22
+= b 08 9e 15 00 00 00 00 00 check d5 25 dd 22
+
+retained main().boots:[6]u16 = ff 00 ff cc 00 00 00 00 ff 9d 00 ff
+a a6 86 68 7c 00 d6 ff f2 ff ff 9a ff check 7f ce cf 06
+b 00 ff a2 ff 2b ab d6 00 51 ff 0a 22 check 7e c3 4d 3b
+= value a6 86 68 7c 00 d6 ff f2 ff ff 9a ff
+= b a6 86 68 7c 00 d6 ff f2 ff ff 9a ff check 7f ce cf 06
+
+retained warmer(st,board.up).hours:u8 = 00
+a a5 check 54 93 58 a0
+b 1e check a4 32 20 08
+= value 1e
+= a 1e check a4 32 20 08
+
+retained main().boots:u32 = 00 ff 00 4e
+a 19 0d 89 c7 check 4e 66 b8 94
+b e5 7e ad 71 check 8c 6c c5 1d
+write 28 a9 00 ff
+write db 00 00 00
+= value 00 ff 00 4e
+= a 00 ff 00 4e check 21 ba e4 86
+= b 00 ff 00 4e check 21 ba e4 86
+= a 28 a9 00 ff check e8 ec 35 37
+= b 28 a9 00 ff check e8 ec 35 37
+= a db 00 00 00 check c3 dc 4d 58
+= b db 00 00 00 check c3 dc 4d 58
+
+retained motor(board.pump).tries:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a 17 47 92 ff b1 ff 00 40 51 8e 57 eb check 7f 43 a6 83
+b 17 47 92 ff b1 ff 00 40 51 8e 57 eb check 7f 43 a6 83
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 0e 8d c6 ad
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 0e 8d c6 ad
+
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 08 51 d4 7b
+b 01 check 08 51 d4 7b
+= value 00
+= b 00 check 08 51 d4 7b
+
+retained fly(imu).height:m<i16> = 10 b1
+a 00 ff check de 3b 51 99
+b 00 ff check de 3b 51 99
+write ff 56
+= value 10 b1
+= a 10 b1 check bb 49 27 81
+= b 10 b1 check bb 49 27 81
+= a ff 56 check 43 d1 af 66
+= b ff 56 check 43 d1 af 66
+
+retained motor(board.fan).tries:u32 = 00 00 00 00
+a 6c a1 d4 32 check 98 0a 2f 40
+b be 7b d3 4f check 98 0a 2f 40
+= value 00 00 00 00
+= a 00 00 00 00 check 30 62 92 82
+= b 00 00 00 00 check 30 62 92 82
+
+retained motor(board.pump).tries:u8 = 00
+a 30 check 9e b3 3a 3b
+b 30 check 9e b3 3a 3b
+= value 30
+= b 30 check 9e b3 3a 3b
+
+retained motor(board.fan).tries:Trim{at:u8,k:i32,on:bool} = ff 00 00 8b ff 99 00 d2 0e 1b ea ff
+a ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+gaps 1 2 3 9 10 11
+= value ff 00 00 00 ff 99 00 d2 0e 00 00 00
+= a ff 00 00 00 ff 99 00 d2 0e 00 00 00 check 30 f2 1b 22
+= b ff 00 00 00 ff 99 00 d2 0e 00 00 00 check 30 f2 1b 22
+
+retained fly(imu).height:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 00 00 00 00 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 00 00 00 00 check 00 00 00 00
+gaps 6 7
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check f9 c8 9f 19
+= b 00 00 00 00 00 00 00 00 check f9 c8 9f 19
+
+retained log(board.can1).serial:u8 = 00
+a 10 check 9b a0 03 e7
+b dd check ea bd 75 7e
+write 00
+write 80
+= value dd
+= a dd check ea bd 75 7e
+= a 00 check 83 13 17 86
+= b 00 check 83 13 17 86
+= a 80 check a3 90 af 6b
+= b 80 check a3 90 af 6b
+
+retained motor(board.pump).tries:bool = 01
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+write 01
+= value 01
+= a 01 check 5e 6d c6 a1
+= b 01 check 5e 6d c6 a1
+= a 01 check 5e 6d c6 a1
+= b 01 check 5e 6d c6 a1
+
+retained warmer(st,board.up).hours:f32 = 00 00 00 00
+a 00 ff 00 00 check f1 eb dc 9f
+b 63 0c c4 e6 check 3b 8c 4b a1
+write ff 2d f0 dd
+write a6 ff 00 fd
+lend
+= refused Q43014
+
+retained motor(board.pump).tries:bool = 00
+a 00 check 74 f7 05 9c
+b 00 check 74 f7 05 9c
+write 00
+write 00
+lend
+= refused Q43014
+
+retained fly(imu).phase:bool = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+= value 00
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+
+retained fly(imu).phase:u32 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check fc 57 bc 0a
+= b 00 00 00 00 check fc 57 bc 0a
+
+retained main().boots:u16 = ff ec
+a ff ff check ff ff ff ff
+b ff ff check ff ff ff ff
+write de 00
+write ff 8d
+= value ff ec
+= a ff ec check 7f d0 b7 6f
+= b ff ec check 7f d0 b7 6f
+= a de 00 check cf 6b 94 4a
+= b de 00 check cf 6b 94 4a
+= a ff 8d check b1 81 02 55
+= b ff 8d check b1 81 02 55
+
+retained motor(board.fan).tries:[4]u8 = 0f 8b ff 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+= value 0f 8b ff 00
+= a 0f 8b ff 00 check be bc b2 ec
+= b 0f 8b ff 00 check be bc b2 ec
+
+retained motor(board.pump).tries:bool = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+write 00
+= value 00
+= a 00 check c8 5d c1 d6
+= b 00 check c8 5d c1 d6
+= a 00 check c8 5d c1 d6
+= b 00 check c8 5d c1 d6
+
+retained motor(board.pump).tries:u32 = 00 00 00 00
+a 98 bd 00 74 check 42 0a 4a 8b
+b 98 bd 00 74 check 42 0a 4a 8b
+= value 00 00 00 00
+= a 00 00 00 00 check 3c 9d 66 3f
+= b 00 00 00 00 check 3c 9d 66 3f
+
+retained main().boots:u64 = 00 00 00 00 00 00 00 00
+a ff ff 19 30 ff 00 00 ff check 0b ae 02 bc
+b ff ff 19 30 ff 00 00 ff check 0b ae 02 bc
+write 19 b9 1b d6 dc ff cb 26
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check aa 62 0c 2f
+= b 00 00 00 00 00 00 00 00 check aa 62 0c 2f
+= a 19 b9 1b d6 dc ff cb 26 check cc 83 a8 be
+= b 19 b9 1b d6 dc ff cb 26 check cc 83 a8 be
+
+retained warmer(st,board.up).hours:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a ff 00 d6 e4 26 00 00 00 check f5 c6 d3 3c
+b b9 e1 ff ff 29 6f 00 00 check d3 db 98 93
+gaps 6 7
+store 0 31 3b 38 05
+store 4 00 ff
+= value b9 e1 ff ff 29 6f 00 00
+= a b9 e1 ff ff 29 6f 00 00 check d3 db 98 93
+= a 31 3b 38 05 29 6f 00 00 check 47 7f 9c 12
+= b 31 3b 38 05 29 6f 00 00 check 47 7f 9c 12
+= a 31 3b 38 05 00 ff 00 00 check 03 27 b5 32
+= b 31 3b 38 05 00 ff 00 00 check 03 27 b5 32
+
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a ff check ff ff ff ff
+b ff check ff ff ff ff
+write 03
+write 03
+= value 00
+= a 00 check 2a bb 6b 3a
+= b 00 check 2a bb 6b 3a
+= a 03 check 90 ea 62 a3
+= b 03 check 90 ea 62 a3
+= a 03 check 90 ea 62 a3
+= b 03 check 90 ea 62 a3
+
+retained warmer(st,board.up).hours:Trim{at:u8,k:i32,on:bool} = e0 ff 7d 00 00 ee a2 00 00 3a 00 0c
+a 9f 88 4b 7e bd 50 e8 e8 94 1e 26 4d check d4 36 b9 f5
+b eb 8c af 65 fc 7c fb 17 a7 55 fd 98 check bb 32 ce ae
+gaps 1 2 3 9 10 11
+store 4 fb ff ff 34
+store 0 ff
+= value e0 00 00 00 00 ee a2 00 00 00 00 00
+= a e0 00 00 00 00 ee a2 00 00 00 00 00 check d2 72 5d 54
+= b e0 00 00 00 00 ee a2 00 00 00 00 00 check d2 72 5d 54
+= a e0 00 00 00 fb ff ff 34 00 00 00 00 check db e8 44 d3
+= b e0 00 00 00 fb ff ff 34 00 00 00 00 check db e8 44 d3
+= a ff 00 00 00 fb ff ff 34 00 00 00 00 check 56 9a c8 ad
+= b ff 00 00 00 fb ff ff 34 00 00 00 00 check 56 9a c8 ad
+
+retained fly(imu).height:Odo{km:u32,rest:u16} = ff ed 00 00 00 73 c1 00
+a ff 22 89 03 ff 00 00 00 check 1e 01 cd a1
+b ff 22 89 03 ff 00 00 00 check 1e 01 cd a1
+gaps 6 7
+store 4 67 ff
+= value ff ed 00 00 00 73 00 00
+= a ff ed 00 00 00 73 00 00 check c1 df 14 0b
+= b ff ed 00 00 00 73 00 00 check c1 df 14 0b
+= a ff ed 00 00 67 ff 00 00 check 9f f2 ca 45
+= b ff ed 00 00 67 ff 00 00 check 9f f2 ca 45
+
+retained warmer(st,board.up).hours:u8 = 00
+a b7 check e8 29 2a a7
+b b7 check e8 29 2a a7
+write ff
+= value b7
+= b b7 check e8 29 2a a7
+= a ff check 4a e0 2d df
+= b ff check 4a e0 2d df
+
+retained warmer(st,board.up).hours:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff 00 00 ff ff 76 8d 00 cf 00 ff b3 check 48 8e a9 59
+b ff 00 00 ff ff 76 8d 00 cf 00 ff b3 check 48 8e a9 59
+write 38 ff 74 7f f3 ff 00 00 ff ff 00 00
+= value ff 00 00 ff ff 76 8d 00 cf 00 ff b3
+= b ff 00 00 ff ff 76 8d 00 cf 00 ff b3 check 48 8e a9 59
+= a 38 ff 74 7f f3 ff 00 00 ff ff 00 00 check b0 67 a9 99
+= b 38 ff 74 7f f3 ff 00 00 ff ff 00 00 check b0 67 a9 99
+
+retained fly(imu).height:m<i16> = 00 00
+a ff ff check ff ff ff ff
+b ff ff check ff ff ff ff
+= value 00 00
+= a 00 00 check f0 d8 83 77
+= b 00 00 check f0 d8 83 77
+
+retained warmer(st,board.up).hours:u32 = ff 00 82 fd
+a 82 f9 6e ff check f4 d8 b5 31
+b 00 ff ff ff check f4 d8 b5 31
+= value 00 ff ff ff
+= a 00 ff ff ff check f4 d8 b5 31
+
+retained warmer(st,board.up).hours:u64 = ff f3 fe 00 87 ff ff ff
+a d8 4d 6d ff 1a 93 7b 56 check af a3 2c e8
+b d8 4d 6d ff 1a 93 7b 56 check af a3 2c e8
+= value ff f3 fe 00 87 ff ff ff
+= a ff f3 fe 00 87 ff ff ff check 46 02 66 66
+= b ff f3 fe 00 87 ff ff ff check 46 02 66 66
+
+retained motor(board.pump).tries:f32 = 00 00 00 1e
+a 00 25 ff 1c check d0 f3 3e 59
+b 93 1e ff 81 check 9b 95 86 d9
+write 00 cc ff 76
+= value 93 1e ff 81
+= a 93 1e ff 81 check 9b 95 86 d9
+= a 00 cc ff 76 check 30 5d a7 db
+= b 00 cc ff 76 check 30 5d a7 db
+
+retained fly(imu).height:u64 = 00 00 00 00 00 00 00 00
+a dc 00 ff ff ff ff ff ff check ed db ba eb
+b dc 00 ff ff ff ff ff ff check ed db ba eb
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 08 81 7b 4b
+= b 00 00 00 00 00 00 00 00 check 08 81 7b 4b
+
+retained fly(imu).height:[4]u8 = 00 00 00 00
+a 00 ed f0 ea check bc 02 17 11
+b 00 ed f0 ea check bc 02 17 11
+store 2 39
+write 9e 60 ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check 6c c4 27 86
+= b 00 00 00 00 check 6c c4 27 86
+= a 00 00 39 00 check d6 49 a3 88
+= b 00 00 39 00 check d6 49 a3 88
+= a 9e 60 ff ff check 24 8b 49 2d
+= b 9e 60 ff ff check 24 8b 49 2d
+
+retained fly(imu).phase:u8 = 00
+a 6b check 94 d7 a1 6b
+b 6b check 94 d7 a1 6b
+= value 00
+= a 00 check d8 c3 c3 8e
+= b 00 check d8 c3 c3 8e
+
+retained motor(board.pump).tries:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 00 00 00 00 a5 ff 00 7a ff 00 00 00 check 4d f9 4a 40
+b 00 00 00 00 a5 ff 00 7a ff 00 00 00 check 4d f9 4a 40
+gaps 1 2 3 9 10 11
+write f6 00 ff 47 8d 5c 7d 35 00 00 ff a9
+write 40 07 00 ff f8 24 f6 ff 3d 20 00 ff
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 81 25 15 28
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 81 25 15 28
+= a f6 00 00 00 8d 5c 7d 35 00 00 00 00 check 54 54 93 71
+= b f6 00 00 00 8d 5c 7d 35 00 00 00 00 check 54 54 93 71
+= a 40 00 00 00 f8 24 f6 ff 3d 00 00 00 check f5 9d e4 04
+= b 40 00 00 00 f8 24 f6 ff 3d 00 00 00 check f5 9d e4 04
+
+retained fly(imu).height:bool = 00
+a f3 check da 14 00 57
+b 8b check da 14 00 57
+write 00
+= value 00
+= a 00 check da 14 00 57
+= b 00 check da 14 00 57
+= a 00 check da 14 00 57
+= b 00 check da 14 00 57
+
+retained main().boots:i32 = 00 00 00 00
+a 48 ff 7b 6e check bc bc 9f 8f
+b 40 ff ff 54 check ae 10 c8 d3
+= value 48 ff 7b 6e
+= b 48 ff 7b 6e check bc bc 9f 8f
+
+retained warmer(st,board.up).hours:[4]u8 = 00 00 00 00
+a 95 1e a3 5e check d9 20 d1 c8
+b ce 71 c3 dc check b9 42 5a 6d
+write 54 6f ed 9c
+write d6 00 00 a5
+= value 00 00 00 00
+= a 00 00 00 00 check 94 ab 4e e4
+= b 00 00 00 00 check 94 ab 4e e4
+= a 54 6f ed 9c check b2 ed c3 f1
+= b 54 6f ed 9c check b2 ed c3 f1
+= a d6 00 00 a5 check b6 1a cd 41
+= b d6 00 00 a5 check b6 1a cd 41
+
+retained fly(imu).phase:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 00 ff 00 ff 00 00 00 00 check de 58 0d 7f
+b ff ff 00 ff 00 00 00 00 check de 58 0d 7f
+gaps 6 7
+write ff ff ff bd 00 1a ff 5c
+= value 00 ff 00 ff 00 00 00 00
+= b 00 ff 00 ff 00 00 00 00 check de 58 0d 7f
+= a ff ff ff bd 00 1a 00 00 check 7b d8 00 8e
+= b ff ff ff bd 00 1a 00 00 check 7b d8 00 8e
+
+retained fly(imu).height:u16 = 00 00
+a 6a 00 check 60 95 25 9b
+b 00 00 check 60 95 25 9b
+= value 6a 00
+= b 6a 00 check 60 95 25 9b
+
+retained fly(imu).phase:u16 = ff ff
+a 72 75 check 04 79 b9 7a
+b 4c 05 check 04 79 b9 7a
+write 00 18
+write 50 ff
+= value ff ff
+= a ff ff check 76 84 9d e9
+= b ff ff check 76 84 9d e9
+= a 00 18 check df 0e d7 44
+= b 00 18 check df 0e d7 44
+= a 50 ff check 50 24 02 c0
+= b 50 ff check 50 24 02 c0
+
+retained warmer(st,board.up).hours:[4]u8 = 92 7e 1d 00
+a 00 00 a8 72 check 3c 9b 8d 65
+b 00 1e 00 00 check ee 25 f6 f2
+store 1 5a
+= value 00 1e 00 00
+= a 00 1e 00 00 check ee 25 f6 f2
+= a 00 5a 00 00 check f2 00 65 85
+= b 00 5a 00 00 check f2 00 65 85
+
+retained motor(board.fan).tries:u32 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+write ff 00 32 ff
+= value 00 00 00 00
+= a 00 00 00 00 check 30 62 92 82
+= b 00 00 00 00 check 30 62 92 82
+= a ff 00 32 ff check 3d df e5 9c
+= b ff 00 32 ff check 3d df e5 9c
+
+retained motor(board.fan).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a b6 d3 ad 61 4d dc 2c 50 check a8 2d 79 05
+b 59 33 90 c0 9a 5a 02 f7 check a8 2d 79 05
+gaps 6 7
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+= b 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+
+retained main().boots:i32 = 00 00 00 00
+a 00 a1 d6 58 check 7d 1c e1 08
+b 64 b0 94 58 check 7d 1c e1 08
+write 2e 9d ff 00
+write 00 90 00 00
+= value 64 b0 94 58
+= a 64 b0 94 58 check 7d 1c e1 08
+= a 2e 9d ff 00 check 3d 1a 64 2f
+= b 2e 9d ff 00 check 3d 1a 64 2f
+= a 00 90 00 00 check 11 ac 75 f4
+= b 00 90 00 00 check 11 ac 75 f4
+
+retained warmer(st,board.up).hours:bool = 00
+a 00 check 2e e0 96 b2
+b 00 check 2e e0 96 b2
+= value 00
+= a 00 check f7 68 04 5b
+= b 00 check f7 68 04 5b
+
+retained fly(imu).height:f32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+lend
+= refused Q43014
+
+retained fly(imu).height:bool = 00
+a 01 check 4c 24 07 20
+b 01 check 4c 24 07 20
+= value 01
+= b 01 check 4c 24 07 20
+
+retained motor(board.pump).tries:[4]u8 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check 8e b8 22 4b
+= b 00 00 00 00 check 8e b8 22 4b
+
+retained fly(imu).phase:bool = 00
+a 00 check 1e 94 8c 04
+b 00 check 1e 94 8c 04
+write 00
+= value 00
+= b 00 check 1e 94 8c 04
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+
+retained warmer(st,board.up).hours:f32 = 00 00 00 00
+a ce 00 cd e4 check e2 6e 9c 28
+b ff e6 d5 30 check a0 d3 c1 ce
+= value ce 00 cd e4
+= b ce 00 cd e4 check e2 6e 9c 28
+
+retained warmer(st,board.up).hours:i32 = 00 00 00 00
+a e3 ff dd 6b check e5 d1 d1 05
+b 00 ff a4 ff check d1 aa 84 c8
+= value e3 ff dd 6b
+= b e3 ff dd 6b check e5 d1 d1 05
+
+retained log(board.can1).serial:bool = 00
+a 01 check 17 fa 17 ac
+b 01 check 17 fa 17 ac
+write 01
+= value 01
+= b 01 check 17 fa 17 ac
+= a 01 check 17 fa 17 ac
+= b 01 check 17 fa 17 ac
+
+retained main().boots:u64 = 00 00 00 00 00 00 00 00
+a 9a 9e 0c 50 f0 9e 5f dc check dc 03 9f 2b
+b 5e 9b ea e4 bc 46 25 e2 check dc 03 9f 2b
+lend
+= refused Q43014
+
+retained motor(board.fan).tries:[4]u8 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+write 2d e0 3e 55
+write 00 00 ff c5
+= value 00 00 00 00
+= a 00 00 00 00 check fb a5 95 ca
+= b 00 00 00 00 check fb a5 95 ca
+= a 2d e0 3e 55 check be bc eb 6b
+= b 2d e0 3e 55 check be bc eb 6b
+= a 00 00 ff c5 check b6 6e bf b2
+= b 00 00 ff c5 check b6 6e bf b2
+
+retained main().boots:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a f7 94 3f 43 bd 30 8b bc check 80 f9 24 e9
+b 79 e5 80 68 e9 01 34 37 check 80 f9 24 e9
+gaps 6 7
+store 0 45 5e 03 04
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 29 a0 d4 1d
+= b 00 00 00 00 00 00 00 00 check 29 a0 d4 1d
+= a 45 5e 03 04 00 00 00 00 check 24 2a 57 7c
+= b 45 5e 03 04 00 00 00 00 check 24 2a 57 7c
+
+retained main().boots:i32 = ff ff d1 b0
+a a6 9e 00 70 check 5e 43 5b 8e
+b 3e 00 55 70 check 5e 43 5b 8e
+write 73 2c f3 00
+write 00 00 9d ff
+= value 3e 00 55 70
+= a 3e 00 55 70 check 5e 43 5b 8e
+= a 73 2c f3 00 check 69 16 2a 7e
+= b 73 2c f3 00 check 69 16 2a 7e
+= a 00 00 9d ff check 3b 0f 8b e0
+= b 00 00 9d ff check 3b 0f 8b e0
+
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 9b 8f 23 f6
+b 03 check 9b 8f 23 f6
+lend
+= refused Q43014
+
+retained motor(board.pump).tries:u32 = ff 26 36 11
+a 0d 24 f5 dd check 4c 10 e1 63
+b 0d 24 f5 dd check 4c 10 e1 63
+write b0 82 ff a9
+write 9e 07 00 99
+= value 0d 24 f5 dd
+= b 0d 24 f5 dd check 4c 10 e1 63
+= a b0 82 ff a9 check 76 fa 8b fc
+= b b0 82 ff a9 check 76 fa 8b fc
+= a 9e 07 00 99 check ce 36 65 ee
+= b 9e 07 00 99 check ce 36 65 ee
+
+retained main().boots:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 9b 8f 23 f6
+b 03 check 9b 8f 23 f6
+= value 03
+= b 03 check 9b 8f 23 f6
+
+retained motor(board.pump).tries:bool = 00
+a 01 check 5e 6d c6 a1
+b 00 check c8 5d c1 d6
+= value 01
+= b 01 check 5e 6d c6 a1
+
+retained motor(board.pump).tries:bool = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+= value 00
+= a 00 check c8 5d c1 d6
+= b 00 check c8 5d c1 d6
+
+retained fly(imu).height:u16 = 00 00
+a ff ea check 59 e0 cc d7
+b bd ff check 35 29 5e 78
+write 26 27
+write ff 36
+= value ff ea
+= b ff ea check 59 e0 cc d7
+= a 26 27 check 02 20 e3 62
+= b 26 27 check 02 20 e3 62
+= a ff 36 check a6 7e a9 58
+= b ff 36 check a6 7e a9 58
+
+retained motor(board.pump).tries:i32 = 00 00 00 00
+a 55 00 a0 ff check 72 c7 ce e0
+b bb e4 c6 00 check a9 aa 20 66
+= value 55 00 a0 ff
+= b 55 00 a0 ff check 72 c7 ce e0
+
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a ff check ff ff ff ff
+b ff check ff ff ff ff
+lend
+= refused Q43014
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+gaps 1 2 3 9 10 11
+write ff 1b ff 8f 00 00 5b 95 ff 34 e8 f1
+write ff 6c ff a9 11 e8 ff ff ad a1 66 00
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check fe 72 3c 68
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check fe 72 3c 68
+= a ff 00 00 00 00 00 5b 95 ff 00 00 00 check 3e 55 8f ff
+= b ff 00 00 00 00 00 5b 95 ff 00 00 00 check 3e 55 8f ff
+= a ff 00 00 00 11 e8 ff ff ad 00 00 00 check c6 77 da 4f
+= b ff 00 00 00 11 e8 ff ff ad 00 00 00 check c6 77 da 4f
+
+retained main().boots:[4]u8 = 00 00 00 00
+a ac ff ff 00 check 6a e9 94 5c
+b ac ff ff 00 check 6a e9 94 5c
+store 1 ff
+= value 00 00 00 00
+= a 00 00 00 00 check 3d bf 24 a1
+= b 00 00 00 00 check 3d bf 24 a1
+= a 00 ff 00 00 check d0 8b bc 1f
+= b 00 ff 00 00 check d0 8b bc 1f
+
+retained motor(board.pump).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 8f b9 ac 18
+b 00 check 8f b9 ac 18
+= value 00
+= a 00 check e2 48 88 8d
+= b 00 check e2 48 88 8d
+
+retained warmer(st,board.up).hours:m<i16> = 00 00
+a 00 00 check ac ff f1 c3
+b 00 00 check ac ff f1 c3
+write fc 87
+= value 00 00
+= b 00 00 check ac ff f1 c3
+= a fc 87 check 9e 47 24 08
+= b fc 87 check 9e 47 24 08
+
+retained fly(imu).phase:u32 = 36 af 7a 77
+a 00 ff 33 81 check 97 b5 f0 da
+b 00 ff 33 81 check 97 b5 f0 da
+= value 00 ff 33 81
+= b 00 ff 33 81 check 97 b5 f0 da
+
+retained motor(board.fan).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 32 b0 ef a6 1a 85 21 b1 check 94 ab 02 8f
+b d2 eb 69 e7 54 77 52 04 check 94 ab 02 8f
+gaps 6 7
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+= b 00 00 00 00 00 00 00 00 check c3 0b 75 0c
+
+retained motor(board.pump).tries:[6]u16 = ff 4c ff ff 00 59 ff 83 4b 00 ff c7
+a ff 00 8d 95 b7 00 d6 f1 c0 c1 93 25 check 44 74 7d 44
+b 5f 00 00 00 6d 5f 76 5f bc 40 68 ff check 41 a0 7a bd
+write 00 ef 00 ff b7 00 8e 3d 4e ff ff 44
+store 0 00 a9
+= value 5f 00 00 00 6d 5f 76 5f bc 40 68 ff
+= a 5f 00 00 00 6d 5f 76 5f bc 40 68 ff check 41 a0 7a bd
+= a 00 ef 00 ff b7 00 8e 3d 4e ff ff 44 check 1d 63 ba d6
+= b 00 ef 00 ff b7 00 8e 3d 4e ff ff 44 check 1d 63 ba d6
+= a 00 a9 00 ff b7 00 8e 3d 4e ff ff 44 check b1 b0 47 e8
+= b 00 a9 00 ff b7 00 8e 3d 4e ff ff 44 check b1 b0 47 e8
+
+retained motor(board.pump).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check d0 f6 71 41
+b 00 check d0 f6 71 41
+= value 00
+= a 00 check e2 48 88 8d
+= b 00 check e2 48 88 8d
+
+retained motor(board.fan).tries:i32 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check 8a 94 ec 22
+= b 00 00 00 00 check 8a 94 ec 22
+
+retained motor(board.pump).tries:u8 = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+= value 00
+= a 00 check 32 83 e3 1d
+= b 00 check 32 83 e3 1d
+
+retained fly(imu).height:[4]u8 = 00 00 00 00
+a 8f 6b 5d 80 check 89 fd 51 32
+b 1f ff ff 00 check 3a 4a e1 a3
+= value 1f ff ff 00
+= a 1f ff ff 00 check 3a 4a e1 a3
+
+retained motor(board.fan).tries:u64 = 00 00 00 00 00 00 00 00
+a 9d 00 ff 15 4f 00 6e 00 check f5 9c 86 8f
+b 9d 00 ff 15 4f 00 6e 00 check f5 9c 86 8f
+= value 9d 00 ff 15 4f 00 6e 00
+= b 9d 00 ff 15 4f 00 6e 00 check f5 9c 86 8f
+
+retained motor(board.fan).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 3f check 3c 99 4b d7
+b 6d check 5a 96 a8 b4
+lend
+= refused Q43014
+
+retained fly(imu).phase:f32 = 00 00 00 00
+a ff ff 00 a3 check 2d 24 e6 fb
+b ff ff 00 a3 check 2d 24 e6 fb
+write b5 69 ff dd
+write 00 63 f0 71
+= value 00 00 00 00
+= a 00 00 00 00 check af d1 8a 5c
+= b 00 00 00 00 check af d1 8a 5c
+= a b5 69 ff dd check b3 cc 66 5a
+= b b5 69 ff dd check b3 cc 66 5a
+= a 00 63 f0 71 check c1 04 a5 25
+= b 00 63 f0 71 check c1 04 a5 25
+
+retained fly(imu).height:u8 = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+write 34
+= value 00
+= a 00 check 7e ec 31 28
+= b 00 check 7e ec 31 28
+= a 34 check cb 18 85 09
+= b 34 check cb 18 85 09
+
+retained log(board.can1).serial:f32 = 00 00 00 00
+a ff ff 36 70 check a9 46 4c 69
+b ff ff 36 70 check a9 46 4c 69
+= value 00 00 00 00
+= a 00 00 00 00 check 15 e4 80 26
+= b 00 00 00 00 check 15 e4 80 26
+
+retained motor(board.fan).tries:i32 = 00 00 00 00
+a ff dd 6b 44 check fd 03 00 8e
+b ff dd 6b 44 check fd 03 00 8e
+= value ff dd 6b 44
+= b ff dd 6b 44 check fd 03 00 8e
+
+retained motor(board.pump).tries:u8 = 00
+a 87 check b1 95 3f 6e
+b f5 check a1 85 34 d0
+= value 87
+= b 87 check b1 95 3f 6e
+
+retained motor(board.fan).tries:i32 = 00 00 00 00
+a 2a bb 00 00 check 88 58 9b 5b
+b 2a bb 00 00 check 88 58 9b 5b
+= value 00 00 00 00
+= a 00 00 00 00 check 8a 94 ec 22
+= b 00 00 00 00 check 8a 94 ec 22
+
+retained motor(board.pump).tries:u8 = 00
+a 00 check 39 0e 22 e1
+b 00 check 39 0e 22 e1
+= value 00
+= a 00 check 32 83 e3 1d
+= b 00 check 32 83 e3 1d
+
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check b2 00 dd e2
+b 03 check b2 00 dd e2
+write 03
+write 00
+= value 03
+= b 03 check b2 00 dd e2
+= a 03 check b2 00 dd e2
+= b 03 check b2 00 dd e2
+= a 00 check 08 51 d4 7b
+= b 00 check 08 51 d4 7b
+
+retained motor(board.pump).tries:[4]u8 = 00 00 00 00
+a 69 ab f3 00 check c2 c9 fb 57
+b 69 ab f3 00 check c2 c9 fb 57
+= value 00 00 00 00
+= a 00 00 00 00 check 8e b8 22 4b
+= b 00 00 00 00 check 8e b8 22 4b
+
+retained motor(board.fan).tries:m<i16> = 00 00
+a 67 c6 check 2a d8 dc cc
+b 67 c6 check 2a d8 dc cc
+= value 00 00
+= a 00 00 check d1 11 f2 ac
+= b 00 00 check d1 11 f2 ac
+
+retained fly(imu).phase:[4]u8 = b3 00 ff 9a
+a e4 ea 24 27 check ab 92 cc 86
+b bb 9f 1e 35 check 22 45 cd 0d
+write 5a 00 ff d7
+store 2 83
+= value b3 00 ff 9a
+= a b3 00 ff 9a check e8 17 50 77
+= b b3 00 ff 9a check e8 17 50 77
+= a 5a 00 ff d7 check 77 24 4a d4
+= b 5a 00 ff d7 check 77 24 4a d4
+= a 5a 00 83 d7 check 8d 12 c0 57
+= b 5a 00 83 d7 check 8d 12 c0 57
+
+retained main().boots:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 37 be 0b 4b
+b 03 check 9b 8f 23 f6
+write 03
+write 01
+= value 03
+= a 03 check 9b 8f 23 f6
+= a 03 check 9b 8f 23 f6
+= b 03 check 9b 8f 23 f6
+= a 01 check b7 ee 2d 18
+= b 01 check b7 ee 2d 18
+
+retained fly(imu).height:[4]u8 = ff ff 69 ff
+a ff 3b ff e0 check e6 d7 32 43
+b bb 3b ff e0 check e6 d7 32 43
+write ff 00 a7 ff
+write 3b ff 00 d2
+= value ff 3b ff e0
+= b ff 3b ff e0 check e6 d7 32 43
+= a ff 00 a7 ff check 3e 07 66 94
+= b ff 00 a7 ff check 3e 07 66 94
+= a 3b ff 00 d2 check d9 3c 48 77
+= b 3b ff 00 d2 check d9 3c 48 77
+
+retained motor(board.pump).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 5e 70 72 27 00 00 00 00 check fc ba 8f 5f
+b 26 70 72 27 00 00 00 00 check fc ba 8f 5f
+gaps 6 7
+store 0 ff 74 99 ff
+= value 5e 70 72 27 00 00 00 00
+= b 5e 70 72 27 00 00 00 00 check fc ba 8f 5f
+= a ff 74 99 ff 00 00 00 00 check 24 a6 21 08
+= b ff 74 99 ff 00 00 00 00 check 24 a6 21 08
+
+retained motor(board.pump).tries:u8 = 00
+a 09 check a5 a6 aa 85
+b 09 check a5 a6 aa 85
+write 00
+= value 00
+= a 00 check 32 83 e3 1d
+= b 00 check 32 83 e3 1d
+= a 00 check 32 83 e3 1d
+= b 00 check 32 83 e3 1d
+
+retained motor(board.pump).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a ed de 11 db 4c ef 9e 51 check 85 2c 24 80
+b fe 8f 38 a6 c7 83 b3 4f check 85 2c 24 80
+gaps 6 7
+store 0 00 00 a2 87
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check fd d4 40 c6
+= b 00 00 00 00 00 00 00 00 check fd d4 40 c6
+= a 00 00 a2 87 00 00 00 00 check 9a 08 52 91
+= b 00 00 a2 87 00 00 00 00 check 9a 08 52 91
+
+retained main().boots:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 9b 8f 23 f6
+b 00 check 9b 8f 23 f6
+write 00
+= value 03
+= b 03 check 9b 8f 23 f6
+= a 00 check 21 de 2a 6f
+= b 00 check 21 de 2a 6f
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 2f 00 00 00 cb 8b aa ff cf 00 00 00 check b8 72 a2 1f
+b 3a 00 00 00 de ff ff d9 a6 00 00 00 check b8 72 a2 1f
+gaps 1 2 3 9 10 11
+write 37 c4 45 8d 13 1d 71 6e ff 10 ff ff
+store 4 01 6c 00 9f
+= value 3a 00 00 00 de ff ff d9 a6 00 00 00
+= a 3a 00 00 00 de ff ff d9 a6 00 00 00 check b8 72 a2 1f
+= a 37 00 00 00 13 1d 71 6e ff 00 00 00 check 0a 77 c9 c4
+= b 37 00 00 00 13 1d 71 6e ff 00 00 00 check 0a 77 c9 c4
+= a 37 00 00 00 01 6c 00 9f ff 00 00 00 check 4a 3d 62 05
+= b 37 00 00 00 01 6c 00 9f ff 00 00 00 check 4a 3d 62 05
+
+retained warmer(st,board.up).hours:i32 = 00 00 00 00
+a 83 ff 00 ff check c3 99 ac ec
+b b5 ff 9d ff check c3 99 ac ec
+= value b5 ff 9d ff
+= a b5 ff 9d ff check c3 99 ac ec
+
+retained motor(board.pump).tries:u16 = 00 00
+a 60 ff check 75 db 09 cd
+b 60 ff check 75 db 09 cd
+= value 60 ff
+= b 60 ff check 75 db 09 cd
+
+retained motor(board.pump).tries:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 00 00 00 00 ff e2 00 00 check c2 d6 23 b2
+b b9 ff 00 00 d3 e9 00 00 check 19 ae 1d 0f
+gaps 6 7
+write 00 ff 96 ff 47 c5 ff 00
+= value 00 00 00 00 ff e2 00 00
+= b 00 00 00 00 ff e2 00 00 check c2 d6 23 b2
+= a 00 ff 96 ff 47 c5 00 00 check 30 98 8a c4
+= b 00 ff 96 ff 47 c5 00 00 check 30 98 8a c4
+
+retained fly(imu).height:bool = 00
+a ff check ff ff ff ff
+b ff check ff ff ff ff
+write 01
+lend
+= refused Q43014
+
+retained fly(imu).height:Trim{at:u8,k:i32,on:bool} = 56 00 00 ff 12 00 6c 03 f9 0f 83 00
+a ff 00 00 00 ff ff 00 00 00 00 00 00 check 59 9c 37 ae
+b ff 00 00 00 ff ff 00 00 00 00 00 00 check 59 9c 37 ae
+gaps 1 2 3 9 10 11
+= value 56 00 00 00 12 00 6c 03 f9 00 00 00
+= a 56 00 00 00 12 00 6c 03 f9 00 00 00 check d9 a8 2e ce
+= b 56 00 00 00 12 00 6c 03 f9 00 00 00 check d9 a8 2e ce
+
+retained motor(board.pump).tries:u64 = 00 00 00 00 00 00 00 00
+a 00 ff 08 00 50 b6 ff ff check 59 8f 55 5d
+b 73 ff 9e 00 5d 2f ff ff check 59 8f 55 5d
+write f1 8f 25 00 00 32 00 00
+= value 73 ff 9e 00 5d 2f ff ff
+= a 73 ff 9e 00 5d 2f ff ff check 59 8f 55 5d
+= a f1 8f 25 00 00 32 00 00 check c0 cb 91 43
+= b f1 8f 25 00 00 32 00 00 check c0 cb 91 43
+
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 37 be 0b 4b
+b 00 check 2a bb 6b 3a
+= value 00
+= a 00 check 2a bb 6b 3a
+
+retained motor(board.fan).tries:f32 = 00 00 00 00
+a 08 21 61 84 check 34 4f f9 8c
+b ea 0f c9 ac check 25 ee a1 df
+write 68 f9 1e 00
+= value 00 00 00 00
+= a 00 00 00 00 check 63 e4 a4 d4
+= b 00 00 00 00 check 63 e4 a4 d4
+= a 68 f9 1e 00 check 0f 4c 62 44
+= b 68 f9 1e 00 check 0f 4c 62 44
+
+retained main().boots:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 00 30 ff 00 ff 51 00 00 check c1 ec 08 e2
+b ff 30 ff 00 ff 51 00 00 check c1 ec 08 e2
+gaps 6 7
+store 0 12 14 00 6c
+store 0 00 3c 26 cc
+= value 00 30 ff 00 ff 51 00 00
+= b 00 30 ff 00 ff 51 00 00 check c1 ec 08 e2
+= a 12 14 00 6c ff 51 00 00 check 98 f6 62 5f
+= b 12 14 00 6c ff 51 00 00 check 98 f6 62 5f
+= a 00 3c 26 cc ff 51 00 00 check 88 ce 7c 3c
+= b 00 3c 26 cc ff 51 00 00 check 88 ce 7c 3c
+
+retained motor(board.fan).tries:bool = 00
+a 01 check 1b df 05 a5
+b 00 check 2e e0 96 b2
+= value 00
+= a 00 check 2e e0 96 b2
+
+retained warmer(st,board.up).hours:[4]u8 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+write 3f ff ff 00
+= value 00 00 00 00
+= a 00 00 00 00 check 94 ab 4e e4
+= b 00 00 00 00 check 94 ab 4e e4
+= a 3f ff ff 00 check fc 8a ba 61
+= b 3f ff ff 00 check fc 8a ba 61
+
+retained fly(imu).phase:u32 = 00 ac 75 fe
+a ff 79 00 ff check 5f ed 9b a2
+b ff 79 00 ff check 5f ed 9b a2
+= value ff 79 00 ff
+= b ff 79 00 ff check 5f ed 9b a2
+
+retained motor(board.pump).tries:Phase{pad=0,boost=1,coast=2,down=3} = 01
+a 7d check 83 24 92 39
+b 19 check 84 fa 77 b6
+write 03
+= value 01
+= a 01 check 74 78 8f fa
+= b 01 check 74 78 8f fa
+= a 03 check 58 19 81 14
+= b 03 check 58 19 81 14
+
+retained main().boots:i32 = 7c ff c6 e4
+a ff 82 ff 95 check 26 93 47 47
+b bf 3f 3b dd check d1 a9 90 a7
+= value bf 3f 3b dd
+= a bf 3f 3b dd check d1 a9 90 a7
+
+retained motor(board.pump).tries:i32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+= value 00 00 00 00
+= a 00 00 00 00 check 86 6b 18 9f
+= b 00 00 00 00 check 86 6b 18 9f
+
+retained fly(imu).height:m<i16> = 00 00
+a 00 00 check 00 00 00 00
+b 00 00 check 00 00 00 00
+= value 00 00
+= a 00 00 check f0 d8 83 77
+= b 00 00 check f0 d8 83 77
+
+retained motor(board.pump).tries:f32 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check 6f 1b 50 69
+= b 00 00 00 00 check 6f 1b 50 69
+
+retained warmer(st,board.up).hours:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a 12 28 8d e3 bd c1 00 16 db ff 5a 3d check 3c 12 b4 91
+b 6d 61 15 5a 00 11 bd ff a8 35 00 00 check 15 15 fa c4
+write ff c8 82 70 00 8f 92 00 00 ff 5b 00
+= value 12 28 8d e3 bd c1 00 16 db ff 5a 3d
+= b 12 28 8d e3 bd c1 00 16 db ff 5a 3d check 3c 12 b4 91
+= a ff c8 82 70 00 8f 92 00 00 ff 5b 00 check 1b cd 47 34
+= b ff c8 82 70 00 8f 92 00 00 ff 5b 00 check 1b cd 47 34
+
+retained fly(imu).phase:u8 = 00
+a 0c check d8 c3 c3 8e
+b 44 check d8 c3 c3 8e
+write ff
+= value 00
+= a 00 check d8 c3 c3 8e
+= b 00 check d8 c3 c3 8e
+= a ff check 55 2c c1 a3
+= b ff check 55 2c c1 a3
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 7e 00 00 00 6b 00 ff 53 00 00 00 00 check b3 b1 82 2e
+b d5 00 00 00 13 13 a7 b6 66 00 00 00 check a4 f4 f2 8d
+gaps 1 2 3 9 10 11
+store 8 7f
+= value d5 00 00 00 13 13 a7 b6 66 00 00 00
+= a d5 00 00 00 13 13 a7 b6 66 00 00 00 check a4 f4 f2 8d
+= a d5 00 00 00 13 13 a7 b6 7f 00 00 00 check b1 ec e3 a0
+= b d5 00 00 00 13 13 a7 b6 7f 00 00 00 check b1 ec e3 a0
+
+retained fly(imu).phase:f32 = 00 00 00 00
+a 00 00 ff 83 check 8b cb 31 33
+b 00 00 ff 83 check 8b cb 31 33
+write 4e ea d7 d9
+= value 00 00 00 00
+= a 00 00 00 00 check af d1 8a 5c
+= b 00 00 00 00 check af d1 8a 5c
+= a 4e ea d7 d9 check 7f 92 42 b2
+= b 4e ea d7 d9 check 7f 92 42 b2
+
+retained fly(imu).height:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 83 00 00 00 ff 76 00 00 e0 00 00 00 check 60 92 db 88
+b 83 00 00 00 ff 76 00 00 e0 00 00 00 check 60 92 db 88
+gaps 1 2 3 9 10 11
+= value 83 00 00 00 ff 76 00 00 e0 00 00 00
+= b 83 00 00 00 ff 76 00 00 e0 00 00 00 check 60 92 db 88
+
+retained main().boots:bool = 01
+a 01 check 5f b1 1f 71
+b 01 check 5f b1 1f 71
+write 01
+write 01
+= value 01
+= b 01 check 5f b1 1f 71
+= a 01 check 5f b1 1f 71
+= b 01 check 5f b1 1f 71
+= a 01 check 5f b1 1f 71
+= b 01 check 5f b1 1f 71
+
+retained motor(board.pump).tries:u32 = 00 00 00 00
+a 00 ff ac 00 check 34 5a 4c 83
+b 00 ff ac 00 check 34 5a 4c 83
+= value 00 ff ac 00
+= b 00 ff ac 00 check 34 5a 4c 83
+
+retained fly(imu).height:u8 = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+write ef
+write ff
+= value 00
+= a 00 check 7e ec 31 28
+= b 00 check 7e ec 31 28
+= a ef check 97 13 84 18
+= b ef check 97 13 84 18
+= a ff check f3 03 33 05
+= b ff check f3 03 33 05
+
+retained fly(imu).height:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 9b 00 ff ba d7 46 00 00 check a5 c3 19 1e
+b 9b 00 ff ba d7 46 00 00 check a5 c3 19 1e
+gaps 6 7
+store 4 00 05
+store 0 db ff ff 38
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check f9 c8 9f 19
+= b 00 00 00 00 00 00 00 00 check f9 c8 9f 19
+= a 00 00 00 00 00 05 00 00 check 12 0a 54 1f
+= b 00 00 00 00 00 05 00 00 check 12 0a 54 1f
+= a db ff ff 38 00 05 00 00 check e3 72 80 a3
+= b db ff ff 38 00 05 00 00 check e3 72 80 a3
+
+retained main().boots:u16 = 00 00
+a 84 d8 check a0 63 00 22
+b 27 fe check ec 78 2a 03
+= value 00 00
+= a 00 00 check 5e 83 2f 55
+= b 00 00 check 5e 83 2f 55
+
+retained motor(board.pump).tries:u8 = 00
+a 00 check 32 83 e3 1d
+b 99 check d2 a8 30 94
+= value 00
+= b 00 check 32 83 e3 1d
+
+retained fly(imu).phase:u8 = 00
+a 9d check e6 ca d0 2f
+b 9d check e6 ca d0 2f
+= value 00
+= a 00 check d8 c3 c3 8e
+= b 00 check d8 c3 c3 8e
+
+retained fly(imu).height:u8 = 00
+a 00 check 7e ec 31 28
+b 00 check 7e ec 31 28
+write 00
+write 30
+= value 00
+= b 00 check 7e ec 31 28
+= a 00 check 7e ec 31 28
+= b 00 check 7e ec 31 28
+= a 30 check d2 dc e8 0e
+= b 30 check d2 dc e8 0e
+
+retained fly(imu).phase:bool = 00
+a 59 check 88 a4 8b 73
+b 07 check 88 a4 8b 73
+write 01
+= value 00
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+= a 01 check 88 a4 8b 73
+= b 01 check 88 a4 8b 73
+
+retained fly(imu).phase:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a f3 f4 e9 b6 1b 63 b6 34 b7 cd d6 7f check be 10 e5 2d
+b db 92 f7 ac 37 01 39 13 ed 8e 91 bc check a5 56 a5 31
+gaps 1 2 3 9 10 11
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check f0 8c 1d bd
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check f0 8c 1d bd
+
+retained fly(imu).phase:u64 = 00 00 00 00 00 00 00 00
+a ff 00 ff ff 00 00 f1 00 check 25 b7 8d a6
+b ff 00 ff ff 00 00 f1 00 check 25 b7 8d a6
+write 5e ff 00 ff ff 5d 6d 08
+write d1 00 d6 00 ff 9b 00 f1
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 52 f4 91 b9
+= b 00 00 00 00 00 00 00 00 check 52 f4 91 b9
+= a 5e ff 00 ff ff 5d 6d 08 check d0 be 86 c5
+= b 5e ff 00 ff ff 5d 6d 08 check d0 be 86 c5
+= a d1 00 d6 00 ff 9b 00 f1 check 88 ee b8 52
+= b d1 00 d6 00 ff 9b 00 f1 check 88 ee b8 52
+
+retained fly(imu).phase:u64 = 00 00 00 00 00 00 00 00
+a b6 6f e6 db 00 00 00 6f check 60 dd c3 37
+b b6 6f e6 db 00 00 00 6f check 60 dd c3 37
+= value b6 6f e6 db 00 00 00 6f
+= b b6 6f e6 db 00 00 00 6f check 60 dd c3 37
+
+retained main().boots:u16 = 00 00
+a bb 00 check 52 1e f4 2d
+b ff 54 check c1 eb 0d aa
+= value ff 54
+= a ff 54 check c1 eb 0d aa
+
+retained fly(imu).height:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check d0 f6 71 41
+b 00 check d0 f6 71 41
+= value 00
+= b 00 check d0 f6 71 41
+
+retained main().boots:m<i16> = 00 00
+a 33 ff check 3c a9 d0 af
+b 3f ff check 3c a9 d0 af
+= value 33 ff
+= b 33 ff check 3c a9 d0 af
+
+retained motor(board.fan).tries:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 00 00 00 00 f1 ff 34 ff 91 00 00 00 check 7d 9c 51 8a
+b 00 00 00 00 eb 00 ff ff ff 00 00 00 check d0 be ec 75
+gaps 1 2 3 9 10 11
+= value 00 00 00 00 eb 00 ff ff ff 00 00 00
+= a 00 00 00 00 eb 00 ff ff ff 00 00 00 check d0 be ec 75
+
+retained fly(imu).phase:u32 = 00 00 00 00
+a 00 df 2c c7 check ac 91 a0 9b
+b 00 00 35 ff check c7 7a 8f 85
+= value 00 00 35 ff
+= a 00 00 35 ff check c7 7a 8f 85
+
+retained main().boots:[4]u8 = 00 00 00 00
+a 1a e0 89 ff check e9 14 21 f0
+b 18 b5 ff dd check ad af 5a 9c
+store 0 e6
+= value 1a e0 89 ff
+= b 1a e0 89 ff check e9 14 21 f0
+= a e6 e0 89 ff check f6 bd 91 3c
+= b e6 e0 89 ff check f6 bd 91 3c
+
+retained warmer(st,board.up).hours:u32 = 00 00 00 00
+a 8a b1 60 bc check d0 59 a8 9e
+b ff 46 00 72 check 75 19 12 25
+= value ff 46 00 72
+= a ff 46 00 72 check 75 19 12 25
+
+retained warmer(st,board.up).hours:f32 = 4d ff 15 00
+a 81 da 06 00 check 91 17 2b df
+b 81 da 06 00 check 91 17 2b df
+write d1 00 00 00
+= value 4d ff 15 00
+= a 4d ff 15 00 check ac 2a 6e 87
+= b 4d ff 15 00 check ac 2a 6e 87
+= a d1 00 00 00 check 49 a6 d5 f9
+= b d1 00 00 00 check 49 a6 d5 f9
+
+retained main().boots:f32 = 00 00 00 00
+a ff ff ee 00 check 76 88 4e 5f
+b ff ff ee 00 check 76 88 4e 5f
+write 00 99 00 c9
+= value ff ff ee 00
+= b ff ff ee 00 check 76 88 4e 5f
+= a 00 99 00 c9 check 63 9d 54 ef
+= b 00 99 00 c9 check 63 9d 54 ef
+
+retained warmer(st,board.up).hours:bool = 00
+a 00 check f7 68 04 5b
+b 00 check f7 68 04 5b
+write 00
+= value 00
+= b 00 check f7 68 04 5b
+= a 00 check f7 68 04 5b
+= b 00 check f7 68 04 5b
+
+retained warmer(st,board.up).hours:u32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+= value 00 00 00 00
+= a 00 00 00 00 check e6 fe 0b 31
+= b 00 00 00 00 check e6 fe 0b 31
+
+retained log(board.can1).serial:[6]u16 = 91 00 5d ff ff ff 00 81 ff 2c b6 4a
+a ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+= value 91 00 5d ff ff ff 00 81 ff 2c b6 4a
+= a 91 00 5d ff ff ff 00 81 ff 2c b6 4a check e4 c3 56 b5
+= b 91 00 5d ff ff ff 00 81 ff 2c b6 4a check e4 c3 56 b5
+
+retained motor(board.fan).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 65 1c 56 b7
+b 00 check 65 1c 56 b7
+= value 00
+= b 00 check 65 1c 56 b7
+
+retained fly(imu).height:bool = 00
+a 01 check 88 a4 8b 73
+b 01 check 88 a4 8b 73
+= value 00
+= a 00 check da 14 00 57
+= b 00 check da 14 00 57
+
+retained motor(board.pump).tries:[4]u8 = 00 b0 ff 9c
+a 1d 00 ff 86 check ab ec ae 7e
+b ff 00 00 ff check f2 51 25 b8
+lend
+= refused Q43014
+
+retained motor(board.pump).tries:u64 = 00 00 00 00 00 00 00 00
+a ff 00 ff 00 00 fe e6 51 check 8c 26 1d 17
+b 00 00 ff ff 3f 82 02 4e check 38 a5 8b b9
+= value ff 00 ff 00 00 fe e6 51
+= b ff 00 ff 00 00 fe e6 51 check 8c 26 1d 17
+
+retained fly(imu).height:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a c0 4c f8 31 a8 40 b5 fb 05 8b d5 ca check c0 05 ef 98
+b 11 d9 a4 50 ba e7 00 62 8c 11 23 5a check c0 05 ef 98
+store 8 00 07
+store 8 de 00
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 71 82 b7 bd
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 71 82 b7 bd
+= a 00 00 00 00 00 00 00 00 00 07 00 00 check f4 94 f8 b8
+= b 00 00 00 00 00 00 00 00 00 07 00 00 check f4 94 f8 b8
+= a 00 00 00 00 00 00 00 00 de 00 00 00 check db 4c 3c 7b
+= b 00 00 00 00 00 00 00 00 de 00 00 00 check db 4c 3c 7b
+
+retained motor(board.fan).tries:u16 = 00 00
+a f3 61 check a6 37 ec 73
+b b4 77 check ab cf 38 c9
+= value 00 00
+= a 00 00 check b9 e2 a1 e1
+= b 00 00 check b9 e2 a1 e1
+
+retained fly(imu).height:f32 = 00 00 00 00
+a 9a b7 00 00 check 49 36 a8 33
+b b2 56 20 ff check 75 0c 68 79
+= value b2 56 20 ff
+= a b2 56 20 ff check 75 0c 68 79
+
+retained motor(board.fan).tries:bool = 01
+a 01 check b8 d0 91 c5
+b 01 check b8 d0 91 c5
+= value 01
+= b 01 check b8 d0 91 c5
+
+retained warmer(st,board.up).hours:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ec 27 ce b2 0c b5 a0 e7 fd 75 8a 2b check 70 52 e4 46
+b 76 a5 e2 cc a3 20 1c c1 cc c3 ef f4 check 70 52 e4 46
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 83 f6 40 c2
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 83 f6 40 c2
+
+retained fly(imu).phase:u16 = 00 00
+a ff f9 check 43 21 fe 00
+b ff f9 check 43 21 fe 00
+write 00 6d
+= value ff f9
+= b ff f9 check 43 21 fe 00
+= a 00 6d check 6c 8b b8 64
+= b 00 6d check 6c 8b b8 64
+
+retained warmer(st,board.up).hours:bool = 00
+a 00 check f7 68 04 5b
+b 00 check f7 68 04 5b
+= value 00
+= b 00 check f7 68 04 5b
+
+retained fly(imu).height:u16 = 00 00
+a 00 ff check c5 74 75 a3
+b 00 ff check c5 74 75 a3
+= value 00 00
+= a 00 00 check 4d 16 37 04
+= b 00 00 check 4d 16 37 04
+
+retained log(board.can1).serial:[4]u8 = 00 00 00 00
+a 0e ff 10 4e check b7 b4 11 36
+b 73 1d 50 f7 check 15 8c e6 47
+= value 0e ff 10 4e
+= b 0e ff 10 4e check b7 b4 11 36
+
+retained fly(imu).phase:u16 = 00 00
+a 54 25 check 14 49 27 02
+b 53 45 check 0a 56 b3 2f
+= value 00 00
+= a 00 00 check 89 96 bb 57
+= b 00 00 check 89 96 bb 57
+
+retained fly(imu).phase:bool = 00
+a b2 check f6 97 ab f4
+b 28 check dc 79 a9 af
+write 01
+= value 00
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+= a 01 check 88 a4 8b 73
+= b 01 check 88 a4 8b 73
+
+retained warmer(st,board.up).hours:f32 = 00 00 00 00
+a 8e 03 50 ff check 3d b5 44 ff
+b cd 03 50 ff check 3d b5 44 ff
+= value 8e 03 50 ff
+= b 8e 03 50 ff check 3d b5 44 ff
+
+retained motor(board.fan).tries:u64 = 00 00 00 00 00 00 00 00
+a d2 00 1c 00 d9 ff 25 00 check f1 7e 39 58
+b 05 ff 27 00 00 41 00 00 check 84 16 e9 fe
+write 67 ff 6f 00 5f af 65 c6
+write ac 00 6b a3 00 00 87 8e
+= value 05 ff 27 00 00 41 00 00
+= a 05 ff 27 00 00 41 00 00 check 84 16 e9 fe
+= a 67 ff 6f 00 5f af 65 c6 check 7a 23 b3 d5
+= b 67 ff 6f 00 5f af 65 c6 check 7a 23 b3 d5
+= a ac 00 6b a3 00 00 87 8e check 1e c8 5a 99
+= b ac 00 6b a3 00 00 87 8e check 1e c8 5a 99
+
+retained main().boots:u8 = ff
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+= value ff
+= a ff check c9 80 c3 9c
+= b ff check c9 80 c3 9c
+
+retained log(board.can1).serial:u64 = b6 ef ff 66 00 00 f0 ff
+a ee 62 ff 99 ff cb ff 00 check 6f 0b bb c1
+b 05 66 a4 10 00 00 ff 00 check cc 43 0e 72
+write 00 00 98 00 00 f9 f1 a3
+write ff a8 ff ff 00 00 4b 1e
+= value ee 62 ff 99 ff cb ff 00
+= b ee 62 ff 99 ff cb ff 00 check 6f 0b bb c1
+= a 00 00 98 00 00 f9 f1 a3 check a0 f3 99 aa
+= b 00 00 98 00 00 f9 f1 a3 check a0 f3 99 aa
+= a ff a8 ff ff 00 00 4b 1e check 7d 51 ec 36
+= b ff a8 ff ff 00 00 4b 1e check 7d 51 ec 36
+
+retained log(board.can1).serial:u16 = 00 00
+a 74 43 check c5 aa d5 9a
+b 28 da check 0c 79 c3 d0
+= value 00 00
+= a 00 00 check 16 c8 27 88
+= b 00 00 check 16 c8 27 88
+
+retained warmer(st,board.up).hours:u8 = 00
+a 17 check 44 96 c4 05
+b 17 check 44 96 c4 05
+write cc
+= value 00
+= a 00 check c7 0f 2f f2
+= b 00 check c7 0f 2f f2
+= a cc check 5c 81 fd 60
+= b cc check 5c 81 fd 60
+
+retained log(board.can1).serial:i32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+write d8 1b 00 00
+= value 00 00 00 00
+= a 00 00 00 00 check fc 94 c8 d0
+= b 00 00 00 00 check fc 94 c8 d0
+= a d8 1b 00 00 check 1b 49 5b 23
+= b d8 1b 00 00 check 1b 49 5b 23
+
+retained main().boots:m<i16> = 00 00
+a 8d 00 check 87 c5 94 f8
+b 0f 7b check fa 97 f6 36
+write 8e e3
+= value 8d 00
+= b 8d 00 check 87 c5 94 f8
+= a 8e e3 check 86 25 ba ea
+= b 8e e3 check 86 25 ba ea
+
+retained warmer(st,board.up).hours:u16 = a7 1b
+a 99 00 check a8 b0 5b 33
+b 56 82 check be 72 64 e7
+= value 56 82
+= a 56 82 check be 72 64 e7
+
+retained fly(imu).height:u64 = ff 16 00 53 00 ff 31 4b
+a ff be 00 00 ff 00 3f ff check 0c a4 1d 05
+b f7 ff 62 23 ff d4 ff ff check 0c a4 1d 05
+write c4 dd 00 8f 00 ff ff ac
+= value f7 ff 62 23 ff d4 ff ff
+= a f7 ff 62 23 ff d4 ff ff check 0c a4 1d 05
+= a c4 dd 00 8f 00 ff ff ac check 5f ab e9 be
+= b c4 dd 00 8f 00 ff ff ac check 5f ab e9 be
+
+retained log(board.can1).serial:u16 = 00 00
+a ff ff check ff ff ff ff
+b ff ff check ff ff ff ff
+write 90 2c
+= value 00 00
+= a 00 00 check 16 c8 27 88
+= b 00 00 check 16 c8 27 88
+= a 90 2c check ef 2e be cb
+= b 90 2c check ef 2e be cb
+
+retained fly(imu).phase:bool = 00
+a 01 check 7d d2 f2 6d
+b 01 check 7d d2 f2 6d
+= value 00
+= a 00 check 1e 94 8c 04
+= b 00 check 1e 94 8c 04
+
+retained motor(board.pump).tries:u8 = 00
+a f8 check 70 7b 90 39
+b fa check d6 07 e0 e5
+= value 00
+= a 00 check 32 83 e3 1d
+= b 00 check 32 83 e3 1d
+
+retained warmer(st,board.up).hours:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a 3f e3 a0 38 96 69 da 77 ed 19 a8 de check 0e 5d cb 2d
+b 2b 01 e9 c0 3d fe 66 f7 1b 46 ba 86 check 0e 5d cb 2d
+write ff ff 00 00 9e 00 00 00 ff d5 ff 9d
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 83 f6 40 c2
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 83 f6 40 c2
+= a ff ff 00 00 9e 00 00 00 ff d5 ff 9d check 2e 51 b5 9c
+= b ff ff 00 00 9e 00 00 00 ff d5 ff 9d check 2e 51 b5 9c
+
+retained fly(imu).phase:i32 = 00 00 00 00
+a ff 68 ff 0d check df 96 bc e0
+b 00 18 b1 f0 check 6b 3e 94 f8
+= value 00 18 b1 f0
+= a 00 18 b1 f0 check 6b 3e 94 f8
+
+retained motor(board.fan).tries:m<i16> = ff 00
+a 00 65 check 7b 6a 29 fe
+b 00 65 check 7b 6a 29 fe
+write 26 11
+= value ff 00
+= a ff 00 check a3 ec d6 3f
+= b ff 00 check a3 ec d6 3f
+= a 26 11 check 07 b2 9c 05
+= b 26 11 check 07 b2 9c 05
+
+retained motor(board.pump).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 14 81 19 58
+b 00 check e2 48 88 8d
+write 03
+write 00
+= value 00
+= a 00 check e2 48 88 8d
+= a 03 check 58 19 81 14
+= b 03 check 58 19 81 14
+= a 00 check e2 48 88 8d
+= b 00 check e2 48 88 8d
+
+retained warmer(st,board.up).hours:Trim{at:u8,k:i32,on:bool} = 63 00 ad ff e1 15 00 79 ff e3 20 54
+a 1e 00 00 00 ff 00 00 16 ff 00 00 00 check 91 0a 08 1c
+b ff 00 00 00 ff 7b ff 00 b0 00 00 00 check 91 0a 08 1c
+gaps 1 2 3 9 10 11
+= value ff 00 00 00 ff 7b ff 00 b0 00 00 00
+= a ff 00 00 00 ff 7b ff 00 b0 00 00 00 check 91 0a 08 1c
+
+retained motor(board.pump).tries:[6]u16 = 2a 22 75 f9 ff 94 02 ff ff ff 64 00
+a 79 00 1a b3 00 d8 07 00 00 ff 00 f5 check f6 94 26 a3
+b 76 00 00 82 00 ff cf ff ff 64 00 ff check 8e 2a 27 2a
+= value 79 00 1a b3 00 d8 07 00 00 ff 00 f5
+= b 79 00 1a b3 00 d8 07 00 00 ff 00 f5 check f6 94 26 a3
+
+retained warmer(st,board.up).hours:bool = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+write 01
+lend
+= refused Q43014
+
+retained warmer(st,board.up).hours:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a ba 5e 39 f2 c6 a7 5e 24 check 83 fe c9 44
+b fe f2 e2 97 62 1f 69 eb check 85 e3 d3 cd
+gaps 6 7
+store 4 06 78
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 15 bb e7 4f
+= b 00 00 00 00 00 00 00 00 check 15 bb e7 4f
+= a 00 00 00 00 06 78 00 00 check 21 dd 6e 30
+= b 00 00 00 00 06 78 00 00 check 21 dd 6e 30
+
+retained fly(imu).phase:u64 = 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff check ff ff ff ff
+write f0 b0 00 c7 ee 12 00 00
+write ff e7 ff 62 ff 00 ff 7b
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 52 f4 91 b9
+= b 00 00 00 00 00 00 00 00 check 52 f4 91 b9
+= a f0 b0 00 c7 ee 12 00 00 check 66 da b8 14
+= b f0 b0 00 c7 ee 12 00 00 check 66 da b8 14
+= a ff e7 ff 62 ff 00 ff 7b check fb b6 1d d4
+= b ff e7 ff 62 ff 00 ff 7b check fb b6 1d d4
+
+retained fly(imu).height:bool = 01
+a f4 check 96 62 e0 95
+b a0 check 0e 15 aa 01
+write 00
+= value 01
+= a 01 check 4c 24 07 20
+= b 01 check 4c 24 07 20
+= a 00 check da 14 00 57
+= b 00 check da 14 00 57
+
+retained motor(board.pump).tries:[4]u8 = 00 05 8e f6
+a 34 c9 a7 fb check 0d 7b 3c 61
+b 34 c9 a7 fb check 0d 7b 3c 61
+= value 34 c9 a7 fb
+= b 34 c9 a7 fb check 0d 7b 3c 61
+
+retained fly(imu).height:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 37 be 0b 4b
+b 03 check 6a a7 78 d8
+= value 03
+= a 03 check 6a a7 78 d8
+
+retained motor(board.fan).tries:[6]u16 = b8 ff 4c 9c ff 00 da 00 00 41 53 ff
+a 00 00 00 00 00 00 00 00 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 00 00 00 00 00 00 00 00 check 00 00 00 00
+= value b8 ff 4c 9c ff 00 da 00 00 41 53 ff
+= a b8 ff 4c 9c ff 00 da 00 00 41 53 ff check cb 4c ae 58
+= b b8 ff 4c 9c ff 00 da 00 00 41 53 ff check cb 4c ae 58
+
+retained warmer(st,board.up).hours:u64 = 00 00 00 00 00 00 00 00
+a ef 51 27 f6 a4 31 38 b2 check 17 f4 44 9d
+b 86 cc 78 86 68 48 ae 31 check 40 29 8e a0
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 1d f4 13 4a
+= b 00 00 00 00 00 00 00 00 check 1d f4 13 4a
+
+retained motor(board.fan).tries:m<i16> = 00 00
+a f2 ff check 2e 03 d4 12
+b ff ff check 2e 03 d4 12
+= value ff ff
+= a ff ff check 2e 03 d4 12
+
+retained motor(board.pump).tries:u64 = 00 00 00 00 00 00 00 00
+a ce ff 00 00 ff 09 73 00 check 17 d7 fe 4d
+b ff 3e ff 95 c6 84 eb ff check 1d fc 27 78
+write df ff 88 ff bd 00 b6 ff
+write 00 b8 ff d6 ff ff ff d3
+= value ff 3e ff 95 c6 84 eb ff
+= a ff 3e ff 95 c6 84 eb ff check 1d fc 27 78
+= a df ff 88 ff bd 00 b6 ff check 39 ef 89 7b
+= b df ff 88 ff bd 00 b6 ff check 39 ef 89 7b
+= a 00 b8 ff d6 ff ff ff d3 check 86 8c 08 63
+= b 00 b8 ff d6 ff ff ff d3 check 86 8c 08 63
+
+retained fly(imu).height:u16 = 00 00
+a 00 ff check 29 35 f9 c0
+b a6 00 check 22 0d 6a fc
+write 00 e1
+write 36 00
+= value a6 00
+= a a6 00 check 22 0d 6a fc
+= a 00 e1 check a3 c4 3a d3
+= b 00 e1 check a3 c4 3a d3
+= a 36 00 check 38 87 2b 8d
+= b 36 00 check 38 87 2b 8d
+
+retained fly(imu).phase:f32 = 00 00 00 00
+a 3b 52 28 a4 check d3 c4 d8 a1
+b 29 46 57 f9 check 67 3a 30 65
+write 00 00 9c 0a
+write af eb ff ff
+= value 00 00 00 00
+= a 00 00 00 00 check af d1 8a 5c
+= b 00 00 00 00 check af d1 8a 5c
+= a 00 00 9c 0a check a7 fd ab 61
+= b 00 00 9c 0a check a7 fd ab 61
+= a af eb ff ff check 42 f5 13 52
+= b af eb ff ff check 42 f5 13 52
+
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 8f b9 ac 18
+b 00 check 8f b9 ac 18
+= value 00
+= a 00 check 08 51 d4 7b
+= b 00 check 08 51 d4 7b
+
+retained log(board.can1).serial:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 08 51 d4 7b
+b 00 check 08 51 d4 7b
+write 00
+= value 00
+= b 00 check 08 51 d4 7b
+= a 00 check 08 51 d4 7b
+= b 00 check 08 51 d4 7b
+
+retained fly(imu).phase:f32 = 1b 00 00 00
+a ad e6 a7 67 check 7c 50 ce cc
+b c6 86 31 ac check e3 93 f6 46
+write 00 ff ff ff
+= value 1b 00 00 00
+= a 1b 00 00 00 check 31 01 92 db
+= b 1b 00 00 00 check 31 01 92 db
+= a 00 ff ff ff check bd f7 34 5c
+= b 00 ff ff ff check bd f7 34 5c
+
+retained warmer(st,board.up).hours:u32 = 00 00 00 00
+a 74 08 3a 00 check ec 46 ec fe
+b 00 12 75 26 check b6 81 ec ae
+write 00 ff ff 00
+= value 74 08 3a 00
+= b 74 08 3a 00 check ec 46 ec fe
+= a 00 ff ff 00 check 79 37 b7 1c
+= b 00 ff ff 00 check 79 37 b7 1c
+
+retained motor(board.fan).tries:bool = 00
+a 01 check c5 91 d0 b8
+b 00 check 2e e0 96 b2
+= value 00
+= a 00 check 2e e0 96 b2
+
+retained warmer(st,board.up).hours:bool = 00
+a 01 check 1b df 05 a5
+b 00 check f7 68 04 5b
+= value 00
+= a 00 check f7 68 04 5b
+
+retained warmer(st,board.up).hours:i32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+= value 00 00 00 00
+= a 00 00 00 00 check 5c 08 75 91
+= b 00 00 00 00 check 5c 08 75 91
+
+retained motor(board.pump).tries:u8 = 00
+a 27 check 59 36 e9 b8
+b 04 check 2b 47 8e 1a
+write ff
+write 57
+= value 27
+= b 27 check 59 36 e9 b8
+= a ff check bf 6c e1 30
+= b ff check bf 6c e1 30
+= a 57 check 65 47 ec e8
+= b 57 check 65 47 ec e8
+
+retained warmer(st,board.up).hours:i32 = a0 f0 ff 0e
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+write ad 00 6c ff
+= value a0 f0 ff 0e
+= a a0 f0 ff 0e check fc b2 46 1d
+= b a0 f0 ff 0e check fc b2 46 1d
+= a ad 00 6c ff check a2 02 3e ca
+= b ad 00 6c ff check a2 02 3e ca
+
+retained warmer(st,board.up).hours:[6]u16 = 53 00 00 ff ff ff 00 1e 00 44 ff c0
+a ff ff ff 00 ff ff ff 95 bb 00 ff bb check 43 9e d2 cf
+b d2 b6 00 00 72 ff 8e a1 00 64 ce 00 check 5f 6f e0 ca
+= value d2 b6 00 00 72 ff 8e a1 00 64 ce 00
+= a d2 b6 00 00 72 ff 8e a1 00 64 ce 00 check 5f 6f e0 ca
+
+retained warmer(st,board.up).hours:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a ff check ff ff ff ff
+b ff check ff ff ff ff
+= value 00
+= a 00 check 8f b9 ac 18
+= b 00 check 8f b9 ac 18
+
+retained log(board.can1).serial:u32 = 00 00 00 00
+a 5f c0 16 63 check 7e 35 c4 ad
+b 31 fd 44 f0 check 44 4d e3 41
+= value 00 00 00 00
+= a 00 00 00 00 check 46 62 b6 70
+= b 00 00 00 00 check 46 62 b6 70
+
+retained main().boots:u32 = 00 00 00 00
+a 83 ff 1d 00 check 38 9e 5c 9f
+b ff 07 a5 89 check 07 81 46 35
+write 07 ff d9 47
+write 3f ff ff 00
+= value ff 07 a5 89
+= a ff 07 a5 89 check 07 81 46 35
+= a 07 ff d9 47 check 6a 44 15 32
+= b 07 ff d9 47 check 6a 44 15 32
+= a 3f ff ff 00 check 33 c3 ec 2c
+= b 3f ff ff 00 check 33 c3 ec 2c
+
+retained motor(board.pump).tries:m<i16> = 00 00
+a 00 00 check 00 00 00 00
+b 00 00 check 00 00 00 00
+write ff 21
+= value 00 00
+= a 00 00 check 05 a9 f9 a5
+= b 00 00 check 05 a9 f9 a5
+= a ff 21 check 29 44 b4 7a
+= b ff 21 check 29 44 b4 7a
+
+retained fly(imu).phase:u8 = 00
+a ff check 55 2c c1 a3
+b ff check 55 2c c1 a3
+= value ff
+= b ff check 55 2c c1 a3
+
+retained fly(imu).phase:u8 = 00
+a 00 check 8e c3 c3 d8
+b 00 check d8 c3 c3 8e
+write 30
+= value 00
+= a 00 check d8 c3 c3 8e
+= a 30 check 74 f3 1a a8
+= b 30 check 74 f3 1a a8
+
+retained motor(board.pump).tries:u8 = 00
+a 00 check d8 c3 c3 8e
+b 00 check d8 c3 c3 8e
+write 03
+= value 00
+= a 00 check 32 83 e3 1d
+= b 00 check 32 83 e3 1d
+= a 03 check 88 d2 ea 84
+= b 03 check 88 d2 ea 84
+
+retained log(board.can1).serial:m<i16> = 00 c5
+a 4c f0 check cd 13 17 f4
+b ff ff check 27 f3 40 ab
+= value 4c f0
+= b 4c f0 check cd 13 17 f4
+
+retained fly(imu).height:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff 5b ff 99 ff 00 ff c0 d4 9e 0d ce check eb 13 e5 3a
+b 8d 00 ff f9 46 de 00 00 b9 61 c4 f2 check a5 dc 89 59
+= value 8d 00 ff f9 46 de 00 00 b9 61 c4 f2
+= a 8d 00 ff f9 46 de 00 00 b9 61 c4 f2 check a5 dc 89 59
+
+retained main().boots:u32 = 18 00 88 1e
+a 06 54 35 54 check 4e a8 9e b3
+b 19 6c 60 78 check 4e a8 9e b3
+write ef 00 01 f3
+= value 18 00 88 1e
+= a 18 00 88 1e check 0b b2 e0 35
+= b 18 00 88 1e check 0b b2 e0 35
+= a ef 00 01 f3 check d2 21 ab 1a
+= b ef 00 01 f3 check d2 21 ab 1a
+
+retained fly(imu).phase:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ce c7 fc 2b d8 40 4b fe dc 70 02 ee check 12 fa 12 49
+b 50 2a 8c 0f 8d 46 1d 23 2a 25 dd 32 check 04 ea 6e 01
+store 2 ff 00
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check a8 a9 f6 2f
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check a8 a9 f6 2f
+= a 00 00 ff 00 00 00 00 00 00 00 00 00 check bc 7e b1 ce
+= b 00 00 ff 00 00 00 00 00 00 00 00 00 check bc 7e b1 ce
+
+retained fly(imu).phase:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff d0 ff a6 ff 13 ff 00 0a ff ba 92 check ae 57 fe 25
+b ff d0 ff a6 ff 13 ff 00 0a ff ba 92 check ae 57 fe 25
+write 00 00 d0 69 60 55 cf 00 3e 00 05 00
+store 8 54 be
+= value ff d0 ff a6 ff 13 ff 00 0a ff ba 92
+= b ff d0 ff a6 ff 13 ff 00 0a ff ba 92 check ae 57 fe 25
+= a 00 00 d0 69 60 55 cf 00 3e 00 05 00 check 03 a0 1c ac
+= b 00 00 d0 69 60 55 cf 00 3e 00 05 00 check 03 a0 1c ac
+= a 00 00 d0 69 60 55 cf 00 54 be 05 00 check 7e 64 47 37
+= b 00 00 d0 69 60 55 cf 00 54 be 05 00 check 7e 64 47 37
+
+retained fly(imu).phase:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 93 ff 22 23 ac 00 00 00 check 14 7b de df
+b 93 ff 22 23 ac 00 00 00 check 14 7b de df
+gaps 6 7
+write ff 22 7d 2d 0d ee ff 00
+= value 93 ff 22 23 ac 00 00 00
+= b 93 ff 22 23 ac 00 00 00 check 14 7b de df
+= a ff 22 7d 2d 0d ee 00 00 check ec 2b cd 86
+= b ff 22 7d 2d 0d ee 00 00 check ec 2b cd 86
+
+retained log(board.can1).serial:m<i16> = 00 00
+a f8 72 check d6 85 70 ff
+b 4f 3d check 8c da 60 f7
+= value 00 00
+= a 00 00 check d8 e1 66 15
+= b 00 00 check d8 e1 66 15
+
+retained fly(imu).height:u8 = 00
+a 5d check 3a 65 f1 11
+b 19 check f7 6a 39 f5
+write 00
+= value 00
+= a 00 check 7e ec 31 28
+= b 00 check 7e ec 31 28
+= a 00 check 7e ec 31 28
+= b 00 check 7e ec 31 28
+
+retained main().boots:i32 = 00 00 00 00
+a 08 ff ff cc check 73 bc 7b 0a
+b 6c e6 ff 57 check 6d c9 d2 b3
+= value 6c e6 ff 57
+= a 6c e6 ff 57 check 6d c9 d2 b3
+
+retained log(board.can1).serial:m<i16> = 00 00
+a 0e ff check a6 e7 23 db
+b 97 00 check 05 fd 66 2b
+= value 97 00
+= a 97 00 check 05 fd 66 2b
+
+retained fly(imu).height:u32 = 00 00 00 00
+a 4d ff ac 1a check 88 2b a4 60
+b ff ff ac 1a check 88 2b a4 60
+lend
+= refused Q43014
+
+retained log(board.can1).serial:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a aa 00 10 00 25 00 ff 36 ce 63 ff ff check 18 cf 68 ef
+b 02 ff 00 ff b0 a1 17 00 00 ff 57 9a check 11 79 b8 79
+= value 02 ff 00 ff b0 a1 17 00 00 ff 57 9a
+= a 02 ff 00 ff b0 a1 17 00 00 ff 57 9a check 11 79 b8 79
+
+retained warmer(st,board.up).hours:bool = 00
+a 01 check 1b df 05 a5
+b 00 check f7 68 04 5b
+write 00
+write 01
+= value 00
+= a 00 check f7 68 04 5b
+= a 00 check f7 68 04 5b
+= b 00 check f7 68 04 5b
+= a 01 check 61 58 03 2c
+= b 01 check 61 58 03 2c
+
+retained main().boots:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff 00 00 00 00 ff ff ff 96 00 00 00 check 38 3e fd 70
+b b9 00 00 00 ff e7 ff ff ff 00 00 00 check a6 83 34 d3
+gaps 1 2 3 9 10 11
+store 0 00
+= value b9 00 00 00 ff e7 ff ff ff 00 00 00
+= a b9 00 00 00 ff e7 ff ff ff 00 00 00 check a6 83 34 d3
+= a 00 00 00 00 ff e7 ff ff ff 00 00 00 check d3 e0 73 3a
+= b 00 00 00 00 ff e7 ff ff ff 00 00 00 check d3 e0 73 3a
+
+retained fly(imu).phase:u16 = 00 00
+a ff 34 check 7e eb 31 53
+b ff 34 check 7e eb 31 53
+write 22 ff
+write ff ff
+= value 00 00
+= a 00 00 check 89 96 bb 57
+= b 00 00 check 89 96 bb 57
+= a 22 ff check 24 3f 0b dd
+= b 22 ff check 24 3f 0b dd
+= a ff ff check 76 84 9d e9
+= b ff ff check 76 84 9d e9
+
+retained warmer(st,board.up).hours:Odo{km:u32,rest:u16} = 88 00 c5 c5 00 1d 00 00
+a 1f ff 1d 00 27 5a 00 00 check ea 8c b4 cd
+b 1f ff 1d 00 27 5a 00 00 check ea 8c b4 cd
+gaps 6 7
+write 00 7c 08 bf bd 00 ff ae
+write b3 00 59 00 00 91 00 46
+= value 88 00 c5 c5 00 1d 00 00
+= a 88 00 c5 c5 00 1d 00 00 check f5 fd 17 bb
+= b 88 00 c5 c5 00 1d 00 00 check f5 fd 17 bb
+= a 00 7c 08 bf bd 00 00 00 check a5 8a f3 f5
+= b 00 7c 08 bf bd 00 00 00 check a5 8a f3 f5
+= a b3 00 59 00 00 91 00 00 check a9 e1 ce c0
+= b b3 00 59 00 00 91 00 00 check a9 e1 ce c0
+
+retained fly(imu).height:[4]u8 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+write fa 00 7f 8b
+store 0 9c
+lend
+= refused Q43014
+
+retained fly(imu).phase:u64 = 00 00 00 00 00 00 00 00
+a 87 03 3f 42 0a 77 10 52 check 57 65 4e f3
+b d5 f0 db bb 7e 47 a4 38 check 57 65 4e f3
+write 00 75 c3 00 fd ae 00 ff
+write 14 ff ff ff 00 ff a2 b4
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 52 f4 91 b9
+= b 00 00 00 00 00 00 00 00 check 52 f4 91 b9
+= a 00 75 c3 00 fd ae 00 ff check 59 36 55 1a
+= b 00 75 c3 00 fd ae 00 ff check 59 36 55 1a
+= a 14 ff ff ff 00 ff a2 b4 check e0 70 53 13
+= b 14 ff ff ff 00 ff a2 b4 check e0 70 53 13
+
+retained fly(imu).phase:f32 = 00 00 ff 00
+a 00 b5 00 00 check 54 ed 1f 9f
+b ff b5 00 00 check 54 ed 1f 9f
+write cb 00 fb e2
+= value 00 b5 00 00
+= b 00 b5 00 00 check 54 ed 1f 9f
+= a cb 00 fb e2 check 8a 03 8a 44
+= b cb 00 fb e2 check 8a 03 8a 44
+
+retained motor(board.pump).tries:u8 = 00
+a 00 check 32 83 e3 1d
+b 00 check 32 83 e3 1d
+= value 00
+= b 00 check 32 83 e3 1d
+
+retained warmer(st,board.up).hours:f32 = 00 ff 23 00
+a 97 ff a7 ff check 56 06 77 26
+b 00 00 e2 ff check 56 06 77 26
+= value 00 00 e2 ff
+= a 00 00 e2 ff check 56 06 77 26
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a fa 00 00 00 ff 1a 00 a8 0f 00 00 00 check ec 75 57 3b
+b 00 00 00 00 ff 1a 00 a8 0f 00 00 00 check ec 75 57 3b
+gaps 1 2 3 9 10 11
+store 8 5e
+write a1 d6 ff 00 00 ff 00 94 2b 12 0f 00
+= value fa 00 00 00 ff 1a 00 a8 0f 00 00 00
+= b fa 00 00 00 ff 1a 00 a8 0f 00 00 00 check ec 75 57 3b
+= a fa 00 00 00 ff 1a 00 a8 5e 00 00 00 check 2b 1d e6 48
+= b fa 00 00 00 ff 1a 00 a8 5e 00 00 00 check 2b 1d e6 48
+= a a1 00 00 00 00 ff 00 94 2b 00 00 00 check 56 69 ec 4a
+= b a1 00 00 00 00 ff 00 94 2b 00 00 00 check 56 69 ec 4a
+
+retained main().boots:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a 00 5b ff e7 00 dc 00 00 check 15 1a 40 7e
+b 00 5b ff e7 00 dc 00 00 check 15 1a 40 7e
+gaps 6 7
+write 92 10 ff 12 34 83 bb d1
+write da 00 b7 ff 43 00 be ff
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 29 a0 d4 1d
+= b 00 00 00 00 00 00 00 00 check 29 a0 d4 1d
+= a 92 10 ff 12 34 83 00 00 check 6a 2a 71 75
+= b 92 10 ff 12 34 83 00 00 check 6a 2a 71 75
+= a da 00 b7 ff 43 00 00 00 check 6f d9 03 ce
+= b da 00 b7 ff 43 00 00 00 check 6f d9 03 ce
+
+retained warmer(st,board.up).hours:Odo{km:u32,rest:u16} = 7c eb a4 ff ec 00 38 ff
+a 00 ff ff 00 ff 00 00 00 check e7 10 5c 18
+b ff 9f ff ff 00 e6 00 00 check 74 7b e3 f3
+gaps 6 7
+= value ff 9f ff ff 00 e6 00 00
+= a ff 9f ff ff 00 e6 00 00 check 74 7b e3 f3
+
+retained main().boots:m<i16> = 00 00
+a ff 53 check fa 09 c9 80
+b 73 53 check fa 09 c9 80
+write ff cd
+= value 73 53
+= a 73 53 check fa 09 c9 80
+= a ff cd check fe 60 48 00
+= b ff cd check fe 60 48 00
+
+retained motor(board.fan).tries:i32 = 00 00 00 00
+a 92 74 ad b0 check 97 47 3d b5
+b a8 00 68 fd check 6e ca 1b c4
+= value a8 00 68 fd
+= a a8 00 68 fd check 6e ca 1b c4
+
+retained log(board.can1).serial:u64 = 00 00 00 00 00 00 00 00
+a a9 3b 1f 31 43 7e 12 e9 check 5d 6c 83 6f
+b ab 7f 33 35 d3 a5 28 d8 check 6d 10 c5 86
+write 8e 00 70 06 81 00 ff a8
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check 7f 0d c1 a3
+= b 00 00 00 00 00 00 00 00 check 7f 0d c1 a3
+= a 8e 00 70 06 81 00 ff a8 check 00 65 de 7f
+= b 8e 00 70 06 81 00 ff a8 check 00 65 de 7f
+
+retained warmer(st,board.up).hours:u64 = ff ff 00 ff 56 00 1c af
+a 4d 99 78 f8 c1 a7 e4 3b check 09 74 3d bb
+b e8 8c 7f 22 ae 33 ba f6 check 44 97 31 e2
+= value ff ff 00 ff 56 00 1c af
+= a ff ff 00 ff 56 00 1c af check 1d cc 72 7a
+= b ff ff 00 ff 56 00 1c af check 1d cc 72 7a
+
+retained fly(imu).phase:m<i16> = 00 ff
+a 32 0f check 24 b9 50 9d
+b 93 97 check d5 69 e4 82
+write 83 a3
+write 00 00
+= value 00 ff
+= a 00 ff check f2 5e aa 13
+= b 00 ff check f2 5e aa 13
+= a 83 a3 check a5 88 d9 61
+= b 83 a3 check a5 88 d9 61
+= a 00 00 check 7f b1 a8 3e
+= b 00 00 check 7f b1 a8 3e
+
+retained fly(imu).height:Odo{km:u32,rest:u16} = 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff check ff ff ff ff
+gaps 6 7
+write 00 ff ca ff ff 81 ff 33
+= value 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 check f9 c8 9f 19
+= b 00 00 00 00 00 00 00 00 check f9 c8 9f 19
+= a 00 ff ca ff ff 81 00 00 check d1 0f 4c cf
+= b 00 ff ca ff ff 81 00 00 check d1 0f 4c cf
+
+retained fly(imu).phase:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+gaps 1 2 3 9 10 11
+store 0 61
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check f0 8c 1d bd
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check f0 8c 1d bd
+= a 61 00 00 00 00 00 00 00 00 00 00 00 check 97 ac ea 0e
+= b 61 00 00 00 00 00 00 00 00 00 00 00 check 97 ac ea 0e
+
+retained fly(imu).height:u64 = 00 00 00 00 00 00 00 00
+a 28 01 6f 00 cd 98 68 75 check c0 30 34 bb
+b 1a 00 37 00 02 00 8d 75 check c0 30 34 bb
+write 0b 00 89 12 00 3c 00 00
+write 0f dd 3b 0c 00 00 ff dd
+= value 1a 00 37 00 02 00 8d 75
+= a 1a 00 37 00 02 00 8d 75 check c0 30 34 bb
+= a 0b 00 89 12 00 3c 00 00 check 58 00 ff 18
+= b 0b 00 89 12 00 3c 00 00 check 58 00 ff 18
+= a 0f dd 3b 0c 00 00 ff dd check 55 b8 44 98
+= b 0f dd 3b 0c 00 00 ff dd check 55 b8 44 98
+
+retained main().boots:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a e2 ff 87 ff 31 00 1d 00 ff 00 a8 06 check 46 23 cd 27
+b e2 ff 87 ff 31 00 1d 00 ff 00 a8 06 check 46 23 cd 27
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 91 75 e5 02
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 91 75 e5 02
+
+retained motor(board.fan).tries:[4]u8 = 00 00 00 00
+a 0c 6e ab 7d check ae e2 af d5
+b ad 75 74 48 check cc a5 1a 4d
+write ff a0 24 10
+store 0 00
+= value 00 00 00 00
+= a 00 00 00 00 check fb a5 95 ca
+= b 00 00 00 00 check fb a5 95 ca
+= a ff a0 24 10 check a8 0f b7 21
+= b ff a0 24 10 check a8 0f b7 21
+= a 00 a0 24 10 check 59 09 b2 ff
+= b 00 a0 24 10 check 59 09 b2 ff
+
+retained motor(board.fan).tries:[4]u8 = 00 00 00 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+store 2 ff
+store 1 ff
+= value 00 00 00 00
+= a 00 00 00 00 check fb a5 95 ca
+= b 00 00 00 00 check fb a5 95 ca
+= a 00 00 ff 00 check 89 58 b1 59
+= b 00 00 ff 00 check 89 58 b1 59
+= a 00 ff ff 00 check 64 6c 29 e7
+= b 00 ff ff 00 check 64 6c 29 e7
+
+retained motor(board.pump).tries:m<i16> = 00 00
+a 88 3d check d3 7d 8b dd
+b 88 3d check d3 7d 8b dd
+= value 00 00
+= a 00 00 check 05 a9 f9 a5
+= b 00 00 check 05 a9 f9 a5
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = ff 58 ff 00 22 d3 e2 ff ff 00 7e 00
+a ff 00 00 00 00 00 00 ff 00 00 00 00 check f4 a2 e7 d6
+b ff 00 00 00 00 00 00 ff 00 00 00 00 check f4 a2 e7 d6
+gaps 1 2 3 9 10 11
+store 8 00
+store 8 00
+= value ff 00 00 00 22 d3 e2 ff ff 00 00 00
+= a ff 00 00 00 22 d3 e2 ff ff 00 00 00 check 9c 04 b0 30
+= b ff 00 00 00 22 d3 e2 ff ff 00 00 00 check 9c 04 b0 30
+= a ff 00 00 00 22 d3 e2 ff 00 00 00 00 check 6d 02 b5 ee
+= b ff 00 00 00 22 d3 e2 ff 00 00 00 00 check 6d 02 b5 ee
+= a ff 00 00 00 22 d3 e2 ff 00 00 00 00 check 6d 02 b5 ee
+= b ff 00 00 00 22 d3 e2 ff 00 00 00 00 check 6d 02 b5 ee
+
+retained log(board.can1).serial:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a 83 e2 c1 ff 9e 00 00 cb 00 00 6d ce check 0a c4 8a e3
+b 00 e6 f8 23 ff 00 1c 00 b2 cf d4 00 check 8b 49 52 59
+= value 00 e6 f8 23 ff 00 1c 00 b2 cf d4 00
+= a 00 e6 f8 23 ff 00 1c 00 b2 cf d4 00 check 8b 49 52 59
+
+retained fly(imu).phase:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 2a bb 6b 3a
+b 02 check 06 da 65 d4
+= value 00
+= b 00 check 2a bb 6b 3a
+
+retained motor(board.fan).tries:u8 = 52
+a d8 check 5f d7 01 e2
+b ee check 8d c1 7f 78
+write db
+write cf
+= value 52
+= a 52 check ce 7b 44 8e
+= b 52 check ce 7b 44 8e
+= a db check 4a 40 20 1a
+= b db check 4a 40 20 1a
+= a cf check 37 94 fa 00
+= b cf check 37 94 fa 00
+
+retained log(board.can1).serial:m<i16> = 00 00
+a 00 00 check d8 e1 66 15
+b 00 00 check d8 e1 66 15
+write 5c 35
+= value 00 00
+= b 00 00 check d8 e1 66 15
+= a 5c 35 check a3 37 db 55
+= b 5c 35 check a3 37 db 55
+
+retained motor(board.fan).tries:i32 = ff be 99 ff
+a 4b 00 00 8e check 38 d4 6e 4f
+b 00 a1 47 8e check 38 d4 6e 4f
+write be ff 00 7a
+write ff 00 00 7f
+= value 00 a1 47 8e
+= a 00 a1 47 8e check 38 d4 6e 4f
+= a be ff 00 7a check ec 01 09 d1
+= b be ff 00 7a check ec 01 09 d1
+= a ff 00 00 7f check d6 fe 53 3c
+= b ff 00 00 7f check d6 fe 53 3c
+
+retained log(board.can1).serial:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a e8 00 00 00 d2 21 ff f5 b3 00 00 00 check 34 d1 80 60
+b 05 00 00 00 62 00 ed 41 ff 00 00 00 check 7c dd 1d 73
+gaps 1 2 3 9 10 11
+store 8 18
+= value e8 00 00 00 d2 21 ff f5 b3 00 00 00
+= b e8 00 00 00 d2 21 ff f5 b3 00 00 00 check 34 d1 80 60
+= a e8 00 00 00 d2 21 ff f5 18 00 00 00 check 30 4f ea fa
+= b e8 00 00 00 d2 21 ff f5 18 00 00 00 check 30 4f ea fa
+
+retained warmer(st,board.up).hours:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 18 ac b9 8f
+b 03 check 35 e8 a5 81
+write 03
+write 03
+= value 03
+= a 03 check 35 e8 a5 81
+= a 03 check 35 e8 a5 81
+= b 03 check 35 e8 a5 81
+= a 03 check 35 e8 a5 81
+= b 03 check 35 e8 a5 81
+
+retained main().boots:f32 = 00 00 00 00
+a ff ff ff 2e check 2d 03 92 b9
+b ca d8 00 2e check 2d 03 92 b9
+= value ca d8 00 2e
+= a ca d8 00 2e check 2d 03 92 b9
+
+retained main().boots:u16 = 00 00
+a de 40 check 2b 9d 23 5c
+b 84 ce check 94 32 e3 06
+= value 00 00
+= a 00 00 check 5e 83 2f 55
+= b 00 00 check 5e 83 2f 55
+
+retained warmer(st,board.up).hours:Trim{at:u8,k:i32,on:bool} = 00 00 00 00 00 00 00 00 00 00 00 00
+a 19 c7 5f c3 4b b3 e6 a3 37 79 64 11 check b1 54 6f 7c
+b cb 80 9b 5d f3 f5 93 8a 18 f1 65 22 check 8f 42 5c c7
+gaps 1 2 3 9 10 11
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 95 1c 83 1b
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 95 1c 83 1b
+
+retained motor(board.fan).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a ff check ff ff ff ff
+b ff check ff ff ff ff
+= value 00
+= a 00 check 65 1c 56 b7
+= b 00 check 65 1c 56 b7
+
+retained warmer(st,board.up).hours:i32 = 00 00 00 00
+a ff 8b ff 00 check be 07 34 31
+b 03 d9 16 ff check 57 f3 02 30
+write ff df 44 15
+write ff 6e 00 1d
+= value ff 8b ff 00
+= b ff 8b ff 00 check be 07 34 31
+= a ff df 44 15 check 4a 12 6d 30
+= b ff df 44 15 check 4a 12 6d 30
+= a ff 6e 00 1d check 5e 84 3f 6e
+= b ff 6e 00 1d check 5e 84 3f 6e
+
+retained motor(board.pump).tries:bool = 00
+a 01 check 74 78 8f fa
+b 01 check 74 78 8f fa
+write 00
+write 00
+= value 00
+= a 00 check c8 5d c1 d6
+= b 00 check c8 5d c1 d6
+= a 00 check c8 5d c1 d6
+= b 00 check c8 5d c1 d6
+= a 00 check c8 5d c1 d6
+= b 00 check c8 5d c1 d6
+
+retained log(board.can1).serial:u16 = 00 00
+a 63 00 check 72 f0 f7 c6
+b 00 00 check 72 f0 f7 c6
+write 86 af
+= value 63 00
+= b 63 00 check 72 f0 f7 c6
+= a 86 af check a2 49 97 a3
+= b 86 af check a2 49 97 a3
+
+retained warmer(st,board.up).hours:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 01 check 19 89 ab 6f
+b 03 check 35 e8 a5 81
+= value 01
+= b 01 check 19 89 ab 6f
+
+retained fly(imu).height:u16 = 00 00
+a c3 00 check 72 96 0e a1
+b 73 51 check 1a 5d 49 1c
+write 00 ff
+= value 73 51
+= a 73 51 check 1a 5d 49 1c
+= a 00 ff check c0 f9 35 29
+= b 00 ff check c0 f9 35 29
+
+retained warmer(st,board.up).hours:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 18 ac b9 8f
+b 01 check 19 89 ab 6f
+= value 01
+= a 01 check 19 89 ab 6f
+
+retained motor(board.pump).tries:m<i16> = 00 00
+a 00 ff check fa bb df 1b
+b ff ff check fa bb df 1b
+= value ff ff
+= a ff ff check fa bb df 1b
+
+retained fly(imu).phase:i32 = 00 ff 5c 00
+a ff ff ff ff check ff ff ff ff
+b ff ff ff ff check ff ff ff ff
+write 00 00 19 f4
+write be e4 fd ff
+= value 00 ff 5c 00
+= a 00 ff 5c 00 check f3 87 54 02
+= b 00 ff 5c 00 check f3 87 54 02
+= a 00 00 19 f4 check 5b 3e 12 8b
+= b 00 00 19 f4 check 5b 3e 12 8b
+= a be e4 fd ff check ee 90 94 75
+= b be e4 fd ff check ee 90 94 75
+
+retained log(board.can1).serial:u64 = da 00 c2 95 ff 36 7e 00
+a ff 99 78 ff 0d ff f7 ba check f9 3d ce 06
+b ff 99 78 ff 0d ff f7 ba check f9 3d ce 06
+write f5 2d 67 ff b1 46 2a 00
+= value da 00 c2 95 ff 36 7e 00
+= a da 00 c2 95 ff 36 7e 00 check df bb 85 3e
+= b da 00 c2 95 ff 36 7e 00 check df bb 85 3e
+= a f5 2d 67 ff b1 46 2a 00 check c6 a3 07 db
+= b f5 2d 67 ff b1 46 2a 00 check c6 a3 07 db
+
+retained log(board.can1).serial:f32 = 00 00 00 00
+a 00 bf 4f 6c check 19 a2 19 35
+b 00 bf 4f 6c check 19 a2 19 35
+= value 00 00 00 00
+= a 00 00 00 00 check 15 e4 80 26
+= b 00 00 00 00 check 15 e4 80 26
+
+retained fly(imu).height:[4]u8 = 00 00 00 00
+a b0 55 3a d9 check 61 d2 c8 11
+b a8 8d aa 94 check 61 d2 c8 11
+write fa ff 29 00
+= value 00 00 00 00
+= a 00 00 00 00 check 6c c4 27 86
+= b 00 00 00 00 check 6c c4 27 86
+= a fa ff 29 00 check a9 99 22 95
+= b fa ff 29 00 check a9 99 22 95
+
+retained main().boots:m<i16> = cc ca
+a bd 00 check 18 41 db a1
+b d6 00 check 18 41 db a1
+= value d6 00
+= a d6 00 check 18 41 db a1
+
+retained fly(imu).height:[4]u8 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+= value 00 00 00 00
+= a 00 00 00 00 check 6c c4 27 86
+= b 00 00 00 00 check 6c c4 27 86
+
+retained fly(imu).phase:u8 = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+= value 00
+= a 00 check d8 c3 c3 8e
+= b 00 check d8 c3 c3 8e
+
+retained motor(board.fan).tries:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a db 44 b1 67 9d 8e d8 ca d1 32 aa 5e check 00 bc 3e ca
+b 47 cb 8d a7 d1 64 a7 4d 84 02 c7 43 check 00 bc 3e ca
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 3d 99 72 c0
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 3d 99 72 c0
+
+retained main().boots:u32 = 00 00 00 00
+a ff 00 0f ff check e8 17 87 dd
+b ff 00 0f ff check e8 17 87 dd
+write ff ff 00 00
+lend
+= refused Q43014
+
+retained main().boots:u16 = ff 00
+a ff ff check ff ff ff ff
+b ff ff check ff ff ff ff
+= value ff 00
+= a ff 00 check 2c 7e 0b c6
+= b ff 00 check 2c 7e 0b c6
+
+retained fly(imu).height:i32 = 00 00 00 00
+a 00 00 00 00 check 00 00 00 00
+b 00 00 00 00 check 00 00 00 00
+write 00 00 00 42
+= value 00 00 00 00
+= a 00 00 00 00 check a0 63 ec e8
+= b 00 00 00 00 check a0 63 ec e8
+= a 00 00 00 42 check 1c 43 3e 70
+= b 00 00 00 42 check 1c 43 3e 70
+
+retained fly(imu).phase:m<i16> = 00 00
+a ed 35 check 12 45 29 84
+b b8 ba check 13 5b 5d 2e
+write ff 00
+= value 00 00
+= a 00 00 check 7f b1 a8 3e
+= b 00 00 check 7f b1 a8 3e
+= a ff 00 check 0d 4c 8c ad
+= b ff 00 check 0d 4c 8c ad
+
+retained warmer(st,board.up).hours:u64 = 98 6e ff 00 ff 6f ff 5c
+a 74 f2 00 ff 7a 00 00 5a check 6d 54 81 fb
+b 00 ff 00 ff 00 ff 65 b5 check ad 95 58 0f
+write 00 5d 1c ff 7e 00 6e 61
+= value 00 ff 00 ff 00 ff 65 b5
+= a 00 ff 00 ff 00 ff 65 b5 check ad 95 58 0f
+= a 00 5d 1c ff 7e 00 6e 61 check 4e b9 4a fc
+= b 00 5d 1c ff 7e 00 6e 61 check 4e b9 4a fc
+
+retained motor(board.pump).tries:[6]u16 = 00 00 00 00 00 00 00 00 00 00 00 00
+a ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+b ff ff ff ff ff ff ff ff ff ff ff ff check ff ff ff ff
+store 8 ff 96
+write a2 00 00 ff 56 00 c3 c0 ff ff ff 19
+= value 00 00 00 00 00 00 00 00 00 00 00 00
+= a 00 00 00 00 00 00 00 00 00 00 00 00 check 0e 8d c6 ad
+= b 00 00 00 00 00 00 00 00 00 00 00 00 check 0e 8d c6 ad
+= a 00 00 00 00 00 00 00 00 ff 96 00 00 check bd 4f 5d 8a
+= b 00 00 00 00 00 00 00 00 ff 96 00 00 check bd 4f 5d 8a
+= a a2 00 00 ff 56 00 c3 c0 ff ff ff 19 check ec b2 b6 0a
+= b a2 00 00 ff 56 00 c3 c0 ff ff ff 19 check ec b2 b6 0a
+
+retained motor(board.pump).tries:u16 = 37 00
+a 00 46 check 1a 49 bb fa
+b 12 e4 check ed 09 65 5a
+= value 12 e4
+= a 12 e4 check ed 09 65 5a
+
+retained fly(imu).height:m<i16> = 11 00
+a 73 c4 check 20 16 23 3f
+b 17 01 check 36 75 c5 20
+write 00 64
+write ff 00
+= value 11 00
+= a 11 00 check e0 fb 5a 24
+= b 11 00 check e0 fb 5a 24
+= a 00 64 check b1 7d 5c 3d
+= b 00 64 check b1 7d 5c 3d
+= a ff 00 check 82 25 a7 e4
+= b ff 00 check 82 25 a7 e4
+
+retained fly(imu).height:u16 = 00 00
+a 00 9a check 17 6c ed 14
+b 80 ac check c5 61 d4 e0
+= value 00 9a
+= b 00 9a check 17 6c ed 14
+
+retained motor(board.pump).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 03 check 58 19 81 14
+b 00 check 58 19 81 14
+= value 03
+= b 03 check 58 19 81 14
+
+retained log(board.can1).serial:[4]u8 = 00 00 00 00
+a 00 1f 00 d1 check 55 5e 8f a0
+b 6b 00 ff 5d check 96 29 29 d9
+= value 6b 00 ff 5d
+= a 6b 00 ff 5d check 96 29 29 d9
+
+retained motor(board.fan).tries:[4]u8 = 00 00 00 00
+a b9 a1 28 00 check 16 3d 08 2f
+b 1b ff 10 00 check d9 53 d7 b9
+= value b9 a1 28 00
+= b b9 a1 28 00 check 16 3d 08 2f
+
+retained log(board.can1).serial:u32 = 00 00 00 00
+a 84 c9 3f 02 check f5 a5 23 3a
+b ff ff 00 8e check 7d fe 2b 1a
+= value 84 c9 3f 02
+= b 84 c9 3f 02 check f5 a5 23 3a
+
+retained motor(board.fan).tries:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check d0 f6 71 41
+b 00 check d0 f6 71 41
+lend
+= refused Q43014
+
+retained main().boots:u8 = 00
+a d2 check bc dc 1c d9
+b 00 check 44 6f c1 b1
+= value d2
+= b d2 check bc dc 1c d9
+
+retained warmer(st,board.up).hours:Phase{pad=0,boost=1,coast=2,down=3} = 00
+a 00 check 00 00 00 00
+b 00 check 00 00 00 00
+write 00
+write 02
+= value 00
+= a 00 check 8f b9 ac 18
+= b 00 check 8f b9 ac 18
+= a 00 check 8f b9 ac 18
+= b 00 check 8f b9 ac 18
+= a 02 check a3 d8 a2 f6
+= b 02 check a3 d8 a2 f6
+
+# `empty.feed(v)` of a `retained .. hyst(..)` is a store like `=`
+retained safety(board.batt).empty:bool = 00
+a 00 check 61 aa 47 b6
+b 00 check 61 aa 47 b6
+write 01
+= value 00
+= b 00 check 61 aa 47 b6
+= a 01 check f7 9a 40 c1
+= b 01 check f7 9a 40 c1
+
+# the new beginning with a mode, `on [mode.run.entry] -> 0`, is one too
+retained motor(board.fan).tries:u8 = 05
+a 05 check 99 bf 4b 7b
+b 05 check 99 bf 4b 7b
+write 00
+= value 05
+= b 05 check 99 bf 4b 7b
+= a 00 check 16 4b 21 0b
+= b 00 check 16 4b 21 0b

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q07217"
+slug = "serial_queue_too_small"
+stage = 0
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/09b_ports_and_buses.md"
+message_contains = []

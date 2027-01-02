@@ -9,32 +9,33 @@ Status: current
 | `Q40001 tier_obligation_not_in_tier` | proof obligation outside tier (e.g. refinement) | error | 4 QMIR | 0.5, 3.1 | row |
 | `Q41201 snapshot_incoherent_refinement` | refinement across members of an incoherent snapshot group | error | 4 QMIR | 17.2 | row |
 | `Q43001 claimed_twice` | <r> claimed twice (first claim at <site>); use the first handle, or `release` it before the second claim | error | 4 QMIR | 19.1 | row |
-| `Q43002 resource_consumed_by_runtime` | resource owned by the `runtime` or by the `watchdog` line claimed by the program | error | 4 QMIR | 20.3, 20.4 | row |
+| `Q43002 resource_consumed_by_runtime` | `<r>` belongs to the runtime, entry `<entry>`; free are `<those that would do>` | error | 4 QMIR | 20.3, 20.4 | row |
 | `Q43003 resource_complementary_pair_split` | complementary pair claimed separately | error | 4 QMIR | 5.1 | row |
 | `Q43004 sensor_shared_by_two_contexts` | one sensor wanted by two contexts | error | 4 QMIR | 12.1 | row |
 | `Q43005 linear_value_used_twice` | linear value used more than once | error | 4 QMIR | 19.1 | row |
-| `Q43006 static_lent_twice` | second borrower of a lent static | error | 4 QMIR | 20.1 | row |
-| `Q43007 handle_not_given_back` | linear value not consumed on a path | error | 4 QMIR | 19.1 | row |
-| `Q43008 linear_value_live_across_try` | linear value live across try without errdefer | error | 4 QMIR | 19.1, 23.2 | row |
-| `Q43009 linear_value_live_across_wait` | linear value live across a wait without errdefer | error | 4 QMIR | 19.1 | row |
-| `Q43010 linear_handle_live_at_exit` | linear handle not released at exit to a bootloader | error | 4 QMIR | 16.2 | row |
-| `Q43011 restart_drops_lend` | lend a restart can cross without a reclaim (fix-it `errdefer ch.abort() within d;`) | error | 4 QMIR | 19.1 | row |
+| `Q43006 static_lent_twice` | `<x>` stands here under two names, `<a>` and `<b>`, and one of them can change it; hand it over once | error | 4 QMIR | 20.1 | row |
+| `Q43007 handle_not_given_back` | `<t>` is still there, in <states>, when this block is left | error | 4 QMIR | 19.1 | row |
+| `Q43008 linear_value_live_across_try` | `<t>` is still there, in <states>, when this `try` leaves | error | 4 QMIR | 19.1, 23.2 | row |
+| `Q43009 linear_value_live_across_wait` | `<t>` is still there, in <states>, when this wait is stopped | error | 4 QMIR | 19.1 | row |
 | `Q43012 state_unassigned_in_init` | linear `static` item not assigned on every path of its `init` | error | 4 QMIR | 10.2 | row |
 | `Q43013 lend_unreachable` | lend of a buffer outside a DMA-reachable region, or in an `incoherent` region with no cache-maintenance operation | error | 4 QMIR | 19.1 | row |
-| `Q43014 retained_without_type` | item under `#[place(retained)]` whose type is not `Retained<T>`, or a `Retained<T>` outside that place | error | 4 QMIR | 25.2 | row |
+| `Q43014 retained_lent` | `<name>` is `retained` and cannot be lent with `&mut`: nobody would renew its check word; let the function give the new value back, `<name> = <fn>(<name>);` | error | 4 QMIR | 25.2 | row |
 | `Q43015 dead_time_missing` | PWM channel claim with `out_n:` and no `dead_time:` | error | 4 QMIR | 5.1, 19.1 | B |
-| `Q43016 pwm_rate_unrepresentable` | no representable PWM frequency of timer `<t>` inside `at: <interval>` | error | 4 QMIR | 19.1 | B |
+| `Q43016 rate_unreachable` | no representable PWM frequency of timer `<t>` inside `at: <interval>` | error | 4 QMIR | 19.1 | B |
 | `Q43017 dead_time_unrepresentable` | no representable dead time inside `dead_time: <interval>` | error | 4 QMIR | 19.1 | B |
-| `Q43018 sample_time_not_in_facet` | ADC claim `min_sample_time:` not one of the facet's `t_sample_options` | error | 4 QMIR | 12, 19.1 | B |
-| `Q43019 one_shot_as_output` | `Output` or PWM claim of a net that closes the `fire` or `arm` element of a `std.one_shot` instance | error | 4 QMIR | 19.4 | row |
-| `Q43020 one_shot_paths_not_independent` | the arm and fire nets of one `OneShot` are written by one register store, or a context other than its holder reaches one | error | 4 QMIR | 19.4 | row |
-| `Q43101 handle_op_wrong_typestate` | operation not admitted by the handle typestate | error | 4 QMIR | 19.1 | row |
+| `Q43018 sample_time_too_long` | ADC claim `min_sample_time:` not one of the facet's `t_sample_options` | error | 4 QMIR | 12, 19.1 | B |
+| `Q43019 one_shot_as_output` | `<net>` is the `<arm or fire>` switch of `<channel>`; claim the channel, `board.<channel>.claim()` | error | 4 QMIR | 19.4 | row |
+| `Q43021 claim_not_at_top_level` | `board.<path>.claim` in `<fn>` would run at every call: a claim stands at the top level | error | 4 QMIR | [1.0, page 7](../../1.0/07_handles.md) | row |
+| `Q43022 outputs_never_enabled` | the outputs of `<timer>` stay off until `enable()`, and no line of the program calls it | error | 4 QMIR | [1.0, page 9c](../../1.0/09c_bridges_steps_encoders.md) | row |
+| `Q43101 handle_op_wrong_typestate` | `<operation>` wants `<f>` in <states>; here it <is or may be> in <states> | error | 4 QMIR | 19.1 | row |
 | `Q43102 part_used_before_init` | part used before its init completes | error | 4 QMIR | 12.3 | row |
-| `Q43103 typestate_exit_state_mismatch` | &mut H[S] parameter not in S at some exit (error exits included) | error | 4 QMIR | 19.1 | row |
-| `Q43201 dma_buffer_not_plain_bit` | DMA buffer not plain-bit | error | 4 QMIR | 19.2 | row |
+| `Q43103 typestate_exit_state_mismatch` | `<fn>` leaves `<f>` <states or gone> on <ways out>, promised is <states> | error | 4 QMIR | 19.1 | row |
+| `Q43104 exit_state_unspecified` | the header of `<fn>` does not say how it leaves `<f>` on <ways out>: write `on <ways out> -> ..` | error | 4 QMIR | [1.0, page 7](../../1.0/07_handles.md) | row |
+| `Q43105 another_handle_in_name` | `<t>` stands for <handle> in the whole body, and this is <handle>: give it a name of its own | error | 4 QMIR | [1.0, page 7](../../1.0/07_handles.md) | row |
+| `Q43201 dma_buffer_not_plain_bit` | `<T>` is no plain data, so the copy hardware cannot write it; it takes `u8`, `u16`, `u32`, their signed forms and arrays and layouts of them | error | 4 QMIR | 19.2 | row |
 | `Q43202 dma_buffer_region_not_dma` | `buf is in sram1; bdma (serving lpuart1.rxd) reaches only sram4; place it there: #[place(sram4)]` | error | 4 QMIR | 19.2 | row |
 | `Q43203 dma_buffer_cacheable` | DMA buffer in a cacheable region without fencing | error | 4 QMIR | 19.2 | row |
-| `Q43204 dma_buffer_in_stack_frame` | DMA buffer in a task frame | error | 4 QMIR | 19.2 | row |
+| `Q43204 dma_buffer_in_stack_frame` | the hardware works in a `static` array or in memory that came as a parameter, and `<buf>` is neither | error | 4 QMIR | 19.2 | row |
 | `Q43205 dma_half_not_frame_aligned` | DMA half not frame-aligned | error | 4 QMIR | 19.2 | row |
 | `Q43206 stream_element_not_plain_bit` | stream element not plain-bit | error | 4 QMIR | 22.2 | row |
 | `Q43207 dma_buffer_device_owned` | read of a streaming DMA buffer while DeviceOwned | error | 4 QMIR | 41.9 | row |
@@ -52,7 +53,7 @@ Status: current
 | `Q45202 noreturn_fn_path_completes` | path of a -> noreturn fn that can complete | error | 4 QMIR | 3.0 | row |
 | `Q45301 divisor_may_be_zero` | divisor interval may contain zero; stage 4, reported only after a clean stage 2; a division word divisor that may be zero | error | 4 QMIR | 3.2 | row |
 | `Q45302 index_may_be_out_of_range` | index `<i>` is `<lo>..=<hi>`, not inside `0..<n>` of `<a>`; prove it (`if i < a.len`), iterate (`for x in a`), or use `a.get(i)` | error | 4 QMIR | 14.0 | row |
-| `Q45801 fallible_unconsumed` | fallible value never consumed | error | 4 QMIR | 23.1 | row |
+| `Q45801 fallible_unconsumed` | `<e>` can be `<none and the errors by name>`, and nobody asks on the way over line `<l>`; take it with `<try, orelse, catch or match>` | error | 4 QMIR | 23.1 | row |
 | `Q45802 must_use_field_unread` | must-use field never read on some path | error | 4 QMIR | 2.1, 20.2 | row |
 | `Q45901 dispatch_subset_to_wildcard` | subset sent to a wildcard arm (not exhaustive with exact patterns) | error | 4 QMIR | 6.1 | row |
 | `Q45902 dispatch_exit_skips_test` | early exit skips a later member test | error | 4 QMIR | 6.1 | row |

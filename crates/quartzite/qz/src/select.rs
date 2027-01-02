@@ -293,7 +293,7 @@ fn fact_list<'a>(
 /// fact list.
 ///
 /// # Errors
-/// [`LoadFailure::User`]: `M00104 argument_unresolved` for an undeclared variant, `R26003
+/// [`LoadFailure::User`]: `M00104 word_unknown` for an undeclared variant, `R26003
 /// subject_unresolved` for a missing carry (N14-L418), `Q07003 fact_duplicated_across_layers` and
 /// `Q07009 hardware_absent` for the fact list (N14-Q263); [`LoadFailure::Unsupported`] for two
 /// programs.

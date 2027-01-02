@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03305_dma_channels_exhausted/
+schema = 1
+code = "Q03305"
+slug = "dma_channels_exhausted"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "quartzite/1.0/09d_can_spi_memories.md"
+message_contains = []

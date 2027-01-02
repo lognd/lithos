@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07208_sck_missing/
+schema = 1
+code = "Q07208"
+slug = "sck_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "quartzite/1.0/09b_ports_and_buses.md"
+message_contains = []

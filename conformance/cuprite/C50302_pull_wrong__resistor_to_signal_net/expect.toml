@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50302_pull_wrong__resistor_to_signal_net/
+schema = 1
+code = "C50302"
+slug = "pull_wrong"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:7"
+message_contains = ["r_p1", "`m`", "`n`"]
+witness = { net = "n" }
+[accept]
+allow = []

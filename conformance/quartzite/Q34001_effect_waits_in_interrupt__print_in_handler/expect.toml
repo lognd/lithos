@@ -6,5 +6,5 @@ slug = "effect_waits_in_interrupt"
 stage = 3
 emitter = "quartzite"
 tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/04_stage_3/01_q30001_tier_context_feature_not_in_tier_context_.md"
+section = "quartzite/1.0/11_sharing_and_waiting.md"
 message_contains = []

@@ -52,7 +52,7 @@ impl MissingField {
 }
 
 /// Check that every `fp_env` member is present (CANON K19). Values are not judged here:
-/// relaxing `contract` or `ftz` is quartzite's `Q17203 policy_relaxation_unwaived`.
+/// relaxing `contract` or `ftz` is quartzite's `Q17203 policy_loosened_without_waiver`.
 ///
 /// # Errors
 /// Every absent member, in record order (`contract`, `ftz`, `rounding`, `libm`); an empty

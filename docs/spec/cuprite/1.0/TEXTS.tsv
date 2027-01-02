@@ -1,0 +1,21 @@
+code	slug	text	page
+C50101	unconnected_pin	`<pin>` stands in no net; put it into one, or write `unused { <pin> }: nc;`	01_boards.md
+C50102	dnc_connected	the data sheet wants `<pin>` left open, and it stands in `<net>`	01_boards.md
+C50103	internal_node_split	`<pin>` and `<pin>` are one metal inside `<part>`, and they stand in `<net>` and `<net>`	01_boards.md
+C50104	member_not_a_line	`<member>` is a whole <part or port>; write one of its lines: <list>	01_boards.md
+C50201	undriven_input	nothing holds `<net>` <while, state>: it can be anywhere from <V> to <V>, and `<pin>` <needs, level>; or: `<pin>` has to read <level> as soon as `<part>` works, from <V> of `<supply>` on, and its pull goes to `<other supply>`: put the pull to `<supply>`	04_signals.md
+C50301	driver_contention	`<net>` is driven by `<pin>` and `<pin>`	04_signals.md
+C50302	pull_wrong	with all outputs off `<net>` is <V> to <V>, and `<pin>` reads high from <V>; or: the pulls put <A> into `<pin>`, whose low level is stated for <A>; or: `<pin>` reads <high, low> with `<key>` open and closed, so its pull points the wrong way	04_signals.md
+C50303	net_type_mismatch	`<net>` is `<kind>`, and `<pin>` drives <what it drives>	04_signals.md
+C50401	supply_back_fed	<A> flow into `<supply>` while it is <on or off>, and <A> are allowed; or: `<supply>` has two sources, `<a>` and `<b>`	05_supplies_and_limits.md
+C50402	supply_pin_unfed	`<pin>` is a supply pin and stands in `<net>`, which is no supply	01_boards.md
+C51201	ground_reference	`<net>` joins `<part>` at ground `<g>` and `<part>` at ground `<h>`, and no `bond` joins the two	01_boards.md
+C51301	part_facts_differ	`<entry>` of `<pin>` stands in two groups with different values, <a> and <b>	02_part_files.md
+C51401	tolerance_missing	`<entry>` is a quantity and has no tolerance: write `<value> +/- <x>%` or a range	02_part_files.md
+C52201	pin_function_missing	`<pin>` has no function `<function>`; it has <list>; or: `<pin>` only drives, so its pull never acts; leave it out	01_boards.md
+C52202	pin_function_taken	`<function>` stands at `<pin>` already; or: `<pin>` belongs to the debug port	01_boards.md
+C52601	bridge_netlist_mismatch	`<gate>` hangs on `<pin>`, the output of the driver for <side, channel>, not on that for <side, channel>	06_motor_buses_sensors.md
+C53125	value_out_of_range	`<entry>` is <n>; it goes from <a> to <b>	02_part_files.md
+C53603	layout_netlist_mismatch	pad <n> of `<ref>` stands in the net of `<net>` in the layout, by the board file in that of `<net>`	07_kicad.md
+C53604	mech_layout_mismatch	`<hole or connector>` is <mm> away from where the board file has it	07_kicad.md
+C53605	layout_format_unsupported	`<file>` has version <n>; tried are <list>	07_kicad.md

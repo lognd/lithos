@@ -1,0 +1,1241 @@
+// 3a.1 a divisor and an index
+fn mean(sum: u32, n: u8) {    //? n 0..=255
+    let q = (sum / n).to(u32, .round);    //! Q45301
+    if n == 0 { return; }    //? n 1..=255
+    let r = (sum / n).to(u32, .round);    //? n 1..=255, r 0..=4294967295
+}
+fn element(i: u8, t: &[8]u8) {
+    let a = t[i];    //! Q45302
+    if i < 8 {    //? i 0..=7
+        let b = t[i];    //? b 0..=255
+        let c = t[i + 1];    //! Q45302
+    } else {    //? i 8..=255
+        let d = t[i - 8];    //! Q45302
+        if i < 16 {    //? i 8..=15
+            let e = t[i - 8];    //? i 8..=15
+        }
+    }    //? i 0..=255
+    let f = t[i];    //! Q45302
+}
+// 3a.2 each comparison, and its opposite
+fn less(x: u8) {
+    if x < 5 {    //? x 0..=4
+    } else {    //? x 5..=255
+    }    //? x 0..=255
+    if x <= 5 {    //? x 0..=5
+    } else {    //? x 6..=255
+    }
+    if x > 5 {    //? x 6..=255
+    } else {    //? x 0..=5
+    }
+    if x >= 5 {    //? x 5..=255
+    } else {    //? x 0..=4
+    }
+    if x == 5 {    //? x 5..=5
+    } else {    //? x 0..=255
+    }
+    if x != 5 {    //? x 0..=255
+    } else {    //? x 5..=5
+    }
+    if 5 < x {    //? x 6..=255
+    } else {    //? x 0..=5
+    }
+    if x in 3..=9 {    //? x 3..=9
+    } else {    //? x 0..=255
+    }
+    if x in 0..=9 {    //? x 0..=9
+    } else {    //? x 10..=255
+    }
+}
+fn ends(x: u8, y: i8) {
+    if x != 0 {    //? x 1..=255
+    } else {    //? x 0..=0
+    }
+    if x != 255 {    //? x 0..=254
+    } else {    //? x 255..=255
+    }
+    if y != 0 {    //? y -128..=127 not 0
+        if y >= 0 {    //? y 1..=127
+        } else {    //? y -128..=-1
+        }
+        if y > -9 {    //? y -8..=127 not 0
+            let q = (100 / y).to(i8, .round);
+        }
+    }    //? y -128..=127
+    if y != -128 {    //? y -127..=127
+        let z: i8 = -y;    //? y -127..=127, z -128..=127
+    }
+    let z: i8 = -y;    //! R25001
+    if y != 7 {    //? y -128..=127
+    }
+}
+// 3a.2 terms and factors around the name, and other steps
+fn chain(raw: u16, v: mV<u16>, x: fixed<i16, frac: 8>, i: u8, t: &[8]u8) {
+    if raw * 33 < 40960 {    //? raw 0..=1241
+        let w: int<0..=1241> = raw;
+    } else {    //? raw 1242..=65535
+    }
+    if 2 * i + 1 < 16 {    //? i 0..=7
+        let a = t[i];
+    }
+    if 7 - i >= 0 {    //? i 0..=7
+        let b = t[7 - i];
+    }
+    if v > 3.3V {    //? v 3.301..=65.535 V
+        let over: mV<u16> = v - 3.3V;    //? over 0..=65.535 V
+    } else {    //? v 0..=3.3 V
+    }
+    if v < 3.2995V {    //? v 0..=3.299 V
+    }
+    if x >= 0.5 {    //? x 0.5..=127.99609375
+    } else {    //? x -128..=0.49609375
+    }
+    if x > 0.3 {    //? x 0.30078125..=127.99609375
+    } else {    //? x -128..=0.296875
+    }
+    if x * x > 4 {    //? x -128..=127.99609375
+    }
+}
+fn factors(x: i8, y: u8, z: mV<i16>) {
+    if -x < 5 {    //? x -4..=127
+    } else {    //? x -128..=-5
+    }
+    if 3 - 2 * x > 0 {    //? x -128..=1
+    } else {    //? x 2..=127
+    }
+    if 10 - y >= 4 {    //? y 0..=6
+    } else {    //? y 7..=255
+    }
+    if -(y / 4) < -2 {    //? y 9..=255
+    }
+    if 10 * x + 5 >= 30 {    //? x 3..=127
+    } else {    //? x -128..=2
+    }
+    if (x + 1) * 3 == 9 {    //? x 2..=2
+    }
+    if 0.5 * y - 1 <= 3 {    //? y 0..=8
+    }
+    if y - 10 != -10 {    //? y 1..=255
+        let q = (100 / y).to(u8, .round);
+    }
+    if 2.5V - z in 0V..=1V {    //? z 1.5..=2.5 V
+    } else {    //? z -32.768..=32.767 V
+    }
+    if -3 * x in 0..=10 {    //? x -3..=0
+    }
+}
+// 3a.2 two names
+fn two(a: u8, b: u8, i: u8, n: int<0..=8>, t: &[8]u8) {
+    if a < b {    //? a 0..=254, b 1..=255
+        let d: u8 = b - a;    //! R25001
+        let e = b -| a;    //? e 0..=255
+    } else {    //? a 0..=255, b 0..=255
+    }
+    if i < n {    //? i 0..=7, n 1..=8
+        let x = t[i];
+    }
+    if a == n {    //? a 0..=8, n 0..=8
+    } else {    //? a 0..=255, n 0..=8
+    }
+    if a != n {    //? a 0..=255, n 0..=8
+    }
+    if a + b < 10 {    //? a 0..=255, b 0..=255
+    }
+}
+fn steps(v: mV<i16>, w: V<i8>) {
+    if v < w {    //? v -32.768..=32.767 V, w -32..=127 V
+    } else {    //? v -32.768..=32.767 V, w -128..=32 V
+    }
+    if v == w {    //? v -32.768..=32.767 V, w -32..=32 V
+    }
+}
+// 3a.2 and, or, not
+fn joined(x: u8, y: u8, i: u8, t: &[8]u8) {
+    if x > 2 and x < 9 {    //? x 3..=8
+    } else {    //? x 0..=255
+    }
+    if x > 2 and y == 0 {    //? x 3..=255, y 0..=0
+    } else {    //? x 0..=255, y 0..=255
+    }
+    if x < 3 or x > 9 {    //? x 0..=255
+    } else {    //? x 3..=9
+    }
+    if x < 3 or x < 6 {    //? x 0..=5
+    } else {    //? x 6..=255
+    }
+    if not (x < 3 or y < 3) {    //? x 3..=255, y 3..=255
+    } else {    //? x 0..=255, y 0..=255
+    }
+    if not (x != 0) {    //? x 0..=0
+    } else {    //? x 1..=255
+    }
+    if i < 8 and t[i] > 3 {    //? i 0..=7
+        let e = t[i];
+    }
+    if t[i] > 3 and i < 8 {    //! Q45302
+    }
+    if i >= 8 or t[i] > 3 { return; }    //? i 0..=7
+    let e = t[i];
+}
+fn kept(n: u8) {
+    let ok = n != 0;
+    if ok {    //? n 0..=255
+        let q = (9 / n).to(u8, .round);    //! Q45301
+    }
+    let v = if n > 3 { n - 3 } else { 0 };    //? v 0..=252
+    let w = if n > 3 { n - 3 } else { n };    //? w 0..=252
+}
+// 3a.3 after a branch
+fn after(x: u8, y: i8) {
+    if x > 9 { return; }    //? x 0..=9
+    if x < 3 {    //? x 0..=2
+    } else {    //? x 3..=9
+        if x == 9 { return; }    //? x 3..=8
+    }    //? x 0..=8
+    if y > 0 {    //? y 1..=127
+    } else {    //? y -128..=0
+        if y == 0 { return; }    //? y -128..=-1
+    }    //? y -128..=127 not 0
+    let q = (9 / y).to(i8, .round);
+    if y < -100 { panic(.low); }    //? y -100..=127 not 0
+}
+fn chained(x: u8) {
+    if x < 3 {    //? x 0..=2
+    } else if x < 6 {    //? x 3..=5
+    } else {    //? x 6..=255
+        return;
+    }    //? x 0..=5
+    match x {
+        0 => {    //? x 0..=0
+        },
+        1..=3 => {    //? x 1..=3
+        },
+        _ => {    //? x 4..=5
+        },
+    }    //? x 0..=5
+}
+fn ways(x: u8, y: u8, t: &[8]u8) {
+    match x {
+        0 | 9 => {    //? x 0..=9
+        },
+        3..=5 | 7 => {    //? x 3..=7
+        },
+        255 => return,
+        _ => {    //? x 1..=254
+        },
+    }    //? x 0..=254
+    match y {
+        0..=7 => {    //? y 0..=7
+            let a = t[y];
+        },
+        8..=15 => {    //? y 8..=15
+            let a = t[y - 8];
+        },
+        _ => { return; }    //? never
+    }    //? y 0..=15
+    match x - 100 {
+        0 => {    //? x 100..=100
+        },
+        -5..=5 => {    //? x 95..=105
+        },
+        _ => {    //? x 0..=254
+        },
+    }
+    match x % 4 {
+        0 => {    //? x 0..=254
+        },
+        _ => {    //? x 0..=254
+        },
+    }
+}
+fn signed(y: i8) {
+    match y {
+        0 => { return; },
+        1..=100 => {    //? y 1..=100
+        },
+        _ => {    //? y -128..=127 not 0
+            let q = (9 / y).to(i8, .round);
+        },
+    }    //? y -128..=127 not 0
+    let k = y;    //? k -128..=127 not 0
+    let q = (9 / k).to(i8, .round);
+    let n: i8 = y;    //? n -128..=127
+    let r = (9 / n).to(i8, .round);    //! Q45301
+    let m = -y;    //? m -127..=128 not 0
+    let p = (9 / m).to(i8, .round);
+    let a = abs(y);    //? a 1..=128
+    let s = y * y;    //? s 1..=16384
+}
+// 3a.3 an assignment, a loan and a wait
+fn change(k: u8) {
+    var n: u8 = 0;    //? n 0..=255
+    if n > 9 { n = 9; }    //? n 0..=255
+    if n > 9 { return; }    //? n 0..=9
+    n = 5;    //? n 0..=255
+    if n < 9 {    //? n 0..=8
+        n += 1;    //? n 0..=255
+    }    //? n 0..=255
+    if n < 9 {
+        n += 1;
+        n += 1;    //! R25001
+    }
+    if n < 9 {
+        fill(&mut n);    //? n 0..=255
+    }
+    if n < 9 {
+        sleep(5ms);    //? n 0..=8
+        n += 1;
+    }
+    k = 3;    //! Q20326
+}
+// 3a.2 a shared object
+task shared_one(level: shared u8, t: &[8]u8) {
+    if level.get() < 8 {
+        let a = t[level.get()];    //! Q45302
+    }
+    let v = level.get();    //? v 0..=255
+    if v < 8 {    //? v 0..=7
+        let b = t[v];
+        sleep(5ms);    //? v 0..=7
+        level.set(v + 1);    //! taken
+        let c = t[level.get()];    //! Q45302
+    }    //? v 0..=255
+    if level < 8 {    //! Q34101
+    }
+    let w = level;    //! Q34101
+    level = 0;    //! Q34101
+    level.set(v);
+    level.set(v + 1);    //! R25001
+    level.set(300);    //! Q25102
+}
+task locked(n: shared u8, sum: shared u16, t: &[8]u8) {
+    lock n { n = n + 1; }    //! R25001
+    lock n { n = n +| 1; }
+    lock n {    //? n 0..=255
+        if n < 100 {    //? n 0..=99
+            n = n + 1;    //? n 0..=255
+        }    //? n 0..=255
+        if n >= 8 { n = 0; return; }    //? n 0..=7
+        let a = t[n];
+    }
+    let b = t[n.get()];    //! Q45302
+    n = 3;    //! Q34101
+    lock (n, sum) {    //? n 0..=255, sum 0..=65535
+        if sum < 60000 and n != 0 {    //? n 1..=255, sum 0..=59999
+            sum += n;    //? n 1..=255, sum 0..=65535
+            let q = (sum / n).to(u16, .round);
+        }    //? n 0..=255, sum 0..=65535
+    }
+    var k: u8 = 0;
+    lock n { k = n; }    //? k 0..=255
+    if k < 8 {
+        lock n { n = k; }    //? k 0..=7
+        let c = t[k];
+    }
+}
+task count(t: &[8]u8) {
+    static i: int<0..=7> = 0;    //? i 0..=7
+    let e = t[i];
+    if i < 7 { i += 1; } else { i = 0; }    //? i 0..=7
+    i += 1;    //! R25001
+}
+// 3a.3 loops
+fn loops(k: u8, t: &[8]u8) {
+    var i: u8 = 0;
+    while i < 8 bound 8 {    //? i 0..=7
+        let e = t[i];
+        i += 1;    //? i 0..=255
+    } orelse { return; }    //? i 8..=255
+    if i > 9 { return; }    //? i 8..=9
+    loop bound 20 {    //? i 0..=255, k 0..=255
+        if i >= 9 { break; }    //? i 0..=8
+        i +|= 1;    //? i 0..=255
+    } orelse {    //? i 0..=255
+        i = 9;    //? i 0..=255
+    }    //? i 0..=255
+    if k > 7 { return; }
+    while i > 3 bound 255 {    //? i 4..=255, k 0..=7
+        let e = t[k];
+        i -= 1;
+        if i == 77 { break; }    //? i 0..=255
+    } orelse {    //? i 4..=255, k 0..=7
+    }    //? i 0..=255, k 0..=7
+    for j in 0..8 {    //? j 0..=7
+        let e = t[j];
+        if j == 3 { continue; }    //? j 0..=7
+        i = j;    //? i 0..=255, j 0..=7
+    }    //? i 0..=255, k 0..=7
+    for j in 2..k {    //? j 2..=6, k 0..=7
+        let e = t[j];
+    }    //? k 0..=7
+}
+fn used_up(x: u8, n: u8) {
+    var i: u8 = 9;    //? i 0..=255
+    if i > 9 { return; }    //? i 0..=9
+    while i < 8 bound 3 { i += 1; } orelse { }    //? i 0..=255
+    while i < 8 bound 3 {
+        i += 1;    //? i 0..=255
+    } orelse {    //? i 0..=7
+        return;
+    }    //? i 8..=255
+    while x > 3 bound 3 {    //? x 4..=255
+        if i == 0 { break; }    //? x 4..=255, i 1..=255
+        i -= 1;    //? i 0..=255
+    } orelse {    //? x 4..=255, i 0..=255
+        if n > 7 { return; }    //? n 0..=7
+    }    //? x 0..=255, n 0..=255
+    loop bound 3 {    //? i 0..=255
+        i +%= 1;    //? i 0..=255
+        if i < 5 { break; }    //? i 5..=255
+    } orelse { i = 0; }    //? i 0..=255
+    loop bound 3 {
+        i +%= 1;
+        if i < 5 { break; }
+    } orelse { return; }    //? i 0..=4
+}
+fn deep_inside(k: u8, t: &[8]u8) {
+    var i: u8 = k;
+    var n: u8 = k;
+    if i > 7 or n > 7 or k > 7 { return; }    //? i 0..=7, n 0..=7, k 0..=7
+    for j in 0..3 {    //? i 0..=255, n 0..=7, k 0..=7
+        let a = t[i];    //! Q45302
+        if j == 2 { next(&mut i); }
+        let b = t[n];
+    }    //? i 0..=255, n 0..=7, k 0..=7
+    if i > 7 { return; }
+    while k < 5 bound 3 {    //? i 0..=255, n 0..=7
+        let a = t[i];    //! Q45302
+        for l in 0..2 { if l == 1 { i = 200; } }
+        let b = t[n];
+    } orelse { return; }    //? i 0..=255, n 0..=7, k 5..=7
+    loop bound 3 {    //? i 0..=255, n 0..=255
+        let b = t[n];    //! Q45302
+        match i { 0 => { next(&mut n); break; }, _ => { i = 0; } }    //? i 0..=255, n 0..=255
+    } orelse {    //? i 0..=255, n 0..=255
+        return;
+    }    //? i 0..=0, n 0..=255
+    if n > 7 { return; }    //? n 0..=7
+    within 5ms {
+        sleep(1ms);
+        if k == 6 { next(&mut n); }    //? n 0..=255
+        sleep(1ms);
+    } catch {    //? n 0..=255
+        let b = t[n];    //! Q45302
+    }    //? n 0..=255
+}
+fn nested(n: u8) {
+    var i: u8 = 0;
+    loop bound 9 {    //? i 0..=255
+        if i > 99 { return; }    //? i 0..=99
+        loop bound 4 {    //? i 0..=255
+            i +|= 1;    //? i 0..=255
+            if i == 50 { break; }    //? i 0..=255
+        } orelse {    //? i 0..=255
+            break;
+        }    //? i 50..=50
+        while i > 40 bound 9 {    //? i 41..=255
+            i -|= 7;
+        } orelse {    //? i 41..=255
+            continue;
+        }    //? i 0..=40
+    } orelse {    //? i 0..=255
+        i = 3;
+    }    //? i 0..=255
+}
+task blink(led: shared u8, t: &[4]u8) {
+    static at: u8 = 0;    //? at 0..=255
+    loop {    //? at 0..=255
+        if at > 3 { at = 0; continue; }    //? at 0..=3
+        led.set(t[at]);
+        at += 1;    //? at 0..=255
+        sleep(5ms);    //? at 0..=255
+    }    //? at never
+}
+fn mean_of(t: &[8]u8, want: u8) {
+    var sum: u16 sat = 0;
+    var n: u8 = 0;
+    for i in 0..8 {
+        if t[i] < want { sum += t[i]; n +|= 1; }
+    }    //? n 0..=255, sum 0..=65535
+    let q = (sum / n).to(u8, .round, .sat);    //! Q45301
+    if n != 0 {    //? n 1..=255
+        let r = (sum / n).to(u8, .round, .sat);
+    }
+}
+fn counts(t: &[8]u8, n: int<2..=5>, k: i8) {
+    for i in 0..=7 { let a = t[i]; }
+    for i in 0..=8 { let a = t[i]; }    //! Q45302
+    for i in 0..n {    //? i 0..=4, n 2..=5
+        let a = t[i + 3];    //? a 0..=255
+        let b = t[i + 4];    //! Q45302
+    }
+    for i in n..8 { let a = t[i]; }
+    for i in k..8 {    //? i -128..=7
+        let a = t[i];    //! Q45302
+        if i >= 0 { let b = t[i]; }
+    }
+    for i in 3..3 {    //? never
+        let a = t[9];
+    }    //? n 2..=5
+    for x in t {    //? x 0..=255
+        if x == 0 { break; }    //? x 1..=255
+        let q = (9 / x).to(u8, .round);
+    }
+    for i in 1..8 {
+        let d = t[i] - t[i - 1];    //? d -255..=255
+    }
+}
+// 3a.3 tests that contradict each other
+fn never(x: u8) {
+    if x == 0 { return; }    //? x 1..=255
+    if x == 0 {    //? x never
+        let q = (9 / x).to(u8, .round);    //! taken
+        let r: u8 = x + 300;    //! taken
+        let s: u8 = 3V;    //! R25301
+    }    //? x 1..=255
+    let q = (9 / x).to(u8, .round);
+    if x < 3 {    //? x 1..=2
+        if x > 5 {    //? x never
+        } else {    //? x 1..=2
+        }    //? x 1..=2
+    }
+    if x > 300 {    //! Q29901
+    }
+}
+// f32
+fn floats(x: f32<-4..=4>, y: f32<0..=9>) {
+    let a = (1 / x).to(f32, .sat);    //! Q45301
+    if x > 0 {    //? x 1e-45..=4
+        let b = (1 / x).to(f32, .sat);    //? b 0.25..=3.4028235e+38
+    } else {    //? x -4..=0
+    }
+    if x >= 0.1 {    //? x 0.1..=4
+        let b = 1 / x;    //? b 0.25..=10
+    } else {    //? x -4..=0.099999994
+    }
+    if x < 0.1 {    //? x -4..=0.099999994
+    } else {    //? x 0.1..=4
+    }
+    if x > 0 {
+        if y < x {    //? x 1e-45..=4, y 0..=3.9999998
+        }
+    }
+    if x in 0..=1 {    //? x 0..=1
+        let r = sqrt(x);    //? r 0..=1
+    }
+    if x != 0 {    //! R25506
+    }
+}
+// percent and time
+fn units(d: Duty, t: ms<u32>) {
+    if d < 98% {    //? d 0..=0.9799
+        let e: Duty = d + 2%;
+    }
+    let e: Duty = d + 2%;    //! R25001
+    if t >= 1.5s {    //? t 1.5..=4294967.295 s
+        let r: ms<u32> = t - 1.5s;
+    } else {    //? t 0..=1.499 s
+        let r: ms<u16> = t;
+    }
+}
+// a test of constants
+fn constants(x: u8) {
+    let n = 3;
+    if n > 5 {    //? never
+        let a: u8 = x - n;
+        let b: u8 = 2V;    //! R25301
+    } else {    //? x 0..=255
+        let c: u8 = x - n;    //! R25001
+    }    //? x 0..=255
+    let kd = 0;
+    if kd != 0 {    //? never
+        let q = (x / kd).to(u8, .round);
+    }    //? x 0..=255
+    let debug = false;
+    if debug { let d: u8 = 300; }    //? x 0..=255
+    if debug or x < 9 {    //? x 0..=8
+        let e: u8 = x * 20;
+    } else {    //? x 9..=255
+    }
+    let q = if kd == 0 { 0 } else { x / kd };    //? q 0..=0
+    if not debug { return; }    //? never
+    let r = (9 / x).to(u8, .round);
+}
+// 3a.3 what a name is lent to
+fn fill(n: &mut u8) {
+    if n > 9 {    //? n 10..=255
+        n = 9;    //? n 0..=255
+    }    //? n 0..=255
+}
+fn look(n: u8) { }
+fn someone(n: u8, m: u8) { }
+fn change_all(a: &mut u8, b: &mut u8, k: u8) {
+    if a > 7 or b > 7 { return; }    //? a 0..=7, b 0..=7
+    look(a);    //? a 0..=7
+    fill(a);    //? a 0..=255, b 0..=7
+    fill(&mut b);    //? b 0..=255
+    if a < 3 and k < 3 {    //? a 0..=2, k 0..=2
+        someone(a, k);    //? a 0..=2, k 0..=2
+    }
+    var c: u8 = k;
+    if c < 9 {    //? c 0..=8
+        look(c);    //? c 0..=8
+        fill(&mut c);    //? c 0..=255
+    }    //? c 0..=255
+}
+fn answered(k: u8) {
+    var c: u8 = k;
+    var d: u8 = k;
+    if c > 9 or d > 9 { return; }    //? c 0..=9, d 0..=9
+    send(k) catch { c = 200; };    //? c 0..=255, d 0..=9
+    if c > 9 { return; }
+    send(k) catch { c = 5; return; };    //? c 0..=9
+    fetch(&mut c) catch {    //? c 0..=255, d 0..=9
+        if d == 0 { return; }    //? d 1..=9
+        c = 0;    //? c 0..=255
+    };    //? c 0..=255, d 0..=9
+}
+// 3a.3 a part that runs later
+task limited(rx: shared u8) {
+    var n: u8 = 0;
+    var k: u8 = 0;
+    if n > 7 or k > 7 { return; }    //? n 0..=7, k 0..=7
+    within 5ms {    //? n 0..=7, k 0..=7
+        n += 1;    //? n 0..=255
+        await rx.get() > 3;    //? n 0..=255
+        if n > 3 { return; }    //? n 0..=3
+        sleep(1ms);    //? n 0..=3
+    } catch {    //? n 0..=255, k 0..=7
+        if n > 7 { return; }    //? n 0..=7
+    }    //? n 0..=7, k 0..=7
+    within 5ms { sleep(1ms); n = 3; } catch { return; }    //? n 0..=255
+    within 5ms { sleep(1ms); k = 3; } catch { n = 3; }    //? n 0..=255, k 0..=255
+}
+fn cleaned(x: u8, t: &[8]u8) {
+    var i: u8 = 0;
+    if i > 7 or x > 7 { return; }    //? i 0..=7, x 0..=7
+    if x < 5 {
+        defer { let a = t[i]; }    //! Q45302
+        defer { let b = t[x]; }
+        i += 1;    //? i 0..=255
+        errdefer {    //? i 0..=255
+            if i > 7 { i = 7; }    //? i 0..=255
+        }    //? i 0..=255
+        if i < 3 { return; }    //? i 3..=255
+    }    //? i 0..=255, x 0..=7
+    if i > 7 { return; }
+    if x < 5 {
+        defer { let a = t[i]; }    //? i 0..=7    //! Q45302
+        defer fill(&mut i);    //? i 0..=7
+        let b = t[i];    //? i 0..=7
+    }    //? i 0..=255
+    for j in 0..4 {
+        defer { i = 3; }
+        if i > 7 { continue; }    //? i 0..=7
+        if j == 2 { break; }    //? i 0..=7, j 0..=3
+        i = j;    //? i 0..=255
+    }    //? i 0..=255
+}
+// a result is a place
+fn index(x: u8) -> int<0..=7> {
+    if x < 8 { return x; }    //? x 8..=255
+    if x < 16 { return x - 8; }    //? x 16..=255
+    return x - 16;    //! R25001
+}
+fn safe(x: i8) -> u8 {
+    if x >= 0 { return x; }    //? x -128..=-1
+    if x == -128 { return 127; }    //? x -127..=-1
+    return -x;
+}
+// the examples of the page
+fn mean_again(sum: u32, n: u8) -> u32 {
+    if n == 0 { return 0; }    //? n 1..=255
+    return (sum / n).to(u32, .round);
+}
+task show(level: shared u8, table: &[8]u8, out: shared u8) {
+    if level.get() < 8 { out.set(table[level.get()]); }    //! Q45302
+    let v = level.get();    //? v 0..=255
+    if v < 8 { out.set(table[v]); }    //? v 0..=255
+    lock level { if level < 100 { level = level + 1; } }
+}
+fn step(n: u8) -> u8 {
+    var k: u8 = n;
+    if k > 9 { return 0; }    //? k 0..=9
+    k += 1;    //? k 0..=255
+    k += 1;    //! R25001
+    return k;
+}
+fn first_digit(n: u32) -> u8 {
+    var left: u32 = n;
+    while left >= 10 bound 9 {    //? left 10..=4294967295
+        left = left /_ 10;    //? left 0..=4294967295
+    } orelse { return 63; }    //? left 0..=9
+    return 48 + left;
+}
+fn scaled(x: u8) -> u8 {
+    let gain = 0;
+    if gain == 0 { return x; }    //? never
+    return (x / gain).to(u8, .round, .sat);
+}
+fn sum_of(table: &[8]u8) -> u16 {
+    var a: u16 = 0;
+    var b: u16 sat = 0;
+    var c: u32 = 0;
+    for x in table {
+        a += x;    //! R25001
+        a +|= x;
+        b += x;
+        c += x;    //! R25001
+    }
+    let s = a + b;    //? s 0..=131070
+    if s < 8 { return table[s]; }    //? s 8..=131070
+    if a + b < 8 { return table[a + b]; }    //! Q45302
+    return a;
+}
+// 3a.5 the part behind `orelse`
+fn late(n: u8, k: u8) {
+    var i: u8 = n;
+    while i > 3 bound 2 { i -= 1; } orelse { i = 0; }    //? i 0..=255
+    while i > 3 bound 2 { i -= 1; } orelse { if i > 9 { return; } }    //? i 0..=9
+    loop bound 2 { i +%= 1; if i == 7 { break; } } orelse { if i != 9 { return; } }    //? i 7..=9
+    if i > 7 { return; }    //? i 7..=7
+    loop bound 2 {
+        if k == 9 { break; }    //? k 0..=255
+        sleep(1ms);
+    } orelse {    //? i 7..=7, k 0..=255
+        if k > 20 { return; }
+        i +|= 1;    //? i 0..=255
+    }    //? i 0..=255, k 0..=20
+}
+fn out_of_two(k: u8, t: &[8]u8) {
+    var i: u8 = 0;
+    while i < 9 bound 9 {
+        i += 1;
+        loop bound 2 { if k == i { return; } } orelse { if i < 3 { break; } }    //? i 3..=255
+    } orelse { return; }    //? i 0..=255
+    if i > 7 { return; }
+    var j: u8 = i;
+    loop bound 9 {
+        if j > 7 { return; }    //? j 0..=7
+        loop bound 2 { if k == j { break; } } orelse { break; }    //? j 0..=7
+        j +|= 1;    //? j 0..=255
+    } orelse { return; }    //? j 0..=7
+    let e = t[j];
+    loop bound 9 {    //? j 0..=255
+        j = k;
+        while j > 5 bound 2 { j -= 1; } orelse { if j < 9 { continue; } break; }    //? j 0..=5
+        if j > 3 { return; }    //? j 0..=3
+    } orelse { return; }    //? j 9..=255
+}
+fn known_before(k: u8, t: &[8]u8) {
+    var i: u8 = k;
+    var n: i8 = 0;
+    if i > 7 or n == 0 { return; }    //? i 0..=7, n -128..=127 not 0
+    for j in 0..4 {    //? i 0..=255, n -128..=127 not 0
+        let e = t[i];    //! Q45302
+        i +|= 1;    //? i 0..=255
+    }    //? i 0..=255, n -128..=127 not 0
+    if i > 7 { return; }
+    for x in t {    //? i 0..=7, n -128..=127
+        let e = t[i];
+        n = 0;    //? n -128..=127
+    }    //? i 0..=7, n -128..=127
+    if n == 0 { return; }
+    for j in i..8 {    //? n -128..=127, j 0..=7
+        if j > 6 { next(&mut n); }    //? n -128..=127
+    }    //? n -128..=127
+}
+fn limits(k: u8, t: &[8]u8) {
+    var i: u8 = k;
+    var n: u8 = k;
+    if n > 7 { return; }    //? i 0..=255, n 0..=7
+    within 5ms {
+        sleep(1ms);
+        i = 3;    //? i 0..=255
+        if i > 7 { return; }    //? i 0..=7
+    } catch {    //? i 0..=255, n 0..=7
+        let e = t[i];    //! Q45302
+    }    //? i 0..=255, n 0..=7
+    within 5ms {
+        sleep(1ms);
+        n = 200;
+        sleep(1ms);
+        if n > 7 { return; }    //? n 0..=7
+    } catch {    //? n 0..=255
+        let e = t[n];    //! Q45302
+        return;
+    }    //? n 0..=7
+    let e = t[n];
+    within 2ms {
+        if i < 5 { sleep(1ms); return; }    //? i 5..=255
+    } catch {    //? i 0..=255, n 0..=7
+        if i < 9 { return; }    //? i 9..=255
+    }    //? i 5..=255
+    within 5ms { if n < 3 { try next(&mut n); } } catch { }    //? n 0..=255
+}
+fn cleanups(k: u8, t: &[8]u8) {
+    var i: u8 = k;
+    var n: i8 = 3;
+    if i > 7 or n == 0 { return; }    //? i 0..=7, n -128..=127 not 0
+    if k > 9 {
+        defer {    //? i 0..=255, n -128..=127 not 0
+            let e = t[i];    //! Q45302
+            if i > 3 { n = 0; }    //? n -128..=127
+        }    //? i 0..=7, n -128..=127 not 0
+        i += 1;    //? i 0..=255, n -128..=127 not 0
+    }    //? i 0..=255, n -128..=127
+    if i > 7 or n == 0 { return; }
+    loop bound 4 {    //? i 0..=255, n -128..=127 not 0
+        defer { i = 9; }
+        if i < 3 { break; }    //? i 3..=255
+    } orelse { return; }    //? i 0..=255, n -128..=127 not 0
+    loop bound 4 {    //? n -128..=127
+        defer { n = 0; }
+        if n != 0 { break; }    //? n 0..=0
+    } orelse { return; }    //? n -128..=127
+    if i > 7 { return; }
+    for j in 0..4 {    //? i 0..=255
+        errdefer { next(&mut i); }
+        try next(&mut n);
+        if j == 2 { break; }    //? i 0..=255
+        let e = t[i];    //! Q45302
+    }    //? i 0..=255
+    if i > 7 { return; }
+    if k > 9 {
+        defer { let e = t[i]; }    //? i 0..=7    //! Q45302
+        defer {    //? i 0..=255
+            let e = t[i];    //! Q45302
+            i = 9;    //? i 0..=255
+        }    //? i 0..=7
+        let e = t[i];    //? i 0..=7
+        i = 3;
+        if i > 5 { return; }    //? i 0..=5
+    }    //? i 0..=255
+}
+// a test never makes a line refused: only the types decide a comparison
+fn only_types(n: u8, t: &[8]u8) {
+    if n > 7 { return; }    //? n 0..=7
+    let k = n;    //? k 0..=7
+    if k < 8 { let a = t[k]; }    //! taken
+    if n < 8 { let a = t[n]; }    //! taken
+    for i in 0..n {    //? i 0..=6
+        if i < 8 { let a = t[i]; }    //! taken
+        if i < 255 { let a = t[i]; }    //! Q29901
+        if i >= 0 { let a = t[i]; }    //! Q29901
+    }
+    let m = n + 1;    //? m 1..=8
+    if m <= 8 { let a = t[m - 1]; }    //! taken
+    if m > 0 { let a = t[m - 1]; }    //! Q29901
+    let d = n - 9;    //? d -9..=-2
+    if d < 0 { let a = t[d + 9]; }    //! taken
+    if d < 300 { }    //! Q29901
+    if n == 0 { return; }
+    let e = n;    //? e 1..=7
+    if e != 0 { let q = (9 / e).to(u8, .round); }    //! taken
+    let q = (9 / e).to(u8, .round);
+}
+task twice_locked(n: shared u8, t: &[8]u8) {
+    lock n { if n > 7 { return; } }
+    lock n { let a = t[n]; }    //! Q45302
+    lock n { if n > 7 { n = 7; } }
+    lock n {    //? n 0..=255
+        if n > 7 { return; }    //? n 0..=7
+    }
+    sleep(1ms);
+    lock n {    //? n 0..=255
+        n = n + 1;    //! R25001
+        if n < 200 { n += 1; }    //? n 0..=255
+    }
+}
+fn left_by_break(k: u8, t: &[8]u8) {
+    var i: u8 = k;
+    var n: i8 = 5;
+    loop bound 3 {
+        defer { i +|= 1; }
+        if i < 8 { break; }    //? i 8..=255
+        i = i /_ 2;
+    } orelse { return; }    //? i 0..=255
+    let a = t[i];    //! Q45302
+    if n == 0 { return; }
+    loop bound 3 {
+        defer { n = 0; }
+        if n > 3 { break; }    //? n -128..=3
+    } orelse { return; }    //? n -128..=127
+    let b = (9 / n).to(i8, .round);    //! Q45301
+    if i > 7 { return; }
+    for j in 0..3 {
+        defer { next(&mut i); }
+        if j == k { break; }    //? i 0..=255
+    }    //? i 0..=255
+    if i > 7 { return; }
+    if k > 2 {
+        defer { i = 100; }
+        sleep(1ms);    //? i 0..=7
+    }    //? i 0..=255
+    let c = t[i];    //! Q45302
+    if i > 7 { return; }
+    if k > 2 {
+        defer { next(&mut i); }
+        if k > 5 { return; }    //? i 0..=7
+    } else {    //? i 0..=7
+        i = 0;
+        if i > 7 { return; }    //? i 0..=7
+    }    //? i 0..=255
+}
+// more of the same: not zero goes over to a new name, a loan that is passed on, kinds where nothing gets to
+fn copies(y: i8, z: i8) {
+    if y == 0 or z == 0 { return; }    //? y -128..=127 not 0, z -128..=127 not 0
+    let a = y;    //? a -128..=127 not 0
+    let b = -a;    //? b -127..=128 not 0
+    let c = a * z;    //? c -16256..=16384 not 0
+    let d = abs(b);    //? d 1..=128
+    let e = a + b;    //? e -255..=255
+    let q = (100 / c).to(i8, .round);
+    let r = (100 / e).to(i8, .round);    //! Q45301
+}
+fn passing(n: &mut u8, m: &mut u8, k: u8) {
+    if n > 9 or m > 9 { return; }    //? n 0..=9, m 0..=9
+    fill(m);    //? n 0..=9, m 0..=255
+    if m > 9 { return; }
+    for i in 0..2 { if k > 3 { fill(n); } }    //? n 0..=255, m 0..=9
+    if n > 9 { return; }
+    while m > 3 bound 4 {    //? n 0..=9, m 4..=255
+        fill(m);    //? m 0..=255
+    } orelse { }    //? n 0..=9, m 0..=255
+    if m > 9 { return; }
+}
+fn dead_kinds(x: u8, v: mV<u16>, t: &[8]u8) {
+    let off = 0;
+    if off > 0 {    //? never
+        let a: u8 = v;    //! R25301
+        let b = x + v;    //! R25301
+        let c = v > 3;    //! R25201
+        let d = t[x];
+        let e = x and true;    //! Q25207
+        let f: u8 = x * 1000 + 7;
+        x = 3;    //! Q20326
+    }    //? x 0..=255
+    if x > 9 {
+        if x < 5 { let a: mV<u16> = x; }    //! R25301
+        if x < 5 { let a: u8 = x - 200; }
+    }
+}
+fn by_types(n: u8, t: &[8]u8) {
+    if n >= 8 { return; }
+    let k = n;    //? k 0..=7
+    let l = k * 2;    //? l 0..=14
+    if l < 16 { let a = t[k]; }    //! taken
+    if l <= 510 { let a = t[k]; }    //! Q29901
+    let m = 7 - k;    //? m 0..=7
+    if m >= 0 { let a = t[m]; }    //! taken
+    if m > -300 { }    //! Q29901
+    for i in k..8 {    //? i 0..=7
+        if i <= 7 { let a = t[i]; }    //! Q29901
+    }
+}
+fn bare(level: shared u8, next: shared u8, t: &[8]u8) -> u8 {
+    let a = t[level];    //! Q34101
+    next.set(level + 1);    //! Q34101
+    if level.get() < 8 and level < 9 { }    //! Q34101
+    let b: u8 = if level > 3 { 1 } else { 0 };    //! Q34101
+    while level < 8 bound 3 { sleep(1ms); } orelse { }    //! Q34101
+    lock level { next.set(level); }
+    lock level { next.set(next); }    //! Q34101
+    return level;    //! Q34101
+}
+fn head(s: &[]u8) -> u8 {
+    if s.len < 4 { return 0; }    //? s.len 4..=4294967295
+    let a = s[3];    //! taken
+    return s[4];    //! Q45302
+}
+fn first(s: &[]u8) -> u8 {
+    return s[0];    //! Q45302
+}
+fn last(s: &[]u8) -> u8 {
+    if s.len == 0 { return 0; }    //? s.len 1..=4294967295
+    return s[0];    //! taken
+}
+fn sum(s: &[]u8) -> u8 {
+    var k: u8 = 0;
+    for i in 0..s.len {
+        k +|= s[i];    //! taken
+        k +|= s[i + 1];    //! Q45302
+    }
+    return k;
+}
+fn rises(s: &[]u8) -> u8 {
+    for i in 0..s.len - 1 {
+        if s[i] > s[i + 1] { return 0; }    //! taken
+        if s[i] > s[i + 2] { return 0; }    //! Q45302
+    }
+    return 1;
+}
+fn back(s: &[]u8) -> u8 {
+    for i in 1..s.len {
+        if s[i - 1] > s[i] { return 0; }    //! taken
+        if s[i - 2] > s[i] { return 0; }    //! Q45302
+    }
+    return 1;
+}
+fn upto(s: &[]u8) -> u8 {
+    var k: u8 = 0;
+    for i in 0..=s.len { k +|= s[i]; }    //! Q45302
+    for j in 0..=s.len - 1 { k +|= s[j]; }    //! taken
+    return k;
+}
+fn slice_two(s: &[]u8, t: &[]u8) -> u8 {
+    var k: u8 = 0;
+    for i in 0..s.len { k +|= t[i]; }    //! Q45302
+    for j in 0..t.len { k +|= t[j]; }    //! taken
+    return k;
+}
+fn at(s: &[]u8, i: u8) -> u8 {
+    if i < s.len { return s[i]; }    //! Q45302
+    return 0;
+}
+fn at_two(s: &[]u8, i: u8) -> u8 {
+    if s.len < 8 or i > 7 { return 0; }    //? s.len 8..=4294967295, i 0..=7
+    return s[i];    //! taken
+}
+fn twice(s: &[]u8) -> u8 {
+    var k: u8 = 0;
+    for i in 0..s.len { k +|= s[2 * i]; }    //! Q45302
+    return k;
+}
+fn exact(s: &[]u8) -> u8 {
+    if s.len != 8 { return 0; }    //? s.len 8..=8
+    for i in 0..8 { if s[i] > 9 { return 1; } }    //! taken
+    return s[7];    //! taken
+}
+fn elements(s: &[]u8) -> u8 {
+    var k: u8 = 0;
+    for x in s { k = max(k, x); }    //? x 0..=255
+    return k;
+}
+fn seek(s: &mut []u8, v: u8) -> u8 {
+    if s.len >= 2 { return s[1]; }    //! taken
+    for i in 0..s.len { if s[i] == v { return 1; } }    //! taken
+    return s[0];    //! Q45302
+}
+fn other(s: &[]u8, t: &[]u8, u: &[]i8) -> u8 {
+    var k: u8 = 0;
+    for i in 0..s.len {
+        k +|= t[i];    //! Q45302
+        if u[i] > 0 { k = 1; }    //! Q45302
+        if i > 0 { k = t[i - 1]; }    //! Q45302
+        k = s[i];    //! taken
+    }
+    for j in 1..t.len - 2 {
+        k = s[j];    //! Q45302
+        k = t[j + 2];    //! taken
+        if u[j] == 3 { k = 2; }    //! Q45302
+    }
+    return k;
+}
+fn slice_ends(s: &[]u8) -> u8 {
+    var k: u8 = 0;
+    for a in 0..=s.len - 1 { k = s[a]; }    //! taken
+    for b in 0..=s.len - 1 { k = s[b + 1]; }    //! Q45302
+    for c in 0..=s.len - 2 { k = s[c + 1]; }    //! taken
+    for d in 0..=s.len - 2 { k = s[d + 2]; }    //! Q45302
+    for e in 2..=s.len { k = s[e]; }    //! Q45302
+    for f in 1..=s.len { k = s[f - 1]; }    //! taken
+    for g in 0..s.len - 3 { k = s[g + 3]; }    //! taken
+    for h in 0..s.len - 3 { k = s[h + 4]; }    //! Q45302
+    for m in 0..=s.len - 3 { k = s[m + 3]; }    //! Q45302
+    for n in 5..s.len { k = s[n + 1]; }    //! Q45302
+    for p in 5..s.len { k = s[p - 5]; }    //! taken
+    for q in 5..s.len { k = s[q - 6]; }    //! Q45302
+    return k;
+}
+fn least(s: &[]u8, n: u8) -> u8 {
+    if n > 3 { return s[n]; }    //! Q45302
+    if s.len > 0 and s[0] == 7 { return 1; }    //! taken
+    if s.len > 1 and s[2] == 7 { return 1; }    //! Q45302
+    if s[0] == 7 and s.len > 0 { return 1; }    //! Q45302
+    if s.len == 0 or s[0] == 7 { return 1; }    //! taken
+    if s.len >= n { return s[n]; }    //! Q45302
+    if s.len > 3 { return s[n]; }    //! Q45302
+    if s.len in 2..=5 { return s[1]; }    //! taken
+    return s[0];    //! taken
+}
+fn stays(s: &mut []u8, wait: u8) -> u8 {
+    if s.len < 2 { return 0; }
+    sleep(5ms);
+    s[0] = wait;
+    g(&mut s, 3);    //? s.len 2..=4294967295
+    var k: u8 = s[1];    //! taken
+    while k > 0 bound 5 {
+        k = s[1];    //! taken
+        k = s[2];    //! Q45302
+    } orelse { }
+    return s[1];    //! taken
+}
+fn fill_all(s: &mut []u8, t: &mut [8]u8, i: u8, v: u16) -> u8 {
+    for j in 0..s.len { s[j] = 0; }    //! taken
+    for j in 0..s.len { s[j + 1] = 0; }    //! Q45302
+    for k in 0..8 { t[k] = k; }    //! taken
+    t[i] = 1;    //! Q45302
+    if i < 8 { t[i] = 1; }    //! taken
+    t[0] = v;    //! R25001
+    if v < 256 { t[0] = v; }    //! taken
+    t[1] += 1;    //! R25001
+    t[1] +|= 1;    //! taken
+    t[2] = t[1] /_ 2;    //! taken
+    return 0;
+}
+fn empty(s: &[]u8, t: &mut [4]u8, i: u8) -> u8 {
+    let a = s[0];    //! Q45302
+    if s[0] > 3 or s.len == 0 { }    //! Q45302
+    for x in s { let b = s[0]; }    //! Q45302
+    t[i + 1] = 0;    //! Q45302
+    if i <= 3 { t[i + 1] = 0; }    //! Q45302
+    if i < 3 { t[i + 1] = 0; }    //! taken
+    t[4] = 0;    //! Q45302
+    t[3] = 0;    //! taken
+    t[i] +|= 1;    //! Q45302
+    return 0;
+}
+fn types(a: u8, b: u8, c: int<0..=9>, t: &[4]u8, k: u16) -> u8 {
+    let y = a & 15;    //? y 0..=15
+    let z = ~y;    //? z 240..=255
+    let s = a + b;    //? s 0..=510
+    let n = ~s;    //! R25414
+    let u = s.to(u8, .wrap);    //? u 0..=255
+    let v = ~u;    //? v 0..=255
+    let w = u +| b;    //? w 0..=255
+    let q = s +| b;    //! R25414
+    let d = c;    //? d 0..=9
+    let e = d +| 200;    //? e 9..=9
+    let f = ~d;    //! R25414
+    for i in 0..8 { let g = ~i; }    //! R25414
+    for i in 0..8 { let h = i +| 1; }    //! R25414
+    for x in t { let o = ~x; }    //! taken
+    if a > 3 { let p = ~a; }    //! taken
+    if a < 16 { let r = a; let l = ~r; }    //! taken
+    if a < 16 {
+        let r2 = a;    //? r2 0..=15
+        let l2 = ~r2;    //? l2 240..=255
+    }
+    let j = k[7:4];    //? j 0..=15
+    let m = ~j;    //? m 0..=15
+    let aa = a ++ b;    //? aa 0..=65535
+    let ab = ~aa;    //? ab 0..=65535
+    let ac = t[1];    //? ac 0..=255
+    let ad = ac -| 1;    //? ad 0..=254
+    let ae = if a > 3 { a } else { b };    //? ae 0..=255
+    let af = ~ae;    //! R25414
+    let ag = a | b;    //? ag 0..=255
+    let ah = ~ag;    //? ah 0..=255
+    let ai = a >> 2;    //? ai 0..=63
+    let aj = ~ai;    //! R25414
+    let ak = 5;    //? ak 5..=5
+    let al = a - b;    //? al -255..=255
+    let am = al +| 1;    //! R25414
+    return a;
+}
+fn untyped(a: u8, b: u8) -> u8 {
+    let c = a /_ 2;    //? c 0..=127
+    let d = ~c;    //! R25414
+    let e = max(a, b);    //? e 0..=255
+    let f = ~e;    //! R25414
+    let g = a % 16;    //? g 0..=15
+    let h = g +| 1;    //! R25414
+    let i = min(a, 15);    //? i 0..=15
+    let j = i[1:0];    //! R25414
+    let k = a - 0;    //? k 0..=255
+    let l = k ++ b;    //! R25414
+    let m: u8 = a /_ 2;    //? m 0..=255
+    let n = ~m;    //? n 0..=255
+    return n;
+}
+// 3.4 what stands behind a reference, and what a parameter takes
+fn put(p: &mut u8) {
+    p = 200;
+}
+fn see(p: &u16) -> u16 {
+    return p;
+}
+fn all_of(t: &[]u8) -> u8 {
+    return 0;
+}
+fn four(t: &[4]u8, m: &mut [4]u8) {
+    m[0] = t[3];
+}
+fn both(a: u8, b: mV<u8>) {
+    let c = a;
+}
+fn same_type(a: u8, w: u16, t: &[4]u8, r: &[4]u16, z: &[5]u8, q: &mut [4]u8, u: &mut u8) -> u8 {
+    var b: u16 = 0;
+    put(&mut b);    //! Q25205
+    var c: u8 = 0;
+    put(&mut c);    //! taken
+    var d: int<0..=255> = 0;
+    put(&mut d);    //! taken
+    var e: int<0..=9> = 0;
+    put(&mut e);    //! Q25205
+    var f: pct<u8> = 0%;
+    put(&mut f);    //! Q25205
+    var g: mV<u8> = 0mV;
+    put(&mut g);    //! Q25205
+    var h: fixed<u8, frac: 1> = 0;
+    put(&mut h);    //! Q25205
+    var i = a;
+    put(&mut i);    //! taken
+    see(&a);    //! Q25205
+    see(&w);    //! taken
+    let j = w;
+    see(&j);    //! taken
+    let k = w + 0;
+    see(&k);    //! taken
+    let l = w /_ 2;
+    see(&l);    //! Q25205
+    four(t, q);    //! taken
+    four(z, q);    //! Q25205
+    four(r, q);    //! Q25205
+    all_of(t);    //! taken
+    all_of(z);    //! taken
+    all_of(r);    //! Q25205
+    put(u);    //! taken
+    see(u);    //! Q25205
+    both(a, 3mV);    //! taken
+    both(a + 1, 3mV);    //! R25001
+    both(a, 3);    //! R25201
+    both(7, 300mV);    //! Q25102
+    both(a / 2, 3mV);    //! R25009
+    return a;
+}
+fn starts(a: u8, b: u8) -> u8 {
+    var n = 0;    //! Q20332
+    var m: u8 = 0;    //! taken
+    var k = a;    //? k 0..=255
+    k = 7;    //! taken
+    var s = a + b;    //? s 0..=510
+    s = 300;    //! taken
+    s = 600;    //! Q25102
+    let c = 0;    //! taken
+    var d = 5%;    //! Q20332
+    var e = 3mV;    //! Q20332
+    var f = 7.to(u8);    //? f 0..=255
+    f = 8;    //! taken
+    var g = -1;    //! Q20332
+    var h = a > 3;    //! taken
+    return a;
+}
+fn squares(t: &[8]i8, u: &[4]u8, i: int<0..=3>, b: i8) -> u32 {
+    let a = t[i] * t[i];    //? a 0..=16384
+    let c = t[i] * t[0];    //? c -16256..=16384
+    let d = t[i] * t[i + 1];    //? d -16256..=16384
+    let e = t[i + 1] * t[i + 1] + b * b;    //? e 0..=32768
+    let f = u[i] * u[i];    //? f 0..=65025
+    let g: u16 = t[3] * t[3];    //? g 0..=65535
+    return a;
+}
+fn turned(n: u8) -> u8 {
+    for i in 5..3 { let a = i; }    //! Q25514
+    for i in 9..=3 { let a = i; }    //! Q25514
+    for i in 3..3 { let a = i; }    //! taken
+    if n in 9..=3 { return 1; }    //! Q25514
+    match n { 7..=4 => { return 1; }, _ => { } }    //! Q25514
+    return 0;
+}

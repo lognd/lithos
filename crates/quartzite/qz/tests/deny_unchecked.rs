@@ -84,7 +84,7 @@ fn check_with_claims_is_refused_naming_the_claims_and_changes_nothing_without_th
     assert_eq!(code, 0, "no flag, no change: {err}");
     let (code, out, err) = qz(&ws, &["check", "--deny-unchecked"]);
     assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("M00129 unchecked_denied"), "{out}");
+    assert!(out.contains("M00129 open_row_denied"), "{out}");
     assert!(out.contains("unchecked claims"), "{out}");
     assert!(out.contains("blinky"), "the subject: {out}");
 }
@@ -106,7 +106,7 @@ fn build_with_the_flag_always_refuses_and_removes_an_earlier_artifact() {
         assert!(ws.join(ELF).exists(), "{name}: the plain build publishes");
         let (code, out, err) = qz(&ws, &["build", "--deny-unchecked"]);
         assert_eq!(code, 1, "{name}: {out}{err}");
-        assert!(out.contains("M00129 unchecked_denied"), "{name}: {out}");
+        assert!(out.contains("M00129 open_row_denied"), "{name}: {out}");
         assert!(out.contains("toolchain_pin"), "{name}: {out}");
         assert!(
             !ws.join(ELF).exists(),

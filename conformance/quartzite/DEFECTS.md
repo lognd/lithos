@@ -87,7 +87,7 @@ Validated with `tools/conformance_lint.py` (no new finding) and `tools/grammar/c
     shape, an example the 0.1 release rule needs full). Second case `Q34101_..__elided_access`
     (N14-Q170 item 4, decided).
 19. Pending (needs Logan), under `_pending/`: `Q34013_..__value_assume` (open question B1,
-    N14-Q170 item 1) and `Q34123_error_dropped_on_return` (B6); the `Q34123` stub stays.
+    N14-Q170 item 1) and `Q34123_error_dropped` (B6); the `Q34123` stub stays.
 20. Corrected cases: every `lock` body carries `budget 5us` (`Q34005`, `Q34006`, `Q34007`,
     `Q34009`, `Q34101`, `Q34102`): under the prelude's `timing: measured` an unbounded lock body is
     `Q34601 timing_lock_body_unbounded` (21.1). `Q10318` (`u8!`, not `u8 !`), `Q10349` (one retired

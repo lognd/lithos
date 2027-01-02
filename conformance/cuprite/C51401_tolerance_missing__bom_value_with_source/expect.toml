@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51401_tolerance_missing__bom_value_with_source/
+schema = 1
+code = "C51401"
+slug = "tolerance_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:34"
+message_contains = ["10k", "unit", "tolerance"]
+witness = { text = "10k" }
+[accept]
+allow = []

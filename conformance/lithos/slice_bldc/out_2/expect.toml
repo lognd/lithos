@@ -98,7 +98,7 @@ cause = "no_prover(fluorite)"
 
 [[diagnostic]]
 code = "C53701"
-slug = "settle_window"
+slug = "current_sampled_early"
 subject = "cuprite:esc_a.duty_max.i_a"
 count = 1
 level = "error"
@@ -107,7 +107,7 @@ witness = { duty_max = "0.95", window = "1.15us", need = "2.26us" }
 
 [[diagnostic]]
 code = "C53701"
-slug = "settle_window"
+slug = "current_sampled_early"
 subject = "cuprite:esc_a.duty_max.i_b"
 count = 1
 level = "error"

@@ -1,4 +1,4 @@
-//! E14 `C51401 untyped_value` over generic parts (cuprite 7.5 E14, 7.3 generic class table,
+//! E14 `C51401 tolerance_missing` over generic parts (cuprite 7.5 E14, 7.3 generic class table,
 //! decision N14-C68): a field value is a typed quantity, a bound, a closed-enum word or a
 //! row of `std.tables.eia_size`; never a free-form string.
 //!
@@ -198,7 +198,7 @@ pub(crate) fn note_unproved(board: &Board, erc: &mut crate::erc::Erc) -> Result<
 }
 
 /// Refuse a generic part field that is no typed quantity, bound, enum word or size row
-/// (`C51401 untyped_value`, at the value); the facts left unread come back as
+/// (`C51401 tolerance_missing`, at the value); the facts left unread come back as
 /// `missing_fact <class>.<field>` for the row to report `unproved`.
 ///
 /// # Errors

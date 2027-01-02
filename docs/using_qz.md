@@ -40,7 +40,7 @@ qz --version
 ```
 
 `<variant>` names a variant a program declares; no example declares one, so write `qz build`.
-A second argument, or any argument to `check`, is `M00104 argument_unresolved`.
+A second argument, or any argument to `check`, is `M00104 word_unknown`.
 
 | Command | What it does |
 |---|---|
@@ -65,17 +65,17 @@ Write a flag's value as the next argument: `--format json`, not `--format=json`.
 `--inject-defect`) prints `qz: not built: ..` and exits 3, after a summary line that says
 `0 error`: exit 3 is not success. A name it does not know (`diff`, `why`, `--help`) is `M00104`,
 exit 1, except after `qz test`: a flag it does not know there is refused as `not built`, exit 3
-(this build; it is not `M00104 argument_unresolved`).
-`--format records` is also `not built`, exit 3; `--format xml` is `M00104 argument_unresolved`, exit 1,
-and `qz --version` takes no verb and no `--deny-unchecked` (`M00104 argument_unresolved`); `--format` and
+(this build; it is not `M00104 word_unknown`).
+`--format records` is also `not built`, exit 3; `--format xml` is `M00104 word_unknown`, exit 1,
+and `qz --version` takes no verb and no `--deny-unchecked` (`M00104 word_unknown`); `--format` and
 `--workspace` are accepted beside it and change nothing.
-`--release` is `M00113 toolchain_mismatch`, exit 5 (a `build=none` qz equals no `[toolchain]` pin,
+`--release` is `M00113 newer_release_needed`, exit 5 (a `build=none` qz equals no `[toolchain]` pin,
 so it refuses every release build; [N14-L425](spec/DECISIONS.md#n14-l425)).
 `qz test` reads the test items and executes none yet. It does, in order:
 
 1. checks the names the test files use, the same check as `qz check`: an unknown task, parameter,
-   board net, world or `expect` name is `R20201 name_unresolved` or `Q18212 expect_not_probe`;
-2. refuses a `skip` without `assumed(..)` as `T10101 skip_unwaived`;
+   board net, world or `expect` name is `R20201 name_unresolved` or `Q18212 expect_inside_program`;
+2. refuses a `skip` without `assumed(..)` as `T10101 skip_without_waiver`;
 3. prints `tests: executed N (passed P, failed F), waived W, refused R, not executed X` and one line
    per test it did not execute, naming the file, the test and the reason.
 
@@ -184,13 +184,13 @@ exit table ([Using cup](using_cup.md#exit-status)).
   quartzite 35, decision [N14-Q285](spec/DECISIONS.md#n14-q285)). The exit code is the one without the line.
 - `--deny-unchecked` (decision [N14-L502](spec/DECISIONS.md#n14-l502)) turns those reports into a refusal. It is opt-in, given once
   in any position (`qz build --deny-unchecked`, `qz --deny-unchecked check`; twice is `M00104
-  argument_unresolved`), and without it nothing changes. With it, `qz check` refuses a program whose
+  word_unknown`), and without it nothing changes. With it, `qz check` refuses a program whose
   `unchecked claims` line exists, and `qz build` also refuses any check of the `not a release input`
-  list: `M00129 unchecked_denied`, exit 1, naming the program and each item. A refused build writes
+  list: `M00129 open_row_denied`, exit 1, naming the program and each item. A refused build writes
   nothing and removes the image an earlier build published. No build of this toolchain has an empty
   `not a release input` list, so `qz build --deny-unchecked` always refuses; `qz check
   --deny-unchecked` passes a program that writes no claim. This is not `--release`, which is refused
-  by `M00113 toolchain_mismatch`.
+  by `M00113 newer_release_needed`.
 
 ## Where this is tested
 
@@ -202,10 +202,10 @@ reserved and there is no program yet, so not every code named on this page has a
 |---|---|
 | a number where a `bool` is wanted, in `and`, `or` and a const operand | `conformance/lithos/R25301_kind_mismatch__and_number_operand`, `__or_number_operand`, `__const_operand_kind` |
 | narrowing a `u32` or an `int<a..=b>` without a mode | `conformance/lithos/R25001_narrowing_without_mode__u32_into_u16`, `__u32_to_i32`, `__int_range_state`, `__sat_add_keeps_left_type` |
-| `a and b or c` | `conformance/lithos/R10205_precedence_undefined_between_groups` |
+| `a and b or c` | `conformance/lithos/R10205_brackets_missing` |
 | a read then a write of a shared object | `conformance/quartzite/Q34134_shared_rmw_split` |
 | baud, spi clock, bus rise time, pct scales | `conformance/quartzite/Q06101_clock_baud_unreachable`, `Q03512_elec_spi_clock_above_max__spi_claim`, `Q03517_elec_bus_rise_time`, `Q25505_fixed_scales_mixed` |
-| an unknown or repeated argument | `conformance/lithos/M00104_argument_unresolved` |
+| an unknown or repeated argument | `conformance/lithos/M00104_word_unknown` |
 
 `crates/quartzite/qz/tests/pwm_cases.rs` runs the R25301, R25001, Q34134, Q06101, Q03512, Q03517 and Q25505 cases above and checks that this page
 names what is built; `examples.rs` has an `R10205` test of `a and b or c`. The command line, exit classes, `qz test`, `--deny-unchecked` and the examples are
@@ -226,9 +226,9 @@ by name. The decision column is where the rule is recorded.
 | Take | What it reads and writes | Refused as | Decision |
 |---|---|---|---|
 | `board.usart<n>.claim(..)` | `baud:`, `frame:`, `tx_queue:` and the pins. `frame:` is `.8n1`, `.8e2`, `.7o1` and alike: 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, a word of at most 9 bits counting the parity bit | a baud whose error exceeds 2% (this build has no profile to change the limit): `Q06101 clock_baud_unreachable`; `.9e1` is refused as `qz: not built:` (exit 3): too wide | |
-| `board.i2c<n>.claim(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 decision_i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
+| `board.i2c<n>.claim(speed: ..)` | selects a row of the part's `timingr` table by kernel clock and speed. The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 250ns } }` (keys in sorted order). No solver derives a word | no `speed:`: `Q07207 i2c_speed_missing`; a pair with no row, or no `i2c_bus` rise and fall for the bus: `Q07009 hardware_absent`; a board edge time above the row's or the mode limit: `Q03517 elec_bus_rise_time` | [N14-L493](spec/DECISIONS.md#n14-l493) |
 | `board.spi<n>.claim()` | no argument: enables the clock and writes nothing else (`spi <name>: clock gate only`) | any other argument is refused naming it | [N14-L494](spec/DECISIONS.md#n14-l494) |
-| `board.spi<n>.claim(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 decision_spi_sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the claim never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
+| `board.spi<n>.claim(sck: .., max: ..)` | also starts the master (`start_spi`) and writes the baud divider (`spi_cfg`): the least divider of the block's `divide` list whose clock is at or below `sck:` (rounded up, never faster than asked). The build report gives requested, achieved and the reconfigure cost | `sck:` above `max:` (the part's limit), checked first: `Q03512 elec_spi_clock_above_max`; no `sck:`: `Q07208 sck_missing`; no `max:`, or no divider reaching `sck:`: `Q07009 hardware_absent` (the claim never clamps to the slowest) | [N14-L494](spec/DECISIONS.md#n14-l494) |
 | `board.tim<n>.claim(..)` | a PWM claim | what it does not build, by name as `qz: not built:`: PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges, channels of two timers | |
 | any peripheral | | a peripheral the part facet has no row for: `Q07009 hardware_absent` | |
 
@@ -248,7 +248,7 @@ or another field, in 32 signed bits. A face against a field read at run time, a 
 field, a comparison of two constants and operands of mixed unit or scale are refused by name.
 
 Two `bool` operands join with `and` or with `or`, both pure and both lowered as one bit operation;
-a number operand is `R25301 kind_mismatch`, and `a and b or c` is `R10205 precedence_undefined_between_groups`.
+a number operand is `R25301 kind_mismatch`, and `a and b or c` is `R10205 brackets_missing`.
 
 A task `state` or `let` may have type `u32`; it is copied (`seen = big;`, `let m: u32 = big;`) and compared
 (`<`, `<=`, `>`, `>=`, `==`, `!=` are unsigned when an operand may exceed `i32::MAX`; the other side must

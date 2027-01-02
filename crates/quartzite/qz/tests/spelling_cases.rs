@@ -21,23 +21,23 @@ const RUN: [&str; 3] = [
 /// side is asserted; `needs` names the ticket for the accept side.
 const REFUSE_ONLY: [(&str, &str); 5] = [
     (
-        "Q34123_error_dropped_on_return",
+        "Q34123_error_dropped",
         "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
-        "Q34123_error_dropped_on_return__arm_over_plain_error",
+        "Q34123_error_dropped__arm_over_plain_error",
         "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
-        "Q34123_error_dropped_on_return__error_arm",
+        "Q34123_error_dropped__error_arm",
         "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
-        "Q34123_error_dropped_on_return__named_arm",
+        "Q34123_error_dropped__named_arm",
         "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
     (
-        "Q34123_error_dropped_on_return__rest_arm",
+        "Q34123_error_dropped__rest_arm",
         "emitter ticket ~1506M2J: accept side (a call is not lowered)",
     ),
 ];
@@ -52,7 +52,7 @@ const PENDING: [(&str, &str); 69] = [
         "Q10301_spelling_outcome_none_member",
         "emitter ticket unfiled: Q10301 accept side (fn items are not built)",
     ),
-    // observed: refuse R10207 operator_whitespace_asymmetric at 12:34
+    // observed: refuse R10207 blanks_uneven at 12:34
     //           accept not built `first`
     (
         "Q10302_spelling_chain_mark_question",
@@ -100,7 +100,7 @@ const PENDING: [(&str, &str); 69] = [
         "Q10312_spelling_panic_sites_policy",
         "emitter ticket unfiled: Q10312",
     ),
-    // observed: refuse R10207 operator_whitespace_asymmetric at 15:14
+    // observed: refuse R10207 blanks_uneven at 15:14
     //           accept not built `anytime`
     (
         "Q10313_spelling_absent_converges_word",
@@ -140,7 +140,7 @@ const PENDING: [(&str, &str); 69] = [
         "emitter ticket unfiled: Q10320",
     ),
     // observed: refuse not built `reset`
-    //           accept Q37202 decision_watchdog_missing at 11:1
+    //           accept Q37202 watchdog_missing at 11:1
     (
         "Q10322_spelling_panic_policy_reset",
         "emitter ticket unfiled: Q10322",
@@ -188,7 +188,7 @@ const PENDING: [(&str, &str); 69] = [
         "emitter ticket unfiled: Q10329",
     ),
     // observed: refuse not built `assume_timing`
-    //           accept Q37202 decision_watchdog_missing at 13:1
+    //           accept Q37202 watchdog_missing at 13:1
     (
         "Q10331_spelling_waiver_assume_timing",
         "emitter ticket unfiled: Q10331",
@@ -206,7 +206,7 @@ const PENDING: [(&str, &str); 69] = [
         "emitter ticket unfiled: Q10334",
     ),
     // observed: refuse not built `measured`
-    //           accept Q37202 decision_watchdog_missing at 11:1
+    //           accept Q37202 watchdog_missing at 11:1
     (
         "Q10336_spelling_waiver_measured",
         "emitter ticket unfiled: Q10336",
@@ -408,7 +408,7 @@ const PENDING: [(&str, &str); 69] = [
         "emitter ticket unfiled: Q25818 (fn items are not built)",
     ),
     (
-        "Q34123_error_dropped_on_return__interrupt",
+        "Q34123_error_dropped__interrupt",
         "emitter ticket ~1506M2J: Q34123 (`source` items and an interrupt `fn` body are not built)",
     ),
 ];
@@ -493,7 +493,7 @@ fn head_of(firmware: &str, src: &str) -> String {
 }
 
 /// What follows a case that states its own `policy` (the shipped `runtime` block) or `runtime`
-/// item: the reset-cause `let`, which a program must read (`Q37203 decision_reset_cause_unread`).
+/// item: the reset-cause `let`, which a program must read (`Q37203 reset_cause_unread`).
 fn tail_of(firmware: &str, src: &str) -> String {
     let own = |key: &str| src.lines().any(|l| l.starts_with(key));
     let cause = "let cause = board.reset_cause;\n";

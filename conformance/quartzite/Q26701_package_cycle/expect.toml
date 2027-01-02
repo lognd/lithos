@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q26701"
+slug = "package_cycle"
+stage = 2
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/01_programs.md"
+message_contains = []

@@ -96,7 +96,7 @@ fn is_reading(cx: &Cx<'_>, r: &Rich) -> bool {
 }
 
 /// `<l> <cmp> <r>`: a `bool`. A reading carries an error bound, so it is compared by its ends
-/// (`.hi`, `.lo`) and never as a whole (`R25406 side_as_bool`, 10.1).
+/// (`.hi`, `.lo`) and never as a whole (`R25406 end_not_chosen`, 10.1).
 fn compare(cx: &Cx<'_>, rd: &mut Rd<'_>, op: &str, lhs: &Val, rhs: &Val) -> R<(Rich, RichTy)> {
     let (left, lt) = value(cx, rd, lhs)?;
     plain(rd, lt, lhs.span)?;

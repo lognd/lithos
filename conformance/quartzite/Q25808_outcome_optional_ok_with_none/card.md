@@ -1,7 +1,7 @@
 ### Q25808 outcome_optional_ok_with_none
 Status: current
 
-Rule: two none cases written in one type, `?(?U)` or `?(?U)!E` (15.3; decision N14-M249). Printed nowhere else, with no edit: `?U!E` would drop one of two absences. A nested `(?U)!E` or `?(U!E)` is `Q25830 optional_and_error_nested`; two none cases that nobody wrote are `Q25809 chain_step_none_into_optional_ok` and `Q25810 try_none_into_optional_ok`. Layer: quartzite stage 2 (THIR, typed: numerics, bounds, state roles).
+Rule: two none cases written in one type, `?(?U)` or `?(?U)!E` (15.3; decision N14-M249). Printed nowhere else, with no edit: `?U!E` would drop one of two absences. A nested `(?U)!E` or `?(U!E)` is `Q25830 optional_and_error_nested`; two none cases that nobody wrote are `Q25809 chain_step_none_into_optional_ok` and `Q25810 type_argument_is_outcome`. Layer: quartzite stage 2 (THIR, typed: numerics, bounds, state roles).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

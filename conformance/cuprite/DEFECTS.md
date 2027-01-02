@@ -14,7 +14,7 @@ checked by reading them against the sources and the templates of 7.18.
   `lib.generic`) and merges the keys of a printed `lithos.toml`. Was: no case has a manifest that `lithos check` accepts. 13 cases carry the
   `lithos.toml` their card gives, which lacks keys required by
   `docs/spec/lithos/10_tools/10_2_magnetite.md` (missing key: `M00125
-  manifest_incomplete`); the rest carry none. 13 with a partial manifest:
+  project_invalid`); the rest carry none. 13 with a partial manifest:
   C10001 C50701 C50702 C50901 C51101 C51102 C51701 C51801 C53106 C53305
   C53401 C53404 C53602
 - D2. `_fixtures/pkgs/lib.fx/` holds only the facet text of CARDS.md: no
@@ -105,7 +105,7 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
 
 ## Ticket AE2096H
 
-- D16. New cases `C52201_af_illegal__pull_on_output` (N14-C81), `C50801_logic_level__series_fet`
+- D16. New cases `C52201_pin_function_missing__pull_on_output` (N14-C81), `C50801_logic_level__series_fet`
   (N14-C80), `C50103_internal_node_split__exposed_pad_net` (N14-C89, N14-C98, fixture `fx_ep` added to
   `lib.fx`). The `unproved` branches of N14-C86, C88, C89 and C93 have no case: an `unproved`
   outcome has no code to expect (ROWS U1). Undetermined points:
@@ -122,7 +122,7 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
   Still not written: `drv8323` (family, C53704), `fet_40v_onepoint` (C53726), `gate_driver_hb_60v`,
   `cap_470u_35v`, the headers, `reverse_block_40v`, `res_2r2_50w`, `res_4r7_50w` of `esc_a`.
 - D18. New cases: `C52501_strap_level_ambiguous__internal_pull` (N14-C93 (4)),
-  `C53708_adc_source_impedance__k_settle` (N14-C93 (6)), `C53705_csa_linear_range__bidirectional`
+  `C53708_converter_source_weak__k_settle` (N14-C93 (6)), `C53705_csa_linear_range__bidirectional`
   (N14-C93 (7)). The fixture CSA margins are symmetric (`v_lin: [0.25V, 0.25V]`, 7.19), so no case
   separates the lower side of a bidirectional chain from the upper.
 - D19. Spellings the spec names but never prints, chosen here: facet `settings: { <field>:

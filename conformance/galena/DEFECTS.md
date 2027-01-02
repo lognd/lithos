@@ -6,7 +6,7 @@ Gaps found while transcribing [galena cards](../../docs/spec/galena/cards/CARDS.
 
 ## Manifest
 
-RESOLVED by N14-L175 (lithos 11.11 Case manifest): the runner writes the case manifest and merges the keys a printed `lithos.toml` writes, so the two-line manifests below are compatible with it (ticket CB4ZWRM). Was: the cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
+RESOLVED by N14-L175 (lithos 11.11 Case manifest): the runner writes the case manifest and merges the keys a printed `lithos.toml` writes, so the two-line manifests below are compatible with it (ticket CB4ZWRM). Was: the cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 project_invalid`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
 
 ## Unrunnable: the card gives no complete source (9)
 
@@ -29,7 +29,7 @@ The card gives single statements or prose only. The directory holds `expect.toml
 
 ## Unrunnable: `esc_f_bus` / `esc_f_math` bodies are not printed (6)
 
-- `C53701_settle_window`
+- `C53701_current_sampled_early`
 - `C53703_dead_time_short`
 - `C53807_panic_path_slow`
 - `G22304_adc_sequential_sampling`
@@ -40,7 +40,7 @@ The card gives single statements or prose only. The directory holds `expect.toml
 
 The fabric fixture's `src/fabric.gln` is transcribed from 6.11.2; its `board_netlist`, `pin_map` and `power_modes` carries are not given anywhere in the cards. Only the A12 `proofs` record was written as `carries.toml`.
 
-- `C53701_settle_window`
+- `C53701_current_sampled_early`
 - `C53703_dead_time_short`
 - `C53706_sense_fact_restated`
 - `C53710_driver_setting_restated`
@@ -77,7 +77,7 @@ The fabric fixture's `src/fabric.gln` is transcribed from 6.11.2; its `board_net
 
 ## Per-card fixtures stated in prose
 
-- `C53701_settle_window`: cuprite `esc_f` rows: `require duty_max <= board.i_a.duty_max_allowed proved_by galena:foc_current`, `t_valid.hi` 2.26 us; `board.i_a.t_sample` 0.5 us.
+- `C53701_current_sampled_early`: cuprite `esc_f` rows: `require duty_max <= board.i_a.duty_max_allowed proved_by galena:foc_current`, `t_valid.hi` 2.26 us; `board.i_a.t_sample` 0.5 us.
 - `C53703_dead_time_short`: cuprite row `cuprite:esc_f.brake_a.dead_time` with `bounds` and `board.drv_b.driver_config` (`DriverConfig@1`).
 - `C53807_panic_path_slow`: cuprite `esc_f` CU-B2 rows: `t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms; both `carries.toml` hold the row-2 `proofs` record of A12.
 - `G22303_spi_rate_exceeds_facet`: the fabric fixture; `refuse/carries/cuprite_esc_f_r1_board_netlist.json`: part `adc0` with an `adc` facet `spi.f_sck_max = 20MHz..=20MHz`, `channels = 2`, `t_acq`, `t_conv`; `power_modes` with `drive(f_pwm: 20kHz, align: .center)`.
@@ -144,7 +144,7 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 - `A38. `R20201 name_unresolved` -> lithos/R20201_name_unresolved__galena`
 - `A90. `R26301 export_unproved` -> lithos/R26301_export_unproved__galena`
 - `A91. `R26306 unspecified_at_release` -> lithos/R26306_unspecified_at_release__galena`
-- `A92. `T10103 test_unbounded` -> lithos/T10103_test_unbounded__galena`
+- `A92. `T10103 duration_missing` -> lithos/T10103_duration_missing__galena`
 - `A93. `T20103 wave_args_unbound` -> lithos/T20103_wave_args_unbound__galena`
 - `A94. `R10320 wave_lanes_ragged` -> lithos/R10320_wave_lanes_ragged__galena`
 - `A95. `P00101 producer_input_unsupported` -> lithos/P00101_producer_input_unsupported__galena`

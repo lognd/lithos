@@ -1,0 +1,52 @@
+//! std.math: the root of a whole number, and angles in f32. The order of the operations is the order of the text: each one rounds to
+//! the nearest f32, a tie to the even one, and no two are joined into one.
+
+/// The root of `n` without its fraction.
+pub fn isqrt(n: u32) -> u16 {
+    var r: u16 = 0;
+    for i in 0..16 {
+        let t = r | (0x8000 >> i);
+        if t * t <= n { r = t; }
+    }
+    return r;
+}
+
+/// the sine of `x` and `k` quarter turns
+fn quarter(x: rad<f32<-100..=100>>, k: int<0..=1>) -> f32<-1..=1> {
+    let a = x / 1rad;
+    let n = (a * 0.636619747).to(i32, .round);                       // the nearest quarter turn
+    let m = n.to(f32);
+    let r = a - m * 1.57078552 - m * 1.08043341e-05;                 // what is left: a quarter turn in two pieces, m times the first is exact
+    let s = r * r;
+    let q = (n + k + 64) % 4;
+    let v = if q % 2 == 1 {
+        1 - (0.5 * s - s * s * ((2.44377297e-05 * s - 0.00138873619) * s + 0.0416666456))
+    } else {
+        r + r * s * ((-0.00019514632 * s + 0.00833215564) * s - 0.166666552)
+    };
+    return (if q >= 2 { -v } else { v }).to(f32<-1..=1>, .sat);
+}
+
+pub fn sin(x: rad<f32<-100..=100>>) -> f32<-1..=1> { return quarter(x, 0); }
+
+pub fn cos(x: rad<f32<-100..=100>>) -> f32<-1..=1> { return quarter(x, 1); }
+
+/// The angle from the direction x to the point (x, y), from -pi to pi. For y = 0 and x < 0 it is pi, for (0, 0) it is 0.
+pub fn atan2<Q>(y: Q, x: Q) -> rad<f32<-3.1415928..=3.1415928>> {
+    let up: f32 = y / 1[Q];                                          // the same numbers, without their unit
+    let on: f32 = x / 1[Q];
+    let top = max(abs(on), abs(up));
+    if top <= 0 { return 0rad; }
+    let z = (min(abs(on), abs(up)) / top).to(f32<0..=1>, .sat);
+    let far = z > 0.414213568;                                       // above the tangent of an eighth of a half turn: from the diagonal
+    let t = if far { (z - 1) / (z + 1) } else { z };
+    let s = t * t;
+    let b = t + t * s * (((0.0805347711 * s - 0.138776079) * s + 0.199777037) * s - 0.333329499);
+    let c = if far { 0.785398185 + b } else { b };
+    let a = if abs(on) < abs(up) {
+        if on < 0 { 1.57079637 + c } else { 1.57079637 - c }
+    } else {
+        if on < 0 { 3.14159274 - c } else { c }
+    };
+    return ((if up < 0 { -a } else { a }) * 1rad).to(rad<f32<-3.1415928..=3.1415928>>, .sat);
+}

@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [14. Errors, cleanups and panics](../../1.0/14_errors_and_panics.md) goes before this text.
+
 Cuprite's CU-B2 obligation has two rows (CANON K37): row 1 `require hard_fault: off(<bridge>, ..) within t_bridge_off_max` over every bridge, and row 2 `require heartbeat: beats(board.<net>, interval: <= t, hold_off: >= t)` when row 2 is due (the row forms are cuprite 7.3a) (CANON K37). This section states the quartzite side of both; the rows, their bounds and the cases are CANON K37 and are not restated here.
 
 **Row 1, PWM on an MCU timer.** When a bridge's PWM is an MCU timer, quartzite is the K6a commit owner and the prover of row 1: it returns `Proof@1 panic_path` whose `proves` is row 1's `expr_hash`.

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q43014"
+slug = "retained_lent"
+stage = 4
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/15_start_and_memory.md"
+message_contains = []

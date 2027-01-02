@@ -1,0 +1,17 @@
+//! std.tables: a value between the points of a table.
+
+/// The value at `x` on the lines between the points (xs[i], ys[i]). None before the first point and behind the last.
+pub fn interp<X, Y>(const xs: &[]X, const ys: &[]Y, x: X) -> ?Y {
+    require columns_alike: xs.len == ys.len and xs.len >= 2;
+    for i in 1..xs.len { require first_column_rises: xs[i - 1] < xs[i]; }
+    for i in 1..xs.len {
+        if x <= xs[i] {
+            let wide = (xs[i] - xs[i - 1]) / X.step;
+            let into = (x - xs[i - 1]) / X.step;
+            let high = (ys[i] - ys[i - 1]) / Y.step;
+            if into < 0 or wide <= 0 { return none; }                // before the first point; the width is never 0
+            return (ys[i - 1] + (into * high / wide).to(i32, .round, .sat) * Y.step).to(Y, .sat);
+        }
+    }
+    return none;
+}

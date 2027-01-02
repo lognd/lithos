@@ -1,0 +1,25 @@
+//! std.crc: check sums. The frame of a receiver uses the polynomial 0xD5 and starts at 0, an SHT4x sensor 0x31 and 0xFF.
+
+/// Eight bits, the highest bit of a byte first.
+pub fn crc8(data: &[]u8, poly: u8, init: u8) -> u8 {
+    var c: u8 = init;
+    for b in data {
+        c = c ^ b;
+        for _ in 0..8 {
+            if c >= 0x80 { c = (c << 1).to(u8, .wrap) ^ poly; } else { c = (c << 1).to(u8, .wrap); }
+        }
+    }
+    return c;
+}
+
+/// The check sum of Modbus: 16 bits, the lowest bit of a byte first. The low byte is sent first.
+pub fn crc16_modbus(data: &[]u8) -> u16 {
+    var c: u16 = 0xFFFF;
+    for b in data {
+        c = c ^ b;
+        for _ in 0..8 {
+            if c % 2 == 1 { c = (c >> 1) ^ 0xA001; } else { c = c >> 1; }
+        }
+    }
+    return c;
+}

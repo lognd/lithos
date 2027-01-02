@@ -12,7 +12,7 @@ pub const SYNTAX_CODES: &[(&str, &str)] = &[
     ("R10101", "lexical_invalid"),
     ("R10102", "reserved_word_as_name"),
     ("R10103", "unit_bare_si_prefix"),
-    ("R10104", "unit_compound_suffix"),
+    ("R10104", "unit_without_brackets"),
     ("R10105", "literal_prefix_case_confusable"),
     ("R10106", "name_case_invalid"),
     ("R10107", "line_end_or_tab_noncanonical"),
@@ -20,14 +20,14 @@ pub const SYNTAX_CODES: &[(&str, &str)] = &[
     ("R10202", "directive_unknown"),
     ("R10203", "directive_target_invalid"),
     ("R10204", "keyword_foreign"),
-    ("R10205", "precedence_undefined_between_groups"),
+    ("R10205", "brackets_missing"),
     ("R10206", "comparison_chained"),
-    ("R10207", "operator_whitespace_asymmetric"),
+    ("R10207", "blanks_uneven"),
     ("R10208", "unit_type_parens"),
     ("R10209", "elab_list_empty"),
     ("R10210", "argument_positional_after_named"),
     ("R10211", "terminator_mismatch"),
-    ("R10212", "keyword_near_miss"),
+    ("R10212", "word_misspelt"),
 ];
 
 /// The level a finding is raised at (lithos 4.11): an error refuses the file, a report does not.

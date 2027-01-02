@@ -300,7 +300,7 @@ vmodel c_t22_qz_mid {
   kind artifact;
   level component_design;
   ref "crates/quartzite/quartzite-mid/src/lib.rs";
-  verified_by "conformance/quartzite/C53701_settle_window/expect.toml";
+  verified_by "conformance/quartzite/C53701_current_sampled_early/expect.toml";
   verified_by "crates/quartzite/quartzite-mid/tests/body.rs::every_body_instruction_has_a_source_span";
   verified_by "crates/quartzite/quartzite-mid/tests/body.rs::two_releases_of_blink_store_on_then_off";
   verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::a_missing_runtime_entry_is_q34401";
@@ -347,9 +347,9 @@ vmodel c_t23_flash {
   level component_design;
   ref "docs/spec/lithos/14_implementation_plan/14_1_repo_and_crates.md#1414-product-crates-ip-1";
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00114_flash_failed/expect.toml";
+  verified_by "conformance/lithos/M00114_board_not_written/expect.toml";
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00127_flash_port_unsupported/expect.toml";
+  verified_by "conformance/lithos/M00127_no_way_to_write/expect.toml";
   // planned: T23 qz flash not written; a bench test on the stm32g474 needs a probe
   verified_by "crates/quartzite/qz/tests/flash.rs::flash_writes_and_reads_back_the_slice_image";
   satisfies sd_io;
@@ -361,7 +361,7 @@ vmodel c_t23_link {
   level component_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2952-obj1";
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/quartzite/Q84423_extern_relocation_unsupported/expect.toml";
+  verified_by "conformance/quartzite/Q84423_extern_object_unfit/expect.toml";
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q88002_placement_region_overlap/expect.toml";
   // planned: stub case, no inputs yet (T30)
@@ -716,13 +716,13 @@ vmodel r_first_errors {
 }
 
 /// 10.1: `lithos fmt` is the single canonical writer and is idempotent; `fmt --check` names each file it would
-/// change with `M00124 fmt_noncanonical`.
+/// change with `M00124 not_formatted`.
 vmodel r_fmt_canonical {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-fmt";
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00124_fmt_noncanonical/expect.toml";
+  verified_by "conformance/lithos/M00124_not_formatted/expect.toml";
   satisfies need_cli_contract;
   satisfies need_reproducible;
 }
@@ -747,7 +747,7 @@ vmodel r_out_1 {
   satisfies need_unknowns_visible;
 }
 
-/// out_2: raising the PWM clamp to 95% refutes `C53701 settle_window` for both duty_max rows, emitter quartzite.
+/// out_2: raising the PWM clamp to 95% refutes `C53701 current_sampled_early` for both duty_max rows, emitter quartzite.
 vmodel r_out_2 {
   kind artifact;
   level requirement_spec;
@@ -1058,7 +1058,7 @@ vmodel sd_magnetite {
   kind artifact;
   level system_design;
   ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-magnetite-magnetite-t18";
-  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml";
+  verified_by "conformance/lithos/M00104_word_unknown/expect.toml";
   verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
   satisfies spec_lock_lifecycle;
 }

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q34605"
+slug = "instruction_time_missing"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/12_response_times.md"
+message_contains = []

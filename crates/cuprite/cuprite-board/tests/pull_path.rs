@@ -1,4 +1,4 @@
-//! E3 `C50302 pull_path_count` for an open-drain net with no pull path (cuprite 7.5 E3,
+//! E3 `C50302 pull_wrong` for an open-drain net with no pull path (cuprite 7.5 E3,
 //! decision N14-C168), beyond the corpus cases.
 
 use cuprite_board::{Compiled, compile_board};

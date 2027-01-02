@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q07126"
+slug = "facts_contradict"
+stage = 0
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/16_fact_files.md"
+message_contains = []

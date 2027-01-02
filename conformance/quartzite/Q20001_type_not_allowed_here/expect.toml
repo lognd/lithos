@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20001_type_not_allowed_here/
+schema = 1
+code = "Q20001"
+slug = "type_not_allowed_here"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:14"
+message_contains = ["Wall"]
+witness = {}
+[accept]
+allow = []

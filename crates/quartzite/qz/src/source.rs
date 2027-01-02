@@ -300,7 +300,7 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
 }
 
 /// An empty program decides nothing: its first open decision, `Q07216
-/// decision_startup_identity_missing` (stage 0), at 1:1, with a note naming the lines a program
+/// startup_identity_undecided` (stage 0), at 1:1, with a note naming the lines a program
 /// starts with (16.1, 16.2). It was a plain refusal of the `use` line, as if it might be valid.
 fn empty_program(path: &str) -> ProgramFailure {
     ProgramFailure::User(vec![
@@ -924,8 +924,8 @@ fn taken_of(graph: &quartzite_mid::Graph) -> Vec<(Symbol, u64, u64)> {
 /// `lower`, `startup_unit`, `region_table`, `build_units`.
 ///
 /// An open decision is refused with its code, never defaulted: `Q07216
-/// decision_startup_identity_missing`, `R26344 waiver_ceiling_exceeded` (stage 0 to 2), `Q37202
-/// decision_watchdog_missing`, `Q37203 decision_reset_cause_unread`, `Q37210 unsupervised_context`
+/// startup_identity_undecided`, `R26344 too_many_waivers` (stage 0 to 2), `Q37202
+/// watchdog_missing`, `Q37203 reset_cause_unread`, `Q37210 task_not_watched`
 /// (stage 3). A construct outside the subset is `ProgramFailure::Front(FrontDefect::UnsupportedAt)`
 /// with its file, line, column and plain words.
 ///

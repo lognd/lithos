@@ -7,7 +7,7 @@
 //! kind and whether its body is `{}`. The arguments are read by count and by form only (an integer,
 //! a bound name or a `<param>.read()`); their types are not checked here, and stage 4 does not
 //! lower either statement, so a build refuses them. Stage 3 raises `Q34123
-//! error_dropped_on_return` from them.
+//! error_dropped` from them.
 
 use crate::ops::{self, Recv};
 use regolith_diag::Symbol;

@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [3b. Numbers that round: `f32`](../1.0/03b_f32.md) goes before this text.
+
 ## 9.1 Rules
 
 - Format family: `float<exp: E, man: M, sub: keep | flush, inf: yes | no, nan: yes | no | one>`. `f32 f64 f16 bf16 e4m3` are instances. The profile marks each `hard | soft | none`; hard lowers to the FPU, soft to one generic routine monomorphized per format. A `soft` format's routines have no data-dependent loop, and the architecture profile states each one's cycle interval; the RTA charges the interval's upper end per call and the report prints `softfloat: n calls x <op> at <hi>`. The rounding mode is not global state: a directed-rounding word lowers to a soft routine or to a save, set and restore of the mode inside one masked step, charged like an `atomic` body.

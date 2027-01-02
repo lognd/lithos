@@ -6,5 +6,5 @@ slug = "extern_object_escapes"
 stage = 8
 emitter = "quartzite"
 tier = "v0.5"
-section = "quartzite/06_diagnostics/s32_error_codes/08_stage_8.md"
+section = "quartzite/1.0/19_c_functions.md"
 message_contains = []

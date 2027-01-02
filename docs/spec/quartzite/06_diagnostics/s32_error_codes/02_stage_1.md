@@ -10,7 +10,7 @@ Status: current
 | `Q10002 bringup_at_release` | `--release` build of a program that carries the `bringup` profile (checked over the whole release closure) | error | 1 CST/AST | 27.3a | row |
 | `Q10003 runtime_key_missing` | no trigger remains: a `runtime` entry a program needs and did not write is `Q34401 runtime_entry_missing`, raised at stage 3, where the services entered are known (20.0 rule 2, decision N14-Q264); the row and its case stay until the retirement is applied (RENUMBER) | error | 1 CST/AST | 20.4 | row |
 | `Q10206 pipeline_binder_multiple` | parse error: more than one $ binder in a stage | error | 1 CST/AST | 2.0, 15.3 | row |
-| `Q10207 waiver_because_missing` | parse error: because: missing or empty on a waiver other than an `unsafe` site (27.4) | error | 1 CST/AST | 2.0, 27 | row |
+| `Q10207 waiver_reason_missing` | parse error: because: missing or empty on a waiver other than an `unsafe` site (27.4) | error | 1 CST/AST | 2.0, 27 | row |
 | `Q10208 type_outcome_union_unparenthesized` | `T!A \| B` unparenthesized in a type (fix-it T!(A \| B)) | error | 1 CST/AST | 2.0, 23.1 | row |
 | `Q10209 try_on_right_of_operator` | `try` on the right of a tighter operator (a + try b) | error | 1 CST/AST | 2.0 | row |
 | `Q10210 grammar_vec_units_mixed_names` | named and positional entries mixed in one vec units list | error | 1 CST/AST | 14.2, 40.1 | row |
@@ -57,20 +57,20 @@ Status: current
 | `Q10343 spelling_modify_with_sugar` | reg.modify with { k: v } | error | 1 CST/AST | 2.6, 15.4 | row |
 | `Q10344 spelling_tf_fs_parameter` | `tf<z, fs>` instead of `tf<z, ts>` | error | 1 CST/AST | 2.6, 34.1 | row |
 | `Q10349 graph_query_retired` | retired `graph.*` intrinsic (fix-it writes the equivalent `select`) | error | 1 CST/AST | 35.1, 2.6 | row |
-| `Q10350 numeric_priority` | integer in a priority position (`priority: 3`, `#[priority(..)]`) | error | 1 CST/AST | 20.1 | row |
-| `Q15801 try_and_orelse_same_value` | try and a handler (`orelse` or `catch`) on one value | error | 1 CST/AST | 15.5 | row |
+| `Q10350 numeric_priority` | levels follow from the deadlines; write `deadline <d>` instead of `priority: <n>` | error | 1 CST/AST | 20.1 | row |
+| `Q15801 try_and_orelse_same_value` | `try` hands `<none and the errors by name>` on, so nothing is left for `<orelse \| catch>`; write one of the two | error | 1 CST/AST | 15.5 | row |
 | `Q17201 policy_level_retries_below_min` | input.level_retries below 2 | error | 1 CST/AST | 22.3, 27.5 | row |
 | `Q17202 policy_remask_bus_retries_below_min` | input.remask_bus_retries below 2 | error | 1 CST/AST | 22.3, 27.5 | row |
-| `Q17203 policy_relaxation_unwaived` | std policy entry set to another value without assumed(because:) | error | 1 CST/AST | 27.5 | row |
+| `Q17203 policy_loosened_without_waiver` | std policy entry set to another value without assumed(because:) | error | 1 CST/AST | 27.5 | row |
 | `Q17204 cal_relaxation_unexpired` | `relax <claim>` in a mode block whose `expires:` is missing or not `on mode_exit` | error | 1 CST/AST | 25, 27.4 | A |
 | `Q18204 test_strict_fake_not_done` | strict fake dropped without done() | error | 1 CST/AST | 28.3 | row |
 | `Q18208 mutant_survived` | mutant `<m>` of suite `<s>` survived: no test or claim kills it | error | 1 CST/AST | 28 | B |
 | `Q18209 check_not_run` | required check `<check>` executed 0 times in the build report | error | 1 CST/AST | 27, 28 | B |
 | `Q18210 channel_unexposed` | probe or `report` channel the board's `test_access` cannot expose | error | 1 CST/AST | 28.4 | row |
 | `Q18211 probe_compiled_out` | release-variant test reads a probe compiled out of release (not listed in `budget { probes: [..] }`) | error | 1 CST/AST | 28.4 | row |
-| `Q18212 expect_not_probe` | `expect` reads something other than a declared probe or a test-local value | error | 1 CST/AST | 28.4 | row |
+| `Q18212 expect_inside_program` | `expect` reads something other than a declared probe or a test-local value | error | 1 CST/AST | 28.4 | row |
 | `Q18213 step_needs_missing` | step `needs` a step that does not exist | error | 1 CST/AST | 28.4 | row |
 | `Q18214 step_cycle` | cycle in step `needs` | error | 1 CST/AST | 28.4 | row |
-| `Q18215 observe_text_missing` | `observe` with no text | error | 1 CST/AST | 28.4 | row |
+| `Q18215 observe_text_missing` | this step does not say what the person has to look at | error | 1 CST/AST | 28.4 | row |
 | `Q19901 lint_loop_bound_is_for` | loop bound n with a counter where for fits | lint (std: report) | 1 CST/AST | 2.6 | row |
 | `Q19902 lint_naming` | naming convention | lint (std: error) | 1 CST/AST | 2.1, 2.6 | row |

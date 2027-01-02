@@ -402,7 +402,7 @@ fn hertz_dim() -> Dim {
 
 impl ClockTreeError {
     /// The diagnostic code and slug, where the registry has one: a source that is not a
-    /// frequency is `R25314 angle_exponent_mismatch` when it differs from `Hz` only in the
+    /// frequency is `R25314 angle_unit_mismatch` when it differs from `Hz` only in the
     /// angle exponent (`rad/s`), else `R25301 kind_mismatch`.
     pub fn code(&self) -> Option<&'static str> {
         match self {
@@ -412,7 +412,7 @@ impl ClockTreeError {
                     n != 0 && Dim::base(Base::Rad).pow(n, d) == Some(q)
                 });
                 Some(if angle_only {
-                    "R25314 angle_exponent_mismatch"
+                    "R25314 angle_unit_mismatch"
                 } else {
                     "R25301 kind_mismatch"
                 })

@@ -1,0 +1,9022 @@
+# Starts and saves of a stored record, each with its steps (page 15a). Check: python3 -I store.py --check <this file>
+
+# a new device: nothing is stored, both pages are cleared, b first
+memory flash 4
+page a damaged
+page b damaged
+save slow
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record slow
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+# the second save and the third
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+# the same record twice in one run: the second save writes nothing
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= saved
+= load fast
+
+# the same record after a start: one word, then nothing
+memory flash 4
+page a slow 1 0 0---
+page b fast 4 0 0---
+save fast
+save fast
+= load fast
+= zero b mark 0
+= saved
+= load fast
+= saved
+= load fast
+
+# the same record, but the save that wrote it did not return: a whole copy
+memory flash 4
+page a slow 1 0 0---
+page b fast 4 - 0---
+save fast
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+# a save was cut in its first mark, and the mark reads as free: the old record holds, and it goes above the new one
+memory flash 4
+page a slow 1 0 0---
+page b fast 4 - ----
+save cold
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# the same cut, and the mark reads as set: the new record holds
+memory flash 4
+page a slow 1 0 0---
+page b fast 4 - 0---
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+# the old record was on its way above the new one when the power was cut again
+memory flash 4
+page a slow 1 0 00--
+page b fast 4 - 0---
+save cold
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record cold
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+# then the new one is raised above the old one
+memory flash 4
+page a slow 1 0 00--
+page b fast 4 - 0---
+save fast
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+# a cut while the head of the old copy was overwritten
+memory flash 4
+page a damaged
+page b fast 4 0 0---
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+# the very first save was cut in its mark, and the mark reads as free
+memory flash 4
+page a slow 1 - ----
+page b damaged
+save fast
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record fast
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+# two first saves were cut
+memory flash 4
+page a slow 1 - ----
+page b fast 4 - ----
+save cold
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+# no mark is free: the save goes on
+memory flash 2
+page a slow 1 0 00
+page b fast 4 - --
+save cold
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= write b record cold
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# .. and gets one mark, but needs two
+memory flash 3
+page a slow 1 0 00-
+page b fast 6 - ---
+save cold
+= load slow
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# .. also when the record is the same: a whole copy
+memory flash 2
+page a slow 1 0 00
+page b fast 4 - --
+save slow
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+# a page without a free mark is left with the next save, whatever the other one reads as
+memory flash 2
+page a slow 1 0 00
+page b damaged
+save slow
+save slow
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= saved
+= load slow
+
+# .. also when the last free mark was enough
+memory flash 3
+page a slow 1 0 0--
+page b fast 4 - ---
+save slow
+save slow
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b
+= write b record slow
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= saved
+= load slow
+
+# an error behind that: the page is still full
+memory flash 2
+page a slow 1 0 00
+page b fast 4 - --
+save slow fails 3
+save slow
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= error Failed
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+# .. on an EEPROM: such a page keeps its marks
+memory eeprom 2
+page a slow 1 0 00
+page b fast 4 - --
+save cold
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record cold
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# .. on an EEPROM: the same record
+memory eeprom 3
+page a slow 1 0 000
+page b damaged
+save slow
+= load slow
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record slow
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+# an error while the page is erased: the old record stays, the next save begins anew
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast fails 3
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= error Failed
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# an error in the head
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast fails 5
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= error Failed
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# an error in the first mark: the next save goes above what may stand there
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast fails 6
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= error Failed
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# an error in the last word: the new record is there already
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast fails 7
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+# an EEPROM: single bytes are erased, the marks from the last one down
+memory eeprom 4
+page a slow 1 0 0---
+page b damaged
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+# an EEPROM: the marks that raised the record are taken back
+memory eeprom 4
+page a slow 1 0 0---
+page b fast 4 - ----
+save cold
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= write b record cold
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# an EEPROM: the power was cut while the last mark was taken back
+memory eeprom 4
+page a slow 1 0 000-
+page b damaged
+save cold
+= load slow
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= write b record cold
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# an EEPROM: an error while a mark is taken back
+memory eeprom 4
+page a slow 1 0 0---
+page b fast 4 - ----
+save cold fails 12
+save cold
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= error Failed
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record cold
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# an EEPROM: the bytes of the record read right already, for a save of it was cut off in the last one: all are written again
+memory eeprom 4
+page a slow 1 0 0---
+page b damaged fast
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+# .. and here in the head
+memory eeprom 4
+page a slow 1 0 0---
+page b fast 4 - ----
+save fast
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+# .. a flash cannot do otherwise
+memory flash 4
+page a slow 1 0 0---
+page b damaged fast
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+# an error in step 1 of a save, then the record before it once more: this run believes what the finished steps have left
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 1
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= error Failed
+= load fast
+= zero b mark 0
+= saved
+= load fast
+
+# an error in step 2 of a save, then the record before it once more: this run believes what the finished steps have left
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 2
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= error Failed
+= load fast
+= zero b mark 0
+= saved
+= load fast
+
+# an error in step 4 of a save, then the record before it once more: this run believes what the finished steps have left
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 4
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= error Failed
+= load fast
+= zero b mark 0
+= saved
+= load fast
+
+# an error in step 5 of a save, then the record before it once more: this run believes what the finished steps have left
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 5
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= error Failed
+= load fast
+= zero b mark 0
+= saved
+= load fast
+
+# an error in step 6 of a save, then the record before it once more: this run believes what the finished steps have left
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 6
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= zero a mark 0
+= error Failed
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero b mark 2
+= saved
+= load fast
+
+# an error in step 7 of a save, then the record before it once more: this run believes what the finished steps have left
+memory flash 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 7
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= zero a mark 0
+= zero a done
+= error Failed
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 10
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+# the same on an EEPROM, step 2
+memory eeprom 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 2
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= error Failed
+= load fast
+= zero b mark 0
+= saved
+= load fast
+
+# the same on an EEPROM, step 9
+memory eeprom 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 9
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= error Failed
+= load fast
+= zero b mark 0
+= saved
+= load fast
+
+# the same on an EEPROM, step 11
+memory eeprom 4
+page a slow 1 0 0---
+page b damaged
+save fast
+save cold fails 11
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= write a head 7
+= zero a mark 0
+= error Failed
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero b mark 2
+= saved
+= load fast
+
+# a number above 255
+memory flash 4
+page a slow 254 0 0---
+page b fast 257 0 0---
+save cold
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 260
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 263
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+# .. the same on an EEPROM
+memory eeprom 4
+page a fast 257 0 0---
+page b slow 254 0 0---
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 260
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# a number above 65,535
+memory flash 4
+page a slow 65534 0 0---
+page b fast 65537 0 0---
+save cold
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 65540
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 65543
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+# .. the same on an EEPROM
+memory eeprom 4
+page a fast 65537 0 0---
+page b slow 65534 0 0---
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 65540
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# a number above 2,147,483,647: it has no sign
+memory flash 4
+page a slow 2147483646 0 0---
+page b fast 2147483649 0 0---
+save cold
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 2147483652
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 2147483655
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+# .. the same on an EEPROM
+memory eeprom 4
+page a fast 2147483649 0 0---
+page b slow 2147483646 0 0---
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 2147483652
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# a number near the end of 32 bits
+memory flash 4
+page a slow 4294967256 0 0---
+page b fast 4294967259 0 0---
+save cold
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 4294967262
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 4294967265
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+# .. the same on an EEPROM
+memory eeprom 4
+page a fast 4294967259 0 0---
+page b slow 4294967256 0 0---
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 4294967262
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+# the bytes of a head: Setup(target: 40, gain: 10)
+head 28 0a of Setup{target:u8,gain:u8} number 1
+= 01 00 00 00 1f a8 e3 26
+
+# .. the next number
+head 28 0a of Setup{target:u8,gain:u8} number 4
+= 04 00 00 00 2d 58 3d 11
+
+# .. the fields in the other order
+head 28 0a of Setup{gain:u8,target:u8} number 1
+= 01 00 00 00 2f ad 4a 76
+
+# .. another name of a field
+head 28 0a of Setup{goal:u8,gain:u8} number 1
+= 01 00 00 00 ed f4 7c 09
+
+# .. another name of the layout
+head 28 0a of Setup2{target:u8,gain:u8} number 1
+= 01 00 00 00 f9 4d f1 9f
+
+# .. another range
+head 28 0a of Setup{target:int<0..=99>,gain:u8} number 1
+= 01 00 00 00 40 00 70 14
+
+# .. a number of four bytes
+head 28 0a of Setup{target:u8,gain:u8} number 305419896
+= 78 56 34 12 b4 97 76 10
+
+# .. the greatest number
+head 28 0a of Setup{target:u8,gain:u8} number 4294967295
+= ff ff ff ff 99 ef e4 40
+
+# all bytes 0
+head 00 00 of Setup{target:u8,gain:u8} number 1
+= 01 00 00 00 e5 37 ac 87
+
+# an enum with its names, and a unit
+head 02 00 e8 03 of Trim{mode:Mode{off=0,slow=1,fast=2},limit:mA<i16>} number 7
+= 07 00 00 00 f2 33 32 8e
+
+# an array and a layout in a layout
+head 01 02 03 04 0a 00 f6 ff of Odo{serial:[4]u8,zero:Dq<i16>{d:i16,q:i16}} number 12
+= 0c 00 00 00 76 10 f2 28
+
+# the longest times: a G474, page of 256 words, a record of one word, in ns
+time flash 253 record 1 erase 24470000 word 83350
+= first 49440100 later 25136800
+
+# .. a record of 1 KB
+time flash 126 record 128 erase 24470000 word 83350
+= first 60025550 later 35722250
+
+# .. the longest record
+time flash 100 record 154 erase 24470000 word 83350
+= first 62192650 later 37889350
+
+# .. a short row of marks
+time flash 2 record 3 erase 20000 word 100
+= first 40800 later 20900
+
+# .. one mark
+time flash 1 record 3 erase 20000 word 100
+= first 40800 later 20800
+
+# .. three marks
+time flash 3 record 1 erase 20000 word 100
+= first 40600 later 20800
+
+# an ATmega, a record of two bytes, in us
+time eeprom 8 record 2 erase 1800 write 1800 both 3400
+= first 98800 later 86200
+
+# .. of sixteen
+time eeprom 8 record 16 erase 1800 write 1800 both 3400
+= first 146400 later 133800
+
+# .. of a hundred
+time eeprom 8 record 100 erase 1800 write 1800 both 3400
+= first 432000 later 419400
+
+# .. slower
+time eeprom 8 record 2 erase 2000 write 1900 both 3700
+= first 107200 later 93700
+
+# .. other rows of marks
+time eeprom 3 record 2 erase 1800 write 1800 both 3400
+= first 80800 later 66400
+
+# .. four
+time eeprom 4 record 5 erase 1800 write 1800 both 3400
+= first 94600 later 82000
+
+# .. five
+time eeprom 5 record 1 erase 1800 write 1800 both 3400
+= first 84600 later 72000
+
+# .. six
+time eeprom 6 record 9 erase 1800 write 1800 both 3400
+= first 115400 later 102800
+
+# .. sixteen
+time eeprom 16 record 2 erase 1800 write 1800 both 3400
+= first 127600 later 115000
+
+# .. two
+time eeprom 2 record 5 erase 1800 write 1800 both 3400
+= first 87400 later 71200
+
+# .. one
+time eeprom 1 record 5 erase 1800 write 1800 both 3400
+= first 83800 later 67600
+
+memory eeprom 1
+page a slow 4 0 0
+page b damaged fast
+save new fails 4
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= error Failed
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record fast
+= write b head 7
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 2
+page a cold 257 0 0-
+page b fast 260 0 00
+save new
+save slow
+save slow fails 9
+= load fast
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 265
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record slow
+= write b head 268
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= saved
+= load slow
+
+memory eeprom 6
+page a slow 5 0 000000
+page b fast 10 - ------
+save newer fails 9
+save newer
+save fast fails 3
+= load slow
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= error Failed
+= load slow
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record newer
+= write b head 18
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= error Failed
+= load newer
+
+memory flash 3
+page a cold 2147483648 0 ---
+page b slow 2147483649 0 000
+save slow fails 1
+save new
+= load slow
+= zero b mark 2
+= error Failed
+= load slow
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483656
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 2
+page a slow 4294967106 - 0-
+page b damaged slow
+save cold
+save newer fails 6
+save new
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4294967109
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 4294967112
+= zero a mark 0
+= error Failed
+= load cold
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967114
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+time eeprom 3 record 36 erase 1800 write 1800 both 3600
+= first 205200 later 190800
+
+memory flash 4
+page a cold 6 0 0---
+page b slow 11 0 00--
+save new fails 10
+save cold
+= load slow
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 16
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 19
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory eeprom 1
+page a slow 10 0 0
+page b cold 11 - -
+save newer
+save new
+save slow
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record newer
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 16
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record slow
+= write b head 19
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 1
+page a damaged
+page b slow 3 - 0
+save newer fails 12
+save cold
+save newer
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 6
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a damaged
+page b fast 6 - ----
+save slow
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record slow
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 6
+page a fast 9 0 ------
+page b fast 12 0 0-----
+save newer fails 3
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a fast 2 0 ----
+page b cold 7 0 0---
+save newer
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 10
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a cold 4294967097 0 0---
+page b fast 4294967102 0 0000
+save cold
+= load fast
+= zero b mark 3
+= zero a head
+= erase a
+= write a record cold
+= write a head 4294967111
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 6
+page a fast 4294967098 - 00----
+page b damaged
+save cold
+save new fails 14
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record cold
+= write b head 4294967101
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 4294967104
+= zero a mark 0
+= zero a done
+= error Failed
+= load new
+
+memory flash 4
+page a slow 5 - 0---
+page b slow 12 0 0---
+save new
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 6
+page a cold 4 0 0-----
+page b cold 7 0 000---
+save fast fails 7
+save cold
+save new fails 6
+= load cold
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= error Failed
+= load cold
+= zero b mark 2
+= saved
+= load cold
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= error Failed
+= load cold
+
+memory eeprom 2
+page a damaged
+page b cold 4294967100 0 00
+save new
+save fast
+= load cold
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 4294967105
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4294967108
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 3
+page a cold 9 - 00-
+page b cold 12 0 000
+save slow fails 6
+save new fails 5
+= load cold
+= zero b mark 2
+= zero a head
+= erase a
+= write a record slow
+= write a head 19
+= zero a mark 0
+= error Failed
+= load cold
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 19
+= error Failed
+= load cold
+
+memory flash 4
+page a cold 65535 0 00--
+page b fast 65536 - 0000
+save slow
+save fast
+save slow fails 2
+= load fast
+= zero b mark 3
+= zero a head
+= erase a
+= write a record slow
+= write a head 65545
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 65548
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= error Failed
+= load fast
+
+head 00 03 ff of Setup{mode:i32,kp:u8,gain:int<0..=99>,hours:Mode{off=0,slow=1,fast=2},serial:mV<i16>} number 265
+= 09 01 00 00 f5 b5 0a eb
+
+memory flash 2
+page a cold 9 0 0-
+page b fast 10 - 0-
+save newer fails 14
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory eeprom 3
+page a slow 5 0 ---
+page b fast 4 0 000
+save slow
+= load fast
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 11
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 2
+page a damaged fast
+page b damaged cold
+save fast
+save fast
+save slow
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record fast
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 3
+page a cold 2147483643 - 0--
+page b slow 2147483650 - 00-
+save cold
+save fast
+save new
+= load slow
+= zero b mark 1
+= zero a head
+= erase a
+= write a record cold
+= write a head 2147483655
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 2147483658
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483661
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a cold 2147483647 0 0---
+page b fast 2147483652 - 0---
+save fast fails 7
+save cold fails 14
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 2147483655
+= zero a mark 0
+= zero a done
+= error Failed
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 2147483658
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483661
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 6
+page a slow 2147483642 0 000---
+page b damaged
+save new
+save slow
+save slow
+= load slow
+= zero a mark 2
+= zero b head
+= erase b
+= write b record new
+= write b head 2147483649
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 2147483652
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory flash 1
+page a cold 5 - 0
+page b fast 8 0 0
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 11
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a damaged
+page b damaged
+save cold
+save cold fails 4
+save slow
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 6
+page a fast 257 0 000000
+page b damaged fast
+save newer
+= load fast
+= zero a mark 5
+= zero b head
+= erase b
+= write b record newer
+= write b head 270
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 3
+page a cold 6 - 0--
+page b damaged
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 2
+page a slow 7 0 00
+page b cold 6 0 --
+save slow
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 1
+page a slow 65539 0 0
+page b damaged
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 65542
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory eeprom 4
+page a slow 3 0 0---
+page b slow 6 - 0000
+save newer
+= load slow
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record newer
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a fast 65533 - 0---
+page b damaged cold
+save cold
+save cold
+save newer
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 65536
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 65539
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory eeprom 2
+page a slow 7 0 00
+page b fast 6 - 00
+save new fails 4
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= error Failed
+= load slow
+
+memory flash 1
+page a fast 11 - 0
+page b slow 12 - -
+save newer fails 12
+save fast
+save slow
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 20
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+head 35 ff of Odo{ki:Mode{off=0,slow=1,fast=2},mode:mV<i16>,offset:Mode{off=0,slow=1,fast=2},gain:u16} number 3551609281
+= c1 41 b1 d3 0e ca 5b f9
+
+memory eeprom 2
+page a fast 8 0 00
+page b slow 1 0 00
+save newer
+save slow fails 5
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record newer
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= error Failed
+= load newer
+
+memory eeprom 6
+page a slow 2 - 0-----
+page b fast 9 0 0-----
+save fast
+save slow
+= load fast
+= zero b mark 0
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 2
+page a damaged fast
+page b fast 10 - 0-
+save fast fails 1
+save new
+save newer
+= load fast
+= zero b mark 0
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 16
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+head 00 00 00 00 00 00 ff 00 of Setup{gain:u8,ki:i32,serial:?u16,target:?u16} number 255
+= ff 00 00 00 82 eb a3 40
+
+memory flash 6
+page a slow 2147483645 0 0-----
+page b slow 2147483650 - 000---
+save cold
+= load slow
+= zero b mark 2
+= zero a head
+= erase a
+= write a record cold
+= write a head 2147483657
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a damaged
+page b cold 2 0 00--
+save new
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 2
+page a slow 4294967104 0 --
+page b slow 4294967105 0 00
+save newer fails 10
+= load slow
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record newer
+= write a head 4294967110
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory eeprom 1
+page a cold 4294967107 0 0
+page b cold 4294967104 0 0
+save slow
+save new fails 6
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record slow
+= write b head 4294967110
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 4294967113
+= error Failed
+= load slow
+
+memory flash 4
+page a cold 10 - 000-
+page b damaged
+save cold
+= load cold
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 2
+page a cold 4294967102 0 00
+page b slow 4294967107 - --
+save fast fails 14
+save slow fails 4
+= load cold
+= zero a mark 1
+= zero b head
+= erase b
+= write b record fast
+= write b head 4294967107
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= error Failed
+= load fast
+
+memory eeprom 6
+page a cold 4 - ------
+page b slow 7 - 0-----
+save slow
+save slow
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 10
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory flash 4
+page a slow 4 0 000-
+page b cold 5 - 0---
+save newer
+save cold
+= load slow
+= zero a mark 2
+= zero b head
+= erase b
+= write b record newer
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 1
+page a damaged cold
+page b cold 65534 0 -
+save slow fails 14
+save slow fails 3
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record slow
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory flash 4
+page a fast 250 0 000-
+page b slow 257 0 00--
+save fast fails 9
+save newer
+= load slow
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 262
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 265
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 4
+page a cold 10 0 00--
+page b slow 9 0 0---
+save fast
+= load cold
+= zero a mark 1
+= zero b head
+= erase b
+= write b record fast
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 6
+page a slow 12 - 0-----
+page b fast 7 - 0-----
+save fast fails 2
+= load slow
+= zero a mark 0
+= zero b head
+= error Failed
+= load slow
+
+memory flash 4
+page a slow 4294967098 - 0---
+page b slow 4294967107 - 0000
+save new
+save new fails 13
+= load slow
+= zero b mark 3
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967116
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+
+memory flash 1
+page a slow 65532 0 0
+page b damaged
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 65535
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 1
+page a cold 258 - 0
+page b damaged new
+save slow
+save new
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 261
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 264
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 3
+page a fast 2147483653 - ---
+page b fast 2147483646 - 00-
+save fast
+= load fast
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a
+= write a record fast
+= write a head 2147483653
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 6
+page a cold 5 0 00----
+page b fast 12 - 00----
+save new fails 8
+= load fast
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= error Failed
+= load fast
+
+memory eeprom 4
+page a damaged
+page b damaged fast
+save new
+= load none
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a fast 6 - 0---
+page b cold 11 0 000-
+save cold
+save fast fails 2
+= load cold
+= zero b mark 2
+= saved
+= load cold
+= zero b mark 2
+= zero a head
+= error Failed
+= load cold
+
+memory flash 4
+page a fast 11 0 0---
+page b fast 10 - ----
+save fast
+save slow fails 10
+= load fast
+= zero a mark 0
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 3
+page a slow 10 0 ---
+page b fast 7 0 0--
+save fast
+save cold
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a
+= write a record fast
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory eeprom 3
+page a slow 65533 0 0--
+page b damaged
+save newer
+save cold fails 4
+save slow
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 65536
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= error Failed
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 65539
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 4
+page a fast 11 0 0---
+page b fast 6 0 ----
+save cold
+save new
+save newer fails 2
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= error Failed
+= load new
+
+memory flash 4
+page a damaged
+page b slow 2 0 0---
+save new fails 5
+save slow fails 9
+save new fails 6
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 5
+= error Failed
+= load slow
+= zero b mark 0
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 5
+= zero a mark 0
+= error Failed
+= load slow
+
+memory eeprom 1
+page a fast 4294967097 - 0
+page b cold 4294967100 0 0
+save cold fails 10
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record cold
+= write a head 4294967103
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 3
+page a slow 8 0 ---
+page b fast 7 0 000
+save slow fails 4
+= load fast
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= error Failed
+= load fast
+
+memory flash 3
+page a damaged
+page b damaged
+save cold
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 1
+page a cold 251 0 0
+page b fast 258 0 0
+save newer fails 2
+save new
+save slow
+= load fast
+= zero b mark 0
+= zero a head
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 261
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 264
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 3
+page a slow 4294967103 - ---
+page b damaged
+save cold fails 8
+= load none
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= error Failed
+= load none
+
+memory flash 2
+page a fast 4294967098 0 --
+page b fast 4294967105 - 00
+save newer
+= load fast
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 4294967110
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a cold 9 0 0---
+page b damaged
+save newer
+save fast fails 6
+save new
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 15
+= zero a mark 0
+= error Failed
+= load newer
+= zero b mark 0
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 19
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 2
+page a damaged
+page b cold 256 - 00
+save newer
+save slow
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 261
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 264
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 4
+page a slow 250 0 0000
+page b slow 251 0 000-
+save new fails 11
+= load slow
+= zero a mark 3
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record new
+= write b head 259
+= zero b mark 0
+= zero b done
+= error Failed
+= load new
+
+memory flash 1
+page a damaged new
+page b slow 4 - 0
+save new
+save new
+save slow
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 10
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 6
+page a cold 6 0 000---
+page b fast 9 0 0-----
+save new
+save newer
+save fast
+= load cold
+= zero a mark 2
+= zero a mark 3
+= zero b head
+= erase b
+= write b record new
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 18
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 21
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 4
+page a damaged
+page b cold 4294967100 0 ----
+save fast
+= load none
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record fast
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 1
+page a cold 2147483647 - 0
+page b cold 2147483650 0 0
+save slow
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record slow
+= write a head 2147483653
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 3
+page a cold 4294967106 0 0--
+page b slow 4294967097 0 ---
+save cold fails 5
+save fast
+= load cold
+= zero a mark 0
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4294967109
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 1
+page a fast 2 0 0
+page b cold 3 - 0
+save cold
+save cold
+save slow
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 6
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 3
+page a slow 10 0 00-
+page b damaged
+save newer
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record newer
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory eeprom 2
+page a fast 7 - 00
+page b slow 6 - 00
+save new
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record new
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 2
+page a damaged
+page b cold 9 0 0-
+save newer fails 9
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory eeprom 2
+page a cold 4 0 00
+page b damaged slow
+save cold
+save slow fails 2
+save fast
+= load cold
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record cold
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= error Failed
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 4
+page a cold 10 0 ----
+page b damaged
+save new
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record new
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 2
+page a slow 8 - 00
+page b fast 7 0 00
+save fast
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record fast
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+time eeprom 4 record 16 erase 1800 write 1800 both 3600
+= first 136800 later 124200
+
+memory eeprom 2
+page a damaged
+page b slow 252 0 0-
+save newer
+save new
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record newer
+= write a head 255
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record new
+= write b head 258
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 3
+page a slow 3 0 0--
+page b fast 6 0 00-
+save new fails 1
+save new fails 14
+= load fast
+= zero b mark 1
+= error Failed
+= load fast
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 11
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 6
+page a slow 2147483653 0 0-----
+page b damaged
+save newer
+save slow fails 8
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 2147483656
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 2147483659
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 4
+page a fast 9 0 000-
+page b cold 8 0 00--
+save fast
+= load fast
+= zero a mark 2
+= saved
+= load fast
+
+memory eeprom 1
+page a damaged fast
+page b damaged
+save new
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 4
+page a slow 3 0 0---
+page b fast 4 0 0000
+save slow
+save cold fails 9
+= load fast
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= error Failed
+= load slow
+
+memory eeprom 3
+page a cold 249 0 0--
+page b damaged new
+save newer fails 9
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 252
+= error Failed
+= load cold
+
+memory flash 6
+page a slow 2147483643 0 0-----
+page b fast 2147483648 - 000000
+save new
+= load fast
+= zero b mark 5
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483661
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a fast 6 0 0000
+page b fast 9 - 0---
+save newer
+save slow
+save cold fails 5
+= load fast
+= zero a mark 3
+= zero b head
+= erase b
+= write b record newer
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 18
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 21
+= error Failed
+= load slow
+
+memory eeprom 6
+page a cold 6 0 0-----
+page b fast 1 0 0-----
+save fast
+save new fails 14
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 12
+= zero a mark 0
+= zero a done
+= error Failed
+= load new
+
+memory flash 4
+page a damaged
+page b damaged fast
+save cold
+save cold
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+
+memory flash 2
+page a fast 2147483646 0 00
+page b damaged cold
+save cold fails 3
+save new
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= error Failed
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record new
+= write b head 2147483651
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 6
+page a damaged
+page b cold 6 - 000---
+save new fails 10
+save new fails 6
+save new fails 4
+= load cold
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+= saved
+= load new
+
+memory flash 2
+page a fast 5 - --
+page b fast 10 0 00
+save cold
+save fast fails 9
+save newer
+= load fast
+= zero b mark 1
+= zero a head
+= erase a
+= write a record cold
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 18
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 21
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 2
+page a cold 251 0 00
+page b slow 256 - 00
+save fast
+= load slow
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 261
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 4
+page a damaged
+page b fast 9 0 00--
+save fast
+= load fast
+= zero b mark 1
+= saved
+= load fast
+
+memory flash 4
+page a slow 65531 0 0---
+page b cold 65538 - 0---
+save newer fails 8
+save slow fails 14
+save cold fails 10
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 65541
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 65544
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 65547
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a slow 4 0 0000
+page b damaged
+save fast fails 9
+save newer
+= load slow
+= zero a mark 3
+= zero b head
+= erase b
+= write b record fast
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 16
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory eeprom 3
+page a slow 5 0 0--
+page b fast 10 0 00-
+save newer
+save new
+= load fast
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 2
+= erase b mark 1
+= write a record newer
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record new
+= write b head 16
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory eeprom 6
+page a damaged
+page b cold 255 0 000000
+save fast fails 5
+= load cold
+= zero b mark 5
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= error Failed
+= load cold
+
+memory eeprom 4
+page a slow 9 0 ----
+page b cold 2 - 000-
+save new
+save new
+= load cold
+= zero b mark 2
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 11
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+
+memory eeprom 2
+page a fast 3 0 0-
+page b damaged
+save slow fails 8
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record slow
+= write b head 6
+= error Failed
+= load fast
+
+head 00 of Setup{target:[4]u8} number 65536
+= 00 00 01 00 c7 e3 ac 62
+
+memory flash 3
+page a cold 4294967103 - ---
+page b slow 4294967104 0 0--
+save cold fails 11
+save cold fails 9
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 4294967107
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+
+memory eeprom 6
+page a cold 2147483651 0 000000
+page b fast 2147483648 - 0-----
+save slow fails 6
+save cold fails 4
+save slow
+= load cold
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= error Failed
+= load cold
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= error Failed
+= load cold
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record slow
+= write b head 2147483664
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 6
+page a slow 4 0 ------
+page b slow 3 - 0-----
+save fast
+= load slow
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 8
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 2
+page a slow 4294967097 0 0-
+page b slow 4294967102 - 00
+save new
+save cold fails 5
+= load slow
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 4294967107
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= error Failed
+= load new
+
+memory eeprom 3
+page a slow 1 - 00-
+page b damaged fast
+save fast
+save cold fails 1
+save newer fails 14
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record newer
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 6
+page a fast 65530 - 0-----
+page b fast 65531 0 0-----
+save newer fails 13
+save slow
+save fast
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 65536
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 65539
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 65542
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 2
+page a slow 9 0 --
+page b slow 2 - --
+save cold fails 3
+= load none
+= zero b head
+= erase b
+= zero a head
+= error Failed
+= load none
+
+memory flash 2
+page a slow 2147483646 0 00
+page b cold 2147483653 0 0-
+save fast
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 2147483656
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 6
+page a fast 2147483648 0 0-----
+page b slow 2147483645 0 0-----
+save fast
+= load fast
+= zero a mark 0
+= saved
+= load fast
+
+memory eeprom 1
+page a damaged slow
+page b damaged cold
+save cold
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a cold 4294967099 - 000-
+page b fast 4294967100 0 0---
+save cold
+= load cold
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 4294967106
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 3
+page a fast 4294967108 - 0--
+page b damaged
+save cold
+save newer
+save fast
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4294967111
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 4294967114
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4294967117
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 2
+page a fast 3 0 00
+page b damaged new
+save fast
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record fast
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 4
+page a cold 2147483644 - 00--
+page b slow 2147483651 0 000-
+save new
+save new fails 5
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= write a record new
+= write a head 2147483654
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+
+memory flash 3
+page a slow 10 - 000
+page b slow 7 0 ---
+save new
+save fast
+save slow
+= load slow
+= zero a mark 2
+= zero b head
+= erase b
+= write b record new
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 20
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 23
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 4
+page a cold 255 0 ----
+page b fast 250 - ----
+save cold fails 10
+= load none
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= error Failed
+= load none
+
+memory flash 3
+page a cold 8 - 0--
+page b slow 13 0 ---
+save cold
+save newer
+= load cold
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 18
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory eeprom 4
+page a slow 13 - ----
+page b damaged
+save cold
+= load none
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 6
+page a slow 258 - 0-----
+page b fast 249 0 000000
+save slow fails 6
+save fast
+save slow fails 14
+= load fast
+= zero b mark 5
+= zero a head
+= erase a
+= write a record slow
+= write a head 262
+= zero a mark 0
+= error Failed
+= load fast
+= zero b mark 5
+= zero a head
+= erase a
+= write a record fast
+= write a head 262
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 265
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 2
+page a fast 4 0 0-
+page b fast 5 - 0-
+save new fails 1
+= load fast
+= zero b mark 0
+= error Failed
+= load fast
+
+memory eeprom 6
+page a cold 10 0 000---
+page b cold 7 0 00----
+save slow fails 12
+= load cold
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= error Failed
+= load cold
+
+memory eeprom 3
+page a fast 2147483645 0 ---
+page b slow 2147483648 0 000
+save fast
+save newer fails 13
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record fast
+= write a head 2147483655
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 2147483658
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory eeprom 4
+page a cold 6 - 000-
+page b cold 9 0 0---
+save fast
+save cold
+save cold fails 6
+= load cold
+= zero a mark 2
+= zero a mark 3
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record fast
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= write a head 18
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+
+memory flash 1
+page a damaged
+page b fast 1 0 0
+save slow
+save new fails 9
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 4
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 7
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory eeprom 1
+page a damaged
+page b cold 4294967107 - -
+save new fails 3
+save slow
+save fast
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= error Failed
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record slow
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 6
+page a cold 2147483650 - 000000
+page b slow 2147483653 0 ------
+save fast
+= load cold
+= zero a mark 5
+= zero b head
+= erase b
+= write b record fast
+= write b head 2147483663
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 3
+page a damaged
+page b slow 65535 0 000
+save newer
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record newer
+= write a head 65542
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a damaged
+page b fast 253 0 000-
+save slow
+save cold fails 6
+save fast
+= load fast
+= zero b mark 2
+= zero a head
+= erase a
+= write a record slow
+= write a head 260
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 263
+= zero b mark 0
+= error Failed
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b
+= write b record fast
+= write b head 267
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 1
+page a cold 6 0 0
+page b damaged
+save fast
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 1
+page a cold 5 0 0
+page b slow 6 0 0
+save newer fails 1
+save cold
+save new
+= load slow
+= zero b mark 0
+= error Failed
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 4
+page a fast 254 0 0---
+page b slow 255 - 000-
+save fast
+= load slow
+= zero b mark 2
+= zero a head
+= erase a
+= write a record fast
+= write a head 262
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 4
+page a slow 2147483650 0 0---
+page b cold 2147483643 0 0---
+save fast
+save fast
+save newer
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 2147483653
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record newer
+= write a head 2147483656
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a fast 5 0 0---
+page b cold 12 0 0---
+save cold
+save fast fails 13
+save fast fails 8
+= load cold
+= zero b mark 0
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= saved
+= load fast
+
+memory flash 6
+page a cold 4 - 000---
+page b fast 9 0 00----
+save fast
+= load fast
+= zero b mark 1
+= saved
+= load fast
+
+memory eeprom 2
+page a cold 65540 - 0-
+page b cold 65537 - 00
+save slow fails 5
+= load cold
+= zero a mark 0
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= error Failed
+= load cold
+
+memory eeprom 6
+page a slow 7 - 0-----
+page b slow 8 0 000000
+save new
+save newer
+= load slow
+= zero b mark 5
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 21
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 24
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 1
+page a fast 11 - 0
+page b slow 6 0 0
+save slow fails 6
+save newer fails 14
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 14
+= zero b mark 0
+= error Failed
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 2
+page a fast 4294967103 - --
+page b cold 4294967104 0 0-
+save slow
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 4294967107
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 1
+page a damaged
+page b cold 65536 - -
+save cold fails 12
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 3
+page a cold 1 0 0--
+page b slow 6 0 000
+save new
+= load slow
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 3
+page a damaged
+page b slow 65535 0 0--
+save new
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 65538
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 2
+page a fast 4294967106 0 00
+page b fast 4294967097 - 0-
+save slow fails 6
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 4294967111
+= zero b mark 0
+= error Failed
+= load fast
+
+memory eeprom 4
+page a cold 2147483653 0 0000
+page b slow 2147483654 0 0---
+save cold
+save slow
+= load cold
+= zero a mark 3
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record cold
+= write b head 2147483662
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 2147483665
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 2
+page a slow 7 0 0-
+page b slow 10 0 0-
+save new
+save newer
+save fast
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 16
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 19
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 1
+page a fast 3 0 0
+page b cold 10 - -
+save slow fails 12
+save fast fails 4
+save new
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= error Failed
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 6
+page a slow 2 0 00----
+page b fast 11 - 0-----
+save newer fails 12
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record newer
+= write a head 14
+= error Failed
+= load fast
+
+memory flash 1
+page a cold 2147483643 0 -
+page b slow 2147483644 0 0
+save newer
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 2147483647
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 6
+page a damaged slow
+page b damaged
+save new
+save newer
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record new
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory eeprom 4
+page a cold 6 0 0000
+page b slow 9 - ----
+save fast
+save fast
+save newer fails 4
+= load cold
+= zero a mark 3
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record fast
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= error Failed
+= load fast
+
+memory eeprom 2
+page a cold 10 0 0-
+page b fast 5 - 0-
+save newer
+save newer
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= saved
+= load newer
+
+memory flash 1
+page a cold 65534 0 0
+page b fast 65533 0 0
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 65537
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 3
+page a damaged cold
+page b fast 9 - ---
+save new fails 11
+= load none
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= error Failed
+= load none
+
+memory eeprom 2
+page a fast 11 0 0-
+page b damaged
+save fast
+save newer fails 2
+save slow
+= load fast
+= zero a mark 0
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= error Failed
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record slow
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 4
+page a cold 11 0 000-
+page b cold 12 - 0---
+save cold
+save newer
+save slow
+= load cold
+= zero a mark 2
+= saved
+= load cold
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= write b record newer
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 3
+page a fast 4294967097 0 0--
+page b fast 4294967098 - 0--
+save cold
+save slow fails 7
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 2
+= erase b mark 1
+= write a record cold
+= write a head 4294967101
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= error Failed
+= load cold
+
+memory flash 4
+page a cold 253 0 0000
+page b slow 256 0 0000
+save slow
+= load slow
+= zero b mark 3
+= zero a head
+= erase a
+= write a record slow
+= write a head 265
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 4
+page a fast 5 - 0000
+page b slow 4 0 ----
+save newer
+save newer fails 8
+= load fast
+= zero a mark 3
+= zero b head
+= erase b
+= write b record newer
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= saved
+= load newer
+
+memory eeprom 4
+page a fast 255 0 0---
+page b cold 250 0 0---
+save slow fails 10
+save new fails 5
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record slow
+= write b head 258
+= error Failed
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= error Failed
+= load fast
+
+memory flash 4
+page a cold 6 0 ----
+page b cold 5 0 00--
+save new
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 10
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 2
+page a fast 8 - 0-
+page b damaged
+save fast
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 3
+page a damaged slow
+page b cold 2 0 0--
+save new fails 13
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 5
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 3
+page a damaged
+page b cold 3 - 000
+save fast fails 9
+= load cold
+= zero b mark 2
+= zero a head
+= erase a
+= write a record fast
+= write a head 10
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 6
+page a fast 12 0 00----
+page b fast 5 - 000---
+save new
+save fast
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record new
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 20
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 3
+page a slow 2 0 0--
+page b fast 1 - 00-
+save cold fails 4
+save fast fails 12
+save newer
+= load fast
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a
+= error Failed
+= load fast
+= zero b mark 2
+= zero a head
+= erase a
+= write a record fast
+= write a head 8
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory eeprom 1
+page a cold 4294967106 0 0
+page b cold 4294967097 0 0
+save fast fails 7
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record fast
+= write b head 4294967109
+= zero b mark 0
+= error Failed
+= load cold
+
+memory flash 1
+page a damaged slow
+page b slow 4 0 0
+save fast
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 1
+page a damaged
+page b slow 4294967098 0 0
+save new
+save fast fails 14
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 4294967101
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record fast
+= write b head 4294967104
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 4
+page a damaged
+page b fast 5 0 00--
+save new fails 6
+= load fast
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 10
+= zero a mark 0
+= error Failed
+= load fast
+
+memory eeprom 2
+page a cold 9 0 00
+page b cold 8 0 --
+save fast
+= load cold
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record fast
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 2
+page a fast 65534 0 0-
+page b damaged fast
+save cold
+save slow
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 65537
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 65540
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 4
+page a fast 6 - ----
+page b damaged
+save fast fails 12
+save fast
+= load none
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= error Failed
+= load none
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record fast
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 3
+page a damaged slow
+page b fast 3 0 ---
+save newer
+save fast
+= load none
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record newer
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 3
+page a fast 260 0 000
+page b fast 253 0 0--
+save newer
+= load fast
+= zero a mark 2
+= zero b head
+= erase b
+= write b record newer
+= write b head 267
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 3
+page a cold 4294967102 - 00-
+page b fast 4294967105 0 0--
+save cold
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record cold
+= write a head 4294967110
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a damaged
+page b damaged
+save fast fails 6
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record fast
+= write a head 1
+= error Failed
+= load none
+
+memory flash 6
+page a cold 4294967099 0 000---
+page b damaged
+save cold fails 5
+= load cold
+= zero a mark 2
+= saved
+= load cold
+
+memory eeprom 1
+page a fast 1 0 0
+page b cold 8 0 0
+save fast fails 8
+save fast fails 12
+save slow
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record fast
+= write a head 11
+= zero a mark 0
+= zero a done
+= error Failed
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record fast
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record slow
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 4
+page a fast 2147483646 0 0---
+page b fast 2147483651 0 0---
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 2147483654
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a slow 8 0 000-
+page b cold 11 0 ----
+save newer
+save cold
+= load slow
+= zero a mark 2
+= zero b head
+= erase b
+= write b record newer
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 18
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 4
+page a slow 4 - ----
+page b fast 5 0 0000
+save new
+save new fails 12
+= load fast
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+
+memory flash 1
+page a fast 65539 0 0
+page b fast 65532 0 0
+save new
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 65542
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory eeprom 1
+page a damaged slow
+page b cold 10 - -
+save cold
+save cold fails 5
+save slow
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record slow
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 4
+page a damaged
+page b cold 4294967103 - 0---
+save fast
+save cold fails 2
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 4294967106
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= error Failed
+= load fast
+
+memory flash 2
+page a slow 2 - 0-
+page b cold 3 0 --
+save new
+= load slow
+= zero a mark 0
+= zero a mark 1
+= zero b head
+= erase b
+= write b record new
+= write b head 7
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory eeprom 4
+page a fast 8 - 0---
+page b slow 9 0 000-
+save new
+save new
+save fast fails 4
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= write a record new
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= error Failed
+= load new
+
+memory eeprom 4
+page a slow 10 0 00--
+page b damaged
+save newer fails 6
+save slow
+save cold fails 3
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= error Failed
+= load slow
+= zero a mark 1
+= saved
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= error Failed
+= load slow
+
+memory flash 1
+page a fast 4 0 -
+page b slow 11 0 0
+save fast
+save new
+save newer fails 5
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 20
+= error Failed
+= load new
+
+memory eeprom 1
+page a cold 254 0 0
+page b slow 249 0 0
+save cold
+save slow
+save newer
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record cold
+= write b head 257
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record slow
+= write a head 260
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record newer
+= write b head 263
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory eeprom 6
+page a damaged
+page b slow 2147483647 0 0-----
+save cold fails 3
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= error Failed
+= load slow
+
+memory eeprom 2
+page a fast 5 0 00
+page b damaged
+save slow
+save cold
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record slow
+= write b head 10
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+time eeprom 3 record 24 erase 1800 write 2000 both 3400
+= first 159200 later 143600
+
+memory flash 1
+page a slow 65537 - 0
+page b cold 65540 0 0
+save slow fails 5
+save cold fails 5
+save newer
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 65543
+= error Failed
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 65543
+= error Failed
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 65543
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 2
+page a damaged
+page b fast 2147483643 0 0-
+save newer
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 2147483646
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 2147483649
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 1
+page a damaged
+page b slow 6 - 0
+save newer
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a damaged
+page b slow 2147483648 0 000-
+save slow fails 5
+save new
+save new
+= load slow
+= zero b mark 2
+= saved
+= load slow
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483655
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= saved
+= load new
+
+memory eeprom 4
+page a cold 2147483652 - 0---
+page b cold 2147483653 - 0000
+save slow
+save newer
+= load cold
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 2147483662
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 2147483665
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+head ff of Trim{gain:i32,mode:u16,hours:Mode{off=0,slow=1,fast=2},serial:Dq<mA<i16>>{d:mA<i16>,q:mA<i16>}} number 4294967295
+= ff ff ff ff 06 9a 3a 4e
+
+memory eeprom 4
+page a fast 10 0 000-
+page b cold 9 - 0---
+save slow
+save slow fails 14
+save fast
+= load fast
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= write b record slow
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 16
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 2
+page a cold 65539 - --
+page b cold 65540 - 00
+save new fails 2
+save slow
+= load cold
+= zero b mark 1
+= zero a head
+= error Failed
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record slow
+= write a head 65545
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 3
+page a slow 2147483642 0 000
+page b cold 2147483643 0 000
+save slow fails 9
+save slow fails 13
+= load cold
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 2147483650
+= zero a mark 0
+= error Failed
+= load cold
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 2147483650
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 1
+page a damaged fast
+page b slow 4294967097 - 0
+save cold
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 4294967100
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a damaged fast
+page b slow 11 0 000-
+save slow
+= load slow
+= zero b mark 2
+= saved
+= load slow
+
+head ff ff 3e 45 ff ff 00 00 00 ff ff ff 00 00 ff f9 67 78 c7 ff ff ff 00 16 00 00 ff ff 00 00 00 00 fd 00 ff 00 00 e7 ce f5 of Odo{serial:bool,offset:u8,gain:int<0..=99>} number 4294967295
+= ff ff ff ff f4 5d e4 60
+
+memory flash 4
+page a damaged
+page b damaged
+save slow
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record slow
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 2
+page a fast 3 0 0-
+page b fast 12 - 00
+save newer
+save newer
+= load fast
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= saved
+= load newer
+
+memory flash 2
+page a damaged cold
+page b fast 11 0 0-
+save newer
+save slow
+save newer
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 20
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+head ff 87 47 fb 00 55 49 69 ff 65 79 00 of Odo{ki:u8} number 159
+= 9f 00 00 00 2b a1 db 13
+
+memory eeprom 6
+page a cold 65533 0 00----
+page b slow 65540 0 0-----
+save slow
+save cold
+= load slow
+= zero b mark 0
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= write a head 65543
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 6
+page a damaged
+page b slow 2 - 00----
+save cold
+= load slow
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 2
+= erase b mark 1
+= write a record cold
+= write a head 5
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 3
+page a cold 65533 0 00-
+page b damaged
+save new
+save fast fails 4
+= load cold
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record new
+= write b head 65536
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= error Failed
+= load new
+
+memory eeprom 4
+page a slow 4294967105 0 0000
+page b slow 4294967108 - ----
+save slow fails 8
+= load slow
+= zero a mark 3
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record slow
+= error Failed
+= load slow
+
+memory eeprom 4
+page a damaged
+page b cold 10 - 0000
+save slow
+= load cold
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 19
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 6
+page a fast 4294967100 - 0-----
+page b damaged
+save cold fails 9
+save newer fails 13
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4294967103
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 4294967106
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4294967109
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory eeprom 4
+page a cold 9 - 0---
+page b cold 2 0 000-
+save cold
+save new
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 6
+page a slow 65533 0 ------
+page b cold 65530 0 0-----
+save cold fails 14
+save new
+save cold
+= load cold
+= zero b mark 0
+= zero b mark 1
+= zero b mark 2
+= saved
+= load cold
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 65537
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 65540
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 1
+page a slow 4294967099 - 0
+page b cold 4294967108 0 0
+save new
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967111
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 1
+page a damaged new
+page b damaged
+save new fails 1
+save slow
+save newer
+= load none
+= zero b head
+= error Failed
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record slow
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record newer
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 4
+page a fast 4294967106 0 00--
+page b cold 4294967109 0 0---
+save new
+save slow fails 13
+= load cold
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967114
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 4294967117
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 4
+page a fast 2147483643 0 00--
+page b fast 2147483648 - 0---
+save new
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record new
+= write a head 2147483651
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 6
+page a fast 65533 0 0-----
+page b cold 65536 0 0-----
+save newer
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record newer
+= write a head 65539
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 2
+page a slow 12 0 00
+page b slow 7 0 00
+save newer fails 13
+save cold
+= load slow
+= zero a mark 1
+= zero b head
+= erase b
+= write b record newer
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 20
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a cold 65535 - 000-
+page b fast 65538 0 ----
+save fast fails 6
+= load cold
+= zero a mark 2
+= zero b head
+= erase b
+= write b record fast
+= write b head 65542
+= zero b mark 0
+= error Failed
+= load cold
+
+memory flash 3
+page a fast 256 0 000
+page b cold 253 0 000
+save cold
+= load fast
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 263
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 6
+page a cold 4294967109 0 0-----
+page b slow 4294967104 0 000000
+save slow fails 14
+save new
+save new
+= load slow
+= zero b mark 5
+= zero a head
+= erase a
+= write a record slow
+= write a head 4294967117
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 4294967120
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= saved
+= load new
+
+memory eeprom 6
+page a cold 65532 - 0-----
+page b fast 65531 - 00----
+save new
+= load fast
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= write a record new
+= write a head 65534
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 1
+page a cold 1 0 0
+page b slow 4 0 0
+save cold fails 7
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 7
+= zero a mark 0
+= zero a done
+= error Failed
+= load cold
+
+memory eeprom 1
+page a damaged
+page b damaged
+save fast
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record fast
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 6
+page a cold 4294967101 0 000000
+page b slow 4294967106 0 ------
+save slow fails 11
+= load cold
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record slow
+= write b head 4294967114
+= error Failed
+= load cold
+
+memory flash 3
+page a damaged
+page b damaged slow
+save cold
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 4
+page a cold 8 - 0---
+page b cold 3 0 0---
+save cold
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 4
+page a fast 9 0 0000
+page b cold 12 0 0000
+save cold
+= load cold
+= zero b mark 3
+= zero a head
+= erase a
+= write a record cold
+= write a head 21
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 4
+page a damaged
+page b cold 11 0 00--
+save fast
+= load cold
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 2
+= erase b mark 1
+= write a record fast
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+head f1 ad bc 00 ff ff 00 57 00 e7 ff 00 of Setup{target:mV<i16>,mode:u8,offset:i32,ki:?u16,gain:mV<i16>} number 255
+= ff 00 00 00 cb 5e b6 77
+
+memory flash 4
+page a cold 7 0 ----
+page b cold 6 0 0---
+save fast fails 4
+= load cold
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= error Failed
+= load cold
+
+memory eeprom 6
+page a slow 3 0 000000
+page b damaged slow
+save new
+= load slow
+= zero a mark 5
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record new
+= write b head 16
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 1
+page a cold 4294967102 - 0
+page b slow 4294967109 0 0
+save fast fails 11
+save newer
+save slow
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 4294967112
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 4294967115
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 4294967118
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 2
+page a fast 12 0 --
+page b damaged slow
+save slow fails 9
+= load none
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= error Failed
+= load none
+
+memory eeprom 2
+page a cold 65538 0 0-
+page b slow 65535 - 0-
+save fast fails 14
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 65541
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 1
+page a slow 4294967101 - -
+page b damaged
+save cold fails 8
+save cold
+save cold
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= error Failed
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 4
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= saved
+= load cold
+
+memory flash 6
+page a fast 3 0 0-----
+page b cold 6 0 000---
+save fast fails 4
+= load cold
+= zero b mark 2
+= zero a head
+= erase a
+= write a record fast
+= error Failed
+= load cold
+
+memory eeprom 4
+page a slow 2 - ----
+page b cold 7 0 0---
+save newer fails 2
+= load cold
+= zero b mark 0
+= zero a head
+= error Failed
+= load cold
+
+memory flash 6
+page a cold 2147483647 0 000000
+page b cold 2147483654 0 00----
+save fast fails 10
+save slow
+= load cold
+= zero a mark 5
+= zero b head
+= erase b
+= write b record fast
+= write b head 2147483660
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 2147483663
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 2
+page a fast 250 0 0-
+page b damaged
+save fast
+save newer fails 3
+= load fast
+= zero a mark 0
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= error Failed
+= load fast
+
+memory eeprom 4
+page a cold 65539 0 000-
+page b slow 65536 0 0---
+save cold
+= load cold
+= zero a mark 2
+= saved
+= load cold
+
+memory flash 3
+page a fast 8 - 0--
+page b slow 9 0 000
+save new
+= load slow
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 16
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 1
+page a fast 7 0 0
+page b slow 2 0 0
+save slow
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record slow
+= write b head 10
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 4
+page a fast 5 - 0---
+page b damaged
+save new
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 8
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 3
+page a cold 254 - 0--
+page b fast 257 - 0--
+save slow
+save slow
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 260
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory eeprom 4
+page a slow 2147483646 0 0---
+page b fast 2147483649 - 0000
+save newer
+save new fails 10
+= load fast
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record newer
+= write a head 2147483658
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record new
+= write b head 2147483661
+= error Failed
+= load newer
+
+memory eeprom 4
+page a slow 249 - 0000
+page b cold 254 0 000-
+save fast
+= load cold
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= write a record fast
+= write a head 257
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 6
+page a slow 65541 - 0-----
+page b fast 65536 0 ------
+save fast
+save fast
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 65544
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= saved
+= load fast
+
+memory eeprom 6
+page a damaged
+page b cold 2147483646 0 0-----
+save cold
+save slow
+= load cold
+= zero b mark 0
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 2147483649
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 4
+page a fast 2147483648 - 00--
+page b slow 2147483647 0 0---
+save newer
+save new fails 8
+save newer
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record newer
+= write b head 2147483653
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483656
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 2147483659
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 2
+page a cold 3 0 00
+page b fast 8 0 00
+save fast
+= load fast
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 4
+page a slow 2147483648 - 00--
+page b cold 2147483653 0 0---
+save new
+save newer
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483656
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 2147483659
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 6
+page a cold 11 - 000000
+page b cold 6 0 ------
+save newer
+= load cold
+= zero a mark 5
+= zero b head
+= erase b
+= write b record newer
+= write b head 24
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory eeprom 6
+page a cold 9 - 0-----
+page b cold 12 0 0-----
+save cold
+= load cold
+= zero b mark 0
+= saved
+= load cold
+
+memory eeprom 4
+page a cold 4294967103 0 0---
+page b cold 4294967100 - 0---
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record slow
+= write b head 4294967106
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory eeprom 6
+page a slow 250 0 00----
+page b slow 251 - 000---
+save newer fails 13
+save fast
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= write a record newer
+= error Failed
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 254
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 3
+page a damaged
+page b damaged
+save new
+= load none
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 1
+page a cold 10 - 0
+page b damaged new
+save cold
+save newer
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 16
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 4
+page a cold 1 0 00--
+page b cold 10 - 0---
+save new fails 10
+save cold
+save new fails 7
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 16
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 19
+= zero a mark 0
+= zero a done
+= error Failed
+= load new
+
+memory eeprom 4
+page a cold 4294967099 0 0---
+page b damaged new
+save slow
+save fast fails 10
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record slow
+= write b head 4294967102
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 4294967105
+= error Failed
+= load slow
+= zero b mark 0
+= saved
+= load slow
+
+memory eeprom 2
+page a cold 7 - 00
+page b slow 4 - 00
+save fast fails 13
+= load cold
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record fast
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 6
+page a fast 4 - 0-----
+page b slow 1 0 00----
+save fast
+= load fast
+= zero a mark 0
+= zero a mark 1
+= zero b head
+= erase b
+= write b record fast
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 4
+page a slow 65538 0 0---
+page b damaged
+save new
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 65541
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+head 00 ff of Odo{gain:i32} number 193
+= c1 00 00 00 97 70 87 36
+
+memory flash 4
+page a cold 258 - 00--
+page b slow 257 - 0000
+save newer
+save fast
+save slow
+= load slow
+= zero b mark 3
+= zero a head
+= erase a
+= write a record newer
+= write a head 266
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 269
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 272
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 2
+page a damaged
+page b slow 4 0 0-
+save fast
+save new
+save fast fails 9
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 10
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 4
+page a fast 12 0 000-
+page b damaged cold
+save newer
+= load fast
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= write b record newer
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 1
+page a cold 2147483652 - 0
+page b cold 2147483651 0 0
+save newer
+save slow
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 2147483655
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 2147483658
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory flash 1
+page a cold 2147483647 0 0
+page b slow 2147483644 0 0
+save fast
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 2147483650
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 2
+page a slow 7 0 0-
+page b slow 12 0 00
+save fast
+= load slow
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 2
+page a cold 4294967103 - 00
+page b fast 4294967100 0 0-
+save fast
+save slow
+save slow fails 13
+= load cold
+= zero a mark 1
+= zero b head
+= erase b
+= write b record fast
+= write b head 4294967108
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 4294967111
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory flash 1
+page a cold 3 0 0
+page b cold 6 0 0
+save newer
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+
+memory flash 1
+page a cold 2 - 0
+page b fast 9 0 0
+save slow fails 12
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory flash 1
+page a slow 65536 0 0
+page b cold 65531 0 0
+save fast
+save slow
+save cold
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 65539
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 65542
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 65545
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 1
+page a slow 6 0 0
+page b damaged
+save newer fails 9
+save newer fails 11
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 9
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= saved
+= load newer
+
+memory flash 1
+page a cold 2147483650 0 0
+page b fast 2147483649 0 0
+save fast fails 8
+save slow fails 12
+save cold
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 2147483653
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 2147483656
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 2147483659
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+time eeprom 2 record 34 erase 1800 write 2000 both 3400
+= first 189600 later 172200
+
+memory eeprom 2
+page a slow 3 0 00
+page b fast 4 0 00
+save slow
+save fast fails 7
+= load fast
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= error Failed
+= load slow
+
+memory eeprom 2
+page a damaged cold
+page b cold 3 0 00
+save cold
+save new
+save new
+= load cold
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record cold
+= write a head 8
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record new
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= saved
+= load new
+
+memory flash 4
+page a cold 12 - 0---
+page b slow 7 - ----
+save fast fails 11
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 15
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 3
+page a cold 6 - ---
+page b cold 1 - 0--
+save newer fails 1
+= load cold
+= zero b mark 0
+= error Failed
+= load cold
+
+memory eeprom 3
+page a cold 4294967106 - 00-
+page b damaged fast
+save slow
+save fast
+= load cold
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record slow
+= write b head 4294967109
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 4294967112
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 2
+page a cold 5 0 --
+page b fast 6 - 0-
+save newer fails 2
+save cold fails 12
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+
+memory flash 4
+page a damaged cold
+page b damaged
+save cold
+save cold fails 5
+save cold
+= load none
+= zero b head
+= erase b
+= zero a head
+= erase a
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+= saved
+= load cold
+= saved
+= load cold
+
+memory eeprom 4
+page a cold 9 - ----
+page b fast 4 0 000-
+save cold
+= load fast
+= zero b mark 2
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record cold
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 2
+page a damaged
+page b fast 65539 - 0-
+save newer fails 7
+save newer fails 1
+save slow fails 5
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record newer
+= error Failed
+= load fast
+= zero b mark 0
+= error Failed
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= error Failed
+= load fast
+
+memory flash 1
+page a fast 4294967100 - 0
+page b cold 4294967105 - 0
+save slow
+save newer fails 10
+save cold
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record slow
+= write a head 4294967108
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 4294967111
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 4294967114
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+head 35 a8 ff of Trim{mode:Mode{off=0,slow=1,fast=2},target:u8,hours:Dq<mA<i16>>{d:mA<i16>,q:mA<i16>},gain:u8,offset:i32} number 222
+= de 00 00 00 8b 2d b6 95
+
+memory flash 1
+page a fast 11 0 0
+page b damaged slow
+save new
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 1
+page a fast 10 - 0
+page b cold 5 0 -
+save slow
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 13
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 3
+page a fast 2147483653 - 000
+page b damaged cold
+save cold fails 14
+= load fast
+= zero a mark 2
+= zero b head
+= erase b
+= write b record cold
+= write b head 2147483660
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory eeprom 4
+page a slow 3 0 0---
+page b damaged
+save new
+save fast fails 9
+= load slow
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record new
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= error Failed
+= load new
+
+memory eeprom 2
+page a fast 3 0 0-
+page b cold 8 - 00
+save new
+= load cold
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 1
+= erase a mark 0
+= write a record new
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 2
+page a cold 11 0 0-
+page b cold 8 0 0-
+save fast
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record fast
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 4
+page a fast 65540 - ----
+page b slow 65541 0 000-
+save slow
+save slow
+= load slow
+= zero b mark 2
+= saved
+= load slow
+= saved
+= load slow
+
+head 00 of Setup{kp:int<0..=99>,offset:Dq<mA<i16>>{d:mA<i16>,q:mA<i16>},serial:?u16,gain:[4]u8,hours:u8} number 22
+= 16 00 00 00 36 ea 60 71
+
+memory flash 6
+page a cold 7 0 ------
+page b slow 4 0 0-----
+save new
+= load slow
+= zero b mark 0
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 11
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory eeprom 1
+page a fast 9 - 0
+page b damaged
+save fast
+save new
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record fast
+= write b head 12
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 15
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record cold
+= write b head 18
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 1
+page a damaged
+page b slow 2 0 0
+save cold fails 11
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 5
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 6
+page a cold 65533 - 0-----
+page b slow 65534 0 0-----
+save new fails 6
+save newer
+save newer
+= load slow
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 65539
+= error Failed
+= load slow
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 65539
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= saved
+= load newer
+
+memory flash 2
+page a fast 8 - 0-
+page b fast 1 0 0-
+save cold
+save fast
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 6
+page a fast 259 - 0-----
+page b slow 250 0 0-----
+save cold
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record cold
+= write b head 262
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory eeprom 3
+page a cold 65532 0 0--
+page b slow 65541 0 000
+save slow
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 65548
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 4
+page a cold 4294967107 0 0---
+page b cold 4294967102 - 0000
+save cold fails 7
+save fast fails 4
+= load cold
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= error Failed
+= load cold
+= zero b mark 3
+= zero a head
+= erase a done
+= erase a mark 3
+= error Failed
+= load cold
+
+memory eeprom 6
+page a fast 4294967102 0 00----
+page b slow 4294967097 0 ------
+save newer fails 1
+save cold
+= load fast
+= zero a mark 1
+= error Failed
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record cold
+= write b head 4294967105
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 4
+page a fast 4294967106 - 0---
+page b slow 4294967101 0 0000
+save new
+= load slow
+= zero b mark 3
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967110
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 1
+page a fast 65533 0 0
+page b slow 65540 0 -
+save cold
+save newer
+save fast
+= load fast
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 65536
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 65539
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 65542
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 6
+page a slow 1 0 00----
+page b slow 2 - 00----
+save new
+= load slow
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a
+= write a record new
+= write a head 9
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a slow 65540 - 0---
+page b fast 65541 0 0---
+save cold fails 12
+= load fast
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a
+= write a record cold
+= write a head 65546
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 2
+page a fast 65537 0 00
+page b cold 65536 0 00
+save fast
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record fast
+= write b head 65542
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory flash 1
+page a cold 4294967099 0 0
+page b damaged
+save slow fails 10
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 4294967102
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 4
+page a slow 1 0 0000
+page b cold 8 - 00--
+save fast
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record fast
+= write a head 13
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory eeprom 1
+page a fast 5 0 -
+page b slow 4 0 0
+save new
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 7
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 4
+page a damaged cold
+page b cold 2147483642 0 00--
+save cold
+save cold
+save new
+= load cold
+= zero b mark 1
+= saved
+= load cold
+= saved
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record new
+= write a head 2147483647
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 2
+page a slow 4294967102 - 0-
+page b damaged cold
+save new fails 10
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record new
+= write b head 4294967105
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory eeprom 4
+page a slow 11 0 00--
+page b slow 8 0 0---
+save new
+save fast fails 14
+= load slow
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= erase a mark 1
+= write b record new
+= write b head 14
+= zero b mark 0
+= zero b done
+= saved
+= load new
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record fast
+= write a head 17
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+
+memory flash 3
+page a cold 12 0 000
+page b slow 7 - 0--
+save newer fails 13
+= load cold
+= zero a mark 2
+= zero b head
+= erase b
+= write b record newer
+= write b head 19
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 3
+page a fast 12 0 0--
+page b cold 7 0 000
+save slow
+= load fast
+= zero a mark 0
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+memory flash 4
+page a slow 2 0 0---
+page b slow 9 0 0---
+save cold fails 8
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a fast 65530 0 0---
+page b slow 65533 - 0---
+save cold fails 13
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 65536
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 1
+page a damaged
+page b cold 10 0 -
+save cold
+= load none
+= zero b head
+= erase b done
+= erase b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record cold
+= write a head 1
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a fast 1 0 00--
+page b damaged
+save newer fails 13
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record newer
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+
+memory flash 3
+page a slow 2147483652 0 0--
+page b cold 2147483643 - 0--
+save slow
+= load slow
+= zero a mark 0
+= saved
+= load slow
+
+memory flash 6
+page a damaged
+page b slow 4294967102 0 0-----
+save slow
+= load slow
+= zero b mark 0
+= saved
+= load slow
+
+memory eeprom 6
+page a cold 252 0 0-----
+page b slow 253 - ------
+save cold
+save newer fails 10
+= load cold
+= zero a mark 0
+= zero a mark 1
+= saved
+= load cold
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 5
+= erase b mark 4
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 2
+= error Failed
+= load cold
+
+memory flash 2
+page a fast 12 0 00
+page b cold 5 - --
+save slow
+save new fails 13
+= load fast
+= zero a mark 1
+= zero b head
+= erase b
+= write b record slow
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 20
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+head ff 00 00 ff 00 00 00 00 dd 00 ff 93 77 00 54 56 8c 26 00 ff ff 00 64 e6 2c ff 00 00 ff 35 00 ff 00 4f 88 00 ff 82 81 ff of Trim{ki:int<0..=99>,gain:Mode{off=0,slow=1,fast=2},target:mV<i16>} number 65535
+= ff ff 00 00 63 66 2c 36
+
+memory eeprom 4
+page a cold 10 0 0---
+page b cold 11 0 0---
+save new
+= load cold
+= zero b mark 0
+= zero b mark 1
+= zero a head
+= erase a done
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 2
+= erase b mark 1
+= write a record new
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 3
+page a slow 258 - 0--
+page b fast 253 - 0--
+save newer
+save newer fails 5
+save new
+= load slow
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 261
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 264
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+memory flash 1
+page a cold 4294967099 0 -
+page b fast 4294967106 0 0
+save new fails 10
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967109
+= zero a mark 0
+= zero a done
+= saved
+= load new
+
+head ff 00 ff of Trim{target:Dq<mA<i16>>{d:mA<i16>,q:mA<i16>}} number 65536
+= 00 00 01 00 0e 9a e8 ab
+
+memory eeprom 3
+page a fast 4 0 00-
+page b fast 9 - 0--
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record cold
+= write a head 12
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 3
+page a fast 4294967103 0 ---
+page b slow 4294967098 - 00-
+save fast fails 8
+save slow
+save slow
+= load slow
+= zero b mark 1
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record fast
+= error Failed
+= load slow
+= zero b mark 2
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record slow
+= write a head 4294967105
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+= saved
+= load slow
+
+memory eeprom 1
+page a cold 4294967097 0 0
+page b fast 4294967098 0 0
+save slow
+= load fast
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record slow
+= write a head 4294967101
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+memory eeprom 3
+page a cold 8 0 0--
+page b slow 1 0 0--
+save newer
+save newer
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record newer
+= write b head 11
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= erase b mark 1
+= write a record slow
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load slow
+
+head 00 ff 00 73 a8 00 00 00 2c ff 00 00 00 00 ff 00 00 ba ff ff de 00 e5 00 ff 41 ff ff ff ff 10 ff ff ff ff ff ff ff 00 00 of Odo{ki:Mode{off=0,slow=1,fast=2},target:?u16,mode:i32,hours:[4]u8} number 74
+= 4a 00 00 00 7c a4 4d fb
+
+memory flash 4
+page a cold 4294967101 0 ----
+page b slow 4294967108 0 0---
+save new fails 11
+save slow
+save cold fails 2
+= load slow
+= zero b mark 0
+= zero a head
+= erase a
+= write a record new
+= write a head 4294967111
+= zero a mark 0
+= zero a done
+= saved
+= load new
+= zero a mark 0
+= zero b head
+= erase b
+= write b record slow
+= write b head 4294967114
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+= zero b mark 0
+= zero a head
+= error Failed
+= load slow
+
+memory eeprom 2
+page a fast 4294967109 0 00
+page b fast 4294967106 - 0-
+save cold fails 14
+= load fast
+= zero a mark 1
+= zero b head
+= erase b done
+= erase b mark 1
+= erase b mark 0
+= write b record cold
+= write b head 4294967114
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 1
+page a cold 4294967104 0 0
+page b slow 4294967101 - 0
+save newer
+save fast
+save fast
+= load cold
+= zero a mark 0
+= zero b head
+= erase b
+= write b record newer
+= write b head 4294967107
+= zero b mark 0
+= zero b done
+= saved
+= load newer
+= zero b mark 0
+= zero a head
+= erase a
+= write a record fast
+= write a head 4294967110
+= zero a mark 0
+= zero a done
+= saved
+= load fast
+= saved
+= load fast
+
+memory eeprom 3
+page a slow 4294967101 0 00-
+page b fast 4294967098 0 000
+save cold
+= load slow
+= zero a mark 1
+= zero a mark 2
+= zero b head
+= erase b done
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= write b record cold
+= write b head 4294967108
+= zero b mark 0
+= zero b done
+= saved
+= load cold
+
+memory flash 2
+page a slow 2147483642 - 0-
+page b cold 2147483643 0 00
+save newer
+save cold fails 5
+save cold fails 5
+= load cold
+= zero b mark 1
+= zero a head
+= erase a
+= write a record newer
+= write a head 2147483648
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 2147483651
+= error Failed
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record cold
+= write b head 2147483651
+= error Failed
+= load newer
+
+memory flash 4
+page a damaged cold
+page b fast 7 0 0---
+save cold
+= load fast
+= zero b mark 0
+= zero a head
+= erase a
+= write a record cold
+= write a head 10
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory eeprom 1
+page a fast 249 0 -
+page b slow 254 0 0
+save new fails 6
+= load slow
+= zero b mark 0
+= zero a head
+= erase a done
+= erase a mark 0
+= write a record new
+= write a head 257
+= error Failed
+= load slow
+
+memory flash 4
+page a cold 2 0 0---
+page b damaged
+save cold
+= load cold
+= zero a mark 0
+= saved
+= load cold
+
+memory eeprom 6
+page a slow 5 0 000---
+page b fast 12 - 000000
+save cold
+= load fast
+= zero b mark 5
+= zero a head
+= erase a done
+= erase a mark 5
+= erase a mark 4
+= erase a mark 3
+= erase a mark 2
+= erase a mark 1
+= erase a mark 0
+= write a record cold
+= write a head 25
+= zero a mark 0
+= zero a done
+= saved
+= load cold
+
+memory flash 4
+page a cold 6 0 0---
+page b cold 11 - 0---
+save newer
+save fast
+= load cold
+= zero b mark 0
+= zero a head
+= erase a
+= write a record newer
+= write a head 14
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 17
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+head ff 0d of Trim{offset:Mode{off=0,slow=1,fast=2},serial:u16,gain:i32,target:mV<i16>,kp:int<0..=99>} number 295
+= 27 01 00 00 e7 6e 05 52
+
+memory eeprom 4
+page a fast 3 - 0---
+page b damaged
+save new
+= load fast
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 3
+= erase b mark 2
+= erase b mark 1
+= erase b mark 0
+= erase a mark 1
+= write b record new
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load new
+
+memory flash 6
+page a cold 4294967101 - ------
+page b fast 4294967106 0 000---
+save slow fails 5
+save newer
+save fast
+= load fast
+= zero b mark 2
+= zero a head
+= erase a
+= write a record slow
+= write a head 4294967113
+= error Failed
+= load fast
+= zero b mark 2
+= zero a head
+= erase a
+= write a record newer
+= write a head 4294967113
+= zero a mark 0
+= zero a done
+= saved
+= load newer
+= zero a mark 0
+= zero b head
+= erase b
+= write b record fast
+= write b head 4294967116
+= zero b mark 0
+= zero b done
+= saved
+= load fast
+
+memory eeprom 1
+page a cold 3 0 0
+page b fast 2 0 0
+save slow
+= load cold
+= zero a mark 0
+= zero b head
+= erase b done
+= erase b mark 0
+= write b record slow
+= write b head 6
+= zero b mark 0
+= zero b done
+= saved
+= load slow
+
+head ff ff of Odo{ki:?u16,gain:?u16,offset:int<0..=99>,serial:int<0..=99>,kp:i32} number 135
+= 87 00 00 00 e8 0f 26 02

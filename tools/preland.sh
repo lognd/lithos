@@ -3,7 +3,7 @@
 #   sh tools/preland.sh [--fast | --full] [--stop-first] [--all-gates]
 #   --fast   spec-only change: msrv, python gates, fmt
 #   (none)   fast + clippy, doc, nextest (full workspace), conformance lint
-#   --full   default + workflows, typos, deny, shear (every blocking CI step except coverage)
+#   --full   default + workflows, typos, reference, deny, shear (every blocking CI step except coverage)
 # One PASS/FAIL line per step. Exit 0 only when every planned step ran and passed. A missing
 # tool is a FAIL, never a skip. NA is used only for the grammar gate (see grammar_applies).
 # Keep the command lines identical to ci.yml; tools/tests/test_preland_matches_ci.py checks it.
@@ -113,6 +113,8 @@ s_msrv() {
 s_codes() { need_py; "$PY" -I tools/codes_lint.py docs/spec; "$PY" -I tools/codes_index.py check docs/spec; }
 s_ascii_keywords() { need_py; "$PY" -I tools/ascii_check.py docs/spec; "$PY" -I tools/keywords_check.py docs/spec; }
 s_links() { need_py; "$PY" -I tools/link_check.py docs/spec; }
+s_reference_grammar() { need_py; "$PY" -I tools/reference_grammar.py docs/spec; }
+s_reference() { need_py; "$PY" -I tools/reference_checks.py docs/spec; }
 s_layer_lint() { need_py; "$PY" -I tools/layer_lint.py; "$PY" -I tools/layer_lint.py --model design/model.grmb; }
 s_gpl_root_lock() { if grep -n 'lithos-sim-simavr' Cargo.lock; then exit 1; fi; }
 s_tool_tests() {
@@ -163,6 +165,7 @@ add msrv s_msrv
 add codes s_codes
 add ascii_keywords s_ascii_keywords
 add links s_links
+add reference_grammar s_reference_grammar
 add layer_lint s_layer_lint
 add gpl_root_lock s_gpl_root_lock
 add tool_tests s_tool_tests
@@ -173,6 +176,7 @@ else
   NAS=1
   printf 'NA   %-22s no change under docs/spec, conformance or tools/grammar vs experimental\n' grammar_gate
 fi
+[ "$MODE" = full ] && add reference s_reference
 add fmt s_fmt
 if [ "$MODE" != fast ]; then
   add clippy s_clippy

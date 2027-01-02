@@ -1,0 +1,529 @@
+# Chapter 22: questions and the answers of command.py; its docstring has the notation. python3 -I command.py --check command.txt
+# what `lithos new` makes, and what may lie beside it
+project 1.0 . | edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 . | edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore README.md bench/2027-01-14.txt derived/build/blink.elf derived/test/blinks.vcd => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 . | members = ["."] ; edition = "1.0" | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 . | # my first one ; edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 . | edition = "1.0" ; members = ['.'] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 . | edition = "1.0" ; members = [ ; ".", ; ] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 tests | edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.0 bench/old | edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.3 . | edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+# two members, a package beside the project and one inside it
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup
+project 1.0 firmware | edition = "1.0" ; members = ["board", "firmware"] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz experiments/old.qz! notes/try.cup => M00125 file experiments/old.qz outside
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] ; [dependencies] ; "acme.parts" = "../parts/acme" | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz ../parts/acme/fets.cupp => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup; packages acme.parts=../parts/acme
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] ; dependencies = { "acme.parts" = "../parts/acme" } | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz ../parts/acme/fets.cupp => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup; packages acme.parts=../parts/acme
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] ; [dependencies] ; "acme.parts" = "../../parts/acme" | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz ../../parts/acme/fets.cupp => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup; packages acme.parts=../../parts/acme
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] ; [dependencies] ; "acme.parts" = "parts/acme" ; "acme.motor" = "parts/motor" | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz parts/acme/fets.cupp parts/motor/clarke.qz => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup; packages acme.parts=parts/acme acme.motor=parts/motor
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.motor" = "motor" | a.qz! motor/clarke.qz motor/tests/t.qz b.cup => program a; sources a.qz; boards b.cup; packages acme.motor=motor
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.motor" = "motor" | a.qz! motor/clarke.qz! b.cup => program a; sources a.qz; boards b.cup; packages acme.motor=motor
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.motor" = "motor" | a.qz! motor/lithos.toml motor/clarke.qz b.cup => program a; sources a.qz; boards b.cup; packages acme.motor=motor
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] ; [dependencies] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz => program esc; sources firmware/esc.qz firmware/loops.qz; tests tests/starts.qz tests/stops.qz; boards board/esc_a.cup
+# which files are read
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! .b.qz ._a.qz .git/c.qz .old/d.cup => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! derived/b.qz derived/build/c.qz => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/derived/b.qz => program a; sources a.qz sub/derived/b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qzp c.qzf d.cupp e.txt f.qz.bak g.vcd => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/lithos.toml sub/b.qz! sub/c.cup => program a; sources a.qz
+project 1.0 sub | edition = "1.0" ; members = ["."] | a.qz! sub/lithos.toml sub/b.qz! sub/c.cup => another project sub
+project 1.0 sub/deep | edition = "1.0" ; members = ["."] | a.qz! sub/lithos.toml sub/deep/b.qz! => another project sub
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/deep/lithos.toml sub/deep/b.qz! sub/c.qz => program a; sources a.qz sub/c.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! x/y/z/b.qz x/y/tests/z/c.qz => program a; sources a.qz x/y/tests/z/c.qz x/y/z/b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! blinky+(copy).qz my+board/b.cup => program a; sources a.qz blinky (copy).qz; boards my board/b.cup
+project 1.0 . | edition = "1.0" ; members = ["tests"] | tests/a.qz! tests/tests/b.qz => M00125 program none
+project 1.0 . | edition = "1.0" ; members = ["."] | b.qz a.qz! a-b/c.qz a/c.qz => program a; sources a-b/c.qz a.qz a/c.qz b.qz
+# a board alone
+project 1.0 . | edition = "1.0" ; members = ["."] | sensor.cup => program none; boards sensor.cup
+project 1.0 . | edition = "1.0" ; members = ["board"] | board/sensor.cup board/readme.md => program none; boards board/sensor.cup
+project 1.0 . | edition = "1.0" ; members = ["a", "b"] | a/x.cup b/y.cup => program none; boards a/x.cup b/y.cup
+# no project, and a file that is no TOML
+project 1.0 . | - | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 project missing
+project 1.0 . | - | => M00125 project missing
+project 1.0 sub | - | sub/a.qz! => M00125 project missing
+project 1.0 . | edition = 1.0.0 ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 toml
+project 1.0 . | edition = "1.0" ; members = [ | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 toml
+project 1.0 . | edition = "1.0" ; edition = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 toml
+project 1.0 . | edition "1.0" | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 toml
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 toml
+# the edition: the least release that the project needs
+project 1.0 . | edition = "1.1" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.1
+project 1.0 . | edition = "1.10" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.10
+project 1.0 . | edition = "2.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 2.0
+project 1.0 . | edition = "10.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 10.0
+project 1.0 . | edition = "1.2" ; colour = "red" ; members = 3 | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.2
+project 1.3 . | edition = "1.2" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.10 . | edition = "1.9" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.9 . | edition = "1.10" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.10
+project 1.10 . | edition = "1.10" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.9 . | edition = "2.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 2.0
+project 1.0 . | edition = "0.1" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "1" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "1.0.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "banana" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = 1.0 ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "1.00" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "01.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = " 1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = ["1.0"] ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+# keys that 1.0 does not have
+project 1.0 . | edition = "1.0" ; [workspace] ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 key workspace
+project 1.0 . | edition = "1.0" ; members = ["."] ; name = "blink" | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 key name
+project 1.0 . | edtion = "1.0" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 edition
+project 1.0 . | edition = "1.0" ; members = ["."] ; [policy] ; waivers = 1 | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 key policy
+project 1.0 . | edition = "1.0" ; [toolchain] ; lithos = "1.0.0" | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 key toolchain
+project 1.0 . | edition = "1.0" ; Members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 key Members
+# members
+project 1.0 . | edition = "1.0" | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 members
+project 1.0 . | edition = "1.0" ; members = [] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 members
+project 1.0 . | edition = "1.0" ; members = "." | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 members
+project 1.0 . | edition = "1.0" ; members = [1] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 members
+project 1.0 . | edition = "1.0" ; members = [["."]] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00125 members
+project 1.0 . | edition = "1.0" ; members = ["/home/a/fw"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member /home/a/fw form
+project 1.0 . | edition = "1.0" ; members = ["C:/fw"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member C:/fw form
+project 1.0 . | edition = "1.0" ; members = ["fw\\blinky"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member fw\blinky form
+project 1.0 . | edition = "1.0" ; members = ["../fw"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member ../fw form
+project 1.0 . | edition = "1.0" ; members = ["fw/../fw"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member fw/../fw form
+project 1.0 . | edition = "1.0" ; members = ["./fw"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member ./fw form
+project 1.0 . | edition = "1.0" ; members = ["fw/"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member fw/ form
+project 1.0 . | edition = "1.0" ; members = ["f*"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member f* form
+project 1.0 . | edition = "1.0" ; members = [""] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member  form
+project 1.0 . | edition = "1.0" ; members = [".git"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member .git form
+project 1.0 . | edition = "1.0" ; members = ["derived"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member derived form
+project 1.0 . | edition = "1.0" ; members = ["derived/build"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member derived/build form
+project 1.0 . | edition = "1.0" ; members = ["fw//a"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member fw//a form
+project 1.0 . | edition = "1.0" ; members = ["fw."] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member fw. form
+project 1.0 . | edition = "1.0" ; members = ["nul"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member nul form
+project 1.0 . | edition = "1.0" ; members = ["a:b"] | fw/blinky/a.qz! fw/b.cup derived/build/x.qz => M00125 member a:b form
+project 1.0 . | edition = "1.0" ; members = [".", "fw"] | fw/a.qz! => M00125 member . form
+project 1.0 . | edition = "1.0" ; members = ["fw", "."] | fw/a.qz! => M00125 member . form
+project 1.0 . | edition = "1.0" ; members = ["fw"] | a.qz! => M00125 member fw missing
+project 1.0 . | edition = "1.0" ; members = ["fw", "bord"] | fw/a.qz! board/b.cup => M00125 member bord missing
+project 1.0 . | edition = "1.0" ; members = ["Fw"] | fw/a.qz! => M00125 member Fw letters fw
+project 1.0 . | edition = "1.0" ; members = ["fw/Blinky"] | fw/blinky/a.qz! => M00125 member fw/Blinky letters fw/blinky
+project 1.0 . | edition = "1.0" ; members = ["fw", "fw"] | fw/a.qz! => M00125 member fw twice
+project 1.0 . | edition = "1.0" ; members = ["fw", "fw/sub"] | fw/sub/a.qz! => M00125 member fw/sub twice
+project 1.0 . | edition = "1.0" ; members = ["fw/sub", "fw"] | fw/sub/a.qz! => M00125 member fw twice
+project 1.0 . | edition = "1.0" ; members = ["fw", "fw2"] | fw/a.qz! fw2/b.cup => program a; sources fw/a.qz; boards fw2/b.cup
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/ => M00125 member fw empty
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/readme.md => M00125 member fw empty
+project 1.0 . | edition = "1.0" ; members = ["board", "fw"] | board/b.cup fw/a.cupp => M00125 member fw empty
+project 1.0 . | edition = "1.0" ; members = ["."] | readme.md => M00125 member . empty
+project 1.0 . | edition = "1.0" ; members = ["."] | => M00125 member . empty
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/lithos.toml fw/a.qz! => M00125 member fw another project
+project 1.0 . | edition = "1.0" ; members = ["x/fw"] | x/lithos.toml x/fw/a.qz! => M00125 member x/fw another project
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/>x a.qz! => M00125 member fw link
+project 1.0 . | edition = "1.0" ; members = ["fw/a"] | fw/>x a.qz! => M00125 member fw/a link
+# packages of the project
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std.control" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std.control name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "motor" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package motor name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "Acme.motor" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package Acme.motor name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.Motor" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.Motor name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme." = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme. name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme..a" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme..a name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.2a" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.2a name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme-a.b" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme-a.b name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a.b" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a.b name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.motor.clarke" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.motor.clarke name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "a.b.c.d" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package a.b.c.d name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.x.y" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.x.y name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.motor.x" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.motor.x name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.st" = "p" | a.qz! p/x.cupp ../p/x.cupp => program a; sources a.qz; packages lib.st=p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.generic" = "p" | a.qz! p/x.cupp ../p/x.cupp => program a; sources a.qz; packages lib.generic=p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.ours" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package lib.ours name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.motor" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package lib.motor name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.x" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package lib.x name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.stm" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package lib.stm name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.ST" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package lib.ST name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "library.x" = "p" | a.qz! p/x.cupp ../p/x.cupp => program a; sources a.qz; packages library.x=p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = 3 | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "/p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p/" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "." | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = ".." | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p/../p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p\\x" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "*" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "../.." | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "~/p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = { path = "p" } | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a form
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "q" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a missing
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "P" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a letters p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "../P" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a letters ../p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "../q" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.a missing
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" | a.qz! p/>x => M00125 package acme.a link
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" ; "acme.b" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme.b twice
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" ; "acme.b" = "p/q" | a.qz! p/q/x.cupp => M00125 package acme.b twice
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "../p" ; "acme.b" = "p" | a.qz! p/x.cupp ../p/x.cupp => program a; sources a.qz; packages acme.a=../p acme.b=p
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.a" = "fw" | fw/a.qz! => M00125 package acme.a holds a member
+project 1.0 . | edition = "1.0" ; members = ["fw/a"] ; [dependencies] ; "acme.a" = "fw" | fw/a/a.qz! => M00125 package acme.a holds a member
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.a" = "fw/p" | fw/a.qz! fw/p/x.cupp => program a; sources fw/a.qz; packages acme.a=fw/p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; acme.a = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package acme name
+project 1.0 . | edition = "1.0" ; members = ["."] ; dependencies = 3 | a.qz! p/x.cupp ../p/x.cupp => M00125 dependencies
+# files that cannot be sources
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.QZ => M00125 file b.QZ ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.Qz => M00125 file b.Qz ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! B.CUP => M00125 file B.CUP ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qz>x => M00125 file b.qz link
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.cup>x => M00125 file b.cup link
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! docs/>x => M00125 file docs/ link
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qz* => M00125 file b.qz no file
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qz# => R10217 file b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.cup# => R10217 file b.cup
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! k&hler.qz => M00125 file k&hler.qz name
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! -b.qz => M00125 file -b.qz name
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! a:b.qz => M00125 file a:b.qz name
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! aux.qz => M00125 file aux.qz name
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/con.cup => M00125 file sub/con.cup name
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b+.qz => program a; sources a.qz b .qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/b..qz => program a; sources a.qz sub/b..qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! readme>x => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! big.csv# => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! fifo* => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! .git/>x => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! derived/>x => M00125 file derived no folder
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! derived => M00125 file derived no folder
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! .lithos>x => M00125 file .lithos no folder
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz .lithos/>x => M00125 file .lithos no folder
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz derived b.QZ => M00125 file derived no folder
+project 1.0 . | edition = "1.0" ; members = ["board", "firmware"] | board/esc_a.cup firmware/esc.qz! firmware/loops.qz tests/starts.qz tests/stops.qz docs/>x other.QZ => M00125 file other.QZ outside
+project 1.0 . | edition = "1.0" ; members = ["."] | b.qz B.qz a.qz! => M00125 file b.qz letters B.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! Fw/b.qz fw/c.qz => M00125 file fw/c.qz letters Fw
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! fw/x/b.qz fw/X/c.qz => M00125 file fw/x/b.qz letters fw/X
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! c.QZ b.qz>x => M00125 file b.qz link
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qz#  c.qz* => R10217 file b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qz B.cup => program a; sources a.qz b.qz; boards B.cup
+# one program, named after the file with its `runtime`
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz b.cup => M00125 program none
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz tests/t.qz! => M00125 program none
+project 1.0 . | edition = "1.0" ; members = ["."] | tests/t.qz b.cup => M00125 program none
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.qz! => M00125 program two a.qz b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | b.qz! a.qz! c.qz! => M00125 program two a.qz b.qz
+project 1.0 . | edition = "1.0" ; members = ["fw_a", "fw_b"] | fw_a/x.qz! fw_b/y.qz! => M00125 program two fw_a/x.qz fw_b/y.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | Blink.qz! => M00125 program name Blink.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | my-blinky.qz! => M00125 program name my-blinky.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | 2nd.qz! => M00125 program name 2nd.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | blinky+(copy).qz! blinky.qz => M00125 program name blinky (copy).qz
+project 1.0 . | edition = "1.0" ; members = ["."] | x_2.qz! => program x_2; sources x_2.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | loop.qz! => program loop; sources loop.qz
+# each rule in some more places
+project 1.0 . | edition = "1.1" ; members = ["."] ; [workspace] ; a = 1 | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.1
+project 1.0 . | edition = "2.0" ; members = ["."] ; [toolchain] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 2.0
+project 1.0 . | edition = "1.4" ; members = ["."] ; name = "blink" | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.4
+project 1.0 . | edition = "1.2" ; members = ["."] ; waivers = 2 ; waiver = 3 | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.2
+project 1.2 . | edition = "1.10" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.10
+project 1.12 . | edition = "1.3" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.100 . | edition = "1.99" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => program blink; sources blink.qz; tests tests/blinks.qz; boards nucleo_g474re.cup
+project 1.3 . | edition = "1.20" ; members = ["."] | blink.qz! nucleo_g474re.cup tests/blinks.qz .gitignore => M00113 1.20
+project 1.0 sub/tests | edition = "1.0" ; members = ["."] | main.qz! sub/lithos.toml sub/tests/b.qz => another project sub
+project 1.0 sub/x/y | edition = "1.0" ; members = ["."] | main.qz! sub/lithos.toml sub/x/y/b.qz => another project sub
+project 1.0 x/y/z | edition = "1.0" ; members = ["."] | main.qz! x/y/lithos.toml x/y/z/b.qz => another project x/y
+project 1.0 p/bench | edition = "1.0" ; members = ["."] | main.qz! p/lithos.toml p/bench/a.txt => another project p
+project 1.0 p/q | edition = "1.0" ; members = ["."] | main.qz! p/lithos.toml p/q/lithos.toml p/q/a.qz => another project p/q
+project 1.0 p/q/r | edition = "1.0" ; members = ["."] | main.qz! p/lithos.toml p/q/lithos.toml p/q/r/a.qz => another project p/q
+project 1.0 p/r | edition = "1.0" ; members = ["."] | main.qz! p/lithos.toml p/q/lithos.toml p/r/a.qz => another project p
+project 1.0 p/q | edition = "1.0" ; members = ["."] | main.qz! p/q/lithos.toml p/lithos.toml p/q/a.qz => another project p/q
+project 1.0 a/b/c | edition = "1.0" ; members = ["."] | main.qz! a/lithos.toml a/b/lithos.toml a/b/c/lithos.toml a/b/c/d.qz => another project a/b/c
+project 1.0 a/b/c/d | edition = "1.0" ; members = ["."] | main.qz! a/lithos.toml a/b/c/lithos.toml a/b/c/d/e.qz => another project a/b/c
+project 1.0 . | edition = "1.0" ; members = ["../fw"] | a.qz! ../fw/sub/b.qz! ../x/fw/c.qz! ../../fw/d.qz! => M00125 member ../fw form
+project 1.0 . | edition = "1.0" ; members = ["../x/fw"] | a.qz! ../fw/sub/b.qz! ../x/fw/c.qz! ../../fw/d.qz! => M00125 member ../x/fw form
+project 1.0 . | edition = "1.0" ; members = ["../../fw"] | a.qz! ../fw/sub/b.qz! ../x/fw/c.qz! ../../fw/d.qz! => M00125 member ../../fw form
+project 1.0 . | edition = "1.0" ; members = ["../fw/sub"] | a.qz! ../fw/sub/b.qz! ../x/fw/c.qz! ../../fw/d.qz! => M00125 member ../fw/sub form
+project 1.0 . | edition = "1.0" ; members = ["BOARD"] | board/b.cup => M00125 member BOARD letters board
+project 1.0 . | edition = "1.0" ; members = ["fw/Sub"] | fw/sub/a.qz! => M00125 member fw/Sub letters fw/sub
+project 1.0 . | edition = "1.0" ; members = ["FW"] | fw/a.qz! Fw/b.qz => M00125 member FW letters Fw
+project 1.0 . | edition = "1.0" ; members = ["Firmware"] | firmware/a.qz! board/b.cup => M00125 member Firmware letters firmware
+project 1.0 . | edition = "1.0" ; members = ["a", "a/b/c"] | a/b/c/x.qz! a/b/y.cup a/z.cup => M00125 member a/b/c twice
+project 1.0 . | edition = "1.0" ; members = ["a/b", "a"] | a/b/c/x.qz! a/b/y.cup a/z.cup => M00125 member a twice
+project 1.0 . | edition = "1.0" ; members = ["a/b/c", "a/b"] | a/b/c/x.qz! a/b/y.cup a/z.cup => M00125 member a/b twice
+project 1.0 . | edition = "1.0" ; members = ["board"] | board/>x a.qz! => M00125 member board link
+project 1.0 . | edition = "1.0" ; members = ["a/b/c"] | a/b/>x a/y.qz! => M00125 member a/b/c link
+project 1.0 . | edition = "1.0" ; members = ["a/b"] | a/b/>x a/y.qz! => M00125 member a/b link
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std.math" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std.math name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std.tables" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std.tables name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std.text.more" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std.text.more name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std.crc" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std.crc name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "std.mine" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package std.mine name
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "lib.a2" = "p" | a.qz! p/x.cupp ../p/x.cupp => M00125 package lib.a2 name
+project 1.0 . | edition = "1.0" ; members = ["fw/sub/a"] ; [dependencies] ; "acme.a" = "fw" | fw/sub/a/x.qz! => M00125 package acme.a holds a member
+project 1.0 . | edition = "1.0" ; members = ["fw/sub/a"] ; [dependencies] ; "acme.a" = "fw/sub" | fw/sub/a/x.qz! => M00125 package acme.a holds a member
+project 1.0 . | edition = "1.0" ; members = ["board", "fw"] ; [dependencies] ; "acme.a" = "board" | fw/a.qz! board/b.cup => M00125 package acme.a holds a member
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" | a.qz! p/b.qz => program a; sources a.qz; packages acme.a=p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" | a.qz! p/b.cup p/c.cup => program a; sources a.qz; packages acme.a=p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" | a.qz! p/deep/b.qz => program a; sources a.qz; packages acme.a=p
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.a" = "p" | a.qz! p/b.QZ => program a; sources a.qz; packages acme.a=p
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! t/lithos.toml t/b.cup => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! t/lithos.toml t/u/b.qz => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! t/u/lithos.toml t/u/b.QZ => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! .x/y/b.qz! => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/.b.cup => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/.old/c.QZ => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! .lithos/run/b.cup => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/.vscode/b.qz => program a; sources a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/derived/b.cup => program a; sources a.qz; boards sub/derived/b.cup
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/derived/tests/b.qz => program a; sources a.qz sub/derived/tests/b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! x/y/derived/b.QZ => M00125 file x/y/derived/b.QZ ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/derived/b.qz! => M00125 program two a.qz sub/derived/b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/b.qZ => M00125 file sub/b.qZ ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/T.QZ => M00125 file tests/T.QZ ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/t.qz>x => M00125 file tests/t.qz link
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/>x => M00125 file sub/ link
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! b.cup* => M00125 file b.cup no file
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/b.qz* => M00125 file sub/b.qz no file
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/t.qz* => M00125 file tests/t.qz no file
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! x/y/b.cup* => M00125 file x/y/b.cup no file
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/t.qz# => R10217 file tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/b.cup# => R10217 file sub/b.cup
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! Tests/x.qz tests/y.qz => M00125 file tests/y.qz letters Tests
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/B.cup sub/b.cup => M00125 file sub/b.cup letters sub/B.cup
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/b.CUP sub/b.cup => M00125 file sub/b.CUP ending
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz b.qz => M00125 program none
+project 1.0 . | edition = "1.0" ; members = ["."] | sub/a.qz x.cup tests/t.qz => M00125 program none
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/b.qz! c.cup => M00125 program two a.qz sub/b.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | x/a.qz! y/a.qz! => M00125 program two x/a.qz y/a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! a_old.qz! tests/t.qz => M00125 program two a.qz a_old.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/t.qz! => program a; sources a.qz; tests tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/t.qz! tests/u.qz! => program a; sources a.qz; tests tests/t.qz tests/u.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! sub/tests/t.qz! => M00125 program two a.qz sub/tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz tests/t.qz! b.cup => M00125 program none
+# a `.qz` file or a board beside the members is refused by its name, a hidden file and a package are not
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! b.qz => M00125 file b.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! old/b.qz x.cup => M00125 file old/b.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/t.qz => program a; sources fw/a.qz; tests tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["fw", "tests"] | fw/a.qz! tests/t.qz => program a; sources fw/a.qz; tests tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! B.QZ => M00125 file B.QZ outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! b.qz>x => M00125 file b.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! x.cup note.txt => M00125 file x.cup outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! y/z.cup fw/b.cup => M00125 file y/z.cup outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! Y.CUP => M00125 file Y.CUP outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! .old/b.qz => program a; sources fw/a.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! .b.qz derived/c.qz => program a; sources fw/a.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! sub/lithos.toml sub/b.qz => program a; sources fw/a.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! p/>x => program a; sources fw/a.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.x" = "lib" | fw/a.qz! lib/b.qz => program a; sources fw/a.qz; packages acme.x=lib
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.x" = "lib" | fw/a.qz! lib/b.qz lib2/c.qz => M00125 file lib2/c.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! fw2/b.qz => M00125 file fw2/b.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw", "board"] | fw/a.qz! a/z.qz board/b.cup => M00125 file a/z.qz outside
+# `tests` counts at the top of the project only
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! fw/tests/t.qz tests/u.qz => program a; sources a.qz fw/tests/t.qz; tests tests/u.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! fw/tests/t.qz => program a; sources fw/a.qz fw/tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/x/t.qz => program a; sources a.qz; tests tests/x/t.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests/tests/t.qz! => program a; sources a.qz; tests tests/tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["tests", "fw"] | fw/a.qz! tests/t.qz! => program a; sources fw/a.qz; tests tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! tests.qz => program a; sources a.qz tests.qz
+project 1.0 . | edition = "1.0" ; members = ["fw/tests"] | fw/tests/a.qz! => program a; sources fw/tests/a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! fw/tests/t.qz! tests/u.qz! => M00125 program two a.qz fw/tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["tests/sub", "fw"] | fw/a.qz! tests/sub/t.qz => program a; sources fw/a.qz; tests tests/sub/t.qz
+# the order of the files is that of the characters of their paths, `/` included
+project 1.0 . | edition = "1.0" ; members = ["."] | motor/run.qz motor.qz main.qz! => program main; sources main.qz motor.qz motor/run.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a/b.qz! a-b.qz a.qz a0.qz => program b; sources a-b.qz a.qz a/b.qz a0.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | b/a.qz! b-c/a.qz b.c/a.qz => program a; sources b-c/a.qz b.c/a.qz b/a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | z.qz! Z/a.qz Y.qz x/y.qz x.qz => program z; sources Y.qz Z/a.qz x.qz x/y.qz z.qz
+project 1.0 . | edition = "1.0" ; members = ["b", "a"] | b/x.qz! a/y.qz a/y/z.qz => program x; sources a/y.qz a/y/z.qz b/x.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | m/b.qz! m/a/c.qz m.qz m(1).qz => program b; sources m(1).qz m.qz m/a/c.qz m/b.qz
+# more of both
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! sub/old.cup fw/c.cup => M00125 file sub/old.cup outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! Y.Cup sub/z.cup => M00125 file Y.Cup outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! fw2/b.cup b.cup => M00125 file b.cup outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! sub/B.Qz => M00125 file sub/B.Qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! old/x.QZ => M00125 file old/x.QZ outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! q.qZ => M00125 file q.qZ outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! fw.QZ x.cup => M00125 file fw.QZ outside
+project 1.0 . | edition = "1.0" ; members = ["."] | B.qz a.qz! C/d.qz => program a; sources B.qz C/d.qz a.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | main.qz! Motor.qz loops.qz => program main; sources Motor.qz loops.qz main.qz
+project 1.0 . | edition = "1.0" ; members = ["."] | a.qz! Z.cup b.cup => program a; sources a.qz; boards Z.cup b.cup
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/main.qz! fw/Loop.qz fw/angle.qz => program main; sources fw/Loop.qz fw/angle.qz fw/main.qz
+# the tests at the top belong to the project, named or not; a board outside is refused like a program
+project 1.0 . | edition = "1.0" ; members = ["fw", "tests"] | fw/a.qz! tests/t.qz => program a; sources fw/a.qz; tests tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/t.qz tests/sub/u.qz => program a; sources fw/a.qz; tests tests/sub/u.qz tests/t.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/desk.cup => program a; sources fw/a.qz; boards tests/desk.cup
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/T.QZ => M00125 file tests/T.QZ ending
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/>x => M00125 file tests/ link
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! Tests/t.qz => M00125 file Tests/t.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/lithos.toml tests/t.qz => program a; sources fw/a.qz
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! tests/b.qz! tests.qz => M00125 file tests.qz outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.x" = "tests" | fw/a.qz! tests/t.qz => M00125 package acme.x holds a member
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.x" = "tests" | a.qz! tests/t.qz => M00125 package acme.x holds a member
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.x" = "tests/x" | fw/a.qz! tests/t.qz tests/x/h.qz => program a; sources fw/a.qz; tests tests/t.qz; packages acme.x=tests/x
+project 1.0 . | edition = "1.0" ; members = ["fw"] ; [dependencies] ; "acme.x" = "tests" | fw/a.qz! tests/t.cupp => M00125 package acme.x holds a member
+project 1.0 . | edition = "1.0" ; members = ["fw", "b"] ; [dependencies] ; "acme.x" = "tests" | fw/a.qz! b/b.cup tests/u.qz => M00125 package acme.x holds a member
+project 1.0 . | edition = "1.0" ; members = ["."] ; [dependencies] ; "acme.y" = "tests" | a.qz! tests/h.cupp => M00125 package acme.y holds a member
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! b.cup>x => M00125 file b.cup outside
+project 1.0 . | edition = "1.0" ; members = ["fw"] | fw/a.qz! .b.cup .old/b.cup => program a; sources fw/a.qz
+# which board gets the image: `lithos flash`
+board nucleo |  | - => M00114 none
+board nucleo | drive:NOD_G474RE@/media/a | - => write /media/a
+board nucleo | drive:NOD_G474RE@/media/a drive:NOD_G474RE@/media/b | - => M00114 two /media/a /media/b
+board nucleo | drive:NOD_G431RB@/media/c | - => M00114 none /media/c
+board nucleo | drive:NOD_G474RE@/media/a drive:NOD_G431RB@/media/c | - => write /media/a
+board nucleo | drive:RPI-RP2@e: | - => M00114 none e:
+board nucleo | drive:NOD_G474RE@/media/a drive:RPI-RP2@e: | - => write /media/a
+board nucleo | drive:NOD_G474RE@/media/a! | - => M00114 busy /media/a
+board nucleo | probe:066A=g474 | - => M00114 none
+board nucleo | drive:NOD_G474RE@/media/a probe:066A=g474 | - => write /media/a
+board nucleo | drive:NOD_G474RE@/media/a probe:066A=g474 probe:0E61=g431 | - => write /media/a
+board nucleo | port:com3=2341:0043/m328p | - => M00114 none
+board nucleo | port:com7=1a86:7523/m328p | - => M00114 none
+board nucleo | drive:NOD_G474RE@/media/a drive:NOD_G474RE@/media/b | --drive /media/b => write /media/b
+board nucleo | drive:NOD_G474RE@/media/a drive:NOD_G431RB@/media/c | --drive /media/c => M00114 other /media/c
+board nucleo | drive:NOD_G474RE@/media/a | --drive /media/x => M00114 absent /media/a
+board nucleo | drive:NOD_G474RE@/media/a! drive:NOD_G474RE@/media/b | --drive /media/a => M00114 busy /media/a
+board nucleo | drive:NOD_G474RE@/media/a probe:066A=g474 | --probe 066A => write 066A
+board nucleo | drive:NOD_G474RE@/media/a probe:0E61=g431 | --probe 0E61 => M00114 other 0E61 asked
+board nucleo | drive:NOD_G474RE@/media/a | --probe 066A => M00114 absent
+board nucleo | drive:NOD_G474RE@/media/a port:com3=2341:0043/m328p | --port com3 => M00127 port
+board nucleo | probe:066A=silent drive:NOD_G474RE@/media/a | --probe 066A => M00114 silent 066A asked
+board pico |  | - => M00114 none
+board pico | drive:RPI-RP2@e: | - => write e:
+board pico | drive:NOD_G474RE@/media/a | - => M00114 none /media/a
+board pico | drive:RPI-RP2@e: drive:RPI-RP2@f: | - => M00114 two e: f:
+board pico | drive:RPI-RP2@e: probe:066A=g474 | - => write e:
+board pico | drive:RPI-RP2@e: probe:77=rp2040 | - => write e:
+board pico | drive:RPI-RP2@e: probe:77=rp2040! | - => write e:
+board nucleo | probe:0E61=g431 drive:NOD_G474RE@/media/a | - => write /media/a
+board nucleo | drive:NOD_G431RB@/media/c probe:066A=g474 | - => M00114 none /media/c
+board nucleo | drive:RPI-RP2@e: drive:NOD_G474RE@/media/a | --drive e: => M00114 other e:
+board nucleo | drive:RPI-RP2@e: | --drive e: => M00114 other e:
+board pico | drive:NOD_G474RE@/media/a | --drive /media/a => M00114 other /media/a
+board pico | drive:RPI-RP2@e: drive:NOD_G431RB@/media/c | --drive /media/c => M00114 other /media/c
+board nucleo | drive:NOD_G431RB@/media/c! | --drive /media/c => M00114 other /media/c
+board pico | probe:77=rp2040 | --probe 77 => write 77
+board pico | probe:77=g474 | --probe 77 => M00114 other 77 asked
+board pico | drive:RPI-RP2@e: | --port com3 => M00127 port
+board uno |  | - => M00114 none
+board uno | port:com3=2341:0043/m328p | - => write com3
+board uno | port:com3=2341:0043/m328p port:com4=2341:0043/m328p | - => M00114 two com3 com4
+board uno | port:com7=1a86:7523/m328p | - => M00114 none com7
+board uno | port:com3=2341:0043/m328p port:com7=1a86:7523/m328p | - => write com3
+board uno | port:com8=2341:0036/m32u4 | - => M00114 none com8
+board uno | port:com3=2341:0043/m328p port:com8=2341:0036/m32u4 | - => write com3
+board uno | port:com3=2341:0043/m328p! | - => M00114 busy com3
+board uno | port:com3=2a03:0043/m328p | - => write com3
+board uno | port:com3=2341:0043/silent | - => M00114 silent com3 asked
+board uno | port:com3=2341:0043/m168 | - => M00114 other com3 asked
+board uno | port:com7=1a86:7523/m328p port:com9=0403:6001/silent | - => M00114 none com7 com9
+board uno | port:com7=1a86:7523/m328p | --port com7 => write com7
+board uno | port:com3=2341:0043/m328p port:com7=1a86:7523/m328p | --port com7 => write com7
+board uno | port:com7=1a86:7523/silent | --port com7 => M00114 silent com7 asked
+board uno | port:com8=2341:0036/m32u4 | --port com8 => M00114 other com8 asked
+board uno | port:com3=2341:0043/m328p | --port com5 => M00114 absent com3
+board uno | port:com7=1a86:7523/m328p! | --port com7 => M00114 busy com7
+board uno | port:com3=2341:0043/m328p port:com4=2341:0043/m328p | --port com4 => write com4
+board uno | probe:1=m328p | --probe 1 => M00127 probe
+board uno | port:com3=2341:0043/m328p drive:NOD_G474RE@/media/a | --drive /media/a => M00127 drive
+board winder |  | - => M00114 none
+board winder | port:com8=2341:0036/m32u4 | - => write com8
+board winder | port:com3=2341:0043/m328p | - => M00114 none com3
+board winder | port:com8=2341:0036/m32u4 port:com9=2341:0036/m32u4 | - => M00114 two com8 com9
+board winder | port:com8=2341:0036/silent | - => M00114 silent com8 asked
+board winder | port:com8=2341:0036/m32u4 | --port com8 => write com8
+board winder | port:com3=2341:0043/m328p | --port com3 => M00114 other com3 asked
+board own |  | - => M00114 none
+board own | probe:066A=g474 | - => write 066A
+board own | probe:066A=g474 probe:066B=g474 | - => M00114 two 066A 066B
+board own | probe:066A=g474 probe:0E61=g431 | - => M00114 two 066A 0E61
+board own | probe:0E61=g431 | - => M00114 other 0E61 asked
+board own | probe:066A=silent | - => M00114 silent 066A asked
+board own | probe:066A=g474! | - => M00114 busy 066A
+board own | drive:NOD_G474RE@/media/a | - => M00114 none
+board own | probe:066A=g474 probe:066B=g474 | --probe 066B => write 066B
+board own | probe:066A=g474 probe:0E61=g431 | --probe 0E61 => M00114 other 0E61 asked
+board own | probe:066A=g474 probe:0E61=g431 | --probe 066A => write 066A
+board own | probe:066A=g474 | --probe 9 => M00114 absent 066A
+board own | probe:066A=g474 port:com3=2341:0043/m328p | --port com3 => M00127 port
+board own | drive:NOD_G474RE@/media/a | --drive /media/a => M00127 drive
+board sealed | probe:066A=g474 | - => M00127 none
+board sealed |  | - => M00127 none
+board sealed | probe:066A=g474 | --probe 066A => M00127 probe
+board sealed | drive:NOD_G474RE@/media/a | --drive /media/a => M00127 drive
+board sealed | port:com3=2341:0043/m328p | --port com3 => M00127 port
+# the order of the pages
+flash 1 => away 0, write 0, compare 0, start
+flash 2 => away 0, write 1, compare 1, write 0, compare 0, start
+flash 3 => away 0, write 1, compare 1, write 2, compare 2, write 0, compare 0, start
+flash 4 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 0, compare 0, start
+flash 5 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 4, compare 4, write 0, compare 0, start
+flash 6 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 4, compare 4, write 5, compare 5, write 0, compare 0, start
+flash 1 wrong 0 => away 0, write 0, compare 0, away 0, stop
+flash 2 wrong 0 => away 0, write 1, compare 1, write 0, compare 0, away 0, stop
+flash 2 wrong 1 => away 0, write 1, compare 1, stop
+flash 3 wrong 0 => away 0, write 1, compare 1, write 2, compare 2, write 0, compare 0, away 0, stop
+flash 3 wrong 1 => away 0, write 1, compare 1, stop
+flash 3 wrong 2 => away 0, write 1, compare 1, write 2, compare 2, stop
+flash 4 wrong 0 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 0, compare 0, away 0, stop
+flash 4 wrong 1 => away 0, write 1, compare 1, stop
+flash 4 wrong 2 => away 0, write 1, compare 1, write 2, compare 2, stop
+flash 4 wrong 3 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, stop
+flash 5 wrong 0 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 4, compare 4, write 0, compare 0, away 0, stop
+flash 5 wrong 4 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 4, compare 4, stop
+flash 6 wrong 0 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, write 4, compare 4, write 5, compare 5, write 0, compare 0, away 0, stop
+flash 6 wrong 3 => away 0, write 1, compare 1, write 2, compare 2, write 3, compare 3, stop
+# what `lithos console` prints
+console 0.000:"batt 3812 mV\n" => "    0.000  batt 3812 mV"
+console 0.214:"batt 3812 +/- 74 mV\n" 1.214:"batt 3811 +/- 74 mV\n" => "    0.214  batt 3812 +/- 74 mV" "    1.214  batt 3811 +/- 74 mV"
+console 0.000:"batt 38" 0.010:"12 mV\n" => "    0.000  batt 3812 mV"
+console 0.500:"a\nb\nc\n" => "    0.500  a" "    0.500  b" "    0.500  c"
+console 0.500:"a\r\nb\r\n" => "    0.500  a" "    0.500  b"
+console 0.000:"speed? " => "    0.000  speed? "
+console 0.000:"speed? " 3.250:"12\n" => "    0.000  speed? 12"
+console 0.000:"\n" => "    0.000  "
+console 0.000:"\n\n" 2.000:"\n" => "    0.000  " "    0.000  " "    2.000  "
+console 0.000:"a\n" 9.999:"b\n" 10.000:"c\n" 86400.000:"d\n" 259200.125:"e\n" => "    0.000  a" "    9.999  b" "   10.000  c" "86400.000  d" "259200.125  e"
+console 0.000:"\x00\xf8\x7f\xff\n" => "    0.000  <00><f8><7f><ff>"
+console 0.000:"\t1\t2\n" => "    0.000  \t1\t2"
+console 0.000:"\x1b[2J" => "    0.000  <1b>[2J"
+console 0.000:"say \"hi\"\n" => "    0.000  say \"hi\""
+console 0.000:"a\\b\n" => "    0.000  a\\b"
+console 0.100:"\r" 0.200:"\r" 0.300:"x" => "    0.300  x"
+console 0.100:"x\r" 0.200:"\n" 0.300:"y" => "    0.100  x" "    0.300  y"
+console 0.000:"" 1.000:"z" => "    1.000  z"
+console 0.000:"~ }" => "    0.000  ~ }"
+console 1.000:"a" 2.000:"b" 3.000:"c" 4.000:"\nd" => "    1.000  abc" "    4.000  d"
+console 0.001:"\x80" => "    0.001  <80>"
+console 0.001:"\x1f\x20\x7e\x7f" => "    0.001  <1f> ~<7f>"
+console 0.000:"<41>\n" => "    0.000  <41>"
+console 0.000:"a\rb\n" => "    0.000  ab"
+console 0.000:"\r\n\r\n" => "    0.000  " "    0.000  "
+console 0.000:"\x07\n" 1.000:"\x08\x08x\n" => "    0.000  <07>" "    1.000  <08><08>x"
+console 0.000:"\x1b[31mred\x1b[0m\n" => "    0.000  <1b>[31mred<1b>[0m"
+console 0.000:"\x0b\x0c\n" => "    0.000  <0b><0c>"
+console 2.000:"10%\r" 3.000:"20%\r" 4.000:"done\r\n" => "    2.000  10%20%done"
+# names for `lithos new`
+new blink => ok
+new b => ok
+new my_lamp => ok
+new lamp2 => ok
+new x_1 => ok
+new loop => ok
+new test => ok
+new my-blinky => refused my_blinky
+new My Blink => refused my_blink
+new Blink => refused blink
+new 3d printer => refused my_3d_printer
+new 2nd => refused my_2nd
+new _x => refused x
+new x- => refused x
+new a.b => refused a_b
+new a  b => refused a_b
+new --- => refused blink
+new 42 => refused my_42
+new con => refused my_con
+new NUL => refused my_nul
+new com1 => refused my_com1
+new com10 => ok
+new lpt9 => refused my_lpt9
+new aux_1 => ok
+new console => ok
+new lamp! => refused lamp
+new a/b => refused a_b
+new ../x => refused x
+new caf& => refused caf
+new 8 LEDs => refused my_8_leds
+new 1 => refused my_1
+new 0x10 => refused my_0x10
+new 7-segment => refused my_7_segment

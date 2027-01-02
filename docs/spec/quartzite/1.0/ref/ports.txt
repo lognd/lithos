@@ -1,0 +1,8527 @@
+# Serial ports, the size of their queue, and the frames that leave a CAN port (pages 9b and 9d). Check: python3 -I ports.py --check <this file>
+
+# the console of 9b.1: a line, an empty one, and nothing more
+port 150 lines 32
+in 31 35 30 30 0a 0d 0a
+look
+look
+look
+= line 31 35 30 30
+= line
+= none
+
+# \r\n in two looks is one end
+port 64 lines 8
+in 31 0d
+look
+in 0a 32 0a
+look
+look
+= line 31
+= line 32
+= none
+
+# a line that is not whole
+port 64 lines 8
+in 31
+look
+in 32 0a
+look
+= none
+= line 31 32
+
+# a line as long as buf, and one that is longer
+port 64 lines 3
+in 31 32 33 0a 31 32 33 34 0a 35 0a
+look
+look
+look
+= line 31 32 33
+= error TooLong
+= line 35
+
+# a broken byte: the error waits for the end of its line
+port 64 lines 8
+in 31 Frame 32
+look
+look
+in 33 0a 34 0a
+look
+look
+= none
+= none
+= error Frame
+= line 34
+
+# a cable is plugged in, and ten seconds later somebody types 1500
+port 64 lines 8
+in Frame
+look
+in 31 35 30 30 0a
+look
+in 31 35 30 30 0a
+look
+= none
+= error Frame
+= line 31 35 30 30
+
+# a full queue: the line is lost, and the next one is whole
+port 4 lines 3
+in 31 32 0a 33 34 35
+look
+look
+in 0a 36 0a
+look
+look
+= line 31 32
+= none
+= error Lost
+= line 36
+
+# two errors before a look are one, and so are the lines between them
+port 64 lines 8
+in 31 Parity 0a 32 0a Frame 33 0a 34 0a
+look
+look
+look
+= error Parity
+= line 34
+= none
+
+# read gives the error at its place, once
+port 8 read
+in 41 Frame 42
+look
+look
+look
+look
+= byte 41
+= error Frame
+= byte 42
+= none
+
+# read from a queue that was full
+port 2 read
+in 41 42 43 44
+look
+look
+look
+look
+= byte 41
+= byte 42
+= error Lost
+= none
+
+# two frames with a pause between them
+port 64 pauses 8
+in 01 06 pause 01 03 0a pause pause
+look
+look
+look
+= line 01 06
+= line 01 03 0a
+= none
+
+# the queue of 9b.1: 10ms between two looks
+size 10000us 115200 10 2% 32
+= at least 150
+
+# lines of a GPS, read every 20ms
+size 20000us 9600 10 2% 82
+= at least 102
+
+# no gap: a line and one byte
+size 0us 9600 10 2% 32
+= at least 33
+
+# two frames of one id leave in their order
+can 3
+send 200
+send 200
+bus
+bus
+= buffer 0
+= buffer 1
+= frame 200 1
+= frame 200 2
+
+# a free buffer in front of one with the same id is no place
+can 3
+send 200
+send 201
+bus
+send 201
+bus
+send 201
+= buffer 0
+= buffer 1
+= frame 200 1
+= error Full
+= frame 201 2
+= buffer 0
+
+# another id may go there
+can 3
+send 200
+send 201
+bus
+send 202
+bus
+bus
+bus
+= buffer 0
+= buffer 1
+= frame 200 1
+= buffer 0
+= frame 201 2
+= frame 202 3
+= quiet
+
+# the lowest id goes first, and a fourth frame finds no buffer
+can 3
+send 528
+send 512
+send 520
+send 513
+bus
+bus
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 2
+= frame 520 3
+= frame 528 1
+
+port 3 pauses 2
+in pause 31 pause
+look
+look
+in 31 pause 0a
+look
+look
+look
+in 32 pause
+look
+look
+in 32 ff 30 31
+look
+in 0a ff
+look
+look
+in 32 31 pause
+in 31 pause 30 32
+in 30
+in 32
+look
+look
+= line 31
+= none
+= line 31
+= none
+= none
+= line 0a 32
+= none
+= none
+= none
+= none
+= error TooLong
+= line 31
+
+port 2 lines 1
+in 0a
+look
+look
+in 0d 0a
+look
+look
+look
+in 32
+look
+look
+look
+look
+look
+look
+= line
+= none
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 1 lines 1
+in 32 30
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 64 lines 32
+in Lost 30 31 31 32 31
+look
+in 0a 0d 0a 31 31 31 0d 0a
+in Parity 0d 0a 30 30 Lost pause 32 31 Frame Lost 30
+look
+look
+look
+in 31 32 Lost 0a 0d 0a Lost Parity 31 32 31 32
+look
+look
+look
+in 0d 32 31 0a
+look
+in 31 Lost
+look
+look
+look
+in ff 0a Parity Lost 0d Parity 30 31 0d 0a
+look
+look
+= none
+= error Lost
+= line
+= line 31 31 31
+= none
+= none
+= none
+= error Parity
+= line 32 31
+= none
+= none
+= error Lost
+= error Parity
+
+can 1
+bus
+send 512
+send 512
+bus
+bus
+= quiet
+= buffer 0
+= error Full
+= frame 512 1
+= quiet
+
+can 2
+bus
+send 512
+bus
+bus
+send 512
+bus
+bus
+= quiet
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= frame 512 2
+= quiet
+
+port 3 pauses 1
+in 30 31
+in 31
+look
+look
+look
+in pause 30
+look
+in 32 32 pause
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= error TooLong
+= error TooLong
+= none
+= none
+= none
+= none
+
+size 1000us 9600 11 2% 255
+= at least 256
+
+port 8 pauses 4
+in 0a pause Lost pause 31 0a ff
+look
+look
+look
+look
+look
+look
+look
+look
+in pause pause ff Frame Frame 30 31 pause 30
+look
+in 31 pause pause
+look
+look
+in 30 pause
+look
+look
+look
+look
+look
+look
+look
+look
+= line 0a
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= line 31 0a ff
+= error Frame
+= line 30 31
+= line 30
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 2
+send 514
+send 514
+bus
+send 514
+send 514
+send 512
+bus
+= buffer 0
+= buffer 1
+= frame 514 1
+= error Full
+= error Full
+= buffer 0
+= frame 512 5
+
+can 4
+bus
+send 513
+bus
+send 513
+send 512
+send 513
+send 512
+send 513
+send 512
+bus
+send 512
+send 513
+send 513
+bus
+send 512
+send 512
+bus
+= quiet
+= buffer 0
+= frame 513 1
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+= error Full
+= frame 512 3
+= error Full
+= error Full
+= error Full
+= frame 512 5
+= buffer 1
+= buffer 3
+= frame 512 11
+
+size 1000us 1000000 10 3.7% 255
+= at least 359
+
+can 2
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+bus
+bus
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 2
+= quiet
+= quiet
+= quiet
+
+can 3
+send 514
+bus
+send 513
+bus
+send 514
+send 512
+bus
+bus
+bus
+send 513
+= buffer 0
+= frame 514 1
+= buffer 0
+= frame 513 2
+= buffer 0
+= buffer 1
+= frame 512 4
+= frame 514 3
+= quiet
+= buffer 0
+
+can 3
+send 513
+send 512
+send 513
+send 513
+bus
+send 512
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 2
+= buffer 1
+= error Full
+= error Full
+
+port 2 lines 1
+in 0a 30 30
+in ff
+look
+look
+in 32
+look
+look
+in 0d 0a 0a ff
+look
+look
+in 30
+in 30
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+
+can 2
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= frame 512 2
+= buffer 0
+= buffer 1
+= error Full
+= frame 512 6
+= error Full
+= error Full
+= frame 512 7
+= buffer 0
+= buffer 1
+= frame 512 11
+= error Full
+= error Full
+
+port 1 lines 1
+in Lost
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+
+can 8
+send 513
+send 513
+bus
+send 512
+bus
+bus
+send 513
+send 513
+bus
+send 512
+send 513
+send 513
+= buffer 0
+= buffer 1
+= frame 513 1
+= buffer 0
+= frame 512 3
+= frame 513 2
+= buffer 0
+= buffer 1
+= frame 513 4
+= buffer 0
+= buffer 2
+= buffer 3
+
+size 1000us 1200 11 0% 82
+= at least 83
+
+port 64 read
+in 30 0a 0d 0d 30 0a 31
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= byte 30
+= byte 0a
+= byte 0d
+= byte 0d
+= byte 30
+= byte 0a
+= byte 31
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 1
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+= buffer 0
+= error Full
+= frame 512 1
+= buffer 0
+= error Full
+= error Full
+= frame 512 3
+= buffer 0
+= error Full
+= frame 512 6
+
+can 8
+bus
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= frame 512 2
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 3
+= frame 512 4
+= error Full
+= frame 512 5
+= error Full
+= error Full
+= frame 512 6
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+
+port 8 read
+in ff
+look
+look
+in 0d ff 31 0d pause pause 0d ff
+look
+in 0d 0a 30 31 30 ff
+look
+look
+in 0d 0a 30 0a 32
+look
+look
+look
+look
+look
+look
+look
+look
+= byte ff
+= none
+= byte 0d
+= byte ff
+= byte 31
+= byte 0d
+= byte 0d
+= byte ff
+= byte 0d
+= byte 0a
+= byte 30
+= error Lost
+= byte 0a
+
+can 4
+send 513
+send 512
+bus
+send 512
+send 513
+send 512
+send 512
+send 513
+bus
+send 512
+bus
+bus
+send 513
+send 512
+send 512
+bus
+send 513
+bus
+send 513
+bus
+send 512
+= buffer 0
+= buffer 1
+= frame 512 2
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+= error Full
+= frame 512 3
+= error Full
+= frame 512 5
+= frame 513 1
+= error Full
+= buffer 0
+= buffer 1
+= frame 512 10
+= error Full
+= frame 512 11
+= error Full
+= frame 513 4
+= buffer 0
+
+can 4
+bus
+bus
+send 512
+send 512
+send 514
+send 513
+bus
+send 512
+send 512
+bus
+bus
+send 514
+send 513
+bus
+bus
+send 514
+send 513
+bus
+send 512
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 1
+= error Full
+= error Full
+= frame 512 2
+= frame 513 4
+= error Full
+= buffer 0
+= frame 513 8
+= frame 514 3
+= buffer 0
+= buffer 1
+= frame 513 10
+= buffer 1
+
+port 1 lines 1
+in 0d
+look
+look
+look
+in ff
+look
+look
+in 30 32
+look
+in 31
+look
+in 0d 31
+look
+in 30
+in 0d 0a ff
+look
+look
+in 30
+in ff 0a
+look
+look
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+port 2 read
+in 32 0d 0a
+in ff 0a 0d 0a
+look
+in 32 0d
+look
+in 0a 0d 0a 0a
+look
+look
+in 31
+look
+in 30 30 ff
+in 0a 0d 0a 0d
+in 32 32
+look
+look
+= byte 32
+= byte 0d
+= error Lost
+= byte 0a
+= byte 31
+= byte 30
+= byte 30
+
+can 2
+send 513
+send 513
+bus
+send 512
+send 513
+send 513
+send 513
+= buffer 0
+= buffer 1
+= frame 513 1
+= buffer 0
+= error Full
+= error Full
+= error Full
+
+port 3 read
+in 0d Frame
+look
+look
+= byte 0d
+= error Frame
+
+port 1 lines 1
+in 31
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+
+port 8 pauses 4
+in 30 pause ff 31 31 30 32
+in 32 ff 0a ff
+look
+look
+in 32 pause 31 pause 31 ff ff 31
+look
+in 32 30
+look
+look
+in 32 pause
+look
+look
+in 32
+in 0a 0a 30 32 ff pause 32 0a
+look
+look
+= line 30
+= none
+= error TooLong
+= line 31
+= none
+= error TooLong
+= none
+= error TooLong
+= none
+
+can 3
+send 513
+send 513
+bus
+send 514
+bus
+bus
+send 514
+send 512
+bus
+= buffer 0
+= buffer 1
+= frame 513 1
+= buffer 0
+= frame 513 2
+= frame 514 3
+= buffer 0
+= buffer 1
+= frame 512 5
+
+port 1 lines 1
+in pause pause
+look
+in Lost
+look
+look
+look
+in ff
+in 30 32
+look
+in 31 Frame
+look
+in Frame ff
+look
+look
+look
+in Parity 0a
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+port 1 read
+in 0a 30
+look
+look
+look
+in pause
+look
+look
+look
+look
+= byte 0a
+= error Lost
+= none
+= none
+= none
+= none
+= none
+
+port 2 pauses 1
+in 31 31 31
+look
+look
+in 30
+look
+= none
+= none
+= none
+
+can 4
+bus
+send 513
+send 514
+send 514
+send 514
+send 514
+send 514
+bus
+send 513
+send 514
+send 512
+send 514
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= error Full
+= error Full
+= error Full
+
+can 1
+bus
+send 513
+send 512
+bus
+bus
+send 513
+bus
+bus
+bus
+send 512
+= quiet
+= buffer 0
+= error Full
+= frame 513 1
+= quiet
+= buffer 0
+= frame 513 3
+= quiet
+= quiet
+= buffer 0
+
+size 0us 9600 11 2% 82
+= at least 83
+
+port 3 read
+in 0d
+look
+in 0a
+in 31
+look
+look
+look
+= byte 0d
+= byte 0a
+= byte 31
+= none
+
+can 3
+bus
+send 513
+send 513
+send 513
+send 513
+send 513
+send 512
+bus
+send 512
+send 513
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+send 513
+send 513
+send 512
+bus
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 7
+= buffer 0
+= error Full
+= frame 512 12
+= error Full
+= error Full
+= buffer 0
+= frame 512 16
+
+port 8 lines 3
+in 32 0a 0a
+look
+in 31 30 31 0a 31 32 pause 31 pause
+look
+look
+in 30 32 0a ff 0d ff
+look
+in 32 0d
+look
+in ff 0a
+look
+look
+look
+look
+= line 32
+= line
+= line 31 30 31
+= error TooLong
+= line ff
+= error Lost
+= line ff
+= none
+= none
+
+can 1
+send 513
+send 512
+send 513
+send 513
+bus
+= buffer 0
+= error Full
+= error Full
+= error Full
+= frame 513 1
+
+port 2 pauses 1
+in Frame
+in pause
+look
+look
+in Frame
+look
+look
+in Frame
+look
+look
+look
+look
+look
+look
+look
+= error Frame
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 1
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= error Full
+= error Full
+= error Full
+
+can 2
+bus
+send 512
+send 512
+bus
+bus
+bus
+send 512
+bus
+send 512
+bus
+bus
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= frame 512 2
+= quiet
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 512 4
+= quiet
+= buffer 0
+
+port 4 lines 3
+in ff 32 ff
+look
+in ff 30
+in pause 0d 0a 32
+look
+look
+look
+in 30 0d 0a
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= error TooLong
+= none
+= none
+= none
+
+can 3
+send 512
+bus
+send 513
+send 513
+bus
+send 512
+bus
+= buffer 0
+= frame 512 1
+= buffer 0
+= buffer 1
+= frame 513 2
+= buffer 0
+= frame 512 4
+
+can 3
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+bus
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= error Full
+= frame 512 2
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 3
+= quiet
+= quiet
+
+can 8
+send 512
+send 512
+send 512
+send 512
+bus
+send 512
+send 513
+send 512
+bus
+send 513
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 1
+= error Full
+= buffer 0
+= buffer 4
+= frame 512 2
+= buffer 1
+= frame 512 3
+
+size 1000us 420000 11 2% 255
+= at least 294
+
+can 3
+bus
+send 513
+send 513
+send 513
+send 514
+bus
+send 512
+send 514
+send 512
+bus
+bus
+bus
+bus
+bus
+bus
+send 512
+bus
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= error Full
+= frame 512 5
+= frame 513 2
+= frame 513 3
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 512 8
+
+port 2 lines 1
+in 0a 30 0a
+look
+look
+look
+in 0d
+look
+in ff
+look
+look
+in 0a 0d
+in 32 31 30
+look
+look
+in 0a pause
+look
+look
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= error Lost
+= none
+= none
+= line ff
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 1000us 1000000 12 0% 32
+= at least 116
+
+can 3
+send 512
+bus
+send 513
+bus
+send 513
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 513 2
+= buffer 0
+
+port 3 read
+in pause 0d
+look
+look
+= byte 0d
+= none
+
+can 8
+send 512
+send 512
+bus
+send 512
+bus
+bus
+send 513
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+send 513
+send 513
+send 512
+bus
+send 512
+send 513
+send 513
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= frame 512 2
+= quiet
+= buffer 0
+= frame 513 4
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 5
+= buffer 0
+= buffer 4
+= buffer 5
+= frame 512 6
+= error Full
+= error Full
+= error Full
+
+can 3
+send 513
+bus
+send 512
+send 513
+send 512
+bus
+bus
+send 513
+bus
+send 513
+= buffer 0
+= frame 513 1
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= frame 512 4
+= error Full
+= frame 513 3
+= buffer 0
+
+can 8
+send 512
+send 512
+send 512
+send 513
+send 514
+send 512
+send 513
+bus
+send 514
+send 513
+send 512
+bus
+send 512
+send 513
+bus
+send 513
+send 513
+send 514
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= buffer 4
+= buffer 5
+= buffer 6
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= frame 512 2
+= error Full
+= error Full
+= frame 512 3
+= error Full
+= error Full
+= error Full
+= frame 512 6
+
+port 64 lines 2
+in 32 0a 0d 30 0a
+look
+in ff Lost ff 30 0a 32 0a 0d 0a 32
+look
+look
+in 30 0a 0d 0a 0a 32
+look
+look
+look
+look
+= line 32
+= line
+= line 30
+= error Lost
+= line 32
+= line
+= line 32 30
+
+port 64 lines 8
+in 32 0a ff 0a 0d 0a 0d 0a 32
+look
+in 0a 31 ff 31
+look
+in 0a 0d 0a 0a 0a ff 0d 0d 0a
+look
+look
+look
+in 30 ff 0a 31 31 ff
+look
+look
+look
+in 0a 0a 0a 0d 0a
+look
+look
+look
+look
+look
+look
+look
+look
+= line 32
+= line ff
+= line
+= line
+= line 32
+= line 31 ff 31
+= line
+= line
+= line
+= line ff
+= line
+= line 30 ff
+= line 31 31 ff
+= line
+= line
+= line
+
+port 1 lines 1
+in ff
+in 0d 0a 0a
+look
+in ff Lost
+in 0d 31
+look
+look
+in ff ff
+in 30
+look
+in 31 0d
+look
+look
+look
+in 30
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 1 lines 1
+in Parity
+look
+look
+in 30
+look
+look
+in 0d 0a
+look
+in 31
+look
+look
+look
+= none
+= none
+= none
+= none
+= error Parity
+= none
+= none
+= none
+
+can 4
+bus
+bus
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+bus
+send 512
+bus
+bus
+bus
+send 512
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= error Full
+= frame 512 3
+= error Full
+= frame 512 4
+= quiet
+= quiet
+= buffer 0
+
+size 1000us 1000000 12 0% 1
+= at least 85
+
+port 3 pauses 1
+in 32 pause
+look
+look
+look
+look
+look
+look
+= line 32
+= none
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in 0a 0a 31
+look
+look
+look
+in 0a 32
+look
+look
+look
+look
+look
+= line
+= line
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+port 4 pauses 1
+in Frame 0a
+look
+look
+in Frame pause 30
+look
+in 32 30
+look
+in 31 pause 30 0a Frame
+look
+look
+look
+in Frame pause 31
+look
+look
+look
+in ff pause
+in pause 30 pause Parity
+look
+look
+look
+look
+look
+look
+= none
+= none
+= error Frame
+= none
+= error TooLong
+= none
+= none
+= error TooLong
+= none
+= none
+= error TooLong
+= line 30
+= none
+= none
+= none
+= none
+
+port 1 lines 1
+in 0a 0a
+look
+look
+look
+in 31
+in 0a
+look
+in Lost ff
+in ff 0a
+look
+look
+look
+in 31
+look
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 1 lines 1
+in 32 ff
+look
+in ff
+look
+in 0a 31
+look
+look
+look
+look
+= none
+= none
+= error Lost
+= none
+= none
+= none
+
+can 8
+send 513
+send 513
+send 512
+bus
+bus
+bus
+bus
+bus
+send 513
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 3
+= frame 513 1
+= frame 513 2
+= quiet
+= quiet
+= buffer 0
+
+port 1 lines 1
+in pause
+look
+look
+look
+in 31
+look
+in 0d 0a 0a
+look
+look
+look
+in 31 Lost
+look
+in 0d 0a 32
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+
+size 5000us 115200 12 0% 8
+= at least 57
+
+can 3
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+bus
+send 512
+bus
+bus
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 1
+= frame 512 2
+= frame 512 3
+= buffer 0
+= frame 512 8
+= quiet
+= buffer 0
+
+port 8 read
+in ff 32 Parity Parity 0d 0a 30
+look
+look
+= byte ff
+= byte 32
+
+can 2
+bus
+bus
+bus
+bus
+send 512
+send 513
+send 513
+bus
+send 512
+bus
+bus
+bus
+send 513
+bus
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= frame 512 1
+= buffer 0
+= frame 512 4
+= frame 513 2
+= quiet
+= buffer 0
+= frame 513 5
+
+can 3
+send 514
+send 514
+bus
+send 512
+= buffer 0
+= buffer 1
+= frame 514 1
+= buffer 0
+
+size 8786us 1000000 12 2% 8
+= at least 755
+
+port 3 lines 2
+in ff
+look
+in 30 31
+look
+in Lost pause
+look
+look
+in ff
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+
+port 3 lines 1
+in Frame 32 31
+look
+look
+in ff 0a 31 0a
+in 30 30
+look
+look
+look
+look
+look
+look
+= none
+= none
+= error Frame
+= none
+= none
+= none
+= none
+= none
+
+port 1 lines 1
+in 0d 0a
+look
+in 31 31
+look
+look
+in 31 31
+look
+look
+in 0a
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+
+port 3 lines 1
+in 0a 0d 0a 0a
+look
+look
+look
+look
+look
+in 0a pause ff pause
+look
+look
+= line
+= line
+= none
+= none
+= none
+= error Lost
+= none
+
+can 3
+send 512
+bus
+send 512
+bus
+send 512
+bus
+send 512
+bus
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+bus
+bus
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 512 2
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 512 4
+= buffer 0
+= frame 512 5
+= buffer 0
+= buffer 1
+= frame 512 6
+= error Full
+= error Full
+= error Full
+= frame 512 7
+= buffer 0
+= frame 512 11
+= quiet
+
+port 8 pauses 3
+in 32 31 30
+look
+look
+look
+= none
+= none
+= none
+
+size 5000us 420000 11 2% 1
+= at least 196
+
+port 2 lines 1
+in 32 Frame ff
+look
+in 0a 30 Lost
+in 0d 0a
+look
+in ff 30
+in 31 0d 0a pause
+look
+in pause 0a pause
+look
+in 32 pause
+look
+look
+look
+look
+look
+look
+look
+= none
+= error Frame
+= error Lost
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 1
+send 512
+send 512
+bus
+bus
+bus
+bus
+= buffer 0
+= error Full
+= frame 512 1
+= quiet
+= quiet
+= quiet
+
+can 4
+send 512
+send 512
+bus
+send 513
+send 512
+send 513
+bus
+bus
+bus
+send 513
+bus
+bus
+send 513
+bus
+bus
+send 512
+bus
+send 512
+send 513
+= buffer 0
+= buffer 1
+= frame 512 1
+= buffer 0
+= buffer 2
+= buffer 3
+= frame 512 2
+= frame 512 4
+= frame 513 3
+= error Full
+= frame 513 5
+= quiet
+= buffer 0
+= frame 513 7
+= quiet
+= buffer 0
+= frame 512 8
+= buffer 0
+= buffer 1
+
+can 2
+send 513
+bus
+bus
+send 513
+bus
+send 512
+bus
+send 512
+bus
+send 512
+send 512
+bus
+send 513
+send 513
+send 512
+= buffer 0
+= frame 513 1
+= quiet
+= buffer 0
+= frame 513 2
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 512 4
+= buffer 0
+= buffer 1
+= frame 512 5
+= buffer 0
+= error Full
+= error Full
+
+size 1000us 1000000 11 2% 82
+= at least 175
+
+can 3
+send 514
+send 514
+send 514
+send 512
+send 513
+bus
+send 513
+bus
+bus
+bus
+bus
+bus
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= frame 514 1
+= buffer 0
+= frame 513 6
+= frame 514 2
+= frame 514 3
+= quiet
+= quiet
+= quiet
+
+size 1000us 9600 11 2% 8
+= at least 9
+
+can 8
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= error Full
+= frame 512 2
+= buffer 0
+= frame 512 5
+
+port 8 lines 4
+in 30
+look
+look
+look
+in 0a 32 30 Lost pause ff 32 ff
+look
+in 30 ff 31 30 Lost 32 0a 0a
+in 0d
+look
+in 30 30 0d 0a ff 0a 0a 30 32
+in 32 0d 0a 31 31 pause 32 30
+look
+look
+in 0a 0a 30
+look
+look
+look
+in 31 ff ff 32 pause 0a 0a 0a 0a
+look
+in ff 0a pause
+look
+look
+look
+= none
+= none
+= none
+= line 30
+= error Lost
+= line
+= line
+= line 30 30
+= line ff
+= none
+= error Lost
+= line
+= line
+= line
+
+port 4 lines 3
+in 0a 0a 30 pause
+look
+look
+in 0a
+look
+in 0d 30 0a
+look
+look
+in 31
+in 32 32 31 ff
+look
+look
+look
+in 0d 0a 0d 0a 30 0d
+in pause 0a 30 30 pause
+look
+look
+look
+look
+look
+look
+look
+look
+= line
+= line
+= line 30
+= line
+= line 30
+= none
+= none
+= none
+= error TooLong
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 8 lines 1
+in 0a Lost 31
+in 30 0a 32 30
+look
+look
+= line
+= error Lost
+
+port 2 lines 1
+in 0a 30
+look
+look
+look
+in ff 0a
+look
+in 0d 0a 31
+in 0a
+look
+in ff
+look
+in 0a
+look
+look
+in 31 Lost
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= error TooLong
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 2
+bus
+bus
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+bus
+bus
+send 512
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= frame 512 2
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 3
+= buffer 0
+= buffer 1
+= error Full
+= frame 512 10
+= frame 512 11
+= quiet
+= buffer 0
+
+port 4 pauses 1
+in ff
+in 30 31 pause 31 ff
+look
+in pause
+look
+look
+in 31 pause
+look
+look
+look
+in 0a 0a
+look
+look
+in ff pause 32
+look
+look
+look
+look
+= error TooLong
+= error Lost
+= none
+= line 31
+= none
+= none
+= none
+= none
+= error TooLong
+= none
+= none
+= none
+
+port 2 lines 1
+in pause
+look
+look
+= none
+= none
+
+port 8 pauses 4
+in pause ff 31
+look
+look
+look
+in pause pause 31 pause ff 0a 32
+look
+look
+look
+in 32 0a 30
+look
+in pause
+look
+in pause pause 30 30 ff 32
+in 31 0a
+look
+look
+in 32 pause pause 32 30 pause 0a 30 ff
+look
+look
+= none
+= none
+= none
+= line ff 31
+= line 31
+= none
+= none
+= error TooLong
+= none
+= none
+= error TooLong
+= line 32 30
+
+size 1000us 57600 11 0% 32
+= at least 38
+
+can 3
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= error Full
+= error Full
+
+can 3
+bus
+send 513
+bus
+bus
+bus
+send 512
+bus
+send 513
+send 512
+bus
+= quiet
+= buffer 0
+= frame 513 1
+= quiet
+= quiet
+= buffer 0
+= frame 512 2
+= buffer 0
+= buffer 1
+= frame 512 4
+
+can 3
+bus
+bus
+send 513
+send 513
+send 512
+bus
+bus
+send 512
+bus
+send 513
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 3
+= frame 513 1
+= buffer 0
+= frame 512 4
+= error Full
+
+can 8
+send 512
+send 512
+bus
+bus
+bus
+send 513
+bus
+send 512
+send 513
+send 513
+send 513
+bus
+send 512
+bus
+bus
+send 513
+= buffer 0
+= buffer 1
+= frame 512 1
+= frame 512 2
+= quiet
+= buffer 0
+= frame 513 3
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 4
+= buffer 0
+= frame 512 8
+= frame 513 5
+= error Full
+
+size 1000us 1200 10 2% 8
+= at least 9
+
+size 5000us 1000000 11 2.5% 1
+= at least 467
+
+can 3
+send 513
+send 513
+send 513
+send 513
+send 513
+bus
+send 512
+bus
+bus
+send 513
+send 512
+send 512
+send 512
+send 513
+send 513
+send 513
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= frame 513 1
+= buffer 0
+= frame 512 6
+= frame 513 2
+= error Full
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 8
+
+can 2
+send 513
+bus
+send 514
+bus
+bus
+send 512
+bus
+bus
+bus
+send 512
+send 512
+bus
+send 512
+= buffer 0
+= frame 513 1
+= buffer 0
+= frame 514 2
+= quiet
+= buffer 0
+= frame 512 3
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 4
+= error Full
+
+can 3
+send 513
+send 513
+send 512
+send 512
+bus
+bus
+bus
+send 512
+bus
+bus
+bus
+bus
+send 513
+send 513
+send 512
+send 512
+bus
+send 513
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 3
+= frame 513 1
+= frame 513 2
+= buffer 0
+= frame 512 5
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 8
+= buffer 2
+
+port 64 pauses 8
+in 32 31 30 0a
+look
+look
+in Parity 0a ff 32 32 ff pause pause
+in 32 31 31 31
+look
+look
+in ff 0a ff pause 31 0a pause 32
+look
+look
+look
+in 31 0a 0a pause ff
+look
+in pause Parity pause ff ff ff 32 31 31 pause ff 30 pause
+look
+look
+= none
+= none
+= error Parity
+= none
+= line 32 31 31 31 ff 0a ff
+= line 31 0a
+= none
+= line 32 31 0a 0a
+= line ff
+= error Parity
+
+port 8 lines 3
+in 31 0a ff
+look
+look
+look
+in 31 0a pause 0a 30 pause 31 31
+look
+look
+look
+= line 31
+= none
+= none
+= line ff 31
+= line
+= none
+
+can 3
+send 512
+send 513
+send 513
+bus
+send 512
+send 514
+send 512
+send 513
+bus
+bus
+send 514
+bus
+send 513
+send 513
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= buffer 0
+= error Full
+= error Full
+= error Full
+= frame 512 4
+= frame 513 2
+= buffer 0
+= frame 513 3
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+
+can 8
+bus
+bus
+send 512
+send 512
+bus
+send 512
+bus
+bus
+send 512
+send 512
+bus
+bus
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= frame 512 2
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 4
+= frame 512 5
+
+port 1 lines 1
+in 32
+look
+in 0d
+look
+look
+in ff
+look
+in 31
+look
+look
+in 30 pause
+look
+in 30 Parity
+look
+look
+look
+in 0a
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+port 8 lines 3
+in 31 32 31 ff pause 0d 31 0d
+look
+look
+look
+look
+look
+= error TooLong
+= line 31
+= none
+= none
+= none
+
+can 4
+bus
+bus
+bus
+send 512
+bus
+bus
+send 512
+send 513
+send 513
+bus
+send 512
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= buffer 0
+
+size 10000us 420000 10 2% 1
+= at least 430
+
+can 1
+bus
+send 514
+send 512
+bus
+bus
+bus
+send 513
+bus
+bus
+send 513
+bus
+send 512
+send 514
+bus
+send 512
+send 512
+bus
+send 514
+= quiet
+= buffer 0
+= error Full
+= frame 514 1
+= quiet
+= quiet
+= buffer 0
+= frame 513 3
+= quiet
+= buffer 0
+= frame 513 4
+= buffer 0
+= error Full
+= frame 512 5
+= buffer 0
+= error Full
+= frame 512 7
+= buffer 0
+
+port 4 lines 3
+in 32 ff 0a 0a 32
+look
+look
+look
+look
+look
+look
+= line 32 ff
+= line
+= none
+= none
+= none
+= none
+
+port 8 lines 2
+in 0d 0a 0a Parity pause 32 31 Frame
+look
+look
+look
+look
+= line
+= line
+= none
+= none
+
+size 0us 115200 11 2% 82
+= at least 83
+
+port 8 read
+in 31 0d 30 32 31 32 0a 31
+in 32 0d 0a 0a
+look
+in pause 0a ff 30
+look
+in ff pause pause ff ff 30 30
+look
+in ff ff 0a 30 31 31 0d 0a pause ff
+look
+look
+= byte 31
+= byte 0d
+= byte 30
+= byte 32
+= byte 31
+
+size 5000us 57600 12 3.7% 1
+= at least 26
+
+can 4
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+= frame 512 2
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 3
+= frame 512 4
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 5
+
+port 8 lines 3
+in ff 32 0a 0a
+look
+look
+look
+in 0a 0d 0a 32 0a ff 32 31 0a
+look
+in 32
+look
+look
+look
+in 0d 30 31 ff
+look
+look
+look
+in ff 0a
+look
+look
+look
+in pause 0d 0d 0a 32 32 0a 0d 0a 0a ff
+look
+look
+look
+look
+= line ff 32
+= line
+= none
+= line
+= line
+= line 32
+= none
+= error Lost
+= none
+= none
+= error TooLong
+= none
+= none
+= line
+= line
+= line 32 32
+= line
+
+can 8
+bus
+bus
+bus
+send 513
+send 513
+send 512
+bus
+bus
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 3
+= frame 513 1
+
+port 3 lines 2
+in 30 ff ff
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 512
+send 514
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+
+port 1 pauses 1
+in Lost pause
+look
+look
+look
+in 32 31
+look
+look
+in Frame
+look
+in pause
+look
+look
+look
+in 30 31
+look
+look
+look
+look
+look
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 4 pauses 2
+in 32
+in Parity ff 32 31
+look
+in 31 32 0a 30 32
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+
+can 2
+bus
+send 513
+send 512
+send 512
+send 513
+bus
+send 513
+bus
+bus
+send 513
+bus
+bus
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= frame 512 2
+= buffer 1
+= frame 513 1
+= frame 513 5
+= buffer 0
+= frame 513 6
+= quiet
+
+port 3 lines 2
+in 30 32 0a
+look
+in 0a Lost 0d 0a 0a
+look
+look
+look
+in 30 32 31
+look
+look
+look
+look
+= line 30 32
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 1 read
+in 0d 0a
+look
+look
+look
+in 0a 32
+in ff
+look
+in 0a 0a
+look
+look
+look
+= byte 0d
+= error Lost
+= none
+= byte 0a
+= error Lost
+= none
+= none
+
+can 3
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+bus
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= frame 512 1
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= error Full
+= frame 512 3
+= frame 512 4
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+
+port 64 pauses 1
+in 30 pause
+look
+in 30 31
+look
+look
+look
+look
+look
+look
+look
+= line 30
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 13502us 420000 10 0% 8
+= at least 576
+
+port 4 read
+in 32 0a
+look
+in 0a
+look
+look
+in ff 32
+in 31 32 0a pause 32
+in ff
+look
+look
+in 0d 32
+look
+look
+look
+in ff 0d
+look
+look
+in 31 0a 32
+in 31 31
+in 32 0a 0a pause 32
+look
+look
+look
+= byte 32
+= byte 0a
+= byte 0a
+= byte ff
+= byte 32
+= byte 31
+= byte 32
+= error Lost
+= byte 0d
+= byte 32
+= byte ff
+= byte 0d
+= byte 31
+
+port 8 pauses 4
+in 32 ff Parity pause
+look
+look
+look
+look
+look
+in 32 31 0a 0a pause 0a
+in 31 pause pause 32 pause Lost ff ff pause
+look
+in 30 32 Frame 32 32 pause
+look
+look
+look
+in ff ff 30
+look
+in Lost 32 31
+look
+in 0a Parity 32 Frame ff ff 31 Parity
+look
+look
+look
+look
+look
+= error Parity
+= none
+= none
+= none
+= none
+= line 32 31 0a 0a
+= line 0a 31
+= line 32
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 8
+send 512
+bus
+bus
+= buffer 0
+= frame 512 1
+= quiet
+
+can 2
+send 514
+bus
+bus
+send 514
+send 513
+send 512
+send 513
+send 513
+bus
+bus
+bus
+bus
+send 512
+= buffer 0
+= frame 514 1
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= frame 513 3
+= frame 514 2
+= quiet
+= quiet
+= buffer 0
+
+port 1 lines 1
+in 30
+look
+in Frame
+in 30
+look
+= none
+= none
+
+size 1us 115200 10 0% 1
+= at least 2
+
+port 3 lines 2
+in 31 30 0a 30
+look
+look
+look
+look
+look
+in 0a
+look
+look
+look
+look
+= line 31 30
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+
+size 0us 115200 11 2% 255
+= at least 256
+
+can 3
+send 513
+send 514
+bus
+bus
+send 513
+bus
+bus
+send 512
+bus
+bus
+bus
+bus
+send 512
+bus
+send 512
+= buffer 0
+= buffer 1
+= frame 513 1
+= frame 514 2
+= buffer 0
+= frame 513 3
+= quiet
+= buffer 0
+= frame 512 4
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 512 5
+= buffer 0
+
+can 3
+send 512
+bus
+bus
+send 512
+bus
+bus
+bus
+send 512
+bus
+send 512
+bus
+send 512
+send 512
+send 512
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= frame 512 2
+= quiet
+= quiet
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 512 4
+= buffer 0
+= buffer 1
+= buffer 2
+
+port 1 lines 1
+in 30
+look
+look
+look
+in 0a 0d 0a
+look
+in 0a 0a
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+
+size 5000us 9600 11 2.5% 32
+= at least 37
+
+can 3
+send 513
+send 513
+send 514
+send 513
+send 514
+bus
+send 512
+send 514
+send 513
+send 512
+bus
+bus
+send 514
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= error Full
+= error Full
+= frame 512 6
+= frame 513 2
+= error Full
+= frame 514 3
+
+port 8 lines 1
+in 32 32 0d 0a 30 0a 0a 30 0a 31
+look
+in 0a 30 0a 0d 0a 32 30 ff 31
+look
+in 0d 0a 32 0a
+look
+in 32 0a pause 31 32 ff pause
+look
+in 30
+look
+in 31 0a 0a 0a 32 ff 0a 31
+look
+look
+look
+look
+look
+= error TooLong
+= line 30
+= line
+= none
+= none
+= error Lost
+= line
+= line
+= error TooLong
+= none
+
+size 0us 1200 12 3.7% 82
+= at least 83
+
+port 64 pauses 32
+in 31 30 pause ff pause pause pause pause 32 Parity
+look
+in 0a 0a pause 30 pause
+look
+look
+in ff ff pause 32
+look
+look
+look
+look
+look
+= line 31 30
+= line ff
+= error Parity
+= line 30
+= line ff ff
+= none
+= none
+= none
+
+port 1 pauses 1
+in 30
+look
+in pause ff
+look
+look
+in pause
+look
+look
+look
+in Parity
+look
+look
+look
+look
+look
+= none
+= line 30
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 1us 115200 10 2.5% 32
+= at least 33
+
+port 8 read
+in ff 0a 31 31 31 30 0d
+in 30
+look
+look
+in 31 0a 31 ff 31 32 0d 31
+look
+in 31 32 0a 0d 0a 0d 0a 0d 30
+look
+look
+in 0d 0a 30
+look
+look
+look
+look
+look
+= byte ff
+= byte 0a
+= byte 31
+= byte 31
+= byte 31
+= byte 30
+= byte 0d
+= byte 30
+= byte 31
+= byte 0a
+
+can 3
+send 512
+send 512
+bus
+send 513
+send 512
+= buffer 0
+= buffer 1
+= frame 512 1
+= buffer 0
+= buffer 2
+
+port 4 read
+in 0a 0d 30 32
+look
+look
+in 31 30 0d 0a 0a
+look
+in 0a 0a 32 ff
+look
+in 0a 32 0a
+look
+look
+look
+look
+= byte 0a
+= byte 0d
+= byte 30
+= byte 32
+= byte 31
+= byte 30
+= error Lost
+= none
+
+port 1 pauses 1
+in ff 31
+look
+look
+look
+in pause 32
+look
+look
+look
+look
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+
+size 1us 57600 10 3.7% 255
+= at least 256
+
+size 5000us 115200 10 2.5% 255
+= at least 315
+
+port 3 lines 1
+in 30
+look
+look
+look
+= none
+= none
+= none
+
+can 8
+send 512
+send 514
+send 512
+send 513
+bus
+send 514
+bus
+bus
+bus
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 1
+= error Full
+= frame 512 3
+= frame 513 4
+= frame 514 2
+= buffer 0
+
+port 3 lines 2
+in Parity
+look
+look
+look
+in 0d
+look
+in 30 0a pause 30
+look
+look
+look
+in 0a 31
+look
+look
+in 0a
+look
+look
+in 0a
+look
+look
+in pause 32 ff Lost
+look
+= none
+= none
+= none
+= error Parity
+= line 30
+= none
+= none
+= line 30
+= none
+= line 31
+= none
+= line
+= none
+= none
+
+port 1 read
+in Lost
+look
+look
+in 31 30
+in 30
+look
+look
+in 0a
+in 0d 0a
+look
+in 0a
+look
+look
+look
+look
+look
+look
+look
+= error Lost
+= none
+= byte 31
+= error Lost
+= byte 0a
+= error Lost
+= byte 0a
+= none
+= none
+= none
+= none
+= none
+
+can 8
+send 514
+send 513
+send 513
+send 513
+bus
+send 513
+send 512
+send 514
+send 514
+send 512
+send 514
+send 514
+bus
+send 514
+bus
+bus
+send 513
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 513 2
+= error Full
+= buffer 1
+= buffer 4
+= buffer 5
+= buffer 6
+= buffer 7
+= error Full
+= frame 512 6
+= error Full
+= frame 512 9
+= frame 513 3
+= error Full
+
+can 3
+bus
+bus
+bus
+bus
+send 513
+bus
+bus
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 513 1
+= quiet
+
+port 2 lines 1
+in 30
+look
+look
+in 0a 0a 0d 0a
+look
+look
+in 32
+look
+look
+look
+= none
+= none
+= line 30
+= none
+= none
+= none
+= none
+
+can 3
+send 513
+bus
+bus
+bus
+bus
+= buffer 0
+= frame 513 1
+= quiet
+= quiet
+= quiet
+
+size 1000us 1200 12 2% 8
+= at least 9
+
+port 1 read
+in 30
+look
+look
+look
+in 0d 32
+look
+in 30 Parity
+look
+look
+look
+look
+look
+= byte 30
+= none
+= none
+= byte 0d
+= error Lost
+= none
+= none
+= none
+= none
+
+port 2 pauses 1
+in 32
+look
+in 30
+look
+look
+look
+in 0a ff 31
+look
+look
+in 32 30 32
+in ff 0a pause
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= error TooLong
+= none
+= none
+= none
+= none
+
+size 1us 9600 12 0% 255
+= at least 256
+
+can 8
+bus
+bus
+send 513
+send 512
+bus
+bus
+send 512
+send 512
+bus
+bus
+send 512
+send 514
+bus
+bus
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 2
+= frame 513 1
+= buffer 0
+= buffer 1
+= frame 512 3
+= frame 512 4
+= buffer 0
+= buffer 1
+= frame 512 5
+= frame 514 6
+
+can 2
+bus
+send 512
+send 512
+send 512
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+
+can 2
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+
+can 1
+bus
+bus
+bus
+send 513
+send 513
+send 512
+bus
+bus
+bus
+send 512
+send 513
+bus
+send 513
+send 512
+send 513
+send 512
+send 512
+bus
+bus
+bus
+send 512
+= quiet
+= quiet
+= quiet
+= buffer 0
+= error Full
+= error Full
+= frame 513 1
+= quiet
+= quiet
+= buffer 0
+= error Full
+= frame 512 4
+= buffer 0
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 513 6
+= quiet
+= quiet
+= buffer 0
+
+port 4 lines 1
+in pause 30 0a
+look
+look
+look
+in ff Frame
+look
+look
+in 0a 32
+look
+in pause 30 Parity 0a
+look
+in Frame Frame ff 0a
+look
+in pause 30 32 0a 0a
+look
+look
+look
+look
+look
+look
+= line 30
+= none
+= none
+= none
+= none
+= error Frame
+= error TooLong
+= error Frame
+= error TooLong
+= line
+= none
+= none
+= none
+= none
+
+can 3
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+bus
+bus
+bus
+bus
+send 512
+bus
+send 512
+send 512
+send 512
+= buffer 0
+= frame 512 1
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= frame 512 3
+= frame 512 4
+= quiet
+= quiet
+= buffer 0
+= frame 512 5
+= buffer 0
+= buffer 1
+= buffer 2
+
+size 1us 1000000 10 0% 32
+= at least 33
+
+port 3 lines 2
+in 31 31 32 30
+look
+in Parity Lost
+look
+in 0a ff 0d ff
+look
+look
+look
+in 30 31 Lost
+in 32 31 30
+in 30 ff ff 30
+in 0a
+look
+look
+in 31 ff
+look
+look
+look
+look
+look
+= none
+= none
+= error TooLong
+= line ff
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 1 pauses 1
+in 31 30
+in 0a
+look
+in 32
+look
+look
+look
+in pause 0a
+look
+look
+look
+in 31 30
+look
+look
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+size 5000us 9600 10 2.5% 255
+= at least 260
+
+port 4 lines 1
+in 0a 32 0a 30
+in Lost ff 0d 0a
+look
+look
+in 31 ff pause 0a 31
+look
+in 0a 0a Parity ff
+look
+in Lost 32 30 31
+look
+look
+look
+look
+look
+in Frame 32 0a 32
+look
+in 31 0d 0a
+look
+look
+look
+in 31 ff 0d
+look
+look
+= line
+= line 32
+= none
+= error Lost
+= line
+= none
+= none
+= none
+= none
+= error Parity
+= error TooLong
+= none
+= none
+= error TooLong
+= none
+
+size 16410us 115200 10 3.7% 32
+= at least 229
+
+can 8
+bus
+bus
+send 514
+bus
+bus
+= quiet
+= quiet
+= buffer 0
+= frame 514 1
+= quiet
+
+can 3
+send 513
+send 512
+bus
+bus
+bus
+bus
+bus
+send 512
+= buffer 0
+= buffer 1
+= frame 512 2
+= frame 513 1
+= quiet
+= quiet
+= quiet
+= buffer 0
+
+can 1
+send 512
+send 512
+send 512
+= buffer 0
+= error Full
+= error Full
+
+can 1
+send 512
+bus
+bus
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+send 513
+bus
+send 512
+bus
+bus
+bus
+bus
+send 512
+send 514
+= buffer 0
+= frame 512 1
+= quiet
+= quiet
+= buffer 0
+= error Full
+= error Full
+= frame 512 2
+= buffer 0
+= error Full
+= frame 512 5
+= buffer 0
+= frame 512 7
+= quiet
+= quiet
+= quiet
+= buffer 0
+= error Full
+
+port 4 lines 2
+in 31 30 30
+look
+in 32 0d 0a 30
+look
+in 30 0a 0a 0d 30
+look
+look
+look
+look
+look
+look
+= none
+= error TooLong
+= line 30 30
+= none
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in pause
+look
+look
+in 0a ff
+in 31 31
+look
+in pause 31 0d
+look
+look
+in pause pause ff
+look
+look
+look
+look
+look
+= none
+= none
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+bus
+send 512
+bus
+send 512
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+
+port 2 read
+in 32 0a
+in 30 pause 31
+look
+look
+look
+look
+in ff
+in Parity 32
+look
+look
+look
+in 0a 32
+look
+look
+in 30 30
+in ff pause
+look
+look
+look
+look
+look
+= byte 32
+= byte 0a
+= error Lost
+= none
+= byte ff
+= error Parity
+= byte 32
+= byte 0a
+= byte 32
+= byte 30
+= byte 30
+= error Lost
+= none
+= none
+
+can 3
+send 513
+bus
+send 512
+bus
+send 513
+bus
+send 512
+send 512
+send 513
+bus
+send 513
+send 512
+send 513
+bus
+send 512
+send 512
+send 513
+bus
+bus
+send 512
+send 512
+= buffer 0
+= frame 513 1
+= buffer 0
+= frame 512 2
+= buffer 0
+= frame 513 3
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 4
+= error Full
+= error Full
+= error Full
+= frame 512 5
+= buffer 0
+= buffer 1
+= error Full
+= frame 512 10
+= frame 512 11
+= buffer 0
+= buffer 1
+
+port 8 lines 2
+in 32 0d 0a
+look
+in 0a 0a 32 32 30 pause pause ff
+in 31 30 ff pause 0d 0a 0a 32 32 30
+look
+in ff 32 0a 0a
+look
+in 31 0a 32 0d 0d 0a ff ff
+look
+look
+look
+= line 32
+= line
+= line
+= none
+= none
+= none
+
+port 8 read
+in 0d 0a Lost 30 31 32 30 32
+look
+look
+look
+look
+look
+look
+look
+= byte 0d
+= byte 0a
+= error Lost
+= byte 30
+= byte 31
+= byte 32
+= byte 30
+
+can 3
+bus
+send 513
+bus
+bus
+= quiet
+= buffer 0
+= frame 513 1
+= quiet
+
+port 1 read
+in 0a
+look
+look
+in 31
+look
+look
+look
+look
+= byte 0a
+= none
+= byte 31
+= none
+= none
+= none
+
+can 8
+send 512
+send 512
+bus
+bus
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+= frame 512 2
+= quiet
+
+can 2
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+bus
+bus
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= frame 512 2
+= quiet
+= quiet
+
+can 8
+bus
+send 512
+send 512
+= quiet
+= buffer 0
+= buffer 1
+
+port 3 lines 2
+in pause 0a pause
+look
+in 31 30 0a 30
+look
+look
+look
+in 31 ff 32
+in 31 30 pause 0d
+look
+look
+look
+look
+look
+in 32 32 ff 31
+look
+in 31 31 30
+in ff 0d 0a 0a 30
+look
+look
+look
+look
+= line
+= line 31 30
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 10000us 115200 11 2% 255
+= at least 362
+
+can 1
+send 512
+bus
+send 513
+bus
+send 512
+bus
+bus
+bus
+send 513
+bus
+send 513
+bus
+send 512
+bus
+send 513
+bus
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 513 2
+= buffer 0
+= frame 512 3
+= quiet
+= quiet
+= buffer 0
+= frame 513 4
+= buffer 0
+= frame 513 5
+= buffer 0
+= frame 512 6
+= buffer 0
+= frame 513 7
+
+can 4
+bus
+bus
+bus
+bus
+bus
+send 514
+send 513
+bus
+send 512
+send 513
+send 514
+send 513
+= quiet
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 513 2
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+
+port 8 lines 2
+in 0a pause 32 31 31 0d 0a 0d 0a 0a 0d 0a
+look
+in 30 Parity 31 32
+look
+in 0a pause 32 pause ff 0a 31
+look
+in 0d 0a 31 0a Lost 30
+look
+look
+look
+look
+look
+look
+look
+in pause Parity pause ff ff 32 0a
+look
+look
+look
+look
+look
+= line
+= error TooLong
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+can 3
+bus
+send 512
+send 513
+bus
+send 512
+bus
+send 512
+bus
+send 513
+send 512
+send 512
+bus
+bus
+bus
+bus
+send 512
+bus
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 512 4
+= error Full
+= buffer 0
+= buffer 2
+= frame 512 6
+= frame 512 7
+= frame 513 2
+= quiet
+= buffer 0
+= frame 512 8
+
+port 8 read
+in 0a 30 0a 0a 31 32
+look
+look
+look
+look
+look
+look
+look
+in ff ff 0a 0a ff 30 0d 0a Parity 0d 0a
+look
+look
+look
+= byte 0a
+= byte 30
+= byte 0a
+= byte 0a
+= byte 31
+= byte 32
+= none
+= byte ff
+= byte ff
+= byte 0a
+
+port 8 pauses 2
+in 31 pause pause
+in ff pause 31 32 pause 0a
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= line 31
+= line ff
+= line 31 32
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 8
+bus
+send 513
+send 512
+send 512
+bus
+send 512
+send 513
+send 512
+send 512
+bus
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= error Full
+= buffer 1
+= buffer 3
+= buffer 4
+= frame 512 3
+
+can 4
+send 514
+send 514
+bus
+send 514
+send 514
+send 514
+send 514
+send 513
+send 513
+send 513
+= buffer 0
+= buffer 1
+= frame 514 1
+= error Full
+= error Full
+= error Full
+= error Full
+= buffer 0
+= buffer 2
+= buffer 3
+
+can 8
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+send 512
+bus
+bus
+bus
+bus
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 2
+= error Full
+= frame 512 3
+= frame 512 4
+= frame 512 5
+= quiet
+
+port 1 lines 1
+in ff 30
+look
+in 0d 0a
+look
+in 32 32
+look
+in Parity 31
+look
+in Lost
+look
+look
+in Parity
+look
+look
+look
+look
+look
+look
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 10000us 1200 12 2% 255
+= at least 257
+
+port 4 lines 2
+in ff 30 30 30 ff
+look
+look
+look
+in pause 0d 0a 0d 30 ff
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= error TooLong
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 64 read
+in pause ff 31 30 31 0a ff 32 0a 0a
+in ff pause 0d 0a 31 0a 31 0a 0d ff 31 32 0a ff
+look
+look
+= byte ff
+= byte 31
+
+port 64 read
+in 0a 31 0d 0d 0d 0a 0a 0a 0a 31 32 0d
+look
+look
+in 32 30 0d 0a 30 pause ff 32 0a ff
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= byte 0a
+= byte 31
+= byte 0d
+= byte 0d
+= byte 0d
+= byte 0a
+= byte 0a
+= byte 0a
+= byte 0a
+= byte 31
+= byte 32
+= byte 0d
+= byte 32
+= byte 30
+= byte 0d
+= byte 0a
+= byte 30
+= byte ff
+
+port 4 lines 1
+in pause 32 32 0a
+look
+in Parity
+look
+look
+in 0a 0a
+look
+look
+look
+in 0d pause 32
+look
+look
+= error TooLong
+= none
+= none
+= error Parity
+= line
+= none
+= line
+= none
+
+port 2 lines 1
+in 30 30 ff
+look
+look
+= none
+= none
+
+port 64 lines 32
+in 0a pause Lost
+look
+in Parity 0a 0a
+look
+look
+look
+in 0a
+look
+in Lost 0d 0a 30 Lost Parity ff ff pause
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= line
+= error Lost
+= line
+= none
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 4
+bus
+send 513
+bus
+bus
+bus
+bus
+send 512
+send 512
+send 512
+= quiet
+= buffer 0
+= frame 513 1
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+
+port 3 pauses 1
+in 32 31 pause
+look
+look
+in pause 31
+look
+look
+= error TooLong
+= none
+= none
+= none
+
+can 3
+bus
+send 512
+bus
+send 513
+bus
+bus
+bus
+send 512
+bus
+send 513
+bus
+bus
+bus
+bus
+bus
+send 512
+bus
+send 512
+bus
+send 512
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 513 2
+= quiet
+= quiet
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 513 4
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 512 5
+= buffer 0
+= frame 512 6
+= buffer 0
+
+port 3 read
+in 31 Frame 32
+look
+look
+look
+in 32
+look
+look
+look
+look
+look
+look
+look
+= byte 31
+= error Frame
+= byte 32
+= byte 32
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+bus
+bus
+send 513
+send 513
+send 513
+send 512
+send 513
+bus
+send 514
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= frame 513 1
+= buffer 0
+
+size 5000us 9600 12 2.5% 255
+= at least 260
+
+port 2 pauses 1
+in pause ff
+look
+in 31
+look
+in Frame
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 1 lines 1
+in 0d 0a 31
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in 31 Lost
+in 0a 30 0a
+look
+in Frame 0a 31
+in Lost 30 31
+look
+in 32
+look
+in Frame 30 ff
+look
+look
+look
+in ff 31 ff
+look
+in 32 Frame Lost
+look
+in pause Parity
+look
+look
+look
+look
+look
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 513
+bus
+send 512
+bus
+send 512
+bus
+bus
+send 512
+bus
+bus
+send 512
+send 513
+send 512
+bus
+send 513
+send 512
+send 512
+send 513
+bus
+send 513
+bus
+= buffer 0
+= frame 513 1
+= buffer 0
+= frame 512 2
+= buffer 0
+= frame 512 3
+= quiet
+= buffer 0
+= frame 512 4
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 5
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 7
+= error Full
+= frame 513 6
+
+port 4 lines 2
+in 30
+look
+look
+look
+= none
+= none
+= none
+
+size 5000us 57600 10 0% 8
+= at least 37
+
+port 1 lines 1
+in 32
+look
+in ff 31
+look
+look
+in 0d
+look
+in 32 ff
+look
+look
+look
+look
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+
+port 64 lines 32
+in 31 0a ff 30 0a 0d 0a 32
+in pause 32 0a 0d 31 32 0d 0a 0a 31 pause
+look
+look
+= line 31
+= line ff 30
+
+size 10000us 115200 12 2.5% 255
+= at least 354
+
+port 3 lines 2
+in 30 30 32
+look
+in 31 0a ff 0a
+in 31 30
+look
+look
+look
+look
+look
+look
+= none
+= error TooLong
+= none
+= none
+= none
+= none
+= none
+
+size 0us 115200 11 3.7% 255
+= at least 256
+
+can 3
+bus
+bus
+send 512
+send 514
+bus
+send 512
+bus
+send 513
+bus
+send 513
+send 514
+send 513
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= buffer 0
+= frame 512 3
+= buffer 0
+= frame 513 4
+= buffer 0
+= buffer 2
+= error Full
+
+can 3
+send 514
+send 512
+send 514
+send 512
+bus
+send 512
+bus
+send 512
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 2
+= buffer 1
+= frame 512 5
+= buffer 1
+= frame 512 6
+
+can 3
+send 513
+send 513
+send 514
+bus
+send 513
+bus
+send 513
+send 513
+send 512
+send 513
+send 512
+send 514
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 513 1
+= error Full
+= frame 513 2
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= error Full
+
+size 1us 57600 10 2% 32
+= at least 33
+
+can 3
+bus
+send 513
+send 512
+bus
+bus
+send 513
+bus
+send 513
+send 513
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 2
+= frame 513 1
+= buffer 0
+= frame 513 3
+= buffer 0
+= buffer 1
+
+port 2 lines 1
+in 30 0a 0a
+in 0d
+look
+look
+in 0a 0a
+look
+in Parity 0d 0a
+in pause 0d 0a
+look
+in 0a 0a
+look
+look
+= line 30
+= none
+= error Lost
+= line
+= error Parity
+= line
+
+port 1 lines 1
+in 0a 0d 0a
+in 31
+look
+look
+in 0d 32
+look
+in pause 0a
+look
+in pause
+look
+in pause Parity
+look
+look
+look
+in 31 32
+look
+look
+in 30
+look
+look
+look
+= line
+= none
+= error Lost
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 1
+send 512
+bus
+send 513
+bus
+send 512
+send 513
+send 513
+bus
+send 512
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 513 2
+= buffer 0
+= error Full
+= error Full
+= frame 512 3
+= buffer 0
+
+port 2 read
+in 31 0a 30
+look
+look
+in pause 0a 0a
+in 30 0a
+look
+in 30
+in 30
+look
+in 30 30
+look
+look
+look
+look
+look
+look
+look
+look
+= byte 31
+= byte 0a
+= error Lost
+= byte 0a
+= byte 30
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 513
+send 512
+send 513
+bus
+send 512
+bus
+send 514
+send 514
+bus
+send 512
+send 512
+send 514
+bus
+bus
+bus
+bus
+bus
+send 512
+send 514
+bus
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= buffer 1
+= frame 512 4
+= buffer 1
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= error Full
+= frame 512 7
+= frame 513 3
+= frame 514 5
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 10
+= frame 514 11
+
+port 4 lines 3
+in pause ff 31 0a
+look
+in pause 0a 32 31 0a
+look
+look
+look
+look
+look
+look
+look
+= line ff 31
+= line
+= line 32 31
+= none
+= none
+= none
+= none
+= none
+
+port 2 pauses 1
+in 30
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 514
+bus
+bus
+send 514
+bus
+send 513
+bus
+send 513
+send 512
+send 512
+send 512
+bus
+bus
+send 513
+= buffer 0
+= frame 514 1
+= quiet
+= buffer 0
+= frame 514 2
+= buffer 0
+= frame 513 3
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 5
+= frame 512 6
+= buffer 1
+
+port 8 lines 3
+in 0a ff 30 0a 0d
+look
+in 30 0d 31 30 Parity Parity
+look
+look
+in 32 0d 0a
+look
+look
+= line
+= line ff 30
+= line
+= line 30
+= error Parity
+
+can 3
+bus
+bus
+bus
+send 513
+send 512
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+
+can 3
+send 512
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+
+port 2 lines 1
+in 0a
+look
+= line
+
+can 4
+bus
+send 512
+send 513
+send 513
+send 512
+bus
+send 513
+bus
+send 512
+bus
+bus
+bus
+bus
+send 512
+bus
+bus
+bus
+bus
+send 512
+bus
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 1
+= error Full
+= frame 512 4
+= buffer 0
+= frame 512 6
+= frame 513 2
+= frame 513 3
+= quiet
+= buffer 0
+= frame 512 7
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 512 8
+
+size 10000us 115200 12 2% 32
+= at least 130
+
+port 64 pauses 2
+in pause pause 32 ff pause ff 0a 31 31 pause
+look
+in 0a 31 pause pause 32 31 30 30 pause ff 0a pause
+in 32 pause 0a pause 31 30 pause ff 31 32
+look
+in ff 30 32 ff 32 pause pause ff pause 0a 31 32 pause
+look
+look
+look
+look
+look
+= line 32 ff
+= error TooLong
+= line 0a 31
+= error TooLong
+= line ff 0a
+= line 32
+= line 0a
+
+size 0us 115200 11 2.5% 1
+= at least 2
+
+can 2
+bus
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= frame 512 1
+= frame 512 2
+= buffer 0
+
+port 1 lines 1
+in ff 0d
+look
+look
+look
+in 0d 0a 31
+look
+look
+look
+= none
+= none
+= none
+= error Lost
+= none
+= none
+
+port 4 lines 3
+in ff
+look
+look
+in 0a 32 ff
+look
+look
+in 0d 0a
+in 0a
+look
+look
+in 30 ff 0a
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= line ff
+= none
+= line 32 ff
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in ff 0d 0a
+look
+look
+look
+look
+look
+look
+look
+= line ff
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 0us 57600 11 3.7% 32
+= at least 33
+
+can 4
+bus
+bus
+send 512
+bus
+send 514
+bus
+bus
+send 512
+bus
+bus
+send 512
+send 514
+send 512
+send 514
+send 512
+send 514
+send 514
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 514 2
+= quiet
+= buffer 0
+= frame 512 3
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+= error Full
+= error Full
+
+port 1 lines 1
+in ff 32
+look
+look
+in 0a
+look
+look
+look
+in 0a
+look
+in 0a
+look
+look
+look
+in 30 30
+look
+in ff 31
+look
+look
+look
+look
+look
+look
+= none
+= none
+= error Lost
+= none
+= none
+= line
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+bus
+bus
+send 512
+bus
+bus
+send 513
+bus
+send 513
+send 512
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= frame 513 2
+= buffer 0
+= buffer 1
+
+can 8
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= buffer 4
+= buffer 5
+= buffer 6
+= buffer 7
+= error Full
+
+port 8 read
+in 0a 30
+look
+look
+look
+in 0a
+look
+look
+in Frame pause 31 Lost 0a ff ff Lost
+look
+in Lost 31 32
+look
+in 30 ff 0a 32 ff Frame ff 31
+look
+in Frame Lost 30 Parity 0d 0a 0d pause
+look
+in 31 ff
+look
+look
+look
+in 32 0a Frame 30
+look
+look
+look
+= byte 0a
+= byte 30
+= none
+= byte 0a
+= none
+= error Frame
+= error Lost
+= byte 31
+= byte 32
+= byte 30
+= byte ff
+= byte 0a
+= byte 32
+= byte ff
+= error Frame
+
+port 1 lines 1
+in 0a 30
+look
+in ff
+look
+look
+look
+in 0a 0a
+look
+in ff
+look
+look
+look
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in Frame 31
+in 30
+look
+in ff 32 0a
+look
+look
+look
+in 0d
+look
+look
+in pause
+look
+look
+in 32 0d 0a 0a
+look
+= none
+= none
+= none
+= none
+= error Frame
+= none
+= none
+= none
+= line 32
+
+can 4
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 2
+= frame 512 3
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= frame 512 8
+= frame 512 9
+
+port 1 pauses 1
+in pause
+look
+look
+in ff pause
+in 31 30
+look
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= line ff
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 4 pauses 2
+in 31 0a pause 0a
+look
+in 0a pause pause 31 30
+look
+look
+= line 31 0a
+= line 0a 0a
+= none
+
+can 3
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= error Full
+= error Full
+= frame 512 2
+= frame 512 3
+= buffer 0
+= buffer 1
+
+can 3
+bus
+send 513
+send 513
+send 513
+send 513
+bus
+send 513
+bus
+send 513
+send 513
+send 513
+bus
+bus
+send 512
+bus
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 513 1
+= error Full
+= frame 513 2
+= error Full
+= error Full
+= error Full
+= frame 513 3
+= quiet
+= buffer 0
+= frame 512 9
+
+port 2 lines 1
+in ff
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 4 lines 3
+in 32 0a 32
+in 31 0a pause 31
+in pause 32 ff ff
+in ff 32 0a 0d 0a
+look
+in 0a pause Lost 32 32
+look
+in Frame 32 31 32
+look
+in pause ff
+in ff
+look
+look
+in 0d 0a 0d 0a
+look
+look
+in 0a 32
+look
+look
+look
+look
+look
+look
+= line 32
+= none
+= none
+= none
+= none
+= error Lost
+= line
+= line
+= none
+= none
+= none
+= none
+= none
+
+size 0us 1000000 10 3.7% 82
+= at least 83
+
+can 2
+bus
+send 514
+bus
+bus
+send 513
+bus
+send 514
+bus
+bus
+bus
+send 514
+send 513
+bus
+send 512
+send 514
+send 513
+bus
+= quiet
+= buffer 0
+= frame 514 1
+= quiet
+= buffer 0
+= frame 513 2
+= buffer 0
+= frame 514 3
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 513 5
+= buffer 1
+= error Full
+= error Full
+= frame 512 6
+
+port 2 pauses 1
+in ff pause ff
+look
+look
+look
+in pause pause
+in ff
+look
+in 31 31 32
+look
+look
+look
+look
+= line ff
+= none
+= none
+= line ff
+= none
+= none
+= none
+= none
+
+can 1
+send 514
+send 512
+send 514
+send 514
+send 514
+send 514
+bus
+send 513
+bus
+send 512
+send 514
+= buffer 0
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 514 1
+= buffer 0
+= frame 513 7
+= buffer 0
+= error Full
+
+can 2
+bus
+bus
+send 513
+bus
+send 513
+bus
+bus
+bus
+send 513
+send 512
+= quiet
+= quiet
+= buffer 0
+= frame 513 1
+= buffer 0
+= frame 513 2
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+
+port 2 pauses 1
+in ff 0a 30
+look
+in pause Parity
+look
+in Parity
+look
+look
+in 31 0a
+in 30 Lost
+in 30
+look
+look
+= none
+= error TooLong
+= none
+= none
+= none
+= none
+
+port 64 read
+in 31 30 31 pause 32 32
+look
+look
+in 31 0a 30 0a 32 0a pause 32
+look
+look
+in 30
+look
+look
+in 0d 0a ff pause 0a 0a 31
+look
+in 0a 0a 0d 31 Parity 0a 32 32 0a pause
+look
+in 32 0a 30 0a 30 pause 30 32 31 pause 31 0a pause
+look
+in 0a 0d 31 0a 32
+look
+look
+= byte 31
+= byte 30
+= byte 31
+= byte 32
+= byte 32
+= byte 31
+= byte 0a
+= byte 30
+= byte 0a
+= byte 32
+= byte 0a
+
+can 3
+bus
+send 512
+send 514
+send 513
+send 513
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+
+can 3
+bus
+bus
+send 512
+bus
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+bus
+bus
+bus
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 512 2
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 3
+= frame 512 4
+= error Full
+= frame 512 5
+= quiet
+= quiet
+
+can 4
+send 512
+send 512
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+
+port 2 pauses 1
+in pause 0a 31
+in pause 30 31
+look
+look
+look
+in 32 0a
+look
+look
+look
+in 30 31 pause
+look
+in pause
+in pause 31
+look
+in 30 31
+look
+look
+look
+look
+look
+= error TooLong
+= none
+= none
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+
+port 64 pauses 32
+in pause 31 pause 0a ff 30 pause 0a 0a
+look
+look
+in 31 Frame
+in pause 0a 30
+look
+in 31 32 0a ff pause pause 32 31 pause 32 pause 0a
+look
+look
+look
+look
+= line 31
+= line 0a ff 30
+= error Frame
+= line 0a 30 31 32 0a ff
+= line 32 31
+= line 32
+= none
+
+size 1us 9600 11 0% 32
+= at least 33
+
+port 64 lines 3
+in 0d 30 0d 0d 0a 31 0a 31 0a 32 30 31
+look
+look
+in 0a 0d
+look
+look
+in ff 0a 31 0a 31
+look
+look
+look
+in pause 32 0d 0a 31 pause 32 31 30 0a
+look
+in ff 30 pause 0a 30 30 32
+look
+look
+look
+= line
+= line 30
+= line
+= line 31
+= line 31
+= line 32 30 31
+= line
+= line ff
+= line 31
+= line 31 32
+= error TooLong
+
+size 0us 420000 10 3.7% 8
+= at least 9
+
+can 1
+send 512
+send 514
+bus
+= buffer 0
+= error Full
+= frame 512 1
+
+can 3
+bus
+send 513
+send 512
+= quiet
+= buffer 0
+= buffer 1
+
+size 1us 420000 10 0% 255
+= at least 256
+
+port 3 lines 1
+in 30
+look
+in 0d 0a 31 0d 0d 0a
+look
+look
+in 32 0a 30 0d 0a
+in ff 31 30
+look
+look
+= none
+= line 30
+= none
+= error Lost
+= none
+
+can 1
+bus
+send 513
+bus
+bus
+bus
+bus
+send 513
+bus
+bus
+send 513
+send 513
+bus
+send 512
+bus
+send 513
+send 513
+send 513
+= quiet
+= buffer 0
+= frame 513 1
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 513 2
+= quiet
+= buffer 0
+= error Full
+= frame 513 3
+= buffer 0
+= frame 512 5
+= buffer 0
+= error Full
+= error Full
+
+port 3 lines 1
+in 0a 0a ff
+look
+in 0a pause 0a
+look
+look
+look
+= line
+= line
+= line ff
+= none
+
+size 1us 115200 10 3.7% 8
+= at least 9
+
+port 3 pauses 1
+in 0a 30 30
+look
+look
+in 31 31 30
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 10000us 1200 11 3.7% 255
+= at least 257
+
+port 4 lines 1
+in 30 32 0a ff 0a
+look
+look
+= error TooLong
+= none
+
+can 2
+send 512
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+bus
+send 512
+bus
+bus
+send 512
+send 512
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= frame 512 1
+= error Full
+= error Full
+= frame 512 2
+= quiet
+= buffer 0
+= frame 512 7
+= quiet
+= buffer 0
+= buffer 1
+
+port 4 read
+in ff Frame Frame 31
+look
+in 0d 0a 30
+look
+in 31 0d 0d
+look
+in Frame Parity 31 32 30
+in ff 0a
+look
+in 32 pause 31
+look
+in 0a 30 ff 0a 32
+look
+look
+look
+look
+look
+= byte ff
+= error Frame
+= byte 31
+= byte 0d
+= byte 0a
+= byte 30
+= error Lost
+= byte 32
+= none
+= none
+
+can 3
+bus
+send 512
+bus
+bus
+bus
+send 512
+bus
+send 512
+bus
+= quiet
+= buffer 0
+= frame 512 1
+= quiet
+= quiet
+= buffer 0
+= frame 512 2
+= buffer 0
+= frame 512 3
+
+can 4
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+= error Full
+= error Full
+= frame 512 1
+= frame 512 2
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 3
+= frame 512 4
+= buffer 0
+
+port 1 lines 1
+in 30
+look
+in ff
+in 30
+look
+in 30 0a
+in 0a 0d
+look
+look
+look
+in 31 30
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 4
+send 513
+bus
+send 513
+send 513
+bus
+bus
+send 512
+send 512
+bus
+send 513
+send 513
+bus
+bus
+bus
+bus
+bus
+bus
+send 513
+send 512
+= buffer 0
+= frame 513 1
+= buffer 0
+= buffer 1
+= frame 513 2
+= frame 513 3
+= buffer 0
+= buffer 1
+= frame 512 4
+= buffer 0
+= buffer 2
+= frame 512 5
+= frame 513 6
+= frame 513 7
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+
+size 11492us 9600 11 2% 8
+= at least 19
+
+can 3
+bus
+bus
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+bus
+bus
+send 512
+send 512
+bus
+bus
+bus
+bus
+bus
+bus
+bus
+send 512
+send 512
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= error Full
+= frame 512 2
+= frame 512 3
+= buffer 0
+= buffer 1
+= frame 512 5
+= frame 512 6
+= quiet
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+
+can 3
+send 514
+send 514
+send 512
+send 513
+bus
+send 513
+send 512
+send 514
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 3
+= buffer 2
+= error Full
+= error Full
+
+port 8 pauses 4
+in pause 30 0a 32 32
+look
+in 0a
+look
+look
+in 0a 31 ff 30 0a 31 0a
+look
+look
+in 31 31 30 30 pause pause 32
+look
+look
+in 32 pause 30 Parity pause 32
+in 32 30 31 32 31 ff
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+= error TooLong
+= none
+= line 32 32
+= none
+= none
+= none
+
+port 1 lines 1
+in 30
+look
+look
+in 32
+look
+in 0a
+look
+look
+in 31 31
+look
+look
+in 0a
+look
+look
+in 0a
+look
+in 0a 32
+look
+in 0a 32
+in 0d 0a
+look
+look
+= none
+= none
+= none
+= error Lost
+= none
+= none
+= none
+= error Lost
+= none
+= line
+= line
+= none
+= none
+
+size 0us 1000000 12 2.5% 255
+= at least 256
+
+can 3
+send 513
+send 514
+bus
+send 513
+send 513
+bus
+= buffer 0
+= buffer 1
+= frame 513 1
+= buffer 0
+= buffer 2
+= frame 513 3
+
+can 3
+send 513
+send 513
+send 512
+send 513
+send 512
+send 512
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= error Full
+= error Full
+= frame 512 3
+
+size 1000us 420000 10 2% 8
+= at least 51
+
+port 8 pauses 3
+in 31 0a ff 0a 31
+look
+in 31 31 0a 32 32 31
+look
+look
+look
+in pause
+look
+look
+in 0a pause pause 0a
+look
+look
+look
+look
+look
+in 32 pause 32 pause pause pause 32 32 0a
+in pause 32 32 31
+look
+in pause ff pause 31
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= error TooLong
+= none
+= line 0a
+= none
+= none
+= none
+= none
+= line 0a 32
+= line 32
+= line 32 32 0a
+= error Lost
+= line ff
+
+can 3
+send 513
+send 512
+send 513
+bus
+send 513
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 2
+= error Full
+= buffer 1
+
+can 2
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 1
+= frame 512 2
+
+can 3
+send 512
+send 514
+send 513
+bus
+bus
+bus
+bus
+send 513
+bus
+send 513
+bus
+send 513
+bus
+bus
+send 514
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= frame 513 3
+= frame 514 2
+= quiet
+= buffer 0
+= frame 513 4
+= buffer 0
+= frame 513 5
+= buffer 0
+= frame 513 6
+= quiet
+= buffer 0
+
+port 2 lines 1
+in ff 0a
+look
+look
+in ff ff 30
+look
+look
+in 32 31 32
+look
+look
+= line ff
+= none
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in pause ff 0a
+look
+in 0d 0a ff pause
+look
+look
+look
+look
+= line ff
+= line
+= none
+= none
+= none
+
+port 3 lines 2
+in 0d 0a 32 31 Frame
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= none
+
+port 2 lines 1
+in 0d 0d 0a 30
+in pause
+look
+look
+in 0d 0a 0d 0a 0d 0a
+look
+look
+= line
+= line
+= none
+= none
+
+port 64 pauses 2
+in pause 31 30 ff 31 0a pause 32 32 31 30
+look
+look
+in 30 31 0a 31 0a 31 32 0a 30 pause 31
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= error TooLong
+= none
+= error TooLong
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+bus
+bus
+send 512
+send 512
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 2
+= frame 512 3
+= frame 512 4
+= quiet
+= buffer 0
+= buffer 1
+
+can 1
+bus
+send 512
+bus
+send 513
+send 513
+send 513
+bus
+bus
+send 512
+bus
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= error Full
+= error Full
+= frame 513 2
+= quiet
+= buffer 0
+= frame 512 5
+
+can 3
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= frame 512 2
+= error Full
+
+port 3 lines 1
+in pause 0a
+look
+look
+in 0d 0a 30 0a 0d
+look
+in 0a
+look
+look
+in ff
+look
+look
+in 30
+look
+look
+look
+= line
+= none
+= line
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 2
+bus
+bus
+bus
+bus
+send 512
+send 512
+bus
+send 512
+bus
+bus
+send 513
+send 513
+send 512
+bus
+bus
+send 513
+send 513
+bus
+send 512
+send 512
+bus
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= frame 512 2
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= frame 513 4
+= frame 513 5
+= buffer 0
+= buffer 1
+= frame 513 7
+= buffer 0
+= error Full
+= frame 512 9
+
+port 64 lines 3
+in 32
+in 30 0a 0d Lost 0a 0d 0a 30 pause ff 0a 30 0a 31
+look
+look
+look
+look
+look
+look
+= line 32 30
+= line
+= error Lost
+= line
+= line 30 ff
+= line 30
+
+can 8
+send 512
+bus
+bus
+send 512
+send 512
+bus
+send 512
+bus
+bus
+bus
+bus
+bus
+= buffer 0
+= frame 512 1
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 2
+= error Full
+= frame 512 3
+= quiet
+= quiet
+= quiet
+= quiet
+
+port 3 lines 2
+in 0a
+look
+look
+look
+in 31
+look
+in ff ff 0d 0a 32
+look
+in 0d 0a
+look
+in 0a 31 30
+look
+look
+look
+look
+in 0d 0a 32 30 30
+look
+look
+= line
+= none
+= none
+= none
+= none
+= error TooLong
+= line
+= none
+= none
+= none
+= error Lost
+= none
+
+port 64 pauses 1
+in pause pause pause ff 0a 0a pause 30 0a
+look
+look
+look
+in ff 31 31 ff 32
+look
+in pause ff pause 31 31 31 pause 0a 31 pause 31 31 ff
+in 30 31 32 pause pause
+look
+in pause ff pause 30 30 32 ff
+in 31 ff 31 pause pause ff 30 pause 30
+in 32 30 32 0a 0a 31 ff 30 32 30 pause pause 30
+look
+look
+look
+look
+look
+look
+= error TooLong
+= none
+= none
+= none
+= error TooLong
+= line ff
+= error TooLong
+= error TooLong
+= error TooLong
+= line ff
+= error TooLong
+
+port 2 read
+in 0d
+look
+look
+in 0a 0d 0a Lost
+look
+look
+look
+look
+look
+look
+= byte 0d
+= none
+= byte 0a
+= byte 0d
+= error Lost
+= none
+= none
+= none
+
+size 0us 420000 11 3.7% 8
+= at least 9
+
+can 3
+bus
+send 514
+send 512
+send 514
+send 514
+bus
+bus
+send 514
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 2
+= frame 514 1
+= error Full
+
+port 4 lines 1
+in 30 pause
+look
+look
+look
+in 31 0d 0a 0d
+look
+look
+= none
+= none
+= none
+= error TooLong
+= none
+
+can 8
+send 513
+bus
+send 512
+bus
+send 513
+send 512
+bus
+send 512
+send 513
+bus
+= buffer 0
+= frame 513 1
+= buffer 0
+= frame 512 2
+= buffer 0
+= buffer 1
+= frame 512 4
+= buffer 1
+= buffer 2
+= frame 512 5
+
+port 1 pauses 1
+in 32
+in 32 pause
+look
+in pause pause
+look
+in 31 pause
+in ff 30
+look
+in pause
+look
+in 0a
+look
+look
+look
+look
+look
+look
+look
+look
+= error Lost
+= none
+= line 31
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+size 3519us 1000000 12 2.5% 255
+= at least 556
+
+size 5000us 9600 12 2% 1
+= at least 6
+
+port 2 read
+in ff
+look
+in 0d 32 0d
+look
+in 30 32
+look
+in 0a ff
+in 30 Parity 0a
+look
+look
+look
+look
+in 0a
+look
+in 0a 0a
+look
+look
+= byte ff
+= byte 0d
+= byte 32
+= error Lost
+= byte 0a
+= none
+= none
+= byte 0a
+= byte 0a
+= byte 0a
+
+can 1
+send 513
+send 512
+send 513
+bus
+send 513
+send 513
+bus
+send 512
+send 513
+= buffer 0
+= error Full
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= frame 513 4
+= buffer 0
+= error Full
+
+port 1 read
+in 0d 0a 0d 0a
+look
+look
+look
+look
+look
+look
+look
+= byte 0d
+= error Lost
+= none
+= none
+= none
+= none
+= none
+
+can 1
+send 513
+send 513
+bus
+send 512
+send 513
+bus
+send 514
+send 513
+bus
+bus
+send 514
+= buffer 0
+= error Full
+= frame 513 1
+= buffer 0
+= error Full
+= frame 512 3
+= buffer 0
+= error Full
+= frame 514 5
+= quiet
+= buffer 0
+
+can 4
+send 513
+bus
+bus
+send 513
+send 513
+send 513
+bus
+send 513
+send 513
+send 512
+send 512
+send 513
+send 513
+send 513
+send 513
+= buffer 0
+= frame 513 1
+= quiet
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 513 2
+= error Full
+= error Full
+= buffer 0
+= buffer 3
+= error Full
+= error Full
+= error Full
+= error Full
+
+can 8
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= frame 512 1
+= frame 512 2
+= error Full
+= error Full
+
+port 4 pauses 1
+in Parity Lost Frame Parity 31
+look
+in ff Lost Frame pause
+look
+look
+look
+in 30 Lost
+look
+in pause Parity
+look
+look
+in pause 31
+look
+in pause 31 pause 30 pause
+look
+in 31 ff 31
+look
+look
+in Parity 31
+in 31 30 pause
+look
+= none
+= error Parity
+= none
+= none
+= none
+= error Lost
+= none
+= error Parity
+= line 31
+= line 31
+= line 30
+= error TooLong
+
+can 8
+send 512
+bus
+send 514
+bus
+send 514
+send 514
+bus
+send 513
+send 514
+send 513
+send 512
+send 512
+bus
+bus
+send 513
+bus
+bus
+bus
+bus
+send 514
+bus
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 514 2
+= buffer 0
+= buffer 1
+= frame 514 3
+= buffer 0
+= buffer 2
+= buffer 3
+= buffer 4
+= buffer 5
+= frame 512 8
+= frame 512 9
+= buffer 4
+= frame 513 5
+= frame 513 7
+= frame 513 10
+= frame 514 4
+= error Full
+= frame 514 6
+
+port 3 read
+in 0a
+look
+in 31 0a 31
+look
+look
+look
+in pause 0a 0a 0d
+look
+look
+look
+in Parity 31
+look
+look
+look
+in 0a Parity 30 pause
+look
+look
+look
+= byte 0a
+= byte 31
+= byte 0a
+= byte 31
+= byte 0a
+= byte 0a
+= byte 0d
+= error Parity
+= byte 31
+= none
+= byte 0a
+= error Parity
+= byte 30
+
+can 2
+bus
+send 513
+send 512
+= quiet
+= buffer 0
+= buffer 1
+
+can 3
+send 512
+send 513
+send 513
+send 513
+bus
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+= frame 512 1
+
+can 4
+send 512
+bus
+send 512
+bus
+send 512
+send 512
+bus
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 512 2
+= buffer 0
+= buffer 1
+= frame 512 3
+= frame 512 4
+= buffer 0
+= buffer 1
+= frame 512 5
+= error Full
+= error Full
+= error Full
+= error Full
+
+size 1000us 1200 12 2.5% 255
+= at least 256
+
+can 3
+send 512
+send 512
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+
+can 3
+bus
+bus
+send 513
+bus
+send 513
+bus
+= quiet
+= quiet
+= buffer 0
+= frame 513 1
+= buffer 0
+= frame 513 2
+
+port 8 pauses 4
+in pause pause 30 32 Frame ff Frame
+in Lost Parity pause Parity
+look
+look
+look
+in 0a Lost 30 30 0a pause ff ff
+look
+in 30 ff pause ff ff pause 32 Frame Frame
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= error Frame
+= line ff ff 30 ff
+= line ff ff
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 1
+bus
+send 512
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+bus
+bus
+send 512
+send 512
+= quiet
+= buffer 0
+= error Full
+= error Full
+= frame 512 1
+= buffer 0
+= error Full
+= error Full
+= error Full
+= error Full
+= frame 512 4
+= quiet
+= quiet
+= quiet
+= buffer 0
+= error Full
+
+size 15349us 9600 12 0% 82
+= at least 95
+
+port 64 lines 8
+in 32 30
+look
+in 0d 0a 0a 0a
+in 32 Frame 0d
+look
+look
+look
+look
+in 0d
+look
+look
+in 32 0a 0d ff Lost 30 0a 0a 30 0a
+look
+in 31 31
+look
+look
+= none
+= line 32 30
+= line
+= line
+= error Frame
+= line
+= none
+= line 32
+= line
+= error Lost
+
+size 0us 9600 11 2% 8
+= at least 9
+
+port 8 pauses 2
+in Lost pause pause 30 Frame ff 31 31 30
+look
+look
+look
+look
+look
+= none
+= none
+= none
+= none
+= none
+
+port 8 pauses 4
+in 0a 30 30 pause 32 pause
+look
+in ff pause pause 31
+in 31 0a pause 0a 32 pause pause
+look
+look
+look
+look
+look
+look
+look
+look
+in 32 31 31 ff 0a 0a
+look
+look
+look
+look
+= line 0a 30 30
+= line 32
+= line ff
+= line 31 31 0a
+= line 0a 32
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 4
+bus
+send 512
+send 512
+bus
+send 514
+bus
+send 514
+send 514
+bus
+bus
+send 512
+send 514
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= buffer 0
+= frame 512 2
+= buffer 1
+= buffer 2
+= frame 514 3
+= frame 514 4
+= buffer 0
+= error Full
+
+port 64 lines 32
+in 0a 31 32
+look
+in ff 0a 32 31 31 ff 0a 0a
+in Parity Frame Frame 0a ff 31 30 0a
+look
+look
+look
+look
+look
+look
+look
+look
+look
+in 30 0a 0a 0a ff 32
+look
+look
+= line
+= line 31 32 ff
+= line 32 31 31 ff
+= line
+= error Parity
+= line ff 31 30
+= none
+= none
+= none
+= none
+= line 30
+= line
+
+port 4 lines 2
+in Parity pause 0d 0a 0a 32
+in 31 Frame 0a 31 Parity
+in pause
+look
+in Parity 31 ff
+in 30 30 0a
+in pause 30 Lost pause Lost
+look
+look
+in pause Lost ff Parity
+in 0d 0a ff 30
+look
+look
+in ff ff
+look
+look
+look
+in Parity 31 32 ff Frame
+look
+look
+look
+= none
+= none
+= none
+= error Parity
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+bus
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= buffer 1
+= frame 512 2
+= error Full
+= error Full
+= error Full
+= frame 512 3
+= quiet
+= buffer 0
+= frame 512 7
+= buffer 0
+= buffer 1
+= frame 512 8
+= error Full
+= error Full
+= frame 512 9
+= buffer 0
+= buffer 1
+
+can 4
+bus
+bus
+send 512
+bus
+send 513
+send 514
+send 514
+send 513
+send 514
+bus
+send 514
+send 513
+send 512
+= quiet
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= buffer 1
+= buffer 2
+= buffer 3
+= error Full
+= frame 513 2
+= error Full
+= error Full
+= buffer 0
+
+port 2 lines 1
+in 0d 30
+look
+in ff
+look
+in 31 32
+look
+look
+in 32 30 0d 0a
+look
+look
+look
+look
+look
+in 30 0d 0a
+look
+in 32
+in ff 0a
+look
+look
+look
+look
+look
+look
+= line
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= error TooLong
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 3
+send 512
+send 512
+send 512
+send 512
+= buffer 0
+= buffer 1
+= buffer 2
+= error Full
+
+can 3
+send 512
+send 512
+bus
+send 512
+send 512
+send 512
+bus
+bus
+send 512
+bus
+bus
+bus
+bus
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= error Full
+= error Full
+= frame 512 2
+= quiet
+= buffer 0
+= frame 512 6
+= quiet
+= quiet
+= quiet
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 7
+= error Full
+= error Full
+= frame 512 8
+= buffer 0
+
+port 8 lines 4
+in 0a Lost 0d 0a 32 0d 0a 32 ff 31 30
+look
+in Parity 0d 0a 0d ff 0d 0a 0a 0a ff
+look
+in 31 32 0a Lost 32 31 Parity
+look
+look
+in 32 pause 31 Parity Lost 30
+look
+in 31 pause ff 31 pause Lost Parity Frame
+look
+look
+in 30 Parity 0d 32 30 Parity 31 30
+look
+look
+look
+look
+look
+look
+= line
+= none
+= error Lost
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+= none
+
+can 2
+send 512
+send 512
+bus
+send 512
+bus
+bus
+send 512
+send 512
+send 512
+send 512
+send 512
+bus
+bus
+bus
+send 512
+bus
+send 512
+bus
+bus
+= buffer 0
+= buffer 1
+= frame 512 1
+= error Full
+= frame 512 2
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= frame 512 4
+= frame 512 5
+= quiet
+= buffer 0
+= frame 512 9
+= buffer 0
+= frame 512 10
+= quiet
+
+can 3
+bus
+send 512
+send 512
+bus
+bus
+send 512
+bus
+send 512
+send 512
+bus
+send 512
+send 512
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 1
+= frame 512 2
+= buffer 0
+= frame 512 3
+= buffer 0
+= buffer 1
+= frame 512 4
+= error Full
+= error Full
+
+port 1 lines 1
+in 0a
+in 0a 0d 0a
+look
+look
+look
+in 32 0d 0a
+look
+look
+in 0d
+look
+look
+= line
+= none
+= none
+= none
+= none
+= error Lost
+= none
+
+can 2
+bus
+send 512
+bus
+send 512
+bus
+bus
+bus
+bus
+send 512
+bus
+bus
+send 512
+send 512
+bus
+bus
+= quiet
+= buffer 0
+= frame 512 1
+= buffer 0
+= frame 512 2
+= quiet
+= quiet
+= quiet
+= buffer 0
+= frame 512 3
+= quiet
+= buffer 0
+= buffer 1
+= frame 512 4
+= frame 512 5
+
+port 4 read
+in 30 0d 0a 0a
+look
+in 31
+look
+look
+look
+look
+look
+look
+= byte 30
+= byte 0d
+= byte 0a
+= byte 0a
+= byte 31
+= none
+= none
+
+can 2
+send 513
+bus
+bus
+send 513
+send 513
+send 513
+send 513
+send 512
+bus
+= buffer 0
+= frame 513 1
+= quiet
+= buffer 0
+= buffer 1
+= error Full
+= error Full
+= error Full
+= frame 513 2

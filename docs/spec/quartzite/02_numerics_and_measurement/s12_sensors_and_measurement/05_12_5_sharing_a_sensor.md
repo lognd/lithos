@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [9a. Readings: converters and sensors](../../1.0/09a_readings.md) goes before this text.
+
 One task owns the sensor and publishes its latest reading into a `shared`; it is an ordinary run line:
 
 ```quartzite

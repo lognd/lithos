@@ -6,5 +6,5 @@ slug = "reset_value_invalid"
 stage = 0
 emitter = "quartzite"
 tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/01_stage_0.md"
+section = "quartzite/1.0/16_fact_files.md"
 message_contains = []

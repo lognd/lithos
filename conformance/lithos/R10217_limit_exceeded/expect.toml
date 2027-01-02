@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R10217"
+slug = "limit_exceeded"
+stage = 1
+emitter = "kernel(syntax)"
+tier = "v0"
+section = "quartzite/1.0/22b_installing_and_later_releases.md"
+message_contains = []

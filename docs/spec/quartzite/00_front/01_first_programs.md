@@ -143,11 +143,11 @@ watchdog board.iwdg every 250ms startup 100ms { watch blink; }
 | Line | What it decides | Without it, outside bringup |
 | --- | --- | --- |
 | `task.deadline: period` | each periodic task must finish before its next release (20.1) | `Q37209 decision_task_deadline_missing` |
-| `startup.identity: ..` | whether startup checks that this image is on this board revision (16.2); a board with no identity strap admits only the `unchecked` waiver | `Q07216 decision_startup_identity_missing` |
+| `startup.identity: ..` | whether startup checks that this image is on this board revision (16.2); a board with no identity strap admits only the `unchecked` waiver | `Q07216 startup_identity_undecided` |
 | `waivers: 1` | the ceiling on counted waivers; every `assumed(..)` is one (27.4) | the waiver is refused. The root manifest must allow it too: `[policy] waivers = 1` or more in `lithos.toml`, else `M00128 policy_exceeds_workspace` ([lithos 10.2](../../lithos/10_tools/10_2_magnetite.md)) |
 | `runtime { ..board.runtime }` | what the generated runtime may consume: tick timer, dispatch vectors, budget timer, stack, startup init, idle, panic policy (20.4). The spread takes the record the part profile ships; G.0c in Appendix G writes every entry out | `Q34401 runtime_entry_missing`, one per entry |
-| `let cause = board.reset_cause;` | the reset cause is read, not ignored (16.2) | `Q37203 decision_reset_cause_unread` |
-| `watchdog board.iwdg ..` | the watchdog, and which tasks must report alive; the kick is generated (21.4) | `Q37202 decision_watchdog_missing` |
+| `let cause = board.reset_cause;` | the reset cause is read, not ignored (16.2) | `Q37203 reset_cause_unread` |
+| `watchdog board.iwdg ..` | the watchdog, and which tasks must report alive; the kick is generated (21.4) | `Q37202 watchdog_missing` |
 | `pins.unused: pull_down` (policy) | what unconnected MCU pins are set to (16.2); not needed here, the board says `unused u2: analog;` | `Q07104 fact_unused_pin_policy_missing` |
 
 `every 250ms` on the `watchdog` line is the watchdog kick period and `startup 100ms` is the time the watchdog allows from reset to the first kick (21.4).
@@ -221,18 +221,18 @@ Codes a first program meets (each message carries its fix):
 | `Q25802 fallible_used_as_plain` | a `T!E` used as a `T`; add `catch` or `try` |
 | `Q34018 context_resource_not_parameter` | a task names `board.x` or a `shared` directly; pass it as a parameter |
 | `Q43001 claimed_twice`, `Q43005 linear_value_used_twice` | one pin, timer or handle used by two owners |
-| `R25610 stateful_mode_on_var` | a store mode on a `var`; write `static` |
-| `Q25613 store_mode_feed_spelling` | `=` into a `hyst` (or `.feed` into a `debounce`) |
-| `Q07203 decision_input_bounce_missing`, `Q25608 debounce_below_bounce` | no bounce bound for a switch; a debounce shorter than it |
-| `Q27211 decision_hyst_trip_tolerance_missing` | a `hyst` on a bounded reading with no `trip_within:` |
+| `R25610 mode_needs_static` | a store mode on a `var`; write `static` |
+| `Q25613 hyst_is_fed` | `=` into a `hyst` (or `.feed` into a `debounce`) |
+| `Q07203 bounce_unknown`, `Q25608 debounce_below_bounce` | no bounce bound for a switch; a debounce shorter than it |
+| `Q27211 trip_within_missing` | a `hyst` on a bounded reading with no `trip_within:` |
 | `T20202 commit_point_missing` | a duty write with no `commit at` |
 | `Q25303 sensor_map_rounding_missing` | a `map:` with no named rounding |
 | `Q07202 decision_adc_bandwidth_missing` | a `sense` claim with no `bandwidth:` (defaulted under bringup) |
-| `Q07101 fact_pin_polarity_missing`, `Q07102 fact_pin_initial_missing`, `Q07103 fact_pin_safe_missing` | the board lacks a pin fact the program relies on |
+| `Q07101 pin_use_missing`, `Q07102 fact_pin_initial_missing`, `Q07103 fact_pin_safe_missing` | the board lacks a pin fact the program relies on |
 | `Q03501 pin_role_unavailable` | the pin cannot do what the claim asks |
 | `Q34001 effect_waits_in_interrupt` | a handler waits (a `print`, a bus read) |
 | `Q34501 rta_deadline_miss` | the schedule does not fit; the message prints the three largest terms and their source (21.3) |
 | `Q25209 condition_not_bool`, `R25218 bare_int_to_port` | an integer where a `bool` or a quantity is wanted |
-| `Q37202 decision_watchdog_missing`, `Q37203 decision_reset_cause_unread`, `Q07216 decision_startup_identity_missing` | open decisions; report lines under bringup |
+| `Q37202 watchdog_missing`, `Q37203 reset_cause_unread`, `Q07216 startup_identity_undecided` | open decisions; report lines under bringup |
 | `Q10002 bringup_at_release` | a release build of a bringup program |
 | `Q10001 tier_construct_not_in_tier` | a construct of a later tier; the message names the 31.1 row and its v0 rule |

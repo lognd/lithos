@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50402_supply_pin_unfed__in_module/
+schema = 1
+code = "C50402"
+slug = "supply_pin_unfed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:31"
+message_contains = ["vdd", "ch.c"]
+witness = { pin = "vdd", part = "ch.c" }
+[accept]
+allow = []

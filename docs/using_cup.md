@@ -27,25 +27,25 @@ cup check [<board>] [--workspace <dir>] [--deny-unchecked]
 |---|---|
 | `check` | the only verb built: reads the boards of the workspace, forms each netlist and writes it |
 | `<board>` | check only the board of that name: the name after `board` in the `.cup` file (`sensor_board`), not the `sensor_board@b` printed in the output, where `@b` is the revision; with none, every board of every member is checked |
-| `--workspace <dir>` | the workspace to read, instead of the one around the current directory; written twice, the last value is used and nothing is said; the value is the next word (`--workspace ws`, not `--workspace=ws`), and the `=` form or a missing value is `M00104 argument_unresolved` |
+| `--workspace <dir>` | the workspace to read, instead of the one around the current directory; written twice, the last value is used and nothing is said; the value is the next word (`--workspace ws`, not `--workspace=ws`), and the `=` form or a missing value is `M00104 word_unknown` |
 | `--deny-unchecked` | refuse any board with an item reported unchecked (below); given once |
 
 The workspace is the nearest directory, from the current one upwards, whose `lithos.toml` has a
 `[workspace]` table. Run from anywhere else (the repository root, a directory with no
 `lithos.toml`) or with a `--workspace` that is not one, `cup` and `qz` print `M00125
-manifest_incomplete: missing [workspace]` and exit 1: `cd` into the example, or pass
+project_invalid: missing [workspace]` and exit 1: `cd` into the example, or pass
 `--workspace <dir>`; the directory is where the upward search for the `lithos.toml` starts, and
 `--workspace` takes the next word even if it starts with `--`, so `cup check --workspace --deny-unchecked`
 reads `--deny-unchecked` as the directory and does not set the flag. In your own project, add a `[workspace]` table with `members = [...]` to its `lithos.toml`. A board is a `.cup` file under a member directory; `derived/` and
 directories whose name starts with `.` are not read.
 
-Any other verb, and no verb at all, is refused as `M00104 argument_unresolved`, exit 1. `cup export` is the one
+Any other verb, and no verb at all, is refused as `M00104 word_unknown`, exit 1. `cup export` is the one
 verb that is named and not built: it prints ``cup: not built: the verb `export` `` followed by `  = note: a limit of this toolchain build; the workspace may be valid as written` on stderr, and exits 3.
 The line `check: 0 error, 0 report; exit 3` that follows the `not built` message reads like
 success: exit 3 is not success.
 
 There is no `--help`, `--version` or `--format`; an unknown flag, `--deny-unchecked` written
-twice or a second board name is `M00104 argument_unresolved`.
+twice or a second board name is `M00104 word_unknown`.
 
 ## What a run prints
 
@@ -98,7 +98,7 @@ A board can also print these on stderr:
   committed copy of the netlist exists under `derived/`.
 
 What cup does check today is the structure of the board: a name that does not resolve, a pin
-used as a peripheral signal that is not an alternate function of that pin (`C52201 af_illegal`),
+used as a peripheral signal that is not an alternate function of that pin (`C52201 pin_function_missing`),
 an unconnected pin (`C50101 unconnected_pin`) and the other refusals of the [code
 registry](spec/CODES.md). A refusal prints the diagnostic (code, slug, message, place) on stdout
 and exit 1.
@@ -118,7 +118,7 @@ model](spec/cuprite/7_3_board_model.md) and the [obligations](spec/cuprite/7_5_e
 
 Without the flag the lists above never change the exit code. With it (decision
 [N14-L502](spec/DECISIONS.md#n14-l502)), every board that reports an unchecked item is refused
-as `M00129 unchecked_denied`, exit 1, naming the board and each item, `erc:E<n> unproved`
+as `M00129 open_row_denied`, exit 1, naming the board and each item, `erc:E<n> unproved`
 included. While any `erc` row has no running code it is among the items, so on this build
 `cup check --deny-unchecked` refuses every board and writes nothing. It is for a future build in which the list can be empty;
 do not put it in a script yet.
@@ -149,8 +149,8 @@ Statuses 4 and 5 of the [exit classes](spec/lithos/10_tools/10_1_lithos_cli.md) 
 `crates/cuprite/cup/tests/cli.rs` runs `cup` on throwaway workspaces: the verbs and flags, the exit
 classes, `--deny-unchecked`, a refused run leaving no netlist, and `--workspace` taking the next word.
 The conformance cases with programs are `conformance/cuprite/C50101_unconnected_pin`,
-`conformance/cuprite/C52201_af_illegal` and `conformance/lithos/M00104_argument_unresolved`. The cases
-for `M00125 manifest_incomplete`, `M00129 unchecked_denied` and `M00113 toolchain_mismatch` are stubs:
+`conformance/cuprite/C52201_pin_function_missing` and `conformance/lithos/M00104_word_unknown`. The cases
+for `M00125 project_invalid`, `M00129 open_row_denied` and `M00113 newer_release_needed` are stubs:
 the code is reserved and no refuse or accept program exists yet.
 
 ## What is not checked yet

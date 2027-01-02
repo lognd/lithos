@@ -12,7 +12,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 |---|---|---|---|
 | number model (exact, outward-rounded interval, affine `Band`) | regolith | kernel library | |
 | literal grammar (units on every value, `a..=b` closed and `a..b` half-open intervals, `+/- d ~ norm(k sigma)`) | regolith | kernel lexer, shared by every front end; `[a, b]` as an interval is `R10317 bracket_as_interval` | K15 |
-| unit table, prefixes, exact magnitudes, angle exponent, `Sa`, affine temperature, the mechanics kinds `torque`, `stress`, `strain`, `stiffness`, `compliance`, `thermal_resistance`, `thermal_conductance` | `regolith::units` (seeded from cadetta with a provenance line; cadetta is not a dependency) | units module; angle-exponent mismatch `R25314 angle_exponent_mismatch` | K22, K48 |
+| unit table, prefixes, exact magnitudes, angle exponent, `Sa`, affine temperature, the mechanics kinds `torque`, `stress`, `strain`, `stiffness`, `compliance`, `thermal_resistance`, `thermal_conductance` | `regolith::units` (seeded from cadetta with a provenance line; cadetta is not a dependency) | units module; angle-exponent mismatch `R25314 angle_unit_mismatch` | K22, K48 |
 | type spine (representation, dimension, kind, domain, frame, band) | regolith | kernel type checker, run at every `use` site | |
 | numeric profile (pinned bit-exact routines and constants, fluorite's included) | regolith | profile version inside every `request_hash`; build profile inside `LoweringManifest@1` | K1, K72 |
 | RNG (Philox4x32-10 keyed by seed, run, stream) | regolith | kernel library | |

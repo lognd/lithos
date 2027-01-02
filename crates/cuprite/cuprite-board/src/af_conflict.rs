@@ -1,4 +1,4 @@
-//! E-facet `C52202 af_conflict` (cuprite 7.3 `af`): one peripheral signal on two pins, one pin
+//! E-facet `C52202 pin_function_taken` (cuprite 7.3 `af`): one peripheral signal on two pins, one pin
 //! bound to two functions, and a strap on a pad that carries a programmed boot fact.
 
 use std::collections::BTreeMap;

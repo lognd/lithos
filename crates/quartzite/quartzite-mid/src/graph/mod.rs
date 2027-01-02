@@ -31,8 +31,8 @@ pub struct Graph {
 ///
 /// # Errors
 /// [`MidFailure::User`] with `Q34018 context_resource_not_parameter`, the open decisions
-/// `Q37202 decision_watchdog_missing`, `Q37203 decision_reset_cause_unread` and `Q37210
-/// unsupervised_context`, `Q34303 wdt_task_listed_twice`, `Q34401 runtime_entry_missing` (one per
+/// `Q37202 watchdog_missing`, `Q37203 reset_cause_unread` and `Q37210
+/// task_not_watched`, `Q34303 task_watched_twice`, `Q34401 runtime_entry_missing` (one per
 /// entry) and the other stage-3 codes; `MidDefect::Unsupported` naming a construct outside
 /// the subset.
 // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
@@ -483,7 +483,7 @@ fn resources_not_parameters(items: &Items, alias: &str) -> Result<(), MidFailure
     }
 }
 
-/// `Q34123 error_dropped_on_return`, one per handler or arm of a task body that takes an error and
+/// `Q34123 error_dropped`, one per handler or arm of a task body that takes an error and
 /// does nothing (23.1; decisions N14-Q176, N14-M267), in source order.
 ///
 /// Every task with a `run` line is released by a period or an event, so its body is a periodic or
@@ -594,10 +594,10 @@ fn policy_word<'i>(items: &'i Items, key: &str) -> Option<&'i str> {
 
 /// The open decisions of stage 3 (quartzite 16.2, 21.4, 27.5): under `startup.reset_cause:
 /// must_read` (or unset) a program with no top-level `let <x> = board.reset_cause;` is `Q37203
-/// decision_reset_cause_unread`; under `supervision.watchdog: required` (or unset) a program with
-/// an `every` task and no `watchdog` line is `Q37202 decision_watchdog_missing`, with a line each
-/// task that no `watch` names is `Q37210 unsupervised_context`, and a task named twice is
-/// `Q34303 wdt_task_listed_twice`. A relaxed entry is a counted waiver checked at stage 1.
+/// reset_cause_unread`; under `supervision.watchdog: required` (or unset) a program with
+/// an `every` task and no `watchdog` line is `Q37202 watchdog_missing`, with a line each
+/// task that no `watch` names is `Q37210 task_not_watched`, and a task named twice is
+/// `Q34303 task_watched_twice`. A relaxed entry is a counted waiver checked at stage 1.
 fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
     let mut ds = Vec::new();
     let must_read = policy_word(items, "startup.reset_cause").is_none_or(|w| w == "must_read");

@@ -26,7 +26,7 @@ check: 0 error, 0 report; exit 0
 
 `cup check` forms the netlist and checks that every `pin as periph.sig` is an alternate function of
 that pin in the MCU facet (changing `mcu.pa5 as spi1.sck` to `spi1.mosi` gives
-`C52201 af_illegal ... --> board/quad_fc.cup:98:31`, exit 1). The electrical rules still without code (the `erc:E<n>` rows), the
+`C52201 pin_function_missing ... --> board/quad_fc.cup:98:31`, exit 1). The electrical rules still without code (the `erc:E<n>` rows), the
 `require` rows (power budgets, I2C rise time, part temperature), test points, the mechanical
 outline and the parasitics are not run, so none of those lines is checked.
 

@@ -1,0 +1,3536 @@
+# the chip ends a print
+op print 2;
+every greet { do print; }
+= ok, greet S=2 o=1
+
+# a task with a deadline: an event needs a limit, and a limit of 5 can last 6 ticks
+event go;
+handler rx { signal go; }
+every ctl { await go; }
+= Q34208 ctl.1
+
+event go;
+handler rx { signal go; }
+every ctl { await go within 5; }
+= ok, ctl S=6 o=1
+
+# and so does a condition
+shared level;
+every set { write level; }
+every ctl { await level; }
+= Q34207 ctl.1
+
+shared level;
+every set { write level; }
+every ctl { await level within 5; }
+= ok, ctl S=6 o=1
+
+# an operation that the chip does not end; one that it ends before the limit
+op answer;
+every ctl { do answer; }
+= Q34208 ctl.1
+
+op answer;
+every ctl { do answer within 5; }
+= ok, ctl S=6 o=1
+
+op print 2;
+every ctl { do print within 5; }
+= ok, ctl S=2 o=1
+
+op print 9;
+every ctl { do print within 5; }
+= ok, ctl S=6 o=1
+
+# the chip is done before the limit can pass: nothing is left by it
+event b;
+op print 2;
+every t { errdefer { signal b; } try do print within 5; }
+background w { await b; }
+= Q34220 w.1
+
+event b;
+op print 2;
+every t { errdefer { signal b; } try do print within 1; }
+background w { await b; }
+= ok, t S=2 o=1, w b
+
+shared want;
+op line 3;
+background c { read want v; do line w within 9; write want w; }
+every r { write want; }
+= ok
+
+shared want;
+op line 3;
+background c { read want v; do line w within 2; write want w; }
+every r { write want; }
+= Q34134 c.3
+
+# at the latest with the limit
+shared want;
+op line 3;
+background c { read want v; do line w within 3; write want w; }
+every r { write want; }
+= ok
+
+shared want;
+op line 3;
+fn get { do line w within 4; }
+background c { read want v; call get; let x w; lock want { write want x; } }
+every r { write want; }
+= ok
+
+event b;
+op print 2;
+background t { if { errdefer { signal b; } try do print within 4; } sleep 1; }
+background w { await b; }
+= Q34220 w.1
+
+event b;
+op print 2;
+fn show { try do print within 3; }
+every t { errdefer { signal b; } try call show; }
+background w { await b; }
+= Q34220 w.1
+
+# a limit around a block can pass at any wait in it, for the time of the work between the waits is not known here
+event ready;
+op print 2;
+background setup { do print within 5; signal ready; loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= ok, show ready
+
+event ready;
+op print 2;
+background setup { within 5 { do print; signal ready; } loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= Q34220 show.1
+
+event ready;
+op print 2;
+background setup { within 1 { do print; signal ready; } loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= Q34220 show.1
+
+event b;
+op print 2;
+every t { loop 3 { if { break; } try do print within 4; } }
+background w { await b; }
+handler h { signal b; }
+= ok, t S=6 o=3, w b
+
+# eight times one tick last sixteen ticks; with a clock that can be 1 percent off each of them lasts three, and the ticks are longer
+every scan { for 8 { sleep 1; } }
+= ok, scan S=16 o=8
+
+tick 99 101;
+every scan { for 8 { sleep 1; } }
+= ok, scan S=24.25 o=8
+
+# a tick that is ten times as fine as the unit
+tick 1000 1000;
+every scan { for 8 { sleep 1; } }
+= ok, scan S=8.80 o=8
+
+# a background task may wait without a limit
+event go;
+handler rx { signal go; }
+background log { await go; }
+= ok, log go
+
+# if somebody signals
+event go;
+background log { await go; }
+= Q34220 log.1
+
+# not itself
+event go;
+background log { signal go; await go; }
+= Q34220 log.2
+
+# a limit is not enough: this wait could only end by its limit
+event go;
+every ctl { await go within 5; }
+= Q34220 ctl.1
+
+# the ring: each waits for the other
+event a b;
+background p { await a; signal b; }
+background q { await b; signal a; }
+= Q34220 p.1, Q34220 q.1
+
+# with a limit in it only the limit keeps the ring going: somebody from outside has to begin
+event a b;
+background p { await a within 9; signal b; }
+background q { await b; signal a; }
+= Q34220 p.1, Q34220 q.1
+
+event a b;
+background p { within 9 { await a; signal b; } }
+background q { await b; signal a; }
+= Q34220 p.2, Q34220 q.1
+
+event a b;
+every p { try await a within 9; signal b; }
+background q { await b; signal a; }
+= Q34220 p.1, Q34220 q.1
+
+# a third one starts it
+event a b;
+every t { signal a; }
+background p { await a; signal b; }
+background q { await b; signal a; }
+= ok, p a, q b
+
+# a request and its answer: who asks signals in front of its wait, and the limit lets it begin again
+event req ans;
+every asks { signal req; await ans within 5; }
+start req gives { signal ans; }
+= ok, asks S=6 o=1
+
+event req ans;
+background asks { signal req; await ans within 5; }
+start req gives { signal ans; }
+= ok
+
+# without a limit a signal that is left out once would hold both for ever
+event req ans;
+background asks { signal req; await ans; }
+start req gives { signal ans; }
+= Q34220 asks.2, Q34220 gives
+
+# asked again and again until the answer comes
+event req ans;
+background asks { signal req; loop { try await ans within 5; sleep 1; } }
+start req gives { signal ans; }
+= ok
+
+# behind a wait that nobody answers nothing comes
+event a b;
+background p { await a; signal b; }
+background q { await b; }
+= Q34220 p.1, Q34220 q.1
+
+# who tells that nothing has come: the wait for `packet` is answered from outside, so its limit may lead to a signal
+event packet lost;
+handler rx { signal packet; }
+every link { within 9 { await packet; leave; } signal lost; }
+background alarm { await lost; }
+= ok, link S=10 o=1, alarm lost
+
+# a signal in front of the endless loop comes once, but this wait comes again and again
+event a b;
+every t { signal a; }
+background p { signal b; loop { await a; } }
+background q { await b; }
+= Q34220 q.1
+
+# in a loop that is left it comes again: the body begins again
+event a b;
+every t { signal a; }
+background p { signal b; loop { await a; if { break; } } }
+background q { await b; }
+= ok, p a, q b
+
+# without the loop too
+event a b;
+every t { signal a; }
+background p { signal b; await a; }
+background q { await b; }
+= ok, p a, q b
+
+# what comes once answers a wait that comes once: two loops that are never left, and `ready` in front of them
+event ready;
+background setup { sleep 3; signal ready; loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= ok, show ready
+
+event ready;
+background setup { sleep 3; signal ready; loop { sleep 1; } }
+background show { await ready within 9; loop { sleep 1; } }
+= ok
+
+# with a second try when the limit passes
+event ready;
+background setup { sleep 3; signal ready; loop { sleep 1; } }
+background show { try await ready within 9; loop { sleep 1; } }
+= ok
+
+# not if an `if` or a way out can skip it
+event ready;
+background setup { if { signal ready; } loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= Q34220 show.1
+
+event ready;
+background setup { if { signal ready; } else { sleep 1; signal ready; } loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= ok, show ready
+
+event ready;
+background setup { within 3 { sleep 1; signal ready; } loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= Q34220 show.1
+
+# not for a second wait, for one that comes again, or if the waiter clears it before
+event ready;
+background setup { signal ready; loop { sleep 1; } }
+background show { await ready; await ready; loop { sleep 1; } }
+= Q34220 show.2
+
+event ready;
+background setup { signal ready; loop { sleep 1; } }
+background show { await ready; if { leave; } loop { sleep 1; } }
+= Q34220 show.1
+
+event ready;
+background setup { signal ready; loop { sleep 1; } }
+background show { loop { await ready; } }
+= Q34220 show.2
+
+event ready;
+background setup { signal ready; loop { sleep 1; } }
+every show { await ready within 5; }
+= Q34220 show.1
+
+event ready;
+background setup { signal ready; loop { sleep 1; } }
+background show { clear ready; await ready; loop { sleep 1; } }
+= Q34220 show.2
+
+# not behind a wait that nobody answers
+event ready go;
+background setup { await go; signal ready; loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= Q34220 setup.1, Q34220 show.1
+
+event ready go;
+handler h { signal go; }
+background setup { await go; signal ready; loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+= ok, setup go, show ready
+
+# a store that comes once answers every wait, for the object keeps it; if nobody else changes the object
+shared ready;
+background setup { write ready; loop { sleep 1; } }
+background show { await ready; loop { await ready; sleep 1; } }
+every ctl { await ready within 2; }
+= ok, show ready, ctl S=3 o=1
+
+shared ready;
+background setup { write ready; loop { sleep 1; } }
+background show { await ready; loop { sleep 1; } }
+background other { if { write ready; } loop { sleep 1; } }
+= Q34220 show.1
+
+# a started task signals only when its event comes
+event e x;
+start e t { signal x; }
+background b { await x; signal e; }
+= Q34220 t, Q34220 b.1
+
+event e x;
+handler h { signal e; }
+start e t { signal x; }
+background b { await x; signal e; }
+= ok, b x
+
+# tasks that start each other in a ring: none of them ever starts
+event a b;
+start a p { signal b; }
+start b q { signal a; }
+= Q34220 p, Q34220 q
+
+event a b;
+every t { signal a; }
+start a p { signal b; }
+start b q { signal a; }
+= ok
+
+# a start that comes once is no start again and again
+event go;
+background setup { signal go; loop { sleep 1; } }
+start go t { }
+= Q34220 t
+
+# a condition over two objects: one of them is enough
+shared x y;
+every t { write y; }
+background b { await x y; }
+= ok, b x+y
+
+# a handler does not wait, and it is a waiter all the same
+event e;
+handler h { await e within 5; }
+every t { signal e; }
+= Q34001 h.1
+
+event e;
+handler h { await e; }
+background b { await e; }
+every t { signal e; }
+= Q34001 h.1, Q34215 b.1 e
+
+op print 2;
+handler h { do print; }
+= Q34001 h.1
+
+# nor does a lock
+shared x;
+op print 2;
+background b { lock x { do print; } }
+= Q34006 b.2
+
+# through a call
+shared x;
+op print 2;
+fn show { do print; }
+background b { lock x { call show; } }
+= Q34006 b.2/show.1
+
+shared x;
+op print 2;
+fn show { do print; }
+background b { lock x { read x; } call show; }
+= ok
+
+# no lock in a lock
+shared x y;
+background b { lock x { lock y { write y; } } sleep 1; }
+= Q34135 b.2
+
+shared x y;
+background b { lock x y { write y; } sleep 1; }
+= ok
+
+# through a call
+shared x y;
+fn f { lock y { write y; } }
+background b { lock x { call f; } sleep 1; }
+= Q34135 b.2/f.1
+
+shared x y;
+fn g { lock y { write y; } }
+fn f { if { call g; } }
+background b { lock x { call f; } sleep 1; }
+= Q34135 b.2/f.2/g.1
+
+shared x;
+background b { lock x { lock x { write x; } } sleep 1; }
+= Q34135 b.2
+
+shared x y;
+handler h { lock x { if { lock y { write y; } } } }
+= Q34135 h.3
+
+# a single store of another object is no lock
+shared x y;
+fn f { write y; }
+background b { lock x { call f; } sleep 1; }
+= ok
+
+# one object twice
+shared x;
+background b { lock x x { write x; } sleep 1; }
+= Q43006 b.1
+
+# and with another object in front
+shared x y;
+background b { lock y x x { write x; } sleep 1; }
+= Q43006 b.1
+
+# a lost update: others count between the read and the store
+shared n;
+every a { read n v; let w v; write n w; }
+handler b { lock n { write n n; } }
+= Q34134 a.3
+
+shared n;
+every a { lock n { write n n; } }
+handler b { lock n { write n n; } }
+= ok
+
+# to take the count and set it to zero is the same mistake: what came meanwhile is gone
+shared n;
+op print 2;
+background show { read n v; do print; write n; }
+handler b { lock n { write n n; } }
+= Q34134 show.3
+
+shared n;
+op print 2;
+background show { lock n { read n v; write n; } do print; }
+handler b { lock n { write n n; } }
+= ok
+
+# to take away what was shown is right as well: the store begins with what the object is now
+shared n;
+op print 2;
+background show { read n v; do print; lock n { write n n v; } }
+handler b { lock n { write n n; } }
+= ok
+
+# nobody else changes it: nothing can be lost
+shared n;
+every a { read n v; write n v; }
+every b { read n; }
+= ok
+
+# the read stands in another lock
+shared n;
+every a { lock n { read n v; } lock n { write n v; } }
+every b { write n; }
+= Q34134 a.4
+
+# the old copy is used in the lock, and a read beside it does not help
+shared n;
+every a { read n v; lock n { read n; write n v; } }
+handler b { lock n { write n n; } }
+= Q34134 a.4
+
+shared n;
+every a { read n v; let w v; let x w; lock n { if { write n x; } } }
+handler b { lock n { write n n; } }
+= Q34134 a.6
+
+shared n;
+fn dec { lock n { read n; write n v; } }
+every a { read n v; call dec; }
+handler b { lock n { write n n; } }
+= Q34134 a.2/dec.3
+
+shared n;
+every a { read n v; lock n { read n w; let x v; write n x; } }
+handler b { lock n { write n n; } }
+= Q34134 a.5
+
+shared n;
+background a { loop { read n v; sleep 1; lock n { read n; if { write n v; } else { write n n; } } } }
+every b { write n; }
+= Q34134 a.7
+
+shared n m;
+every a { read n v; read m w; lock n m { read n; let x v w; write n x; } }
+handler b { lock n { write n n; } }
+= Q34134 a.6
+
+shared n;
+every a { lock n { read n v; } sleep 1; lock n { read n; write n v; } }
+handler b { lock n { write n n; } }
+= Q34134 a.6
+
+shared n;
+every a { read n v; lock n { read n v; write n v; } }
+handler b { lock n { write n n; } }
+= ok
+
+# read again in the lock of the store: it knows what is there
+shared n;
+every a { read n; lock n { read n; write n; } }
+every b { write n; }
+= ok
+
+# the lock of another object holds nobody off
+shared n m;
+every a { lock m { read n v; write n v; } }
+handler b { lock n { write n n; } }
+= Q34134 a.3
+
+shared n m;
+every a { lock n m { read n v; write n v; } }
+handler b { lock n { write n n; } }
+= ok
+
+# the read of the round before stands in a lock that was closed
+shared n;
+every a { loop 2 { lock n { if { read n; } else { write n; } } } }
+every b { write n; }
+= Q34134 a.5
+
+shared n;
+every a { loop 1 { lock n { if { read n; } else { write n; } } } }
+every b { write n; }
+= ok
+
+# all runs of a background body are one release: the same steps with a loop and without
+shared n;
+op print 2;
+background a { loop { write n; sleep 9; read n v; do print; } }
+handler b { lock n { write n n; } }
+= Q34134 a.2
+
+shared n;
+op print 2;
+background a { write n; sleep 9; read n v; do print; }
+handler b { lock n { write n n; } }
+= Q34134 a.1
+
+# in a task with a period each release begins anew
+shared n;
+op print 2;
+every a { write n; sleep 9; read n v; do print; }
+handler b { lock n { write n n; } }
+= ok, a S=12 o=2
+
+# a console shows a setting and stores the line that is typed then: it came in behind a wait, and the last store counts
+shared want;
+op print 2;
+op line;
+background console { loop { read want v; do print; do line w; let x w; write want x; } }
+every radio { write want; }
+= ok, console line
+
+# the line was there before
+shared want;
+op print 2;
+op line;
+background console { do line w; read want v; do print; write want w; }
+every radio { write want; }
+= Q34134 console.4
+
+# when the limit has passed there is no line
+shared want;
+op print 2;
+op line;
+background console { read want v; do print; do line w within 9; write want w; }
+every radio { write want; }
+= Q34134 console.4
+
+shared want;
+op print 2;
+op line;
+background console { read want v; do print; within 9 { do line w; write want w; } }
+every radio { write want; }
+= ok
+
+# typed, but added to the old value
+shared want;
+op line;
+background console { read want v; do line w; let x v w; write want x; }
+every radio { write want; }
+= Q34134 console.4
+
+# from another object, behind a wait; and without one
+shared want got;
+event packet;
+handler rx { write got; signal packet; }
+background follow { read want v; await packet; read got w; write want w; }
+every key { write want; }
+= ok, follow packet
+
+shared want got;
+handler rx { write got; }
+background follow { read want v; read got w; write want w; sleep 1; }
+every key { write want; }
+= Q34134 follow.3
+
+queue q;
+shared want;
+handler rx { push q; }
+background follow { read want v; await q; pop q w; write want w; }
+every key { write want; }
+= ok, follow q
+
+queue q;
+shared want;
+handler rx { push q; }
+background follow { read want v; pop q w; write want w; sleep 1; }
+every key { write want; }
+= Q34134 follow.3
+
+shared want got;
+handler rx { write got; }
+background follow { sleep 1; read want v; read got w; let x w; lock want { write want x; } }
+every key { write want; }
+= Q34134 follow.6
+
+shared want got;
+handler rx { write got; }
+every follow { read want v; if { read got w; } sleep 1; write want w; }
+every key { write want; }
+= Q34134 follow.5
+
+shared want got;
+handler rx { write got; }
+every follow { lock want got { read want v; read got w; } write want w; }
+every key { write want; }
+= Q34134 follow.4
+
+# a condition reads its objects
+shared flag;
+every a { await flag within 3; write flag; }
+every b { write flag; }
+= Q34134 a.2
+
+shared flag;
+every a { await flag within 3; lock flag { read flag; write flag; } }
+every b { write flag; }
+= ok, a S=4 o=1
+
+# an event has one waiter
+event e;
+handler h { signal e; }
+background b { await e; }
+background c { await e; }
+= Q34215 c.1 e
+
+# the task that the event starts is one, and it cannot wait for its own start
+event e;
+handler h { signal e; }
+start e b { }
+background c { await e; }
+= Q34215 c.1 e
+
+event e;
+handler h { signal e; }
+start e b { await e within 5; }
+= Q34215 b.1 e
+
+# two tasks for one event
+event e;
+handler h { signal e; }
+start e b { }
+start e c { }
+= Q33301 c e
+
+# who clears it is one
+event e;
+handler h { signal e; }
+background b { await e; }
+every c { clear e; }
+= Q34215 c.1 e
+
+# in the same context it is none
+event e;
+handler h { signal e; }
+background b { clear e; await e; await e; }
+= ok, b e
+
+# a condition takes nothing: any number may wait for an object
+shared calibrated;
+every cal { write calibrated; }
+background b { await calibrated; }
+background c { await calibrated; }
+every d { await calibrated within 3; }
+= ok, b calibrated, c calibrated, d S=4 o=1
+
+# both ends of a queue may wait
+queue q;
+background fill { await room q; push q; }
+background empty { await q; pop q v; }
+= Q34220 fill.1, Q34220 empty.1
+
+queue q;
+background fill { sleep 1; push q; await room q; }
+every empty { pop q v; }
+background see { await q; }
+= ok, fill room q, see q
+
+queue q;
+every fill { push q; await room q within 3; }
+background empty { await q; pop q v; }
+= ok, fill S=4 o=1, empty q
+
+# to take out is no answer to who waits for a value: the `push` was forgotten
+queue q;
+every take { pop q v; }
+background empty { await q; pop q v; }
+= Q34220 empty.1
+
+# a limit around a block and around a call
+event e;
+handler h { signal e; }
+every t { within 5 { await e; } }
+= ok, t S=6 o=1
+
+event e;
+handler h { signal e; }
+fn f { await e; }
+every t { call f within 5; }
+= ok, t S=6 o=1
+
+event e;
+handler h { signal e; }
+fn f { await e; }
+every t { call f; }
+= Q34208 t.1/f.1
+
+# no limit reaches into a cleanup
+event e;
+handler h { signal e; }
+every t { within 5 { defer { await e; } await e; } }
+= Q34208 t.3
+
+event e;
+handler h { signal e; }
+every t { within 5 { defer { await e within 2; } await e; } }
+= ok, t S=9 o=2
+
+event go stop;
+handler rx { signal go; signal stop; }
+fn fetch { defer { await stop; } await go; }
+every ctl { call fetch within 5; }
+= Q34208 ctl.1/fetch.2
+
+op answer;
+every t { within 5 { defer { do answer; } sleep 1; } }
+= Q34208 t.3
+
+shared x;
+every a { write x; }
+every t { within 5 { defer { await x; } sleep 1; } }
+= Q34207 t.3
+
+# in the background such a cleanup may wait for ever, but no limit around it is long enough then
+event off;
+handler h { signal off; }
+background t { within 6 { defer { await off; } sleep 1; } }
+= Q34248 t.1
+
+# a limit has to leave room for the cleanup, which can last a tick longer than it says
+event e;
+handler h { signal e; }
+every t { within 2 { defer { await e within 2; } await e; } }
+= Q34248 t.1
+
+event e;
+handler h { signal e; }
+every t { within 3 { defer { await e within 2; } await e; } }
+= ok, t S=7 o=2
+
+# the cleanup that was set last runs first
+shared x;
+every t { defer { read x; } defer { write x; } }
+every u { write x; }
+= ok
+
+shared x;
+every t { defer { write x; } defer { read x; } }
+every u { write x; }
+= Q34134 t.2
+
+event a b;
+background t { defer { signal b; } defer { await a; } sleep 1; }
+background w { await b; }
+= Q34220 t.4, Q34220 w.1
+
+event a b;
+background t { defer { await a; } defer { signal b; } sleep 1; }
+background w { await b; }
+= Q34220 t.2, Q34220 w.1
+
+event a b;
+every t { defer { signal b; } defer { await a within 2; } }
+background w { await b; }
+= Q34220 t.4, Q34220 w.1
+
+shared x;
+fn f { defer { write x; } defer { read x; } sleep 1; }
+every t { call f; }
+every u { write x; }
+= Q34134 t.1/f.2
+
+shared x;
+every t { read x v; defer { write x; } defer { lock x { read x; } } }
+every u { write x; }
+= Q34134 t.3
+
+shared x;
+op line;
+background t { read x v; defer { write x w; } defer { do line w; } sleep 1; }
+every u { write x; }
+= ok, t line
+
+shared x;
+op line;
+background t { read x v; defer { do line w; } defer { write x w; } sleep 1; }
+every u { write x; }
+= Q34134 t.5
+
+# `errdefer` runs only when an error or a limit leaves the block: this body cannot fail
+event a;
+background p { errdefer { signal a; } sleep 1; }
+background q { await a; }
+= Q34220 q.1
+
+event a;
+background p { errdefer { signal a; } sleep 1; if { fail; } }
+background q { await a; }
+= ok, q a
+
+event a;
+op u;
+background p { within 3 { errdefer { signal a; } do u; } }
+background q { await a; }
+= ok, q a
+
+event a;
+op u;
+background p { errdefer { signal a; } sleep 1; if { leave; } do u; }
+background q { await a; }
+= Q34220 q.1
+
+# a function that returns goes back to who called it; one that fails too, but for `try`
+event go b;
+handler h { signal go; }
+fn f { if { leave; } }
+every t { call f; await go within 5; signal b; }
+background w { await b; }
+= ok, t S=6 o=1, w b
+
+event b;
+fn f { fail; }
+every t { call f; signal b; }
+background w { await b; }
+= ok, w b
+
+event b;
+fn f { fail; }
+every t { try call f; signal b; }
+background w { await b; }
+= Q34220 w.1
+
+event b;
+fn f { if { fail; } }
+every t { try call f; signal b; }
+background w { await b; }
+= ok, w b
+
+event b;
+op u;
+every t { within 5 { try do u within 3; signal b; } }
+background w { await b; }
+= ok, t S=4 o=1, w b
+
+# what is begun goes on to its end: an erase is a transaction of its memory
+op erase 25 whole memory;
+every t { do erase within 30; }
+= ok, t S=25 o=0 H=25
+
+op erase 25 whole memory;
+every t { do erase within 20; }
+= Q34248 t.1
+
+op erase 25 whole memory;
+fn renew { do erase; }
+every t { call renew within 20; }
+= Q34248 t.1
+
+# a limit is judged by the time that is written: 25 is too short for 26, though it can last 26 ticks
+op erase 26 whole memory;
+every t { within 25 { do erase; } }
+= Q34248 t.1
+
+op erase 25 whole memory;
+every t { within 25 { do erase; } }
+= ok, t S=25 o=0 H=25
+
+# the limit passes at 31 at the latest, or the erase has begun just before
+op erase 25 whole memory;
+event e;
+handler h { signal e; }
+every t { within 30 { await e; do erase; } }
+= ok, t S=56 o=1 H=25
+
+# the last of them can begin just before the limit
+op erase 25 whole memory;
+event e;
+handler h { signal e; }
+every t { await e within 40; within 26 { do erase; do erase; } }
+= Q34248 t.2
+
+op store 4 whole;
+op answer;
+fn save { do answer; do store; }
+every t { call save within 8; }
+= ok, t S=13 o=2
+
+# an inner limit has passed on what it could not stop
+op store 4 whole;
+event e;
+handler h { signal e; }
+every t { within 10 { within 6 { await e; do store; } await e; } }
+= ok, t S=15 o=3
+
+op store 4 whole;
+every t { within 9 { loop 3 { do store; } } }
+= Q34248 t.1
+
+op store 4 whole;
+event e;
+handler h { signal e; }
+every t { within 5 { if { do store; } else { await e; } await e; } }
+= ok, t S=10 o=2
+
+# all the work under a limit that goes on to its end counts together
+op store 4 whole;
+every t { within 7 { do store; do store; } }
+= Q34248 t.1
+
+op store 4 whole;
+every t { within 8 { do store; do store; } }
+= ok, t S=8 o=2
+
+op store 4 whole;
+fn save { do store; do store; }
+every t { call save within 6; }
+= Q34248 t.1
+
+op store 4 whole;
+event e;
+handler h { signal e; }
+every t { within 8 { do store; await e; do store; } }
+= ok, t S=17 o=3
+
+op store 4 whole;
+event e;
+handler h { signal e; }
+every t { within 8 { if { do store; } defer { do store; } await e; loop 2 { do store; } } }
+= Q34248 t.1
+
+op store 4 whole;
+event e;
+handler h { signal e; }
+every t { within 16 { if { do store; } defer { do store; } await e; loop 2 { do store; } } }
+= ok, t S=33 o=5
+
+op store 4 whole;
+event e a;
+handler h { signal e; signal a; }
+background b { within 9 { do store; await e; signal a; } }
+= ok
+
+# each limit around it has to be long enough, not only the innermost
+op erase 25 whole memory;
+every t { within 20 { do erase within 30; } }
+= Q34248 t.1
+
+op erase 25 whole memory;
+every t { within 30 { do erase within 26; } }
+= ok, t S=25 o=0 H=25
+
+op erase 25 whole memory;
+every t { within 20 { within 30 { do erase; } } }
+= Q34248 t.1
+
+op erase 25 whole memory;
+fn renew { do erase within 30; }
+every t { call renew within 20; }
+= Q34248 t.1
+
+op erase 25 whole memory;
+fn renew { within 30 { do erase; } }
+every t { within 40 { call renew within 20; } }
+= Q34248 t.2
+
+every t { within 3 { within 6 { defer { sleep 4; } sleep 1; } } }
+= Q34248 t.1
+
+every t { within 6 { within 4 { defer { sleep 4; } sleep 1; } } }
+= Q34248 t.2
+
+every t { within 6 { within 5 { defer { sleep 4; } sleep 1; } } }
+= ok, t S=7 o=2
+
+# waits under one limit are counted together
+event e;
+handler h { signal e; }
+every t { within 5 { await e; await e; await e; } sleep 2; }
+= ok, t S=9 o=4
+
+event e;
+handler h { signal e; }
+every t { await e within 5; await e within 5; await e within 5; sleep 2; }
+= ok, t S=21 o=4
+
+# the longest way through an `if`, the rounds of a loop
+op print 2;
+op answer;
+every t { if { do print; } else { do answer within 7; } loop 3 { sleep 1; } }
+= ok, t S=14 o=4
+
+# the longest time and the most waits may lie on two ways
+op print 2;
+every t { if { sleep 9; } else { do print; do print; } }
+= ok, t S=10 o=2
+
+# time in transactions counts for itself; a limit cuts it as well
+op log 3 memory;
+op print 2;
+every t { do log; do print; do log within 1; }
+= ok, t S=7 o=1 H=5
+
+op log 9 memory;
+every t { within 1 { do log; } }
+= ok, t S=2 o=0 H=2
+
+op log 9 memory;
+op answer;
+every t { within 5 { do answer; do log; } }
+= ok, t S=6 o=1 H=6
+
+op log 9 memory;
+op print 2;
+every t { within 3 { do print; do log; } do log within 2; }
+= ok, t S=7 o=1 H=7
+
+# a limit ends the wait for a memory on a bus, not that for an erase
+event b;
+op log 9 memory;
+every t { within 5 { do log; leave; } signal b; }
+background w { await b; }
+= ok, t S=6 o=0 H=6, w b
+
+# every round of a background task has a wait
+event e;
+handler h { signal e; }
+background b { if { await e; } }
+= Q34240 b
+
+event e;
+handler h { signal e; }
+background b { if { await e; } else { sleep 1; } }
+= ok, b e
+
+background b { defer { sleep 1; } }
+= ok
+
+# eight lamps one after the other: a `for` has its rounds, a loop with a bound may have none
+background chaser { for 8 { sleep 1; } }
+= ok
+
+background chaser { loop 8 { sleep 1; } }
+= Q34240 chaser
+
+background b { loop { for 2 { } } }
+= Q34240 b
+
+# each round of its endless loop too
+op print 2;
+background b { do print; loop { } }
+= Q34240 b
+
+op print 2;
+background b { do print; loop { do print; } }
+= ok
+
+# behind `continue` or a return no wait comes
+event e;
+handler h { signal e; }
+background b { if { leave; } await e; }
+= Q34240 b
+
+# a loop needs a bound
+background b { loop { sleep 1; } sleep 1; }
+= ok
+
+every t { loop { sleep 1; } }
+= Q34203 t.1
+
+every t { loop 9 { sleep 1; } }
+= ok, t S=18 o=9
+
+shared x;
+background b { sleep 1; lock x { loop { read x; } } }
+= Q34203 b.3
+
+# a limit does not stop a loop
+every t { within 5 { loop { } } }
+= Q34203 t.2
+
+# a poll: a pin is read in each round
+op pin 1;
+every t { within 9 { loop 4 { do pin; if { break; } sleep 2; } } }
+= ok, t S=10 o=8
+
+# waits for two events: a limit around both
+event a b;
+handler h { signal a; signal b; }
+every t { within 9 { await a; await b; } }
+= ok, t S=10 o=2
+
+# a late signal: clear, then the next request
+event done;
+op start 1;
+handler h { signal done; }
+every t { clear done; do start; await done within 4; }
+= ok, t S=6 o=2
+
+# a formatter and a writer
+event raw line;
+handler rx { signal raw; }
+background fmt { await raw; signal line; }
+background out { await line; }
+= ok, fmt raw, out line
+
+# a loop without a bound in the middle, and what stands behind it
+event e;
+handler h { signal e; }
+background b { loop { await e; if { break; } } sleep 1; }
+= ok, b e
+
+# in an `if` it is not directly in the body
+event e;
+handler h { signal e; }
+background b { if { loop { await e; } } else { sleep 1; } }
+= Q34203 b.2
+
+background b { sleep 1; if { loop { sleep 1; } } }
+= Q34203 b.3
+
+background b { sleep 1; within 9 { loop { sleep 1; } } }
+= Q34203 b.3
+
+# a loop without a bound that can be left, and who waits for a signal in front of it
+event a c;
+background t { signal a; loop { await c within 2; if { break; } } }
+background s { await a; signal c; }
+= ok, s a
+
+# this one is left only when `c` has come, and `c` comes only when `a` was signalled: if that is left out once, both wait for ever
+event a c;
+background t { signal a; loop { within 2 { await c; break; } } }
+background s { await a; signal c; }
+= Q34220 t.4, Q34220 s.1
+
+# or `c` is taken, and then the limit passes
+event a c;
+background t { signal a; loop { within 4 { await c; sleep 1; leave; } sleep 1; } }
+background s { await a; signal c; }
+= Q34220 t.4, Q34220 s.1
+
+event a c;
+background t { signal a; loop { within 4 { await c; leave; } break; } }
+background s { await a; signal c; }
+= ok, s a
+
+event a c;
+background t { signal a; loop { try await c within 4; sleep 1; } }
+background s { await a; signal c; }
+= ok, s a
+
+event a c;
+background t { loop { within 2 { await c; break; } signal a; } }
+background s { await a; signal c; }
+= Q34220 t.3, Q34220 s.1
+
+# two loops without a bound, one behind the other
+event a b;
+background t { loop { signal a; sleep 1; if { break; } } loop { signal b; sleep 1; } }
+background s { await b; }
+background u { await a; }
+= Q34220 u.1
+
+event a b;
+background t { loop { signal a; sleep 1; if { break; } } loop { signal b; sleep 1; if { break; } } }
+background s { await b; }
+background u { await a; }
+= ok, s b, u a
+
+event a b c;
+background t { signal a; loop { within 2 { await c; break; } } }
+background s { await a; signal b; }
+background u { await b; signal c; }
+= Q34220 t.4, Q34220 s.1, Q34220 u.1
+
+# a wait in front of the loop is none of its rounds
+event e;
+handler h { signal e; }
+background b { await e; loop { if { await e; } } }
+= Q34240 b
+
+op print 2;
+background b { do print; loop { if { break; } } }
+= Q34240 b
+
+# work that goes on to its end is no place at which a limit leaves: behind it the body goes on as it stands
+op store 4 whole;
+event b;
+every t { within 5 { do store; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+op store 4;
+event b;
+every t { within 5 { do store; leave; } signal b; }
+background w { await b; }
+= ok, t S=4 o=1, w b
+
+op store 4 whole;
+event b;
+every t { loop 3 { within 5 { do store; break; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+op store 4 whole;
+event b;
+fn save { do store; }
+every t { within 5 { call save; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+# of two limits that pass at one tick the outer one counts: behind the inner one the line is there
+shared want;
+op line;
+background c { read want v; within 5 { do line w within 5; write want w; } }
+every r { write want; }
+= ok
+
+shared want;
+op line;
+background c { read want v; within 5 { do line w within 4; write want w; } }
+every r { write want; }
+= Q34134 c.4
+
+# so nothing that stands behind such a limit comes
+event a b;
+op u;
+handler h { signal a; }
+background t { within 3 { within 3 { await a; leave; } signal b; } sleep 1; }
+background w { await b; }
+= Q34220 w.1
+
+event a b;
+op u;
+handler h { signal a; }
+background t { within 4 { within 3 { await a; leave; } signal b; } sleep 1; }
+background w { await b; }
+= ok, w b
+
+event a b;
+handler h { signal a; }
+background t { within 3 { within 9 { await a; leave; } signal b; } sleep 1; }
+background w { await b; }
+= Q34220 w.1
+
+event a b;
+handler h { signal a; }
+fn f { within 5 { await a; fail; } signal b; }
+background t { call f within 5; sleep 1; }
+background w { await b; }
+= Q34220 w.1
+
+event a b;
+handler h { signal a; }
+fn f { within 4 { await a; fail; } signal b; }
+background t { call f within 5; sleep 1; }
+background w { await b; }
+= ok, w b
+
+# three limits: the one in the middle never counts
+event a b c;
+handler h { signal a; }
+background t { within 3 { within 3 { within 2 { await a; leave; } signal c; await a; leave; } signal b; } sleep 1; }
+background w { await b; }
+background v { await c; }
+= Q34220 w.1
+
+# a tick is coarse: 1 and 2 fall on the same tick
+tick 40 41;
+event a b;
+handler h { signal a; }
+background t { within 2 { within 1 { await a; leave; } signal b; } sleep 1; }
+background w { await b; }
+= Q34220 w.1
+
+# no limit from outside reaches into a cleanup, so there the inner one counts
+event a b;
+handler h { signal a; }
+background t { within 6 { defer { for 1 { within 3 { await a; break; } signal b; } } sleep 1; } }
+background w { await b; }
+= ok, w b
+
+# a driver that moves its bytes itself works: no part of S, no wait
+op gyro bus;
+op air 9;
+every t { do gyro; do gyro v; }
+= ok
+
+op gyro bus;
+op air 9;
+every t { do gyro; do air; do gyro v; }
+= ok, t S=9 o=1
+
+# but it stands in no handler and in no lock
+op gyro bus;
+handler h { do gyro; }
+= Q34001 h.1
+
+op gyro bus;
+shared x;
+every t { lock x { do gyro v; write x v; } }
+= Q34006 t.2
+
+op gyro bus;
+shared x;
+fn sample { do gyro v; }
+every t { lock x { call sample; } }
+= Q34006 t.2/sample.1
+
+op gyro bus;
+shared x;
+fn sample { do gyro v; }
+every t { call sample; lock x { write x v; } }
+= ok
+
+# it gives no other background task its turn
+op gyro bus;
+background b { do gyro; }
+= Q34240 b
+
+op gyro bus;
+background b { loop { do gyro; sleep 1; } }
+= ok
+
+op gyro bus;
+background b { loop { do gyro; if { sleep 1; } } }
+= Q34240 b
+
+# no limit ends it, and it is none of the work for which a limit can be too short
+op gyro bus;
+event b;
+every t { within 5 { do gyro; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+op gyro bus;
+every t { within 1 { do gyro; } }
+= ok
+
+op gyro bus;
+event b;
+every t { errdefer { signal b; } try do gyro within 1; }
+background w { await b; }
+= Q34220 w.1
+
+# what it brings is something new only behind a wait
+op gyro bus;
+shared rate;
+background t { read rate v; do gyro w; write rate w; sleep 1; }
+every u { write rate; }
+= Q34134 t.3
+
+op gyro bus;
+shared rate;
+background t { read rate v; sleep 1; do gyro w; write rate w; }
+every u { write rate; }
+= ok
+
+op gyro bus;
+shared rate;
+every t { do gyro w; write rate w; }
+every u { write rate; }
+= ok
+
+# a condition can hold for ever: then its limit never passes, and nobody leaves the loop to signal again
+event a;
+shared x;
+background r { signal a; loop { try await x within 4; sleep 1; } }
+start a t { write x; }
+= Q34220 r.3, Q34220 t
+
+event a c;
+background r { signal a; loop { try await c within 4; sleep 1; } }
+start a t { signal c; }
+= ok
+
+event a;
+shared x;
+background r { signal a; loop { await x within 4; if { break; } } }
+start a t { write x; }
+= ok
+
+event a;
+shared x;
+background r { signal a; loop { within 4 { await x; leave; } sleep 1; } }
+start a t { write x; }
+= Q34220 r.4, Q34220 t
+
+# the store in front of the loop is not the last one: the loop can take it back and then wait for who waits
+event a;
+shared x;
+background s { write x; loop { write x; await a; } }
+background w { await x; loop { signal a; sleep 1; } }
+= Q34220 s.4, Q34220 w.1
+
+# an event stands alone in `await`: a condition is looked at, an event is taken
+event go;
+shared flag;
+background b { await go flag; }
+handler h { signal go; write flag; }
+= Q34250 b.1
+
+event go stop;
+every t { await go stop within 5; }
+handler h { signal go; signal stop; }
+= Q34250 t.1
+
+# the way to write it: who changes the object signals as well
+event go;
+shared flag;
+background b { await go; }
+handler h { write flag; signal go; }
+= ok, b go
+
+shared x y;
+background t { lock y { lock x { } } }
+= Q34240 t, Q34135 t.2
+
+shared x y;
+event c;
+background s { if { write x; } loop { sleep 1; } }
+background w { try await x y within 4; sleep 1; }
+= Q34220 w.1
+
+event x z;
+shared y w;
+background p { await x z; }
+background q { await x y; }
+handler h { signal x; write y; signal z; }
+= Q34250 p.1, Q34215 q.1 x, Q34250 q.1
+
+shared x;
+background t { defer { read x; } write x; }
+handler h { write x; }
+= Q34240 t, Q34134 t.3
+
+tick 90 100;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { do s within 2; }
+= ok, t S=3 o=0 H=3
+
+shared x y;
+op line 3;
+fn put { lock x { write x v w; } }
+background t { read x v; do line w;  call put; sleep 1; }
+every h { lock x y { write x x; write y; } }
+= Q34134 t.3/put.2
+
+event b;
+start b r0 { await b; }
+= Q34220 r0, Q34208 r0.1, Q34215 r0.1 b
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { do s within 1; }
+= ok, t S=2 o=0 H=2
+
+event a;
+start a r0 { await a; }
+= Q34220 r0, Q34208 r0.1, Q34215 r0.1 a
+
+shared x y;
+event c;
+background s { await c; write x; loop { sleep 1; } }
+background w { try await x y within 4; loop { await x; } }
+= Q34220 s.1, Q34220 w.1, Q34220 w.3
+
+event b;
+op p 2 2 2 2;
+background t { errdefer { signal b; } try do p within 2; }
+background w { await b; }
+= Q34220 w.1
+
+event b;
+start b r0 { }
+start b t1 { }
+= Q34220 r0, Q33301 t1 b, Q34220 t1
+
+op e 2 2 2 2 2 2 2 2 2 2 2 whole;
+background t1 { do e; loop { } }
+= Q34240 t1
+
+event x;
+handler p { await x; }
+handler q { await x; }
+handler h { signal x; }
+= Q34001 p.1, Q34001 q.1, Q34215 q.1 x
+
+tick 40 41;
+event a;
+background t { for 2 { await a; } }
+= Q34220 t.2
+
+shared x;
+fn f { await x; }
+handler t1 { call f; }
+background s2 { await x; }
+= Q34001 t1.1/f.1, Q34220 s2.1
+
+event b c;
+shared x;
+op u;
+background t { defer { sleep 1; } if { leave; } errdefer { read x v; }  }
+handler h { write x; }
+background w { await b; }
+= Q34220 w.1
+
+tick 40 41;
+event b;
+op u;
+every t { within 4 { within 3 { do u; leave; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+shared x;
+background t1 { lock x x { } }
+= Q34240 t1, Q43006 t1.1
+
+shared x;
+every r0 { lock x x { } }
+= Q43006 r0.1
+
+shared x y;
+event c;
+background s { if { write x; } loop { sleep 1; } }
+background w { try await x within 4; loop { sleep 1; } }
+handler m { signal c; }
+= Q34220 w.1
+
+shared x y;
+op line 3;
+op g bus;
+fn put { lock x { write x; } }
+background t { read x v; do g w; read y v; lock y { do g w; } write x; sleep 1; }
+handler h { write x; }
+= Q34006 t.5, Q34134 t.6
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { try await c within 2; signal b; } }
+background s { loop { await a; if { write c; } } }
+= Q34220 t.3, Q34220 s.2
+
+shared x y;
+every r0 { await x y within 3; }
+background s2 { write y; }
+= Q34240 s2
+
+shared y;
+background t1 { lock y { read y; write y; } }
+every q3 { write y; }
+= Q34240 t1
+
+event x z;
+shared y w;
+background p { await x z; }
+handler q { await x; }
+handler h { signal x; write y; signal z; }
+= Q34250 p.1, Q34001 q.1, Q34215 q.1 x
+
+shared x;
+every t { read x; lock x { read x; write x; } }
+every h { write x; }
+= ok
+
+fn g { leave; }
+background t1 { call g; sleep 1; }
+= ok
+
+shared x;
+op p 2 2 2 2 2;
+background t { read x v; do p w within 3; write x w; }
+every r { write x; }
+= ok
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+fn f { fail; }
+every t { call f; do s; }
+= ok, t S=3 o=0 H=3
+
+event a;
+shared x;
+background s { write x; loop { await a; write x; } }
+background w { await x within 4; loop { signal a; sleep 1; } }
+= Q34220 s.3, Q34220 w.1
+
+shared x;
+background r0 { await x; }
+background t1 { await x; }
+= Q34220 r0.1, Q34220 t1.1
+
+event a b;
+op p 2 2 2 2 2 2 2 2 2 2 2 2 2 2; op u;
+fn f { do u; }
+every t { within 5 { within 2 { errdefer { do p; } call f; } do u; } }
+= ok, t S=8 o=3
+
+event x z;
+shared y w;
+every p { await y x within 3; }
+every q { await x within 3; }
+handler h { signal x; write y; signal z; }
+= Q34250 p.1
+
+tick 100 150;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+fn f { fail; }
+background t { call f; do s; }
+= ok
+
+event a b c;
+op u;
+background t { signal a; loop { within 3 { await c; leave; } } }
+start a s { signal c; }
+= Q34220 t.4, Q34220 s
+
+event a;
+shared x;
+background s { write x; loop { await a within 3; write x; } }
+background w { await x within 4; loop { signal a; sleep 1; } }
+= Q34220 s.3, Q34220 w.1
+
+shared x;
+background t { errdefer { read x; } write x; fail; }
+handler h { write x; }
+= Q34240 t, Q34134 t.3
+
+event x y;
+event c;
+background s { signal x; loop { sleep 1; } }
+background w { clear x; await x; loop { sleep 1; } }
+handler m { signal c; }
+= Q34220 w.2
+
+event a;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 5 memory;
+fn f { do e; }
+every t { within 3 { do s; } }
+handler h { signal a; }
+= ok, t S=4 o=0 H=4
+
+shared x;
+background q3 { lock x x { } }
+= Q34240 q3, Q43006 q3.1
+
+tick 100 150;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 memory;
+background t { errdefer { signal b; } try within 3 { do s; } }
+background w { await b; }
+= ok, w b
+
+tick 90 100;
+event a b;
+op u; op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { errdefer { do u; } try within 3 { do s; } }
+= Q34208 t.2
+
+event a b;
+background t { within 3 { within 4 { await a; leave; } signal b; } }
+handler h { signal a; }
+background w { await b; }
+= Q34220 w.1
+
+op g bus;
+fn g { do g; }
+handler s2 { call g; }
+= Q34001 s2.1/g.1
+
+tick 40 41;
+shared x;
+op u;
+every t { read x; within 4 { do u w within 3; write x w; } }
+handler h { write x; }
+= ok, t S=7.50 o=1
+
+event a b;
+background s { if { await a; } signal b; }
+every t { try await b within 3; if { signal a; } }
+= Q34240 s, Q34220 s.2, Q34220 t.1
+
+event b;
+background r0 { await b; loop { } }
+= Q34240 r0, Q34220 r0.1
+
+event a b;
+background s { within 3 { await a; } signal b; }
+background t { if { await b; } signal a; }
+background m { signal a; loop { sleep 1; } }
+= Q34220 s.2, Q34240 t, Q34220 t.2
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 2 { await c; leave; } do u; } }
+background s { await a; write c; }
+= Q34220 t.4, Q34220 s.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 2 { await c; } if { leave; } } }
+background s { await a; write c; }
+= ok, s a
+
+op g bus;
+fn f { do g; }
+handler t1 { call f; }
+= Q34001 t1.1/f.1
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole;
+fn f { fail; }
+background t { call f; do e; }
+= ok
+
+event a;
+background t1 { await a; }
+start a s2 { }
+= Q34220 t1.1, Q34215 s2 a, Q34220 s2
+
+event a;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 5 memory;
+fn f { do e; }
+every t { within 2 { do s; sleep 1; } }
+handler h { signal a; }
+= ok, t S=3 o=1 H=3
+
+event a b;
+background s { await a within 4; signal b; }
+background t { if { await b; } signal a; }
+= Q34220 s.1, Q34240 t, Q34220 t.2
+
+shared x;
+background s2 { if { read x; } else { write x; } }
+= Q34240 s2
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 3 { await c; leave; } sleep 1; } }
+background s { loop { await a; if { write c; } } }
+= Q34220 t.4, Q34220 s.2
+
+shared x;
+background r0 { await x; loop { } }
+= Q34240 r0, Q34220 r0.1
+
+shared x;
+background s2 { lock x x { } }
+= Q34240 s2, Q43006 s2.1
+
+event x;
+background s { signal x; loop { } }
+background w { clear x; await x; loop { } }
+= Q34240 s, Q34240 w, Q34220 w.2
+
+shared y;
+op g bus;
+every t { lock y { do g; } }
+= Q34006 t.2
+
+shared x;
+background t { lock x { if { read x; } write x; } }
+every h { write x; }
+= Q34240 t, Q34134 t.4
+
+event a b;
+op e 2 2 2 2 2 2 2 2 2 2 2 whole memory;
+every s2 { if { sleep 1; } else { do e; } }
+= ok, s2 S=2 o=1 H=2
+
+event a;
+shared x;
+op p 3;
+op u;
+op e 2 whole memory;
+op s 2 memory;
+op g bus;
+fn h { signal a; }
+start a r0 { signal a; }
+start a t1 { await a within 2; }
+= Q34220 r0, Q33301 t1 a, Q34220 t1, Q34215 t1.1 a, Q34220 t1.1
+
+event b;
+start b r0 { }
+start b s2 { }
+= Q34220 r0, Q33301 s2 b, Q34220 s2
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 whole memory;
+background t1 { do e; loop { } }
+= Q34240 t1
+
+tick 99 101;
+event a;
+op u;
+background t { within 2 { errdefer { await a; } do u; } }
+= Q34248 t.1, Q34220 t.3
+
+tick 99 101;
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 whole; op g bus;
+background t { within 2 { do g; do e; } }
+= Q34248 t.1
+
+tick 99 101;
+op u;
+fn f { leave; }
+background t { call f; do u; }
+= ok, t u
+
+shared x;
+background r0 { write x; loop { } }
+background t1 { write x; await x; }
+= Q34240 r0, Q34134 t1.1, Q34220 t1.2
+
+background s2 { loop { loop { } } }
+= Q34203 s2.2
+
+event a b c;
+op u;
+background t { signal a; loop { within 2 { await c; sleep 1; leave; } do u; } }
+background s { loop { await a; if { signal c; } } }
+= Q34220 t.4, Q34220 s.2
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 1 { await c; leave; } signal b; } }
+background s { await a; write c; }
+= Q34220 t.4, Q34220 s.1
+
+shared x;
+background s { write x; loop { } }
+every w { await x within 4; }
+background m { write x; loop { } }
+= Q34240 s, Q34220 w.1, Q34240 m
+
+shared x;
+op g bus;
+background t { await x; do g w; write x w; }
+every h { write x; }
+= Q34134 t.3
+
+fn f { leave; }
+background r0 { call f; sleep 1; }
+= ok
+
+op p 2 2 2 2 2 2 2 2 2;
+every t { do p within 5; }
+= ok, t S=2 o=1
+
+event x y;
+event c;
+background s { await c within 3; signal x; loop { sleep 1; } }
+background w { await x; loop { sleep 1; } }
+= Q34220 s.1, Q34220 w.1
+
+op u;
+every t { within 4 { defer { do u; } } }
+= Q34208 t.3
+
+shared x y;
+op line 3;
+fn put { lock x { write x x; } }
+background t { lock x y { read x v; read y w; } read y v; lock y { write x x; } sleep 1; }
+handler h { write x; }
+= Q34134 t.6
+
+event b;
+shared y;
+background t1 { signal b; loop { try await y within 4; } }
+background s2 { await b; }
+= Q34220 t1.3, Q34220 s2.1
+
+shared x y;
+op line 3;
+fn put { lock x { write x v; } }
+background t { read x v; read x w; read y v; call put; sleep 1; }
+handler h { write x; }
+= Q34134 t.4/put.2
+
+tick 40 41;
+event b;
+every t { within 2 { within 1 { sleep 1; leave; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+shared x;
+every r0 { await x within 3; write x; }
+background t1 { write x; loop { } }
+= Q34220 r0.1, Q34134 r0.2, Q34240 t1
+
+event a;
+start a r0 { signal a; }
+background s2 { await a; }
+= Q34220 r0, Q34215 s2.1 a, Q34220 s2.1
+
+op g bus;
+background t { within 2 { errdefer { sleep 2; } do g; } }
+= Q34240 t
+
+event a;
+fn f { await a; }
+handler r0 { call f; }
+every t1 { await a; }
+= Q34001 r0.1/f.1, Q34208 t1.1, Q34215 t1.1 a
+
+shared x y;
+op line 3;
+fn put { lock x { write x v; } }
+every t { read x v; read x w; read y v; lock x { read x w; write x v; } sleep 1; }
+handler h { write x; }
+= ok, t S=2 o=1
+
+event b;
+op e 4 whole;
+background t { loop 2 { within 6 { do e; if { signal b; } break; } signal b; } }
+background w { await b; }
+= Q34240 t
+
+event x;
+background p { clear x; await x; }
+background q { clear x; await x; }
+handler h { signal x; }
+= Q34215 q.1 x
+
+shared x y;
+fn put { write x; }
+background t { read x; call put; }
+every h { write x; write y; }
+= Q34240 t, Q34134 t.2/put.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { try await c within 2; do u; } }
+background s { loop { await a; if { write c; } } }
+= Q34220 t.3, Q34220 s.2
+
+tick 100 150;
+op u;
+background t { within 3 { defer { do u within 1; } } }
+= ok
+
+event b;
+op p 2 2 2 2 2;
+every t { errdefer { signal b; } try do p within 1; }
+background w { await b; }
+= ok, t S=2 o=1, w b
+
+event b;
+op e 4 whole;
+background t { loop 2 { within 5 { do e; break; } signal b; } }
+background w { await b; }
+= Q34240 t, Q34220 w.1
+
+event x y;
+event c;
+background s { signal x; loop { sleep 1; } }
+background w { await x within 4; sleep 1; }
+background m { if { signal x; } loop { sleep 1; } }
+= Q34220 w.1
+
+event a;
+every r0 { signal a; await a within 1; }
+= Q34220 r0.2
+
+event x y;
+event c;
+background s { signal x; loop { sleep 1; } }
+background w { clear x; await x; loop { await x; } }
+handler m { signal c; }
+= Q34220 w.2, Q34220 w.4
+
+event a;
+background r0 { await a; }
+start a t1 { }
+= Q34220 r0.1, Q34215 t1 a, Q34220 t1
+
+background r0 { loop { loop { } } }
+= Q34203 r0.2
+
+shared x y;
+op line 3;
+fn put { lock x { write x x v; } }
+every t { read x v; do line w within 2; lock y { read x v; write x x v; } sleep 1; }
+handler h { write x; }
+= Q34134 t.5
+
+tick 90 100;
+op g bus;
+background t { do g; }
+= Q34240 t
+
+event a;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 5 memory;
+fn f { do e; }
+every t { within 5 { defer { await a within 1; } do e; } }
+handler h { signal a; }
+= Q34248 t.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 1 { await c; leave; } signal b; } }
+background s { loop { await a; if { write c; } } }
+= Q34220 t.4, Q34220 s.2
+
+shared x y;
+op line 3;
+op g bus;
+fn put { lock x { write x w; } }
+every t { read x v; do g w; let v; write x w; sleep 1; }
+every h { lock x y { write x x; write y; } }
+= Q34134 t.4
+
+shared x;
+background s { write x; loop { } }
+background w { await x; }
+background m { write x; loop { } }
+= Q34240 s, Q34220 w.1, Q34240 m
+
+tick 90 100;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+fn f { fail; }
+every t { call f; do s; }
+= ok, t S=3 o=0 H=3
+
+tick 99 101;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 memory;
+every t { do s within 2; }
+= ok, t S=3 o=0 H=3
+
+tick 100 150;
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 whole memory;
+background t { loop 1 { do e; } }
+= Q34240 t
+
+event a b;
+background s { signal b; if { await a; } if { signal b; } }
+background t { within 3 { await b; } if { signal a; } }
+= Q34240 s, Q34220 s.3, Q34220 t.2
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { within 2 { within 4 { defer { do s; } } } }
+= Q34248 t.1
+
+tick 100 130;
+event a;
+start a r0 { await a; }
+= Q34220 r0, Q34208 r0.1, Q34215 r0.1 a
+
+event a;
+fn f { await a; }
+background t { for 2 { call f; } }
+= Q34220 t.2/f.1
+
+shared x y;
+event c;
+background s { if { leave; } write x; loop { sleep 1; } }
+background w { try await x y within 4; sleep 1; }
+every m { write x; }
+= Q34240 s
+
+op u;
+every t { within 3 { defer { do u; } } }
+= Q34208 t.3
+
+op u;
+background t { within 2 { errdefer { do u; } sleep 1; } }
+= Q34248 t.1
+
+event a;
+background t { within 3 { defer { await a; } } }
+= Q34248 t.1, Q34220 t.3
+
+event b;
+op e 4 whole;
+every t { loop 2 { within 5 { do e; if { signal b; } break; } signal b; } }
+background w { await b; }
+= ok, t S=4 o=1, w b
+
+event x y;
+event c;
+background s { for 2 { signal x; } loop { sleep 1; } }
+background w { clear x; await x; loop { sleep 1; } }
+= Q34220 w.2
+
+shared x y;
+op g bus;
+background t { read x; do g; read y v; write x v; }
+handler h { write x; }
+= Q34240 t, Q34134 t.4
+
+shared x y;
+op line 3;
+fn put { lock x { write x x v; } }
+background t { loop { read x v; read y v; write x x v; sleep 1; } sleep 1; }
+handler h { write x; }
+= Q34134 t.4
+
+shared x;
+op g bus;
+every t { lock x { do g; } }
+= Q34006 t.2
+
+event a b c;
+op u;
+background t { signal a; loop { within 4 { await c; sleep 1; leave; } do u; } }
+start a s { signal c; }
+= Q34220 t.4, Q34220 s
+
+shared x y;
+op line 3;
+op g bus;
+fn put { lock x { write x w; } }
+every t { await x within 3; read y v; do g w; write x w; sleep 1; }
+handler h { write x; }
+= Q34134 t.4
+
+event x;
+every p { clear x; }
+every q { await x within 3; }
+handler h { signal x; }
+= Q34215 q.1 x
+
+event a b;
+shared x y;
+op e 2 2 2 2 2 2 2 2 whole;
+background t1 { do e; loop { } }
+= Q34240 t1
+
+fn g { leave; }
+background r0 { call g; sleep 1; }
+= ok
+
+shared x;
+op g bus;
+background t { read x; do g w; write x w; }
+handler h { write x; }
+= Q34240 t, Q34134 t.3
+
+event a;
+op p 2;
+op u;
+op e 4 whole;
+op s 5 memory;
+fn f { do e; }
+every t { within 5 { do p; call f; do u; } }
+handler h { signal a; }
+= ok, t S=10 o=3
+
+tick 40 41;
+event b;
+op g bus;
+every t { within 3 { do g; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+event a;
+start a s2 { await a; }
+= Q34220 s2, Q34208 s2.1, Q34215 s2.1 a
+
+op g bus;
+background s2 { do g; }
+= Q34240 s2
+
+op u;
+background t { for 2 { do u; } }
+= ok, t u
+
+event a;
+queue q;
+background t1 { await a; }
+background s2 { signal a; loop { try await q within 6; } }
+= Q34220 t1.1, Q34220 s2.3
+
+shared x y;
+event c;
+background s { await c; write x; loop { sleep 1; } }
+background w { await x; if { leave; } loop { sleep 1; } }
+= Q34220 s.1, Q34220 w.1
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { within 3 { errdefer { do s; } sleep 4; } }
+= ok, t S=7 o=1 H=3
+
+shared x;
+background t1 { lock x { if { read x; } else { write x; } } }
+background q3 { write x; }
+= Q34240 t1, Q34134 t1.4, Q34240 q3
+
+tick 99 101;
+op u;
+background t { within 6 { defer { do u; } } }
+= Q34248 t.1
+
+event x;
+start x p { await x within 2; }
+every q { clear x; }
+handler h { signal x; }
+= Q34215 p.1 x, Q34215 q.1 x
+
+tick 90 100;
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole;
+background t { within 3 { do e within 1; } }
+= Q34248 t.1, Q34248 t.2
+
+event a b c;
+op u;
+background t { signal a; loop { within 1 { await c; sleep 1; break; } do u; } }
+start a s { signal c; }
+= Q34220 t.4, Q34220 s
+
+shared x y;
+op line 3;
+fn put { lock x { write x x; } }
+background t { read x v; read x w;  lock y { write x x; } sleep 1; }
+handler h { write x; }
+= Q34134 t.4
+
+shared x y;
+op line 3;
+fn put { lock x { write x x; } }
+background t { read x v; read x w; let v; write x x; sleep 1; }
+every h { lock x y { write x x; write y; } }
+= Q34134 t.4
+
+event b;
+handler t1 { clear b; }
+background q3 { await b; }
+= Q34215 q3.1 b, Q34220 q3.1
+
+event a;
+background t { within 2 { defer { await a; } } }
+= Q34248 t.1, Q34220 t.3
+
+event a;
+every t { within 4 { defer { await a; } } }
+= Q34208 t.3
+
+event a;
+background r0 { await a; loop { try within 6 { await a; } } }
+background t1 { signal a; loop { } }
+= Q34220 r0.1, Q34220 r0.4, Q34240 t1
+
+tick 99 101;
+event a;
+every t { await a within 1; }
+handler h { signal a; }
+= ok, t S=3.04 o=1
+
+shared x y;
+event c;
+background s { sleep 1; write x; loop { sleep 1; } }
+background w { await x y; await x y; loop { sleep 1; } }
+every m { write x; }
+= ok, w x+y
+
+event x z;
+shared y w;
+background p { await x y; }
+every q { await x within 3; }
+handler h { signal x; write y; signal z; }
+= Q34250 p.1, Q34215 q.1 x
+
+shared x;
+every t { read x; lock x { write x x; } }
+every h { write x; }
+= ok
+
+event a;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 5 memory;
+fn f { do e; }
+background t { within 4 { if { do e; } do p; do e; } }
+handler h { signal a; }
+= Q34248 t.1
+
+event x z;
+shared y w;
+background p { await y w; }
+background q { await x; }
+handler h { signal x; write y; signal z; }
+= ok, p y+w, q x
+
+event b;
+every t1 { if { await b within 4; } signal b; }
+= Q34220 t1.2
+
+shared y;
+every t1 { write y; }
+background s2 { await y; write y; }
+= Q34134 s2.2
+
+event a;
+background t1 { await a; }
+background s2 { signal a; loop { } }
+= Q34220 t1.1, Q34240 s2
+
+event a;
+shared x;
+background s { write x; loop { await a within 3; write x; } }
+background w { await x; loop { signal a; sleep 1; } }
+= Q34220 s.3, Q34220 w.1
+
+event x z;
+shared y w;
+every p { await x within 3; }
+background q { await y w; }
+handler h { signal x; write y; signal z; }
+= ok, p S=4 o=1, q y+w
+
+event b;
+shared x;
+background t1 { loop { if { read x; } else { write x; } } }
+start b s2 { write x; }
+= Q34240 t1, Q34134 t1.4, Q34220 s2
+
+op g bus;
+fn g { do g; }
+handler r0 { call g; }
+= Q34001 r0.1/g.1
+
+tick 40 41;
+event b;
+every t { within 4 { within 3 { sleep 1; leave; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+shared x y;
+background t { lock y { read x; write x; } }
+handler h { write x; }
+= Q34240 t, Q34134 t.3
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 2 { await c; break; } do u; } }
+background s { await a; write c; }
+= Q34220 t.4, Q34220 s.1
+
+event x y;
+event c;
+background s { sleep 1; signal x; loop { sleep 1; } }
+background w { clear x; await x; loop { await x; } }
+= Q34220 w.2, Q34220 w.4
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { if { do s; } else { await a within 1; } }
+handler h { signal a; }
+= ok, t S=3 o=1 H=3
+
+tick 90 100;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { if { sleep 1; } else { do s; } }
+= ok, t S=3 o=1 H=3
+
+event a b c;
+op u;
+background t { signal a; loop { within 1 { await c; sleep 1; break; } } }
+background s { loop { await a; if { signal c; } } }
+= Q34220 t.4, Q34220 s.2
+
+tick 90 100;
+event a;
+every t { await a within 1; }
+handler h { signal a; }
+= ok, t S=2.23 o=1
+
+shared x;
+background r0 { write x; await x; }
+background t1 { write x; }
+= Q34134 r0.1, Q34240 t1
+
+event a;
+shared x;
+start a t1 { lock x x { } }
+= Q34220 t1, Q43006 t1.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { try await c within 2; } }
+background s { loop { await a; if { write c; } } }
+= Q34220 t.3, Q34220 s.2
+
+event b;
+op e 4 whole;
+background t { loop 2 { within 4 { do e; if { signal b; } break; } signal b; } }
+background w { await b; }
+= Q34240 t
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+background t { within 2 { errdefer { do s; } do s; } }
+= Q34248 t.1
+
+shared x y;
+op line 3;
+fn put { lock x { write x; } }
+background t { do line v; await x within 3; write x; sleep 1; }
+handler h { write x; }
+= Q34134 t.3
+
+tick 99 101;
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole;
+fn f { fail; }
+background t { call f; do e; }
+= ok
+
+event b c;
+shared x;
+op u;
+every t { defer { write x v; } sleep 1; errdefer { signal b; } try do u within 2; }
+handler h { write x; }
+background w { await b; }
+= ok, t S=5 o=2, w b
+
+tick 100 150;
+op u;
+fn f { do u; }
+every t { call f within 5; }
+= ok, t S=9 o=1
+
+op g bus;
+handler q3 { do g; }
+= Q34001 q3.1
+
+event b;
+fn f { await b; }
+background r0 { await b; }
+handler t1 { call f; }
+= Q34220 r0.1, Q34001 t1.1/f.1, Q34215 t1.1/f.1 b
+
+tick 100 150;
+event a b;
+op p 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2; op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { if { do p; } else { do s; } }
+= ok, t S=3 o=1 H=3
+
+shared x;
+op u;
+fn h { do u; }
+background t1 { lock x { call h; } }
+= Q34006 t1.2/h.1
+
+queue q;
+background r0 { pop q; }
+every t1 { await room q within 2; }
+= Q34240 r0
+
+op g bus;
+handler r0 { do g; }
+= Q34001 r0.1
+
+event b;
+op p 2 2 2 2;
+every t { errdefer { signal b; } try do p within 1; }
+background w { await b; }
+= ok, t S=2 o=1, w b
+
+event x;
+handler p { await x; }
+every q { clear x; }
+handler h { signal x; }
+= Q34001 p.1, Q34215 q.1 x
+
+tick 100 130;
+queue q;
+background t1 { pop q; }
+background s2 { await q; }
+= Q34240 t1, Q34220 s2.1
+
+shared y;
+every r0 { loop { if { read y; } else { write y; } } }
+handler s2 { write y; }
+= Q34203 r0.1, Q34134 r0.4
+
+event a b;
+op p 2 2 2 2 2 2 2 2 2 2 2 2;
+background t { within 5 { errdefer { await a; } do p; } }
+= Q34248 t.1, Q34220 t.3
+
+shared x y;
+event c;
+background s { await c; write x; loop { sleep 1; } }
+background w { await x; await x; loop { sleep 1; } }
+handler m { signal c; }
+= ok, s c, w x
+
+shared x;
+op g bus;
+every t { read x; do g w; write x w; }
+handler h { write x; }
+= Q34134 t.3
+
+shared y;
+background r0 { write y; loop { } }
+background s2 { await y; write y; }
+= Q34240 r0, Q34220 s2.1, Q34134 s2.2
+
+event a b;
+shared x y;
+op p 3 3 3 3 3 3 3 3 3 3 3 3 3;
+fn f { leave; }
+every s2 { call f; do p; }
+= ok, s2 S=3 o=1
+
+shared y;
+background t1 { loop { write y; await y; } }
+background s2 { write y; }
+= Q34134 t1.2, Q34240 s2
+
+event a b;
+background r0 { defer { await a; } loop { try within 3 { await b; } } }
+= Q34220 r0.2, Q34220 r0.5
+
+tick 90 100;
+event a b;
+every t { within 4 { within 1 { await a; leave; } signal b; } }
+handler h { signal a; }
+background w { await b; }
+= ok, t S=2.23 o=1, w b
+
+background t1 { if { loop { } } }
+= Q34240 t1, Q34203 t1.2
+
+event x z;
+shared y w;
+start x p { }
+start x q { }
+handler h { signal x; write y; signal z; }
+= Q33301 q x
+
+op u;
+fn h { leave; }
+background t1 { call h; do u; }
+= ok, t1 u
+
+tick 40 41;
+event b;
+background t { within 4 { within 3 { sleep 1; leave; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+op u;
+background q3 { do u; }
+= ok, q3 u
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 3 { await c; } if { break; } signal b; } }
+start a s { write c; }
+= ok
+
+event b;
+op e 4 whole;
+background t { loop 2 { within 5 { do e; if { signal b; } break; } signal b; } }
+background w { await b; }
+= Q34240 t
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 whole memory;
+background t { defer { do e; } }
+= ok
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole memory;
+every t { within 3 { do e within 2; } }
+= Q34248 t.1, Q34248 t.2
+
+op u;
+background t1 { do u; }
+= ok, t1 u
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { await c within 4; if { break; } do u; } }
+start a s { write c; }
+= ok, t u
+
+tick 100 150;
+event a;
+every t { within 6 { await a; } }
+handler h { signal a; }
+= ok, t S=10 o=1
+
+shared x;
+background t { lock x { if { read x; } write x x; } }
+handler h { write x; }
+= Q34240 t
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { await c within 2; if { leave; } signal b; } }
+background s { await a; write c; }
+= ok, s a
+
+shared x;
+background r0 { loop { write x; await x; } }
+every t1 { write x; }
+= Q34134 r0.2
+
+shared x y;
+background t { read x; write x; }
+every h { write x; write y; }
+= Q34240 t, Q34134 t.2
+
+event a;
+queue q;
+background t1 { await q; }
+start a s2 { await q; }
+= Q34220 t1.1, Q34220 s2, Q34207 s2.1
+
+event x z;
+shared y w;
+start x p { await x within 2; }
+every q { clear x; }
+handler h { signal x; write y; signal z; }
+= Q34215 p.1 x, Q34215 q.1 x
+
+queue q;
+background r0 { await q; }
+handler t1 { pop q; }
+= Q34220 r0.1
+
+event b c;
+shared x;
+op u;
+every t { defer { read x v; } sleep 1; defer { write x; }  }
+handler h { write x; }
+background w { await b; }
+every m { signal c; }
+= Q34220 w.1
+
+event x y;
+event c;
+background s { sleep 1; signal x; loop { sleep 1; } }
+background w { clear x; await x; loop { sleep 1; } }
+handler m { signal c; }
+= Q34220 w.2
+
+tick 40 41;
+event b;
+op u;
+fn f { errdefer { signal b; } do u; }
+every t { within 3 { call f; } }
+background w { await b; }
+= ok, t S=7.50 o=1, w b
+
+shared x y;
+fn put { lock x { } }
+every t { lock y { call put; } }
+= Q34135 t.2/put.1
+
+tick 90 100;
+event a;
+fn f { await a; }
+background t { for 2 { call f; } }
+= Q34220 t.2/f.1
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 whole memory;
+every t { within 3 { do e within 1; } }
+= Q34248 t.1, Q34248 t.2
+
+event x y;
+event c;
+background s { for 2 { signal x; } loop { sleep 1; } }
+background w { try await x within 4; loop { sleep 1; } }
+= ok
+
+tick 99 101;
+event a;
+background t { for 2 { await a; } }
+= Q34220 t.2
+
+shared x;
+op g bus;
+background t { lock x { do g; } }
+= Q34240 t, Q34006 t.2
+
+event b;
+op g bus;
+background t { within 2 { do g; leave; } signal b; }
+background w { await b; }
+= Q34240 t, Q34220 w.1
+
+shared x y;
+event c;
+background s { write x; loop { sleep 1; } }
+background w { await x y within 4; loop { sleep 1; } }
+every m { write x; }
+= ok
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 whole;
+background t { within 3 { do e within 2; } }
+= Q34248 t.1, Q34248 t.2
+
+tick 40 41;
+shared x;
+every s2 { await x; }
+background q3 { await x; }
+= Q34207 s2.1, Q34220 q3.1
+
+shared x;
+handler t1 { loop 2 { lock x { if { read x; } else { write x; } } } }
+handler s2 { write x; }
+= Q34134 t1.5
+
+tick 90 100;
+event b;
+op u;
+every t { within 3 { within 2 { do u; leave; } signal b; } }
+background w { await b; }
+= ok, t S=3.34 o=1, w b
+
+shared x;
+op u;
+fn g { read x; }
+background t1 { write x; }
+background s2 { write x; loop { try do u within 5; call g; } }
+= Q34240 t1, Q34134 s2.1
+
+tick 90 100;
+background t { loop 3 { sleep 4; } }
+= Q34240 t
+
+shared x y;
+op line 3;
+op g bus;
+fn put { lock x { write x v; } }
+every t { read x v; read y w; do g w; lock x { do g w; write x v; } sleep 1; }
+handler h { write x; }
+= Q34006 t.5, Q34134 t.6
+
+event b;
+op p 2 2 2 2;
+background t { errdefer { signal b; } try do p within 1; }
+background w { await b; }
+= ok, w b
+
+event a;
+op p 2;
+op u;
+op e 4 whole;
+op s 5 memory;
+fn f { do e; }
+every t { within 3 { do s; do e within 2; } }
+handler h { signal a; }
+= Q34248 t.1, Q34248 t.3
+
+event a b;
+shared x y;
+op p 3;
+op u;
+op e 2 whole;
+op s 2 memory;
+op g bus;
+every r0 { signal b; }
+every t1 { lock x { lock y { signal a; } } }
+= Q34135 t1.2
+
+event a b;
+op e 2 2 2 2 2 2 whole;
+background t { within 3 { do e; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+event a b;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 3 memory;
+op g bus;
+fn f { fail; }
+background t { signal b; do g; }
+handler h { signal a; }
+background w { await b; }
+= Q34240 t
+
+event a;
+op p 2;
+op u;
+op e 4 whole;
+op s 5 memory;
+fn f { do e; }
+every t { within 4 { within 2 { await a; do e; } defer { await a; } } }
+handler h { signal a; }
+= Q34248 t.2, Q34208 t.6
+
+event a b;
+every s { try await a within 3; signal b; }
+every t { await b within 4; signal a; }
+background m { signal a; loop { sleep 1; } }
+= Q34220 s.1, Q34220 t.1
+
+event x y;
+event c;
+background s { await c; signal x; loop { sleep 1; } }
+background w { clear x; await x; loop { sleep 1; } }
+handler m { signal c; }
+= Q34220 w.2
+
+shared x y;
+background t { await x; }
+every h { write x; write y; }
+= ok, t x
+
+tick 95 100;
+event b;
+start b s2 { }
+start b q3 { }
+= Q34220 s2, Q33301 q3 b, Q34220 q3
+
+tick 90 100;
+background t { within 2 { defer { sleep 1; } } }
+= Q34248 t.1
+
+shared x y;
+op line 3;
+fn put { lock x { write x w; } }
+background t { lock x y { read x v; read y w; }  lock x y { write x w; } sleep 1; }
+handler h { write x; }
+= Q34134 t.5
+
+event x c;
+background s { await c; signal x; loop { } }
+every w { await x within 4; loop { } }
+= Q34240 s, Q34220 s.1, Q34220 w.1, Q34203 w.2
+
+event a b;
+background s { try await a within 3; signal b; }
+background t { within 3 { await b; } signal a; }
+background m { signal a; loop { sleep 1; } }
+= Q34220 s.1, Q34220 t.2
+
+event a b;
+background s { if { await a; } if { signal b; } }
+background t { await b within 4; if { signal a; } }
+= Q34240 s, Q34220 s.2, Q34220 t.1
+
+tick 99 101;
+event a b;
+op p 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2;
+every t { do p within 5; }
+= ok, t S=2 o=1
+
+op s 2 2 2 2 2 2 2 2 2 memory;
+fn f { fail; }
+background r0 { do s; loop { call f; } }
+= Q34240 r0
+
+event x;
+background p { await x; }
+handler q { await x; }
+handler h { signal x; }
+= Q34001 q.1, Q34215 q.1 x
+
+tick 90 100;
+event b;
+op g bus;
+every t { within 3 { do g; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+shared x y;
+op line 3;
+fn put { lock x { write x x v; } }
+every t { read x v; read y v; lock y { write x x v; } sleep 1; }
+handler h { write x; }
+= Q34134 t.4
+
+event a b;
+background s { try await a within 3; if { signal b; } }
+background t { within 3 { await b; } if { signal a; } }
+= Q34220 s.1, Q34220 t.2
+
+op u;
+every t { do u; }
+= Q34208 t.1
+
+event x y;
+event c;
+background s { if { signal x; } loop { sleep 1; } }
+background w { within 3 { await x; } await x; loop { await x; } }
+= Q34220 w.2, Q34220 w.3, Q34220 w.5
+
+event x y;
+event c;
+background s { await c; signal x; loop { sleep 1; } }
+background w { for 1 { await x; } loop { sleep 1; } }
+= Q34220 s.1, Q34220 w.2
+
+event a;
+shared y;
+start a r0 { lock y y { } }
+= Q34220 r0, Q43006 r0.1
+
+shared x;
+background r0 { write x; await x; }
+background t1 { write x; loop { } }
+= Q34134 r0.1, Q34220 r0.2, Q34240 t1
+
+event a;
+start a r0 { }
+start a t1 { }
+= Q34220 r0, Q33301 t1 a, Q34220 t1
+
+event x;
+background s { for 2 { signal x; } loop { } }
+background w { await x; loop { } }
+= Q34240 s, Q34240 w
+
+event a;
+fn h { await a; }
+background r0 { signal a; loop { try call h within 3; } }
+background s2 { await a; }
+= Q34220 r0.3/h.1, Q34215 s2.1 a
+
+event a b;
+op p 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2;
+fn f { fail; }
+background t { call f; do p; }
+= ok
+
+shared x;
+handler t1 { write x; }
+background s2 { lock x { write x v x; } await x; }
+= ok, s2 x
+
+event x;
+every p { clear x; }
+every q { clear x; }
+handler h { signal x; }
+= Q34215 q.1 x
+
+tick 90 100;
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole memory;
+background t { defer { do e; } leave; }
+= ok
+
+op g bus;
+handler t1 { do g; }
+= Q34001 t1.1
+
+shared x;
+handler t1 { write x; }
+background s2 { lock x { if { read x; } else { write x; } } }
+= Q34240 s2, Q34134 s2.4
+
+background t1 { loop { loop { } } }
+= Q34203 t1.2
+
+queue q;
+every t1 { await q; }
+every s2 { await q; }
+= Q34207 t1.1, Q34207 s2.1
+
+event a b;
+op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole memory;
+every t { try within 3 { await a; leave; } do e within 1; }
+= Q34220 t.2
+
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { within 1 { within 4 { errdefer { do s; } sleep 1; } for 3 { sleep 1; } } }
+= Q34248 t.1
+
+event a b;
+op p 2 2 2 2 2 2 2 2 2 2 2 2 2 2; op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole memory;
+background t { within 4 { defer { do p; } within 6 { do e; } } }
+= Q34248 t.1
+
+tick 40 41;
+queue q;
+background r0 { await room q; }
+every t1 { pop q; }
+= ok, r0 room q
+
+event a b;
+background t { within 4 { within 1 { await a; leave; } signal b; } }
+handler h { signal a; }
+background w { await b; }
+= ok, w b
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 3 { await c; sleep 1; leave; } sleep 1; } }
+background s { await a; do u; write c; }
+= Q34220 t.4, Q34220 s.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { try await c within 1; sleep 1; } }
+background s { await a; write c; }
+= Q34220 t.3, Q34220 s.1
+
+shared x;
+background r0 { lock x { if { read x; } else { write x; } } }
+background s2 { write x; }
+= Q34240 r0, Q34134 r0.4, Q34240 s2
+
+tick 99 101;
+event a;
+start a r0 { await a; }
+= Q34220 r0, Q34208 r0.1, Q34215 r0.1 a
+
+tick 100 130;
+event b;
+every r0 { await b within 1; }
+every t1 { signal b; }
+= ok, r0 S=3 o=1
+
+tick 90 100;
+event a b;
+op u; op e 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 whole;
+every t { within 6 { defer { do u within 1; do e within 1; } } }
+= Q34248 t.1, Q34248 t.4
+
+queue q;
+background t1 { pop q; }
+background s2 { await q; }
+= Q34240 t1, Q34220 s2.1
+
+event b;
+op e 4 whole;
+every t { loop 2 { within 6 { do e; break; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+shared x y;
+fn put { lock x { } }
+background t { lock y { call put; } }
+= Q34240 t, Q34135 t.2/put.1
+
+tick 90 100;
+op g bus;
+background t { within 2 { errdefer { sleep 1; } do g; } }
+= Q34240 t
+
+event a;
+fn f { await a; }
+handler t1 { call f; }
+start a s2 { }
+= Q34001 t1.1/f.1, Q34215 s2 a, Q34220 s2
+
+shared x y;
+event c;
+background s { await c within 3; write x; loop { sleep 1; } }
+background w { within 3 { await x; } await x; loop { sleep 1; } }
+= Q34220 s.1, Q34220 w.2, Q34220 w.3
+
+op p 2 2 2 2 2 2 2 2 2 2;
+every t { do p within 3; }
+= ok, t S=2 o=1
+
+event b c;
+shared x;
+op u;
+background t { errdefer { write x; } try do u within 2; defer { read x; } sleep 1; }
+handler h { write x; }
+background w { await b; }
+= Q34134 t.2, Q34220 w.1
+
+event a;
+shared x;
+background s { write x; loop { await a; write x; } }
+background w { await x; loop { signal a; sleep 1; } }
+= Q34220 s.3, Q34220 w.1
+
+event a b c;
+op e 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 whole memory; op s 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 memory;
+background r0 { signal a; do s; }
+every t1 { if { do e; } else { try await a within 4; } }
+= ok, t1 S=5 o=1 H=2
+
+shared x;
+background t { lock x { read x; write x; } }
+handler h { write x; }
+= Q34240 t
+
+event x;
+handler p { await x; }
+background q { await x; }
+handler h { signal x; }
+= Q34001 p.1, Q34215 q.1 x
+
+shared x;
+background t { read x; lock x { write x x; } }
+every h { write x; }
+= Q34240 t
+
+shared x y;
+event c;
+background s { for 2 { write x; } loop { sleep 1; } }
+background w { within 3 { await x y; } await x y; loop { await x; } }
+every m { write x; }
+= ok, w x+y
+
+shared x;
+background r0 { write x; await x; }
+= Q34220 r0.2
+
+event a;
+op p 2;
+op u;
+op e 4 whole;
+op s 5 memory;
+fn f { do e; }
+every t { within 2 { sleep 1; do e within 1; } }
+handler h { signal a; }
+= Q34248 t.1, Q34248 t.3
+
+event a;
+shared x;
+every r0 { loop 2 { lock x { if { read x; } else { write x; } } } }
+start a t1 { write x; }
+= Q34134 r0.5, Q34220 t1
+
+op g bus;
+handler s2 { do g; }
+= Q34001 s2.1
+
+shared x;
+background r0 { write x; }
+background t1 { loop { if { read x; } else { write x; } } }
+= Q34240 r0, Q34240 t1, Q34134 t1.4
+
+tick 99 101;
+op u;
+every t { do u within 2; }
+= ok, t S=4.05 o=1
+
+event c;
+start c t1 { }
+start c q3 { }
+= Q34220 t1, Q33301 q3 c, Q34220 q3
+
+event b;
+start b t1 { await b; }
+= Q34220 t1, Q34208 t1.1, Q34215 t1.1 b
+
+tick 99 101;
+every t { errdefer { sleep 2; } }
+= ok
+
+tick 40 41;
+event b;
+op g bus;
+every t { within 4 { do g; leave; } signal b; }
+background w { await b; }
+= Q34220 w.1
+
+event a;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 5 memory;
+fn f { do e; }
+every t { within 5 { do s; do s; } }
+handler h { signal a; }
+= ok, t S=6 o=0 H=6
+
+shared x y;
+op line 3;
+fn put { lock x { write x; } }
+background t { read x v; read y w;  lock y { write x; } sleep 1; }
+every h { lock x y { write x x; write y; } }
+= Q34134 t.4
+
+tick 40 41;
+event a b;
+fn f { await a; }
+every t { within 4 { within 3 { call f; leave; } signal b; } }
+handler h { signal a; }
+background w { await b; }
+= Q34220 w.1
+
+event a;
+shared x y;
+op p 2;
+op g bus;
+fn f { read y; }
+handler h { if { sleep 1; } }
+background t { lock x { do g; } sleep 1; }
+every u { signal a; write x; }
+= Q34001 h.2, Q34006 t.2
+
+event a;
+op p 2;
+op u;
+op e 4 whole;
+op s 5 memory;
+fn f { do e; }
+every t { within 1 { do s; } }
+handler h { signal a; }
+= ok, t S=2 o=0 H=2
+
+event a b;
+every r0 { await a within 5; }
+background t1 { signal a; loop { await b within 2; fail; } }
+= Q34220 t1.3
+
+shared x y;
+event c;
+background s { write x; loop { sleep 1; } }
+background w { await x y; loop { await x; } }
+background m { if { write x; } loop { sleep 1; } }
+= Q34220 w.1, Q34220 w.3
+
+shared x y;
+every t { lock y { read x; write x; } }
+every h { write x; }
+= Q34134 t.3
+
+shared x;
+background r0 { loop { if { read x; } else { write x; } } }
+handler t1 { write x; }
+= Q34240 r0, Q34134 r0.4
+
+tick 99 101;
+event a b;
+op u; op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { within 2 { errdefer { do u; } do s; } }
+= Q34208 t.3
+
+op g bus;
+background q3 { do g; }
+= Q34240 q3
+
+op e 4 4 4 4 4 4 4 whole memory;
+every t { within 8 { defer { sleep 2; } do e within 2; do e within 1; } }
+= Q34248 t.1, Q34248 t.4, Q34248 t.5
+
+event b;
+shared x;
+op p 2;
+fn f { errdefer { signal b; } try do p within 2; }
+every t { sleep 1; call f within 3; }
+every r { write x; }
+background w { await b; }
+= ok, t S=4 o=2, w b
+
+shared x y;
+fn put { write x; }
+every t { read x; call put; }
+every h { write x; write y; }
+= Q34134 t.2/put.1
+
+shared x y;
+op line 3;
+fn put { lock x { write x v; } }
+every t { lock y { read x v; } let v; lock y { read x v; write x v; } sleep 1; }
+handler h { write x; }
+= Q34134 t.6
+
+op u;
+background r0 { do u; }
+= ok, r0 u
+
+shared x;
+background t1 { if { } else { write x; } loop { } }
+background q3 { await x; }
+= Q34240 t1, Q34220 q3.1
+
+event a b c;
+op s 2 2 2 2 2 2 2 2 2 2 2 2 2 2 memory;
+fn f { leave; }
+background s2 { call f; do s; }
+= ok
+
+event x z;
+shared y w;
+background p { await x y; }
+handler q { await x; }
+handler h { signal x; write y; signal z; }
+= Q34250 p.1, Q34001 q.1, Q34215 q.1 x
+
+event a;
+shared x;
+background s { write x; loop { if { write x; } await a; } }
+background w { await x; loop { signal a; sleep 1; } }
+= Q34220 s.5, Q34220 w.1
+
+event b;
+op u;
+background t { within 1 { within 1 { do u; leave; } signal b; } }
+background w { await b; }
+= Q34220 w.1
+
+event a;
+op p 2;
+op u;
+op e 4 whole memory;
+op s 5 memory;
+fn f { do e; }
+every t { within 4 { call f; do u; } }
+handler h { signal a; }
+= ok, t S=9 o=1 H=4
+
+event b;
+shared y;
+fn f { await y; }
+background t1 { write y; try call f within 3; loop { } }
+start b s2 { await y within 5; }
+= Q34240 t1, Q34220 t1.2/f.1, Q34220 s2, Q34220 s2.1
+
+op s 2 2 2 2 2 2 2 2 2 2 2 2 2 2 memory;
+fn g { leave; }
+background q3 { call g; do s; }
+= ok
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { try await c within 2; do u; } }
+background s { await a; do u; write c; }
+= Q34220 t.3, Q34220 s.1
+
+shared x;
+every r0 { read x; lock x { write x v x; } }
+background t1 { write x; }
+= Q34240 t1
+
+shared x;
+every t { await x; lock x { read x; write x; } }
+every h { write x; }
+= Q34207 t.1
+
+event a;
+shared x;
+start a t1 { write x; }
+background s2 { lock x { if { read x; } else { write x; } } }
+= Q34220 t1, Q34240 s2, Q34134 s2.4
+
+tick 100 130;
+shared x;
+every r0 { write x; }
+every s2 { await x within 1; }
+= ok, s2 S=3 o=1
+
+op g bus;
+background t { do g; }
+= Q34240 t
+
+event b c;
+shared x;
+op u;
+every t { defer { write x v; }  defer { read x; } if { leave; } }
+handler h { write x; }
+background w { await b; }
+= Q34134 t.2, Q34220 w.1
+
+shared x;
+every r0 { await x; }
+background t1 { await x; }
+= Q34207 r0.1, Q34220 t1.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 2 { await c; leave; } break; do u; } }
+background s { await a; write c; }
+= ok, s a
+
+event b c;
+shared x;
+op u;
+background t { defer { await c within 2; } read x w; defer { await c; } if { leave; } }
+handler h { write x; }
+background w { await b; }
+= Q34220 t.2, Q34220 t.5, Q34220 w.1
+
+shared x y;
+op line 3;
+op g bus;
+fn put { lock x { write x v; } }
+background t { await x within 3; read y v;  lock y { call put; } sleep 1; }
+handler h { write x; }
+= Q34135 t.4/put.1, Q34134 t.4/put.2
+
+tick 100 150;
+event a b;
+op s 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 memory;
+every t { within 1 { do s; } }
+= ok, t S=3 o=0 H=3
+
+shared x;
+op g bus;
+every t { read x; do g w; write x w; }
+every h { write x; }
+= Q34134 t.3
+
+event a;
+shared x;
+background s { write x; loop { if { write x; } await a; } }
+background w { await x within 4; loop { signal a; sleep 1; } }
+= Q34220 s.5, Q34220 w.1
+
+event a b;
+shared c;
+op u;
+background t { signal a; loop { within 4 { await c; break; } do u; } }
+background s { loop { await a; if { write c; } } }
+= Q34220 t.4, Q34220 s.2
+
+event b;
+op e 4 whole;
+background t { loop 2 { within 6 { do e; break; } signal b; } }
+background w { await b; }
+= Q34240 t, Q34220 w.1
+
+tick 90 100;
+op u;
+background t { within 6 { defer { do u; } } }
+= Q34248 t.1
+
+background t { loop 1 { sleep 1; } }
+= Q34240 t
+
+event x z;
+shared y w;
+background p { await x z; }
+every q { await y x within 3; }
+handler h { signal x; write y; signal z; }
+= Q34250 p.1, Q34250 q.1
+
+tick 40 41;
+event a b;
+fn f { await a; }
+every t { within 2 { within 1 { call f; leave; } signal b; } }
+handler h { signal a; }
+background w { await b; }
+= Q34220 w.1
+
+event x y;
+event c;
+background s { await c within 3; signal x; loop { sleep 1; } }
+background w { await x within 4; loop { await x; } }
+= Q34220 s.1, Q34220 w.1, Q34220 w.3

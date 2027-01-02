@@ -182,7 +182,7 @@ fn r1_a_program_without_init_is_q34401_and_builds_nothing() {
 }
 
 /// C1 (S1): an argument that is not Unicode panicked in `std::env::args`, exit 101. It is
-/// `M00104 argument_unresolved`, exit 1, no panic text (N14-L426).
+/// `M00104 word_unknown`, exit 1, no panic text (N14-L426).
 #[test]
 fn c1_an_argument_that_is_not_unicode_is_m00104() {
     let ws = scratch("c1");
@@ -198,7 +198,7 @@ fn c1_an_argument_that_is_not_unicode_is_m00104() {
     };
     let r = qz_os(&ws, &["check".into(), bad]);
     assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["M00104 argument_unresolved"], "{r:?}");
+    assert_eq!(heads(&r), vec!["M00104 word_unknown"], "{r:?}");
     assert!(r.stdout.contains("not Unicode"), "{r:?}");
     assert_no_panic(&r);
 }
@@ -250,7 +250,7 @@ fn r2_a_member_outside_the_root_is_refused() {
     );
     let r = qz(&ws, &["build"]);
     assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{r:?}");
+    assert_eq!(heads(&r), vec!["M00125 project_invalid"], "{r:?}");
     assert!(r.stdout.contains("lithos.toml:6:"), "at the member: {r:?}");
     assert!(r.stdout.contains("inside the workspace"), "{r:?}");
     assert!(!ws.join("derived/quartzite").exists(), "{r:?}");
@@ -271,11 +271,7 @@ fn r4_a_package_name_outside_the_grammar_is_refused() {
         );
         let r = qz(&ws, &["build"]);
         assert_eq!(r.exit, 1, "{bad}: {r:?}");
-        assert_eq!(
-            heads(&r),
-            vec!["M00125 manifest_incomplete"],
-            "{bad}: {r:?}"
-        );
+        assert_eq!(heads(&r), vec!["M00125 project_invalid"], "{bad}: {r:?}");
         assert!(r.stdout.contains("blinky/lithos.toml:2:"), "{bad}: {r:?}");
         assert!(r.stdout.contains("lower snake"), "{bad}: {r:?}");
         assert!(!ws.join("derived/quartzite").exists(), "{bad}: {r:?}");
@@ -382,7 +378,7 @@ fn r5_manifest_value_errors_are_the_users() {
     );
     let r = qz(&ws, &["check"]);
     assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{r:?}");
+    assert_eq!(heads(&r), vec!["M00125 project_invalid"], "{r:?}");
     assert!(r.stdout.contains("twice"), "{r:?}");
 
     let ws = scratch("r5_qz");
@@ -395,7 +391,7 @@ fn r5_manifest_value_errors_are_the_users() {
     );
     let r = qz(&ws, &["check"]);
     assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{r:?}");
+    assert_eq!(heads(&r), vec!["M00125 project_invalid"], "{r:?}");
     assert!(r.stdout.contains("`quartzite`"), "names the product: {r:?}");
 }
 
@@ -562,7 +558,7 @@ fn closeout_a_missing_fpu_entry_is_q34401() {
 }
 
 /// An empty program was refused as "not built", exit 3, as if it might be valid. It decides
-/// nothing: `Q07216 decision_startup_identity_missing` (stage 0, the first open decision), exit
+/// nothing: `Q07216 startup_identity_undecided` (stage 0, the first open decision), exit
 /// 1, with a note naming the `use` line a program starts with.
 #[test]
 fn closeout_an_empty_program_is_a_coded_error() {
@@ -572,7 +568,7 @@ fn closeout_an_empty_program_is_a_coded_error() {
     assert_eq!(r.exit, 1, "{r:?}");
     assert_eq!(
         heads(&r),
-        vec!["Q07216 decision_startup_identity_missing"],
+        vec!["Q07216 startup_identity_undecided"],
         "{r:?}"
     );
     assert!(r.stdout.contains("blinky/blinky.qz:1:1"), "{r:?}");
@@ -639,7 +635,7 @@ fn closeout_w4_a_lone_cr_is_named() {
 }
 
 /// R8: `edition = "9.9"` was accepted. Toolchain 0.1.x accepts edition `"0.1"` only; another is
-/// `M00113 toolchain_mismatch` printing the manifest's edition and the accepted set (10.2,
+/// `M00113 newer_release_needed` printing the manifest's edition and the accepted set (10.2,
 /// N14-L382), at the value; exit class 5 (10.1).
 #[test]
 fn closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113() {
@@ -647,7 +643,7 @@ fn closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113() {
     edit(&ws, "lithos.toml", "edition = \"0.1\"", "edition = \"9.9\"");
     let r = qz(&ws, &["check"]);
     assert_eq!(r.exit, 5, "exit class 5 (10.1): {r:?}");
-    assert_eq!(heads(&r), vec!["M00113 toolchain_mismatch"], "{r:?}");
+    assert_eq!(heads(&r), vec!["M00113 newer_release_needed"], "{r:?}");
     assert!(r.stdout.contains("lithos.toml:"), "{r:?}");
     assert!(r.stdout.contains("`9.9`"), "{r:?}");
     assert!(r.stdout.contains("`0.1`"), "{r:?}");
@@ -785,6 +781,6 @@ fn an_unwritten_waivers_key_takes_the_workspace_value() {
     ceiling(&ws, "");
     let r = qz(&ws, &["check"]);
     assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["R26344 waiver_ceiling_exceeded"], "{r:?}");
+    assert_eq!(heads(&r), vec!["R26344 too_many_waivers"], "{r:?}");
     assert!(r.stdout.contains("[policy]"), "where to raise it: {r:?}");
 }

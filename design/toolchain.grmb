@@ -78,7 +78,7 @@ namespace toolchain {
   }
 
   /// `quartzite-flash`: writes the linked image through the debug probe (SWD first, serial bootloader at S3)
-  /// and verifies by read-back; `M00114 flash_failed`, `M00127 flash_port_unsupported`.
+  /// and verifies by read-back; `M00114 board_not_written`, `M00127 no_way_to_write`.
   node flash : trusted {
     kind component;
     clearance Internal;
@@ -102,7 +102,7 @@ namespace toolchain {
   /// `quartzite-link`, stage 8: static link (LK1), roots and reachability (LK2), layout from the region
   /// table with no link script (LK3, LK4), veneers (LK5), the image writers (LK6: ELF at S2; Intel HEX, raw
   /// binary and `.map` by S3), the linker-defined symbols and extents (LK8), the annotation record (29.5.3,
-  /// AN1), foreign ELF import into `Obj@1` (`Q84423 extern_relocation_unsupported`), the DWARF line table.
+  /// AN1), foreign ELF import into `Obj@1` (`Q84423 extern_object_unfit`), the DWARF line table.
   node link : trusted {
     kind component;
     clearance Internal;

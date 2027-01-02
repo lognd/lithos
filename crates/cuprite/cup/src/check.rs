@@ -506,7 +506,7 @@ fn compare_layout(
     Ok(())
 }
 
-/// `R26344 waiver_ceiling_exceeded`: more counted waivers than `[policy] waivers` allows.
+/// `R26344 too_many_waivers`: more counted waivers than `[policy] waivers` allows.
 fn ceiling(count: usize, allowed: u64) -> Diagnostic {
     let s = if count == 1 { "" } else { "s" };
     diagnostic("R26344").note(format!(
@@ -665,7 +665,7 @@ fn unchecked_names(c: &Compiled) -> Vec<String> {
 }
 
 /// The gate of one compiled board under `--deny-unchecked` (N14-L502, N14-L922): `Ok` is the
-/// own-gate pass line (empty under `all`, which cannot pass), `Err` is `M00129 unchecked_denied`.
+/// own-gate pass line (empty under `all`, which cannot pass), `Err` is `M00129 open_row_denied`.
 /// The erc rows that have no code and the rows left `unproved` are among the names (N14-L505,
 /// N14-L507), so a denied run refuses until the last v0 row runs and proves: nothing is
 /// published. Under `own` the refusal names only the entries `own` does not spare.

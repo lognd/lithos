@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10207_blanks_uneven/
+schema = 1
+code = "R10207"
+slug = "blanks_uneven"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:14"
+message_contains = ["one side only"]
+witness = {}
+[accept]
+allow = []

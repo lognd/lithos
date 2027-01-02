@@ -8,7 +8,7 @@
 //! a [`regolith_units::Unit`] and convert into SI exactly (scale, and the offset of an absolute
 //! temperature). `Q` is a type marker; the dimension is checked at run time: a sum, a difference,
 //! `max`, `min` or a narrowing over unequal dimensions is `R25301 kind_mismatch`
-//! (`R25314 angle_exponent_mismatch` when only the angle exponent differs). Containment is the one
+//! (`R25314 angle_unit_mismatch` when only the angle exponent differs). Containment is the one
 //! correctness property: for every point of the source box the value lies inside `wc()`.
 
 // Arithmetic code names its values as the math does (x0, a, b, s, z, ...).
@@ -344,7 +344,7 @@ impl BandError {
             BandError::KsigmaOnAsymmetric { .. } => Some("R25411 ksigma_on_asymmetric"),
             BandError::RssConfidenceMissing => Some("R25412 rss_confidence_missing"),
             BandError::KindMismatch { .. } => Some("R25301 kind_mismatch"),
-            BandError::AngleExponentMismatch { .. } => Some("R25314 angle_exponent_mismatch"),
+            BandError::AngleExponentMismatch { .. } => Some("R25314 angle_unit_mismatch"),
             BandError::NotInline { .. }
             | BandError::OutOfRange { .. }
             | BandError::QuantileNotInProfile
@@ -383,7 +383,7 @@ impl fmt::Display for BandError {
             ),
             BandError::AngleExponentMismatch { op, left, right } => write!(
                 f,
-                "R25314 angle_exponent_mismatch: {op} over dimension {} and dimension {}",
+                "R25314 angle_unit_mismatch: {op} over dimension {} and dimension {}",
                 dim_text(left),
                 dim_text(right)
             ),
@@ -428,7 +428,7 @@ pub(crate) fn dim_text(d: &Dim) -> String {
     }
 }
 
-/// `Ok` when `a == b`; otherwise `R25314 angle_exponent_mismatch` when the two differ only in the
+/// `Ok` when `a == b`; otherwise `R25314 angle_unit_mismatch` when the two differ only in the
 /// angle exponent, else `R25301 kind_mismatch`.
 pub(crate) fn same_dim(op: &'static str, a: Dim, b: Dim) -> Result<(), BandError> {
     if a == b {

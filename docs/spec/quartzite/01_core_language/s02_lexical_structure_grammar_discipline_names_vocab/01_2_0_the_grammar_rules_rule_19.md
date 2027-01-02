@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [2. The grammar](../../1.0/02_grammar.md) goes before this text.
+
 Every well-regarded grammar surveyed converged on the same moves, and every recorded regret came from skipping one (Appendix C: Rust struct-literal restriction and turbofish, Go composite-literal rule and FAQ, Swift SE-0056 and SE-0077, Zig's parser diagnostics, Ada 4.4, C++ N1757, Rust RFC 558). Quartzite adopts all of them as rules, so that no construct is "the exception you have to know".
 
 1. **A `{` opens a block only after a keyword** (`if else match loop for while lock hold atomic with within after unsafe runtime budget policy variant layout register group enum flags part board sequence test bringup exit watchdog`), or as the body of a declaration whose header a keyword introduces (`fn`, `task`, `mode`, `calibrate` after a sensor claim (12.1), `fuses`, `image`, `expects`, `entry`, `calibration`, `unmodelled`, `suite`, `commit`, `envelope`, `extern` (41.10a), and in v0.5 `model`), after `orelse`, `catch`, `defer`, `errdefer`, `on_panic` and `await cond`, as a stream's completion block after `->` (22.2), and in profiles after `peripheral`, `bus`, `addrspace`, `region`, `program_stall`, `access`, `steps`, `lower` and `erratum`. Consequence: there is no struct-literal syntax; constructors are named-argument calls, `Ctrl(mode: .pwm, en: true)`. `if x.ready() { }` can never be read as a trailing-block call.

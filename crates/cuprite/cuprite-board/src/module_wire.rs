@@ -4,7 +4,7 @@
 //! - (a) both sides of a wire say where it goes, and it ends at a pin: `C50101 unconnected_pin`;
 //! - (b) a module joins nothing outside: `C53133 nets_joined_by_block`;
 //! - (c) one kind, or `inherited`: `C53136 net_kind_conflict`, `C53138 net_type_missing`;
-//! - (d) one list of sources: `C50401 rail_source`;
+//! - (d) one list of sources: `C50401 supply_back_fed`;
 //! - (e) what asks (`safe`, `edge`) agrees across the sides, `C53140 net_clauses_differ`; what
 //!   excuses (`arbitrated_by`, `leak_allowed`, `assumed`) stands on the outermost side,
 //!   `C53139 board_only_clause_in_module`; a ground against `safe(off: high)` is

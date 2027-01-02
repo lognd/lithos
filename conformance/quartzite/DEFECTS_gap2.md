@@ -8,12 +8,12 @@ Cards link here; the stub reasons in each `card.md` name the item.
 
 ## Items
 
-1. **D1 `Q25810 try_none_into_optional_ok` has no reachable source.** 15.3 and 15.5 say a `try`
+1. **D1 `Q25810 type_argument_is_outcome` has no reachable source.** 15.3 and 15.5 say a `try`
    widening can produce `?(?U)`, but a written `?(?U)` is `Q25808 outcome_optional_ok_with_none`
    and a `try` of none under a signature with no leading `?` is `Q25806 try_none_not_in_set`. Only a
    generic instantiation (`-> ?V!auto` with `V = ?u8`) seems to reach it; the spec should say so and
    give the source.
-2. **D2 local modules are undefined.** `Q26701 module_cycle`, `Q26702 private_item_used`,
+2. **D2 local modules are undefined.** `Q26701 package_cycle`, `Q26702 private_item_used`,
    `Q26703 import_shadowed`, `Q26704 init_order_cycle`, `Q26705 private_reexported` and
    `Q26706 variant_gated_name_used` cite 16.1, which mentions none of them and defines no local
    module, `pub`, `pub use`, local `use` or variant gating. `Q25811 error_set_inferred_at_boundary`
@@ -22,14 +22,14 @@ Cards link here; the stub reasons in each `card.md` name the item.
 3. **D3 `Q25813 error_set_undeclared` has no predicate.** 23.1 lets a member be introduced by being
    named (a member written only in a signature has no payload), so a set expression naming an
    unknown name declares a member, and no source names an "undeclared set".
-4. **D4 `Q34123 error_dropped_on_return` contradicts accepted programs.** Defined only by its row:
+4. **D4 `Q34123 error_dropped` contradicts accepted programs.** Defined only by its row:
    "bare `orelse return` or `orelse {}` over `T!E` or `?T!E` in a periodic or interrupt context".
    Section 1's `monitor` (`batt.read() within 2ms orelse return;`, `every 1s`) and the CARDS
    `Q26502 saturation_unobserved` accept source (`ia.read() orelse return`, `every 50us`) are that
    shape and are meant to build.
 5. **D5 one failure path, two codes, no precedence.** 32 says one predicate, one code; these pairs
    both match one source and no order is stated:
-   - `Q34002 effect_spins_in_interrupt` and `Q34203 loop_unbounded_in_budgeted` (a handler has a budget);
+   - `Q34002 effect_spins_in_interrupt` and `Q34203 loop_without_bound` (a handler has a budget);
    - `Q34008 effect_spins_in_lock` and `Q34204 loop_unbounded_in_lock`;
    - `Q34011 effect_spins_in_atomic` and `Q34206 loop_unbounded_in_atomic`
      (15.1: a loop with no C6 trip bound is `spins`; 21.3: the loop rule applies inside every lock and
@@ -63,7 +63,7 @@ Cards link here; the stub reasons in each `card.md` name the item.
 ## Assumptions the full cases make (not defects, recorded for the first run)
 
 - A source `source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);` and an
-  arrow `rx_edge -> h() budget 2us;` give a handler context, as in the `Q34712 storm_unhandled` case.
+  arrow `rx_edge -> h() budget 2us;` give a handler context, as in the `Q34712 edge_spacing_missing` case.
 - `await` (an event or a cond) and `hold` are `waits`; `sleep_until` is `sleeps` (15.1, 21.1).
 - `x.to(u8, .sat)`, `+|=` and `+%=` are the saturating and wrapping spellings (3.2 card).
 - An `on e` task is `rx_edge -> run sample() deadline 1ms budget 5us;` (20.1 trigger arrow).

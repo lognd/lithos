@@ -1,0 +1,335 @@
+# Texts and their layout (01_programs.md, 1.8). Format and check: fmt.py --check. <tab>, <cr> and <bl> stand for a tab, a return and a blank.
+[program]
+use   std.control.{ pid , lowpass , } ;
+let fan=tim2 . ch( 1 ).pwm( out : board.fan );
+---->
+use std.control.{pid, lowpass};
+let fan = tim2.ch(1).pwm(out: board.fan);
+====
+# an indent of four blanks for each open bracket
+[program]
+task blink( led:Output ){
+static on :bool=false ;
+      if on{ led.set( true ) ; }
+  else { led.set(false); }
+}
+---->
+task blink(led: Output) {
+    static on: bool = false;
+    if on { led.set(true); }
+    else { led.set(false); }
+}
+====
+# a line that goes on is one step deeper
+[program]
+run rate_loop(gyro,pwm) every 1ms budget 20us
+on .error->count( lost,consecutive:5,then:panic );
+---->
+run rate_loop(gyro, pwm) every 1ms budget 20us
+    on .error -> count(lost, consecutive: 5, then: panic);
+====
+# several empty lines become one; at the two ends of a file none is left
+[program]
+
+event a;
+
+
+
+event b;
+
+---->
+event a;
+
+event b;
+====
+# none is put in
+[program]
+event a;
+event b;
+---->
+event a;
+event b;
+====
+# tabs and the returns of Windows
+[program]
+task t() {<cr>
+<tab>f( 1 );<tab>// one<tab>two<bl><bl><cr>
+}<cr>
+---->
+task t() {
+    f(1); // one two
+}
+====
+# numbers
+[program]
+const a = 1000000; const b = 10_00; const c = 0xffee_00; const d = 12345.6789; const e = 115200; const f = 0b1010_0101; const g = 7_000;
+---->
+const a = 1_000_000; const b = 1000; const c = 0xFFEE_00; const d = 12_345.6789; const e = 115_200; const f = 0b1010_0101; const g = 7000;
+====
+# one unit alone loses its brackets, a product keeps them
+[program]
+const a = 3[V]; const b = 50[%]; const c = 0.2[V/A]; const d = 1.5e3[Hz]; const e = 4[1/s];
+---->
+const a = 3V; const b = 50%; const c = 0.2[V/A]; const d = 1.5e3Hz; const e = 4[1/s];
+====
+# with blanks in the brackets it is an index and no unit: nothing is changed
+[program]
+const c = x[V / A];
+---->
+const c = x[V / A];
+====
+# where the number would be another one the brackets stay
+[program]
+const a = 0[x1]; const b = 2[e5]; const c = 0[b1];
+---->
+const a = 0[x1]; const b = 2[e5]; const c = 0[b1];
+====
+# the last comma of a list stands where its bracket stands on a line of its own
+[program]
+const steps: [3]u8 = [1, 2, 3,];
+const more: [3]u8 = [
+1, 2,
+3
+];
+let x = f(
+    a,
+    b,);
+---->
+const steps: [3]u8 = [1, 2, 3];
+const more: [3]u8 = [
+    1, 2,
+    3,
+];
+let x = f(
+    a,
+    b);
+====
+# a note behind the last entry
+[program]
+const more: [2]u8 = [
+    1,
+    2   // the last one
+];
+---->
+const more: [2]u8 = [
+    1,
+    2,   // the last one
+];
+====
+# arms, choices and fields too
+[program]
+enum Mode {
+    off,
+    on
+}
+layout P { x: u8, y: u8, }
+---->
+enum Mode {
+    off,
+    on,
+}
+layout P { x: u8, y: u8 }
+====
+# a form with a fixed number of parts has no comma at its end
+[program]
+#[allow(comparison_known, "kept", expires: 2027-01
+)] fn f() { }
+---->
+#[allow(comparison_known, "kept", expires: 2027-01
+)] fn f() { }
+====
+# brackets that change nothing go
+[statement]
+if (on) { x = (a * b) + c; y = ((z)); w = (f(x)); }
+---->
+if on { x = a * b + c; y = z; w = f(x); }
+====
+# brackets that change the order of the operations stay, also where the value is the same
+[block]
+{ x = a + (b - c); y = (a + b) * c; z = a * (b * c); v = a - (b - c); }
+---->
+{ x = a + (b - c); y = (a + b) * c; z = a * (b * c); v = a - (b - c); }
+====
+# those of the left side go, for the left one goes first anyway
+[block]
+{ x = (a + b) - c; y = (a * b) * c; }
+---->
+{ x = a + b - c; y = a * b * c; }
+====
+# brackets that the grammar asks for stay
+[statement]
+if (a and b) or c { x = (flags & mask) == mask; }
+---->
+if (a and b) or c { x = (flags & mask) == mask; }
+====
+# `not` of a comparison
+[statement]
+if not (a == b) { p = (not a) == b; }
+---->
+if not a == b { p = (not a) == b; }
+====
+# a value with `if` in the middle of a sum keeps them
+[statement]
+let x = 2 + (if on { 1 } else { 2 });
+---->
+let x = 2 + (if on { 1 } else { 2 });
+====
+# brackets over several lines stay; a line that goes on inside is two steps deep
+[statement]
+let x = (a
+    + b);
+---->
+let x = (a
+        + b);
+====
+# operators, signs and ranges
+[block]
+{ x=-a+b; y=~m; for i in 0 .. 8 { s += t[ i ]; } let p = &t[ .. n ]; z = x[7 : 4]; r = a+/-b; }
+---->
+{ x = -a + b; y = ~m; for i in 0..8 { s += t[i]; } let p = &t[..n]; z = x[7:4]; r = a +/- b; }
+====
+# types
+[item]
+fn f< T >( f:&mut Flash[ Locked->Unlocked , on error->Locked ],s:&[ ]u8,q:?[ 4 ]u8 )->void!( A|B ){ }
+---->
+fn f<T>(f: &mut Flash[Locked -> Unlocked, on error -> Locked], s: &[]u8, q: ?[4]u8) -> void!(A | B) { }
+====
+# a pin with one state has a short name
+[item]
+fn f(led: Pin[Output], key: Pin[ Input ], p: &mut Pin[_ -> Output], q: Pin[Input | Output]) { }
+---->
+fn f(led: Output, key: Input, p: &mut Pin[_ -> Output], q: Pin[Input | Output]) { }
+====
+# notes keep their place and the blanks in front of them
+[program]
+//first
+task t() {     // what it does
+// inside
+        // deeper
+f();//x
+}
+// last
+---->
+//first
+task t() {     // what it does
+    // inside
+    // deeper
+    f(); //x
+}
+// last
+====
+# a text is not touched
+[statement]
+tx.print("a  ,b :{ x }"  );
+---->
+refused
+====
+[statement]
+tx.print( "a  ,b :{x:.2}  " );
+---->
+tx.print("a  ,b :{x:.2}  ");
+====
+# an item in brackets of two kinds on one line is one step
+[statement]
+let c = Cfg(Gain(
+kp: 1,
+ki: 2
+), lim: 3);
+---->
+let c = Cfg(Gain(
+    kp: 1,
+    ki: 2,
+), lim: 3);
+====
+# a board
+[board]
+board b rev a {
+part r1:generic.res{r:4.7[kohm],p:0.1W}
+net led:push_pull{u2.pa5 as gpio.out,r1.p1}safe( off:low );
+}
+---->
+board b rev a {
+    part r1: generic.res { r: 4.7kohm, p: 0.1W }
+    net led: push_pull { u2.pa5 as gpio.out, r1.p1 } safe(off: low);
+}
+====
+# the first line of a program
+[program]
+use cuprite : nucleo_g474re @ c . board_netlist as board ;
+runtime{..board.runtime,idle:wfi}
+---->
+use cuprite:nucleo_g474re@c.board_netlist as board;
+runtime { ..board.runtime, idle: wfi }
+====
+# what the grammar refuses stays as it is
+[program]
+task t() { f() }
+---->
+refused
+====
+# a file of notes only
+[program]
+  // nothing yet
+---->
+// nothing yet
+====
+# a chain over several lines
+[statement]
+let v = raw
+|> scale($,2)
+  |> clamp( $ , 0 , 9 );
+---->
+let v = raw
+    |> scale($, 2)
+    |> clamp($, 0, 9);
+====
+# one line is one line, however long or short
+[statement]
+if a { f();
+g(); }
+---->
+if a { f();
+    g(); }
+====
+# the sign that closes a type on a line of its own
+[item]
+fn f(a: Sensor<
+V
+>) { }
+---->
+fn f(a: Sensor<
+    V,
+>) { }
+====
+# a range stands on one line
+[statement]
+for i in 0 ..
+8 { f(i); }
+---->
+for i in 0..8 { f(i); }
+====
+[statement]
+for i in 0
+.. 8 { f(i); }
+---->
+for i in 0..8 { f(i); }
+====
+# a note in the middle keeps it on two
+[statement]
+for i in 0 .. // the first
+8 { f(i); }
+---->
+for i in 0 .. // the first
+    8 { f(i); }
+====
+# a number in brackets behind a sign keeps them: `-5degC` is another thing than the sign of `5degC`
+[statement]
+x = a + -(5degC);
+---->
+x = a + -(5degC);
+====
+# a sign in front of a choice
+[statement]
+x = a * -.step;
+---->
+x = a * -.step;

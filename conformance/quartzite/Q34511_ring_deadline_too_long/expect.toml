@@ -1,0 +1,11 @@
+# case: conformance/quartzite/Q34511_ring_deadline_too_long/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q34511"
+slug = "ring_deadline_too_long"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/07b_rings_and_one_shots.md"
+message_contains = []

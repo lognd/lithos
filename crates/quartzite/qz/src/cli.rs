@@ -42,7 +42,7 @@ pub struct Args {
 /// Why a command line was not taken.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ArgFailure {
-    /// Outside the 10.1 grammar: `M00104 argument_unresolved`, class 1, `span: null` (N14-L421).
+    /// Outside the 10.1 grammar: `M00104 word_unknown`, class 1, `span: null` (N14-L421).
     User(Vec<Diagnostic>),
     /// In the 10.1 grammar and not built by this toolchain (`--release`, `--depfile`, `--format
     /// records`, `flash`, ...): a tool defect of class 3 naming it.
@@ -121,7 +121,7 @@ fn quoted(names: &[&str]) -> String {
         .join(", ")
 }
 
-/// `M00104 argument_unresolved`, `span: null`, the fix-it naming what to write instead.
+/// `M00104 word_unknown`, `span: null`, the fix-it naming what to write instead.
 fn unresolved(what: String, fix: String) -> ArgFailure {
     ArgFailure::User(vec![Diagnostic::new(code("M00104")).note(what).fixit(
         FixIt {

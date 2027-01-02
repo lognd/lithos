@@ -1,0 +1,164 @@
+page	command	seconds	wants
+01	python3 -I names.py --check names.txt	1
+01	python3 -I names_attack.py 20000 --seed 1	20
+01	python3 -I names_wrong.py 300	22
+01a	python3 -I fmt.py --check fmt.txt	1
+02	python3 -I grammar_random.py --check grammar_cases.txt	2
+02	python3 -I grammar_wrong.py	5
+02	python3 -I grammar_random.py --productions 80 --seed 1	6
+02	python3 -I grammar_values.py --compare 8000 --seed 1	5
+03	cc -O2 -o numbers_attack numbers_attack.c	2
+03	python3 -I number_law.py --check numbers.txt	1
+03	python3 -I floats.py --check numbers.txt	1
+03	python3 -I numbers_attack.py --vectors numbers.txt	1
+03	python3 -I numbers_wrong.py 0 3	8	^4 wrong versions, 0 not seen$
+03	python3 -I numbers_attack.py 1 4000 1500	7
+03a	cc -O2 -o facts_attack facts_attack.c	1
+03a	python3 -I facts.py --check facts.txt	1
+03a	python3 -I facts_attack.py random 1 10000	20
+03b	cc -O2 -ffp-contract=off -o floats_attack floats_attack.c -lm	1
+03b	python3 -I floats.py --check floats.txt	1
+03b	python3 -I floats_attack.py 1 6000	6
+04	python3 -I quantities.py --check quantities.txt	1
+04	python3 -I quantities_wrong.py 0 4	10
+04	python3 -I quantities_attack.py lines 1 9000	10
+04	python3 -I quantities_attack.py angles 1 15000	5
+04	python3 -I quantities_attack.py waits 1 9000	6
+04a	python3 -I bounds.py --check bounds.txt	1
+04a	python3 -I printed.py --check printed.txt	1
+04a	python3 -I bounds_wrong.py 0 1	16
+04a	python3 -I bounds_attack.py lines 1 3000	7
+04a	python3 -I bounds_attack.py counts 1 5000	6
+04a	python3 -I printed_attack.py random 1 9000	6
+04a	python3 -I printed_attack.py whole 2 150	9
+04b	python3 -I stored_modes.py --check stored_modes.txt	1
+04b	python3 -I stored_modes_wrong.py 0 12	8
+04b	python3 -I stored_modes_attack.py contacts 1 100000	8
+04b	python3 -I stored_modes_attack.py edges 1 4000	8
+05	python3 -I layouts.py --check layouts.txt	1
+05	python3 -I layouts_wrong.py 0 4	12
+05	python3 -I layouts_attack.py structs 1 200	10
+05	python3 -I layouts_attack.py parts 1 300	8
+05	python3 -I layouts_attack.py ranges 1 300	8
+06	python3 -I outcomes.py --check outcomes.txt	2
+06	python3 -I outcomes_attack.py 1 1000	4
+06	python3 -I outcomes_attack.py 2 4000 random.txt	7
+06	python3 -I outcomes_wrong.py random.txt 0 5	14	, 0 missed$
+07	python3 -I handles.py --check handles.txt	1
+07	python3 -I handles_paths.py --check handles.txt	2
+07	python3 -I handles_run.py --check handles.txt	1
+07	python3 -I handles_wrong.py handles.txt 0 19	7
+07	python3 -I handles_paths.py --random 1 4000	11
+07b	cc -O2 -o one_shot_attack one_shot_attack.c	1
+07b	cc -O2 -o one_shot_walk one_shot_walk.c	1
+07b	python3 -I one_shot.py --check one_shot.txt	1
+07b	python3 -I one_shot_bodies.py --check one_shot_bodies.txt	1
+07b	python3 -I ring.py 12	3
+07b	python3 -I one_shot_wrong.py rule 2000	11	, 0 missed$
+07b	python3 -I one_shot_wrong.py bodies 300 0 3	10	, 0 missed$
+07b	python3 -I one_shot_paths.py --random 1 1000	6
+07b	python3 -I one_shot_attack.py 1 60000	8
+08	cc -O2 -o pins_attack pins_attack.c	1
+08	python3 -I pins.py --check pins.txt	1
+08	python3 -I pins_wrong.py 1500	21
+08	python3 -I pins_attack.py 1 80000	16	, with harm 0 [^$]*wrong verdicts 0, on and off turned round 0$
+09	cc -O2 -o rates_attack rates_attack.c	1
+09	python3 -I rates.py --check rates.txt	4
+09	python3 -I rates_attack.py 1 60000	16
+09a	cc -O2 -o readings_attack readings_attack.c -lm	1
+09a	python3 -I readings.py --check readings.txt	1
+09a	python3 -I readings_attack.py 1 20000	3
+09a	python3 -I readings_wrong.py 1500	14	, 0 missed(?:;|$)
+09b	cc -O2 -o i2c_attack i2c_attack.c	1
+09b	python3 -I i2c.py --check i2c.txt	1
+09b	python3 -I i2c.py --search	1
+09b	python3 -I i2c_attack.py 1 300000	10
+09b	python3 -I i2c_wrong.py 1000	8
+09c	cc -O2 -o timers_attack timers_attack.c -lm	1
+09c	python3 -I timers.py --check timers.txt	1
+09c	python3 -I timers_attack.py 1 20000	3
+09c	python3 -I timers_wrong.py 3000	25	, 0 missed(?:;|$)
+09d	cc -O2 -o ports_attack ports_attack.c	1
+09d	python3 -I ports.py --check ports.txt	1
+09d	python3 -I ports.py --search	1
+09d	python3 -I ports_attack.py 1 20000	3
+09d	python3 -I ports_wrong.py 300	8	, 0 missed(?:;|$)
+09d	cc -O2 -o spi_attack spi_attack.c	1
+09d	python3 -I spi.py --check spi.txt	1
+09d	python3 -I spi.py --search	1
+09d	python3 -I spi_attack.py 1 20000	3
+09d	python3 -I spi_wrong.py 300	2	, 0 missed(?:;|$)
+10	cc -O2 -o avr_tail_walk avr_tail_walk.c	1
+10	python3 -I avr_tail.py --check avr_tail.txt	1
+10	python3 -I avr_tail_wrong.py 8000	6
+10	python3 -I avr_tail_attack.py 1 80000	10
+10	./avr_tail_walk 0 3	8
+10b	cc -O2 -o modes_run modes_run.c	1
+10b	python3 -I modes.py --check modes.txt	1
+10b	python3 -I modes_wrong.py 2000	36
+10b	python3 -I modes_attack.py 1 15000	10
+11	cc -O2 -o waits_walk waits_walk.c	1
+11	cc -O2 -o shared_walk shared_walk.c	1
+11	python3 -I waits.py --check waits.txt	1
+11	python3 -I waits_wrong.py 4000 0 11	24
+11	python3 -I waits_walk.py random 1 3000	16
+12	cc -O2 -o response_times_attack response_times_attack.c	2
+12	python3 -I response_times.py --check response_times.txt	1
+12	python3 -I response_times_wrong.py 25 20 20 1 6	6	, 0 not seen$
+12	python3 -I response_times_attack.py 1 500 20 20	15	, over 0$
+13	cc -O2 -o watchdog_run watchdog_run.c	1
+13	python3 -I watchdog.py --check watchdog.txt	1
+13	python3 -I watchdog_wrong.py 2000	10
+13	python3 -I watchdog_attack.py 1 25000	16
+14	cc -O2 -o panic_path_attack panic_path_attack.c	1
+14	cc -O2 -o run_line_attack run_line_attack.c	1
+14	python3 -I run_line.py --check run_line.txt	1
+14	python3 -I panic_path.py --check panic_path.txt	1
+14	python3 -I run_line_wrong.py 3000	6	^\d+ wrong versions, 0 missed$
+14	python3 -I panic_path_wrong.py 2000	8	^\d+ wrong versions, 0 missed$
+14	python3 -I run_line_attack.py 1 300000	12
+14	python3 -I panic_path_attack.py 1 80000	11
+15	cc -O2 -o start_attack start_attack.c	1
+15	python3 -I start.py --check start.txt	1
+15	python3 -I retained.py --check retained.txt	1
+15	python3 -I start.py --search	4
+15	python3 -I start_wrong.py 300	18
+15	python3 -I start_attack.py 1 50000	10
+15	python3 -I retained.py --search	1
+15	python3 -I retained_attack.py 1 50000	7
+15	python3 -I retained.py --wrong	1
+15a	cc -O2 -o store_attack store_attack.c	2
+15a	python3 -I store.py --check store.txt	1
+15a	python3 -I store_wrong.py 4000	7
+15a	python3 -I store.py --search	12
+15a	python3 -I store_attack.py 1 300000	6
+15a	./store_attack walk 1 60000 flash	5
+15a	./store_attack walk 1 60000 eeprom	4
+16	python3 -I fields.py --check	2
+17	cc -O2 -o expect_ticks expect_ticks.c	1
+17	python3 -I expect.py --check expect.txt	1
+17	python3 -I expect_wrong.py expect.txt 800	18
+17	python3 -I expect_attack.py --seed 1 --runs 20000	12
+18	python3 -I evidence.py --check evidence.txt	1
+18	python3 -I evidence_worlds.py --check evidence.txt	1
+18	python3 -I evidence_wrong.py evidence.txt 1500 5 1/2	13
+18	python3 -I evidence_attack.py --seed 1 --builds 20000 --rules 1000	14
+18a	python3 -I require.py --check require.txt	1
+18a	python3 -I require_attack.py --wrong require.txt --sentences 30000	14
+18a	python3 -I require_attack.py --seed 1 --sentences 150000	14
+19	python3 -I c_call.py --check c_call.txt	1
+19	python3 -I c_code.py --check c_code.txt	1
+21	python3 -I library.py --check library.txt	1
+21	python3 -I library_run.py library.txt	8
+21	python3 -I library_attack.py small angles	9
+22	python3 -I command.py --check command.txt	1
+22	python3 -I command_wrong.py 2500	42
+22	python3 -I command_attack.py 20000 1	5
+23	python3 -I low_level.py --check low_level.txt	2
+23	python3 -I low_level_run.py --check low_level_run.txt	2
+23	python3 -I low_level_sums.py --check low_level_sums.txt	1
+23	python3 -I low_level_attack.py 1 2000	13
+23	python3 -I low_level_wrong.py 1 10	12
+24	python3 -I image_sums.py --check image_sums.txt	1
+24	python3 -I image_sums_wrong.py 1 20	10
+24	python3 -I image_sums_attack.py 1 20000	16

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q25613"
+slug = "hyst_is_fed"
+stage = 2
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/04b_debounce_and_hyst.md"
+message_contains = []

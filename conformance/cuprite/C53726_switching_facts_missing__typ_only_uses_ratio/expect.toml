@@ -1,0 +1,11 @@
+# case: conformance/cuprite/C53726_switching_facts_missing__typ_only_uses_ratio/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53726"
+slug = "switching_facts_missing"
+stage = 5
+emitter = "cuprite"
+tier = "v0"
+section = "cuprite/1.0/06_motor_buses_sensors.md"
+message_contains = ["t_d_on"]

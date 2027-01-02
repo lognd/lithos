@@ -781,7 +781,7 @@ class Parser:
             word = m.group() if m else ''
             hits = near_miss(word, self.tables.sets.get(nm.group(1), ()), self.tables.near)
             if hits:
-                return Diagnosis('R10212', 'keyword_near_miss', st, name, 'did you mean ' + ' or '.join(hits))
+                return Diagnosis('R10212', 'word_misspelt', st, name, 'did you mean ' + ' or '.join(hits))
             return Diagnosis('R10201', 'syntax_unexpected', st, name, 'word ' + word)
         cm = CODE_RE.search(note)
         if not cm:

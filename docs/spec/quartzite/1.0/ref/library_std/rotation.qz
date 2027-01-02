@@ -1,0 +1,98 @@
+//! std.math: vectors and rotations in f32. A direction is a vector of length 1: its parts are plain numbers from -1 to 1.
+//! A rotation takes a vector from the body to the world. The axes of both are right-handed.
+
+pub layout Vec3<T> { x: T, y: T, z: T }
+
+/// A rotation by the angle p about the direction n: w = cos(p/2), (x, y, z) = n * sin(p/2). It starts as (1, 0, 0, 0).
+pub layout Quat { w: f32<-1..=1>, x: f32<-1..=1>, y: f32<-1..=1>, z: f32<-1..=1> }
+
+/// The sum, in the type of `a`.
+pub fn add<Q, R>(a: Vec3<Q>, b: Vec3<R>) -> Vec3<Q> {
+    require range_both_ways: Q.lo == -Q.hi;                          // a part may point either way
+    return Vec3(x: (a.x + b.x).to(Q, .sat), y: (a.y + b.y).to(Q, .sat), z: (a.z + b.z).to(Q, .sat));
+}
+
+/// A vector of length `k` along the direction `d`.
+pub fn scale<Q>(d: Vec3<f32<-1..=1>>, k: Q) -> Vec3<[Q]<f32>> {
+    return Vec3(x: d.x * k, y: d.y * k, z: d.z * k);
+}
+
+/// How far `a` reaches along the direction `d`.
+pub fn dot<Q>(a: Vec3<Q>, d: Vec3<f32<-1..=1>>) -> [Q]<f32> {
+    return a.x * d.x + a.y * d.y + a.z * d.z;
+}
+
+/// At right angles to both, as long as the part of `a` across `d`; the right hand gives the sign.
+pub fn cross<Q>(a: Vec3<Q>, d: Vec3<f32<-1..=1>>) -> Vec3<Q> {
+    require range_both_ways: Q.lo == -Q.hi;
+    return Vec3(x: (a.y * d.z - a.z * d.y).to(Q, .sat), y: (a.z * d.x - a.x * d.z).to(Q, .sat), z: (a.x * d.y - a.y * d.x).to(Q, .sat));
+}
+
+pub fn length<Q>(a: Vec3<Q>) -> [Q]<f32> {
+    let x = a.x;
+    let y = a.y;
+    let z = a.z;
+    return sqrt(x * x + y * y + z * z);
+}
+
+/// The direction of `a`. None when `a` is shorter than `least`: noise has no direction.
+pub fn direction<Q>(a: Vec3<Q>, least: Q) -> ?Vec3<f32<-1..=1>> {
+    let n = length(a);
+    if n < least or n <= 0[Q] { return none; }
+    return Vec3(x: (a.x / n).to(f32<-1..=1>, .sat), y: (a.y / n).to(f32<-1..=1>, .sat), z: (a.z / n).to(f32<-1..=1>, .sat));
+}
+
+/// brings the length back to 1, by one step of Newton: a length of 1 + e becomes 1 - 1.5 * e * e
+fn whole(w: f32<-4..=4>, x: f32<-4..=4>, y: f32<-4..=4>, z: f32<-4..=4>) -> Quat {
+    let k = 1.5 - 0.5 * (w * w + x * x + y * y + z * z);
+    return Quat(w: (w * k).to(f32<-1..=1>, .sat), x: (x * k).to(f32<-1..=1>, .sat),
+                y: (y * k).to(f32<-1..=1>, .sat), z: (z * k).to(f32<-1..=1>, .sat));
+}
+
+/// First `b`, then `a`.
+pub fn join(a: Quat, b: Quat) -> Quat {
+    return whole(a.w * b.w - (a.x * b.x + a.y * b.y + a.z * b.z),
+                 a.w * b.x + b.w * a.x + (a.y * b.z - a.z * b.y),
+                 a.w * b.y + b.w * a.y + (a.z * b.x - a.x * b.z),
+                 a.w * b.z + b.w * a.z + (a.x * b.y - a.y * b.x));
+}
+
+/// The way back.
+pub fn inverse(q: Quat) -> Quat { return Quat(w: q.w, x: -q.x, y: -q.y, z: -q.z); }
+
+/// `v`, seen from the world.
+pub fn rotate<Q>(q: Quat, v: Vec3<Q>) -> Vec3<Q> {
+    require range_both_ways: Q.lo == -Q.hi;
+    let x = (q.y * v.z - q.z * v.y) * 2;
+    let y = (q.z * v.x - q.x * v.z) * 2;
+    let z = (q.x * v.y - q.y * v.x) * 2;
+    return Vec3(x: (v.x + x * q.w + (q.y * z - q.z * y)).to(Q, .sat),
+                y: (v.y + y * q.w + (q.z * x - q.x * z)).to(Q, .sat),
+                z: (v.z + z * q.w + (q.x * y - q.y * x)).to(Q, .sat));
+}
+
+/// Follows the rate `rate`, in the axes of the body, for one period.
+pub fn turn<W>(q: Quat, rate: Vec3<W>) -> Quat {
+    require half_a_radian_at_most: W.hi * period <= 0.5rad and W.lo * period >= -0.5rad;
+    let half = (period / 2).to(s<f32>, .round);
+    let x = rate.x * half / 1rad;
+    let y = rate.y * half / 1rad;
+    let z = rate.z * half / 1rad;
+    return whole(q.w - (q.x * x + q.y * y + q.z * z),
+                 q.x + (q.w * x + (q.y * z - q.z * y)),
+                 q.y + (q.w * y + (q.z * x - q.x * z)),
+                 q.z + (q.w * z + (q.x * y - q.y * x)));
+}
+
+/// The rotation is the one about z by `yaw`, then about the new y by `pitch`, then about the new x by `roll`.
+pub layout Angles { roll: rad<f32<-3.1415928..=3.1415928>>, pitch: rad<f32<-3.1415928..=3.1415928>>, yaw: rad<f32<-3.1415928..=3.1415928>> }
+
+pub fn angles(q: Quat) -> Angles {
+    let c: f32<-5..=5> = 1 - 2 * (q.y * q.y + q.z * q.z);            // where the x axis of the body points, seen from above
+    let s: f32<-5..=5> = 2 * (q.w * q.z + q.x * q.y);
+    let flat: f32<-5..=5> = sqrt(c * c + s * s).to(f32<-5..=5>, .sat);
+    let nose: f32<-5..=5> = 2 * (q.w * q.y - q.z * q.x);
+    let side: f32<-5..=5> = 2 * (q.w * q.x + q.y * q.z);
+    let head: f32<-5..=5> = 1 - 2 * (q.x * q.x + q.y * q.y);
+    return Angles(roll: atan2(side, head), pitch: atan2(nose, flat), yaw: atan2(s, c));
+}

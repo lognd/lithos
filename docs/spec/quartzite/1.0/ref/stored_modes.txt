@@ -1,0 +1,334 @@
+static p: bool debounce(20ms) = false ; every 5ms => 4 stores, 20ms at the latest, nothing shorter than 15ms
+static p: bool debounce(20ms) = false ; every 10ms => 2 stores, 20ms at the latest, nothing shorter than 10ms
+static p: bool debounce(20ms) = false ; every 20ms => Q27206
+static p: bool debounce(20ms) = false ; every 6ms => Q27206
+static p: bool debounce(20ms, .ceil) = false ; every 6ms => 4 stores, 24ms at the latest, nothing shorter than 18ms
+static p: bool debounce(20ms, .floor) = false ; every 6ms => 3 stores, 18ms at the latest, nothing shorter than 12ms
+static p: bool debounce(20ms, .ceil) = false ; every 5ms => 4 stores, 20ms at the latest, nothing shorter than 15ms
+static p: bool debounce(20ms, .floor) = false ; every 15ms => Q27206
+static p: bool debounce(20ms, .ceil) = false ; every 30ms => Q27206
+static p: bool debounce(1ms) = false ; every 50us => 20 stores, 1ms at the latest, nothing shorter than 0.95ms
+static p: bool debounce(5ms) = false ; every 5ms => Q27206
+static p: bool debounce(0ms) = false ; every 5ms => Q27206
+static p: bool debounce(20ms) = false ; no period => Q25609
+var p: bool debounce(20ms) = false ; every 5ms => R25610
+static p: u8 debounce(20ms) = false ; every 5ms => R25301
+static p: bool debounce(20ms) = false ; every 5ms, bounce 20ms => 4 stores, 20ms at the latest, nothing shorter than 15ms
+static p: bool debounce(20ms) = false ; every 5ms, bounce 21ms => Q25608
+static p: bool debounce(20ms) = false ; every 5ms, bounce ? => Q07203
+static p: bool debounce(20ms, .floor) = false ; every 6ms, bounce 20ms => Q25608
+static p: bool debounce(20ms) = false ; every 5ms ; 1 1 1 1 1 0 0 0 0 0 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 0 0 0 1 1 1 1 1 0 0
+static p: bool debounce(20ms) = false ; every 5ms ; 1 1 1 0 1 1 1 0 1 1 1 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 0 0 0 0 0 0 0 0 0 0 0 1
+static p: bool debounce(20ms) = false ; every 5ms ; 0 1 0 1 0 1 0 1 0 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(20ms) = true ; every 5ms ; 1 0 0 0 1 0 0 0 0 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 1 1 1 1 1 1 1 1 0 0
+static p: bool debounce(10ms) = false ; every 5ms ; 1 0 1 1 0 1 0 0 => 2 stores, 10ms at the latest, nothing shorter than 5ms ; 0 0 0 1 1 1 1 0
+static p: bool debounce(15ms) = false ; every 5ms ; 1 1 0 1 1 1 0 0 1 0 0 0 => 3 stores, 15ms at the latest, nothing shorter than 10ms ; 0 0 0 0 0 1 1 1 1 1 1 0
+static p: bool debounce(20ms, .ceil) = false ; every 6ms ; 1 1 1 1 0 0 0 0 => 4 stores, 24ms at the latest, nothing shorter than 18ms ; 0 0 0 1 1 1 1 0
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false ; v: mV<u16> +/- (24mV, 1.3%) => on: v < 3036, off: v >= 3572 ; on for sure below 2.9725, off for sure above 3.6415
+static high: bool hyst(on: lo > 3500mV, off: hi < 3100mV, trip_within: 300mV) = false ; v: mV<u16> +/- (24mV, 1.3%) => on: v >= 3572, off: v < 3036 ; on for sure above 3.6415, off for sure below 2.9725
+static s: bool hyst(on: hi > 3100mV, off: lo > 3500mV) = false ; v: mV<u16> => Q25612
+static s: bool hyst(on: lo < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> => Q25612
+static s: bool hyst(on: nominal < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> => Q25612
+static s: bool hyst(on: hi < 3100mV, off: hi < 3500mV) = false ; v: mV<u16> => Q25612
+static s: bool hyst(on: lo > 3100mV, off: lo > 3500mV) = false ; v: mV<u16> => Q25612
+static s: bool hyst(on: hi < 3500mV, off: lo > 3100mV) = false ; v: mV<u16> => Q25604
+static s: bool hyst(on: lo > 3100mV, off: hi < 3500mV) = false ; v: mV<u16> => Q25604
+static s: bool hyst(on: hi < 3100mV, off: lo > 3100mV) = false ; v: mV<u16> => Q25604
+static s: bool hyst(on: hi < 3100mA, off: lo > 3500mA) = false ; v: mV<u16> => R25301
+static s: bool hyst(on: hi < 3100, off: lo > 3500) = false ; v: mV<u16> => R25201
+static s: bool hyst(on: hi < 0V, off: lo > 3500mV) = false ; v: mV<u16> => Q25605
+static s: bool hyst(on: hi < 20mV, off: lo > 3500mV, trip_within: 300mV) = false ; v: mV<u16> +/- 40mV => Q25605
+static s: bool hyst(on: hi < 3V, off: lo > 65.5V, trip_within: 300mV) = false ; v: mV<u16> +/- 40mV => Q25605
+static s: bool hyst(on: hi < 3V, off: lo > 70V) = false ; v: mV<u16> => Q25605
+var s: bool hyst(on: hi < 3V, off: lo > 4V) = false ; v: mV<u16> => R25610
+static s: u8 hyst(on: hi < 3V, off: lo > 4V) = false ; v: mV<u16> => R25301
+static s: bool hyst(on: hi < 3V, off: lo > 4V) = false ; v: V<f32<0..=5>> => Q25502
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> +/- 40mV => Q27211
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 81mV) = false ; v: mV<u16> +/- 40mV => on: v < 3060, off: v >= 3541 ; on for sure below 3.02, off for sure above 3.58
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 80mV) = false ; v: mV<u16> +/- 40mV => on: v < 3060, off: v >= 3541 ; on for sure below 3.02, off for sure above 3.58
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 79mV) = false ; v: mV<u16> +/- 40mV => Q25611
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 100mV) = false ; v: mV<u16> +/- (24mV, 1.3%) => Q25611
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> => on: v < 3100, off: v >= 3501 ; on for sure below 3.1, off for sure above 3.5
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 1mV) = false ; v: mV<u16> => on: v < 3100, off: v >= 3501 ; on for sure below 3.1, off for sure above 3.5
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false ; v: mV<u16> +/- 2% => on: v < 3039, off: v >= 3573 ; on for sure below 2.9782, off for sure above 3.6435
+static low: bool hyst(on: hi < 3.1V, off: lo > 3.5V, trip_within: 0.3V) = false ; r: reading<0..=4095, 2.5mV> +/- (4mV, 1%) => on: r < 1226, off: r >= 1417 ; on for sure below 3.0303, off for sure above 3.5794
+static hot: bool hyst(on: lo > 80degC, off: hi < 75degC, trip_within: 4K) = false ; t: degC<fixed<i16, frac: 4>> +/- 1.6K => on: t >= 1307, off: t < 1174 ; on for sure above 83.225, off for sure below 71.775
+static hot: bool hyst(on: lo > 80degC, off: hi < 75degC, trip_within: 4K) = false ; t: degC<i16> +/- 2K => on: t >= 83, off: t < 73 ; on for sure above 84, off for sure below 71
+static hot: bool hyst(on: lo > 80K, off: hi < 75K, trip_within: 4K) = false ; t: degC<i16> +/- 2K => R25303
+static back: bool hyst(on: hi < -2A, off: lo > -1A, trip_within: 0.5A) = false ; i: A<fixed<i16, frac: 8>> +/- (0.1A, 1%) => on: i < -544, off: i >= -227 ; on for sure below -2.2463, off for sure above -0.7817
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false ; v: mV<u16> +/- (24mV, 1.3%) ; 3600mV 3035mV 3036mV 3200mV 3571mV 3572mV 3300mV => on: v < 3036, off: v >= 3572 ; on for sure below 2.9725, off for sure above 3.6415 ; 0 1 1 1 1 0 0
+static low: bool hyst(on: hi < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> ; 3099mV 3100mV 3500mV 3501mV 3100mV => on: v < 3100, off: v >= 3501 ; on for sure below 3.1, off for sure above 3.5 ; 1 1 1 0 0
+static high: bool hyst(on: lo > 3500mV, off: hi < 3100mV) = true ; v: mV<u16> ; 3200mV 3099mV 3500mV 3501mV => on: v >= 3501, off: v < 3100 ; on for sure above 3.5, off for sure below 3.1 ; 1 0 0 1
+static hot: bool hyst(on: lo > 80degC, off: hi < 75degC, trip_within: 4K) = false ; t: degC<fixed<i16, frac: 4>> +/- 1.6K ; 81.5degC 81.6875degC 75degC 73.375degC 73.25degC => on: t >= 1307, off: t < 1174 ; on for sure above 83.225, off for sure below 71.775 ; 0 1 1 1 0
+static back: bool hyst(on: hi < -2A, off: lo > -1A, trip_within: 0.5A) = false ; i: A<fixed<i16, frac: 8>> +/- (0.1A, 1%) ; -2.5A -1.5A -0.5A => on: i < -544, off: i >= -227 ; on for sure below -2.2463, off for sure above -0.7817 ; 1 1 0
+static p: bool debounce(4ms) = false ; every 1ms ; 0 0 1 1 0 0 1 0 1 1 1 1 => 4 stores, 4ms at the latest, nothing shorter than 3ms ; 0 0 0 0 0 0 0 0 0 0 0 1
+static p: bool debounce(5ms) = true ; every 1ms ; 0 1 1 0 0 0 0 1 1 1 1 1 => 5 stores, 5ms at the latest, nothing shorter than 4ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(60ms, .ceil) = true ; every 20ms ; 1 1 1 1 1 1 1 0 0 1 0 1 => 3 stores, 60ms at the latest, nothing shorter than 40ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(120ms, .floor) = false ; every 20ms ; 0 0 0 1 0 0 1 1 0 0 1 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(119ms, .ceil) = true ; every 20ms ; 1 0 0 0 1 1 0 1 1 0 0 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(80ms) = true ; every 20ms ; 0 1 0 1 1 0 1 1 1 0 1 0 => 4 stores, 80ms at the latest, nothing shorter than 60ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(50ms) = true ; every 10ms ; 0 1 1 1 1 1 0 1 1 1 1 1 => 5 stores, 50ms at the latest, nothing shorter than 40ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(6ms) = false ; every 1ms ; 1 1 1 1 0 1 1 0 1 0 0 0 => 6 stores, 6ms at the latest, nothing shorter than 5ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(30ms) = true ; every 5ms ; 1 0 0 1 1 0 0 0 0 1 1 0 => 6 stores, 30ms at the latest, nothing shorter than 25ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(25ms) = false ; every 5ms ; 1 1 0 0 0 0 1 1 0 1 0 1 => 5 stores, 25ms at the latest, nothing shorter than 20ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(120ms) = false ; every 20ms ; 1 1 0 1 1 0 1 1 0 1 0 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(5ms) = true ; every 1ms ; 0 0 1 1 0 1 0 1 0 1 1 1 => 5 stores, 5ms at the latest, nothing shorter than 4ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(5ms, .ceil) = false ; every 1ms ; 1 1 1 0 1 1 1 1 1 0 0 0 => 5 stores, 5ms at the latest, nothing shorter than 4ms ; 0 0 0 0 0 0 0 0 1 1 1 1
+static p: bool debounce(15ms) = false ; every 5ms ; 0 0 1 0 0 0 0 1 1 1 1 1 => 3 stores, 15ms at the latest, nothing shorter than 10ms ; 0 0 0 0 0 0 0 0 0 1 1 1
+static p: bool debounce(6ms, .ceil) = false ; every 1ms ; 1 1 0 1 0 1 1 1 1 1 0 0 => 6 stores, 6ms at the latest, nothing shorter than 5ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(6ms, .ceil) = true ; every 1ms ; 1 1 0 1 1 1 0 0 1 0 1 1 => 6 stores, 6ms at the latest, nothing shorter than 5ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(20ms) = true ; every 10ms ; 1 1 0 0 1 1 0 1 1 0 1 1 => 2 stores, 20ms at the latest, nothing shorter than 10ms ; 1 1 1 0 0 1 1 1 1 1 1 1
+static p: bool debounce(49ms, .ceil) = false ; every 10ms ; 0 1 1 0 1 0 0 1 0 1 0 1 => 5 stores, 50ms at the latest, nothing shorter than 40ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(30ms) = false ; every 10ms ; 1 1 1 1 1 0 1 1 1 1 1 0 => 3 stores, 30ms at the latest, nothing shorter than 20ms ; 0 0 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(15ms) = false ; every 5ms ; 0 0 0 1 1 1 1 1 1 1 1 0 => 3 stores, 15ms at the latest, nothing shorter than 10ms ; 0 0 0 0 0 1 1 1 1 1 1 1
+static p: bool debounce(3ms) = true ; every 1ms ; 1 1 0 1 0 0 1 1 1 1 1 0 => 3 stores, 3ms at the latest, nothing shorter than 2ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(80ms) = true ; every 20ms ; 1 1 1 0 1 1 0 1 1 0 1 0 => 4 stores, 80ms at the latest, nothing shorter than 60ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(60ms, .floor) = false ; every 10ms ; 1 1 0 1 0 0 1 1 0 1 1 0 => 6 stores, 60ms at the latest, nothing shorter than 50ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(120ms) = false ; every 20ms ; 1 0 1 1 1 1 0 1 1 1 1 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(9ms, .floor) = true ; every 5ms ; 0 0 0 0 1 1 1 1 1 0 1 0 => Q27206
+static p: bool debounce(4ms) = true ; every 1ms ; 1 1 1 1 1 1 1 0 1 1 1 1 => 4 stores, 4ms at the latest, nothing shorter than 3ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(100ms) = false ; every 20ms ; 0 0 1 1 1 0 1 1 1 0 1 1 => 5 stores, 100ms at the latest, nothing shorter than 80ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(39ms, .floor) = true ; every 10ms ; 1 0 1 0 1 0 1 0 1 1 0 0 => 3 stores, 30ms at the latest, nothing shorter than 20ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(24ms, .ceil) = false ; every 5ms ; 1 0 1 1 0 1 0 1 1 1 1 1 => 5 stores, 25ms at the latest, nothing shorter than 20ms ; 0 0 0 0 0 0 0 0 0 0 0 1
+static p: bool debounce(6ms, .ceil) = true ; every 1ms ; 1 0 0 0 0 0 0 1 1 1 1 0 => 6 stores, 6ms at the latest, nothing shorter than 5ms ; 1 1 1 1 1 1 0 0 0 0 0 0
+static p: bool debounce(9ms, .ceil) = false ; every 5ms ; 1 0 1 0 1 0 1 1 1 1 0 1 => 2 stores, 10ms at the latest, nothing shorter than 5ms ; 0 0 0 0 0 0 0 1 1 1 1 1
+static p: bool debounce(3ms, .floor) = true ; every 1ms ; 0 1 1 1 0 0 1 0 0 1 0 0 => 3 stores, 3ms at the latest, nothing shorter than 2ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(6ms, .floor) = false ; every 1ms ; 1 1 1 1 0 0 0 0 0 1 1 0 => 6 stores, 6ms at the latest, nothing shorter than 5ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(49ms, .ceil) = false ; every 10ms ; 0 1 1 1 0 1 1 1 0 1 1 0 => 5 stores, 50ms at the latest, nothing shorter than 40ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(6ms, .ceil) = true ; every 1ms ; 0 0 0 1 1 0 1 1 1 0 0 0 => 6 stores, 6ms at the latest, nothing shorter than 5ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(40ms) = false ; every 20ms ; 1 1 1 1 1 0 1 0 1 1 0 1 => 2 stores, 40ms at the latest, nothing shorter than 20ms ; 0 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(120ms) = false ; every 20ms ; 0 0 1 1 0 0 1 0 0 1 1 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(20ms, .ceil) = true ; every 5ms ; 1 0 0 0 1 0 0 0 1 1 0 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(60ms, .ceil) = false ; every 20ms ; 1 1 1 0 0 0 1 1 1 0 1 0 => 3 stores, 60ms at the latest, nothing shorter than 40ms ; 0 0 1 1 1 0 0 0 1 1 1 1
+static p: bool debounce(15ms) = false ; every 5ms ; 0 1 1 1 0 0 1 1 1 1 0 0 => 3 stores, 15ms at the latest, nothing shorter than 10ms ; 0 0 0 1 1 1 1 1 1 1 1 1
+static p: bool debounce(40ms) = false ; every 20ms ; 1 1 0 0 1 1 0 1 0 0 1 0 => 2 stores, 40ms at the latest, nothing shorter than 20ms ; 0 1 1 0 0 1 1 1 1 0 0 0
+static p: bool debounce(39ms, .ceil) = false ; every 10ms ; 1 1 1 1 0 1 1 1 1 1 0 1 => 4 stores, 40ms at the latest, nothing shorter than 30ms ; 0 0 0 1 1 1 1 1 1 1 1 1
+static p: bool debounce(40ms) = true ; every 10ms ; 1 1 0 0 0 0 1 1 1 1 1 1 => 4 stores, 40ms at the latest, nothing shorter than 30ms ; 1 1 1 1 1 0 0 0 0 1 1 1
+static p: bool debounce(120ms, .floor) = false ; every 20ms ; 0 1 1 1 1 1 0 0 1 0 1 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(29ms, .ceil) = false ; every 10ms ; 1 0 0 1 1 0 1 1 1 1 0 1 => 3 stores, 30ms at the latest, nothing shorter than 20ms ; 0 0 0 0 0 0 0 0 1 1 1 1
+static p: bool debounce(100ms) = true ; every 20ms ; 0 1 1 1 1 1 1 1 1 0 1 0 => 5 stores, 100ms at the latest, nothing shorter than 80ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(30ms) = true ; every 5ms ; 0 1 1 1 0 0 0 1 0 1 1 0 => 6 stores, 30ms at the latest, nothing shorter than 25ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(29ms, .ceil) = false ; every 5ms ; 1 0 1 0 0 0 1 1 0 1 0 0 => 6 stores, 30ms at the latest, nothing shorter than 25ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(120ms) = false ; every 20ms ; 0 0 1 1 0 1 1 0 1 0 1 0 => 6 stores, 120ms at the latest, nothing shorter than 100ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(30ms) = true ; every 5ms ; 0 1 1 1 1 1 1 1 1 0 1 1 => 6 stores, 30ms at the latest, nothing shorter than 25ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(29ms, .ceil) = true ; every 5ms ; 0 0 1 1 1 0 0 1 1 1 0 0 => 6 stores, 30ms at the latest, nothing shorter than 25ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(20ms) = true ; every 5ms ; 1 1 0 1 0 0 0 1 0 1 0 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(30ms) = true ; every 10ms ; 0 0 1 1 0 1 0 1 1 0 1 1 => 3 stores, 30ms at the latest, nothing shorter than 20ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(3ms, .floor) = false ; every 1ms ; 0 1 0 1 1 0 1 1 1 1 1 1 => 3 stores, 3ms at the latest, nothing shorter than 2ms ; 0 0 0 0 0 0 0 0 1 1 1 1
+static p: bool debounce(5ms) = false ; every 1ms ; 1 1 0 0 0 1 1 0 1 1 0 1 => 5 stores, 5ms at the latest, nothing shorter than 4ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(30ms) = false ; every 10ms ; 1 0 1 0 0 1 0 1 0 1 1 1 => 3 stores, 30ms at the latest, nothing shorter than 20ms ; 0 0 0 0 0 0 0 0 0 0 0 1
+static p: bool debounce(59ms, .ceil) = true ; every 20ms ; 1 0 1 1 1 0 1 1 1 1 1 1 => 3 stores, 60ms at the latest, nothing shorter than 40ms ; 1 1 1 1 1 1 1 1 1 1 1 1
+static p: bool debounce(40ms, .ceil) = true ; every 20ms ; 1 0 1 0 0 0 0 1 0 0 0 1 => 2 stores, 40ms at the latest, nothing shorter than 20ms ; 1 1 1 1 0 0 0 0 0 0 0 0
+static p: bool debounce(50ms) = false ; every 10ms ; 1 1 0 0 0 0 1 1 0 0 1 1 => 5 stores, 50ms at the latest, nothing shorter than 40ms ; 0 0 0 0 0 0 0 0 0 0 0 0
+static p: bool debounce(24ms, .floor) = false ; every 5ms ; 1 1 1 1 1 1 1 0 0 0 0 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 0 0 0 1 1 1 1 1 1 1 0 0
+static s: bool hyst(on: hi < -2971mV, off: lo > -455mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (10mV, 3%) ; -1438mV 1542mV 978mV -208mV 1869mV -1517mV -1980mV => Q25605
+static s: bool hyst(on: hi < 970mV, off: lo > 1419mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- 30mV ; 2808mV 1899mV 1732mV 3589mV 256mV 1809mV 2039mV => on: v < 940, off: v >= 1450 ; on for sure below 0.91, off for sure above 1.479 ; 0 0 0 0 1 0 0
+static s: bool hyst(on: hi < 1839mV, off: lo > 1948mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- (27mV, 1.2%) ; 1047mV 2919mV 2232mV 2146mV 1016mV 1739mV 446mV => on: v < 1790, off: v >= 2000 ; on for sure below 1.7415, off for sure above 2.05 ; 1 0 0 0 1 1 1
+static s: bool hyst(on: lo > -1616mV, off: hi < -2910mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (20mV, 1.7%) ; -11mV -2379mV 362mV 2191mV -2322mV 1733mV 2061mV => Q25611
+static s: bool hyst(on: lo > 498mV, off: hi < -385mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- 56mV ; -927mV -2722mV 1550mV 1993mV -938mV 1319mV 769mV => on: v >= 555, off: v < -441 ; on for sure above 0.61, off for sure below -0.497 ; 0 0 1 1 0 1 1
+static s: bool hyst(on: hi < -865mV, off: lo > 387mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- 5% ; -826mV -450mV -2097mV 1967mV -979mV -2985mV -1378mV => on: v < -911, off: v >= 409 ; on for sure below -0.9566, off for sure above 0.4284 ; 1 1 1 0 1 1 1
+static s: bool hyst(on: lo > 173mV, off: hi < 163mV, trip_within: 500mV) = true ; v: mV<int<0..=300>> +/- (22mV, 2.6%) ; 192mV 54mV 190mV 220mV 231mV 299mV 166mV => on: v >= 202, off: v < 137 ; on for sure above 0.2283, off for sure below 0.1114 ; 1 0 0 1 1 1 1
+static s: bool hyst(on: hi < 184mV, off: lo > 194mV, trip_within: 100mV) = true ; v: mV<int<0..=300>> +/- (23mV, 1.7%) ; 211mV 238mV 22mV 11mV 150mV 276mV 278mV => on: v < 158, off: v >= 222 ; on for sure below 0.1323, off for sure above 0.2478 ; 1 0 1 1 1 0 0
+static s: bool hyst(on: hi < 476mV, off: lo > 3153mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- 4% ; 894mV 236mV 319mV 937mV 723mV 203mV 2902mV => Q25611
+static s: bool hyst(on: hi < 1422mV, off: lo > 2070mV) = true ; v: mV<int<-3000..=3000>> ; -1961mV -2115mV 427mV -1121mV -2046mV 2691mV -2453mV => on: v < 1422, off: v >= 2071 ; on for sure below 1.422, off for sure above 2.07 ; 1 1 1 1 1 0 1
+static s: bool hyst(on: hi < 3248mV, off: lo > 3254mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- (3mV, 0.9%) ; 3098mV 3155mV 3531mV 1175mV 1675mV 3777mV 1519mV => on: v < 3216, off: v >= 3288 ; on for sure below 3.184, off for sure above 3.3196 ; 1 1 0 1 1 0 1
+static s: bool hyst(on: lo > 226mV, off: hi < 98mV, trip_within: 500mV) = true ; v: mV<int<0..=300>> +/- 27mV ; 24mV 35mV 232mV 293mV 211mV 244mV 225mV => on: v >= 254, off: v < 71 ; on for sure above 0.28, off for sure below 0.044 ; 0 0 0 1 1 1 1
+static s: bool hyst(on: hi < 1mV, off: lo > 76mV, trip_within: 300mV) = true ; v: mV<int<0..=300>> +/- 50mV ; 268mV 77mV 105mV 164mV 81mV 151mV 15mV => Q25605
+static s: bool hyst(on: hi < 792mV, off: lo > 1911mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- 4% ; 1132mV 2262mV 896mV 796mV 1393mV 1049mV 380mV => on: v < 761, off: v >= 1992 ; on for sure below 0.7305, off for sure above 2.0707 ; 0 0 0 0 0 0 1
+static s: bool hyst(on: hi < 1416mV, off: lo > 1607mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 1% ; -1774mV -1410mV 1524mV -936mV 2596mV -2020mV 197mV => on: v < 1401, off: v >= 1625 ; on for sure below 1.3869, off for sure above 1.6403 ; 1 1 1 1 0 1 1
+static s: bool hyst(on: hi < 1817mV, off: lo > 2298mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (12mV, 2.4%) ; 2105mV -650mV 1377mV -2597mV 1549mV -173mV -1146mV => Q25611
+static s: bool hyst(on: lo > 243mV, off: hi < 142mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- (10mV, 1.8%) ; 106mV 157mV 63mV 132mV 212mV 36mV 245mV => on: v >= 259, off: v < 129 ; on for sure above 0.2727, off for sure below 0.1166 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < -673mV, off: lo > -553mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (5mV, 1.9%) ; 2358mV -1341mV 1425mV -2908mV -2754mV -419mV -1345mV => on: v < -692, off: v >= -536 ; on for sure below -0.7102, off for sure above -0.5217 ; 0 1 0 1 1 0 1
+static s: bool hyst(on: hi < 2565mV, off: lo > 3444mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- 4% ; 175mV 1465mV 3448mV 2769mV 2358mV 2937mV 2016mV => on: v < 2466, off: v >= 3589 ; on for sure below 2.3673, off for sure above 3.7316 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 220mV, off: lo > 251mV, trip_within: 500mV) = true ; v: mV<int<0..=300>> +/- 3% ; 206mV 275mV 41mV 10mV 221mV 238mV 26mV => on: v < 213, off: v >= 260 ; on for sure below 0.2066, off for sure above 0.2668 ; 1 0 1 1 1 1 1
+static s: bool hyst(on: hi < 21mV, off: lo > 242mV, trip_within: 100mV) = true ; v: mV<int<0..=300>> +/- 4% ; 60mV 124mV 216mV 115mV 106mV 142mV 109mV => on: v < 20, off: v >= 254 ; on for sure below 0.0192, off for sure above 0.2632 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < -2926mV, off: lo > 2612mV, trip_within: 300mV) = false ; v: mV<int<-3000..=3000>> +/- 48mV ; -1371mV 2744mV 1932mV -530mV -1531mV -479mV 529mV => on: v < -2974, off: v >= 2661 ; on for sure below -3.022, off for sure above 2.708 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 573mV, off: hi < 463mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 1% ; -856mV -401mV 2850mV -1044mV 2992mV -291mV 1504mV => on: v >= 580, off: v < 458 ; on for sure above 0.5848, off for sure below 0.4534 ; 0 0 1 0 1 0 1
+static s: bool hyst(on: lo > 3506mV, off: hi < 797mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- 12mV ; 3811mV 1264mV 2548mV 1664mV 1910mV 3447mV 1862mV => on: v >= 3519, off: v < 785 ; on for sure above 3.53, off for sure below 0.773 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 3873mV, off: hi < 1123mV) = true ; v: mV<int<0..=4000>> ; 3414mV 3643mV 3186mV 1902mV 1376mV 2848mV 3315mV => on: v >= 3874, off: v < 1123 ; on for sure above 3.873, off for sure below 1.123 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 3117mV, off: hi < 1588mV) = false ; v: mV<int<0..=4000>> ; 2863mV 2809mV 1147mV 488mV 2890mV 225mV 2136mV => on: v >= 3118, off: v < 1588 ; on for sure above 3.117, off for sure below 1.588 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < 1013mV, off: lo > 3885mV, trip_within: 100mV) = true ; v: mV<int<0..=4000>> +/- 3% ; 3728mV 697mV 2317mV 3809mV 1121mV 3179mV 1970mV => Q25605
+static s: bool hyst(on: lo > 1242mV, off: hi < 767mV, trip_within: 300mV) = true ; v: mV<int<-3000..=3000>> +/- 1% ; -2936mV -1531mV 201mV -2240mV 2063mV 33mV 308mV => on: v >= 1256, off: v < 759 ; on for sure above 1.2676, off for sure below 0.7514 ; 0 0 0 0 1 0 0
+static s: bool hyst(on: hi < 4mV, off: lo > 287mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- 1% ; 9mV 10mV 250mV 26mV 9mV 55mV 227mV => on: v < 3, off: v >= 291 ; on for sure below 0.0029, off for sure above 0.2929 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 3081mV, off: hi < 815mV) = true ; v: mV<int<0..=4000>> ; 1855mV 134mV 816mV 148mV 1277mV 2151mV 2062mV => on: v >= 3082, off: v < 815 ; on for sure above 3.081, off for sure below 0.815 ; 1 0 0 0 0 0 0
+static s: bool hyst(on: lo > 2685mV, off: hi < 678mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (27mV, 4.6%) ; -497mV 282mV -1048mV -88mV -2315mV -2344mV -2959mV => Q25611
+static s: bool hyst(on: lo > 1005mV, off: hi < 117mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- 3mV ; 1267mV 682mV 1597mV 806mV 3093mV 1814mV 3949mV => on: v >= 1009, off: v < 114 ; on for sure above 1.011, off for sure below 0.111 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 1765mV, off: lo > 3588mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- 22mV ; 3643mV 566mV 1714mV 1803mV 173mV 2093mV 2885mV => on: v < 1743, off: v >= 3611 ; on for sure below 1.721, off for sure above 3.632 ; 0 1 1 1 1 1 1
+static s: bool hyst(on: lo > 3205mV, off: hi < 614mV, trip_within: 300mV) = false ; v: mV<int<0..=4000>> +/- 4% ; 2394mV 2910mV 2535mV 694mV 834mV 2435mV 3474mV => on: v >= 3340, off: v < 590 ; on for sure above 3.4726, off for sure below 0.5664 ; 0 0 0 0 0 0 1
+static s: bool hyst(on: hi < 35mV, off: lo > 98mV) = true ; v: mV<int<0..=300>> ; 62mV 188mV 285mV 61mV 69mV 298mV 54mV => on: v < 35, off: v >= 99 ; on for sure below 0.035, off for sure above 0.098 ; 1 0 0 0 0 0 0
+static s: bool hyst(on: lo > 1006mV, off: hi < -2810mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 3% ; 238mV -1118mV -299mV -2211mV 233mV 1082mV 398mV => Q25611
+static s: bool hyst(on: lo > 163mV, off: hi < 76mV) = false ; v: mV<int<0..=300>> ; 136mV 60mV 233mV 82mV 192mV 135mV 114mV => on: v >= 164, off: v < 76 ; on for sure above 0.163, off for sure below 0.076 ; 0 0 1 1 1 1 1
+static s: bool hyst(on: lo > 209mV, off: hi < 203mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- 34mV ; 158mV 79mV 79mV 13mV 150mV 69mV 206mV => on: v >= 244, off: v < 169 ; on for sure above 0.277, off for sure below 0.135 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 2137mV, off: hi < 917mV, trip_within: 100mV) = true ; v: mV<int<0..=4000>> +/- 1% ; 246mV 3592mV 2651mV 491mV 2221mV 2133mV 2408mV => on: v >= 2160, off: v < 907 ; on for sure above 2.1806, off for sure below 0.8979 ; 0 1 1 0 1 1 1
+static s: bool hyst(on: hi < 231mV, off: lo > 285mV) = false ; v: mV<int<0..=300>> ; 119mV 118mV 73mV 175mV 91mV 196mV 186mV => on: v < 231, off: v >= 286 ; on for sure below 0.231, off for sure above 0.285 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 224mV, off: hi < 100mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- (9mV, 3%) ; 261mV 68mV 48mV 206mV 55mV 89mV 48mV => on: v >= 242, off: v < 88 ; on for sure above 0.2573, off for sure below 0.0763 ; 1 0 0 0 0 0 0
+static s: bool hyst(on: hi < 2166mV, off: lo > 3936mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- 4mV ; 2226mV 1657mV 3120mV 2824mV 2375mV 1608mV 2463mV => on: v < 2162, off: v >= 3941 ; on for sure below 2.158, off for sure above 3.944 ; 0 1 1 1 1 1 1
+static s: bool hyst(on: hi < -1323mV, off: lo > -868mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 3% ; -1351mV -36mV -2024mV -2572mV 2984mV 2761mV -2568mV => on: v < -1364, off: v >= -841 ; on for sure below -1.405, off for sure above -0.8167 ; 0 0 1 1 0 0 1
+static s: bool hyst(on: hi < -1413mV, off: lo > 2893mV) = false ; v: mV<int<-3000..=3000>> ; -788mV -1146mV -1072mV 2160mV -3mV -2405mV 422mV => on: v < -1413, off: v >= 2894 ; on for sure below -1.413, off for sure above 2.893 ; 0 0 0 0 0 1 1
+static s: bool hyst(on: hi < 8mV, off: lo > 1538mV) = false ; v: mV<int<-3000..=3000>> ; -340mV -922mV -1217mV -2113mV 169mV -2376mV -2658mV => on: v < 8, off: v >= 1539 ; on for sure below 0.008, off for sure above 1.538 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 3761mV, off: hi < 2571mV, trip_within: 100mV) = true ; v: mV<int<0..=4000>> +/- 10mV ; 3449mV 648mV 7mV 1506mV 2940mV 482mV 344mV => on: v >= 3772, off: v < 2561 ; on for sure above 3.781, off for sure below 2.551 ; 1 0 0 0 0 0 0
+static s: bool hyst(on: lo > 1357mV, off: hi < -1876mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 1% ; 1331mV -1909mV -1246mV 1170mV 298mV 2214mV -2461mV => on: v >= 1372, off: v < -1895 ; on for sure above 1.3848, off for sure below -1.914 ; 0 0 0 0 0 1 0
+static s: bool hyst(on: hi < 1536mV, off: lo > 3276mV, trip_within: 500mV) = true ; v: mV<int<0..=4000>> +/- 8mV ; 838mV 2002mV 3248mV 3684mV 3845mV 3235mV 2180mV => on: v < 1528, off: v >= 3285 ; on for sure below 1.52, off for sure above 3.292 ; 1 1 1 0 0 0 0
+static s: bool hyst(on: hi < 242mV, off: lo > 978mV, trip_within: 300mV) = true ; v: mV<int<-3000..=3000>> +/- 46mV ; 1256mV 2635mV -338mV -650mV 2565mV -1753mV -904mV => on: v < 196, off: v >= 1025 ; on for sure below 0.15, off for sure above 1.07 ; 0 0 1 1 0 1 1
+static s: bool hyst(on: hi < 1832mV, off: lo > 3098mV, trip_within: 300mV) = true ; v: mV<int<0..=4000>> +/- (11mV, 4%) ; 2998mV 2591mV 1821mV 1654mV 1642mV 161mV 1130mV => on: v < 1751, off: v >= 3240 ; on for sure below 1.6699, off for sure above 3.3796 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 46mV, off: lo > 240mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- 4% ; 145mV 294mV 201mV 186mV 232mV 5mV 292mV => on: v < 44, off: v >= 252 ; on for sure below 0.0422, off for sure above 0.2611 ; 0 0 0 0 0 1 0
+static s: bool hyst(on: hi < -2606mV, off: lo > -233mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- (15mV, 1.4%) ; 184mV 1454mV 966mV 806mV -2105mV -2917mV 2110mV => on: v < -2659, off: v >= -214 ; on for sure below -2.7113, off for sure above -0.1969 ; 0 0 0 0 0 1 0
+static s: bool hyst(on: hi < 145mV, off: lo > 206mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- 26mV ; 13mV 160mV 213mV 276mV 125mV 65mV 215mV => on: v < 119, off: v >= 233 ; on for sure below 0.093, off for sure above 0.258 ; 1 1 1 0 0 1 1
+static s: bool hyst(on: hi < -2966mV, off: lo > 2554mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 5% ; 2953mV -526mV 1474mV -2524mV 1092mV 1605mV 1292mV => Q25605
+static s: bool hyst(on: lo > 2710mV, off: hi < 183mV, trip_within: 100mV) = true ; v: mV<int<0..=4000>> +/- 16mV ; 1678mV 2349mV 1360mV 1016mV 2973mV 3734mV 2940mV => on: v >= 2727, off: v < 167 ; on for sure above 2.742, off for sure below 0.151 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 46mV, off: lo > 255mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- (34mV, 3.9%) ; 15mV 90mV 260mV 65mV 85mV 6mV 252mV => Q25605
+static s: bool hyst(on: lo > 3860mV, off: hi < 359mV, trip_within: 300mV) = false ; v: mV<int<0..=4000>> +/- 4% ; 2040mV 2115mV 587mV 209mV 2875mV 1553mV 3007mV => Q25605
+static s: bool hyst(on: hi < 1133mV, off: lo > 3502mV, trip_within: 300mV) = true ; v: mV<int<0..=4000>> +/- (29mV, 1.8%) ; 860mV 678mV 2572mV 850mV 462mV 1769mV 2862mV => on: v < 1084, off: v >= 3597 ; on for sure below 1.0354, off for sure above 3.6898 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 668mV, off: hi < 601mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 3% ; -547mV 621mV 2262mV 1949mV 2387mV 228mV 598mV => on: v >= 690, off: v < 583 ; on for sure above 0.7097, off for sure below 0.5655 ; 0 0 1 1 1 0 0
+static s: bool hyst(on: lo > 2628mV, off: hi < 1438mV) = false ; v: mV<int<0..=4000>> ; 886mV 689mV 298mV 521mV 2987mV 1769mV 2889mV => on: v >= 2629, off: v < 1438 ; on for sure above 2.628, off for sure below 1.438 ; 0 0 0 0 1 1 1
+static s: bool hyst(on: lo > 1179mV, off: hi < 414mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- 11mV ; -2028mV -1592mV 1631mV -763mV 1004mV -2257mV 42mV => on: v >= 1191, off: v < 403 ; on for sure above 1.201, off for sure below 0.392 ; 0 0 1 0 0 0 0
+static s: bool hyst(on: lo > 66mV, off: hi < 15mV, trip_within: 100mV) = true ; v: mV<int<0..=300>> +/- 50mV ; 150mV 87mV 172mV 197mV 164mV 253mV 291mV => Q25605
+static s: bool hyst(on: hi < 97mV, off: lo > 241mV, trip_within: 100mV) = true ; v: mV<int<0..=300>> +/- 4% ; 17mV 218mV 132mV 161mV 1mV 36mV 39mV => on: v < 93, off: v >= 253 ; on for sure below 0.0892, off for sure above 0.2621 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 2013mV, off: hi < 71mV, trip_within: 300mV) = true ; v: mV<int<-3000..=3000>> +/- (3mV, 3.7%) ; -304mV -2624mV -2771mV 754mV 2172mV -802mV 2834mV => on: v >= 2095, off: v < 65 ; on for sure above 2.1745, off for sure below 0.0595 ; 0 0 0 0 1 0 1
+static s: bool hyst(on: lo > 166mV, off: hi < 60mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- 35mV ; 190mV 219mV 21mV 132mV 14mV 283mV 101mV => on: v >= 202, off: v < 25 ; on for sure above 0.236, off for sure below -0.01 ; 0 1 0 0 0 1 1
+static s: bool hyst(on: lo > 2972mV, off: hi < 1191mV) = false ; v: mV<int<-3000..=3000>> ; -2490mV -2061mV 1714mV 2800mV -237mV 2834mV -660mV => on: v >= 2973, off: v < 1191 ; on for sure above 2.972, off for sure below 1.191 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < -471mV, off: lo > 104mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- 7mV ; -2435mV -2594mV 2476mV -1593mV -124mV -619mV 1682mV => on: v < -478, off: v >= 112 ; on for sure below -0.485, off for sure above 0.118 ; 1 1 0 1 1 1 0
+static s: bool hyst(on: lo > 85mV, off: hi < 20mV) = true ; v: mV<int<0..=300>> ; 299mV 169mV 127mV 38mV 153mV 91mV 113mV => on: v >= 86, off: v < 20 ; on for sure above 0.085, off for sure below 0.02 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < -1113mV, off: lo > 2130mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 5% ; 1297mV -326mV -637mV -1844mV -800mV 780mV -514mV => Q25611
+static s: bool hyst(on: hi < 1165mV, off: lo > 2889mV) = true ; v: mV<int<-3000..=3000>> ; 25mV -7mV 1275mV -102mV 582mV -1872mV -314mV => on: v < 1165, off: v >= 2890 ; on for sure below 1.165, off for sure above 2.889 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 1116mV, off: lo > 2185mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- (5mV, 3.4%) ; 1071mV 118mV 2641mV 1409mV 1634mV 333mV 886mV => on: v < 1074, off: v >= 2269 ; on for sure below 1.0324, off for sure above 2.3502 ; 1 1 0 0 0 1 1
+static s: bool hyst(on: hi < -37mV, off: lo > 1054mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- (11mV, 2.7%) ; 2296mV -485mV 2378mV -1288mV -984mV -2390mV 819mV => on: v < -50, off: v >= 1096 ; on for sure below -0.0624, off for sure above 1.1356 ; 0 1 0 1 1 1 1
+static s: bool hyst(on: hi < 42mV, off: lo > 140mV, trip_within: 300mV) = true ; v: mV<int<0..=300>> +/- (18mV, 3%) ; 99mV 284mV 265mV 206mV 290mV 37mV 275mV => on: v < 23, off: v >= 164 ; on for sure below 0.0043, off for sure above 0.1859 ; 1 0 0 0 0 0 0
+static s: bool hyst(on: lo > 3036mV, off: hi < 1263mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- (5mV, 3.4%) ; 2667mV 2667mV 1035mV 187mV 3736mV 3409mV 1745mV => Q25611
+static s: bool hyst(on: lo > 217mV, off: hi < 161mV, trip_within: 300mV) = true ; v: mV<int<0..=300>> +/- 3% ; 56mV 261mV 30mV 228mV 179mV 195mV 224mV => on: v >= 225, off: v < 156 ; on for sure above 0.2308, off for sure below 0.1513 ; 0 1 0 1 1 1 1
+static s: bool hyst(on: hi < 58mV, off: lo > 254mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- 3% ; 75mV 6mV 94mV 256mV 137mV 280mV 172mV => on: v < 56, off: v >= 263 ; on for sure below 0.0543, off for sure above 0.2699 ; 0 1 1 1 1 0 0
+static s: bool hyst(on: lo > 2741mV, off: hi < 1361mV, trip_within: 500mV) = true ; v: mV<int<0..=4000>> +/- (24mV, 4.1%) ; 2189mV 260mV 3402mV 1991mV 1551mV 2117mV 2101mV => on: v >= 2885, off: v < 1284 ; on for sure above 3.0263, off for sure below 1.2073 ; 1 0 1 1 1 1 1
+static s: bool hyst(on: lo > 1192mV, off: hi < -922mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- (8mV, 3.2%) ; -408mV 1016mV -224mV 369mV 513mV -2906mV 48mV => on: v >= 1241, off: v < -961 ; on for sure above 1.2877, off for sure below -0.9998 ; 1 1 1 1 1 0 0
+static s: bool hyst(on: lo > 2253mV, off: hi < -611mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- (32mV, 0.4%) ; -1461mV -2430mV 209mV -1466mV -860mV -510mV 1248mV => on: v >= 2296, off: v < -646 ; on for sure above 2.3362, off for sure below -0.6806 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < -2446mV, off: lo > 1007mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 2% ; -1863mV -2893mV -2415mV 1643mV -2295mV 628mV -1601mV => on: v < -2496, off: v >= 1029 ; on for sure below -2.546, off for sure above 1.0486 ; 0 1 1 0 0 0 0
+static s: bool hyst(on: hi < 224mV, off: lo > 2528mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- 4% ; 1946mV 3338mV 2013mV 1912mV 2075mV 4000mV 3271mV => on: v < 215, off: v >= 2635 ; on for sure below 0.2064, off for sure above 2.7394 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < -525mV, off: lo > 2685mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- (2mV, 0.8%) ; 2007mV -1249mV 1348mV -1436mV -1849mV 653mV -2272mV => on: v < -532, off: v >= 2710 ; on for sure below -0.5383, off for sure above 2.7327 ; 0 1 1 1 1 1 1
+static s: bool hyst(on: lo > -424mV, off: hi < -701mV) = false ; v: mV<int<-3000..=3000>> ; -344mV 1710mV -1295mV 1087mV 2200mV 1213mV 711mV => on: v >= -423, off: v < -701 ; on for sure above -0.424, off for sure below -0.701 ; 1 1 0 1 1 1 1
+static s: bool hyst(on: hi < 1656mV, off: lo > 1658mV, trip_within: 300mV) = false ; v: mV<int<0..=4000>> +/- 3% ; 566mV 917mV 373mV 677mV 3968mV 3096mV 1107mV => on: v < 1607, off: v >= 1711 ; on for sure below 1.5587, off for sure above 1.7613 ; 1 1 1 1 0 0 1
+static s: bool hyst(on: lo > 1510mV, off: hi < -1886mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- 32mV ; -784mV -937mV -2889mV -578mV -1175mV -2676mV 1680mV => on: v >= 1543, off: v < -1918 ; on for sure above 1.574, off for sure below -1.95 ; 1 1 0 0 0 0 1
+static s: bool hyst(on: lo > -716mV, off: hi < -1583mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 20mV ; 1722mV -2237mV 1192mV -1307mV 1174mV -2171mV 2221mV => on: v >= -695, off: v < -1603 ; on for sure above -0.676, off for sure below -1.623 ; 1 0 1 1 1 0 1
+static s: bool hyst(on: lo > 2700mV, off: hi < 2051mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 4% ; 1397mV 131mV 233mV -1613mV 2328mV 861mV -2389mV => Q25611
+static s: bool hyst(on: lo > 2839mV, off: hi < 1489mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- 3% ; 3366mV 2777mV 2790mV 3229mV 3625mV 2923mV 1588mV => Q25611
+static s: bool hyst(on: lo > 3707mV, off: hi < 1613mV) = false ; v: mV<int<0..=4000>> ; 1934mV 3315mV 305mV 198mV 2916mV 1478mV 598mV => on: v >= 3708, off: v < 1613 ; on for sure above 3.707, off for sure below 1.613 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 204mV, off: hi < 182mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- 4% ; 26mV 9mV 18mV 231mV 34mV 159mV 197mV => on: v >= 214, off: v < 175 ; on for sure above 0.2216, off for sure below 0.168 ; 0 0 0 1 0 0 0
+static s: bool hyst(on: hi < -311mV, off: lo > -11mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 12mV ; -1778mV 276mV 2879mV -191mV -904mV 2023mV -2728mV => on: v < -323, off: v >= 2 ; on for sure below -0.335, off for sure above 0.013 ; 1 0 0 0 1 0 1
+static s: bool hyst(on: hi < 88mV, off: lo > 268mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- 3% ; 217mV 58mV 65mV 73mV 225mV 189mV 166mV => on: v < 85, off: v >= 278 ; on for sure below 0.0824, off for sure above 0.2854 ; 0 1 1 1 1 1 1
+static s: bool hyst(on: hi < 1350mV, off: lo > 3578mV, trip_within: 300mV) = true ; v: mV<int<0..=4000>> +/- (17mV, 1.9%) ; 2708mV 1433mV 326mV 2462mV 3931mV 3691mV 2312mV => on: v < 1308, off: v >= 3666 ; on for sure below 1.2661, off for sure above 3.7517 ; 1 1 1 1 0 0 0
+static s: bool hyst(on: lo > 2977mV, off: hi < -45mV) = true ; v: mV<int<-3000..=3000>> ; -2629mV -1413mV 2826mV 332mV -2253mV 2179mV -1439mV => on: v >= 2978, off: v < -45 ; on for sure above 2.977, off for sure below -0.045 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < 227mV, off: lo > 285mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- 42mV ; 161mV 252mV 267mV 208mV 26mV 167mV 58mV => Q25605
+static s: bool hyst(on: lo > 284mV, off: hi < 112mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- 56mV ; 297mV 285mV 94mV 175mV 242mV 166mV 121mV => Q25605
+static s: bool hyst(on: lo > 2959mV, off: hi < -2707mV) = true ; v: mV<int<-3000..=3000>> ; -1717mV 656mV 826mV -1147mV -1922mV 449mV -758mV => on: v >= 2960, off: v < -2707 ; on for sure above 2.959, off for sure below -2.707 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < -1698mV, off: lo > -319mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 4% ; -2625mV -625mV 2682mV 2669mV -2161mV 1012mV -1718mV => Q25611
+static s: bool hyst(on: lo > -742mV, off: hi < -2270mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 2% ; 244mV 2293mV -228mV 966mV 267mV 662mV -62mV => on: v >= -726, off: v < -2317 ; on for sure above -0.7124, off for sure below -2.3634 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 79mV, off: lo > 209mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- 1% ; 265mV 112mV 80mV 300mV 14mV 228mV 243mV => on: v < 78, off: v >= 213 ; on for sure below 0.0772, off for sure above 0.2142 ; 0 0 0 0 1 0 0
+static s: bool hyst(on: hi < 392mV, off: lo > 2470mV) = true ; v: mV<int<0..=4000>> ; 192mV 488mV 1616mV 2439mV 1549mV 3609mV 1978mV => on: v < 392, off: v >= 2471 ; on for sure below 0.392, off for sure above 2.47 ; 1 1 1 1 1 0 0
+static s: bool hyst(on: lo > -506mV, off: hi < -803mV, trip_within: 300mV) = false ; v: mV<int<-3000..=3000>> +/- (33mV, 1.6%) ; 819mV 721mV 2797mV 538mV 2762mV -2489mV -1451mV => on: v >= -464, off: v < -850 ; on for sure above -0.4245, off for sure below -0.8966 ; 1 1 1 1 1 0 0
+static s: bool hyst(on: hi < -1972mV, off: lo > -1433mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (27mV, 4.5%) ; 570mV 2509mV 1489mV -973mV 594mV -263mV -816mV => Q25611
+static s: bool hyst(on: hi < 143mV, off: lo > 236mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- 19mV ; 234mV 144mV 119mV 216mV 199mV 96mV 7mV => on: v < 124, off: v >= 256 ; on for sure below 0.105, off for sure above 0.274 ; 0 0 1 1 1 1 1
+static s: bool hyst(on: hi < -895mV, off: lo > 232mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 6mV ; 1387mV -1495mV -2572mV -388mV -456mV -2939mV 2465mV => on: v < -901, off: v >= 239 ; on for sure below -0.907, off for sure above 0.244 ; 0 1 1 1 1 1 0
+static s: bool hyst(on: hi < 159mV, off: lo > 295mV, trip_within: 100mV) = true ; v: mV<int<0..=300>> +/- (7mV, 2.7%) ; 257mV 147mV 134mV 102mV 43mV 232mV 118mV => Q25605
+static s: bool hyst(on: hi < -122mV, off: lo > 933mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- 4% ; 2946mV 2567mV 514mV -334mV -2088mV 602mV -461mV => on: v < -128, off: v >= 973 ; on for sure below -0.1332, off for sure above 1.0109 ; 0 0 0 1 1 1 1
+static s: bool hyst(on: hi < -1945mV, off: lo > 2968mV) = false ; v: mV<int<-3000..=3000>> ; 185mV 191mV -1480mV 627mV 1890mV 786mV -1295mV => on: v < -1945, off: v >= 2969 ; on for sure below -1.945, off for sure above 2.968 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < 660mV, off: lo > 2379mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- (31mV, 0.5%) ; -1388mV -2424mV 516mV -770mV 1473mV 1649mV -2186mV => on: v < 625, off: v >= 2424 ; on for sure below 0.5908, off for sure above 2.4662 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 263mV, off: hi < 143mV, trip_within: 500mV) = true ; v: mV<int<0..=300>> +/- (39mV, 1.4%) ; 148mV 192mV 82mV 69mV 155mV 183mV 5mV => Q25605
+static s: bool hyst(on: hi < 1040mV, off: lo > 1828mV) = true ; v: mV<int<0..=4000>> ; 3314mV 2253mV 657mV 1684mV 3239mV 4000mV 2479mV => on: v < 1040, off: v >= 1829 ; on for sure below 1.04, off for sure above 1.828 ; 0 0 1 1 0 0 0
+static s: bool hyst(on: hi < -2706mV, off: lo > -62mV) = false ; v: mV<int<-3000..=3000>> ; -134mV -1632mV -2184mV 1662mV 471mV -2617mV 915mV => on: v < -2706, off: v >= -61 ; on for sure below -2.706, off for sure above -0.062 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 1383mV, off: hi < -994mV) = true ; v: mV<int<-3000..=3000>> ; 859mV -2611mV 1326mV 682mV 351mV -2293mV 2936mV => on: v >= 1384, off: v < -994 ; on for sure above 1.383, off for sure below -0.994 ; 1 0 0 0 0 0 1
+static s: bool hyst(on: hi < 1381mV, off: lo > 1970mV) = true ; v: mV<int<0..=4000>> ; 689mV 3913mV 2705mV 551mV 3947mV 1595mV 2870mV => on: v < 1381, off: v >= 1971 ; on for sure below 1.381, off for sure above 1.97 ; 1 0 0 1 0 0 0
+static s: bool hyst(on: hi < 1178mV, off: lo > 2322mV, trip_within: 300mV) = true ; v: mV<int<0..=4000>> +/- (2mV, 2.9%) ; 3033mV 1079mV 2346mV 2759mV 3454mV 538mV 2240mV => on: v < 1142, off: v >= 2395 ; on for sure below 1.1068, off for sure above 2.4655 ; 0 1 1 0 0 1 1
+static s: bool hyst(on: hi < 135mV, off: lo > 166mV, trip_within: 100mV) = true ; v: mV<int<0..=300>> +/- 3% ; 43mV 295mV 224mV 216mV 22mV 138mV 100mV => on: v < 131, off: v >= 173 ; on for sure below 0.127, off for sure above 0.1772 ; 1 0 0 0 1 1 1
+static s: bool hyst(on: hi < -1298mV, off: lo > 1538mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- 29mV ; 155mV 1216mV -2177mV 2788mV 567mV -1548mV -2365mV => on: v < -1327, off: v >= 1568 ; on for sure below -1.356, off for sure above 1.596 ; 1 1 1 0 0 1 1
+static s: bool hyst(on: hi < 1072mV, off: lo > 2075mV, trip_within: 500mV) = true ; v: mV<int<0..=4000>> +/- (12mV, 1.9%) ; 1500mV 827mV 152mV 135mV 1441mV 179mV 746mV => on: v < 1040, off: v >= 2129 ; on for sure below 1.0082, off for sure above 2.1805 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 252mV, off: hi < 233mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- (20mV, 3.3%) ; 18mV 37mV 6mV 258mV 51mV 22mV 68mV => on: v >= 283, off: v < 206 ; on for sure above 0.3114, off for sure below 0.1792 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 547mV, off: hi < 130mV, trip_within: 300mV) = true ; v: mV<int<0..=4000>> +/- 2% ; 3583mV 3729mV 2045mV 333mV 517mV 3651mV 967mV => on: v >= 560, off: v < 127 ; on for sure above 0.5702, off for sure below 0.1244 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 511mV, off: hi < -1690mV, trip_within: 300mV) = false ; v: mV<int<-3000..=3000>> +/- 4% ; -1350mV -2448mV 285mV -2059mV 1335mV 1532mV -2218mV => on: v >= 534, off: v < -1761 ; on for sure above 0.5544, off for sure below -1.8315 ; 0 0 0 0 1 1 0
+static s: bool hyst(on: hi < -1375mV, off: lo > -442mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- 26mV ; 2133mV -2591mV 2694mV 106mV 141mV 507mV -2058mV => on: v < -1401, off: v >= -415 ; on for sure below -1.427, off for sure above -0.39 ; 0 1 0 0 0 0 1
+static s: bool hyst(on: lo > 3430mV, off: hi < 42mV, trip_within: 500mV) = false ; v: mV<int<0..=4000>> +/- 22mV ; 1354mV 3385mV 87mV 2020mV 2753mV 3060mV 3218mV => on: v >= 3453, off: v < 20 ; on for sure above 3.474, off for sure below -0.002 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < 367mV, off: lo > 1030mV, trip_within: 300mV) = false ; v: mV<int<0..=4000>> +/- (5mV, 0.9%) ; 1025mV 2348mV 366mV 829mV 2725mV 2669mV 2262mV => on: v < 358, off: v >= 1046 ; on for sure below 0.3497, off for sure above 1.0595 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 1111mV, off: hi < 500mV, trip_within: 100mV) = true ; v: mV<int<0..=4000>> +/- 46mV ; 3144mV 2636mV 3976mV 2075mV 3083mV 2211mV 1000mV => on: v >= 1158, off: v < 454 ; on for sure above 1.203, off for sure below 0.408 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 70mV, off: lo > 244mV, trip_within: 500mV) = true ; v: mV<int<0..=300>> +/- 51mV ; 55mV 19mV 24mV 86mV 291mV 150mV 94mV => on: v < 19, off: v >= 296 ; on for sure below -0.032, off for sure above 0.346 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > -532mV, off: hi < -1689mV, trip_within: 300mV) = true ; v: mV<int<-3000..=3000>> +/- 57mV ; 2978mV 866mV -1748mV -2150mV -2885mV 1500mV -1003mV => on: v >= -474, off: v < -1746 ; on for sure above -0.418, off for sure below -1.803 ; 1 1 0 0 0 1 1
+static s: bool hyst(on: lo > 231mV, off: hi < 171mV) = true ; v: mV<int<0..=300>> ; 99mV 27mV 173mV 185mV 73mV 60mV 52mV => on: v >= 232, off: v < 171 ; on for sure above 0.231, off for sure below 0.171 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: hi < 462mV, off: lo > 3190mV, trip_within: 300mV) = false ; v: mV<int<0..=4000>> +/- 2% ; 437mV 2891mV 1313mV 3661mV 1676mV 1888mV 751mV => on: v < 452, off: v >= 3257 ; on for sure below 0.4429, off for sure above 3.3212 ; 1 1 1 0 0 0 0
+static s: bool hyst(on: lo > 3579mV, off: hi < 1734mV) = false ; v: mV<int<0..=4000>> ; 3650mV 3771mV 3592mV 1614mV 2254mV 1087mV 1162mV => on: v >= 3580, off: v < 1734 ; on for sure above 3.579, off for sure below 1.734 ; 1 1 1 0 0 0 0
+static s: bool hyst(on: lo > 1527mV, off: hi < -147mV, trip_within: 300mV) = false ; v: mV<int<-3000..=3000>> +/- 3% ; 1270mV -1451mV -753mV -2763mV 2064mV 1387mV -1201mV => on: v >= 1576, off: v < -152 ; on for sure above 1.6223, off for sure below -0.1566 ; 0 0 0 0 1 1 0
+static s: bool hyst(on: lo > 155mV, off: hi < 113mV) = false ; v: mV<int<0..=300>> ; 250mV 12mV 34mV 134mV 245mV 279mV 134mV => on: v >= 156, off: v < 113 ; on for sure above 0.155, off for sure below 0.113 ; 1 0 0 0 1 1 1
+static s: bool hyst(on: hi < 66mV, off: lo > 297mV) = false ; v: mV<int<0..=300>> ; 176mV 119mV 173mV 16mV 33mV 289mV 53mV => on: v < 66, off: v >= 298 ; on for sure below 0.066, off for sure above 0.297 ; 0 0 0 1 1 1 1
+static s: bool hyst(on: hi < 162mV, off: lo > 200mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- 2% ; 103mV 159mV 16mV 235mV 195mV 146mV 50mV => on: v < 158, off: v >= 206 ; on for sure below 0.1548, off for sure above 0.2091 ; 1 1 1 0 0 1 1
+static s: bool hyst(on: lo > -549mV, off: hi < -1960mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 54mV ; -301mV 96mV -1805mV 2570mV 2802mV -2497mV -2511mV => Q25611
+static s: bool hyst(on: lo > 393mV, off: hi < 81mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- (15mV, 0.3%) ; 2937mV 2643mV 465mV 1411mV 2824mV 883mV 2036mV => on: v >= 411, off: v < 65 ; on for sure above 0.4263, off for sure below 0.0498 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: hi < 7mV, off: lo > 51mV, trip_within: 100mV) = false ; v: mV<int<0..=300>> +/- (8mV, 4.9%) ; 154mV 163mV 298mV 294mV 145mV 288mV 28mV => Q25605
+static s: bool hyst(on: lo > 65mV, off: hi < -1840mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- 16mV ; -2959mV 2653mV 2280mV 2898mV -1730mV 500mV -807mV => on: v >= 82, off: v < -1856 ; on for sure above 0.097, off for sure below -1.872 ; 0 1 1 1 1 1 1
+static s: bool hyst(on: lo > 138mV, off: hi < 20mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- 5% ; 201mV 18mV 194mV 201mV 60mV 109mV 90mV => on: v >= 147, off: v < 19 ; on for sure above 0.1533, off for sure below 0.018 ; 1 0 1 1 1 1 1
+static s: bool hyst(on: lo > 2932mV, off: hi < 1939mV, trip_within: 500mV) = true ; v: mV<int<-3000..=3000>> +/- (27mV, 4.3%) ; 2125mV -2189mV 761mV 1632mV -751mV 466mV -586mV => Q25605
+static s: bool hyst(on: hi < 523mV, off: lo > 3779mV, trip_within: 300mV) = true ; v: mV<int<0..=4000>> +/- 4% ; 3260mV 1496mV 2794mV 188mV 2453mV 239mV 131mV => Q25611
+static s: bool hyst(on: lo > 127mV, off: hi < 20mV, trip_within: 300mV) = false ; v: mV<int<0..=300>> +/- 19mV ; 228mV 175mV 21mV 251mV 239mV 227mV 100mV => on: v >= 147, off: v < 1 ; on for sure above 0.165, off for sure below -0.018 ; 1 1 1 1 1 1 1
+static s: bool hyst(on: lo > 141mV, off: hi < 139mV, trip_within: 500mV) = false ; v: mV<int<0..=300>> +/- 24mV ; 174mV 295mV 206mV 139mV 38mV 18mV 96mV => on: v >= 166, off: v < 115 ; on for sure above 0.189, off for sure below 0.091 ; 1 1 1 1 0 0 0
+static s: bool hyst(on: hi < 19mV, off: lo > 140mV) = true ; v: mV<int<0..=300>> ; 220mV 31mV 121mV 193mV 121mV 147mV 188mV => on: v < 19, off: v >= 141 ; on for sure below 0.019, off for sure above 0.14 ; 0 0 0 0 0 0 0
+static s: bool hyst(on: lo > 530mV, off: hi < -1767mV) = false ; v: mV<int<-3000..=3000>> ; -2571mV 60mV -2130mV 508mV 2301mV -2074mV 334mV => on: v >= 531, off: v < -1767 ; on for sure above 0.53, off for sure below -1.767 ; 0 0 0 0 1 0 0
+static s: bool hyst(on: hi < -221mV, off: lo > 100mV) = true ; v: mV<int<-3000..=3000>> ; -2553mV -1175mV -1035mV 2323mV 2188mV 492mV 1704mV => on: v < -221, off: v >= 101 ; on for sure below -0.221, off for sure above 0.1 ; 1 1 1 0 0 0 0
+static s: bool hyst(on: hi < 183mV, off: lo > 201mV, trip_within: 300mV) = true ; v: mV<int<0..=300>> +/- 26mV ; 266mV 169mV 278mV 110mV 146mV 68mV 254mV => on: v < 157, off: v >= 228 ; on for sure below 0.131, off for sure above 0.253 ; 0 0 0 1 1 1 0
+static s: bool hyst(on: hi < -27mV, off: lo > 202mV, trip_within: 500mV) = false ; v: mV<int<-3000..=3000>> +/- (17mV, 3.8%) ; -1696mV -1267mV 1027mV -1758mV 2981mV 2728mV 1979mV => on: v < -46, off: v >= 229 ; on for sure below -0.0648, off for sure above 0.2537 ; 1 1 0 1 0 0 0
+static s: bool hyst(on: hi < -2383mV, off: lo > 2566mV, trip_within: 100mV) = false ; v: mV<int<-3000..=3000>> +/- (21mV, 4.1%) ; -848mV -1623mV -890mV 2102mV -2032mV 1479mV 1206mV => Q25611
+static s: bool hyst(on: hi < 1006mV, off: lo > 1335mV, trip_within: 100mV) = true ; v: mV<int<-3000..=3000>> +/- 2% ; 1780mV 1203mV 2059mV -1394mV 2886mV -1526mV -1849mV => on: v < 986, off: v >= 1364 ; on for sure below 0.9662, off for sure above 1.3903 ; 0 0 0 1 0 1 1
+static s: bool hyst(on: hi < -1241mV, off: lo > 2107mV) = true ; v: mV<int<-3000..=3000>> ; 1770mV -2908mV 2887mV -1864mV 726mV 979mV -139mV => on: v < -1241, off: v >= 2108 ; on for sure below -1.241, off for sure above 2.107 ; 1 1 0 1 1 1 1
+static s: bool hyst(on: hi < 341mV, off: lo > 3722mV, trip_within: 100mV) = false ; v: mV<int<0..=4000>> +/- (18mV, 1.7%) ; 1150mV 3402mV 3707mV 895mV 2855mV 3287mV 2862mV => Q25611
+static s: bool hyst(on: lo > 298mV, off: hi < 295mV, trip_within: 300mV) = true ; v: mV<int<0..=300>> +/- 3% ; 77mV 16mV 184mV 166mV 143mV 281mV 165mV => Q25605
+static s: bool hyst(on: lo > 214mV, off: hi < 137mV) = true ; v: mV<int<0..=300>> ; 93mV 169mV 268mV 293mV 194mV 195mV 153mV => on: v >= 215, off: v < 137 ; on for sure above 0.214, off for sure below 0.137 ; 0 0 1 1 1 1 1
+static p: bool debounce(20ms) = false ; every 5ms, bounce 20ms ; 1 0 1 0 0 1 1 1 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 0 0 0 0 0 0 0 0 1
+static p: bool debounce(10ms) = false ; every 5ms, bounce 11ms ; 1 0 1 0 1 1 1 0 1 => Q25608
+static p: bool debounce(6ms) = false ; every 2ms, bounce 6ms ; 1 1 1 1 0 1 0 0 0 => 3 stores, 6ms at the latest, nothing shorter than 4ms ; 0 0 1 1 1 1 1 1 0
+static p: bool debounce(10ms) = false ; every 5ms, bounce 7ms ; 1 1 0 1 1 1 0 1 1 => 2 stores, 10ms at the latest, nothing shorter than 5ms ; 0 1 1 1 1 1 1 1 1
+static p: bool debounce(5ms) = false ; every 1ms, bounce 49ms ; 0 1 1 1 0 0 1 0 1 => Q25608
+static p: bool debounce(70ms) = false ; every 10ms, bounce 3ms ; 1 0 1 0 0 1 1 1 1 => 7 stores, 70ms at the latest, nothing shorter than 60ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(3ms) = false ; every 1ms, bounce 20ms ; 1 0 0 0 0 1 1 1 0 => Q25608
+static p: bool debounce(7ms) = false ; every 1ms, bounce 7ms ; 1 0 1 1 1 0 1 1 0 => 7 stores, 7ms at the latest, nothing shorter than 6ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(3ms) = false ; every 1ms, bounce 3ms ; 1 0 1 1 1 0 0 1 1 => 3 stores, 3ms at the latest, nothing shorter than 2ms ; 0 0 0 0 1 1 1 1 1
+static p: bool debounce(30ms) = false ; every 5ms, bounce 30ms ; 1 1 1 1 0 1 1 1 0 => 6 stores, 30ms at the latest, nothing shorter than 25ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(2ms) = false ; every 1ms, bounce 2ms ; 1 1 0 1 0 1 1 1 1 => 2 stores, 2ms at the latest, nothing shorter than 1ms ; 0 1 1 1 1 1 1 1 1
+static p: bool debounce(30ms) = false ; every 10ms, bounce 57ms ; 1 1 0 0 0 1 0 0 0 => Q25608
+static p: bool debounce(70ms) = false ; every 10ms, bounce 50ms ; 1 1 1 0 1 0 1 0 1 => 7 stores, 70ms at the latest, nothing shorter than 60ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(4ms) = false ; every 1ms, bounce 4ms ; 1 1 0 1 0 1 1 1 1 => 4 stores, 4ms at the latest, nothing shorter than 3ms ; 0 0 0 0 0 0 0 0 1
+static p: bool debounce(7ms) = false ; every 1ms, bounce 7ms ; 1 0 1 1 0 1 1 1 0 => 7 stores, 7ms at the latest, nothing shorter than 6ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(7ms) = false ; every 1ms, bounce 7ms ; 1 1 0 1 1 0 1 0 1 => 7 stores, 7ms at the latest, nothing shorter than 6ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(5ms) = false ; every 1ms, bounce 5ms ; 1 0 1 0 0 0 0 1 0 => 5 stores, 5ms at the latest, nothing shorter than 4ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(2ms) = false ; every 1ms, bounce 3ms ; 0 0 1 1 0 1 1 0 1 => Q25608
+static p: bool debounce(6ms) = false ; every 2ms, bounce 32ms ; 1 1 0 0 0 1 1 0 1 => Q25608
+static p: bool debounce(35ms) = false ; every 5ms, bounce 36ms ; 1 1 1 1 0 1 1 1 1 => Q25608
+static p: bool debounce(8ms) = false ; every 2ms, bounce 9ms ; 1 1 1 1 1 1 1 0 0 => Q25608
+static p: bool debounce(50ms) = false ; every 10ms, bounce 34ms ; 1 1 0 0 1 0 1 1 0 => 5 stores, 50ms at the latest, nothing shorter than 40ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(10ms) = false ; every 2ms, bounce 25ms ; 1 0 1 1 0 1 0 1 1 => Q25608
+static p: bool debounce(5ms) = false ; every 1ms, bounce 6ms ; 1 1 0 1 1 1 0 1 1 => Q25608
+static p: bool debounce(20ms) = false ; every 5ms, bounce 20ms ; 0 1 0 1 1 1 1 1 1 => 4 stores, 20ms at the latest, nothing shorter than 15ms ; 0 0 0 0 0 0 1 1 1
+static p: bool debounce(6ms) = false ; every 2ms, bounce 47ms ; 1 0 0 1 0 0 1 1 1 => Q25608
+static p: bool debounce(40ms) = false ; every 10ms, bounce 26ms ; 1 1 1 1 0 0 1 0 0 => 4 stores, 40ms at the latest, nothing shorter than 30ms ; 0 0 0 1 1 1 1 1 1
+static p: bool debounce(6ms) = false ; every 2ms, bounce 54ms ; 0 1 0 1 1 1 1 1 0 => Q25608
+static p: bool debounce(30ms) = false ; every 10ms, bounce 8ms ; 1 0 0 1 1 1 1 1 0 => 3 stores, 30ms at the latest, nothing shorter than 20ms ; 0 0 0 0 0 1 1 1 1
+static p: bool debounce(35ms) = false ; every 5ms, bounce 36ms ; 0 1 1 0 1 1 0 1 0 => Q25608
+static p: bool debounce(5ms) = false ; every 1ms, bounce 5ms ; 0 0 1 1 1 0 1 1 0 => 5 stores, 5ms at the latest, nothing shorter than 4ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(7ms) = false ; every 1ms, bounce 8ms ; 1 1 0 1 1 1 0 1 1 => Q25608
+static p: bool debounce(25ms) = false ; every 5ms, bounce 17ms ; 1 1 1 0 0 1 0 1 1 => 5 stores, 25ms at the latest, nothing shorter than 20ms ; 0 0 0 0 0 0 0 0 0
+static p: bool debounce(25ms) = false ; every 5ms, bounce 25ms ; 1 1 1 1 1 0 0 1 0 => 5 stores, 25ms at the latest, nothing shorter than 20ms ; 0 0 0 0 1 1 1 1 1
+static p: bool debounce(10ms) = false ; every 5ms, bounce 11ms ; 1 1 1 1 1 1 0 0 0 => Q25608
+static p: bool debounce(14ms) = false ; every 2ms, bounce 52ms ; 1 0 0 0 1 1 1 1 1 => Q25608
+static s: bool hyst(on: hi < 20V, off: lo > 30V, trip_within: 9V) = false ; v: V<u8> +/- 2V ; 17V 32V 33V 34V => on: v < 18, off: v >= 33 ; on for sure below 16, off for sure above 34 ; 1 1 0 0
+static s: bool hyst(on: hi < 20V, off: lo > 30V, trip_within: 9V) = true ; v: V<u8> +/- 2V ; 33V 32V 17V 33V => on: v < 18, off: v >= 33 ; on for sure below 16, off for sure above 34 ; 0 0 1 0
+static s: bool hyst(on: hi < 1000mV, off: lo > 1200mV) = true ; v: mV<u16> ; 1200mV 1201mV 999mV 1200mV => on: v < 1000, off: v >= 1201 ; on for sure below 1, off for sure above 1.2 ; 1 0 1 1
+static s: bool hyst(on: lo > 80degC, off: hi < 70degC) = true ; t: degC<u8> ; 70degC 69degC 81degC 70degC => on: t >= 81, off: t < 70 ; on for sure above 80, off for sure below 70 ; 1 0 1 1
+static s: bool hyst(on: lo > 80degC, off: hi < 70degC, trip_within: 5K) = true ; t: degC<u8> +/- 2K ; 68degC 67degC 83degC 67degC => on: t >= 83, off: t < 68 ; on for sure above 84, off for sure below 66 ; 1 0 1 0
+static s: bool hyst(on: hi < 5A, off: lo > 6A, trip_within: 1A) = true ; i: A<fixed<u8, frac: 4>> +/- 0.25A ; 6.25A 6.3125A 4.5A 6.3125A => on: i < 76, off: i >= 101 ; on for sure below 4.5, off for sure above 6.5 ; 1 0 1 0
+static s: bool hyst(on: hi < 30V, off: lo > 20V) = false ; v: V<u8> => Q25604
+static s: bool hyst(on: hi < 30V, off: lo > 30V) = false ; v: V<u8> => Q25604
+static s: bool hyst(on: lo > 20V, off: hi < 30V) = false ; v: V<u8> => Q25604
+static s: bool hyst(on: lo > 80degC, off: hi < 85degC, trip_within: 5K) = false ; t: degC<u8> +/- 2K => Q25604
+static s: bool hyst(on: hi < 3500mV, off: lo > 3100mV, trip_within: 300mV) = false ; v: mV<u16> +/- (24mV, 1.3%) => Q25604
+static s: bool hyst(on: hi < -5A, off: lo > -6A) = false ; i: A<i8> => Q25604
+static s: bool hyst(on: hi < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> +/- 24mV => Q27211
+static s: bool hyst(on: hi < 3100mV, off: lo > 3500mV) = false ; v: mV<u16> +/- 1% => Q27211
+static s: bool hyst(on: lo > 80degC, off: hi < 70degC) = false ; t: degC<u8> +/- 2K => Q27211
+static s: bool hyst(on: lo > 5A, off: hi < 4A) = true ; i: A<u8> +/- (0A, 2%) => Q27211
+static s: bool hyst(on: hi < 20%, off: lo > 30%) = false ; d: Duty +/- 1% => Q27211
+static p: bool debounce(20ms) = false ; every 5ms, bounce 10ms => 4 stores, 20ms at the latest, nothing shorter than 15ms
+static p: bool debounce(15ms) = false ; every 5ms, bounce 15ms ; 1 1 1 0 0 0 => 3 stores, 15ms at the latest, nothing shorter than 10ms ; 0 0 1 1 1 0
+static p: bool debounce(12ms, .ceil) = false ; every 5ms, bounce 10ms ; 1 1 1 0 0 0 => 3 stores, 15ms at the latest, nothing shorter than 10ms ; 0 0 1 1 1 0
+static p: bool debounce(12ms, .floor) = false ; every 5ms, bounce 10ms ; 1 1 0 0 1 1 => 2 stores, 10ms at the latest, nothing shorter than 5ms ; 0 1 1 0 0 1

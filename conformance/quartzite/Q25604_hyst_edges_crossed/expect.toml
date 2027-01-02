@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25604_hyst_edges_crossed/
+schema = 1
+code = "Q25604"
+slug = "hyst_edges_crossed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:21"
+message_contains = ["empty"]
+witness = {}
+[accept]
+allow = []

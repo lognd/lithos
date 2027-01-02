@@ -6,5 +6,5 @@ status = "stub"
 emitter = "quartzite"
 stage = 0
 tier = "v0"
-section = "16.1"
+section = "quartzite/1.0/15_start_and_memory.md"
 message_contains = []

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51301_part_facts_differ__pin_set_differs/
+schema = 1
+code = "C51301"
+slug = "part_facts_differ"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["u1", "pin set"]
+witness = { id = "u1", what = "pin set" }
+[accept]
+allow = []

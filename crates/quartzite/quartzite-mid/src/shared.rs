@@ -239,7 +239,7 @@ fn mantissa(n: &Num, v: &ConstVal) -> Result<i128, String> {
     if n.dec != 0 && !matches!(v, ConstVal::Quantity { unit, .. } if unit.as_str() == "1") {
         return Err(format!(
             "the initial value {v:?} of a decimal scale (`pct`) must be a `%` literal or a \
-             constant of one; a bare number is not a percentage (Q25512 pct_literal_unitless)"
+             constant of one; a bare number is not a percentage (Q25512 percent_sign_missing)"
         ));
     }
     let scaled = match v {

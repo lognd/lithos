@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [9b. Ports and buses](../../1.0/09b_ports_and_buses.md), [9d. CAN, the steps of SPI, memories](../../1.0/09d_can_spi_memories.md) and [16a. Parts on a bus, and the file of a new chip](../../1.0/16a_parts_and_new_chips.md) go before this text.
+
 A part declares its clocking in the datasheet's words, using the `level` and edge types the language already has:
 
 ```qzp

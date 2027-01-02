@@ -20,8 +20,8 @@ Status: current
 | `Q03302 exti_line_shared` | two pins share one EXTI line | error | 0 fact DB | 5.2 | row |
 | `Q03303 exti_lines_exhausted` | EXTI lines exhausted | error | 0 fact DB | 5.2, 22.2 | row |
 | `Q03304 event_channels_exhausted` | event channels exhausted | error | 0 fact DB | 22.2 | row |
-| `Q03305 dma_streams_exhausted` | DMA streams exhausted | error | 0 fact DB | 22.2 | row |
-| `Q03306 vector_unknown` | unknown source <s>; candidates: <list> | error | 0 fact DB | 20.2 | row |
+| `Q03305 dma_channels_exhausted` | no channel is left for `<ring or port>`; <list of the channels with who has them> | error | 0 fact DB | 22.2 | row |
+| `Q03306 source_unknown` | unknown source <s>; candidates: <list> | error | 0 fact DB | 20.2 | row |
 | `Q03307 arrow_edge_on_level_source` | edge user on a net driven by a level output (the other direction is `Q03308 arrow_level_on_edge_source`) | error | 0 fact DB | 5.2, 22.2 | row |
 | `Q03308 arrow_level_on_edge_source` | level user on a net driven by an edge-only generator (the other direction of `Q03307 arrow_edge_on_level_source`; netlist and part check) | error | 0 fact DB | 22.2 | row |
 | `Q03309 level_irq_unacked` | level-triggered line whose clearing action the handler never performs | error | 0 fact DB | 22.3 | row |
@@ -33,7 +33,7 @@ Status: current
 | `Q03512 elec_spi_clock_above_max` | SPI clock above a slave's max | error | 0 fact DB | 16.3 | row |
 | `Q03513 elec_spi_cs_polarity_mismatch` | SPI CS polarity disagrees with the pin's polarity | error | 0 fact DB | 16.3 | row |
 | `Q03514 elec_setup_violation` | setup violated at the slave | error | 0 fact DB | 16.3, 16.4 | row |
-| `Q03516 elec_i2c_speed_above_part_max` | I2C speed above a part's max | error | 0 fact DB | 16.3 | row |
+| `Q03516 elec_i2c_speed_above_part_max` | `<bus>` runs at <speed>, and `<part>` on it bears <limit> | error | 0 fact DB | 16.3 | row |
 | `Q03517 elec_bus_rise_time` | bus rise time above the mode limit | error | 0 fact DB | 16.4 | row |
 | `Q03518 elec_analog_net_digital_output` | analog net also used as a digital output | error | 0 fact DB | 16.3 | row |
 | `Q03519 elec_analog_net_digital_buffer_on` | digital input buffer left on for an analog net | error | 0 fact DB | 16.3 | row |
@@ -46,7 +46,7 @@ Status: current
 | `Q06103 clock_bus_limit_exceeded` | bus clock above its limit | error | 0 fact DB | 16 | row |
 | `Q06104 clock_peripheral_limit_exceeded` | peripheral clock above its limit | error | 0 fact DB | 16 | row |
 | `Q06105 clock_flash_wait_states` | flash wait states insufficient | error | 0 fact DB | 16 | row |
-| `Q06106 can_bit_timing_unreachable` | CAN bit timing unreachable | error | 0 fact DB | 12.x | row |
+| `Q06106 can_bit_timing_unreachable` | the best setting for <bitrate> bears a clock that is off by <percent>, and `<clock>` is good to <percent> | error | 0 fact DB | 12.x | row |
 | `Q06107 timer_period_unreachable` | timer period unreachable | error | 0 fact DB | 13.1 | row |
 | `Q06108 adc_sampling_time_unreachable` | no legal ADC sampling time for the source impedance | error | 0 fact DB | 12.1, 16.4 | row |
 | `Q06109 adc_alias_margin` | anti-alias margin not met | error | 0 fact DB | 12.1 | row |
@@ -55,7 +55,7 @@ Status: current
 | `Q07001 erratum_unhandled` | erratum not handled | error | 0 fact DB | 16.1 | row |
 | `Q07002 profile_source_disagreement` | profile sources disagree without a .qzpatch | error | 0 fact DB | 16.1 | row |
 | `Q07003 fact_duplicated_across_layers` | fact duplicated across layers (board restates a part limit) | error | 0 fact DB | 16.1 | row |
-| `Q07004 fuse_clock_disagreement` | fuse setting disagrees with the clock declaration | error | 0 fact DB | 16.1 | row |
+| `Q07004 fuse_clock_disagreement` | `fuses` says `clock: <clock>`, and the clock of `<board>` is `<other>` | error | 0 fact DB | 16.1 | row |
 | `Q07005 ip_version_mismatch` | IP version mismatch at startup (ladder) | error | 0 fact DB | 16.1, 28 | row |
 | `Q07006 part_entry_state_unknown` | part entry state unknown | error | 0 fact DB | 12.3 | row |
 | `Q07007 part_persist_field_unwritten` | persist field read without write or waiver | error | 0 fact DB | 12.3 | row |
@@ -63,7 +63,7 @@ Status: current
 | `Q07009 hardware_absent` | `<name>: <layer> <owner> has no <thing> (source <file or carry>); present on <where, if known>; <spelling that works here>` | error | 0 fact DB | 16.1a | row |
 | `Q07010 reset_value_invalid` | a register reset value in a fact file that is wider than the register, signed, or a second `=` on one row (one per row; decision N14-L570) | error | 0 fact DB | 16.1, 17.1 | row |
 | `Q07011 fact_bool_spelling` | a boolean fact of a chip or part file written `yes` or `no`; write `true` or `false` | error | 0 fact DB | 16.1 | row |
-| `Q07101 fact_pin_polarity_missing` | pin <pin> has no polarity; bind it `as gpio.<dir>` on its net member in the board netlist (cuprite), adding `active_low` where it is asserted low | error | 0 fact DB | 5.1 | row |
+| `Q07101 pin_use_missing` | the board gives `<net>` no use as `<input, output or function>`: its pin is `<the uses that the board gives>` | error | 0 fact DB | 5.1 | row |
 | `Q07102 fact_pin_initial_missing` | `Output` <pin> has no `initial`; claim it with `.output(initial: ..)`, or write `safe(off: low \| high)` on its net in the board netlist with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 5.1 | row |
 | `Q07103 fact_pin_safe_missing` | actuator pin <pin> (an `Output` or PWM channel handle's, 23.3) has no safe state: its net has no `safe` clause, written or derived; add `safe(off: low \| high)` after its net's `}` in the board netlist, with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 23.3 | row |
 | `Q07104 fact_unused_pin_policy_missing` | board lists unused pins and the program states no policy; write the policy entry `pins.unused: pull_down \| analog` | error | 0 fact DB | 16.2 | row |
@@ -78,27 +78,30 @@ Status: current
 | `Q07114 pin_netlist_mismatch` | `claim` names a pin the `board_netlist` does not wire to that peripheral function (names the pin, the function and the net) | error | 0 fact DB | 5.1a | row |
 | `Q07115 fact_cache_line_missing` | missing fact: cache line size of cache `<cache>` of `<part>` (needed to sync `<item>`); add `line: n` to `cache <cache> { .. }` in `<part>.qzf` | error | 0 fact DB | 24.1a | row |
 | `Q07116 fact_cycle_counter_missing` | missing fact: `cycle_counter` of `<arch>`; add `cycle_counter: dwt` or `none` to `<arch>.qzp` | error | 0 fact DB | 28.4 | row |
-| `Q07117 fact_wake_latency_missing` | missing fact: `wake` of mode `<m>` on `<part>`; add `wake: lo..=hi` to the mode row | error | 0 fact DB | 21.1 | row |
+| `Q07117 fact_wake_latency_missing` | the part file does not say how long the chip needs to wake from `<sleep>`; add `wake: ..` to its row | error | 0 fact DB | 21.1 | row |
 | `Q07118 nvm_program_unreachable` | programming site on `<space>` needs its sequence to run from `<from>`, which this image cannot reach (`<why>`); move the store to another space, or use a bootloader that exports the entry | error | 0 fact DB | 24.1 | row |
 | `Q07119 fact_revision_id_missing` | missing fact: `<revision id register \| input_settle>` of `<part>` (needed by `startup.identity: check`); add `revision_id { register, field, map }`, `revision_id: unreadable(source: "..")` or `input_settle: <dur>` to `<part>.qzf`, or write `startup.identity: unchecked assumed(..)` | error | 0 fact DB | 16.2 | row |
-| `Q07120 region_capability_unknown` | `<word>` is not a region capability; did you mean `<nearest>` | error | 0 fact DB | 24.1a | row |
+| `Q07120 region_capability_unknown` | a memory cannot be `<word>`; it can be <list> | error | 0 fact DB | 24.1a | row |
 | `Q07121 fact_clock_node_missing` | `<peripheral>` hangs off clock node `<node>`, which `<part>.qzf` does not declare; add it to the `clock` declaration | error | 0 fact DB | 16.1 | row |
 | `Q07122 architecture_unsupported` | `<arch>` states `<fact>`; no quartzite tier supports it (31.2.`<n>`) | error | 0 fact DB | 31.2 | row |
 | `Q07124 core_not_held` | `<part>` core `<core>` starts by itself from option `<key>` and this program runs on one core; write `fuses { <key>: off }` | error | 0 fact DB | 31.1.31 | row |
 | `Q07125 security_state_not_fixed` | `<part>` has a security extension enabled by option `<key>` and its regions are stated for the disabled state; write `fuses { <key>: off }` | error | 0 fact DB | 31.2.32 | row |
+| `Q07126 facts_contradict` | `<this row>` and `<that row>` in <place> cannot both be true: <what they share>, or on a board: `safe(off: high)` says that `<net>` is on when it is low, `<pin>` says when it is high; write `active_low` | error | 0 fact DB | [1.0, page 16](../../1.0/16_fact_files.md) | row |
+| `Q07127 field_store_unsafe` | `<field>` stands beside `<other>`, which a load <cannot show or clears>; store the whole register `<register>` | error | 0 fact DB | [1.0, page 16](../../1.0/16_fact_files.md) | row |
 | `Q07202 decision_adc_bandwidth_missing` | adc bandwidth undecided | error | 0 fact DB | 12.1 | row |
-| `Q07203 decision_input_bounce_missing` | input bounce undecided | error | 0 fact DB | 10.2 | row |
-| `Q07206 decision_uart_frame_missing` | USART claim without frame: | error | 0 fact DB | 19.1 | row |
-| `Q07207 decision_i2c_speed_missing` | I2C claim without speed: | error | 0 fact DB | 19.1 | row |
-| `Q07208 decision_spi_sck_missing` | SPI part line without sck frequency | error | 0 fact DB | 12.4, 19.1 | row |
+| `Q07203 bounce_unknown` | neither `<part>` nor the policy says how long `<net>` bounces: `input.bounce: ..=<time>` | error | 0 fact DB | 10.2 | row |
+| `Q07206 serial_frame_missing` | USART claim without frame: | error | 0 fact DB | 19.1 | row |
+| `Q07207 i2c_speed_missing` | I2C claim without speed: | error | 0 fact DB | 19.1 | row |
+| `Q07208 sck_missing` | SPI part line without sck frequency | error | 0 fact DB | 12.4, 19.1 | row |
 | `Q07209 decision_spi_bit_order_missing` | SPI part with several legal bit orders and none written | error | 0 fact DB | 12.4, 19.1 | row |
 | `Q07210 decision_spi_word_missing` | SPI part with several legal word sizes and none written | error | 0 fact DB | 12.4, 19.1 | row |
-| `Q07211 decision_tx_queue_missing` | USART claim without tx_queue: | error | 0 fact DB | 19.1 | row |
+| `Q07211 serial_queue_missing` | USART claim without tx_queue: | error | 0 fact DB | 19.1 | row |
 | `Q07214 decision_search_objective_missing` | profile search with several legal solutions and no stated objective | error | 0 fact DB | 29 | row |
 | `Q07215 decision_adc_alias_margin_missing` | alias check with no alias_margin clause while policy.adc.alias_margin is unset | error | 0 fact DB | 12.2, 27.5 | row |
-| `Q07216 decision_startup_identity_missing` | startup identity undecided, or `check` over a board with `identity: none` or no `identity:` line; write `policy { startup.identity: check }` where the board states a `strap` or `otp` identity, else `startup.identity: unchecked assumed(because: "..", expires: "..")` | error | 0 fact DB | 16.2 | row |
+| `Q07216 startup_identity_undecided` | startup identity undecided, or `check` over a board with `identity: none` or no `identity:` line; write `policy { startup.identity: check }` where the board states a `strap` or `otp` identity, else `startup.identity: unchecked assumed(because: "..", expires: "..")` | error | 0 fact DB | 16.2 | row |
+| `Q07217 serial_queue_too_small` | in <time> between two looks up to <n> bytes come, and a line of <buf> can wait: `rx_queue:` has to be at least <number>; or look more often | error | 0 fact DB | [1.0, page 9b](../../1.0/09b_ports_and_buses.md) | row |
 | `Q08101 release_ladder_signoff_missing` | release variant without required ladder sign-off | error | 0 fact DB | 27.2, 28 | row |
-| `Q08102 release_debug_policy_missing` | release variant without a declared debug-protection policy | error | 0 fact DB | 26, 27.2 | row |
+| `Q08102 release_debug_policy_missing` | the program does not say whether the debug port stays open in the field; write `release.debug_port: locked` or `release.debug_port: open` into its policy | error | 0 fact DB | 26, 27.2 | row |
 | `Q08103 release_panic_step_missing` | panic-injection step missing | error | 0 fact DB | 23.3, 28 | row |
 | `Q08104 lock_level_invalid` | `.locked(level: n)` with `n` not 1 or 2 | error, emitted from v0.5 | 0 fact DB | 26 | row |
 | `Q08105 lock_step_missing` | release variant with `debug: .locked` and no `provision { lock: after bench }` entry, or a `.locked` policy whose `--release` build resolves to the default build | error, emitted from v0.5 | 0 fact DB | 26 | row |

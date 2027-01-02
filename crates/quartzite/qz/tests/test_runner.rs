@@ -123,7 +123,7 @@ fn an_unwaived_skip_is_t10101_and_a_waived_skip_is_counted_apart() {
     let ws = scratch("skip");
     put_extra(&ws, "skip");
     let (code, all) = qz(&ws, "test");
-    assert!(all.contains("T10101 skip_unwaived"), "{all}");
+    assert!(all.contains("T10101 skip_without_waiver"), "{all}");
     assert!(all.contains("other.qz"), "{all}");
     assert!(code >= 1, "{code} {all}");
     assert!(all.contains("passed 0"), "{all}");

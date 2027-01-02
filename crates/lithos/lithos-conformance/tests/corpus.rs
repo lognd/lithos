@@ -13,7 +13,7 @@ fn root() -> PathBuf {
 /// The D11..D15 stub cases of the handle parameters and the committed duty write.
 const D11_D15: [&str; 3] = [
     "lithos/R25301_kind_mismatch__latest_other_layout",
-    "quartzite/Q31105_routed_channel_read_without_stream__every_task",
+    "quartzite/Q31105_read_without_eos__every_task",
     "quartzite/Q33602_commit_after_event__current_deadline_60us",
 ];
 
@@ -257,9 +257,9 @@ fn the_q25808_to_q25810_cases_follow_the_one_spelling() {
             .exists()
     );
     // Q25810 carries the two sources of the example of 15.5
-    let refuse = read("Q25810_try_none_into_optional_ok/refuse/src/main.qz");
+    let refuse = read("Q25810_type_argument_is_outcome/refuse/src/main.qz");
     assert!(refuse.contains("first<?u8>(xs)") && refuse.contains("-> ?V!auto"));
-    let accept = read("Q25810_try_none_into_optional_ok/accept/src/main.qz");
+    let accept = read("Q25810_type_argument_is_outcome/accept/src/main.qz");
     assert!(accept.contains("first<u8>(xs)"));
 }
 
@@ -345,19 +345,19 @@ fn the_q25818_cases_pair_a_handler_on_a_joined_value_with_a_match() {
     }
 }
 
-/// `Q34123 error_dropped_on_return` (decisions N14-Q176, N14-M267, row R7-03): a handler or an arm
+/// `Q34123 error_dropped` (decisions N14-Q176, N14-M267, row R7-03): a handler or an arm
 /// that takes an error in a periodic or interrupt context and does nothing. The six cases stand
 /// with the full cases; the refuse has an empty `{}` where the accept has `return`.
 #[test]
 fn the_q34123_cases_pair_an_empty_error_handler_with_a_return() {
     let dir = root().join("quartzite");
     for name in [
-        "Q34123_error_dropped_on_return",
-        "Q34123_error_dropped_on_return__arm_over_plain_error",
-        "Q34123_error_dropped_on_return__error_arm",
-        "Q34123_error_dropped_on_return__interrupt",
-        "Q34123_error_dropped_on_return__named_arm",
-        "Q34123_error_dropped_on_return__rest_arm",
+        "Q34123_error_dropped",
+        "Q34123_error_dropped__arm_over_plain_error",
+        "Q34123_error_dropped__error_arm",
+        "Q34123_error_dropped__interrupt",
+        "Q34123_error_dropped__named_arm",
+        "Q34123_error_dropped__rest_arm",
     ] {
         let read = |side: &str| {
             std::fs::read_to_string(dir.join(name).join(side).join("src/main.qz"))

@@ -30,7 +30,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | U-D50 | `--level bench` without a rig is `T50202 level_not_satisfied` with fix-it | -- | 10.1 |
 | U-D51 | gated hosts x86_64-linux and aarch64-macos (amended: aarch64-macos is supported, not a gate, decision N14-M237); `init` writes `eol=lf` | CRLF breaks carry hashes | 10.1 |
 | U-D52 | `init` outside a git clone is `M00121 not_a_clone` | -- | 10.1 |
-| U-D53 | `fmt --check` exits class 1 (`M00124 fmt_noncanonical`) | a layout mismatch is a workspace defect | 10.1 |
+| U-D53 | `fmt --check` exits class 1 (`M00124 not_formatted`) | a layout mismatch is a workspace defect | 10.1 |
 | U-D54 | one `--level` per `test` run | one stream per level | 10.1 |
 | U-D55 | the release recipe generalises per product build; `check --release` resolves a selector per member product; galena bitstream recorded as `H_bit` | board-only and galena workspaces release | 10.1 |
 | U-D57 | `coverage` is a committed carry | readonly compare covers it | 10.1, 10.3 |
@@ -68,7 +68,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | Q197 | `sync` stales every release record in its tree | the index line is in every record's request | 10.1 |
 | Q212 | a relock with a byte-identical body asks nothing | -- | 10.1 |
 | Q217 | private keys unencrypted, mode 0600; no agent or token in v0 | -- | 10.2 |
-| Q237 | engines pinned in `[engines]`; absent engine `M00122 engine_absent` (class 2); release without a line `M00120 engine_missing` | CANON K20 | 10.1, 10.2 |
+| Q237 | engines pinned in `[engines]`; absent engine `M00122 program_missing` (class 2); release without a line `M00120 engine_missing` | CANON K20 | 10.1, 10.2 |
 | Q238, Q244 | engines and producers run with a cleared environment and scratch directory | no hidden inputs | 10.3, 10.5 |
 | Q241, Q242, Q243 | `rebind` writes no custody; rebound carries are found by `origin: rebound`; a rebound carry regenerates when its inputs move again and is lockable | one-time judgement, visible in git | 10.1 |
 | Q247, Q269 | depfile behind `--depfile`, gitignored; no date in a hashed output; concurrent writers serialize on `lithos.lock.lck` | a release build is a clean build | 10.1 |
@@ -86,7 +86,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | Q358, Q722 | fixes on head; maintenance fixes on a branch from the release tag; same recipe | -- | 10.1 |
 | Q388 | the pack prints the record's `self_hash` and reads the store only to `store_head` | the pack describes what the record judged | 10.1 |
 | Q396, Q414 | `geometry` and `system` bind the sorted K8 hashes of the subject's carries; multi-board `board` names the cuprite `system` subject | -- | 10.1 |
-| Q397 | superseded by N14-L399 (`cc` is optional); was: a quartzite workspace with no `cc` table is `M00113 toolchain_mismatch` | -- | 10.2 |
+| Q397 | superseded by N14-L399 (`cc` is optional); was: a quartzite workspace with no `cc` table is `M00113 newer_release_needed` | -- | 10.2 |
 | Q412 | First errors ordered by when a copied Blinky meets them | -- | 10.1 |
 | Q550, Q667 | `diff` argument forms; `diff --with <rev>` reads that revision's committed `ledger` carry | -- | 10.1 |
 | Q623 | a failing `TestResult@2` may be committed; the job exits by its verdict | keeps the baseline | 10.1 |
@@ -100,7 +100,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | Q682 | a licence-seat shortage reaches CI as the adapter's own failure | no code without a cause lithos sees | 10.1 |
 | Q795 | `lock_hash` = sha256 of the authoritative lock lines | a reader can check it by hand | 10.1 |
 | L5-D1 | the release-build refusal is `R26341 ledger_not_released` (reasons `no_record`, `refused`, `stale`, `index_behind`, `source_set_changed`, `expired`, `no_image`); `R26310 proof_stale` means staleness only | CANON K32 owns `R26310 proof_stale`; one meaning per number (CANON K30 rule 8) | 10.1 |
-| L5-D2 | new CLI codes `M00122 engine_absent`, `M00123 selector_ambiguous`, `M00124 fmt_noncanonical`; slug rename `M00105 rebind_not_satisfies` | every refusal has a code | 10.1 |
+| L5-D2 | new CLI codes `M00122 program_missing`, `M00123 selector_ambiguous`, `M00124 not_formatted`; slug rename `M00105 rebind_not_satisfies` | every refusal has a code | 10.1 |
 | L5-D3 | every M, P and T503 code has a fixed exit class (10.1 code table) | U-D22 named only some | 10.1 |
 | L5-D4 | `lithos check` publishes product carries; there is no `publish` verb | U-D12 record kind `carry` | 10.1 |
 | L5-D5 | the ledger-index line names its store; changing `ledger_store` starts a new chain | makes store replacement expressible | 10.1, 10.2 |

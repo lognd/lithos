@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50302_pull_wrong__suffix_pull_down/
+schema = 1
+code = "C50302"
+slug = "pull_wrong"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:13:7"
+message_contains = ["u.pa0", "`n`"]
+witness = { net = "n" }
+[accept]
+allow = []

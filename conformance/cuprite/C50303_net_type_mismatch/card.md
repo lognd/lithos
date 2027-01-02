@@ -25,7 +25,7 @@ Expected: `C50303 net_type_mismatch` at `src/board.cup:13:7`.
 
 Fix (`accept/`): declare the net `open_drain`, the type of its only driver `d.o`.
 
-The workspace is the accept workspace of `C50302_pull_path_count` (fixture facets `fx_od`, `fx_in` of `_fixtures/pkgs/lib.fx`).
+The workspace is the accept workspace of `C50302_pull_wrong` (fixture facets `fx_od`, `fx_in` of `_fixtures/pkgs/lib.fx`).
 
 Test:
 ```toml

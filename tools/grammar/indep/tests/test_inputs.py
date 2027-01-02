@@ -41,7 +41,7 @@ class Fences(unittest.TestCase):
         self.assertEqual(fs[0].text, '```\nx\n')
 
     def test_annotation(self):
-        self.assertEqual(si.annotation('a;\nfoo m; //~ R10212 keyword_near_miss\n'), ('R10212', 2))
+        self.assertEqual(si.annotation('a;\nfoo m; //~ R10212 word_misspelt\n'), ('R10212', 2))
         self.assertIsNone(si.annotation('a; // ~ x\n'))
         self.assertIsNone(si.annotation('a; //~ clean\n'))
 

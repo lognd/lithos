@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "M00127"
+slug = "no_way_to_write"
+stage = 0
+emitter = "cli"
+tier = "v0"
+section = "quartzite/1.0/22a_flash_and_console.md"
+message_contains = []

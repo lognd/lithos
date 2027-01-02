@@ -51,7 +51,7 @@ kick (quartzite 21.4).
 
 - a syntax error in the program or in a test file (`R10201 syntax_unexpected`);
 - a name the program does not have in scope (`R20201 name_unresolved`);
-- more waivers than `policy { waivers: .. }` allows (`R26344 waiver_ceiling_exceeded`).
+- more waivers than `policy { waivers: .. }` allows (`R26344 too_many_waivers`).
 
 ## What is not checked today
 

@@ -8,7 +8,7 @@
 //! built (`u8`: `k = 0`, one count is 1%, `100% = 100`, range `0..=255%`; N14-L491 scale).
 //! The interval parameter `pct<u16, lo..=hi>` (Q11) narrows the mantissa interval of the type to
 //! `lo..=hi` percent, each bound a whole count of the type (a multiple of 0.01% for `u16`), else
-//! `Q25514 pct_range_invalid`; `Duty` is the std alias of `pct<u16, 0%..=100%>`. The arithmetic is
+//! `Q25514 range_invalid`; `Duty` is the std alias of `pct<u16, 0%..=100%>`. The arithmetic is
 //! the section 8 rules over `Num.dec` and the fn-body rational scale; nothing here computes a
 //! result.
 
@@ -25,7 +25,7 @@ pub(crate) enum PctRead {
     NotBuilt(String),
     /// A `pct` type that cannot be (`Q25511 pct_width_invalid`).
     Invalid(String),
-    /// A `pct<u16, lo..=hi>` whose interval cannot be (`Q25514 pct_range_invalid`).
+    /// A `pct<u16, lo..=hi>` whose interval cannot be (`Q25514 range_invalid`).
     BadRange(String),
 }
 
@@ -249,7 +249,7 @@ pub(crate) fn tokens(text: &str) -> Vec<String> {
 }
 
 /// Check every `pct` type written in `text` (an item, `//` comments dropped): the first that cannot
-/// be is `Err((Code("Q25511"), why))` (`pct_width_invalid`) or `Q25514` (`pct_range_invalid`), the
+/// be is `Err((Code("Q25511"), why))` (`pct_width_invalid`) or `Q25514` (`range_invalid`), the
 /// first valid and not built is `Err((NotBuilt, why))` (refused by name). A text with only built
 /// `pct` types or none is `Ok`.
 pub(crate) fn check_item(text: &str) -> Result<(), (Refuse, String)> {

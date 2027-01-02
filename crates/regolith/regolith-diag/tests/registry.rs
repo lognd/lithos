@@ -35,14 +35,14 @@ fn a_row_carries_slug_tier_section_owner_and_case() {
     assert_eq!(row.tier(), Tier::V0);
     assert_eq!(row.owner(), Product::Cuprite);
     assert_eq!(row.emitter(), &Emitter::Product(Product::Cuprite));
-    assert_eq!(row.section(), "cuprite/7_5_erc_obligations.md");
+    assert_eq!(row.section(), "cuprite/1.0/01_boards.md");
     assert_eq!(row.cases(), ["conformance/cuprite/C50101_unconnected_pin/"]);
 }
 
 #[test]
 fn a_role_code_lists_one_case_per_emitter() {
     let r = Registry::builtin();
-    let row = r.get(code("C53701")).expect("C53701 settle_window");
+    let row = r.get(code("C53701")).expect("C53701 current_sampled_early");
     assert_eq!(row.cases().len(), 2);
 }
 

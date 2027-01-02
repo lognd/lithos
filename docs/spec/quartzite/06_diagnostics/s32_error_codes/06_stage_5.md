@@ -6,8 +6,8 @@ Status: current
 
 | Code | Message | Severity | Layer | Sec | Card |
 |---|---|---|---|---|---|
-| `Q51001 reg_write_to_ro` | write to ro | error | 5 HAIR | 17.1 | row |
-| `Q51002 reg_read_of_wo` | read of wo | error | 5 HAIR | 17.1 | row |
+| `Q51001 reg_write_to_ro` | `<field>` can only be read | error | 5 HAIR | 17.1 | row |
+| `Q51002 reg_read_of_wo` | `<field>` can only be written; a read gives nothing useful | error | 5 HAIR | 17.1 | row |
 | `Q51003 reg_burst_byte_read` | byte read of a burst register | error | 5 HAIR | 12.3, 17.1 | row |
 | `Q51004 reg_access_on_channel_part` | register-level access on a part with channels | error | 5 HAIR | 12.3 | row |
 | `Q51005 reg_rc_second_read` | second read of a read-to-clear register in one expression | error | 5 HAIR | 17.1 | row |

@@ -1,0 +1,4945 @@
+# Outputs, steps and encoders (pages 9 and 9c). The format stands in timers.py. Check: python3 -I timers.py --check <this file>
+
+# a channel with one output is on from the start, at 0%, and a new duty begins with the next update
+timer edge count 24
+7 duty 50%
+until 96
+= out 24-36 48-60 72-84 | update 0 24 48 72
+
+# a duty written at the moment of an update waits for the next one
+timer edge count 24
+24 duty 50%
+until 72
+= out 48-60 | update 0 24 48
+
+# 100% has no gap
+timer edge count 24
+0 duty 100%
+until 96
+= out 24-96 | update 0 24 48 72
+
+# a half step goes up
+timer edge count 10
+0 duty 25%
+until 30
+= out 10-13 20-23 | update 0 10 20
+
+timer edge count 10
+0 duty 24.9%
+until 30
+= out 10-12 20-22 | update 0 10 20
+
+# `max` is rounded down: 90% of 125 steps are 112 and not 113
+timer edge count 125 max 90%
+0 duty 100%
+until 375
+= out 125-237 250-362 | update 0 125 250
+
+# up and down: the pulse lies in the middle, the update in the gap
+timer center count 12
+0 duty 25%
+until 72
+= out 33-39 57-63 | update 0 24 48
+
+timer center count 12
+0 duty 100%
+until 72
+= out 24-72 | update 0 24 48
+
+timer center count 12 repeat 2
+30 duty 50%
+until 120
+= out 54-66 78-90 102-114 | update 0 48 96
+
+# the register of the compare value has to hold one more than the counter
+timer edge count 31 bits 5
+0 duty 100%
+until 93
+= out 31-93 | update 0 31 62
+
+timer edge count 32 bits 5
+0 duty 100%
+until 93
+= refused: the counter ends at 31
+
+timer center count 30 bits 5
+0 duty 100%
+until 120
+= out 60-120 | update 0 60
+
+timer center count 31 bits 5
+0 duty 100%
+until 120
+= refused: the counter ends at 30
+
+timer edge count 65535
+0 duty 50%
+until 70000
+= out 65535-70000 | update 0 65535
+
+timer edge count 65536
+0 duty 50%
+until 70000
+= refused: the counter ends at 65535
+
+# a pair: nothing is on before `enable`
+timer edge count 24 dead 5
+0 duty 50%
+until 96
+= out | out_n | update 0 24 48 72
+
+timer edge count 24 dead 5
+0 duty 50%
+30 enable
+until 96
+= out 30-36 53-60 77-84 | out_n 41-48 65-72 89-96 | enable yes | update 0 24 48 72
+
+# at 0% the low switch is on for good once the pair is enabled
+timer edge count 24 dead 5
+0 enable
+until 96
+= out | out_n 0-96 | enable yes | update 0 24 48 72
+
+timer edge count 24 dead 5
+0 enable
+0 duty 100%
+until 96
+= out 29-96 | out_n 0-24 | enable yes | update 0 24 48 72
+
+# a pulse that is not longer than the dead time does not come
+timer edge count 24 dead 5
+0 enable
+0 duty 20.8%
+until 96
+= out | out_n 0-24 34-48 58-72 82-96 | enable yes | update 0 24 48 72
+
+timer edge count 24 dead 5
+0 enable
+0 duty 25%
+until 96
+= out 29-30 53-54 77-78 | out_n 0-24 35-48 59-72 83-96 | enable yes | update 0 24 48 72
+
+timer center count 24 dead 5
+0 enable
+0 duty 50%
+until 144
+= out 65-84 113-132 | out_n 0-60 89-108 137-144 | enable yes | update 0 48 96
+
+# `disable` opens both at once
+timer edge count 24 dead 5
+0 enable
+0 duty 50%
+40 disable
+until 96
+= out 29-36 | out_n 0-24 | enable yes | update 0 24 48 72
+
+timer edge count 24 dead 5
+0 enable
+0 duty 50%
+40 disable
+70 enable
+until 120
+= out 29-36 77-84 101-108 | out_n 0-24 70-72 89-96 113-120 | enable yes | enable yes | update 0 24 48 72 96
+
+# the gates have to be empty first: 4 clocks for the slowest one and the dead time
+timer edge count 24 dead 5 fall 4
+0 enable
+0 duty 50%
+30 disable
+38 enable
+39 enable
+until 96
+= out 29-30 53-60 77-84 | out_n 0-24 41-48 65-72 89-96 | enable yes | enable no | enable yes | update 0 24 48 72
+
+# a second `disable` changes nothing
+timer edge count 24 dead 5 fall 4
+0 enable
+0 duty 50%
+30 disable
+36 disable
+39 enable
+until 96
+= out 29-30 53-60 77-84 | out_n 0-24 41-48 65-72 89-96 | enable yes | enable yes | update 0 24 48 72
+
+# behind a break the time runs from the first call that sees it
+timer edge count 24 dead 5 fall 4 break
+0 enable
+0 duty 50%
+30 line low
+31 line high
+50 enable
+58 enable
+59 enable
+until 120
+= out 29-30 59-60 77-84 101-108 | out_n 0-24 65-72 89-96 113-120 | enable yes | enable no | enable no | enable yes | update 0 24 48 72 96
+
+timer edge count 24 dead 5 fall 4 break
+0 enable
+0 duty 50%
+30 line low
+31 line high
+40 tripped
+50 enable
+until 120
+= out 29-30 53-60 77-84 101-108 | out_n 0-24 65-72 89-96 113-120 | enable yes | tripped yes | enable yes | update 0 24 48 72 96
+
+# a pair that was never on waits for nothing
+timer edge count 24 dead 5 fall 4
+3 disable
+4 enable
+until 48
+= out | out_n 4-48 | enable yes | update 0 24
+
+# a fault line
+timer edge count 24 dead 5 break
+0 enable
+0 duty 50%
+40 line low
+41 tripped
+45 line high
+50 tripped
+60 enable
+61 tripped
+until 120
+= out 29-36 77-84 101-108 | out_n 0-24 65-72 89-96 113-120 | enable yes | tripped yes | tripped yes | enable yes | tripped no | update 0 24 48 72 96
+
+# as long as the line is low nothing helps
+timer edge count 24 dead 5 break
+0 enable
+0 duty 50%
+40 line low
+50 enable
+51 tripped
+60 line high
+70 tripped
+until 120
+= out 29-36 | out_n 0-24 | enable yes | enable no | tripped yes | tripped yes | update 0 24 48 72 96
+
+# with `break` a single output waits for `enable` too
+timer edge count 24 break
+0 duty 50%
+until 96
+= out | update 0 24 48 72
+
+timer edge count 24 break
+0 duty 50%
+24 enable
+until 96
+= out 24-36 48-60 72-84 | enable yes | update 0 24 48 72
+
+# a line that falls while the outputs are off is told all the same
+timer edge count 24 break
+10 line low
+12 line high
+20 tripped
+30 enable
+31 tripped
+until 96
+= out | tripped yes | enable yes | tripped no | update 0 24 48 72
+
+# `disable` is no trip, and does not take one away
+timer edge count 24 break
+0 enable
+10 disable
+11 tripped
+20 line low
+21 line high
+22 disable
+23 tripped
+until 48
+= out | enable yes | tripped no | tripped yes | update 0 24
+
+# behind a panic nothing opens the way again
+timer edge count 24 dead 5 break
+0 enable
+0 duty 50%
+50 panic
+60 enable
+until 120
+= out 29-36 | out_n 0-24 41-48 | enable yes | enable no | update 0 24 48 72 96
+
+# five pulses from rest
+steps rate 1000..8000
+0 rate 1000
+0 stop_after 5
+0 start
+until 9000
+= pulses 0 1000 2000 3000 4000 | start yes
+
+# `rate` alone starts nothing
+steps rate 1000..8000
+0 rate 2000
+until 9000
+= pulses
+
+# nor behind the last pulse
+steps rate 1000..8000
+0 rate 1000
+0 stop_after 3
+0 start
+2500 rate 2000
+5000 rate 4000
+until 9000
+= pulses 0 1000 2000 | start yes
+
+# a new rate begins at the end of the running pulse
+steps rate 1000..8000
+0 rate 1000
+0 endless
+2300 rate 2000
+until 6000
+= pulses 0 1000 2000 3000 3500 4000 4500 5000 5500 | start yes
+
+# without a rate the lowest one of the claim
+steps rate 1000..8000
+0 endless
+until 3500
+= pulses 0 1000 2000 3000 | start yes
+
+# the running pulse is none of the n
+steps rate 1000..8000
+0 endless
+2000 stop_after 2
+until 9000
+= pulses 0 1000 2000 3000 4000 | start yes
+
+steps rate 1000..8000
+0 endless
+1999 stop_after 2
+until 9000
+= pulses 0 1000 2000 3000 | start yes
+
+# a place has no race: 4 pulses, whenever the call comes
+steps rate 1000..8000
+0 endless
+1999 stop_at 4
+until 9000
+= pulses 0 1000 2000 3000 | start yes
+
+steps rate 1000..8000
+0 endless
+2000 stop_at 4
+until 9000
+= pulses 0 1000 2000 3000 | start yes
+
+# a place that lies behind us: no pulse more
+steps rate 1000..8000
+0 endless
+4000 stop_at 2
+until 9000
+= pulses 0 1000 2000 3000 4000 | start yes
+
+steps rate 1000..8000
+0 stop_at 4294967295
+0 start
+until 9000
+= pulses | start no
+
+# an end that was reached stays: neither `start` nor `rate` gives one pulse more
+steps rate 1000..8000
+0 stop_after 2
+0 start
+4000 rate 8000
+4000 start
+until 8000
+= pulses 0 1000 | start yes | start no
+
+# a start with nothing to do
+steps rate 1000..8000
+0 stop_after 0
+0 start
+4000 rate 8000
+4000 start
+until 8000
+= pulses | start no | start no
+
+# `start` right behind the last pulse waits for its end
+steps rate 1000..8000
+0 stop_after 2
+0 start
+1200 stop_after 3
+1200 start
+until 5000
+= pulses 0 1000 2000 3000 4000 | start yes | start yes
+
+# the direction changes behind the last pulse, and the next one waits for the driver
+steps rate 1000..8000 setup 20
+0 stop_after 2
+0 start
+1200 stop_after 3
+1200 start back
+until 5000
+= pulses 0 1000 2020 3020 4020 | start yes | start yes | back 2000
+
+# while it turns no start and no direction counts
+steps rate 1000..8000 setup 20
+0 endless
+1200 endless back
+until 5000
+= pulses 0 1000 2000 3000 4000 | start yes | start no
+
+# a start that is taken back before its time
+steps rate 1000..8000 setup 20
+0 stop_after 2
+0 start
+1200 stop_after 3
+1200 start back
+1300 stop_after 0
+5000 stop_after 2
+5000 start
+until 8000
+= pulses 0 1000 5000 6000 | start yes | start yes | start yes
+
+steps rate 1000..8000
+0 endless
+1000 done
+1001 done
+1999 done
+2000 done
+until 3000
+= pulses 0 1000 2000 | start yes | done 2 | done 2 | done 2 | done 3
+
+# before a first end is named `start` has nothing to do
+steps rate 1000..8000
+0 start
+until 5000
+= pulses | start no
+
+# the end is reached between two lines of the example on the page
+steps rate 1000..8000 setup 20
+0 rate 8000
+0 stop_at 3
+0 start
+240 stop_at 4
+240 rate 8000
+520 start
+until 1500
+= pulses 0 125 250 375 | start yes | start no
+
+# a new end, and it goes on
+steps rate 1000..8000
+0 stop_at 2
+0 start
+3000 stop_at 4
+3000 start
+until 8000
+= pulses 0 1000 3000 4000 | start yes | start yes
+
+# without an end only by its own word, and with a later end
+steps rate 1000..8000
+0 endless
+2500 stop_at 4
+until 8000
+= pulses 0 1000 2000 3000 | start yes
+
+# behind an end that was reached too
+steps rate 1000..8000
+0 stop_at 2
+0 start
+3000 endless
+until 8000
+= pulses 0 1000 3000 4000 5000 6000 7000 | start yes | start yes
+
+# it takes away the end of a motor that turns
+steps rate 1000..8000
+0 stop_at 3
+0 start
+1500 endless
+until 8000
+= pulses 0 1000 2000 3000 4000 5000 6000 7000 | start yes | start yes
+
+# the other direction: no, as long as pulses come
+steps rate 1000..8000 setup 20
+0 stop_at 5
+0 start
+1500 start back
+1600 start
+until 8000
+= pulses 0 1000 2000 3000 4000 | start yes | start no | start yes
+
+steps rate 1000..8000 setup 20
+0 stop_at 3
+0 start
+1500 endless back
+until 8000
+= pulses 0 1000 2000 | start yes | start no
+
+# A in front of B: up
+encoder entry 3 read 5 a 0 b 0
+10 a 1
+40 b 1
+70 a 0
+100 b 0
+until 200
+= count 2
+
+# and back
+encoder entry 3 read 5 a 0 b 0
+10 b 1
+40 a 1
+70 b 0
+100 a 0
+until 200
+= count -2
+
+# a look that comes behind the edge of B counts the wrong way
+encoder entry 30 read 32 a 0 b 0
+10 a 1
+40 b 1
+until 200
+= count -1
+
+# a spike that is over before the handler looks counts nothing
+encoder entry 10 read 12 a 0 b 0
+20 a 1
+25 a 0
+until 200
+= count 0
+
+encoder entry 10 read 12 a 0 b 1
+20 a 1
+25 a 0
+60 a 1
+63 a 0
+until 200
+= count 0
+
+# a longer one counts up and down
+encoder entry 10 read 12 a 0 b 0
+20 a 1
+60 a 0
+until 200
+= count 0
+
+# between its start and its look
+encoder entry 10 read 14 a 0 b 0
+20 a 1
+32 a 0
+until 200
+= count 0
+
+encoder edge 25% fastest 6000
+= deadline 83.3333us, edges of a 166.667us apart
+
+encoder edge 12.5% fastest 6000
+= deadline 41.6667us, edges of a 83.3333us apart
+
+encoder edge 25% fastest 1000
+= deadline 500us, edges of a 1000us apart
+
+steps rate 25000..100000 setup 5
+0 start
+10 stop_after 0
+110 start back
+111 done
+121 start
+131 stop_at 15
+231 start back
+231 endless back
+281 rate 25000
+until 418
+= pulses 236 276 316 356 396 | start no | start no | done 0 | start no | start yes | back 231 | start yes
+
+timer edge count 2 break
+2 duty 97.5%
+2 enable
+4 enable
+until 5
+= out 4-5 | enable yes | enable yes | update 0 2 4
+
+timer edge count 3
+3 duty 0%
+3 duty 50%
+4 duty 97.5%
+6 duty 80%
+7 duty 100%
+12 duty 100%
+until 14
+= out 6-14 | update 0 3 6 9 12
+
+timer center count 5 repeat 2
+0 duty 65%
+7 duty 8%
+30 duty 2.5%
+until 62
+= out | update 0 20 40 60
+
+steps rate 10000..100000 setup 5
+0 start
+0 stop_at 15
+141 start
+191 stop_after 3
+192 stop_at 4294967295
+212 rate 50000
+312 start
+394 done
+394 stop_at 1
+until 1450
+= pulses 141 | start no | start yes | start no | done 1
+
+timer edge count 24 bits 5
+72 duty 50%
+until 97
+= out 96-97 | update 0 24 48 72 96
+
+timer edge count 24 repeat 3
+120 duty 0%
+until 187
+= out | update 0 72 144
+
+timer center count 3 repeat 3 dead 3 fall 22
+0 enable
+0 enable
+9 duty 2.5%
+9 duty 2.5%
+12 enable
+until 18
+= out | out_n 0-18 | enable yes | enable yes | enable yes | update 0
+
+encoder edge 25% fastest 400
+= deadline 1250us, edges of a 2500us apart
+
+encoder edge 25% fastest 400
+= deadline 1250us, edges of a 2500us apart
+
+steps rate 20000..100000
+0 rate 5000
+0 start
+until 2293
+= pulses | start no
+
+timer center count 31 dead 1 break fall 18 max 33.3%
+0 enable
+62 line low
+62 disable
+65 duty 97.5%
+67 duty 50%
+124 duty 97.5%
+142 duty 11%
+until 159
+= out | out_n 0-62 | enable yes | update 0 62 124
+
+timer edge count 8 repeat 2 break
+0 enable
+0 duty 50%
+8 tripped
+27 panic
+until 47
+= out 16-20 24-27 | enable yes | tripped no | update 0 16 32
+
+timer center count 5 max 33.3%
+0 duty 100%
+4 duty 47%
+8 duty 100%
+50 duty 50%
+59 duty 50%
+61 duty 25%
+70 duty 44%
+until 74
+= out 14-16 24-26 34-36 44-46 54-56 64-66 | update 0 10 20 30 40 50 60 70
+
+timer edge count 2 repeat 2 dead 3 fall 7 max 90%
+0 enable
+2 enable
+6 enable
+until 10
+= out | out_n 0-10 | enable yes | enable yes | enable yes | update 0 4 8
+
+timer edge count 5 dead 1 fall 14 max 95%
+0 enable
+0 duty 100%
+1 duty 2.5%
+3 enable
+5 duty 2.5%
+6 duty 50%
+7 disable
+until 14
+= out | out_n 0-7 | enable yes | enable yes | update 0 5 10
+
+timer edge count 5 repeat 3
+3 duty 99%
+5 duty 50%
+5 duty 2.5%
+until 11
+= out | update 0
+
+timer center count 3 repeat 2 dead 2 break fall 6
+0 enable
+0 enable
+0 duty 100%
+9 duty 25%
+18 enable
+24 enable
+30 enable
+until 41
+= out | out_n 0-14 18-20 24-26 30-32 36-38 | enable yes | enable yes | enable yes | enable yes | enable yes | update 0 12 24 36
+
+timer edge count 30 dead 3 break fall 8 max 33.3% bits 6
+0 enable
+0 duty 2.5%
+0 disable
+30 duty 0%
+30 enable
+33 duty 25%
+40 line low
+until 63
+= out | out_n 34-40 | enable yes | enable yes | update 0 30 60
+
+steps rate 5000..100000
+0 start
+121 endless
+until 2018
+= pulses 121 321 521 721 921 1121 1321 1521 1721 1921 | start no | start yes
+
+timer center count 3 break
+31 enable
+31 enable
+until 40
+= out | enable yes | enable yes | update 0 6 12 18 24 30 36
+
+timer edge count 31 repeat 2 dead 1 break fall 11
+0 enable
+0 enable
+6 duty 25%
+31 line high
+until 62
+= out | out_n 0-62 | enable yes | enable yes | update 0
+
+timer center count 31 dead 3 break bits 5
+0 enable
+62 enable
+62 duty 50%
+62 duty 25%
+127 disable
+186 duty 69%
+until 229
+= refused: the counter ends at 30
+
+timer edge count 3 repeat 2 break
+0 disable
+0 duty 100%
+3 enable
+3 duty 38%
+4 duty 54%
+6 duty 100%
+8 disable
+9 disable
+until 12
+= out 6-8 | enable yes | update 0 6
+
+timer center count 15 max 88% bits 6
+17 duty 2.5%
+25 duty 100%
+30 duty 50%
+until 81
+= out 32-58 67-81 | update 0 30 60
+
+timer edge count 15 dead 15 fall 3 bits 5
+0 enable
+3 duty 25%
+15 duty 0%
+15 duty 2.5%
+15 duty 2.5%
+15 enable
+42 duty 50%
+45 disable
+until 49
+= out | out_n 0-15 34-45 | enable yes | enable yes | update 0 15 30 45
+
+timer edge count 3 repeat 2 dead 1
+7 duty 100%
+7 duty 50%
+7 disable
+until 8
+= out | out_n | update 0 6
+
+timer edge count 3 break
+0 enable
+0 tripped
+9 line low
+11 enable
+until 12
+= out | enable yes | tripped no | enable no | update 0 3 6 9
+
+encoder entry 0 read 0 a 0 b 1
+20 b 0
+60 b 1
+65 a 1
+66 b 0
+67 a 0
+79 b 1
+80 b 0
+92 a 1
+104 a 0
+124 a 1
+164 a 0
+176 a 1
+216 a 0
+217 b 1
+257 b 0
+277 a 1
+317 a 0
+337 b 1
+339 a 1
+344 a 0
+until 400
+= count -2
+
+timer edge count 8 dead 5 break fall 17
+0 enable
+8 line low
+14 enable
+24 tripped
+48 line low
+56 enable
+until 57
+= out | out_n 0-8 | enable yes | enable no | tripped yes | enable no | update 0 8 16 24 32 40 48 56
+
+timer edge count 3 max 33.3%
+0 duty 2.5%
+0 duty 97.5%
+4 duty 2.5%
+6 duty 0%
+9 duty 25%
+9 duty 100%
+12 duty 0%
+18 duty 100%
+until 19
+= out | update 0 3 6 9 12 15 18
+
+encoder entry 3 read 6 a 1 b 0
+20 b 1
+25 b 0
+25 a 0
+26 b 1
+46 a 1
+47 a 0
+87 b 0
+87 b 1
+87 a 1
+87 a 0
+89 a 1
+129 a 0
+129 b 0
+169 b 1
+174 a 1
+179 b 0
+199 a 0
+200 a 1
+200 a 0
+220 a 1
+221 b 1
+226 a 0
+266 a 0
+278 a 1
+290 b 0
+295 b 1
+315 b 0
+355 b 1
+360 a 0
+360 a 1
+until 400
+= count -2
+
+timer center count 31 repeat 2 dead 1 break fall 22
+40 duty 25%
+186 enable
+186 duty 0%
+186 line high
+188 line low
+274 duty 97.5%
+until 300
+= out | out_n 186-188 | enable yes | update 0 124 248
+
+steps rate 2000..100000 setup 5
+0 stop_after 0
+0 stop_at 4
+263 start back
+579 done
+599 rate 25000
+until 631
+= pulses 268 | start yes | back 263 | done 1
+
+steps rate 25000..100000
+0 start
+50 stop_at 4294967295
+312 stop_after 9
+412 rate 10000
+412 start
+412 start
+until 1234
+= pulses 412 512 612 712 812 912 1012 1112 1212 | start no | start yes | start yes
+
+timer center count 2 break
+0 enable
+0 line low
+4 enable
+5 duty 97.5%
+7 line high
+8 line low
+8 enable
+until 10
+= out | enable yes | enable no | enable no | update 0 4 8
+
+timer center count 16 dead 2 break fall 19 bits 5
+0 enable
+32 duty 100%
+160 line low
+168 duty 25%
+176 line high
+until 249
+= out 66-160 | out_n 0-64 | enable yes | update 0 32 64 96 128 160 192 224
+
+timer edge count 15 dead 1 break bits 5
+16 enable
+30 duty 100%
+until 50
+= out 46-50 | out_n 16-45 | enable yes | update 0 15 30 45
+
+timer edge count 2
+0 duty 97.5%
+until 10
+= out 2-10 | update 0 2 4 6 8
+
+timer center count 15 dead 1 fall 10 bits 5
+0 enable
+0 enable
+22 duty 26%
+52 duty 2.5%
+115 enable
+151 enable
+until 195
+= out 42-49 | out_n 0-41 50-195 | enable yes | enable yes | enable yes | enable yes | update 0 30 60 90 120 150 180
+
+steps rate 20000..100000 setup 120
+0 start
+302 stop_at 4
+302 start back
+322 stop_after 9
+372 start back
+372 done
+372 start back
+372 endless back
+382 start
+until 1208
+= pulses 422 472 522 572 622 672 722 772 822 872 922 972 1022 1072 1122 1172 | start no | start yes | back 302 | start yes | done 0 | start yes | start yes | start no
+
+timer center count 5 repeat 2 break
+0 enable
+0 line low
+20 line low
+20 enable
+20 tripped
+60 duty 50%
+until 77
+= out | enable yes | enable no | tripped yes | update 0 20 40 60
+
+steps rate 5000..100000
+0 stop_at 15
+1 rate 62500
+2 rate 2000
+until 645
+= pulses
+
+encoder entry 1 read 4 a 0 b 1
+20 b 0
+22 a 1
+42 a 1
+62 a 1
+67 a 0
+79 b 1
+84 b 0
+89 a 1
+129 b 1
+169 a 0
+174 a 1
+175 b 0
+180 a 0
+200 b 1
+212 a 1
+224 a 0
+236 a 1
+237 a 0
+239 a 1
+259 a 0
+279 b 0
+299 a 1
+319 b 1
+320 a 0
+360 a 1
+until 400
+= count 3
+
+timer edge count 12 dead 5 fall 23 max 95%
+0 enable
+0 duty 25%
+0 duty 100%
+0 disable
+3 duty 50%
+6 duty 0%
+24 enable
+24 enable
+until 30
+= out | out_n | enable yes | enable no | enable no | update 0 12 24
+
+steps rate 2000..100000 setup 30
+0 start back
+1 start back
+until 2217
+= pulses | start no | start no
+
+timer edge count 32 repeat 2 dead 3 break fall 14 max 50% bits 6
+0 enable
+64 duty 2.5%
+78 disable
+128 enable
+160 tripped
+until 200
+= out | out_n 0-78 132-160 164-192 196-200 | enable yes | enable yes | tripped no | update 0 64 128 192
+
+timer center count 8 repeat 3 dead 2 break
+0 enable
+0 disable
+14 enable
+until 48
+= out | out_n 14-48 | enable yes | enable yes | update 0
+
+encoder entry 5 read 7 a 0 b 1
+12 b 0
+24 a 1
+24 b 1
+44 a 0
+64 b 0
+65 a 1
+105 b 1
+107 a 0
+147 b 0
+159 b 1
+159 b 0
+164 a 1
+164 b 1
+184 b 0
+184 b 1
+204 b 0
+205 b 1
+210 b 0
+212 b 1
+232 a 0
+252 b 0
+254 b 1
+294 a 1
+334 a 0
+354 a 1
+until 400
+= count 1
+
+timer edge count 32 break
+0 enable
+0 enable
+13 line low
+29 duty 97.5%
+31 duty 2.5%
+32 line high
+33 duty 2.5%
+64 enable
+64 duty 97.5%
+until 132
+= out 64-65 96-127 128-132 | enable yes | enable yes | enable yes | update 0 32 64 96 128
+
+encoder entry 8 read 8 a 1 b 1
+5 a 0
+25 b 0
+65 a 1
+85 b 1
+87 b 0
+107 b 1
+127 a 0
+167 b 0
+207 a 1
+227 a 0
+247 a 1
+247 a 0
+287 b 1
+307 a 1
+327 b 0
+347 a 0
+348 b 1
+349 b 0
+351 a 1
+until 400
+= count 2
+
+timer edge count 16 dead 1
+16 enable
+75 duty 50%
+78 duty 25%
+80 duty 2.5%
+until 107
+= out 81-84 | out_n 16-80 85-107 | enable yes | update 0 16 32 48 64 80 96
+
+timer edge count 5 repeat 3
+5 duty 100%
+10 duty 2.5%
+10 duty 25%
+11 duty 50%
+18 duty 0%
+19 duty 2.5%
+24 duty 100%
+27 duty 100%
+until 30
+= out 15-18 20-23 25-28 | update 0 15
+
+timer center count 15
+60 duty 25%
+until 101
+= out | update 0 30 60 90
+
+encoder entry 1 read 6 a 0 b 1
+20 a 1
+25 b 0
+65 b 1
+70 a 0
+82 b 0
+102 b 1
+107 b 0
+127 b 1
+127 a 1
+147 a 0
+187 b 0
+207 b 1
+208 b 0
+248 b 1
+268 b 0
+269 a 1
+309 b 1
+314 b 0
+326 b 1
+326 b 0
+346 a 0
+358 a 0
+360 a 0
+until 400
+= count 2
+
+timer center count 31
+53 duty 53%
+62 duty 100%
+62 duty 50%
+62 duty 50%
+186 duty 25%
+until 244
+= out 77-109 139-171 201-233 | update 0 62 124 186
+
+encoder edge 10% fastest 19618
+= deadline 10.1947us, edges of a 20.3894us apart
+
+timer edge count 30 dead 2 fall 15 bits 5
+0 enable
+0 enable
+20 duty 25%
+23 enable
+30 duty 100%
+31 enable
+60 disable
+60 duty 100%
+79 duty 50%
+until 90
+= out 32-38 | out_n 0-30 40-60 | enable yes | enable yes | enable yes | enable yes | update 0 30 60
+
+encoder entry 3 read 4 a 1 b 0
+40 a 0
+41 b 1
+81 b 0
+83 a 1
+88 b 1
+128 a 0
+148 a 1
+150 b 0
+162 b 1
+164 a 0
+176 a 1
+181 b 0
+221 a 0
+241 b 1
+253 a 1
+255 a 0
+267 a 1
+268 a 0
+273 a 1
+313 a 0
+333 a 1
+353 a 0
+358 a 1
+until 400
+= count 2
+
+steps rate 25000..100000 setup 30
+0 stop_at 2
+50 start
+150 done
+200 start back
+until 1468
+= pulses 50 90 | start yes | done 2 | start no
+
+encoder entry 3 read 6 a 0 b 1
+2 a 1
+3 b 0
+15 a 0
+15 b 1
+27 b 0
+47 a 1
+52 b 1
+52 b 0
+72 b 1
+92 a 0
+94 a 1
+134 a 0
+135 a 1
+155 a 0
+175 a 1
+187 b 0
+188 a 0
+208 b 1
+213 a 1
+218 a 0
+230 b 0
+242 a 1
+244 a 0
+264 a 1
+304 b 1
+309 b 0
+349 b 1
+351 a 0
+353 b 0
+until 400
+= count 2
+
+steps rate 10000..100000
+0 start
+20 stop_at 15
+40 stop_at 4294967295
+40 start
+50 start
+51 stop_after 0
+51 start
+151 start
+171 start
+172 done
+until 2042
+= pulses | start no | start no | start no | start no | start no | start no | done 0
+
+timer center count 24 break
+0 enable
+96 duty 2.5%
+until 172
+= out 167-169 | enable yes | update 0 48 96 144
+
+encoder entry 7 read 7 a 1 b 0
+0 a 0
+2 b 1
+3 a 1
+3 a 0
+15 a 1
+35 a 0
+35 a 1
+37 b 0
+57 b 1
+77 a 0
+97 a 1
+102 b 0
+107 a 0
+147 a 1
+159 b 1
+171 b 0
+176 b 1
+188 b 0
+208 a 0
+220 a 0
+260 a 1
+280 b 1
+292 a 0
+304 a 1
+309 b 0
+349 a 0
+until 400
+= count 3
+
+timer edge count 16 dead 2 break fall 20
+0 enable
+46 duty 25%
+53 duty 97.5%
+70 enable
+80 enable
+until 105
+= out 50-52 66-105 | out_n 0-48 54-64 | enable yes | enable yes | enable yes | update 0 16 32 48 64 80 96
+
+steps rate 5000..100000
+0 stop_at 1
+0 done
+100 rate 25000
+120 rate 25000
+140 stop_at 1
+160 start
+160 start
+180 done
+180 stop_at 4
+216 start
+216 start
+until 753
+= pulses 160 216 256 296 | done 0 | start yes | start no | done 1 | start yes | start yes
+
+steps rate 10000..100000
+0 stop_at 0
+10 start
+110 start
+110 endless
+111 rate 10000
+266 start
+658 start
+until 1713
+= pulses 110 210 310 410 510 610 710 810 910 1010 1110 1210 1310 1410 1510 1610 1710 | start no | start no | start yes | start yes | start yes
+
+steps rate 2000..100000
+0 start
+1 stop_at 1
+101 stop_at 2
+111 start
+121 stop_at 0
+141 start
+until 1003
+= pulses 111 | start no | start yes | start no
+
+timer center count 3
+12 duty 2.5%
+13 duty 97.5%
+until 15
+= out | update 0 6 12
+
+steps rate 5000..100000
+0 stop_at 2
+20 done
+30 stop_at 2
+31 done
+81 stop_at 2
+until 1442
+= pulses | done 0 | done 0
+
+timer center count 2 dead 1 fall 13
+0 enable
+0 enable
+3 duty 0%
+4 duty 100%
+16 duty 0%
+until 24
+= out 9-20 | out_n 0-8 21-24 | enable yes | enable yes | update 0 4 8 12 16 20
+
+steps rate 10000..100000 setup 5
+0 start
+91 endless back
+until 388
+= pulses 96 196 296 | start no | start yes | back 91
+
+encoder entry 11 read 15 a 1 b 0
+40 a 0
+40 b 1
+42 a 1
+82 a 0
+84 a 1
+124 a 0
+136 a 1
+136 a 0
+137 b 0
+149 b 1
+189 a 1
+190 a 0
+202 a 1
+203 a 0
+208 a 1
+209 b 0
+229 a 1
+249 b 1
+250 b 0
+262 a 0
+264 b 1
+264 a 1
+276 b 0
+296 a 0
+316 b 1
+321 b 0
+341 b 1
+341 a 1
+342 a 0
+342 a 1
+until 400
+= count -2
+
+timer edge count 5 repeat 2 dead 1 break
+0 enable
+0 enable
+0 duty 100%
+1 enable
+5 duty 25%
+8 duty 38%
+until 10
+= out | out_n 0-10 | enable yes | enable yes | enable yes | update 0
+
+encoder entry 0 read 0 a 0 b 0
+40 b 1
+60 b 0
+65 a 0
+77 b 1
+117 a 1
+137 a 0
+142 b 0
+182 a 1
+182 b 1
+202 b 0
+202 a 0
+214 a 1
+254 b 1
+294 b 0
+334 b 1
+until 400
+= count -1
+
+timer edge count 3 repeat 2 dead 3 break
+0 enable
+0 duty 100%
+0 tripped
+3 duty 97.5%
+9 duty 0%
+14 enable
+16 duty 50%
+18 enable
+until 20
+= out 9-12 | out_n 0-6 15-18 | enable yes | tripped no | enable yes | enable yes | update 0 6 12 18
+
+timer edge count 5 repeat 3 dead 5 break max 50%
+2 enable
+2 line high
+4 enable
+5 duty 97.5%
+5 tripped
+6 enable
+6 enable
+until 10
+= out | out_n 2-10 | enable yes | enable yes | tripped no | enable yes | enable yes | update 0
+
+timer edge count 16 max 90% bits 5
+0 duty 97.5%
+16 duty 100%
+32 duty 100%
+32 duty 50%
+32 duty 2.5%
+32 duty 2.5%
+34 duty 2.5%
+until 39
+= out 16-30 32-39 | update 0 16 32
+
+steps rate 5000..100000
+0 stop_at 15
+10 rate 25000
+10 rate 10000
+10 endless
+110 rate 2000
+110 endless
+210 stop_after 9
+260 stop_at 1
+until 1372
+= pulses 10 110 210 | start yes | start yes
+
+steps rate 5000..100000
+0 done
+1 start
+101 start
+102 start
+152 stop_at 1
+until 743
+= pulses | done 0 | start no | start no | start no
+
+encoder entry 11 read 15 a 0 b 0
+2 a 1
+22 b 1
+62 a 0
+82 a 1
+122 b 0
+123 a 0
+135 b 1
+175 a 1
+187 b 0
+207 a 0
+212 a 1
+232 b 1
+244 a 0
+256 b 0
+256 b 1
+276 b 0
+316 b 1
+318 b 0
+319 a 1
+324 b 1
+329 b 0
+329 b 1
+until 400
+= count 3
+
+steps rate 5000..100000
+0 done
+20 stop_at 0
+120 start
+140 stop_after 0
+140 start
+240 endless
+260 start
+260 stop_after 3
+260 done
+until 571
+= pulses 240 440 | done 0 | start no | start no | start yes | start yes | done 1
+
+timer center count 8 repeat 3
+0 duty 90%
+10 duty 0%
+32 duty 2.5%
+32 duty 25%
+35 duty 97.5%
+until 43
+= out | update 0
+
+steps rate 10000..100000 setup 5
+0 stop_after 1
+0 rate 62500
+100 rate 5000
+120 done
+433 rate 50000
+until 513
+= pulses | done 0
+
+steps rate 2000..100000
+0 stop_at 2
+20 stop_after 1
+40 done
+140 endless
+360 start
+380 stop_at 4
+381 stop_at 15
+381 start
+382 rate 2000
+532 rate 50000
+until 1822
+= pulses 140 640 660 680 700 720 740 760 780 800 820 840 860 880 900 | done 0 | start yes | start yes | start yes
+
+timer edge count 8 repeat 2
+0 duty 39%
+8 duty 14%
+48 duty 2.5%
+until 55
+= out 16-17 24-25 32-33 40-41 48-49 | update 0 16 32 48
+
+timer edge count 5
+5 duty 2.5%
+5 duty 2.5%
+15 duty 14%
+20 duty 25%
+28 duty 100%
+32 duty 76%
+35 duty 0%
+36 duty 40%
+until 38
+= out 20-21 25-26 30-38 | update 0 5 10 15 20 25 30 35
+
+timer edge count 15 repeat 3
+0 duty 100%
+8 duty 25%
+15 duty 98%
+15 duty 97.5%
+60 duty 97.5%
+75 duty 50%
+75 duty 100%
+until 97
+= out 45-97 | update 0 45 90
+
+timer edge count 8 repeat 3 dead 1 max 90%
+0 enable
+4 enable
+20 enable
+20 panic
+28 duty 97.5%
+until 38
+= out | out_n 0-20 | enable yes | enable yes | enable yes | update 0 24
+
+encoder edge 20% fastest 12000
+= deadline 33.3333us, edges of a 66.6667us apart
+
+timer edge count 3 break
+5 enable
+5 disable
+6 line low
+7 enable
+11 disable
+11 duty 25%
+until 13
+= out | enable yes | enable no | update 0 3 6 9 12
+
+steps rate 2000..100000
+0 stop_after 3
+1 start
+11 start
+until 301
+= pulses 1 | start yes | start yes
+
+encoder entry 8 read 8 a 1 b 1
+20 b 0
+40 a 0
+80 b 1
+82 b 0
+102 b 1
+142 b 0
+143 b 1
+144 b 0
+145 a 1
+185 a 0
+205 a 1
+207 b 1
+208 b 0
+228 a 0
+248 b 1
+268 b 0
+269 b 1
+270 a 1
+275 a 0
+295 a 1
+300 b 0
+320 a 0
+360 b 1
+until 400
+= count -1
+
+timer edge count 3 dead 1
+0 enable
+0 enable
+0 duty 61%
+4 duty 50%
+6 duty 2.5%
+7 enable
+9 disable
+12 duty 100%
+until 15
+= out 4-5 7-8 | out_n 0-3 | enable yes | enable yes | enable yes | update 0 3 6 9 12
+
+timer center count 5 repeat 2 dead 3 break
+0 enable
+22 enable
+29 tripped
+44 line low
+46 line low
+until 61
+= out | out_n 0-44 | enable yes | enable yes | tripped no | update 0 20 40 60
+
+encoder edge 10% fastest 400
+= deadline 500us, edges of a 1000us apart
+
+steps rate 10000..100000 setup 30
+0 rate 20000
+0 rate 10000
+0 start
+1 start
+101 start
+151 done
+171 endless back
+191 done
+228 rate 5000
+228 done
+238 stop_at 15
+until 403
+= pulses 201 301 | start no | start no | start no | done 0 | start yes | back 171 | done 0 | done 1
+
+timer center count 24 dead 5 fall 8
+0 enable
+0 duty 100%
+96 duty 0%
+139 enable
+193 disable
+until 287
+= out 53-144 | out_n 0-48 149-193 | enable yes | enable yes | update 0 48 96 144 192 240
+
+steps rate 10000..100000 setup 5
+0 start back
+4 stop_at 0
+185 rate 62500
+186 stop_at 15
+187 stop_at 4
+until 2306
+= pulses | start no
+
+steps rate 10000..100000
+0 stop_at 15
+100 endless
+100 rate 2000
+110 start
+130 stop_at 4
+131 rate 40000
+141 start
+142 done
+until 2434
+= pulses 100 200 225 250 | start yes | start yes | start yes | done 1
+
+steps rate 20000..100000
+0 stop_at 4
+1 start
+1 done
+1 start
+1 stop_at 4294967295
+51 endless
+71 stop_at 2
+until 380
+= pulses 1 51 | start yes | done 1 | start yes | start yes
+
+steps rate 2000..100000
+0 start
+0 start
+1 rate 100000
+until 2480
+= pulses | start no | start no
+
+timer center count 5 repeat 2 dead 3 fall 6
+2 enable
+2 duty 97.5%
+3 duty 2.5%
+7 duty 97.5%
+11 enable
+14 disable
+until 35
+= out | out_n 2-14 | enable yes | enable yes | update 0 20
+
+steps rate 5000..100000
+0 rate 2000
+0 done
+until 2269
+= pulses | done 0
+
+encoder entry 9 read 10 a 1 b 1
+5 a 0
+5 a 1
+25 a 0
+25 b 0
+45 b 1
+45 a 1
+65 a 0
+67 a 1
+69 b 0
+109 a 0
+121 a 1
+141 b 1
+143 b 0
+145 a 0
+165 b 1
+205 b 0
+206 a 1
+218 a 0
+230 a 1
+235 b 1
+275 a 0
+276 b 0
+281 a 0
+283 a 1
+323 b 1
+343 a 0
+345 a 1
+357 b 0
+358 b 1
+until 400
+= count -4
+
+steps rate 5000..100000 setup 120
+0 stop_after 9
+100 rate 100000
+110 endless
+120 done
+121 stop_at 2
+171 start
+until 1856
+= pulses 110 120 | start yes | done 2 | start no
+
+timer center count 8 dead 3 break fall 0
+0 enable
+0 enable
+16 enable
+28 disable
+32 disable
+40 disable
+48 line high
+55 tripped
+69 duty 0%
+until 73
+= out | out_n 0-28 | enable yes | enable yes | enable yes | tripped no | update 0 16 32 48 64
+
+timer center count 24 repeat 2 break
+0 enable
+36 line high
+48 duty 97.5%
+57 enable
+61 enable
+96 duty 2.5%
+96 duty 2.5%
+until 115
+= out 97-115 | enable yes | enable yes | enable yes | update 0 96
+
+steps rate 10000..100000 setup 5
+0 endless back
+100 endless
+110 start back
+until 1384
+= pulses 5 105 205 305 405 505 605 705 805 905 1005 1105 1205 1305 | start yes | back 0 | start no | start yes
+
+timer edge count 5 dead 5 fall 1
+0 enable
+0 duty 100%
+2 duty 100%
+4 enable
+5 enable
+5 duty 97.5%
+5 duty 50%
+10 disable
+until 12
+= out | out_n 0-5 | enable yes | enable yes | enable yes | update 0 5 10
+
+timer edge count 15 repeat 3 max 88% bits 6
+11 duty 2.5%
+51 duty 0%
+60 duty 25%
+60 duty 2.5%
+until 88
+= out | update 0 45
+
+timer edge count 8 repeat 2 dead 8 fall 20
+0 duty 50%
+0 duty 2.5%
+1 panic
+8 disable
+31 duty 50%
+until 36
+= out | out_n | update 0 16 32
+
+steps rate 5000..100000 setup 5
+0 start
+100 start back
+150 done
+200 stop_after 1
+200 start
+200 stop_after 0
+250 rate 100000
+251 start
+252 stop_at 15
+352 start back
+353 stop_after 3
+until 852
+= pulses 200 405 415 425 | start no | start no | done 0 | start yes | start no | start yes | back 400
+
+timer center count 30 repeat 2 dead 1 break
+140 enable
+140 duty 2.5%
+177 enable
+until 314
+= out 270-271 | out_n 140-269 272-314 | enable yes | enable yes | update 0 120 240
+
+timer edge count 8 repeat 2
+0 duty 81%
+0 duty 97.5%
+3 duty 0%
+10 duty 0%
+16 duty 0%
+16 duty 25%
+until 18
+= out | update 0 16
+
+timer edge count 3 dead 3 break fall 20
+0 enable
+0 disable
+0 duty 2.5%
+3 line high
+6 enable
+6 disable
+6 duty 100%
+until 11
+= out | out_n | enable yes | enable no | update 0 3 6 9
+
+timer edge count 15
+27 duty 40%
+45 duty 50%
+48 duty 2.5%
+50 duty 100%
+75 duty 100%
+until 103
+= out 30-36 45-51 60-103 | update 0 15 30 45 60 75 90
+
+steps rate 20000..100000
+0 rate 5000
+20 stop_after 1
+206 stop_at 0
+216 start
+236 endless
+246 endless
+246 rate 5000
+266 start
+276 stop_at 8
+326 rate 25000
+until 1584
+= pulses 236 436 476 516 556 596 636 676 | start no | start yes | start yes | start yes
+
+steps rate 10000..100000
+0 rate 40000
+10 rate 5000
+110 start
+358 rate 20000
+358 endless
+358 start
+until 367
+= pulses 358 | start no | start yes | start yes
+
+steps rate 10000..100000 setup 120
+0 stop_after 0
+50 start
+113 stop_at 4
+123 endless
+124 done
+125 rate 2000
+135 done
+235 rate 50000
+235 stop_at 4294967295
+235 done
+235 stop_at 1
+until 2187
+= pulses 123 223 | start no | start yes | done 1 | done 1 | done 2
+
+timer center count 2 repeat 3 dead 5 break fall 24
+20 enable
+20 enable
+until 31
+= out | out_n 20-31 | enable yes | enable yes | update 0 12 24
+
+timer edge count 32
+7 duty 0%
+32 duty 13%
+40 duty 2.5%
+68 duty 97.5%
+116 duty 2.5%
+116 duty 50%
+until 126
+= out 64-65 96-126 | update 0 32 64 96
+
+timer center count 5 break
+0 enable
+0 duty 25%
+0 disable
+3 duty 64%
+6 tripped
+10 duty 0%
+14 line low
+30 enable
+30 enable
+until 39
+= out | enable yes | tripped no | enable no | enable no | update 0 10 20 30
+
+timer center count 5 repeat 3 dead 1 break fall 8
+0 tripped
+0 duty 0%
+20 line high
+20 duty 13%
+until 24
+= out | out_n | tripped no | update 0
+
+steps rate 10000..100000
+0 start
+319 done
+329 endless
+339 stop_after 9
+until 751
+= pulses 329 429 529 629 729 | start no | done 0 | start yes
+
+timer center count 8
+20 duty 97.5%
+23 duty 0%
+32 duty 100%
+32 duty 25%
+until 61
+= out 54-58 | update 0 16 32 48
+
+timer edge count 24 repeat 3 dead 24 break fall 13
+38 enable
+48 duty 97.5%
+until 90
+= out | out_n 38-72 | enable yes | update 0 72
+
+steps rate 2000..100000 setup 30
+0 stop_after 0
+20 endless back
+until 1486
+= pulses 50 550 1050 | start yes | back 20
+
+steps rate 2000..100000
+0 rate 10000
+159 done
+159 done
+159 start
+169 start
+219 start
+229 stop_after 9
+329 stop_at 4294967295
+until 2237
+= pulses | done 0 | done 0 | start no | start no | start no
+
+encoder entry 3 read 6 a 1 b 0
+1 b 1
+2 a 0
+2 a 1
+42 b 0
+62 b 1
+63 a 0
+103 b 0
+123 a 1
+125 b 1
+145 a 0
+185 a 1
+185 b 0
+225 b 1
+245 a 0
+250 b 0
+270 b 1
+290 a 1
+290 b 0
+310 a 0
+315 b 1
+320 b 0
+332 a 1
+352 a 1
+until 400
+= count 4
+
+timer edge count 32 repeat 3 max 95%
+128 duty 0%
+129 duty 25%
+until 149
+= out | update 0 96
+
+timer edge count 5 dead 1 fall 0
+0 enable
+0 enable
+5 enable
+5 duty 50%
+11 duty 2.5%
+20 duty 14%
+25 enable
+25 duty 97.5%
+25 enable
+until 27
+= out 11-13 | out_n 0-10 14-25 | enable yes | enable yes | enable yes | enable yes | enable yes | update 0 5 10 15 20 25
+
+encoder entry 10 read 11 a 0 b 0
+40 b 1
+40 a 1
+80 a 0
+100 b 0
+140 a 1
+160 a 0
+180 b 1
+181 a 1
+183 a 0
+183 a 1
+185 b 0
+187 a 1
+192 a 0
+212 a 1
+232 b 1
+232 a 0
+252 a 1
+252 a 0
+254 a 1
+255 b 0
+275 b 1
+275 a 0
+275 b 0
+277 b 1
+277 b 0
+297 a 1
+317 b 1
+337 b 0
+until 400
+= count 3
+
+timer center count 30 repeat 3 dead 30 fall 1 bits 4
+0 duty 25%
+8 disable
+120 enable
+180 duty 97.5%
+221 enable
+240 duty 70%
+300 duty 25%
+until 461
+= refused: the counter ends at 14
+
+encoder entry 3 read 4 a 1 b 0
+2 a 0
+14 b 1
+34 a 1
+36 a 0
+56 b 0
+57 a 1
+77 a 1
+78 a 0
+78 a 1
+90 b 1
+92 a 1
+97 a 0
+117 a 1
+137 b 0
+142 a 0
+162 b 1
+202 a 1
+207 a 0
+227 b 0
+228 a 1
+248 a 0
+248 b 1
+248 b 0
+260 a 1
+280 b 1
+300 a 0
+312 b 0
+332 a 1
+352 a 0
+352 a 1
+353 a 0
+until 400
+= count 1
+
+timer edge count 24 repeat 3 dead 5 fall 22 bits 6
+0 enable
+0 enable
+0 duty 2.5%
+24 duty 2.5%
+24 disable
+48 enable
+118 duty 97.5%
+120 disable
+144 duty 100%
+until 172
+= out | out_n 0-24 | enable yes | enable yes | enable no | update 0 72 144
+
+steps rate 25000..100000 setup 30
+0 stop_at 0
+0 rate 20000
+1 stop_after 1
+1 start back
+21 stop_after 2
+22 start back
+23 done
+24 start
+24 start back
+34 rate 40000
+54 rate 5000
+until 1982
+= pulses 31 81 | start yes | back 1 | start yes | done 0 | start no | start yes
+
+timer center count 32
+3 duty 25%
+63 duty 50%
+64 duty 0%
+128 duty 0%
+267 duty 100%
+295 duty 2.5%
+until 298
+= out 80-112 | update 0 64 128 192 256
+
+steps rate 2000..100000 setup 120
+0 rate 5000
+0 start back
+0 done
+0 endless back
+50 rate 40000
+50 done
+50 endless back
+60 stop_at 4294967295
+80 stop_at 8
+100 start back
+until 1315
+= pulses 100 125 150 175 200 225 250 275 | start no | done 0 | start yes | back 0 | done 0 | start yes | start yes
+
+timer center count 12 dead 3 break fall 8
+119 enable
+119 line high
+168 enable
+176 enable
+180 duty 25%
+until 190
+= out | out_n 119-190 | enable yes | enable yes | enable yes | update 0 24 48 72 96 120 144 168
+
+encoder entry 5 read 7 a 0 b 0
+20 a 1
+40 a 0
+41 a 0
+42 b 1
+62 a 1
+102 a 0
+122 a 0
+142 b 0
+142 a 1
+162 b 1
+202 a 0
+207 a 1
+209 a 0
+210 a 1
+230 b 0
+242 b 1
+254 b 0
+274 a 0
+276 a 1
+276 b 1
+278 b 0
+279 a 0
+281 a 0
+283 a 1
+303 a 0
+305 a 1
+307 b 1
+327 b 0
+until 400
+= count 3
+
+timer edge count 32 repeat 3 dead 2 break max 95%
+96 tripped
+until 179
+= out | out_n | tripped no | update 0 96
+
+timer center count 2 break max 50%
+1 duty 0%
+2 duty 2.5%
+2 line high
+4 duty 50%
+4 duty 100%
+7 duty 50%
+8 disable
+8 line low
+until 10
+= out | update 0 4 8
+
+timer center count 12 repeat 2 dead 2 fall 18
+0 enable
+42 disable
+46 duty 25%
+48 duty 2.5%
+72 enable
+until 84
+= out 83-84 | out_n 0-42 72-81 | enable yes | enable yes | update 0 48
+
+timer center count 8 repeat 2 dead 3 fall 0
+0 enable
+3 duty 50%
+96 disable
+until 101
+= out 39-44 55-60 71-76 87-92 | out_n 0-36 47-52 63-68 79-84 95-96 | enable yes | update 0 32 64 96
+
+steps rate 2000..100000
+0 endless
+1 start
+until 393
+= pulses 0 | start yes | start yes
+
+steps rate 10000..100000
+0 start
+10 stop_after 1
+60 start
+60 start
+80 rate 62500
+90 done
+90 start
+140 start
+until 2153
+= pulses 60 | start no | start yes | start no | done 1 | start no | start no
+
+encoder entry 2 read 5 a 1 b 1
+1 a 0
+13 a 1
+33 b 0
+45 b 1
+65 b 0
+66 a 1
+67 a 0
+67 b 1
+68 a 1
+80 b 0
+92 b 1
+112 a 0
+152 a 1
+154 b 0
+174 a 0
+194 a 1
+234 a 0
+254 b 1
+254 b 0
+266 b 1
+286 a 1
+286 a 0
+306 a 1
+346 a 0
+until 400
+= count 1
+
+steps rate 2000..100000
+0 start
+100 rate 50000
+150 rate 20000
+170 stop_at 4
+180 done
+230 stop_at 8
+330 rate 2000
+430 start
+430 start
+728 start
+728 start
+until 2425
+= pulses 430 930 1430 1930 | start no | done 0 | start yes | start yes | start yes | start yes
+
+encoder entry 9 read 11 a 0 b 0
+12 b 1
+24 a 1
+26 a 0
+26 b 0
+66 a 1
+78 a 0
+83 b 1
+103 b 0
+108 b 1
+108 a 1
+128 b 0
+140 b 1
+140 b 0
+142 a 0
+162 b 1
+182 a 1
+194 a 0
+234 b 0
+254 b 1
+254 a 1
+255 b 0
+295 b 1
+335 a 0
+336 b 0
+338 b 1
+358 b 0
+until 400
+= count 2
+
+steps rate 20000..100000 setup 30
+0 done
+20 stop_after 0
+30 stop_at 0
+30 rate 50000
+130 stop_after 9
+299 done
+309 stop_at 1
+359 start back
+369 done
+until 1295
+= pulses 389 | done 0 | done 0 | start yes | back 359 | done 0
+
+timer edge count 16 repeat 3 dead 3 break fall 10 max 88%
+0 enable
+3 enable
+16 line high
+18 duty 0%
+22 line high
+32 line high
+35 duty 97.5%
+72 duty 50%
+76 duty 97.5%
+until 80
+= out 51-62 67-78 | out_n 0-48 | enable yes | enable yes | update 0 48
+
+steps rate 25000..100000 setup 5
+0 stop_after 2
+1 endless
+until 1841
+= pulses 1 41 81 121 161 201 241 281 321 361 401 441 481 521 561 601 641 681 721 761 801 841 881 921 961 1001 1041 1081 1121 1161 1201 1241 1281 1321 1361 1401 1441 1481 1521 1561 1601 1641 1681 1721 1761 1801 | start yes
+
+timer center count 32 dead 5 fall 24
+0 duty 25%
+29 duty 50%
+64 duty 100%
+64 duty 25%
+96 disable
+128 disable
+171 enable
+192 disable
+until 216
+= out | out_n 173-192 | enable yes | update 0 64 128 192
+
+timer center count 32 dead 1 break
+0 enable
+0 enable
+0 tripped
+44 duty 50%
+53 enable
+64 duty 50%
+134 enable
+161 disable
+192 enable
+until 201
+= out 81-112 145-161 | out_n 0-80 113-144 192-201 | enable yes | enable yes | tripped no | enable yes | enable yes | enable yes | update 0 64 128 192
+
+timer center count 30
+38 duty 0%
+40 duty 100%
+60 duty 72%
+60 duty 2.5%
+76 duty 0%
+180 duty 100%
+180 duty 25%
+until 222
+= out 60-120 | update 0 60 120 180
+
+timer center count 30 repeat 3 dead 2 break fall 6 max 33.3%
+0 enable
+10 duty 50%
+60 line low
+60 line high
+119 duty 97.5%
+120 enable
+140 line low
+180 duty 86%
+until 183
+= out | out_n 0-60 | enable yes | enable no | update 0 180
+
+steps rate 5000..100000 setup 30
+0 endless back
+20 endless back
+until 504
+= pulses 30 230 430 | start yes | back 0 | start yes
+
+timer center count 2 break
+12 enable
+12 duty 50%
+15 duty 0%
+24 duty 100%
+28 enable
+until 29
+= out 28-29 | enable yes | enable yes | update 0 4 8 12 16 20 24 28
+
+steps rate 10000..100000
+0 start
+50 rate 20000
+140 start
+141 start
+241 rate 20000
+242 done
+until 1011
+= pulses | start no | start no | start no | done 0
+
+timer edge count 30
+0 duty 50%
+0 duty 97.5%
+28 duty 54%
+59 duty 0%
+89 duty 100%
+120 duty 0%
+158 duty 99%
+until 180
+= out 30-46 90-150 | update 0 30 60 90 120 150
+
+steps rate 25000..100000 setup 30
+0 stop_after 9
+0 start back
+20 start
+120 rate 100000
+140 stop_at 1
+150 rate 20000
+151 start
+151 start back
+201 start
+until 1405
+= pulses 30 70 110 | start yes | back 0 | start no | start no | start no | start no
+
+encoder entry 2 read 4 a 1 b 1
+2 b 0
+14 a 0
+19 a 1
+20 b 1
+20 b 0
+40 a 0
+60 b 1
+72 a 1
+112 b 0
+113 b 1
+125 a 0
+125 a 1
+126 a 0
+131 a 1
+143 b 0
+183 b 1
+183 a 0
+203 b 0
+208 b 1
+228 b 0
+233 a 1
+245 a 0
+257 b 1
+269 a 1
+289 a 1
+289 a 0
+294 a 1
+306 a 0
+311 b 0
+316 a 1
+356 a 0
+until 400
+= count -1
+
+timer center count 2 dead 2 fall 20
+0 disable
+12 duty 97.5%
+19 duty 0%
+until 26
+= out | out_n | update 0 4 8 12 16 20 24
+
+timer center count 24 bits 5
+96 duty 100%
+272 duty 0%
+until 352
+= out 144-288 | update 0 48 96 144 192 240 288 336
+
+steps rate 2000..100000
+0 start
+100 endless
+101 stop_at 8
+101 stop_at 1
+until 586
+= pulses 100 | start no | start yes
+
+timer center count 30 repeat 3 dead 30 fall 3 max 50% bits 5
+0 enable
+0 duty 2.5%
+26 duty 100%
+180 duty 100%
+180 enable
+until 212
+= out | out_n 0-195 | enable yes | enable yes | update 0 180
+
+steps rate 5000..100000
+0 stop_at 4
+162 start
+until 1481
+= pulses 162 362 562 762 | start yes
+
+timer center count 5 dead 3 max 88%
+20 enable
+20 enable
+59 duty 2.5%
+until 68
+= out | out_n 20-68 | enable yes | enable yes | update 0 10 20 30 40 50 60
+
+steps rate 10000..100000
+0 stop_at 1
+1 endless
+21 start
+31 start
+131 rate 100000
+131 start
+141 stop_at 1
+141 start
+141 rate 2000
+until 1727
+= pulses 1 101 | start yes | start yes | start yes | start yes | start no
+
+steps rate 25000..100000
+0 stop_at 4294967295
+100 start
+100 rate 62500
+100 stop_at 0
+110 start
+120 stop_after 0
+140 stop_at 1
+140 start
+240 start
+290 start
+340 stop_at 8
+until 496
+= pulses 140 | start no | start no | start yes | start no | start no
+
+steps rate 2000..100000
+0 start
+0 start
+20 done
+255 start
+255 rate 40000
+275 rate 20000
+until 962
+= pulses | start no | start no | done 0 | start no
+
+encoder entry 1 read 2 a 0 b 1
+40 b 0
+41 a 1
+61 b 1
+63 b 0
+83 a 0
+88 b 1
+108 b 0
+110 b 1
+115 a 1
+135 a 0
+140 a 1
+160 b 0
+180 a 0
+185 b 1
+187 a 1
+189 a 0
+209 b 0
+221 a 1
+221 b 1
+222 b 0
+234 b 1
+235 a 0
+235 a 1
+275 b 0
+315 a 0
+335 a 1
+335 b 1
+335 a 0
+337 b 0
+337 a 1
+337 a 0
+339 b 1
+340 b 0
+340 a 1
+342 a 0
+344 a 1
+346 a 0
+358 a 1
+until 400
+= count -1
+
+timer edge count 12 repeat 3 dead 1 break fall 18
+12 enable
+12 enable
+18 enable
+24 enable
+24 line low
+24 duty 97.5%
+24 enable
+25 enable
+35 duty 2.5%
+until 36
+= out | out_n 12-24 | enable yes | enable yes | enable yes | enable yes | enable no | enable no | update 0
+
+steps rate 2000..100000 setup 30
+0 start
+50 rate 50000
+60 stop_at 0
+60 endless back
+70 rate 2000
+until 314
+= pulses 90 | start no | start yes | back 60
+
+steps rate 2000..100000 setup 30
+0 start
+0 stop_at 0
+until 1138
+= pulses | start no
+
+steps rate 25000..100000
+0 start
+20 stop_after 9
+40 endless
+140 start
+240 stop_at 1
+290 start
+310 start
+until 1055
+= pulses 40 80 120 160 200 240 | start no | start yes | start yes | start no | start no
+
+steps rate 10000..100000
+0 stop_at 8
+0 rate 2000
+283 start
+283 rate 25000
+until 1294
+= pulses 283 783 823 863 903 943 983 1023 | start yes
+
+encoder entry 4 read 9 a 0 b 0
+20 a 1
+40 a 0
+40 a 1
+45 a 0
+47 a 1
+87 a 0
+89 b 1
+101 a 1
+101 a 0
+141 b 0
+146 a 1
+146 b 1
+151 b 0
+171 a 0
+173 b 1
+185 a 1
+205 b 0
+245 b 1
+265 b 0
+266 a 0
+306 a 1
+308 a 0
+328 b 1
+329 a 1
+330 b 0
+331 a 0
+until 400
+= count 2
+
+encoder entry 8 read 13 a 1 b 0
+40 a 0
+42 b 1
+42 b 0
+44 b 1
+64 b 0
+104 a 1
+124 b 1
+126 b 0
+128 a 0
+128 a 1
+148 b 1
+153 a 0
+158 a 0
+178 a 1
+180 b 0
+200 a 0
+220 a 1
+240 a 0
+260 b 1
+262 a 1
+264 b 0
+284 a 0
+304 b 1
+304 a 1
+309 b 0
+314 a 0
+334 a 1
+346 a 0
+358 a 1
+359 a 0
+until 400
+= count 3
+
+timer center count 2 break
+4 enable
+4 duty 97.5%
+until 15
+= out 8-15 | enable yes | update 0 4 8 12
+
+steps rate 5000..100000
+0 start
+20 done
+40 start
+40 start
+60 stop_at 1
+until 640
+= pulses | start no | done 0 | start no | start no
+
+timer edge count 3 max 95%
+1 duty 97.5%
+2 duty 25%
+3 duty 100%
+3 duty 57%
+6 duty 2.5%
+6 duty 26%
+until 8
+= out 3-4 6-8 | update 0 3 6
+
+timer center count 15 repeat 3
+2 duty 97.5%
+42 duty 25%
+48 duty 97.5%
+51 duty 100%
+60 duty 100%
+until 95
+= out 90-95 | update 0 90
+
+encoder edge 15% fastest 12000
+= deadline 25us, edges of a 50us apart
+
+timer edge count 32 break max 33.3%
+0 enable
+0 line low
+0 duty 25%
+32 duty 0%
+46 enable
+59 disable
+until 65
+= out | enable yes | enable no | update 0 32 64
+
+timer center count 30 repeat 3
+2 duty 100%
+65 duty 100%
+73 duty 100%
+until 218
+= out 180-218 | update 0 180
+
+timer center count 30 dead 2 bits 4
+0 enable
+0 duty 97.5%
+0 duty 50%
+120 duty 100%
+159 duty 25%
+180 duty 25%
+until 223
+= refused: the counter ends at 14
+
+timer edge count 15 dead 1 break fall 12 max 88%
+0 enable
+30 duty 50%
+41 duty 50%
+60 duty 25%
+until 103
+= out 46-53 61-68 76-79 91-94 | out_n 0-45 54-60 69-75 80-90 95-103 | enable yes | update 0 15 30 45 60 75 90
+
+timer center count 2 repeat 2 dead 5 fall 23 max 95%
+0 enable
+4 disable
+8 enable
+20 duty 100%
+until 27
+= out | out_n 0-4 | enable yes | enable no | update 0 8 16 24
+
+timer edge count 12 break
+0 enable
+0 line high
+7 duty 100%
+11 enable
+24 line high
+30 duty 25%
+37 enable
+until 39
+= out 12-39 | enable yes | enable yes | enable yes | update 0 12 24 36
+
+timer edge count 24 dead 24 fall 1 max 50%
+0 enable
+0 enable
+2 disable
+48 duty 97.5%
+150 disable
+until 155
+= out | out_n 0-2 | enable yes | enable yes | update 0 24 48 72 96 120 144
+
+timer center count 30
+60 duty 2.5%
+180 duty 100%
+300 duty 0%
+until 318
+= out 149-151 209-211 240-318 | update 0 60 120 180 240 300
+
+timer center count 12 repeat 2 dead 12
+0 duty 0%
+0 enable
+24 duty 2.5%
+24 duty 97.5%
+37 duty 49%
+44 duty 50%
+48 duty 50%
+56 duty 30%
+until 67
+= out | out_n 0-54 | enable yes | update 0 48
+
+timer center count 30 repeat 2 max 90%
+0 duty 97.5%
+0 duty 2.5%
+17 duty 0%
+61 duty 0%
+263 duty 0%
+until 330
+= out | update 0 120 240
+
+timer edge count 3 repeat 2 dead 3 max 33.3%
+6 enable
+6 disable
+6 disable
+6 enable
+12 enable
+18 disable
+18 duty 100%
+until 19
+= out | out_n 6-18 | enable yes | enable yes | enable yes | update 0 6 12 18
+
+steps rate 10000..100000
+0 stop_at 4294967295
+0 stop_at 1
+0 start
+50 done
+60 stop_at 8
+until 1413
+= pulses 0 | start yes | done 1
+
+timer edge count 32 repeat 3 dead 2 max 95% bits 5
+0 enable
+32 enable
+64 disable
+until 66
+= refused: the counter ends at 31
+
+timer edge count 8 dead 2 break fall 17
+8 enable
+8 duty 0%
+16 duty 97.5%
+21 duty 25%
+24 duty 2.5%
+25 enable
+32 duty 0%
+33 duty 100%
+until 38
+= out | out_n 8-24 28-38 | enable yes | enable yes | update 0 8 16 24 32
+
+steps rate 2000..100000
+0 stop_at 15
+100 rate 25000
+150 start
+170 done
+220 start
+320 start
+420 start
+520 start
+until 1927
+= pulses 150 190 230 270 310 350 390 430 470 510 550 590 630 670 710 | start yes | done 1 | start yes | start yes | start yes | start yes
+
+timer center count 24 break max 88%
+0 enable
+0 enable
+0 duty 2.5%
+5 line high
+11 enable
+44 duty 100%
+47 enable
+53 duty 95%
+96 duty 100%
+until 101
+= out 51-93 99-101 | enable yes | enable yes | enable yes | enable yes | update 0 48 96
+
+timer center count 16 dead 5 fall 4 bits 5
+0 enable
+1 duty 100%
+64 disable
+142 enable
+175 disable
+until 178
+= out 37-64 142-175 | out_n 0-32 | enable yes | enable yes | update 0 32 64 96 128 160
+
+encoder entry 10 read 14 a 1 b 1
+20 a 0
+22 a 1
+27 b 0
+28 b 1
+48 b 0
+68 b 1
+73 a 0
+75 b 0
+77 b 1
+82 b 0
+102 a 1
+122 b 1
+124 a 0
+124 a 1
+124 a 0
+126 b 0
+138 a 1
+150 a 0
+152 a 1
+154 a 0
+159 b 1
+179 a 1
+191 a 0
+231 a 1
+236 a 0
+241 a 1
+253 b 0
+254 a 0
+254 a 1
+266 a 0
+286 b 1
+287 a 1
+288 b 0
+300 b 1
+320 b 0
+321 b 1
+until 400
+= count -2
+
+steps rate 20000..100000 setup 30
+0 stop_after 0
+50 done
+70 endless back
+120 start back
+130 stop_after 1
+150 start
+200 start back
+210 stop_after 1
+260 rate 50000
+until 941
+= pulses 100 150 | done 0 | start yes | back 70 | start yes | start no | start no
+
+timer center count 12 dead 3
+0 enable
+50 panic
+72 duty 50%
+82 enable
+96 duty 0%
+until 120
+= out | out_n 0-50 | enable yes | enable no | update 0 24 48 72 96
+
+timer edge count 16 break max 33.3%
+64 enable
+64 duty 54%
+82 duty 97.5%
+until 117
+= out 80-85 96-101 112-117 | enable yes | update 0 16 32 48 64 80 96 112
+
+steps rate 5000..100000
+0 rate 25000
+10 rate 25000
+10 done
+11 endless
+11 endless
+111 stop_after 1
+111 start
+121 start
+until 1627
+= pulses 11 51 91 131 | done 0 | start yes | start yes | start yes | start yes
+
+timer edge count 32 repeat 3
+85 duty 0%
+128 duty 25%
+156 duty 100%
+160 duty 100%
+160 duty 100%
+206 duty 97.5%
+until 236
+= out 192-236 | update 0 96 192
+
+timer edge count 12 repeat 3 max 33.3%
+48 duty 2.5%
+60 duty 80%
+until 64
+= out | update 0 36
+
+steps rate 2000..100000 setup 5
+0 start
+1 endless
+2 stop_after 1
+12 start back
+32 start back
+until 1969
+= pulses 1 501 | start no | start yes | start no | start no
+
+timer center count 16 repeat 2 break max 95%
+0 tripped
+64 enable
+128 line low
+150 enable
+160 enable
+202 enable
+until 211
+= out | tripped no | enable yes | enable no | enable no | enable no | update 0 64 128 192
+
+encoder entry 9 read 11 a 0 b 0
+5 a 1
+10 a 0
+10 a 1
+50 a 0
+52 a 1
+57 a 0
+69 a 1
+74 a 0
+86 a 1
+86 b 1
+88 b 0
+89 a 0
+89 b 1
+109 a 1
+129 a 0
+129 a 1
+169 b 0
+169 b 1
+181 a 0
+193 b 0
+233 b 1
+235 a 1
+235 a 1
+247 b 0
+247 b 1
+249 a 0
+289 a 1
+291 a 0
+331 a 1
+331 a 0
+336 a 0
+341 a 1
+until 400
+= count -1
+
+steps rate 2000..100000 setup 5
+0 stop_after 3
+0 stop_at 0
+20 endless
+20 stop_at 0
+30 done
+40 rate 2000
+until 401
+= pulses 20 | start yes | done 1
+
+steps rate 25000..100000 setup 30
+0 stop_at 8
+50 start
+51 start
+61 start
+81 start
+91 endless
+101 start
+201 start
+201 stop_at 0
+301 rate 2000
+until 594
+= pulses 50 90 130 170 | start yes | start yes | start yes | start yes | start yes | start yes | start yes
+
+steps rate 5000..100000 setup 30
+0 stop_at 8
+50 stop_at 0
+until 1018
+= pulses
+
+encoder entry 5 read 5 a 1 b 1
+40 a 0
+60 b 0
+100 a 1
+140 a 0
+160 b 1
+161 b 0
+201 a 1
+221 a 0
+261 a 1
+281 a 0
+286 a 0
+291 a 1
+331 a 0
+336 a 1
+356 a 0
+until 400
+= count 1
+
+timer center count 15 dead 5 break fall 12
+17 duty 25%
+150 line low
+until 164
+= out | out_n | update 0 30 60 90 120 150
+
+timer center count 12 dead 2
+0 enable
+48 disable
+96 enable
+until 108
+= out | out_n 0-48 96-108 | enable yes | enable yes | update 0 24 48 72 96
+
+timer edge count 12 dead 5 fall 2 max 33.3%
+0 enable
+0 disable
+0 enable
+0 enable
+12 duty 50%
+12 duty 2.5%
+44 disable
+48 duty 50%
+55 duty 82%
+until 63
+= out | out_n | enable yes | enable no | enable no | update 0 12 24 36 48 60
+
+timer center count 30 max 50%
+13 duty 2.5%
+58 duty 0%
+120 duty 23%
+180 duty 25%
+240 duty 97.5%
+286 duty 0%
+309 duty 2.5%
+326 duty 2.5%
+until 380
+= out 203-217 262-278 | update 0 60 120 180 240 300 360
+
+encoder entry 10 read 11 a 1 b 0
+2 b 1
+2 a 0
+2 a 1
+22 a 1
+22 b 0
+62 b 1
+62 b 0
+62 b 1
+67 b 0
+87 b 1
+107 b 0
+109 b 1
+121 b 0
+133 a 0
+133 a 1
+138 a 0
+178 b 1
+180 b 0
+192 a 1
+204 b 1
+209 a 0
+249 b 0
+289 b 1
+289 b 0
+289 a 1
+329 a 0
+until 400
+= count 1
+
+timer center count 12 repeat 3
+24 duty 0%
+until 123
+= out | update 0 72
+
+timer center count 12 break
+15 duty 25%
+38 enable
+until 83
+= out 38-39 57-63 81-83 | enable yes | update 0 24 48 72
+
+timer center count 32 repeat 3 dead 1 max 88%
+0 enable
+68 enable
+157 duty 97.5%
+194 duty 87%
+225 duty 97.5%
+252 duty 0%
+255 duty 25%
+320 enable
+until 461
+= out 197-252 261-316 325-380 409-424 | out_n 0-196 253-260 317-324 381-408 425-461 | enable yes | enable yes | enable yes | update 0 192 384
+
+timer center count 12 dead 5 fall 17 max 95%
+0 enable
+0 duty 72%
+0 disable
+24 enable
+30 disable
+35 disable
+48 duty 86%
+52 duty 2.5%
+64 duty 97.5%
+until 68
+= out | out_n 24-27 | enable yes | enable yes | update 0 24 48
+
+timer edge count 3 max 50%
+15 duty 25%
+until 17
+= out | update 0 3 6 9 12 15
+
+steps rate 5000..100000 setup 120
+0 stop_at 1
+50 start back
+51 stop_at 8
+51 start back
+51 done
+101 endless
+until 1813
+= pulses 170 370 570 770 970 1170 1370 1570 | start yes | back 50 | start yes | done 0 | start no
+
+timer edge count 3 break
+0 enable
+0 enable
+3 duty 100%
+6 line high
+9 duty 2.5%
+until 13
+= out 6-12 | enable yes | enable yes | update 0 3 6 9 12
+
+steps rate 2000..100000
+0 done
+100 start
+200 start
+200 start
+220 rate 25000
+525 start
+575 start
+575 start
+595 rate 20000
+until 672
+= pulses | done 0 | start no | start no | start no | start no | start no | start no
+
+timer center count 8 repeat 3 break
+5 duty 0%
+7 line low
+16 duty 0%
+16 enable
+27 duty 97.5%
+48 enable
+48 tripped
+until 51
+= out | enable no | enable no | tripped yes | update 0 48
+
+encoder edge 15% fastest 400
+= deadline 750us, edges of a 1500us apart
+
+encoder entry 11 read 13 a 1 b 0
+2 a 0
+22 a 1
+23 b 1
+63 b 0
+63 b 1
+83 b 0
+85 b 1
+86 a 0
+106 b 0
+118 b 1
+123 a 1
+143 a 1
+145 a 0
+157 a 1
+159 a 0
+179 a 1
+184 a 0
+196 a 1
+216 a 0
+236 a 1
+248 a 1
+253 a 0
+258 a 1
+278 a 0
+318 b 0
+323 b 1
+343 b 0
+345 a 1
+347 a 0
+352 b 1
+until 400
+= count -1
+
+encoder edge 15% fastest 400
+= deadline 750us, edges of a 1500us apart
+
+steps rate 20000..100000 setup 5
+0 stop_at 4294967295
+50 start
+51 rate 2000
+61 start back
+111 start
+131 rate 50000
+132 stop_at 0
+until 1646
+= pulses | start no | start no | start no
+
+encoder entry 10 read 10 a 1 b 1
+12 a 1
+13 b 0
+33 a 0
+35 b 1
+40 b 0
+52 a 0
+72 b 1
+77 b 0
+79 b 1
+119 b 0
+124 a 1
+144 b 1
+164 a 0
+169 a 1
+189 b 0
+201 b 1
+221 a 0
+222 a 1
+223 b 0
+225 b 1
+245 a 0
+250 b 0
+255 b 1
+260 a 1
+265 a 0
+266 b 0
+278 b 1
+283 a 1
+288 a 1
+288 b 0
+289 a 1
+294 b 1
+334 a 0
+346 b 0
+until 400
+= count 3
+
+steps rate 2000..100000 setup 5
+0 done
+10 stop_at 8
+110 start
+130 done
+150 start back
+150 endless
+150 stop_at 15
+until 399
+= pulses 110 | done 0 | start yes | done 1 | start no | start yes
+
+steps rate 5000..100000
+0 endless
+10 stop_after 9
+10 start
+110 stop_at 4294967295
+210 done
+211 endless
+211 stop_at 4294967295
+231 endless
+until 1820
+= pulses 0 211 411 611 811 1011 1211 1411 1611 1811 | start yes | start yes | done 1 | start yes | start yes
+
+timer edge count 5
+0 duty 2.5%
+5 duty 50%
+15 duty 2.5%
+15 duty 50%
+15 duty 50%
+16 duty 25%
+until 20
+= out 10-13 15-18 | update 0 5 10 15
+
+timer center count 16 repeat 3 dead 16 fall 8
+79 enable
+79 enable
+96 duty 50%
+117 duty 97.5%
+119 enable
+160 duty 50%
+181 duty 100%
+until 190
+= out | out_n 79-190 | enable yes | enable yes | enable yes | update 0 96
+
+timer edge count 12 dead 5 fall 11
+9 duty 97.5%
+12 duty 100%
+29 enable
+36 duty 97.5%
+48 disable
+48 enable
+until 54
+= out 29-48 | out_n | enable yes | enable no | update 0 12 24 36 48
+
+encoder entry 5 read 9 a 1 b 1
+12 a 0
+12 b 0
+32 a 0
+37 a 1
+57 b 1
+59 a 0
+61 b 0
+62 b 1
+82 b 0
+102 a 1
+104 b 1
+124 b 0
+129 a 0
+134 a 1
+146 a 0
+186 a 1
+188 b 1
+193 a 0
+213 b 0
+215 a 1
+235 a 0
+240 a 1
+240 a 0
+280 a 1
+285 b 1
+297 a 0
+337 a 1
+until 400
+= count -2
+
+timer center count 30 repeat 2 break
+0 enable
+0 line low
+44 duty 100%
+60 enable
+60 enable
+84 duty 25%
+123 enable
+until 133
+= out | enable yes | enable no | enable no | enable no | update 0 120
+
+timer edge count 32 dead 32 break fall 20
+0 enable
+0 enable
+160 line low
+until 208
+= out | out_n 0-160 | enable yes | enable yes | update 0 32 64 96 128 160 192
+
+steps rate 2000..100000 setup 120
+0 start
+20 done
+120 start back
+120 start back
+170 rate 50000
+until 578
+= pulses | start no | done 0 | start no | start no
+
+encoder entry 3 read 3 a 1 b 1
+12 a 0
+14 b 0
+19 b 1
+21 a 1
+21 b 0
+41 b 1
+43 a 0
+44 a 1
+64 b 0
+64 a 0
+76 b 1
+116 a 1
+117 b 0
+119 a 0
+121 b 1
+121 a 0
+133 a 1
+153 a 0
+158 b 0
+178 a 0
+198 a 1
+238 b 1
+278 b 0
+290 a 0
+310 a 1
+312 a 0
+324 b 1
+344 b 0
+356 b 1
+until 400
+= count -1
+
+timer edge count 2
+4 duty 2.5%
+4 duty 100%
+6 duty 50%
+12 duty 25%
+until 15
+= out 6-9 10-11 12-13 14-15 | update 0 2 4 6 8 10 12 14
+
+timer edge count 2 repeat 2 break
+4 duty 97.5%
+4 line high
+7 enable
+7 line high
+8 duty 100%
+12 panic
+until 13
+= out 8-12 | enable yes | update 0 4 8 12
+
+timer center count 3 break
+18 line low
+until 39
+= out | update 0 6 12 18 24 30 36
+
+steps rate 25000..100000
+0 start
+0 start
+100 stop_at 4294967295
+104 rate 10000
+154 rate 62500
+155 done
+155 stop_at 4294967295
+155 stop_at 0
+until 1784
+= pulses | start no | start no | done 0
+
+timer edge count 31 dead 1 fall 6
+0 enable
+18 disable
+40 duty 25%
+93 duty 2.5%
+124 duty 2.5%
+181 duty 0%
+until 204
+= out | out_n 0-18 | enable yes | update 0 31 62 93 124 155 186
+
+steps rate 10000..100000
+0 stop_at 0
+0 start
+100 stop_at 4
+120 stop_at 4
+255 start
+265 stop_at 15
+265 rate 2000
+265 start
+285 start
+305 rate 50000
+325 start
+until 1187
+= pulses 255 355 375 395 415 435 455 475 495 515 535 555 575 595 615 | start no | start yes | start yes | start yes | start yes
+
+timer center count 8 dead 2 fall 7
+0 enable
+0 duty 97.5%
+9 disable
+11 duty 97.5%
+16 duty 50%
+16 duty 25%
+46 enable
+49 duty 100%
+until 62
+= out 56-58 | out_n 0-9 46-54 60-62 | enable yes | enable yes | update 0 16 32 48
+
+timer edge count 31 repeat 2 dead 1 fall 0 bits 6
+0 enable
+31 duty 2.5%
+31 panic
+93 disable
+93 enable
+101 duty 25%
+208 duty 50%
+217 duty 97.5%
+until 232
+= out | out_n 0-31 | enable yes | enable no | update 0 62 124 186
+
+steps rate 5000..100000
+0 start
+20 start
+120 rate 40000
+120 stop_after 3
+220 rate 2000
+270 start
+320 stop_after 2
+320 done
+321 done
+421 rate 2000
+until 1800
+= pulses 270 770 1270 | start no | start no | start yes | done 1 | done 1
+
+timer edge count 30 dead 5 break fall 0
+0 enable
+54 duty 25%
+until 67
+= out 65-67 | out_n 0-60 | enable yes | update 0 30 60
+
+timer edge count 5 repeat 2 dead 1 fall 7 max 88%
+5 enable
+19 duty 2.5%
+20 duty 14%
+20 duty 97.5%
+until 22
+= out | out_n 5-22 | enable yes | update 0 10 20
+
+timer edge count 15 dead 15 break
+0 enable
+20 enable
+45 duty 50%
+49 duty 2.5%
+52 tripped
+60 enable
+60 enable
+until 104
+= out | out_n 0-104 | enable yes | enable yes | tripped no | enable yes | enable yes | update 0 15 30 45 60 75 90
+
+timer center count 3 repeat 3
+35 duty 0%
+until 47
+= out | update 0 18 36
+
+timer edge count 3
+0 duty 0%
+3 duty 0%
+3 duty 2.5%
+until 9
+= out | update 0 3 6
+
+timer edge count 15 dead 1 fall 10 bits 5
+32 enable
+32 duty 97.5%
+66 duty 97.5%
+until 110
+= out 46-110 | out_n 32-45 | enable yes | update 0 15 30 45 60 75 90 105
+
+timer edge count 15 max 33.3%
+30 duty 97.5%
+42 duty 0%
+47 duty 2.5%
+49 duty 6%
+60 duty 0%
+81 duty 70%
+90 duty 0%
+until 103
+= out 60-61 90-94 | update 0 15 30 45 60 75 90
+
+timer center count 3 dead 3 fall 10
+0 enable
+0 enable
+6 duty 50%
+6 duty 59%
+7 enable
+14 duty 100%
+until 15
+= out | out_n 0-13 | enable yes | enable yes | enable yes | update 0 6 12
+
+timer center count 2 break
+0 enable
+0 enable
+16 tripped
+17 enable
+18 duty 100%
+19 duty 50%
+25 enable
+until 28
+= out 21-23 25-27 | enable yes | enable yes | tripped no | enable yes | enable yes | update 0 4 8 12 16 20 24
+
+timer edge count 30 dead 5 break fall 8 bits 4
+90 enable
+90 disable
+164 tripped
+168 enable
+until 176
+= refused: the counter ends at 15
+
+timer center count 31 repeat 3 dead 3 break fall 15 bits 6
+72 enable
+72 enable
+127 duty 25%
+248 duty 25%
+310 duty 18%
+until 404
+= out 212-225 274-287 336-349 400-404 | out_n 72-209 228-271 290-333 352-397 | enable yes | enable yes | update 0 186 372
+
+timer edge count 12 dead 5 break fall 18
+0 enable
+3 duty 100%
+9 duty 97.5%
+11 enable
+12 duty 2.5%
+24 tripped
+until 34
+= out 17-24 | out_n 0-12 29-34 | enable yes | enable yes | tripped no | update 0 12 24
+
+steps rate 20000..100000
+0 rate 5000
+1 rate 20000
+until 949
+= pulses
+
+steps rate 10000..100000
+0 stop_at 8
+0 stop_after 3
+10 stop_at 0
+60 done
+until 1410
+= pulses | done 0
+
+timer edge count 24 dead 3 bits 4
+0 enable
+0 disable
+10 enable
+24 duty 0%
+48 duty 100%
+78 enable
+until 93
+= refused: the counter ends at 15
+
+steps rate 2000..100000 setup 5
+0 done
+0 stop_at 4
+1 rate 10000
+11 rate 10000
+11 rate 20000
+111 endless back
+111 rate 2000
+until 2278
+= pulses 116 616 1116 1616 2116 | done 0 | start yes | back 111
+
+timer edge count 24 dead 1 break bits 5
+11 duty 97.5%
+19 duty 99%
+24 duty 50%
+120 line low
+131 disable
+144 duty 25%
+144 duty 2.5%
+157 enable
+until 174
+= out | out_n | enable no | update 0 24 48 72 96 120 144 168
+
+timer edge count 2 break
+0 enable
+0 line low
+2 line high
+4 enable
+7 duty 25%
+9 line low
+9 duty 24%
+10 duty 0%
+12 disable
+until 15
+= out 8-9 | enable yes | enable yes | update 0 2 4 6 8 10 12 14
+
+timer center count 30 break max 88%
+0 enable
+120 enable
+180 duty 100%
+221 enable
+224 enable
+until 328
+= out 244-296 304-328 | enable yes | enable yes | enable yes | enable yes | update 0 60 120 180 240 300
+
+timer edge count 16 dead 5 break fall 1 bits 5
+0 enable
+110 duty 2.5%
+until 112
+= out | out_n 0-112 | enable yes | update 0 16 32 48 64 80 96
+
+timer center count 32 repeat 2 dead 5 fall 13
+64 duty 100%
+121 duty 100%
+156 duty 50%
+156 disable
+until 280
+= out | out_n | update 0 128 256
+
+encoder entry 6 read 6 a 0 b 0
+2 a 1
+14 a 0
+54 a 1
+66 b 1
+66 b 0
+71 b 1
+91 a 0
+96 b 0
+136 b 1
+136 b 0
+137 a 1
+139 a 0
+159 b 1
+199 a 1
+204 a 1
+244 b 0
+244 a 0
+256 a 1
+261 a 0
+263 a 1
+303 a 0
+305 a 0
+317 a 1
+317 b 1
+322 a 0
+327 a 1
+327 b 0
+329 b 1
+until 400
+= count -3
+
+steps rate 10000..100000 setup 120
+0 stop_after 2
+0 rate 2000
+0 start back
+48 stop_at 1
+68 stop_at 4
+until 901
+= pulses 120 620 | start yes | back 0
+
+timer center count 5
+9 duty 0%
+30 duty 79%
+49 duty 25%
+50 duty 25%
+50 duty 50%
+53 duty 50%
+until 60
+= out 41-49 54-56 | update 0 10 20 30 40 50
+
+steps rate 10000..100000 setup 5
+0 endless
+100 stop_at 8
+444 done
+454 stop_at 4294967295
+504 stop_at 4294967295
+504 start
+849 start back
+949 start
+1049 done
+until 2387
+= pulses 0 100 200 300 400 | start yes | done 5 | start no | start no | start no | done 5
+
+steps rate 25000..100000 setup 30
+0 endless
+0 start back
+until 488
+= pulses 0 40 80 120 160 200 240 280 320 360 400 440 480 | start yes | start no
+
+timer center count 32 dead 3 fall 12
+91 enable
+137 duty 25%
+until 185
+= out | out_n 91-185 | enable yes | update 0 64 128
+
+timer center count 16 repeat 2 dead 16 break fall 24 bits 4
+0 duty 0%
+0 line high
+31 duty 100%
+32 duty 50%
+32 enable
+36 enable
+until 64
+= refused: the counter ends at 14
+
+steps rate 5000..100000 setup 120
+0 rate 20000
+100 stop_at 0
+100 rate 20000
+100 endless back
+120 stop_after 3
+120 start
+220 endless
+270 stop_at 4294967295
+until 475
+= pulses 220 270 | start yes | back 100 | start no | start no
+
+encoder entry 5 read 6 a 0 b 1
+20 b 0
+22 b 1
+23 b 0
+43 a 1
+63 a 0
+63 b 1
+64 a 1
+69 a 0
+89 b 0
+109 b 1
+121 b 0
+121 b 1
+126 b 0
+138 b 1
+150 b 0
+162 b 1
+202 a 1
+222 a 0
+223 b 0
+263 a 1
+263 b 1
+263 a 0
+268 a 1
+273 a 0
+273 b 0
+278 a 1
+298 a 0
+300 b 1
+302 a 1
+342 a 0
+344 b 0
+until 400
+= count -2
+
+steps rate 10000..100000
+0 endless
+0 stop_at 2
+50 stop_at 1
+50 rate 62500
+until 1350
+= pulses 0 | start yes
+
+timer center count 12 dead 12 fall 3
+0 enable
+72 duty 17%
+75 duty 2.5%
+100 disable
+144 enable
+until 171
+= out | out_n 0-100 144-171 | enable yes | enable yes | update 0 24 48 72 96 120 144 168
+
+timer edge count 32 break
+0 enable
+85 tripped
+until 182
+= out | enable yes | tripped no | update 0 32 64 96 128 160
+
+encoder entry 4 read 9 a 1 b 1
+0 b 0
+5 a 0
+6 a 1
+8 a 0
+28 b 1
+28 a 1
+68 b 0
+70 b 1
+70 a 0
+70 a 1
+75 a 0
+77 a 1
+97 b 0
+98 a 0
+98 a 1
+99 a 0
+119 b 1
+124 b 0
+144 b 1
+144 a 1
+145 a 0
+157 b 0
+197 a 0
+237 b 1
+277 a 1
+282 b 0
+302 a 0
+322 a 1
+342 a 0
+until 400
+= count -3
+
+steps rate 2000..100000 setup 5
+0 rate 5000
+1 start
+21 endless back
+until 1134
+= pulses 26 226 426 626 826 1026 | start no | start yes | back 21
+
+encoder entry 9 read 14 a 1 b 0
+20 a 0
+21 a 1
+21 a 0
+33 a 1
+53 a 0
+73 a 1
+75 a 0
+80 a 1
+82 a 0
+102 b 1
+103 b 0
+108 a 1
+109 a 0
+129 a 1
+169 a 0
+169 b 1
+171 a 1
+191 a 0
+231 a 1
+271 a 0
+271 b 0
+276 a 1
+296 a 0
+308 a 1
+313 a 0
+313 a 1
+325 a 1
+345 a 0
+until 400
+= count -1
+
+encoder entry 0 read 4 a 1 b 1
+20 b 0
+40 a 0
+80 a 0
+120 a 1
+140 a 1
+140 a 0
+160 b 1
+165 a 1
+170 b 0
+182 a 0
+182 a 1
+182 b 1
+202 b 0
+204 a 0
+206 b 1
+226 a 1
+227 a 0
+228 a 1
+230 a 0
+232 a 0
+252 b 0
+264 b 1
+265 a 0
+267 a 0
+279 b 0
+281 b 1
+286 a 1
+287 b 0
+287 a 0
+288 a 1
+289 a 0
+301 b 1
+306 a 1
+326 a 0
+328 b 0
+328 a 1
+348 b 1
+349 a 0
+until 400
+= count -1
+
+encoder entry 4 read 7 a 1 b 0
+5 b 1
+25 b 0
+37 b 1
+57 a 0
+62 a 1
+67 a 0
+69 b 0
+89 a 1
+109 b 1
+149 a 0
+149 a 1
+169 b 0
+189 b 1
+189 a 0
+209 a 0
+229 a 1
+249 a 0
+261 a 1
+262 a 0
+302 a 1
+303 b 0
+304 a 0
+306 b 1
+311 a 1
+311 a 0
+313 b 0
+325 a 1
+326 a 0
+346 a 1
+until 400
+= count 2
+
+timer edge count 3 repeat 3 dead 3 break fall 11
+0 enable
+0 duty 19%
+8 enable
+20 duty 50%
+21 line low
+21 enable
+21 enable
+until 22
+= out | out_n 0-9 | enable yes | enable yes | enable no | enable no | update 0 9 18
+
+timer center count 3 dead 5 fall 22
+6 enable
+6 duty 2.5%
+6 duty 99%
+6 duty 2.5%
+12 enable
+12 disable
+12 enable
+until 17
+= out | out_n 6-12 | enable yes | enable yes | enable no | update 0 6 12
+
+timer center count 2 dead 5 break fall 11
+0 enable
+4 enable
+4 duty 99%
+until 14
+= out 13-14 | out_n 0-8 | enable yes | enable yes | update 0 4 8 12
+
+timer center count 12 dead 3 fall 13
+0 enable
+0 duty 50%
+5 duty 50%
+24 disable
+24 duty 97.5%
+24 duty 31%
+42 duty 100%
+48 duty 31%
+48 duty 2.5%
+until 53
+= out | out_n 0-24 | enable yes | update 0 24 48
+
+timer center count 24 repeat 3 break
+0 enable
+0 duty 100%
+0 enable
+11 duty 0%
+77 enable
+93 enable
+until 132
+= out | enable yes | enable yes | enable yes | enable yes | update 0
+
+steps rate 25000..100000
+0 start
+20 stop_at 1
+until 1231
+= pulses | start no
+
+encoder entry 3 read 7 a 1 b 1
+12 a 0
+52 a 1
+52 a 0
+92 a 1
+112 b 0
+117 b 1
+137 a 0
+139 a 1
+159 b 0
+179 a 0
+179 a 1
+181 a 1
+183 a 0
+195 b 1
+195 a 1
+215 a 0
+227 a 1
+232 b 0
+252 a 0
+264 b 1
+269 a 1
+271 b 0
+272 a 0
+274 b 1
+274 b 0
+294 b 1
+294 a 1
+294 b 0
+334 a 0
+until 400
+= count -1
+
+encoder entry 1 read 1 a 0 b 1
+12 a 1
+17 a 0
+37 a 1
+77 b 0
+97 a 0
+117 a 1
+122 a 0
+123 a 1
+128 a 0
+168 b 1
+188 a 1
+189 b 0
+191 a 0
+211 a 1
+231 a 0
+251 a 1
+252 b 1
+292 a 0
+332 a 1
+337 a 0
+until 400
+= count -2
+
+steps rate 5000..100000
+0 rate 25000
+0 stop_at 4294967295
+100 start
+until 1200
+= pulses | start no
+
+timer edge count 15 repeat 3 dead 2 fall 3
+0 enable
+0 duty 100%
+60 duty 100%
+75 enable
+81 duty 97.5%
+90 duty 50%
+90 disable
+92 panic
+until 106
+= out 47-90 | out_n 0-45 | enable yes | enable yes | update 0 45 90
+
+timer center count 3 dead 3 fall 7
+0 enable
+0 enable
+23 enable
+24 enable
+until 32
+= out | out_n 0-32 | enable yes | enable yes | enable yes | enable yes | update 0 6 12 18 24 30
+
+encoder entry 8 read 13 a 0 b 0
+1 a 1
+41 a 0
+61 b 1
+62 a 1
+82 a 0
+87 b 0
+107 a 1
+109 a 0
+129 a 1
+141 a 0
+153 a 0
+154 a 1
+194 b 1
+195 a 0
+196 a 1
+208 a 0
+209 b 0
+214 a 0
+214 a 1
+215 a 0
+235 a 1
+255 b 1
+275 a 0
+315 a 1
+317 a 0
+319 b 0
+359 a 1
+until 400
+= count 3
+
+timer edge count 31 repeat 2 break max 95% bits 4
+0 enable
+0 duty 0%
+62 tripped
+62 disable
+93 enable
+93 enable
+97 duty 97.5%
+124 duty 2.5%
+until 154
+= refused: the counter ends at 15
+
+timer center count 24 bits 5
+33 duty 0%
+60 duty 0%
+96 duty 97.5%
+96 duty 0%
+144 duty 0%
+151 duty 97.5%
+220 duty 50%
+235 duty 71%
+until 242
+= out 193-239 | update 0 48 96 144 192 240
+
+timer center count 30 dead 1 max 33.3%
+0 enable
+120 duty 85%
+160 duty 0%
+180 duty 19%
+255 enable
+317 duty 97.5%
+399 duty 50%
+until 431
+= out 265-276 325-336 382-399 | out_n 0-264 277-324 337-381 400-431 | enable yes | enable yes | update 0 60 120 180 240 300 360 420
+
+encoder entry 2 read 5 a 1 b 0
+20 b 1
+40 a 0
+60 a 1
+62 b 0
+67 a 0
+69 a 1
+74 a 0
+74 a 1
+94 b 1
+94 a 0
+106 a 1
+106 a 0
+126 b 0
+127 b 1
+128 a 1
+168 b 0
+173 b 1
+193 a 0
+193 b 0
+205 b 1
+217 a 1
+237 b 0
+277 a 0
+282 a 1
+284 b 1
+324 a 0
+326 b 0
+328 b 1
+329 a 1
+329 b 0
+349 a 0
+354 b 1
+until 400
+= count 1
+
+timer edge count 8 dead 2 break fall 10
+0 enable
+0 duty 100%
+24 duty 97.5%
+until 51
+= out 10-51 | out_n 0-8 | enable yes | update 0 8 16 24 32 40 48
+
+timer center count 24
+46 duty 50%
+48 duty 0%
+96 duty 25%
+96 duty 97%
+100 duty 100%
+138 duty 97.5%
+144 duty 2.5%
+144 duty 2.5%
+until 180
+= out 60-84 145-180 | update 0 48 96 144
+
+encoder edge 15% fastest 400
+= deadline 750us, edges of a 1500us apart
+
+timer edge count 15 bits 6
+0 duty 97.5%
+45 duty 100%
+45 duty 25%
+46 duty 0%
+until 50
+= out 15-50 | update 0 15 30 45
+
+timer edge count 32 dead 1 break fall 11 bits 4
+17 enable
+17 duty 50%
+32 disable
+67 enable
+70 disable
+128 tripped
+until 147
+= refused: the counter ends at 15
+
+timer edge count 5 repeat 3 dead 2 fall 22
+0 enable
+0 enable
+3 duty 2.5%
+3 enable
+5 duty 100%
+5 enable
+10 duty 50%
+11 disable
+until 14
+= out | out_n 0-11 | enable yes | enable yes | enable yes | enable yes | update 0
+
+steps rate 20000..100000 setup 5
+0 rate 100000
+0 stop_at 4294967295
+96 rate 20000
+116 start back
+166 rate 50000
+167 stop_after 9
+217 start back
+237 start
+until 1511
+= pulses 222 242 262 282 302 322 342 362 382 | start no | start yes | back 217 | start no
+
+timer edge count 2 max 88%
+0 duty 50%
+2 duty 70%
+3 duty 75%
+3 duty 50%
+4 duty 25%
+5 duty 2.5%
+until 7
+= out 2-3 4-5 | update 0 2 4 6
+
+timer edge count 12 repeat 2 dead 3 break fall 3
+1 duty 25%
+8 tripped
+12 line low
+12 line low
+12 enable
+36 duty 81%
+until 51
+= out | out_n | tripped no | enable no | update 0 24 48
+
+timer edge count 15 repeat 3 dead 2 fall 4
+0 enable
+0 duty 0%
+0 duty 70%
+42 enable
+until 62
+= out 47-56 | out_n 0-45 58-60 | enable yes | enable yes | update 0 45
+
+encoder entry 3 read 7 a 0 b 0
+5 b 1
+45 b 0
+65 a 1
+65 b 1
+65 b 0
+70 a 0
+70 b 1
+72 a 1
+92 a 0
+97 b 0
+117 a 1
+157 a 0
+157 a 1
+177 a 0
+197 a 0
+198 a 1
+198 a 0
+203 b 1
+208 b 0
+248 a 1
+250 a 0
+270 a 1
+290 a 0
+290 a 1
+310 b 1
+330 a 0
+335 b 0
+340 a 1
+352 a 0
+354 a 1
+until 400
+= count -1
+
+steps rate 2000..100000
+0 start
+50 start
+100 done
+100 endless
+101 stop_at 4
+121 rate 5000
+until 990
+= pulses 100 600 800 | start no | start no | done 0 | start yes
+
+timer edge count 2
+1 duty 97.5%
+4 duty 25%
+5 duty 10%
+7 duty 0%
+10 duty 25%
+14 duty 100%
+14 duty 97.5%
+until 15
+= out 2-6 12-13 14-15 | update 0 2 4 6 8 10 12 14
+
+steps rate 2000..100000 setup 120
+0 stop_after 2
+100 rate 50000
+120 stop_at 15
+130 start
+150 stop_at 4
+170 start
+until 1763
+= pulses 130 150 170 190 | start yes | start yes
+
+timer edge count 3 dead 3 fall 24
+0 enable
+0 enable
+3 duty 2.5%
+17 enable
+21 duty 25%
+until 22
+= out | out_n 0-22 | enable yes | enable yes | enable yes | update 0 3 6 9 12 15 18 21
+
+timer edge count 15 break max 33.3% bits 5
+0 enable
+0 line high
+28 enable
+30 duty 2.5%
+60 enable
+64 duty 50%
+75 enable
+until 89
+= out 75-79 | enable yes | enable yes | enable yes | enable yes | update 0 15 30 45 60 75
+
+encoder entry 3 read 3 a 0 b 1
+20 a 1
+32 b 0
+44 b 1
+49 a 0
+49 a 1
+54 b 0
+74 a 0
+76 a 1
+88 b 1
+89 b 0
+91 a 1
+111 a 0
+113 a 1
+153 b 1
+173 a 0
+213 a 1
+215 a 0
+255 b 0
+275 a 1
+315 b 1
+316 a 0
+336 a 1
+337 a 0
+until 400
+= count 2
+
+timer edge count 12 dead 5 break max 88%
+0 enable
+55 enable
+75 line low
+until 77
+= out | out_n 0-75 | enable yes | enable yes | update 0 12 24 36 48 60 72
+
+timer center count 16
+0 duty 100%
+9 duty 25%
+78 duty 97.5%
+79 duty 100%
+until 158
+= out 44-52 76-84 96-158 | update 0 32 64 96 128
+
+steps rate 5000..100000
+0 done
+50 rate 40000
+until 1787
+= pulses | done 0
+
+timer center count 32 break
+247 duty 37%
+until 455
+= out | update 0 64 128 192 256 320 384 448
+
+timer center count 16 repeat 2 break
+0 duty 25%
+96 line high
+130 line high
+149 duty 25%
+until 158
+= out | update 0 64 128
+
+timer center count 5 break max 88%
+10 duty 2.5%
+10 tripped
+12 duty 100%
+24 enable
+30 duty 0%
+30 line high
+35 tripped
+until 36
+= out 24-29 31-36 | tripped no | enable yes | tripped no | update 0 10 20 30
+
+timer center count 3 break
+0 duty 50%
+4 duty 38%
+9 line high
+12 duty 25%
+12 disable
+until 13
+= out | update 0 6 12
+
+timer center count 3 break
+0 duty 97.5%
+18 duty 97.5%
+18 duty 50%
+19 line high
+until 32
+= out | update 0 6 12 18 24 30
+
+timer edge count 2 repeat 2 dead 1 fall 12 max 90%
+1 duty 100%
+4 disable
+4 duty 25%
+6 enable
+6 enable
+9 duty 25%
+until 14
+= out | out_n | enable yes | enable yes | update 0 4 8 12
+
+timer center count 31 bits 5
+100 duty 0%
+until 423
+= refused: the counter ends at 30
+
+timer center count 31 dead 3 bits 5
+0 duty 0%
+0 duty 0%
+4 duty 0%
+62 enable
+124 duty 97.5%
+124 enable
+186 enable
+186 duty 2.5%
+until 234
+= refused: the counter ends at 30
+
+timer center count 5 dead 5 fall 23
+0 panic
+2 enable
+7 disable
+9 duty 25%
+10 enable
+10 duty 100%
+14 enable
+until 22
+= out | out_n | enable no | enable no | enable no | update 0 10 20
+
+timer center count 24 dead 2 break fall 7
+96 enable
+96 panic
+107 line high
+161 panic
+192 enable
+288 disable
+336 duty 25%
+until 367
+= out | out_n | enable yes | enable no | update 0 48 96 144 192 240 288 336
+
+timer edge count 30 dead 5 fall 12
+0 enable
+0 panic
+30 duty 2.5%
+60 enable
+65 panic
+90 enable
+until 98
+= out | out_n | enable yes | enable no | enable no | update 0 30 60 90
+
+timer edge count 24 repeat 3 dead 5
+16 enable
+16 panic
+48 panic
+72 enable
+96 duty 50%
+121 enable
+until 141
+= out | out_n | enable yes | enable no | enable no | update 0 72
+
+timer edge count 3 repeat 3 dead 3 break
+0 enable
+0 duty 25%
+3 enable
+6 line low
+12 line high
+16 tripped
+until 17
+= out | out_n 0-6 | enable yes | enable yes | tripped yes | update 0 9
+
+timer edge count 32 dead 1 break fall 1 bits 6
+0 enable
+0 line low
+32 line high
+64 enable
+67 tripped
+97 duty 100%
+128 duty 97.5%
+192 duty 97.5%
+192 enable
+until 195
+= out 193-195 | out_n | enable yes | enable no | tripped yes | enable yes | update 0 32 64 96 128 160 192
+
+timer edge count 30 repeat 3 dead 3 break
+0 duty 82%
+30 line low
+60 duty 0%
+60 enable
+87 duty 50%
+106 enable
+210 tripped
+211 enable
+until 239
+= out | out_n | enable no | enable no | tripped yes | enable no | update 0 90 180
+
+timer edge count 31 dead 2 break
+0 enable
+0 disable
+17 line low
+25 duty 50%
+34 duty 97.5%
+62 tripped
+62 duty 0%
+until 74
+= out | out_n | enable yes | tripped yes | update 0 31 62
+
+timer center count 15 repeat 3 dead 15 break fall 0 max 95% bits 5
+60 line low
+90 disable
+96 enable
+120 tripped
+130 line high
+169 duty 2.5%
+176 enable
+until 182
+= out | out_n 176-182 | enable no | tripped yes | enable yes | update 0 90 180
+
+timer edge count 3 repeat 2 dead 2 break fall 13 max 90%
+3 line low
+3 tripped
+6 disable
+7 duty 25%
+until 11
+= out | out_n | tripped yes | update 0 6
+
+timer center count 30 dead 2 break fall 18 max 33.3% bits 6
+0 enable
+48 duty 0%
+120 duty 97.5%
+180 disable
+191 tripped
+202 duty 2.5%
+231 tripped
+234 duty 2.5%
+240 duty 2.5%
+until 268
+= out | out_n 0-180 | enable yes | tripped no | tripped no | update 0 60 120 180 240
+
+timer center count 12 repeat 2 dead 3 break max 50%
+13 disable
+19 tripped
+24 line high
+33 duty 2.5%
+48 tripped
+72 panic
+112 panic
+133 disable
+until 136
+= out | out_n | tripped no | tripped no | update 0 48 96
+
+timer edge count 24 dead 3 break fall 10 max 95% bits 5
+0 enable
+0 enable
+0 disable
+0 duty 25%
+0 enable
+77 tripped
+until 94
+= out | out_n | enable yes | enable yes | enable no | tripped no | update 0 24 48 72
+
+timer edge count 15 repeat 2 break bits 4
+4 enable
+4 duty 50%
+5 duty 50%
+15 enable
+23 enable
+37 disable
+60 tripped
+until 61
+= out 30-37 | enable yes | enable yes | enable yes | tripped no | update 0 30 60
+
+steps rate 25000..100000
+0 stop_after 9
+100 stop_at 8
+110 endless
+130 stop_at 1
+180 done
+230 stop_after 9
+240 endless
+until 638
+= pulses 110 240 280 320 360 400 440 480 520 560 600 | start yes | done 1 | start yes
+
+timer edge count 8 repeat 3 dead 8 fall 5 max 50%
+0 enable
+0 duty 25%
+0 duty 97.5%
+3 duty 25%
+8 disable
+8 duty 68%
+10 duty 25%
+17 enable
+until 19
+= out | out_n 0-8 | enable yes | enable no | update 0
+
+timer edge count 8 dead 8 fall 12 max 88%
+0 enable
+16 disable
+24 enable
+32 enable
+38 duty 27%
+40 duty 12%
+until 47
+= out | out_n 0-16 | enable yes | enable no | enable no | update 0 8 16 24 32 40
+
+timer edge count 16 dead 5 break fall 2 max 50%
+0 enable
+0 line high
+0 disable
+3 enable
+16 duty 25%
+25 line high
+27 disable
+35 disable
+80 enable
+until 83
+= out | out_n | enable yes | enable no | enable yes | update 0 16 32 48 64 80
+
+timer edge count 16 dead 5 break fall 1 bits 6
+0 enable
+0 tripped
+16 line low
+32 duty 96%
+59 line high
+61 enable
+until 73
+= out | out_n 0-16 | enable yes | tripped no | enable no | update 0 16 32 48 64
+
+timer edge count 12 repeat 2 dead 12 break fall 6
+0 enable
+6 line low
+12 line high
+24 line high
+28 enable
+39 duty 29%
+45 duty 16%
+48 enable
+until 57
+= out | out_n 0-6 | enable yes | enable no | enable yes | update 0 24 48
+
+timer edge count 12 dead 2 break fall 24
+9 enable
+9 line low
+23 line high
+36 enable
+until 37
+= out | out_n | enable yes | enable no | update 0 12 24 36
+
+timer edge count 30 dead 2 break fall 13
+0 enable
+0 enable
+2 tripped
+75 line low
+90 line high
+99 enable
+101 duty 57%
+116 enable
+until 126
+= out 122-126 | out_n 0-75 116-120 | enable yes | enable yes | tripped no | enable no | enable yes | update 0 30 60 90 120
+
+timer edge count 2 repeat 2 dead 1 fall 12 max 90%
+1 duty 100%
+4 disable
+4 duty 25%
+6 enable
+6 enable
+9 duty 25%
+until 14
+= out | out_n | enable yes | enable yes | update 0 4 8 12
+
+timer center count 31 dead 3 fall 0 max 50%
+216 duty 2.5%
+271 duty 97.5%
+372 disable
+372 enable
+until 408
+= out 391-408 | out_n 372-388 | enable yes | update 0 62 124 186 248 310 372
+
+timer edge count 8 dead 2 fall 0
+4 enable
+4 disable
+9 duty 0%
+9 disable
+10 enable
+10 enable
+21 duty 97.5%
+23 enable
+24 disable
+until 26
+= out | out_n 10-24 | enable yes | enable yes | enable yes | enable yes | update 0 8 16 24
+
+timer center count 8 repeat 2 dead 2 fall 24
+0 disable
+0 enable
+0 duty 2.5%
+16 duty 25%
+until 97
+= out 40-42 56-58 72-74 88-90 | out_n 0-38 44-54 60-70 76-86 92-97 | enable yes | update 0 32 64 96
+
+steps rate 10000..100000
+0 stop_at 1
+10 start
+11 stop_at 8
+61 start
+81 rate 2000
+82 start
+132 done
+232 done
+until 972
+= pulses 10 110 610 | start yes | start yes | start yes | done 2 | done 2
+
+steps rate 2000..100000 setup 120
+0 endless
+10 rate 100000
+10 start
+132 stop_after 0
+232 rate 40000
+282 done
+332 stop_after 9
+342 start back
+342 start back
+until 890
+= pulses 0 620 645 670 695 720 745 770 795 820 | start yes | start yes | done 1 | start yes | start yes | back 500

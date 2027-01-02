@@ -2031,7 +2031,7 @@ fn scale_text(n: Num) -> String {
     }
 }
 
-/// `Q25512 pct_literal_unitless`: a bare number where a `pct` value is expected.
+/// `Q25512 percent_sign_missing`: a bare number where a `pct` value is expected.
 fn unitless_pct(rd: &mut Rd<'_>, at: Span, text: &str) -> Stop {
     rd.user_note(
         "Q25512",

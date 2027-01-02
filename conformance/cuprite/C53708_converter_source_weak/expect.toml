@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53708_converter_source_weak/
+schema = 1
+code = "C53708"
+slug = "converter_source_weak"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:112"
+message_contains = ["i_a", "t_sample", "source impedance"]
+witness = { chain = "i_a" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

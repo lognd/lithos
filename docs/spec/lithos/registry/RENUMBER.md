@@ -560,6 +560,189 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | Q43007 | linear_value_leaked -> handle_not_given_back | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
 | Q43019 | one_shot_taken_as_output -> one_shot_as_output | quartzite | v0 | slug rename, number unchanged (decision N14-M276) |
 | Q10347 | watchdog_block_retired | quartzite | v0 | retired, no successor: the block never shipped and `watchdog` heads the line of 21.4 (decision N14-M276) |
+| C50302 | pull_path_count -> pull_wrong | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C50401 | rail_source -> supply_back_fed | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C50402 | power_in_unrailed -> supply_pin_unfed | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C51301 | facet_mismatch -> part_facts_differ | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C51401 | untyped_value -> tolerance_missing | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C52101 | rail_group_split -> supply_group_split | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C52201 | af_illegal -> pin_function_missing | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C52202 | af_conflict -> pin_function_taken | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53102 | addr_unstrapped -> address_pin_open | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53115 | port_pin_map -> port_pins_wrong | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53116 | regulator_envelope -> regulator_out_of_range | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53123 | facet_value_nonpositive -> value_not_positive | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53125 | facet_value_out_of_range -> value_out_of_range | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53701 | settle_window -> current_sampled_early | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53704 | family_variant_unresolved -> part_name_ambiguous | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53707 | sense_range -> current_range_short | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53708 | adc_source_impedance -> converter_source_weak | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53726 | switching_band_missing -> switching_facts_missing | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53731 | shunt_lines_wrong | cuprite | v0 | new with page 6 of cuprite 1.0 (decision N14-M277); family 537 |
+| C53732 | board_require_refuted | cuprite | v0 | new with page 5 of cuprite 1.0 (decision N14-M277); family 537 |
+| C53813 | hard_fault_row_missing -> bridge_off_time_missing | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53814 | ocp_deglitch_slow -> short_ended_late | cuprite | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00104 | argument_unresolved -> word_unknown | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00113 | toolchain_mismatch -> newer_release_needed | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00114 | flash_failed -> board_not_written | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00117 | package_version_unresolved -> package_unknown | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00122 | engine_absent -> program_missing | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00124 | fmt_noncanonical -> not_formatted | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00125 | manifest_incomplete -> project_invalid | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00127 | flash_port_unsupported -> no_way_to_write | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| M00129 | unchecked_denied -> open_row_denied | tools | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q03305 | dma_streams_exhausted -> dma_channels_exhausted | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q03306 | vector_unknown -> source_unknown | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07101 | fact_pin_polarity_missing -> pin_use_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07126 | facts_contradict | quartzite | v0 | new with page 16 of quartzite 1.0 (decision N14-M277); family 071 |
+| Q07127 | field_store_unsafe | quartzite | v0 | new with page 16 of quartzite 1.0 (decision N14-M277); family 071 |
+| Q07203 | decision_input_bounce_missing -> bounce_unknown | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07206 | decision_uart_frame_missing -> serial_frame_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07207 | decision_i2c_speed_missing -> i2c_speed_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07208 | decision_spi_sck_missing -> sck_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07211 | decision_tx_queue_missing -> serial_queue_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07216 | decision_startup_identity_missing -> startup_identity_undecided | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q07217 | serial_queue_too_small | quartzite | v0 | new with page 9b of quartzite 1.0 (decision N14-M277); family 072 |
+| Q10207 | waiver_because_missing -> waiver_reason_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q17203 | policy_relaxation_unwaived -> policy_loosened_without_waiver | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q18212 | expect_not_probe -> expect_inside_program | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q20001 | tier_type_feature_not_in_tier -> type_not_allowed_here | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q20325 | transition_not_on_mut | quartzite | v0 | new with page 7 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20326 | store_into_let | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20327 | arguments_mismatch | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20328 | value_unused | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20329 | circular_definition | quartzite | v0 | new with page 5 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20330 | argument_not_constant | quartzite | v0 | new with page 21 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20331 | parameter_without_lender | quartzite | v0 | new with page 7 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q20332 | type_argument_missing | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 203 |
+| Q21301 | layout_packed_not_byte_multiple -> byte_order_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q21302 | layout_width_differs | quartzite | v0 | new with page 5a of quartzite 1.0 (decision N14-M277); family 213 |
+| Q21303 | enum_value_invalid | quartzite | v0 | new with page 5 of quartzite 1.0 (decision N14-M277); family 213 |
+| Q21304 | type_without_bytes | quartzite | v0 | new with page 5a of quartzite 1.0 (decision N14-M277); family 213 |
+| Q25512 | pct_literal_unitless -> percent_sign_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25514 | pct_range_invalid -> range_invalid | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25522 | duty3_field_invalid -> fields_mismatch | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25530 | not_printable | quartzite | v0 | new with page 4a of quartzite 1.0 (decision N14-M277); family 255 |
+| Q25604 | hyst_band_empty -> hyst_edges_crossed | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25609 | store_mode_period_unknown -> period_unknown | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25611 | hyst_trip_outside_tolerance -> hyst_point_too_far | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25613 | store_mode_feed_spelling -> hyst_is_fed | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25810 | try_none_into_optional_ok -> type_argument_is_outcome | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q25831 | match_case_missing | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 258 |
+| Q25832 | match_arm_never_reached | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 258 |
+| Q25833 | missing_return | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 258 |
+| Q25834 | function_without_body | quartzite | v0 | new with page 6 of quartzite 1.0 (decision N14-M277); family 258 |
+| Q26202 | require_unproved -> require_reads_running_value | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q26701 | module_cycle -> package_cycle | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q27206 | decision_debounce_rounding_missing -> debounce_not_whole_stores | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q27209 | decision_part_mode_missing -> part_mode_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q27211 | decision_hyst_trip_tolerance_missing -> trip_within_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q27212 | part_mode_not_legal -> part_mode_unknown | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q29205 | type_not_for_c | quartzite | v0 | new with page 19 of quartzite 1.0 (decision N14-M277); family 292 |
+| Q29206 | c_function_has_two_callers | quartzite | v0 | new with page 19 of quartzite 1.0 (decision N14-M277); family 292 |
+| Q31105 | routed_channel_read_without_stream -> read_without_eos | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q33108 | kick_period_unreachable -> watchdog_time_unreachable | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q33301 | event_source_bound_twice -> source_bound_twice | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34123 | error_dropped_on_return -> error_dropped | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34135 | lock_in_lock | quartzite | v0 | new with page 11 of quartzite 1.0 (decision N14-M277); family 341 |
+| Q34136 | aged_object_locked | quartzite | v0 | new with page 13 of quartzite 1.0 (decision N14-M277); family 341 |
+| Q34203 | loop_unbounded_in_budgeted -> loop_without_bound | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34207 | await_until_unbounded_in_budgeted -> condition_without_limit | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34208 | await_event_unbounded_in_budgeted -> wait_without_limit | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34215 | wait_object_two_waiters -> event_used_twice | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34248 | limit_too_short | quartzite | v0 | new with page 11 of quartzite 1.0 (decision N14-M277); family 342 |
+| Q34249 | await_cond_has_effect | quartzite | v0 | new with page 11 of quartzite 1.0 (decision N14-M277); family 342 |
+| Q34250 | await_event_not_alone | quartzite | v0 | new with page 11 of quartzite 1.0 (decision N14-M277); family 342 |
+| Q34301 | wdt_window_below_alive_gap -> watch_time_too_short | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34303 | wdt_task_listed_twice -> task_watched_twice | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34304 | wdt_manual_kick -> watchdog_kick_in_program | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34307 | wdt_unstoppable_undeclared -> watchdog_runs_unnamed | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34308 | wdt_startup_exceeds_window -> startup_too_long | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34311 | wdt_event_task_window_missing -> watch_time_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34404 | runtime_fpu_on_core_without_fpu -> float_unit_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34431 | time_source_capability_missing -> tick_timer_unfit | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34435 | mode_stops_background -> background_cannot_stop | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34439 | mode_entry_in_background | quartzite | v0 | new with page 10b of quartzite 1.0 (decision N14-M277); family 344 |
+| Q34511 | ring_hold_exceeds_half_period -> ring_deadline_too_long | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34512 | bus_pause_too_long | quartzite | v0 | new with page 9b of quartzite 1.0 (decision N14-M277); family 345 |
+| Q34605 | timing_runtime_handler_budget_missing -> instruction_time_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34708 | on_error_consecutive_limit_missing -> consecutive_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34712 | storm_unhandled -> edge_spacing_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34716 | arm_and_fire_one_release -> fire_without_await | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34801 | data_age_exceeded -> age_too_short | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34808 | tick_resolution_rounds_deadline -> period_not_whole_ticks | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q34810 | rate_enforcement_loses_data -> spacing_loses_data | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q37201 | decision_task_budget_missing -> budget_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q37202 | decision_watchdog_missing -> watchdog_missing | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q37203 | decision_reset_cause_unread -> reset_cause_unread | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q37210 | unsupervised_context -> task_not_watched | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q43014 | retained_without_type -> retained_lent | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q43016 | pwm_rate_unrepresentable -> rate_unreachable | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q43018 | sample_time_not_in_facet -> sample_time_too_long | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| Q43021 | claim_not_at_top_level | quartzite | v0 | new with page 7 of quartzite 1.0 (decision N14-M277); family 430 |
+| Q43022 | outputs_never_enabled | quartzite | v0 | new with page 9c of quartzite 1.0 (decision N14-M277); family 430 |
+| Q43104 | exit_state_unspecified | quartzite | v0 | new with page 7 of quartzite 1.0 (decision N14-M277); family 431 |
+| Q43105 | another_handle_in_name | quartzite | v0 | new with page 7 of quartzite 1.0 (decision N14-M277); family 431 |
+| Q84423 | extern_relocation_unsupported -> extern_object_unfit | quartzite | v0 | slug rename, number unchanged (decision N14-M277) |
+| R10104 | unit_compound_suffix -> unit_without_brackets | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R10205 | precedence_undefined_between_groups -> brackets_missing | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R10207 | operator_whitespace_asymmetric -> blanks_uneven | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R10212 | keyword_near_miss -> word_misspelt | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R10213 | construct_not_in_tier -> form_of_later_version | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R10215 | semicolon_missing | regolith | v0 | new with page 2 of quartzite 1.0 (decision N14-M277); family 102 |
+| R10216 | bracket_unclosed | regolith | v0 | new with page 2 of quartzite 1.0 (decision N14-M277); family 102 |
+| R10217 | limit_exceeded | regolith | v0 | new with page 22b of quartzite 1.0 (decision N14-M277); family 102 |
+| R10218 | line_belongs_to_program | regolith | v0 | new with page 1 of quartzite 1.0 (decision N14-M277); family 102 |
+| R20102 | kind_ambiguous_type -> unit_without_number | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R20203 | duplicate_name | regolith | v0 | new with page 1 of quartzite 1.0 (decision N14-M277); family 202 |
+| R20204 | member_unknown | regolith | v0 | new with page 1 of quartzite 1.0 (decision N14-M277); family 202 |
+| R25006 | restricted_unchecked -> check_missing | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25214 | wrap_ordered -> angle_goes_round | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25223 | fixed_width_over_64 -> int_width_invalid | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25303 | absolute_in_delta_position -> point_and_difference_mixed | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25314 | angle_exponent_mismatch -> angle_unit_mismatch | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25315 | unit_alias_collision -> unit_name_taken | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25403 | interval_as_number -> range_as_number | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25406 | side_as_bool -> end_not_chosen | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25415 | interval_half_open_quantity -> range_end_open | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25610 | stateful_mode_on_var -> mode_needs_static | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25705 | shape_mismatch -> array_length_differs | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R25901 | outside_validity_domain -> temperature_not_covered | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R26343 | residual_open_at_release -> release_refused | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| R26344 | waiver_ceiling_exceeded -> too_many_waivers | regolith | v0 | slug rename, number unchanged (decision N14-M277) |
+| T10101 | skip_unwaived -> skip_without_waiver | testing | v0 | slug rename, number unchanged (decision N14-M277) |
+| T10102 | unnamed_expect -> expect_without_name | testing | v0 | slug rename, number unchanged (decision N14-M277) |
+| T10103 | test_unbounded -> duration_missing | testing | v0 | slug rename, number unchanged (decision N14-M277) |
+| T10105 | test_cannot_fail | testing | v0 | new with page 17 of quartzite 1.0 (decision N14-M277); family 101 |
+| T20101 | fault_not_in_class -> fault_not_possible_here | testing | v0 | slug rename, number unchanged (decision N14-M277) |
+| T50503 | world_model_absent -> no_model | testing | v0 | slug rename, number unchanged (decision N14-M277) |
+| C53107 | reserved_name | cuprite | v0 | retired, no successor: every word may be the name of a thing on a board (quartzite 2.2) (decision N14-M277) |
+| Q25204 | angle_electrical_as_mechanical | quartzite | v0 | retired, no successor: 1.0 has one type of angles that go round, `rot2<u16>`; which angle it is says the name (decision N14-M277) |
+| Q25702 | group_add_group | quartzite | v0 | retired, no successor: the sum of two angles that go round is one (decision N14-M277) |
+| Q25703 | group_times_scalar | quartzite | v0 | retired, successor `R25214 angle_goes_round` (decision N14-M277) |
+| Q26503 | aw_kind_reserved | quartzite | v0 | retired, no successor: `PidCfg` has no such field, there is one way to hold the integral (decision N14-M277) |
+| Q26504 | aw_gain_out_of_range | quartzite | v0 | retired, successor `Q26201 require_refuted` (decision N14-M277) |
+| Q26505 | pid_limits_invalid | quartzite | v0 | retired, successor `Q26201 require_refuted` (decision N14-M277) |
+| Q26506 | rate_step_below_grid | quartzite | v0 | retired, successor `Q26201 require_refuted` (decision N14-M277) |
+| Q34005 | effect_fpu_in_interrupt_unsaved | quartzite | v0 | retired, no successor: a Cortex-M4F saves the registers of its floating point unit by itself, so a handler may use `f32` (decision N14-M277) |
+| Q34204 | loop_unbounded_in_lock | quartzite | v0 | retired, successor `Q34203 loop_without_bound` (decision N14-M277) |
+| Q34210 | release_cycle_unanchored | quartzite | v0 | retired, successor `Q34220 wait_no_wake_action` (decision N14-M277) |
+| Q34213 | loop_suspending_unbounded_in_budget | quartzite | v0 | retired, successor `Q34203 loop_without_bound` (decision N14-M277) |
+| Q34305 | wdt_kick_from_handler | quartzite | v0 | retired, successor `Q34304 watchdog_kick_in_program` (decision N14-M277) |
+| Q34406 | priority_levels_exhausted | quartzite | v0 | retired, no successor: levels that are too many are joined (10.4) (decision N14-M277) |
+| Q34705 | every_body_never_ends | quartzite | v0 | retired, successor `Q34203 loop_without_bound` (decision N14-M277) |
+| Q34715 | one_shot_holder_restartable | quartzite | v0 | retired, no successor: 1.0 has no `restart` (decision N14-M277) |
+| Q34802 | data_age_background_reader | quartzite | v0 | retired, no successor: the age is asked at every read, whoever reads (decision N14-M277) |
+| Q34805 | interarrival_unknown_event_task | quartzite | v0 | retired, no successor: the row is open, `starts_can_pile_up` (12.5) (decision N14-M277) |
+| Q43010 | linear_handle_live_at_exit | quartzite | v0 | retired, no successor: 1.0 has no `exit to` and no `shutdown`; a claim holds for the whole program (decision N14-M277) |
+| Q43011 | restart_drops_lend | quartzite | v0 | retired, no successor: 1.0 has no `restart`; a transfer that is left behind is `Q43007` (decision N14-M277) |
+| Q43020 | one_shot_paths_not_independent | quartzite | v0 | retired, no successor: a channel has one holder, and one store moves one pin (decision N14-M277) |
+| Q98003 | fp_instruction_without_fpu | quartzite | v0 | retired, no successor: a Cortex-M4F saves the registers of its floating point unit by itself, also around a C function (decision N14-M277) |
+| R20103 | angle_untyped | regolith | v0 | retired, no successor: an angle is written with its unit like every quantity, and a unit without a number is R20102 (decision N14-M277) |
+| R20202 | import_shadowed | regolith | v0 | retired, successor `R20203 duplicate_name` (decision N14-M277) |
+| R25210 | wire_int_arithmetic | regolith | v0 | retired, no successor: a number with an order of bytes is read as its number (decision N14-M277) |
+| R25211 | byte_order_store | regolith | v0 | retired, no successor: a store turns the bytes where the orders differ (decision N14-M277) |
+| T50101 | level_cannot_run | testing | v0 | retired, no successor: a test names no place; it runs on the simulated board, and `test bringup` on the real one (decision N14-M277) |
 
 ## Dropped, reserved, vacant and free
 

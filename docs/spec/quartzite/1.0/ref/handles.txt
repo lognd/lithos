@@ -1,0 +1,5265 @@
+Programs for chapter 7, each with what handles.py says of it. The form stands at the head of handles.py. A line `-- <line>:<column> not
+read` stands behind a program that another chapter refuses, from this place on handles.py does not read it.
+
+Only the codes that handles.py lists are given. Other chapters can have more to say: an empty `catch { }` drops an error (6.5), and a wait in
+a task needs a limit (11.7).
+
+The groups stand in the order in which a compiler learns the rules, and a program needs nothing of a later group:
+  core                    where a handle is and in which states: names, operations, calls, `if`, `match` of a number, loops
+  ways out                errors and `none`: `catch`, `match`, `try`; `return`, cleanups, what a header promises for each way out, what a
+                          block owns, and the edit of Q43103
+  limits                  waits, `within`, `cancelled`, functions that can be stopped, `pub`
+  lock and shared         shared objects, `lock`, queues
+  claims and run lines    claims, tasks, handlers, run lines, arrows, several states for a release
+  transfers               the copy hardware: memory that is gone, parts of a buffer, which transfer goes back, arrays of the stack
+== 1 core
+fn a(f: &mut Flash[Locked]) {
+    f.unlock();
+    f.lock();
+}
+== 2 core
+fn a(f: &mut Flash[Locked]) {
+    f.unlock();
+    f.unlock();
+    f.lock();
+}
+-- 3:5 Q43101
+== 3 core
+fn a(f: &mut Flash[Unlocked]) {
+    wipe(f, 3);
+    wipe(f, 8);
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 4 core
+fn a(f: &mut Flash[Locked]) {
+    wipe(f, 3);
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 2:5 Q43101
+== 5 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); }
+    f.lock();
+}
+== 6 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:5 Q43101
+== 7 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); } else { f.unlock(); }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 8 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { } else { f.unlock(); }
+    f.unlock();
+    f.lock();
+}
+-- 3:5 Q43101
+== 9 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    if k > 3 { f.lock(); } else if k > 2 { f.lock(); } else { }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 4:5 Q43101
+== 10 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    match k {
+        1 => { f.unlock(); },
+        2 | 3 => f.lock(),
+        _ => { f.unlock(); },
+    }
+    f.lock();
+}
+== 11 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    match k {
+        1 => { f.unlock(); },
+        2..=9 => { },
+        _ => { f.unlock(); },
+    }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 7:5 Q43101
+== 12 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        f.unlock();
+        f.lock();
+    }
+}
+== 13 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        f.unlock();
+    }
+    f.lock();
+}
+-- 3:9 Q43101
+== 14 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        f.lock();
+        f.unlock();
+    }
+    f.lock();
+}
+== 15 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        f.lock();
+        f.unlock();
+    }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 6:5 Q43101
+== 16 core
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    for i in 0..8 {
+        wipe(f, i);
+        if k > 3 { f.lock(); }
+    }
+    f.lock();
+    f.unlock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:9 Q43101
+== 17 core
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    for i in 0..8 {
+        wipe(f, i);
+        if k > 3 { f.lock(); break; }
+    }
+    f.lock();
+    f.unlock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 18 core
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    for i in 0..8 {
+        wipe(f, i);
+        if k > 3 { f.lock(); break; }
+    }
+    wipe(f, 3);
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 6:5 Q43101
+== 19 core
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    for i in 0..8 {
+        wipe(f, i);
+        if k > 3 { f.lock(); continue; }
+    }
+    f.lock();
+    f.unlock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:9 Q43101
+== 20 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    loop bound 9 {
+        if k > 3 { continue; }
+        f.unlock();
+        if k > 2 { f.lock(); continue; }
+        f.lock();
+    } orelse { }
+}
+== 21 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    loop bound 9 {
+        wipe(f, k);
+        if k > 3 { f.lock(); break; }
+    } orelse { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 22 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    while k > 3 bound 9 {
+        f.lock();
+        if k > 3 { f.unlock(); }
+    } orelse { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 6:16 Q43101
+== 23 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    loop {
+        wipe(f, k);
+        if k > 3 { f.lock(); break; }
+    }
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 24 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    loop bound 4 {
+        f.unlock();
+        if k > 3 { f.lock(); break; }
+        f.lock();
+    } orelse { }
+    f.unlock();
+    f.lock();
+}
+== 25 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    loop bound 4 {
+        f.lock();
+        if k > 3 { break; }
+        f.unlock();
+    } orelse { }
+    f.unlock();
+    f.lock();
+}
+-- 7:5 Q43101
+== 26 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); panic(.stop); }
+    f.unlock();
+    f.lock();
+}
+== 27 core
+fn open(f: &mut Flash[Locked -> Unlocked]);
+fn a(f: &mut Flash[Locked]) {
+    open(f);
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 28 core
+fn open(f: &mut Flash[Locked -> Unlocked]);
+fn a(f: &mut Flash[Locked]) {
+    open(f);
+    open(f);
+    f.lock();
+}
+-- 4:5 Q43101
+== 29 core
+fn some(f: &mut Flash[Locked -> _]);
+fn a(f: &mut Flash[Locked]) {
+    some(f);
+    f.lock();
+    some(f);
+    f.unlock();
+    f.lock();
+}
+-- 6:5 Q43101
+== 30 core
+fn both(f: &mut Flash);
+fn a(f: &mut Flash[Locked], k: u8) {
+    both(f);
+    f.unlock();
+    both(f);
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 31 core
+fn both(f: &mut Flash[Locked | Unlocked -> same]);
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); }
+    both(f);
+    f.unlock();
+    f.lock();
+}
+-- 5:5 Q43101
+== 32 core
+fn see(f: &Flash[Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked]) {
+    let n = see(f);
+    f.unlock();
+    let m = see(f);
+    f.lock();
+}
+-- 3:13 Q43101
+== 33 core
+fn see(f: &Flash[Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked]) {
+    f.unlock();
+    let m = see(f) + see(f);
+    f.lock();
+}
+== 34 core
+fn see(f: &Flash) -> u8;
+fn a(f: &Flash) -> u8 {
+    let m = see(f);
+    f.lock();
+    let n = see(f);
+}
+-- 4:5 Q43101
+== 35 core
+fn set(f: &mut Flash[_ -> Locked]);
+fn a(f: &Flash[Locked]) {
+    set(f);
+}
+-- 3:5 Q43101
+== 36 core
+fn see(f: &Flash[Unlocked]) -> bool;
+fn a(f: &mut Flash[Unlocked]) {
+    if see(f) { f.lock(); f.unlock(); }
+    while see(f) { f.lock(); }
+    f.unlock();
+}
+-- 4:11 Q43101
+-- 5:5 Q43101
+== 37 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if step(f) { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 38 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if step(f) { f.unlock(); }
+    f.lock();
+}
+-- 3:18 Q43101
+== 39 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 and step(f) { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:28 Q43101
+== 40 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 or step(f) { }
+    f.lock();
+}
+== 41 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if step(f) and k > 3 { }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 42 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let hot = k > 3 or not step(f);
+    f.unlock();
+    f.lock();
+}
+-- 4:5 Q43101
+== 43 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn look(n: u8);
+fn a(f: &mut Flash[Locked], k: u8) {
+    look(step(f) + 1);
+    f.unlock();
+    f.lock();
+}
+-- 5:5 Q43101
+== 44 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked], k: u8) {
+    match step(f) {
+        1 => f.lock(),
+        _ => f.lock(),
+    }
+    f.unlock();
+    f.lock();
+}
+== 45 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..step(f) {
+        wipe(f, i);
+    }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 46 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while step(f) {
+        wipe(f, 3);
+        f.lock();
+    }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 47 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while step(f) {
+        if k > 3 { continue; }
+        f.lock();
+    }
+    f.lock();
+}
+-- 3:11 Q43101
+== 48 core
+fn copy(a: &mut Flash[Locked], b: &mut Flash[Locked]);
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    copy(f, g);
+    copy(f, f);
+}
+-- 4:13 Q43006
+== 49 core
+fn both(a: &Flash[Locked], b: &Flash[Locked]);
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    both(f, g);
+    both(g, g);
+}
+== 50 core
+fn a(f: &mut Flash[Locked]) {
+    let g = f;
+    g.unlock();
+    g.lock();
+    let f = g;
+}
+== 51 core
+fn a(f: &mut Flash[Locked]) {
+    let g = f;
+    f.unlock();
+    let f = g;
+}
+-- 3:5 Q43005
+== 52 core
+fn a(f: &mut Flash[Locked]) {
+    let g = f;
+    let h = f;
+    let f = g;
+}
+-- 3:5 Q43005
+== 53 core
+fn a(f: &mut Flash[Locked]) {
+    let f = f;
+    f.unlock();
+    f.lock();
+}
+== 54 core
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    let f = g;
+}
+-- 2:9 Q43007
+== 55 core
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    let x = f;
+    let f = g;
+    let g = x;
+}
+-- 3:9 Q43105
+== 56 core
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    let x = f;
+    let y = g;
+    let f = x;
+    let g = y;
+}
+== 57 core
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked], k: u8) {
+    let x = f;
+    if k > 3 { let f = x; } else { let x = g; let g = x; let f = x; }
+}
+-- 3:40 Q43007
+== 58 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    let g = f;
+    if k > 3 { let f = g; }
+    f.unlock();
+    panic(.stop);
+}
+-- 4:5 Q43005
+== 59 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    let g = f;
+    while k > 3 { let f = g; let g = f; }
+    g.unlock();
+    panic(.stop);
+}
+== 60 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        let g = f;
+        g.unlock();
+        g.lock();
+        let f = g;
+    }
+}
+== 61 core
+fn a(f: &Flash[Locked]) {
+    let g = f;
+}
+-- 2:5 Q43101
+== 62 core
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: &mut Flash[Locked]) {
+    let f = mine(f);
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 63 core
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: &mut Flash[Locked]) {
+    let g = mine(f);
+    wipe(f, 3);
+    g.lock();
+    let f = g;
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 4:5 Q43005
+== 64 core
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: &mut Flash[Locked]) {
+    mine(f);
+    panic(.stop);
+}
+-- 3:5 Q43007
+== 65 core
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: &mut Flash[Locked]) {
+    _ = mine(f);
+    panic(.stop);
+}
+-- 3:9 Q43007
+== 66 core
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: &Flash[Locked]) {
+    let g = mine(f);
+}
+-- 3:13 Q43101
+== 67 core
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    let x = f;
+    let y = g;
+    let f = mine(y);
+}
+-- 5:9 Q43105
+== 68 core
+fn mine(f: Flash[Locked]) -> Flash;
+fn a(f: &mut Flash[Locked]) {
+    let f = mine(f);
+    f.unlock();
+    f.lock();
+}
+-- 4:5 Q43101
+== 69 core
+fn a(f: Flash[Locked]) {
+    f.unlock();
+    f.unlock();
+    panic(.stop);
+}
+-- 3:5 Q43101
+== 70 core
+fn a(f: Flash[Locked], k: u8) {
+    let g = f;
+    if k > 3 { g.unlock(); f.lock(); }
+    panic(.stop);
+}
+-- 3:28 Q43005
+== 71 core
+fn a(ch: &mut DmaChannel, dh: &mut DmaChannel) {
+    let x = ch;
+    let ch = dh;
+    let dh = x;
+}
+-- 3:9 Q43105
+== 72 core
+fn swap(a: &mut DmaChannel, b: &mut DmaChannel);
+fn a(ch: &mut DmaChannel, dh: &mut DmaChannel) {
+    swap(ch, dh);
+    swap(dh, ch);
+    swap(a: ch, b: dh);
+}
+== 73 core
+fn a(led: &mut Output, btn: &Input) {
+    led.set(btn.pressed());
+    led.set(not btn.asserted());
+}
+== 74 core
+fn a(led: &Output) {
+    led.set(true);
+}
+-- 2:5 Q43101
+== 75 core
+fn a(led: &mut Pin[Input]) {
+    led.set(true);
+}
+-- 2:5 Q43101
+== 76 core
+fn open(f: &mut Flash[Locked -> Unlocked]);
+fn shut(f: &mut Flash[_ -> Locked]);
+fn burn(f: &mut Flash[Unlocked -> Locked]);
+fn a(f: &mut Flash[Locked], k: u8) {
+    open(f);
+    if k > 3 { burn(f); }
+    open(f);
+    shut(f);
+}
+-- 7:5 Q43101
+== 77 core
+fn open(f: &mut Flash[Locked | Unlocked -> Unlocked]);
+fn shut(f: &mut Flash[_ -> Locked]);
+fn a(f: &mut Flash[Locked], k: u8) {
+    open(f);
+    if k > 3 { shut(f); }
+    open(f);
+    shut(f);
+}
+== 78 core
+fn stop() -> noreturn;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); stop(); }
+    f.unlock();
+    f.lock();
+}
+== 79 core
+fn open(f: &mut Flash[Locked | Unlocked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if (k > 3 and open(f)) or open(f) { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:41 Q43101
+== 80 core
+fn a(f: &mut Flash[Locked]) {
+    var n: u8 = 0;
+    n += 1;
+    n = n * 2;
+    let list = [1, 2, n];
+    for x in list { n = x; }
+    f.unlock();
+    f.lock();
+}
+== 81 core
+fn a(f: &mut Flash[Locked]) {
+    f.open();
+}
+-- 2:5 not read
+== 82 core
+fn a(f: &mut Flash[Locked]) {
+    g.lock();
+}
+-- 2:5 not read
+== 83 core
+fn a(f: &mut Flash[Locked]) {
+    while true { f.lock(); }
+    a(f);
+}
+-- 1:4 not read
+== 84 core
+fn a(f: &mut Flash[Locked -> Unlocked]) {
+    f.unlock();
+}
+== 85 core
+fn a(f: &mut Flash);
+fn b(f: &Flash[_]);
+fn c(f: &mut Flash[Locked | Unlocked -> same]);
+== 86 core
+fn a(f: &mut Flash[_ -> same], g: &mut Flash[Locked]) {
+    g.unlock();
+    g.lock();
+}
+== 87 core
+fn b(f: &mut Flash);
+fn a(f: &mut Flash[_ -> same]) {
+    b(f);
+}
+== 88 core
+fn a(f: Flash[Unlocked], g: &mut Flash[Locked]) {
+    let g = f;
+}
+-- 2:9 Q43007
+== 89 core
+fn half(u: Usart<Both>) -> Usart<Tx>;
+fn a(u: &mut Usart<Both>) {
+    let u = half(u);
+}
+-- 3:9 Q43105
+== 90 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        f.lock();
+        if k > 5 { f.unlock(); continue; }
+    }
+    f.unlock();
+    f.lock();
+}
+-- 6:5 Q43101
+== 91 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    loop {
+        if k > 5 { f.unlock(); break; }
+    }
+    f.unlock();
+    f.lock();
+}
+-- 5:5 Q43101
+== 92 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        f.unlock();
+        while k > 3 { if k > 5 { break; } }
+        f.lock();
+    }
+}
+== 93 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        while k > 3 { if k > 5 { f.unlock(); break; } }
+        f.unlock();
+        f.lock();
+    }
+}
+-- 4:9 Q43101
+== 94 core
+fn both(a: &mut Flash[Locked], b: &Flash[Locked], k: u8);
+fn a(f: &mut Flash[Locked]) {
+    both(f, f, 3);
+    f.unlock();
+}
+-- 3:13 Q43006
+== 95 core
+fn both(a: &DmaChannel, b: &DmaChannel);
+fn a(ch: &mut DmaChannel) {
+    both(b: ch, a: ch);
+}
+== 96 core
+fn a(f: &Flash) {
+    let g = f;
+    g.lock();
+}
+-- 2:5 Q43101
+== 97 core
+fn a(ch: &DmaChannel, k: u8) {
+    if k > 3 { let c = ch; }
+}
+-- 2:16 Q43101
+== 98 core
+fn a(f: &mut Flash[Locked], g: &mut Flash[Locked], k: u8) {
+    if k > 3 { let x = f; panic(.stop); }
+    if k > 4 { let y = g; let g = y; }
+}
+== 99 core
+fn a(f: &mut Flash[Locked]) {
+    let x = f;
+    x.unlock();
+    panic(.stop);
+}
+== 100 core
+fn a(f: &mut Flash[Locked]) {
+    f.unlock();
+    loop bound 3 { wipe(f, 3); } orelse { f.lock(); }
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 101 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 and step(f) { f.lock(); }
+    f.lock();
+}
+== 102 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn see(f: &Flash[Locked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if see(f) or step(f) or see(f) { }
+    f.lock();
+}
+-- 4:29 Q43101
+== 103 core
+fn mine(f: Flash[Locked]) -> Flash[Locked];
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 { let f = mine(f); }
+}
+== 104 core
+fn a(ch: &mut DmaChannel, dh: &mut DmaChannel, k: u8) {
+    if k > 3 { let x = ch; let y = dh; let dh = y; let ch = x; }
+}
+== 105 core
+fn mine(f: Flash[Locked]) -> noreturn;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { mine(f); }
+    f.unlock();
+    f.lock();
+}
+== 106 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let b = k > 3 and step(f);
+    f.lock();
+}
+== 107 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if (k > 3 and step(f)) or k > 5 { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:39 Q43101
+== 108 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 or step(f) { f.lock(); }
+    f.lock();
+}
+== 109 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 or step(f) { if k > 5 { continue; } f.lock(); }
+    f.lock();
+}
+-- 3:20 Q43101
+== 110 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn see(f: &Flash[Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 and step(f) and see(f) { }
+    f.lock();
+}
+-- 4:30 Q43101
+== 111 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let b = k > 3 and step(f);
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 4:5 Q43101
+== 112 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 or step(f) { }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:20 Q43101
+-- 4:5 Q43101
+== 113 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let n = if k > 3 { step(f) } else { 0 };
+    f.lock();
+    let m = if k > 3 { step(f) } else { 0 };
+    wipe(f, m);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 6:5 Q43101
+== 114 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let n = if step(f) { 1 } else { 0 };
+    f.unlock();
+    f.lock();
+}
+-- 4:5 Q43101
+== 115 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let n = if k > 3 { 1 } else { step(f) };
+    f.unlock();
+    f.lock();
+}
+-- 4:5 Q43101
+== 116 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let n = if k > 3 { step(f) } else if k > 2 { step(f) } else { 3 };
+    wipe(f, n);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 4:5 Q43101
+== 117 core
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        f.unlock();
+        let n = if k > 5 { 1 } else { break; };
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+-- 7:5 Q43101
+== 118 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked]) {
+    while step(f) bound 3 { f.lock(); } orelse { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 119 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked]) {
+    while step(f) bound 3 { f.lock(); } orelse { f.unlock(); }
+    f.lock();
+}
+-- 3:50 Q43101
+== 120 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked]) {
+    while step(f) bound 3 { f.lock(); } orelse { }
+    wipe(f, 3);
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+== 121 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 and step(f) bound 3 { f.lock(); } orelse { wipe(f, 3); }
+    f.lock();
+}
+fn wipe(f: &mut Flash[Unlocked], page: u8);
+-- 3:60 Q43101
+== 122 core
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked -> Unlocked]) {
+    while step(f) bound 3 { f.lock(); } orelse { }
+}
+== 123 core
+fn swap(a: &mut u16, b: &mut u16);
+fn a(k: u16) {
+    var n: u16 = k;
+    var m: u16 = 3;
+    swap(&mut n, &mut m);
+    swap(&mut n, &mut n);
+}
+-- 6:18 Q43006
+== 124 core
+fn add(a: &mut u16, b: &u16);
+fn a(x: &mut u16, y: &u16) {
+    add(x, y);
+    add(x, x);
+}
+-- 4:12 Q43006
+== 125 core
+fn less(a: &u16, b: &u16) -> bool;
+fn a(k: u16) {
+    let n = k + 1;
+    if less(&n, &n) { }
+}
+== 126 core
+fn add(a: &mut u16, b: u16);
+fn a(x: &mut u16, k: u16) {
+    var n: u16 = k;
+    add(&mut n, n);
+}
+== 127 core
+fn both(a: event, b: event);
+fn a(e: event) { both(e, e); }
+-- 2:26 Q43006
+== 128 core
+fn inc(x: &mut u16);
+fn a(k: u16) { inc(k); }
+-- 2:20 not read
+== 129 core
+fn mix(a: &mut u8, k: u8, b: &u8);
+fn a(k: u8) { var n: u8 = k; mix(&mut n, k, &n); }
+-- 2:45 Q43006
+== 130 ways out
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    f.erase(1) catch { f.lock(); };
+    f.erase(2) catch { };
+    f.lock();
+    f.unlock();
+}
+-- 3:5 Q43101
+== 131 ways out
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    f.erase(1) catch { f.lock(); f.unlock(); };
+    f.erase(2) catch { };
+}
+== 132 ways out
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    match f.erase(1) {
+        ok => { },
+        error.Failed => { f.lock(); },
+        error(e) => { },
+    }
+    f.lock();
+    f.unlock();
+}
+== 133 ways out
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    match f.erase(1) {
+        ok => { },
+        error.Failed => { f.lock(); },
+        error(e) => { },
+    }
+    f.erase(2) catch { };
+}
+-- 7:5 Q43101
+== 134 ways out
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    match f.erase(1) {
+        ok => { f.erase(2) catch { }; },
+        error(e) => { panic(.flash_dead); },
+    }
+    f.erase(3) catch { };
+}
+== 135 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    while k > 3 {
+        let g = f;
+        if k > 5 { continue; }
+        let f = g;
+    }
+}
+-- 4:20 Q43007
+== 136 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    let r = f.erase(3);
+    match r { ok => f.lock(), error(e) => { } }
+    f.lock();
+}
+== 137 ways out
+fn a(f: &mut Flash[Locked]) {
+    f.unlock();
+}
+-- 3:1 Q43103 + 2:5 defer f.lock();
+== 138 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    if k > 3 { return; }
+    f.lock();
+}
+-- 3:16 Q43103 + 2:5 defer f.lock();
+== 139 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { return; }
+    f.unlock();
+    f.lock();
+}
+== 140 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    try f.erase(3);
+    f.lock();
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 141 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    errdefer f.lock();
+    try f.erase(3);
+    f.lock();
+}
+== 142 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    try f.erase(3);
+    errdefer f.lock();
+    try f.write(0, 1);
+    f.lock();
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 143 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    defer f.lock();
+    try f.erase(3);
+    try f.write(0, 1);
+}
+== 144 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    errdefer f.lock();
+    try f.erase(3);
+}
+-- 5:1 Q43103 + 2:5 defer f.lock();
+== 145 ways out
+fn a(f: &mut Flash[Locked -> Unlocked]) -> void!FlashError {
+    f.unlock();
+    try f.erase(3);
+}
+-- 1:9 Q43104
+== 146 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Unlocked]) -> void!FlashError {
+    f.unlock();
+    try f.erase(3);
+}
+== 147 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError {
+    f.unlock();
+    try f.erase(3);
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 148 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError {
+    f.unlock();
+    errdefer f.lock();
+    try f.erase(3);
+}
+== 149 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on Failed -> Locked]) -> void!FlashError;
+-- 1:9 Q43104
+== 150 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on Failed -> Locked, on Protected -> _]) -> void!FlashError;
+== 151 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> ?u8!FlashError;
+-- 1:9 Q43104
+== 152 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error | none -> Locked]) -> ?u8!FlashError;
+== 153 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on none -> Locked]) -> ?u8;
+== 154 ways out
+fn a(f: &mut Flash[Locked -> Unlocked]) -> ?u8;
+-- 1:9 Q43104
+== 155 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on none -> Locked]) -> u8;
+-- 1:9 R20201
+== 156 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]);
+-- 1:9 R20201
+== 157 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on Lost -> Locked, on error -> Locked]) -> void!FlashError;
+-- 1:9 R20201
+== 158 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on Failed -> Locked, on Failed | Protected -> _]) -> void!FlashError;
+-- 1:9 R20203
+== 159 ways out
+fn a(f: &mut Flash[Locked | Unlocked]);
+-- 1:9 Q20323
+== 160 ways out
+fn a(f: &mut Flash[_]);
+-- 1:9 Q20323
+== 161 ways out
+fn a(f: &Flash[Locked -> Unlocked]);
+-- 1:9 Q20325
+== 162 ways out
+fn a(f: Flash[Locked -> Unlocked]);
+-- 1:9 Q20325
+== 163 ways out
+fn a(f: &mut Flash[Open]);
+-- 1:9 R20201
+== 164 ways out
+fn a(f: &mut Flash[Locked -> Open]);
+-- 1:9 R20201
+== 165 ways out
+fn a(f: Flash[Locked]) -> Flash[Open];
+-- 1:27 R20201
+== 166 ways out
+fn a(f: &mut Flash[Locked | Unlocked -> Locked]);
+fn b(f: &mut Flash[Locked -> Running]);
+-- 2:9 R20201
+== 167 ways out
+fn a(f: &mut Flash, k: u8) {
+    if k > 3 { f.lock(); }
+}
+-- 3:1 Q43103
+== 168 ways out
+fn a(f: &mut Flash[_ -> same]) {
+    f.lock();
+    f.unlock();
+}
+-- 4:1 Q43103
+== 169 ways out
+fn b(f: &mut Flash[_ -> Locked]);
+fn a(f: &mut Flash[_ -> same]) {
+    b(f);
+}
+-- 4:1 Q43103
+== 170 ways out
+fn b(f: &mut Flash[_ -> same, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[_ -> same, on error -> Locked]) -> void!FlashError {
+    try b(f);
+}
+== 171 ways out
+fn b(f: &mut Flash[_ -> same, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[_ -> same, on error -> same]) -> void!FlashError {
+    try b(f);
+}
+-- 3:5 Q43103
+== 172 ways out
+fn b(f: &mut Flash[_ -> same, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[_ -> same, on error -> same], g: &mut Flash[_ -> same, on error -> _]) -> void!FlashError {
+    try b(g);
+    try b(f);
+}
+-- 4:5 Q43103
+== 173 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) {
+    b(f) catch { return; };
+    f.lock();
+}
+== 174 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> _]) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) {
+    b(f) catch { return; };
+    f.lock();
+}
+-- 3:18 Q43103
+== 175 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) {
+    b(f) catch { };
+    f.erase(3) catch { };
+    f.lock();
+}
+-- 4:5 Q43101
+== 176 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on Failed -> Locked, on error -> Unlocked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) {
+    match b(f) {
+        ok => { f.lock(); },
+        error.Failed => { },
+        error(e) => { f.lock(); },
+    }
+}
+== 177 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on Failed -> Locked, on error -> Unlocked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) {
+    match b(f) {
+        ok => { f.lock(); },
+        error.Failed => { f.lock(); },
+        error.Protected => { },
+    }
+}
+-- 8:1 Q43103
+== 178 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) {
+    match b(f) {
+        ok => { f.erase(3) catch { }; f.lock(); },
+        _ => { f.unlock(); f.lock(); },
+    }
+}
+== 179 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Locked]) -> ?u8;
+fn a(f: &mut Flash[Locked], k: u8) -> u8 {
+    let n = b(f) orelse return 0;
+    f.lock();
+    return n;
+}
+== 180 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Unlocked]) -> ?u8;
+fn a(f: &mut Flash[Locked], k: u8) -> u8 {
+    let n = b(f) orelse return 0;
+    f.lock();
+    return n;
+}
+-- 3:25 Q43103
+== 181 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Unlocked]) -> ?u8;
+fn a(f: &mut Flash[Locked], k: u8) -> ?u8 {
+    errdefer f.lock();
+    let n = try b(f);
+    f.lock();
+    return n;
+}
+-- 4:13 Q43103
+== 182 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Unlocked]) -> ?u8;
+fn a(f: &mut Flash[Locked], k: u8) -> ?u8 {
+    defer f.lock();
+    let n = try b(f);
+    return n;
+}
+== 183 ways out
+fn a(f: &mut Flash[Locked -> Locked, on none -> Unlocked], k: u8) -> ?u8 {
+    f.unlock();
+    if k > 3 { return none; }
+    f.lock();
+    return k;
+}
+== 184 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> ?u8 {
+    f.unlock();
+    if k > 3 { return none; }
+    f.lock();
+    return k;
+}
+-- 3:16 Q43103 + 2:5 defer f.lock();
+== 185 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> void!FlashError {
+    f.unlock();
+    if k > 3 { return error.Failed; }
+    f.lock();
+}
+-- 3:16 Q43103 + 2:5 errdefer f.lock();
+== 186 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> _]) -> void!FlashError {
+    f.unlock();
+    return f.erase(3);
+}
+== 187 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError {
+    f.unlock();
+    return f.erase(3);
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 188 ways out
+fn b(f: &mut Flash[Locked -> Locked, on error -> Unlocked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    return b(f);
+}
+-- 3:5 Q43103
+== 189 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    let r = f.erase(3);
+    f.lock();
+    return r;
+}
+== 190 ways out
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    f.unlock();
+    let r = f.erase(3);
+    try r;
+    f.lock();
+}
+-- 4:5 Q43103 + 2:5 errdefer f.lock();
+== 191 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    let r = b(f);
+    f.erase(3) catch { };
+    f.lock();
+}
+-- 4:5 Q43101
+== 192 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    b(f);
+    f.lock();
+}
+== 193 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    _ = b(f);
+}
+-- 4:1 Q43103
+== 194 ways out
+fn b(f: &mut Flash[Locked]) -> u8!FlashError;
+fn a(f: &mut Flash[Locked]) -> u8!FlashError {
+    f.unlock();
+    f.lock();
+    let n = 1 + (try b(f));
+    f.unlock();
+    defer f.lock();
+    return n + (try b(f));
+}
+-- 8:21 Q43101
+== 195 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    defer f.lock();
+    for i in 0..8 {
+        f.erase(i) catch { return; };
+        if k > 3 { return; }
+    }
+}
+== 196 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    for i in 0..8 {
+        defer f.lock();
+        if k > 3 { break; }
+        f.unlock();
+    }
+    f.lock();
+}
+-- 6:9 Q43101
+== 197 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        f.unlock();
+        defer f.lock();
+        if k > 3 { continue; }
+        f.erase(i) catch { };
+    }
+}
+== 198 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        f.unlock();
+        defer f.lock();
+        if k > 3 { break; }
+        f.erase(i) catch { };
+    }
+    f.unlock();
+    f.lock();
+}
+== 199 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        f.unlock();
+        errdefer f.lock();
+        if k > 3 { break; }
+        f.lock();
+    }
+}
+-- 8:1 Q43103 + 3:9 defer f.lock();
+== 200 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { defer f.lock(); f.unlock(); }
+    f.unlock();
+    f.lock();
+}
+== 201 ways out
+fn a(f: &mut Flash[Locked -> Unlocked]) {
+    defer f.unlock();
+    defer f.lock();
+    f.unlock();
+}
+== 202 ways out
+fn a(f: &mut Flash[Locked -> Unlocked]) {
+    defer f.lock();
+    defer f.unlock();
+}
+-- 4:1 Q43103
+== 203 ways out
+fn a(f: &mut Flash[Locked]) {
+    defer f.lock();
+    defer f.erase(3) catch { };
+    f.unlock();
+}
+== 204 ways out
+fn a(f: &mut Flash[Locked]) {
+    defer f.erase(3) catch { };
+    defer f.lock();
+    f.unlock();
+}
+-- 2:11 Q43101
+== 205 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    defer f.lock();
+    if k > 3 { defer f.unlock(); return; }
+    f.unlock();
+}
+== 206 ways out
+fn a(f: &mut Flash[Locked -> Unlocked], k: u8) {
+    defer f.unlock();
+    if k > 3 { defer f.unlock(); return; }
+}
+-- 2:11 Q43101
+== 207 ways out
+fn a(f: &mut Flash[Locked -> Locked, on error -> Unlocked]) -> void!FlashError {
+    f.unlock();
+    errdefer f.unlock();
+    errdefer f.lock();
+    try f.erase(3);
+    f.lock();
+}
+== 208 ways out
+fn a(f: &mut Flash[Locked -> Locked, on error -> Unlocked], k: u8) -> void!FlashError {
+    errdefer f.unlock();
+    if k > 3 { errdefer f.lock(); return error.Failed; }
+}
+== 209 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> void!FlashError {
+    f.unlock();
+    defer { if k > 3 { f.lock(); } }
+    f.erase(3) catch { };
+}
+-- 5:1 Q43103 + 2:5 defer f.lock();
+== 210 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> void!FlashError {
+    f.unlock();
+    defer { f.erase(3) catch { }; f.lock(); }
+    try f.erase(4);
+}
+== 211 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> void!FlashError {
+    f.unlock();
+    defer { try f.erase(3); }
+    f.lock();
+}
+-- 3:13 R25816
+-- 3:17 Q43101
+== 212 ways out
+fn a(k: u8) {
+    defer { return; }
+}
+-- 2:13 R25816
+== 213 ways out
+fn a(k: u8) {
+    while k > 3 { defer { break; } }
+}
+-- 2:27 R25816
+== 214 ways out
+fn a(k: u8) {
+    defer { while k > 3 { if k > 4 { break; } continue; } }
+}
+== 215 ways out
+fn a(k: u8) {
+    defer { for i in 0..8 { if k > 4 { return; } } }
+}
+-- 2:40 R25816
+== 216 ways out
+fn a(k: u8) {
+    if k > 3 { return; }
+    errdefer { return; }
+}
+-- 3:16 R25816
+== 217 ways out
+fn a(k: u8) {
+    panic(.stop);
+    defer { return; }
+}
+-- 3:13 R25816
+== 218 ways out
+fn a(f: Flash[Locked]) {
+    f.unlock();
+}
+-- 3:1 Q43007
+== 219 ways out
+fn a(f: Flash[Locked]) -> Flash[Locked] {
+    f.unlock();
+    f.erase(3) catch { };
+    f.lock();
+    return f;
+}
+== 220 ways out
+fn a(f: Flash[Locked]) -> Flash[Locked] {
+    f.unlock();
+    return f;
+}
+-- 3:5 Q43103
+== 221 ways out
+fn a(f: Flash[Locked]) -> Flash {
+    f.unlock();
+    return f;
+}
+== 222 ways out
+fn a(f: Flash[Locked], k: u8) -> Flash[Locked | Unlocked] {
+    if k > 3 { return f; }
+    f.unlock();
+    return f;
+}
+== 223 ways out
+fn b(f: Flash[Locked]) -> Flash[Unlocked];
+fn a(f: Flash[Locked]) -> Flash[Unlocked] {
+    return b(f);
+}
+== 224 ways out
+fn b(f: Flash[Locked]) -> Flash;
+fn a(f: Flash[Locked]) -> Flash[Unlocked] {
+    return b(f);
+}
+-- 3:5 Q43103
+== 225 ways out
+fn a(f: Flash[Unlocked]) -> Flash[Unlocked]!FlashError {
+    try f.erase(3);
+    return f;
+}
+-- 2:5 Q43008
+== 226 ways out
+fn a(f: Flash[Unlocked]) -> Flash[Unlocked]!FlashError {
+    f.erase(3) catch { };
+    return f;
+}
+== 227 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    let g = f;
+    if k > 3 { return; }
+    let f = g;
+}
+-- 3:16 Q43007
+== 228 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    let g = f;
+    defer { let f = g; }
+    if k > 3 { return; }
+    g.unlock();
+    g.lock();
+}
+== 229 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 {
+        let g = f;
+    }
+}
+-- 4:5 Q43007
+== 230 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    let g = f;
+    if k > 3 { let h = g; }
+    let f = g;
+}
+-- 3:27 Q43007
+== 231 ways out
+fn b(f: &mut Flash[Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    let g = f;
+    try b(&mut g);
+    let f = g;
+}
+-- 4:5 Q43008
+== 232 ways out
+fn b(f: &mut Flash[Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    let g = f;
+    errdefer { let f = g; }
+    try b(&mut g);
+    let f = g;
+}
+== 233 ways out
+fn b(f: &mut Flash[Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    let g = f;
+    errdefer { let f = g; }
+    try b(&mut g);
+    let f = g;
+    try b(f);
+}
+-- 4:16 Q43005
+== 234 ways out
+fn a(ch: &mut DmaChannel, k: u8) {
+    let x = ch;
+    if k > 3 { let ch = x; return; }
+    let ch = x;
+}
+== 235 ways out
+fn b(f: &mut Flash[Locked]) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked -> Locked, on error -> Unlocked, on none -> Locked]) -> ?u8!FlashError {
+    errdefer f.unlock();
+    let n = try b(f);
+    return n;
+}
+== 236 ways out
+fn b(f: &mut Flash[Locked]) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked -> Locked, on error -> Unlocked, on none -> Unlocked]) -> ?u8!FlashError {
+    errdefer f.unlock();
+    let n = try b(f);
+    return n;
+}
+-- 4:13 Q43103
+== 237 ways out
+fn some(a: ?Flash);
+-- 1:12 Q20001
+== 238 ways out
+fn some(a: [2]Flash);
+-- 1:12 Q20001
+== 239 ways out
+fn some(a: queue<Flash, 4>);
+-- 1:12 Q20001
+== 240 ways out
+fn some(a: Flash) -> ?Flash;
+-- 1:22 Q20001
+== 241 ways out
+fn a(f: Flash[Locked], g: Flash[Locked], k: u8) {
+    let x = match k { 1 => f, _ => g };
+}
+-- 2:28 Q20001
+== 242 ways out
+fn get(ch: DmaChannel, dh: DmaChannel) -> DmaChannel {
+    return ch;
+}
+-- 2:5 Q43007
+== 243 ways out
+fn a(f: &mut Flash[Unlocked], k: u8) {
+    loop bound 8 {
+        f.erase(k) catch { f.lock(); continue; };
+    } orelse { }
+}
+-- 3:9 Q43101
+-- 5:1 Q43103 + 3:28 defer f.unlock();
+== 244 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        f.unlock();
+        f.erase(i) catch { continue; };
+        f.lock();
+    }
+}
+-- 3:9 Q43101
+-- 7:1 Q43103 + 3:9 defer f.lock();
+== 245 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    for i in 0..8 {
+        f.unlock();
+        f.erase(i) catch { break; };
+        f.lock();
+    }
+}
+-- 7:1 Q43103 + 3:9 defer f.lock();
+== 246 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on none -> Unlocked], k: u8) -> ?void {
+    f.unlock();
+    errdefer f.lock();
+    if k > 3 { return none; }
+}
+== 247 ways out
+fn b(k: u8) -> ?u8;
+fn a(f: &mut Flash[Locked -> Locked, on none -> Locked], k: u8) -> ?u8 {
+    f.unlock();
+    errdefer f.lock();
+    let n = try b(k);
+    f.lock();
+    return n;
+}
+-- 5:13 Q43103 + 3:5 defer f.lock();
+== 248 ways out
+fn b(k: u8) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked -> Unlocked, on none -> Unlocked, on error -> Locked], k: u8) -> ?u8!FlashError {
+    f.unlock();
+    errdefer f.lock();
+    return b(k);
+}
+== 249 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Unlocked], k: u8) -> void!FlashError {
+    errdefer f.unlock();
+    if k > 3 { errdefer f.lock(); f.unlock(); try f.erase(3); }
+    f.lock();
+    f.unlock();
+}
+== 250 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    defer { f.erase(3) catch { }; f.lock(); }
+    if k > 3 { f.lock(); defer f.unlock(); return; }
+}
+== 251 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    defer f.lock();
+    while k > 3 { defer f.erase(3) catch { }; if k > 5 { return; } }
+}
+== 252 ways out
+fn both(a: Flash[Locked], b: &mut Flash[Locked]) -> Flash[Locked];
+fn a(f: Flash[Locked]) -> Flash[Locked] {
+    return both(f, &mut f);
+}
+-- 3:20 Q43006
+== 253 ways out
+fn a(f: &Flash[Locked]) -> Flash[Locked] {
+    return f;
+}
+-- 2:5 Q43101
+== 254 ways out
+fn b(f: &mut Flash[Locked -> Locked, on error -> Unlocked, on none -> Locked]) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    match b(f) { none => { f.unlock(); f.lock(); }, ok(v) => { }, error(e) => { f.lock(); } }
+}
+== 255 ways out
+fn b(f: &mut Flash[Locked -> Locked, on error -> Unlocked]) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    match b(f) { none => { f.erase(3) catch { }; }, ok(v) => { }, error(e) => { } }
+    f.lock();
+}
+-- 1:9 Q43104
+-- 3:28 Q43101
+== 256 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    loop bound 3 { f.unlock(); if k > 3 { f.lock(); return; } f.lock(); } orelse { }
+    f.lock();
+}
+== 257 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    loop bound 3 { if k > 3 { f.lock(); return; } } orelse { }
+}
+-- 4:1 Q43103 + 2:5 defer f.lock();
+== 258 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    while k > 3 bound 3 { } orelse { f.lock(); }
+}
+-- 4:1 Q43103 + 2:5 defer f.lock();
+== 259 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    loop { if k > 3 { f.lock(); return; } }
+}
+== 260 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 and step(f) { }
+}
+-- 4:1 Q43103
+== 261 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked]) {
+    if step(f) { f.lock(); }
+}
+-- 4:1 Q43103
+== 262 ways out
+fn a(f: Flash[Locked | Unlocked]) -> Flash[Locked] {
+    return f;
+}
+-- 2:5 Q43103
+== 263 ways out
+fn a(f: Flash) -> Flash[Locked] {
+    f.lock();
+    return f;
+}
+== 264 ways out
+fn a(f: Flash, k: u8) -> Flash[Locked] {
+    if k > 3 { f.lock(); }
+    return f;
+}
+-- 3:5 Q43103
+== 265 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Locked]) -> ?u8;
+fn a(f: &mut Flash[Locked]) {
+    let v = b(f);
+    let w = v orelse return;
+    f.lock();
+}
+-- 4:22 Q43103
+== 266 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Locked]) -> ?u8;
+fn a(f: &mut Flash[Locked]) {
+    let v = b(f);
+    f.lock();
+    let w = v orelse return;
+}
+== 267 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> _]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) -> void!FlashError {
+    let v = b(f);
+    f.erase(3) catch { };
+    f.lock();
+    return v;
+}
+-- 4:5 Q43101
+== 268 ways out
+fn a(k: u8) {
+    for i in 0..8 { errdefer { if k > 3 { continue; } } }
+}
+-- 2:43 R25816
+== 269 ways out
+fn a(k: u8) {
+    loop bound 8 { defer { loop bound 3 { break; } orelse { } if k > 3 { break; } } } orelse { }
+}
+-- 2:74 R25816
+== 270 ways out
+fn a(f: &mut Flash[Unlocked]) {
+    while true { defer f.erase(3) catch break; }
+}
+-- 2:41 R25816
+== 271 ways out
+fn a(k: u8) {
+    for i in 0..8 { defer { match k { 1 => { break; }, _ => continue } } }
+}
+-- 2:46 R25816
+-- 2:61 R25816
+== 272 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on Failed -> Unlocked, on error -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    match b(f) { error.Failed => { f.erase(3) catch { }; }, ok => { }, error(e) => { f.unlock(); } }
+    f.lock();
+}
+== 273 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked, on Failed -> Unlocked], k: u8) -> void!FlashError {
+    f.unlock();
+    if k > 3 { return error.Failed; }
+    errdefer f.lock();
+    return error.Protected;
+}
+== 274 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked, on Failed -> Unlocked], k: u8) -> void!FlashError {
+    f.unlock();
+    try f.erase(3);
+}
+-- 3:5 Q43103
+== 275 ways out
+fn mine(f: Flash[Locked], k: u8) -> Flash[Locked];
+fn a(f: Flash[Locked], g: &mut Flash[Locked]) -> Flash[Locked] {
+    let x = g;
+    let g = mine(x, 3);
+    return mine(f, 4);
+}
+== 276 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Unlocked]) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    match b(f) { none => { f.unlock(); }, _ => { } }
+    f.lock();
+}
+-- 1:9 Q43104
+-- 3:28 Q43101
+== 277 ways out
+fn b(f: &mut Flash[Locked -> Locked, on error -> Locked], k: u8) -> ?void!FlashError {
+    f.unlock();
+    if k > 3 { return none; }
+    f.lock();
+}
+-- 1:9 Q43104
+== 278 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    let r = b(f);
+    f.erase(3) catch { };
+    f.lock();
+}
+-- 1:9 Q43104
+-- 4:5 Q43101
+== 279 ways out
+fn keep(f: Flash[Locked]);
+fn a(f: &mut Flash[Locked], k: u8) {
+    keep(f);
+}
+-- 4:1 Q43103
+== 280 ways out
+fn keep(f: Flash[Locked]);
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 { keep(f); return; }
+    if k > 4 { keep(f); }
+}
+-- 3:25 Q43103
+-- 5:1 Q43103
+== 281 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    loop bound 3 { if k > 3 { break; } } orelse { f.lock(); return; }
+    f.erase(3) catch { };
+    f.lock();
+}
+== 282 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    loop bound 3 { if k > 3 { break; } } orelse { return; }
+    f.lock();
+}
+-- 3:51 Q43103 + 2:5 defer f.lock();
+== 283 ways out
+fn b(f: Flash[Unlocked]) -> Flash[_];
+fn a(f: Flash[Unlocked]) -> Flash[Unlocked] {
+    return b(f);
+}
+-- 3:5 Q43103
+== 284 ways out
+fn a(f: Flash[Unlocked]) -> Flash[Unlocked] {
+    shut(&mut f);
+    return f;
+}
+fn shut(f: &mut Flash[_ -> Locked]);
+-- 3:5 Q43103
+== 285 ways out
+fn b(f: &mut Flash[Locked -> Unlocked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    b(f) catch { f.erase(3) catch { }; };
+    f.lock();
+}
+-- 1:9 Q43104
+-- 3:18 Q43101
+== 286 ways out
+fn b(f: &mut Flash[Locked -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    b(f) catch { return; };
+}
+-- 1:9 Q43104
+-- 3:18 Q43103
+== 287 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on Failed -> Unlocked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    match b(f) { error.Failed => { f.erase(3) catch { }; }, _ => { f.erase(4) catch { }; } }
+    f.lock();
+}
+-- 1:9 Q43104
+-- 3:68 Q43101
+== 288 ways out
+fn b(f: &mut Flash[Locked -> Locked]) -> ?u8;
+fn a(f: &mut Flash[Locked]) {
+    let v = b(f) orelse 0;
+}
+-- 1:9 Q43104
+-- 4:1 Q43103
+== 289 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> Unlocked, on Protected -> Locked]) -> void!FlashError;
+fn a(f: &mut Flash[Locked]) {
+    b(f) catch { };
+    f.erase(3) catch { };
+    f.lock();
+}
+-- 4:5 Q43101
+== 290 ways out
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked, on Failed -> Unlocked], k: u8) -> void!FlashError {
+    f.unlock();
+    if k > 3 { return error.Failed; }
+}
+== 291 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked], k: u8) {
+    if k > 3 and step(f) { f.lock(); return; }
+    f.lock();
+}
+== 292 ways out
+fn a(f: &mut Flash[Locked], k: u8) {
+    f.unlock();
+    let n = if k > 3 { 1 } else { return; };
+    f.lock();
+}
+-- 3:35 Q43103 + 2:5 defer f.lock();
+== 293 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> u8 {
+    f.unlock();
+    defer f.lock();
+    return if k > 3 { 1 } else if k > 2 { return 2; } else { 3 };
+}
+== 294 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> u8;
+fn a(f: &mut Flash[Locked], k: u8) {
+    let n = match k { 1 => step(f), 2 => return, _ => 0 };
+    f.unlock();
+    f.lock();
+}
+-- 4:5 Q43101
+== 295 ways out
+fn a(f: Flash[Locked], g: Flash[Locked], k: u8) {
+    let x = if k > 3 { f } else { g };
+}
+-- 2:24 Q20001
+== 296 ways out
+fn a(f: &mut Flash[Locked], k: u8) -> u8 {
+    f.unlock();
+    let n = if k > 3 { 1 } else { return 2; };
+    f.lock();
+    return n;
+}
+-- 3:35 Q43103 + 2:5 defer f.lock();
+== 297 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on none -> Locked]) -> ?u8;
+fn a(f: &mut Flash[Locked -> Unlocked, on none -> Unlocked]) -> ?u8 {
+    return b(f);
+}
+-- 3:5 Q43103
+== 298 ways out
+fn b(f: &mut Flash[Locked -> Unlocked, on error -> _]) -> void!FlashError;
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError {
+    errdefer f.lock();
+    return b(f);
+}
+== 299 ways out
+fn b(k: u8) -> ?u8!FlashError;
+fn a(f: &mut Flash[Locked -> Unlocked, on error | none -> Locked], k: u8) -> ?u8!FlashError {
+    f.unlock();
+    errdefer f.lock();
+    return b(k);
+}
+-- 5:5 Q43103
+== 300 ways out
+fn b(k: u8) -> void!FlashError;
+fn a(f: &mut Flash[Locked], k: u8) -> void!FlashError {
+    let g = f;
+    if k > 3 { return b(k); }
+    let f = g;
+}
+-- 4:16 Q43007
+== 301 ways out
+fn b(k: u8) -> void!FlashError;
+fn a(f: &mut Flash[Locked -> Locked, on error -> Unlocked], k: u8) -> void!FlashError {
+    f.unlock();
+    defer { if k > 3 { f.lock(); } else { f.lock(); } }
+    return b(k);
+}
+-- 5:5 Q43103
+== 302 ways out
+fn both(a: Flash[Locked], b: Flash[Locked]) -> Flash[Locked];
+fn a(f: Flash[Locked]) -> Flash[Locked] {
+    return both(f, f);
+}
+-- 3:20 Q43006
+== 303 ways out
+fn a(f: &mut Flash[Locked, on error -> Unlocked]) -> void!FlashError;
+-- 1:26 not read
+== 304 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked]) {
+    while step(f) bound 3 { f.lock(); } orelse { f.lock(); return; }
+    f.lock();
+}
+== 305 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn a(f: &mut Flash[Locked]) {
+    while step(f) bound 3 { f.lock(); } orelse { return; }
+    f.lock();
+}
+-- 3:50 Q43103
+== 306 ways out
+fn step(f: &mut Flash[Locked -> Unlocked]) -> bool;
+fn burn(f: &mut Flash[Unlocked -> Locked]);
+fn a(f: &mut Flash[Locked]) {
+    while step(f) bound 3 { f.lock(); } orelse { burn(f); return; }
+    burn(f);
+}
+== 307 ways out
+fn save(f: &mut Flash[Locked], page: u16, v: u8) -> void!FlashError {
+    f.unlock();
+    defer f.lock();
+    loop bound 3 {
+        match f.erase(page) {
+            ok => { return f.write(0, v); },
+            error(e) => { },
+        }
+    } orelse { return error.Failed; }
+}
+== 308 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+== 309 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    a(f, go) within 5ms catch { };
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 310 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    errdefer f.lock();
+    await go;
+    f.lock();
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    a(f, go) within 5ms catch { };
+}
+== 311 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    a(f, go);
+}
+fn c(f: &mut Flash[Locked], go: event) {
+    within 5ms { b(f, go); }
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 312 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms { f.unlock(); f.lock(); }
+    a(f, go);
+}
+== 313 limits
+pub fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 314 limits
+pub fn a(f: &mut Flash[Locked -> Unlocked], go: event) {
+    f.unlock();
+    await go;
+}
+-- 1:13 Q43104
+== 315 limits
+pub fn a(f: &mut Flash[Locked -> Unlocked, on cancelled -> Unlocked], go: event) {
+    f.unlock();
+    await go;
+}
+== 316 limits
+pub fn a(f: &mut Flash[Locked -> Unlocked]) {
+    f.unlock();
+    f.erase(3) catch { };
+}
+== 317 limits
+fn a(f: &mut Flash[Locked -> Unlocked], go: event) {
+    f.unlock();
+    await go;
+}
+== 318 limits
+fn a(f: &mut Flash[Locked -> Unlocked], go: event) {
+    f.unlock();
+    await go;
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    a(f, go) within 5ms catch { };
+    f.lock();
+}
+-- 1:9 Q43104
+== 319 limits
+fn a(f: &mut Flash[Locked -> Unlocked]) waits;
+-- 1:9 Q43104
+== 320 limits
+fn a(f: &mut Flash[Locked -> Unlocked]);
+fn b(f: &mut Flash[Locked -> Unlocked]) waits to its end;
+fn c(f: &mut Flash[Locked -> Unlocked, on cancelled -> _]) waits;
+== 321 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on cancelled -> Locked]);
+-- 1:9 R20201
+== 322 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on cancelled -> Locked]) waits to its end;
+-- 1:9 R20201
+== 323 limits
+fn a(f: &mut Flash[Unlocked -> Unlocked, on error | cancelled -> _]) -> void!FlashError {
+    try f.erase(3);
+}
+-- 1:9 R20201
+== 324 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked]) -> void!FlashError waits;
+-- 1:9 Q43104
+== 325 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on error | cancelled -> Locked]) -> void!FlashError waits;
+fn b(f: &mut Flash[Locked]) {
+    a(f) within 5ms catch { return; };
+    f.lock();
+}
+== 326 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked, on cancelled -> Unlocked]) -> void!FlashError waits;
+fn b(f: &mut Flash[Locked]) {
+    a(f) within 5ms catch { return; };
+    f.lock();
+}
+-- 3:29 Q43103
+== 327 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked, on cancelled -> Unlocked]) -> void!FlashError waits;
+fn b(f: &mut Flash[Locked]) {
+    match (a(f) within 5ms) {
+        ok => { },
+        error.Timeout => { f.erase(3) catch { }; },
+        error(e) => { f.unlock(); },
+    }
+    f.lock();
+}
+== 328 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on error -> Locked, on cancelled -> Unlocked]) -> void!FlashError waits;
+fn b(f: &mut Flash[Locked]) {
+    match (a(f) within 5ms) {
+        ok => { },
+        error(e) => { f.erase(3) catch { }; },
+    }
+    f.lock();
+}
+-- 5:23 Q43101
+== 329 limits
+fn a(f: &mut Flash[Locked -> Unlocked, on cancelled -> Locked]) waits;
+fn b(f: &mut Flash[Locked]) {
+    a(f) within 5ms catch { };
+    f.erase(3) catch { };
+    f.lock();
+}
+-- 4:5 Q43101
+== 330 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        f.unlock();
+        await go;
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+-- 7:5 Q43101
+== 331 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        f.unlock();
+        errdefer f.lock();
+        await go;
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+== 332 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        f.unlock();
+        await go;
+        f.lock();
+    } catch { f.lock(); }
+    f.unlock();
+    f.lock();
+}
+== 333 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        await go;
+        f.unlock();
+    } catch { f.erase(3) catch { }; }
+    f.lock();
+}
+-- 5:15 Q43101
+== 334 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        f.unlock();
+        f.erase(3) catch { };
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+== 335 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    within 5ms { await go; f.lock(); return; }
+    f.erase(3) catch { };
+    f.lock();
+}
+== 336 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 200ms {
+        f.unlock();
+        within 5ms { await go; }
+        f.erase(3) catch { };
+        f.lock();
+    }
+}
+-- 8:1 Q43103 + 3:9 defer f.lock();
+== 337 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 200ms {
+        f.unlock();
+        defer f.lock();
+        within 5ms { await go; }
+        f.erase(3) catch { };
+    }
+}
+== 338 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    within 200ms {
+        within 5ms { await go; } catch { f.lock(); return; }
+        f.erase(3) catch { };
+    } catch { f.erase(3) catch { }; }
+    f.lock();
+}
+== 339 limits
+fn b(f: &mut Flash[Locked]) {
+    f.unlock();
+    sleep(5ms);
+    f.lock();
+}
+fn c(f: &mut Flash[Locked]) {
+    b(f) within 2ms catch { };
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 340 limits
+fn b(f: &mut Flash[Locked], tx: &mut Usart<Tx>) {
+    f.unlock();
+    tx.print("x\n");
+    f.lock();
+}
+fn c(f: &mut Flash[Locked], tx: &mut Usart<Tx>) {
+    b(f, tx) within 2ms catch { };
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 341 limits
+fn b(f: &mut Flash[Locked]) {
+    f.unlock();
+    defer { f.erase(3) catch { }; f.lock(); }
+}
+fn c(f: &mut Flash[Locked]) {
+    b(f) within 200ms catch { };
+}
+== 342 limits
+fn b(f: &mut Flash[Locked -> Unlocked], go: event) {
+    f.unlock();
+    defer { await go within 5ms catch { }; }
+}
+fn c(f: &mut Flash[Locked], go: event) {
+    b(f, go) within 200ms catch { };
+    f.lock();
+}
+== 343 limits
+fn w(go: event) waits;
+fn b(f: &mut Flash[Locked -> Unlocked], go: event) {
+    f.unlock();
+    defer { w(go); }
+}
+fn c(f: &mut Flash[Locked], go: event) {
+    b(f, go) within 200ms catch { };
+    f.erase(3) catch { };
+    f.lock();
+}
+== 344 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    defer { await go; f.lock(); }
+    await go;
+}
+fn c(f: &mut Flash[Locked], go: event) {
+    b(f, go) within 200ms catch { };
+}
+== 345 limits
+fn w(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    defer w(f, go);
+    await go;
+}
+fn c(f: &mut Flash[Locked], go: event) {
+    b(f, go) within 200ms catch { };
+}
+== 346 limits
+fn w(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    await go;
+    f.lock();
+}
+fn b(f: &mut Flash[Locked], go: event) {
+    defer w(f, go) within 5ms catch { };
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 347 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    defer {
+        within 5ms { await go; f.lock(); return; }
+    }
+}
+-- 4:42 R25816
+-- 6:1 Q43103
+== 348 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    defer {
+        within 5ms { await go; f.lock(); } catch { f.lock(); }
+    }
+}
+== 349 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    defer {
+        within 5ms { await go; f.lock(); }
+    }
+}
+-- 6:1 Q43103 + 2:5 defer f.lock();
+== 350 limits
+fn b(f: Flash[Locked], go: event) -> Flash[Locked] {
+    await go;
+    return f;
+}
+== 351 limits
+pub fn b(f: Flash[Locked], go: event) -> Flash[Locked] {
+    await go;
+    return f;
+}
+-- 2:5 Q43009
+== 352 limits
+pub fn b(f: Flash[Unlocked]) -> Flash[Unlocked] {
+    f.erase(3) catch { };
+    return f;
+}
+== 353 limits
+pub fn b(f: &mut Flash[Locked], go: event) {
+    let g = f;
+    await go;
+    let f = g;
+}
+-- 3:5 Q43009
+== 354 limits
+pub fn b(f: &mut Flash[Locked], go: event) {
+    let g = f;
+    errdefer { let f = g; }
+    await go;
+    let f = g;
+}
+== 355 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        let g = f;
+        await go;
+        let f = g;
+    }
+}
+-- 4:9 Q43009
+== 356 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    let g = f;
+    within 5ms { await go; }
+    let f = g;
+}
+== 357 limits
+fn b(f: &mut Flash[Locked], go: event) {
+    let g = f;
+    within 5ms { await go; let f = g; }
+}
+-- 4:1 Q43007
+== 358 limits
+fn b(f: &mut Flash[Locked], k: u8, go: event) {
+    f.unlock();
+    await k > 3 within 5ms catch return;
+    f.lock();
+}
+-- 3:34 Q43103 + 2:5 defer f.lock();
+== 359 limits
+fn b(f: &mut Flash[Locked], k: u8, go: event) {
+    f.unlock();
+    await k > 3 within 5ms catch { };
+    f.lock();
+}
+== 360 limits
+fn b(f: &mut Flash[Locked], k: u8, go: event) {
+    while k > 3 {
+        f.unlock();
+        (await go within 5ms) catch break;
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+-- 7:5 Q43101
+== 361 limits
+fn b(f: &mut Flash[Locked], k: u8, go: event) {
+    while k > 3 {
+        f.unlock();
+        defer f.lock();
+        (await go within 5ms) catch break;
+    }
+    f.unlock();
+    f.lock();
+}
+== 362 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on cancelled -> _]) -> bool waits;
+fn b(f: &mut Flash[Locked], k: u8) {
+    within 5ms {
+        if k > 3 and w(f) { }
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+-- 7:5 Q43101
+== 363 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on cancelled -> Locked]) -> bool waits;
+fn b(f: &mut Flash[Locked], k: u8) {
+    within 5ms {
+        if k > 3 and w(f) { }
+        f.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+== 364 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on error | none | cancelled -> Locked]) -> ?u8!FlashError waits;
+pub fn b(f: &mut Flash[Locked -> Unlocked, on error | none | cancelled -> Locked]) -> ?u8!FlashError {
+    return w(f);
+}
+== 365 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on error | none -> Locked, on cancelled -> Unlocked]) -> ?u8!FlashError waits;
+pub fn b(f: &mut Flash[Locked -> Unlocked, on error | none | cancelled -> Locked]) -> ?u8!FlashError {
+    return w(f);
+}
+-- 3:12 Q43103
+== 366 limits
+fn w(f: &mut Flash) waits;
+pub fn b(f: &mut Flash) {
+    w(f);
+}
+== 367 limits
+fn w(f: &mut Flash[_ -> same, on cancelled -> Locked]) waits;
+pub fn b(f: &mut Flash) {
+    w(f);
+}
+-- 3:5 Q43103
+== 368 limits
+fn w(f: &mut Flash[_ -> same, on cancelled -> Locked]) waits;
+pub fn b(f: &mut Flash[_ -> same, on cancelled -> Locked]) {
+    w(f);
+}
+== 369 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        f.unlock();
+        defer { await go; f.lock(); }
+    }
+    f.unlock();
+    f.lock();
+}
+== 370 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    within 5ms {
+        f.unlock();
+        defer { sleep(1ms); f.lock(); }
+        await go;
+    } catch { f.unlock(); f.lock(); }
+}
+== 371 limits
+pub fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    defer { await go; f.lock(); }
+}
+== 372 limits
+pub fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    errdefer { sleep(1ms); f.lock(); }
+    await go;
+    f.lock();
+}
+== 373 limits
+fn w(go: event) { await go; }
+fn v(f: &mut Flash[Locked], go: event) { f.unlock(); w(go); f.lock(); }
+fn u(f: &mut Flash[Locked], go: event) { v(f, go); }
+fn a(f: &mut Flash[Locked], go: event) { u(f, go) within 5ms catch { }; }
+-- 2:54 Q43103 + 2:42 errdefer f.lock();
+== 374 limits
+fn w(go: event) { await go; }
+fn v(f: &mut Flash[Locked -> Unlocked], go: event) { f.unlock(); w(go); }
+fn a(f: &mut Flash[Locked], go: event) { within 5ms { v(f, go); } f.lock(); }
+-- 2:9 Q43104
+== 375 limits
+fn w(f: Flash[Locked], go: event) -> Flash[Locked] { await go; return f; }
+fn a(f: &mut Flash[Locked], go: event) { let f = w(f, go); }
+pub fn b(f: &mut Flash[Locked], go: event) { a(f, go); }
+-- 1:54 Q43009
+-- 2:50 Q43103
+== 376 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on cancelled -> Unlocked]) waits;
+fn a(f: &mut Flash[Locked]) {
+    w(f) within 5ms catch { };
+    f.erase(3) catch { };
+    f.lock();
+}
+== 377 limits
+fn w(f: &mut Flash[Locked -> Locked, on cancelled -> Unlocked]) waits;
+fn a(f: &mut Flash[Locked]) {
+    w(f) within 5ms catch { return; };
+}
+-- 3:29 Q43103
+== 378 limits
+fn w(f: &mut Flash[Locked -> Locked, on error -> Locked, on cancelled -> _]) -> void!FlashError waits;
+fn a(f: &mut Flash[Locked]) {
+    match (w(f) within 5ms) { ok => { }, error.Timeout => { f.unlock(); }, _ => { } }
+    f.lock();
+}
+-- 3:61 Q43101
+== 379 limits
+fn w(f: &mut Flash[Locked]) -> bool waits;
+pub fn a(f: &mut Flash[Locked]) {
+    let g = f;
+    if w(&mut g) { }
+    let f = g;
+}
+-- 4:8 Q43009
+== 380 limits
+fn w(f: &mut Flash[Locked -> Unlocked], go: event) { await go; f.unlock(); }
+pub fn a(f: &mut Flash[Unlocked]) {
+    f.lock();
+    defer w(f, go2);
+}
+-- 4:16 not read
+== 381 limits
+fn w(f: &mut Flash[Locked -> Unlocked], go: event) { await go; f.unlock(); }
+pub fn a(f: &mut Flash[Unlocked], go: event) {
+    f.lock();
+    defer w(f, go);
+}
+== 382 limits
+fn w(f: Flash[Locked], go: event) -> Flash[Locked] { await go; return f; }
+pub fn a(f: &mut Flash[Locked], go: event) {
+    defer { let f = w(f, go); }
+    sleep(1ms);
+}
+== 383 limits
+fn w(f: Flash[Locked], go: event) -> Flash[Locked] { await go; return f; }
+pub fn a(f: &mut Flash[Locked], go: event) {
+    defer { let f = w(f, go); }
+    let f = w(f, go);
+}
+-- 1:54 Q43009
+-- 3:21 Q43005
+== 384 limits
+fn w(f: Flash[Locked], go: event) -> Flash[Locked] { await go; return f; }
+fn v(f: &mut Flash[Locked], go: event) { let f = w(f, go); }
+pub fn a(f: &mut Flash[Locked], go: event) { errdefer v(f, go); await go; }
+== 385 limits
+pub fn a(f: &mut Flash[Locked -> Unlocked], go: event) {
+    defer { sleep(1ms); f.unlock(); }
+}
+== 386 limits
+pub fn a(f: &mut Flash[Locked -> Unlocked, on cancelled -> Unlocked], go: event) {
+    defer { sleep(1ms); f.unlock(); }
+}
+-- 1:13 R20201
+== 387 limits
+fn w(f: Flash[Locked], go: event) -> Flash[Locked] { defer { await go; } return f; }
+fn a(f: &mut Flash[Locked], go: event) { within 5ms { let f = w(f, go); } }
+== 388 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    defer { f.unlock(); await go within 5ms catch { }; f.lock(); }
+}
+== 389 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    f.unlock();
+    defer { within 5ms { await go; } f.erase(3) catch { }; f.lock(); }
+}
+== 390 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    defer { within 5ms { f.unlock(); await go; f.lock(); } }
+}
+-- 3:1 Q43103 + 2:26 defer f.lock();
+== 391 limits
+fn a(f: &mut Flash[Locked], go: event) {
+    defer { within 5ms { let g = f; await go; let f = g; } }
+}
+-- 2:37 Q43009
+== 392 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on cancelled -> Locked]) waits;
+fn a(f: &mut Flash[Locked]) {
+    defer { w(f) within 5ms catch { }; f.erase(3) catch { }; f.lock(); }
+}
+-- 3:40 Q43101
+== 393 limits
+fn w(f: &mut Flash[Locked], go: event) { f.unlock(); await go; f.lock(); }
+pub fn a(f: &mut Flash[Locked], go: event) {
+    errdefer w(f, go);
+    await go;
+}
+== 394 limits
+fn w(f: &mut Flash[Locked], go: event) { f.unlock(); await go; f.lock(); }
+fn a(f: &mut Flash[Locked], go: event) {
+    within 5ms { defer { w(f, go); } await go; }
+}
+== 395 limits
+fn w(f: &mut Flash[Locked -> Unlocked], go: event) { f.unlock(); await go; }
+fn a(f: &mut Flash[Locked], go: event) {
+    within 5ms { defer { w(f, go); f.lock(); } await go; }
+}
+== 396 limits
+fn w(f: &mut Flash[Locked -> Unlocked, on error | cancelled -> Locked]) -> void!FlashError waits;
+fn a(f: &mut Flash[Locked]) {
+    let r = w(f) within 5ms;
+    f.unlock();
+    f.lock();
+    r catch { };
+}
+-- 4:5 Q43101
+== 397 limits
+fn b(f: &mut Flash[Locked -> Unlocked]) waits;
+fn a(f: &mut Flash[Locked]) {
+    b(f) within 5ms catch { };
+    f.erase(3) catch { };
+    f.lock();
+}
+-- 1:9 Q43104
+-- 4:5 Q43101
+== 398 limits
+fn w(k: u8) { sleep(1ms); }
+fn v(f: &mut Flash[Locked], k: u8) { f.unlock(); w(k); f.lock(); }
+fn u(f: &mut Flash[Locked], k: u8) { if k > 3 { v(f, k); } }
+pub fn a(f: &mut Flash[Locked], k: u8) { while k > 3 { u(f, k); } }
+-- 2:50 Q43103 + 2:38 errdefer f.lock();
+== 399 limits
+fn w(k: u8) { sleep(1ms); }
+fn v(f: &mut Flash[Locked], k: u8) { f.unlock(); defer f.lock(); w(k); }
+fn u(f: &mut Flash[Locked -> Unlocked], k: u8) { f.unlock(); w(k); }
+fn a(f: &mut Flash[Locked], k: u8) { within 5ms { v(f, k); } u(f, k); f.lock(); }
+== 400 limits
+fn w(f: &mut Flash[_ -> Locked, on cancelled -> _]) waits;
+fn v(f: &mut Flash[Locked]) { defer w(f); }
+pub fn a(f: &mut Flash[Locked], k: u8) { defer v(f); sleep(1ms); }
+== 401 limits
+fn w(k: u8) { sleep(1ms); }
+fn v(f: &mut Flash[Locked], k: u8) { f.unlock(); w(k); f.lock(); }
+pub fn a(f: &mut Flash[Locked], k: u8) { errdefer { v(f, k); } sleep(1ms); }
+== 402 limits
+fn w(go: event) -> void!FlashError waits;
+fn a(f: &mut Flash[Locked], go: event) -> void!FlashError {
+    f.unlock();
+    errdefer f.lock();
+    return w(go);
+}
+-- 5:5 Q43103 + 3:5 defer f.lock();
+== 403 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { s.unlock(); s.lock(); }
+}
+== 404 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { s.unlock(); }
+}
+-- 2:26 Q43103 + 2:14 defer s.lock();
+== 405 lock and shared
+fn a(s: shared Flash) {
+    lock s { s.lock(); s.unlock(); }
+}
+== 406 lock and shared
+fn a(s: shared Flash) {
+    lock s { s.unlock(); s.lock(); }
+}
+-- 2:14 Q43101
+== 407 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { s.unlock(); s.lock(); }
+    lock s { s.lock(); s.unlock(); s.lock(); }
+}
+== 408 lock and shared
+fn a(s: shared Flash[Locked], k: u8) {
+    lock s {
+        s.unlock();
+        if k > 3 { return; }
+        s.lock();
+    }
+}
+-- 4:20 Q43103 + 3:9 defer s.lock();
+== 409 lock and shared
+fn a(s: shared Flash[Locked], k: u8) {
+    lock s {
+        s.unlock();
+        defer s.lock();
+        if k > 3 { return; }
+    }
+}
+== 410 lock and shared
+fn a(s: shared Flash[Locked], k: u8) {
+    while k > 3 {
+        lock s {
+            s.unlock();
+            if k > 3 { break; }
+            s.lock();
+        }
+    }
+}
+-- 5:24 Q43103 + 4:13 defer s.lock();
+== 411 lock and shared
+fn a(s: shared Flash[Locked], r: shared Flash[Locked]) {
+    lock (s, r) { s.unlock(); r.unlock(); r.lock(); s.lock(); }
+}
+== 412 lock and shared
+fn a(s: shared Flash[Locked], r: shared Flash[Locked]) {
+    lock (s, r) { s.unlock(); r.unlock(); s.lock(); }
+}
+-- 2:53 Q43103 + 2:31 defer r.lock();
+== 413 lock and shared
+fn a(s: shared Flash[Locked], r: shared Flash[Locked]) {
+    lock (s, s) { }
+}
+-- 2:14 Q43006
+== 414 lock and shared
+fn a(s: shared u16, r: shared u16) {
+    lock (s, r, s) { s = r; }
+}
+-- 2:17 Q43006
+== 415 lock and shared
+fn a(s: shared Flash[Locked], r: shared Flash[Locked]) {
+    lock s { lock r { r.unlock(); r.lock(); } }
+}
+-- 2:14 Q34135
+== 416 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { s.unlock(); lock s { s.erase(3) catch { }; } }
+}
+-- 2:26 Q34135
+-- 2:35 Q43101
+== 417 lock and shared
+fn a(s: shared u16, r: shared u16) {
+    lock s { lock r { r = s; } }
+}
+-- 2:14 Q34135
+== 418 lock and shared
+fn b(r: shared u16) { lock r { r = 3; } }
+fn a(s: shared u16, r: shared u16) {
+    lock s { b(r); }
+}
+-- 3:14 Q34135
+== 419 lock and shared
+fn c(r: shared u16) { lock r { r = 3; } }
+fn b(r: shared u16, k: u8) { if k > 3 { c(r); } }
+fn a(s: shared u16, r: shared u16) {
+    lock s { b(r, 3); }
+}
+-- 4:14 Q34135
+== 420 lock and shared
+fn b(r: shared u16) { r.set(3); }
+fn a(s: shared u16, r: shared u16) {
+    lock s { b(r); s = r.get(); }
+}
+== 421 lock and shared
+fn b(r: shared u16);
+fn a(s: shared u16, r: shared u16) {
+    lock s { b(r); }
+}
+-- 3:14 Q34135
+== 422 lock and shared
+fn b(s: shared u16, r: shared u16);
+fn a(s: shared u16, r: shared u16) {
+    b(s, r);
+    b(r, r);
+}
+-- 4:10 Q43006
+== 423 lock and shared
+fn b(s: shared Flash[Locked], r: shared Flash[Locked]);
+fn a(s: shared Flash[Locked]) {
+    b(s, s);
+}
+-- 3:10 Q43006
+== 424 lock and shared
+fn b(s: shared Flash[Locked]);
+fn a(s: shared Flash[Locked], r: shared Flash) {
+    b(s);
+    b(r);
+}
+-- 4:5 Q43101
+== 425 lock and shared
+fn b(s: shared Flash[_]);
+fn a(s: shared Flash[Locked]) {
+    b(s);
+}
+-- 3:5 Q43101
+== 426 lock and shared
+fn b(s: shared Flash[Unlocked]);
+fn a(s: shared Flash[Locked]) {
+    b(s);
+}
+-- 3:5 Q43101
+== 427 lock and shared
+fn b(f: shared Flash[Locked | Unlocked]);
+fn a(f: shared Flash[Unlocked | Locked]) {
+    b(f);
+}
+== 428 lock and shared
+fn b(f: shared Flash);
+fn a(f: shared Flash[Unlocked]) {
+    b(f);
+}
+-- 3:5 Q43101
+== 429 lock and shared
+fn a(s: shared Flash[Unlocked]) {
+    lock s { s.erase(3) catch { }; }
+}
+-- 2:14 Q34006
+== 430 lock and shared
+fn a(s: shared Flash[Unlocked]) {
+    lock s { s.lock(); s.unlock(); }
+}
+== 431 lock and shared
+fn a(s: shared u16, go: event) {
+    lock s { await go within 5ms catch { }; s = 3; }
+}
+-- 2:14 Q34006
+== 432 lock and shared
+fn a(s: shared u16, tx: &mut Usart<Tx>) {
+    lock s { tx.print("x\n"); }
+}
+-- 2:14 Q34006
+== 433 lock and shared
+fn w() waits;
+fn a(s: shared u16) {
+    lock s { w(); }
+}
+-- 3:14 Q34006
+== 434 lock and shared
+fn w() waits to its end;
+fn a(s: shared u16) {
+    lock s { w(); }
+}
+-- 3:14 Q34006
+== 435 lock and shared
+fn w(k: u8) { if k > 3 { sleep(1ms); } }
+fn v(k: u8) { w(k); }
+fn a(s: shared u16) {
+    lock s { v(3); }
+}
+-- 4:14 Q34006
+== 436 lock and shared
+fn v(k: u8) { defer { sleep(1ms); } }
+fn a(s: shared u16) {
+    lock s { v(3); }
+}
+-- 3:14 Q34006
+== 437 lock and shared
+fn a(s: shared u16) {
+    sleep(1ms);
+    lock s { s = 3; }
+    sleep(1ms);
+}
+== 438 lock and shared
+fn a(s: shared u16, f: &mut Flash[Locked]) {
+    lock s { f.unlock(); }
+    f.lock();
+}
+== 439 lock and shared
+fn a(s: shared u16, f: &mut Flash[Locked], k: u8) {
+    lock s { if k > 3 { f.unlock(); } }
+    f.unlock();
+    f.lock();
+}
+-- 3:5 Q43101
+== 440 lock and shared
+fn a(s: shared Flash[Locked], f: &mut Flash[Locked]) {
+    lock s { let x = s; let y = f; let s = y; let f = x; }
+}
+-- 2:40 Q43105
+== 441 lock and shared
+fn a(s: shared Flash[Locked], f: &mut Flash[Locked]) {
+    lock s { let f = s; }
+}
+-- 2:18 Q43007
+== 442 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { let x = s; x.unlock(); x.lock(); let s = x; }
+}
+== 443 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { let x = s; }
+}
+-- 2:25 Q43007
+== 444 lock and shared
+fn a(q: shared queue<u8, 4>, f: &mut Flash[Locked]) {
+    let v = q.pop() orelse return;
+    f.unlock();
+    q.push(v) orelse { f.lock(); return; };
+    f.lock();
+}
+== 445 lock and shared
+fn a(q: shared queue<u8, 4>, f: &mut Flash[Locked]) {
+    f.unlock();
+    let v = q.pop() orelse return;
+    f.lock();
+}
+-- 3:28 Q43103 + 2:5 defer f.lock();
+== 446 lock and shared
+fn a(q: shared queue<u8, 4>, f: &mut Flash[Locked]) {
+    lock q { let v = q.pop() orelse 0; q.push_overwrite(v); if q.is_full() { f.unlock(); } }
+    f.lock();
+}
+== 447 lock and shared
+fn a(q: shared queue<u8, 4>, f: &mut Flash[Locked]) {
+    f.unlock();
+    await not q.is_empty() within 5ms catch { f.lock(); };
+    f.lock();
+}
+== 448 lock and shared
+pub fn a(q: shared queue<u8, 4>, f: &mut Flash[Locked]) {
+    f.unlock();
+    await not q.is_empty();
+    f.lock();
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 449 lock and shared
+fn a(s: shared Flash[Locked]) {
+    s.unlock();
+}
+-- 2:5 not read
+== 450 lock and shared
+fn a(f: &mut Flash[Locked]) {
+    lock f { f.unlock(); f.lock(); }
+}
+-- 2:10 not read
+== 451 lock and shared
+fn a(s: shared Flash[Unlocked], k: u8) {
+    lock s { if k > 3 { s.lock(); } }
+}
+-- 2:37 Q43103 + 2:25 defer s.unlock();
+== 452 lock and shared
+fn a(s: shared Flash[Locked | Unlocked], k: u8) {
+    lock s { if k > 3 { s.lock(); } }
+}
+== 453 lock and shared
+fn a(f: shared Flash[Locked], k: u8) {
+    lock f { open(f); if k > 3 { shut(f); } }
+}
+fn open(f: &mut Flash[_ -> Unlocked]);
+fn shut(f: &mut Flash[_ -> Locked]);
+-- 2:45 Q43103 + 2:14 defer f.lock();
+== 454 lock and shared
+fn a(s: shared u16, r: shared u16, k: u8) {
+    lock s { if k > 3 { lock r { } } }
+}
+-- 2:25 Q34135
+== 455 lock and shared
+fn a(s: shared u16, r: shared u16, k: u8) {
+    lock s { while k > 3 { lock s { } } }
+    lock r { defer { lock s { } } }
+}
+-- 2:28 Q34135
+-- 3:22 Q34135
+== 456 lock and shared
+fn b(r: shared u16) { defer { lock r { } } }
+fn a(s: shared u16, r: shared u16, k: u8) {
+    lock s { if k > 3 { b(r); } }
+}
+-- 3:25 Q34135
+== 457 lock and shared
+fn b(r: shared u16) -> bool { lock r { } return true; }
+fn a(s: shared u16, r: shared u16, k: u8) {
+    if b(r) { lock s { } }
+    lock s { if k > 3 and b(r) { } }
+}
+-- 4:27 Q34135
+== 458 lock and shared
+fn a(s: shared Flash[Locked], k: u8) {
+    if k > 3 { lock (s, s) { s.unlock(); } }
+}
+-- 2:25 Q43006
+== 459 lock and shared
+fn a(q: shared queue<u8, 4>, r: shared u16) {
+    lock (q, r, q) { let v = q.pop() orelse 0; }
+}
+-- 2:17 Q43006
+== 460 lock and shared
+fn a(s: shared Flash[Locked], r: shared Flash[Locked]) {
+    lock (r, s, r) { }
+    lock (r, s) { }
+}
+-- 2:17 Q43006
+== 461 lock and shared
+fn b(k: u8, s: shared u16, r: shared u16);
+fn a(s: shared u16, r: shared u16, k: u8) {
+    if k > 3 { b(3, s, r); }
+    b(4, r: s, s: s);
+}
+-- 4:19 Q43006
+== 462 lock and shared
+fn b(f: shared Flash[Locked | Unlocked]);
+fn a(f: shared Flash[Unlocked]) { b(f); }
+-- 2:35 Q43101
+== 463 lock and shared
+fn b(s: shared Flash) { lock s { s.lock(); s.unlock(); } }
+fn a(s: shared Flash[Unlocked]) { b(s); }
+-- 2:35 Q43101
+== 464 lock and shared
+fn keep(f: Flash[Locked]);
+fn a(s: shared Flash[Locked], k: u8) {
+    lock s { if k > 3 { keep(s); } }
+}
+-- 3:36 Q43103
+== 465 lock and shared
+fn both(a: &mut Flash[Locked], n: shared u16, b: &mut Flash[Locked], m: shared u16);
+fn a(f: &mut Flash[Locked], n: shared u16) {
+    both(f, n, f, n);
+}
+-- 3:16 Q43006
+-- 3:19 Q43006
+== 466 lock and shared
+fn b(s: shared Flash[Locked], r: shared Flash[Locked]) {
+    lock (s, r) { s.unlock(); r.unlock(); r.lock(); s.lock(); }
+}
+fn a(s: shared Flash[Locked]) { b(s, s); }
+-- 4:38 Q43006
+== 467 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { s.unlock(); lock s { s.unlock(); s.lock(); } s.lock(); }
+}
+-- 2:26 Q34135
+== 468 lock and shared
+fn a(s: shared Flash[Locked]) {
+    lock s { s.unlock(); sleep(1ms); s.lock(); }
+}
+-- 2:26 Q34006
+== 469 lock and shared
+fn a(s: shared Flash[Locked], go: event) {
+    lock s { s.unlock(); s.erase(3) catch { }; s.lock(); }
+    lock s { s.unlock(); await go within 5ms catch { }; s.lock(); }
+}
+-- 2:26 Q34006
+-- 3:26 Q34006
+== 470 lock and shared
+fn a(s: shared Flash[Locked], r: shared Flash[Locked], f: &mut Flash[Locked]) {
+    lock s {
+        lock r { r.unlock(); f.unlock(); r.lock(); }
+        s.unlock();
+        s.lock();
+    }
+    f.unlock();
+    f.lock();
+}
+-- 3:9 Q34135
+-- 7:5 Q43101
+== 471 lock and shared
+fn b(r: shared u16, f: &mut Flash[Locked -> Unlocked]) { lock r { f.unlock(); } }
+fn a(s: shared u16, r: shared u16, f: &mut Flash[Locked]) {
+    lock s { b(r, f); }
+    f.unlock();
+    f.lock();
+}
+-- 3:14 Q34135
+-- 4:5 Q43101
+== 472 lock and shared
+fn a(s: shared Flash[Unlocked], f: &mut Flash[Locked]) {
+    lock s { s.erase(3) catch { }; s.lock(); s.unlock(); }
+    f.unlock();
+}
+-- 2:14 Q34006
+-- 4:1 Q43103
+== 473 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked]) { f.unlock(); f.lock(); }
+run t(flash) every 10ms budget 1ms;
+== 474 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Unlocked]) { f.lock(); f.unlock(); }
+run t(flash) every 10ms budget 1ms;
+-- 3:5 Q43101
+== 475 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked | Unlocked]) { f.lock(); f.unlock(); }
+run t(flash) every 10ms budget 1ms;
+== 476 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash) { f.lock(); f.unlock(); }
+run t(flash) every 10ms budget 1ms;
+== 477 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked | Unlocked]) { f.unlock(); }
+run t(flash) every 10ms budget 1ms;
+-- 2:39 Q43101
+== 478 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked]) { f.unlock(); }
+run t(flash) every 10ms budget 1ms;
+-- 2:40 Q43103 + 2:28 defer f.lock();
+== 479 claims and run lines
+task t(f: Flash[Locked], k: u8) {
+    f.unlock();
+    if k > 3 { return; }
+    f.lock();
+}
+-- 3:16 Q43103 + 2:5 defer f.lock();
+== 480 claims and run lines
+task t(f: Flash[Locked]) {
+    f.unlock();
+    try f.erase(3);
+    f.lock();
+}
+-- 3:5 Q43103 + 2:5 errdefer f.lock();
+== 481 claims and run lines
+task t(f: Flash[Locked]) {
+    f.unlock();
+    defer f.lock();
+    try f.erase(3);
+}
+== 482 claims and run lines
+task t(f: Flash[Locked], go: event) {
+    f.unlock();
+    await go within 5ms catch { };
+    f.lock();
+}
+== 483 claims and run lines
+task t(f: Flash[Locked], go: event) {
+    f.unlock();
+    (await go within 5ms) catch return;
+    f.lock();
+}
+-- 3:33 Q43103 + 2:5 defer f.lock();
+== 484 claims and run lines
+task t(f: &mut Flash[Locked]) { f.unlock(); f.lock(); }
+-- 1:11 Q20331
+== 485 claims and run lines
+task t(f: &Flash[Locked], n: shared u16) { }
+-- 1:11 Q20331
+== 486 claims and run lines
+fn h(f: &mut Flash[Locked]) inside interrupt { }
+-- 1:9 Q20331
+== 487 claims and run lines
+fn h(f: &mut Flash[Locked]) { }
+let flash = board.flash.claim();
+board.tim2.update -> h(&mut flash) budget 2us;
+-- 1:9 Q20331
+== 488 claims and run lines
+fn h(f: Flash[Locked]) { f.unlock(); f.lock(); }
+let flash = board.flash.claim();
+board.tim2.update -> h(flash) budget 2us;
+== 489 claims and run lines
+fn h(f: Flash[Locked]) inside interrupt { f.unlock(); }
+let flash = board.flash.claim();
+board.tim2.update -> h(flash) budget 2us;
+-- 1:55 Q43103 + 1:43 defer f.lock();
+== 490 claims and run lines
+fn h(f: Flash[Unlocked]) inside interrupt { }
+let flash = board.flash.claim();
+board.tim2.update -> h(flash) budget 2us;
+-- 3:22 Q43101
+== 491 claims and run lines
+fn h(f: Flash[Locked]) inside interrupt { }
+fn a(f: Flash[Locked]) -> Flash[Locked] { h(f); return f; }
+-- 2:43 Q34030
+-- 2:49 Q43005
+== 492 claims and run lines
+fn h(led: Output) inside interrupt { led.set(true); }
+fn a(led: &mut Output) { led.set(false); }
+board.btn.falling -> h(board.led) every >= 5ms budget 2us;
+== 493 claims and run lines
+fn h(e: event) inside interrupt { e.signal(); }
+fn a(e: event) { h(e); }
+-- 2:18 Q34030
+== 494 claims and run lines
+fn h(n: shared u16) { n.set(3); }
+fn a(n: shared u16) { h(n); }
+shared n: u16 = 0;
+board.btn.falling -> h(n) every >= 5ms budget 2us;
+== 495 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked]) { }
+task u(f: Flash[Locked]) { }
+run t(flash) every 10ms budget 1ms;
+run u(flash) every 10ms budget 1ms;
+-- 5:5 Q43005
+== 496 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked], g: Flash[Locked]) { }
+run t(flash, flash) every 10ms budget 1ms;
+-- 3:14 Q43006
+== 497 claims and run lines
+let flash = board.flash.claim();
+let other = board.flash.claim();
+task t(f: Flash[Locked], g: Flash[Locked]) { }
+run t(flash, other) every 10ms budget 1ms;
+-- 2:13 Q43001
+== 498 claims and run lines
+let a = board.dma1.ch1.claim();
+let b = board.dma1.ch2.claim();
+let c = board.dma1.ch1.claim();
+-- 3:9 Q43001
+== 499 claims and run lines
+shared store: Flash[Locked] = board.flash.claim();
+task t(s: shared Flash[Locked]) { lock s { s.unlock(); s.lock(); } }
+task u(s: shared Flash[Locked]) { lock s { s.unlock(); s.lock(); } }
+run t(store) every 10ms budget 1ms;
+run u(store) every 20ms budget 1ms;
+== 500 claims and run lines
+shared store: Flash[Locked] = board.flash.claim();
+let flash = board.flash.claim();
+-- 2:13 Q43001
+== 501 claims and run lines
+shared store: Flash[Unlocked] = board.flash.claim();
+-- 1:33 Q43101
+== 502 claims and run lines
+shared store: Flash = board.flash.claim();
+task t(s: shared Flash[Locked]) { }
+run t(store) every 10ms budget 1ms;
+-- 3:5 Q43101
+== 503 claims and run lines
+shared store: Flash[Locked] = board.flash.claim();
+task t(s: shared Flash[Locked | Unlocked]) { lock s { s.lock(); s.unlock(); } }
+run t(store) every 10ms budget 1ms;
+-- 3:5 Q43101
+== 504 claims and run lines
+shared store: Flash[Locked] = board.flash.claim();
+task t(s: shared Flash[Locked], r: shared Flash[Locked]) { lock (s, r) { s.unlock(); s.lock(); } }
+run t(store, store) every 10ms budget 1ms;
+-- 3:14 Q43006
+== 505 claims and run lines
+fn a(k: u8) {
+    let f = board.flash.claim();
+    f.unlock();
+    panic(.stop);
+}
+-- 2:13 Q43021
+== 506 claims and run lines
+task t(k: u8) {
+    let ch = board.dma1.ch1.claim();
+    panic(.stop);
+}
+-- 2:14 Q43021
+== 507 claims and run lines
+let (tx, rx) = board.usart1.claim(baud: 115_200, frame: .8n1).split();
+task t(tx: Usart<Tx>) { tx.print("x\n"); }
+run t(tx) background;
+== 508 claims and run lines
+let (tx, rx) = board.usart1.claim(baud: 115_200, frame: .8n1).split();
+task t(tx: Usart<Tx>) { tx.print("x\n"); }
+run t(tx) background;
+run t(tx) background;
+-- 4:5 Q43005
+== 509 claims and run lines
+let port = board.usart1.claim(baud: 115_200, frame: .8n1);
+let (tx, rx) = port.split();
+task t(u: Usart<Both>) { }
+run t(port) background;
+-- 4:5 Q43005
+== 510 claims and run lines
+let (tx, _) = board.usart1.claim(baud: 115_200, frame: .8n1).split();
+task t(tx: Usart<Tx>) { tx.print("x\n"); }
+run t(tx) background;
+== 511 claims and run lines
+task blink(led: Output, k: u8) { led.set(k > 3); }
+run blink(board.led, 3) every 5ms budget 10us;
+== 512 claims and run lines
+task blink(led: Output, k: u8) { led.set(k > 3); }
+run blink(board.led, 3) every 5ms budget 10us;
+run blink(board.led, 4) every 5ms budget 10us;
+-- 3:11 Q43001
+== 513 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked | Unlocked], k: u8) {
+    if k > 3 { return; }
+    f.unlock();
+    f.lock();
+}
+run t(flash, 3) background;
+-- 4:5 Q43101
+== 514 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked | Unlocked], k: u8) {
+    if k > 3 { return; }
+    f.lock();
+    f.unlock();
+}
+run t(flash, 3) background;
+== 515 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked], k: u8) {
+    if k > 3 { f.unlock(); }
+}
+run t(flash, 3) background;
+-- 4:1 Q43103 + 3:16 defer f.lock();
+== 516 claims and run lines
+let flash = board.flash.claim();
+fn h(f: Flash[Unlocked]) inside interrupt { f.lock(); f.unlock(); }
+board.tim2.update -> h(flash) budget 2us;
+-- 3:22 Q43101
+== 517 claims and run lines
+fn burn(f: &mut Flash[Locked -> Unlocked, on error | cancelled -> Locked]) -> void!LineError waits;
+let flash = board.flash.claim();
+event go;
+task t(f: Flash[Locked | Unlocked], go: event) {
+    await go;
+    if is_open(&f) { return; }
+    burn(&mut f) within 1s catch { };
+}
+fn is_open(f: &Flash) -> bool;
+run t(flash, go) background;
+-- 7:5 Q43101
+== 518 claims and run lines
+fn burn(f: &mut Flash[Locked -> Unlocked, on error | cancelled -> Locked]) -> void!LineError waits;
+let flash = board.flash.claim();
+event go;
+task t(f: Flash[Locked | Unlocked], go: event) {
+    await go;
+    f.lock();
+    burn(&mut f) within 1s catch { };
+}
+run t(flash, go) background;
+== 519 claims and run lines
+fn burn(f: &mut Flash[Locked -> Locked, on error | cancelled -> Unlocked]) -> void!LineError waits;
+let flash = board.flash.claim();
+event go;
+task t(f: Flash[Locked], go: event) {
+    await go;
+    burn(&mut f) within 1s catch { };
+}
+run t(flash, go) background;
+-- 7:1 Q43103 + 6:5 defer f.lock();
+== 520 claims and run lines
+task t(k: u8) {
+    static f: Flash = 0;
+}
+-- 2:15 Q20001
+== 521 claims and run lines
+let flash = board.flash.claim();
+task t(f: Flash[Locked], q: shared queue<u8, 16>) {
+    await not q.is_empty();
+    f.unlock();
+    defer f.lock();
+    for page in 0..4 { f.erase(page) catch { return; }; }
+    while not q.is_empty() bound 16 {
+        let v = q.pop() orelse return;
+        f.write(0, v) catch { return; };
+    } orelse { }
+}
+shared q: queue<u8, 16>;
+run t(flash, q) background;
+== 522 claims and run lines
+task t(f: Flash[Locked]) {
+    let g = f;
+    g.unlock();
+    let f = g;
+    f.lock();
+}
+== 523 claims and run lines
+task t(f: Flash[Locked]) {
+    let g = f;
+}
+-- 3:1 Q43007
+== 524 claims and run lines
+task t(f: Flash[Locked], g: Flash[Locked]) {
+    let x = f;
+    let f = g;
+    let g = x;
+}
+-- 3:9 Q43105
+== 525 claims and run lines
+fn mine(f: Flash[Locked]) -> Flash[Unlocked];
+task t(f: Flash[Locked]) {
+    let f = mine(f);
+}
+-- 4:1 Q43103
+== 526 claims and run lines
+fn h(n: shared u16, m: shared u16) inside interrupt { n.set(3); }
+shared n: u16 = 0;
+board.btn.falling -> h(n, n) every >= 5ms budget 2us;
+-- 3:27 Q43006
+== 527 claims and run lines
+fn h(led: Output) inside interrupt { led.set(true); }
+fn a(led: Output, k: u8) { if k > 3 { h(led); } panic(.stop); }
+-- 2:39 Q34030
+== 528 claims and run lines
+fn h(f: Flash[Locked]) { }
+let flash = board.flash.claim();
+board.tim2.update -> h(flash) budget 2us;
+fn a(f: Flash[Locked]) { h(f); }
+-- 4:26 Q34030
+== 529 claims and run lines
+fn h(k: u8) inside interrupt { }
+task t(k: u8) { h(3); }
+-- 2:17 Q34030
+== 530 claims and run lines
+let ch = board.dma1.ch1.claim();
+task t(c: DmaChannel) { }
+fn h(c: DmaChannel) inside interrupt { }
+run t(ch) background;
+board.tim2.update -> h(ch) budget 2us;
+-- 5:22 Q43005
+== 531 claims and run lines
+let ch = board.dma1.ch1.claim();
+task t(c: DmaChannel) { }
+run t(ch) background;
+let dh = ch;
+-- 4:1 Q43005
+== 532 claims and run lines
+let ch = board.dma1.ch1.claim();
+task t(c: DmaChannel) { }
+run t(ch) background;
+run t(ch) background;
+-- 4:5 Q43005
+== 533 claims and run lines
+fn open(f: &mut Flash[Locked -> Unlocked]);
+task t(f: Flash[Unlocked | Locked]) { open(&mut f); }
+-- 2:39 Q43101
+== 534 claims and run lines
+fn see(f: &Flash[Locked]) -> bool;
+task t(f: Flash[Locked | Unlocked]) { if see(&f) { } }
+-- 2:42 Q43101
+== 535 claims and run lines
+fn open(f: &mut Flash[Locked -> Unlocked]);
+fn h(f: Flash[Locked | Unlocked]) inside interrupt { open(&mut f); }
+-- 2:54 Q43101
+== 536 claims and run lines
+fn open(f: &mut Flash[Locked -> Unlocked]);
+fn is_shut(f: &Flash) -> bool;
+task t(f: Flash[Locked]) { if is_shut(&f) { open(&mut f); } }
+-- 3:61 Q43103 + 3:45 defer f.lock();
+== 537 claims and run lines
+task t(ch: &mut DmaChannel, f: &Flash[Locked], led: &mut Output) { }
+-- 1:12 Q20331
+-- 1:32 Q20331
+-- 1:53 Q20331
+== 538 claims and run lines
+fn h(f: &mut Flash[Locked -> Unlocked]) inside interrupt { f.unlock(); }
+-- 1:9 Q20331
+== 539 claims and run lines
+fn mine(f: Flash[Locked]) -> Flash[Locked];
+task t(f: Flash[Locked]) {
+    let g = mine(f);
+    let f = mine(g);
+}
+== 540 claims and run lines
+fn h(k: u8) inside interrupt { let q = board.dma1.ch1.claim(); panic(.stop); }
+-- 1:40 Q43021
+== 541 claims and run lines
+fn a(k: u8) {
+    if k > 3 { let (tx, rx) = board.usart1.claim(baud: 9600, frame: .8n1).split(); panic(.stop); }
+}
+-- 2:31 Q43021
+== 542 claims and run lines
+fn keep(f: Flash[Locked]);
+task t(f: Flash[Locked], k: u8) {
+    if k > 3 { keep(f); }
+}
+-- 4:1 Q43103
+== 543 claims and run lines
+fn tick(n: &mut u16) inside interrupt { }
+-- 1:12 Q20331
+== 544 claims and run lines
+task t(k: u8) {
+    if k > 3 { return; }
+    let f = board.flash.claim();
+    f.lock();
+    panic(.stop);
+}
+-- 3:13 Q43021
+== 545 claims and run lines
+fn a(k: u8) -> Flash[Locked] {
+    let f = board.flash.claim();
+    return f;
+}
+-- 2:13 Q43021
+== 546 claims and run lines
+let (tx, rx) = board.usart1.claim(baud: 9600, frame: .8n1).split();
+let port = board.usart1.claim(baud: 9600, frame: .8n1);
+-- 2:12 Q43001
+== 547 claims and run lines
+task t(led: Output, n: Output) { led.set(true); n.set(false); }
+run t(board.led, board.led) background;
+-- 2:18 Q43001
+== 548 claims and run lines
+fn h(led: Output) inside interrupt { led.set(true); }
+task t(led: Output) { led.set(false); }
+run t(board.led) background;
+board.btn.falling -> h(board.led) every >= 5ms budget 2us;
+-- 4:24 Q43001
+== 549 claims and run lines
+fn both(a: &Flash[Locked], b: &mut Flash[Locked]) -> bool;
+task t(f: Flash[Locked]) {
+    if both(&f, &mut f) { }
+}
+-- 3:17 Q43006
+== 550 claims and run lines
+fn both(a: &Flash[Locked], b: &Flash[_]) -> bool;
+task t(f: Flash[Locked]) {
+    if both(&f, &f) { f.unlock(); }
+    f.lock();
+}
+== 551 claims and run lines
+fn both(a: &Flash[Locked], b: &Flash[Unlocked]);
+task t(f: Flash[Locked | Unlocked]) {
+    both(&f, &f);
+}
+-- 3:5 Q43101
+== 552 claims and run lines
+fn both(f: &mut Flash[Locked], g: &mut Flash[Locked]) {
+    f.unlock();
+    g.unlock();
+    g.lock();
+    f.lock();
+}
+task t(f: Flash[Locked]) { both(&mut f, &mut f); }
+-- 7:41 Q43006
+== 553 claims and run lines
+let flash = board.flash.claim();
+task one(f: Flash[Locked]) { f.unlock(); f.erase(1) catch { }; f.lock(); }
+task two(f: Flash[Locked]) { f.unlock(); f.erase(2) catch { }; f.lock(); }
+run one(flash) every 10ms budget 1ms;
+run two(flash) every 20ms budget 1ms;
+-- 5:5 Q43005
+== 554 claims and run lines
+layout Setup { target: u8 }
+let flash = board.flash.claim();
+let st = board.store.claim(Setup);
+-- 3:10 Q43001
+== 555 claims and run lines
+layout Setup { target: u8, gain: u8 }
+let st = board.store.claim(Setup);
+let flash = board.flash.claim();
+-- 3:13 Q43001
+== 556 claims and run lines
+layout Setup { target: u8 }
+let flash = board.flash.claim();
+let st = board.store.claim(Setup);
+task log(f: Flash[Locked]) {
+    f.unlock();
+    f.erase(3) catch { };
+    f.lock();
+}
+task keep(st: Store<Setup>) {
+    let s = st.load() orelse return;
+    st.save(s) catch { };
+}
+run log(flash) every 1s deadline 100ms budget 50us;
+run keep(st) every 100ms budget 50us;
+-- 3:10 Q43001
+== 557 claims and run lines
+layout Setup { target: u8 }
+shared s: Flash[Locked] = board.flash.claim();
+let st = board.store.claim(Setup);
+-- 3:10 Q43001
+== 558 claims and run lines
+layout Setup { target: u8 }
+let st = board.store.claim(Setup);
+let flash = board.flash.claim();
+fn h(f: Flash[Locked]) inside interrupt { f.unlock(); f.lock(); }
+board.tim2.update -> h(flash) budget 2us;
+-- 3:13 Q43001
+== 559 claims and run lines
+layout Setup { target: u8 }
+let a = board.store.claim(Setup);
+let b = board.store.claim(Setup);
+-- 3:9 Q43001
+== 560 claims and run lines
+layout Setup { target: u8 }
+let st = board.store.claim(Setup);
+task keep(st: Store<Setup>) {
+    let s = st.load() orelse return;
+    st.save(s) catch { };
+}
+run keep(st) every 100ms budget 50us;
+== 561 claims and run lines
+layout Setup { target: u8 }
+fn keep(st: &mut Store<Setup>) -> void!Failed {
+    let s = st.load() orelse return;
+    try st.save(s);
+}
+== 562 claims and run lines
+layout Setup { target: u8 }
+fn keep(st: &Store<Setup>) {
+    let s = st.load() orelse return;
+    st.save(s) catch { };
+}
+-- 4:5 Q43101
+== 563 claims and run lines
+layout Setup { target: u8 }
+fn keep(st: &mut Store<Setup>, n: shared u16) {
+    let s = st.load() orelse return;
+    lock n { st.save(s) catch { }; }
+}
+-- 4:14 Q34006
+== 564 claims and run lines
+layout Kit { f: Flash[Locked], n: u8 }
+-- 1:17 Q20001
+== 565 claims and run lines
+layout Setup { target: u8 }
+let st = board.store.claim(Setup);
+task keep(st: Store<Setup>) { let s = st.load() orelse return; st.save(s) catch { }; }
+run keep(st) every 1s budget 50us;
+run keep(st) background;
+-- 5:5 Q43005
+== 566 claims and run lines
+layout Setup { target: u8 }
+fn a(k: u8) { let st = board.store.claim(Setup); panic(.stop); }
+-- 2:24 Q43021
+== 567 claims and run lines
+task t(tx: Usart<Tx>, n: shared u16) {
+    let v = n.get();
+    tx.print("{v} of \\{v}, {v:.2V}\n");
+}
+== 568 claims and run lines
+task t(tx: Usart<Tx>, f: Flash[Locked]) {
+    tx.print("now {f}\n");
+}
+-- 2:20 not read
+== 569 claims and run lines
+fn both(a: event, b: event) inside interrupt { a.signal(); b.signal(); }
+event e;
+event f;
+board.btn.falling -> both(e, f) every >= 5ms budget 2us;
+board.key.falling -> both(e, e) every >= 5ms budget 2us;
+-- 5:30 Q43006
+== 570 claims and run lines
+task t(a: event, b: event) { await a; b.signal(); }
+event e;
+run t(e, e) background;
+-- 3:10 Q43006
+== 571 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> void!DmaError {
+    let t = ch.start(to: buf, from: rx.rxd);
+    errdefer { let (ch, buf, _) = t.cancel(); }
+    try t.wait();
+    let (ch, buf, _) = t.finish();
+}
+== 572 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> void!DmaError {
+    let t = ch.start(to: buf, from: rx.rxd);
+    try t.wait();
+    let (ch, buf, _) = t.finish();
+}
+-- 3:5 Q43008
+== 573 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    t.wait() catch { };
+    let (ch, buf, _) = t.finish();
+}
+-- 4:24 Q43101
+== 574 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    t.wait() catch { };
+    let (ch, buf, _) = t.cancel();
+}
+== 575 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+}
+-- 3:1 Q43007
+== 576 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    if k > 3 { return; }
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:16 Q43007
+== 577 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> u8 {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let n = buf[0];
+    let (ch, buf, _) = t.cancel();
+    return n;
+}
+-- 3:13 Q43005
+== 578 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> u8 {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+    return buf[0];
+}
+== 579 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    buf[0] = 3;
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:5 Q43005
+== 580 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> u8 {
+    let head = buf[0..8];
+    let t = ch.start(to: buf, from: rx.rxd);
+    let n = head[0];
+    let (ch, buf, _) = t.cancel();
+    return n;
+}
+== 581 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> u8 {
+    let head = buf[0..8];
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+    head[1] = 0;
+    return head[0];
+}
+== 582 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: &mut buf[0..8], from: rx.rxd);
+    buf[9] = 3;
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:5 Q43005
+== 583 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: &mut buf[8..], from: rx.rxd);
+    buf[0] = 3;
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:5 Q43005
+== 584 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    var head: [8]u8 = buf[0..8];
+    let t = ch.start(to: &mut head, from: rx.rxd);
+    panic(.stop);
+}
+-- 3:26 Q43204
+== 585 transfers
+fn sum(b: &[]u8) -> u8;
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) -> u8 {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let n = sum(&buf[0..4]);
+    let (ch, buf, _) = t.cancel();
+    return n;
+}
+-- 4:13 Q43005
+== 586 transfers
+fn send(ch: &mut DmaChannel, out: &[64]u8, n: int<0..=64>, tx: &Usart<Tx>) -> void!DmaError {
+    let t = ch.start(to: tx.txd, from: &out[..n]);
+    errdefer { let (ch, out, _) = t.cancel(); }
+    try t.wait();
+    let (ch, out, _) = t.finish();
+}
+== 587 transfers
+fn send(ch: &mut DmaChannel, out: &[64]u8, tx: &Usart<Tx>) -> u8 {
+    let t = ch.start(to: tx.txd, from: out);
+    let n = out[0];
+    let (ch, out, _) = t.cancel();
+    return n;
+}
+-- 3:13 Q43005
+== 588 transfers
+fn read(ch: &mut DmaChannel, buf: &[64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+-- 2:13 Q43101
+== 589 transfers
+fn send(ch: &mut DmaChannel, buf: &mut [64]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: buf);
+    let (ch, buf, _) = t.cancel();
+    buf[0] = 3;
+}
+== 590 transfers
+fn send(ch: &DmaChannel, buf: &mut [64]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: buf);
+}
+-- 2:13 Q43101
+== 591 transfers
+fn fill(b: &[8]u8) {
+    b[0] = 3;
+}
+-- 2:5 Q43101
+== 592 transfers
+fn fill(b: &[8]u8) {
+    b[..2] = b[4..6];
+}
+-- 2:5 Q43101
+== 593 transfers
+fn fill(b: &mut []u8);
+fn a(b: &[8]u8) {
+    fill(b);
+}
+-- 3:5 Q43101
+== 594 transfers
+fn move(d: &mut []u8, s: &[]u8);
+fn a(b: &mut [8]u8, c: &[8]u8) {
+    move(b, c);
+    move(&mut b[..4], &b[4..]);
+}
+-- 4:23 Q43006
+== 595 transfers
+fn move(d: &[]u8, s: &[]u8);
+fn a(b: &mut [8]u8) {
+    move(b, b);
+    move(&b[..4], b);
+}
+== 596 transfers
+fn move(s: &[]u8, d: &mut []u8);
+fn a(b: &mut [8]u8) {
+    move(&b[..4], b);
+}
+-- 3:19 Q43006
+== 597 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    for x in buf { }
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:14 Q43005
+== 598 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    for x in buf {
+        let t = ch.start(to: buf, from: rx.rxd);
+        if k > 3 { let (ch, buf, _) = t.cancel(); break; }
+        panic(.stop);
+    }
+}
+== 599 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    let c = ch;
+    let b = buf;
+    for x in b[..4] {
+        let t = c.start(to: b, from: rx.rxd);
+        let (c, d, _) = t.cancel();
+        let buf = d;
+        let ch = c;
+        return;
+    }
+    panic(.stop);
+}
+== 600 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    for x in buf[..4] {
+        if k > 3 {
+            let t = ch.start(to: buf, from: rx.rxd);
+            panic(.stop);
+        }
+        let b = buf;
+        if k > 5 { let buf = b; continue; }
+        let buf = b;
+    }
+}
+== 601 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    while buf[0] > 3 {
+        let t = ch.start(to: buf, from: rx.rxd);
+        if k > 3 { let (ch, buf, _) = t.cancel(); continue; }
+        let (ch, buf, _) = t.cancel();
+    }
+}
+== 602 transfers
+fn read(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let u = dh.start(to: bug, from: rx.rxd);
+    let (ch, buf, _) = u.cancel();
+    let (dh, bug, _) = t.cancel();
+}
+-- 4:10 Q43105
+-- 4:14 Q43105
+== 603 transfers
+fn read(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let u = dh.start(to: bug, from: rx.rxd);
+    let (dh, bug, _) = u.cancel();
+    let (ch, buf, _) = t.cancel();
+}
+== 604 transfers
+fn read(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (dh, buf, _) = t.cancel();
+}
+-- 3:10 Q43007
+== 605 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let u = ch.start(to: bug, from: rx.rxd);
+    panic(.stop);
+}
+-- 3:13 Q43005
+== 606 transfers
+fn read(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>, tx: &Usart<Tx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let u = dh.start(to: tx.txd, from: buf);
+    panic(.stop);
+}
+-- 3:13 Q43005
+== 607 transfers
+fn echo(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>, tx: &Usart<Tx>) -> void!DmaError {
+    let t = ch.start(to: buf, from: rx.rxd);
+    errdefer { let (ch, buf, _) = t.cancel(); }
+    let u = dh.start(to: tx.txd, from: bug);
+    errdefer { let (dh, bug, _) = u.cancel(); }
+    try t.wait();
+    try u.wait();
+    let (ch, buf, _) = t.finish();
+    let (dh, bug, _) = u.finish();
+}
+== 608 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    while k > 3 {
+        t.wait() catch { };
+        let (ch, buf, _) = t.cancel();
+        let t = ch.start(to: buf, from: rx.rxd);
+    }
+    let (ch, buf, _) = t.cancel();
+}
+== 609 transfers
+fn read(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [64]u8, rx: &Usart<Rx>, k: u8) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+    let t = dh.start(to: buf, from: rx.rxd);
+    let (dh, buf, _) = t.cancel();
+}
+-- 4:9 Q43105
+== 610 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    if k > 3 {
+        let t = ch.start(to: buf, from: rx.rxd);
+        let (ch, buf, _) = t.cancel();
+    } else {
+        let t = ch.start(to: bug, from: rx.rxd);
+        let (ch, bug, _) = t.cancel();
+    }
+}
+== 611 transfers
+fn again(t: &mut Transfer<&mut [8]u8>[Running], rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: b, from: rx.rxd);
+}
+== 612 transfers
+fn again(t: &mut Transfer<&mut [8]u8>[Running], dh: &mut DmaChannel, rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = dh.start(to: b, from: rx.rxd);
+}
+-- 3:9 Q43105
+== 613 transfers
+fn again(t: &mut Transfer<&mut [8]u8>[Running], bug: &mut [8]u8, rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: bug, from: rx.rxd);
+}
+-- 3:9 Q43105
+== 614 transfers
+fn swap(t: &mut Transfer<&mut [8]u8>[Running], u: &mut Transfer<&mut [8]u8>[Running]) {
+    let x = t;
+    let t = u;
+    let u = x;
+}
+-- 3:9 Q43105
+== 615 transfers
+fn again(t: &mut Transfer<&[8]u8>[Running], rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: b, from: rx.rxd);
+}
+-- 3:13 Q43101
+== 616 transfers
+fn again(t: &mut Transfer<&[8]u8>[Running], tx: &Usart<Tx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: tx.txd, from: b);
+}
+== 617 transfers
+fn again(t: &mut Transfer<&mut [8]u8>[Running], rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: b, from: rx.rxd);
+}
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    again(&mut t, rx);
+    let (ch, buf, _) = t.cancel();
+}
+== 618 transfers
+fn again(t: &mut Transfer<&mut [8]u8>[Running], rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: b, from: rx.rxd);
+}
+fn send(ch: &mut DmaChannel, out: &[8]u8, rx: &Usart<Rx>, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: out);
+    again(&mut t, rx);
+    let (ch, out, _) = t.cancel();
+}
+-- 7:11 Q25205
+== 619 transfers
+fn drain(t: &mut Transfer<&mut [8]u8>[Running -> Done, on error -> Running]) -> void!DmaError {
+    try t.wait();
+}
+== 620 transfers
+fn drain(t: &mut Transfer<&mut [8]u8>[Running -> Done, on error -> Done]) -> void!DmaError {
+    try t.wait();
+}
+-- 2:5 Q43103
+== 621 transfers
+fn drain(t: &mut Transfer<&mut [8]u8>[Running -> Done, on error -> Running]) -> void!DmaError {
+    try t.wait() within 5ms;
+}
+-- 2:5 not read
+== 622 transfers
+pub fn drain(t: &mut Transfer<&mut [8]u8>[Running -> Done, on error -> Running]) -> void!DmaError {
+    try t.wait();
+}
+-- 1:17 Q43104
+== 623 transfers
+fn drain(t: &mut Transfer<&mut [8]u8>[Running -> Done, on error | cancelled -> Running]) -> void!DmaError {
+    try t.wait();
+}
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    drain(&mut t) within 5ms catch { let (ch, buf, _) = t.cancel(); return; };
+    let (ch, buf, _) = t.finish();
+}
+== 624 transfers
+fn drain(t: &mut Transfer<&mut [8]u8>[Running -> Done, on error | cancelled -> Running]) -> void!DmaError {
+    try t.wait();
+}
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    drain(&mut t) within 5ms catch { let (ch, buf, _) = t.finish(); return; };
+    let (ch, buf, _) = t.finish();
+}
+-- 6:57 Q43101
+== 625 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let r = t.wait();
+    let (ch, buf, _) = t.finish();
+}
+-- 4:24 Q43101
+== 626 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let r = t.wait();
+    let (ch, buf, _) = t.cancel();
+    r catch { };
+}
+== 627 transfers
+pub fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    t.wait() catch { };
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:5 Q43009
+== 628 transfers
+pub fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+== 629 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    match (t.wait() within 5ms) {
+        ok => { let (ch, buf, _) = t.finish(); },
+        error.Timeout => { let (ch, buf, _) = t.cancel(); },
+        error(e) => { let (ch, buf, _) = t.cancel(); },
+    }
+}
+== 630 transfers
+fn a(ch: &mut DmaChannel, rx: &Usart<Rx>) {
+    var raw: [8]u8 = .zero;
+    let t = ch.start(to: &mut raw, from: rx.rxd);
+    panic(.stop);
+}
+-- 3:26 Q43204
+== 631 transfers
+fn a(ch: &mut DmaChannel, tx: &Usart<Tx>) {
+    let raw = [1, 2, 3];
+    let t = ch.start(to: tx.txd, from: &raw);
+    panic(.stop);
+}
+-- 3:40 Q43204
+== 632 transfers
+fn a(ch: &mut DmaChannel, raw: [8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: &raw);
+    panic(.stop);
+}
+-- 2:40 Q43204
+== 633 transfers
+task a(ch: DmaChannel, tx: Usart<Tx>) {
+    static raw: [8]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: &raw);
+    let (ch, raw, _) = t.cancel();
+}
+== 634 transfers
+fn a(ch: &mut DmaChannel, s: shared [8]u8, rx: &Usart<Rx>) {
+    lock s { let t = ch.start(to: &mut s, from: rx.rxd); panic(.stop); }
+}
+-- 2:35 Q43204
+== 635 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+fn a(ch: &mut DmaChannel, rx: &Usart<Rx>) {
+    var raw: [8]u8 = .zero;
+    read(ch, &mut raw, rx);
+}
+-- 7:14 Q43204
+== 636 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+fn pass(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) { read(ch, buf, rx); }
+fn a(ch: &mut DmaChannel, rx: &Usart<Rx>) {
+    var raw: [8]u8 = .zero;
+    pass(ch, &mut raw, rx);
+}
+-- 8:14 Q43204
+== 637 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+task a(ch: DmaChannel, rx: Usart<Rx>) {
+    static raw: [8]u8 = .zero;
+    read(&mut ch, &mut raw, &rx);
+}
+== 638 transfers
+fn sum(b: &[]u8) -> u8;
+fn a(k: u8) -> u8 {
+    var raw: [8]u8 = .zero;
+    raw[0] = k;
+    return sum(&raw) + raw[1];
+}
+== 639 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+}
+-- 4:1 Q43007
+== 640 transfers
+fn swap(a: &mut DmaChannel, b: &mut [64]u8);
+task get(ch: DmaChannel) {
+    static buf: [64]u8 = .zero;
+    let c = ch;
+    let b = buf;
+    let ch = c;
+    swap(&mut ch, &mut buf);
+}
+== 641 transfers
+fn a(t: Transfer<&mut [8]u8>[Running]) { }
+-- 1:9 Q20001
+-- 1:42 Q43007
+== 642 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) -> Transfer<&mut [8]u8>[Running] {
+    return ch.start(to: buf, from: rx.rxd);
+}
+-- 1:63 Q20001
+-- 2:5 Q43103
+== 643 transfers
+fn a(b: &mut [8]u8) -> &[]u8;
+-- 1:24 Q20001
+== 644 transfers
+fn a(t: shared Transfer<&mut [8]u8>);
+-- 1:9 Q20001
+== 645 transfers
+fn a(t: &mut Transfer[Running]);
+-- 1:9 not read
+== 646 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, u: &mut Usart<Both>) {
+    let t = ch.start(to: buf, from: u.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+== 647 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, u: &mut Usart<Rx>) {
+    let v = u;
+    let t = ch.start(to: buf, from: u.rxd);
+    panic(.stop);
+}
+-- 3:37 Q43005
+== 648 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    t.cancel();
+}
+-- 3:5 Q43007
+== 649 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, _, _) = t.cancel();
+}
+-- 3:22 Q43007
+== 650 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    ch.start(to: buf, from: rx.rxd);
+}
+-- 2:5 Q43007
+== 651 transfers
+fn get(ch: DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) -> DmaChannel {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+    return ch;
+}
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let ch = get(ch, buf, rx);
+}
+== 652 transfers
+fn a(b: &[8]u8) {
+    let c = b;
+}
+-- 2:5 Q43101
+== 653 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let head = buf[..4];
+    let t = ch.start(to: buf, from: rx.rxd);
+    for x in head { }
+    let (ch, buf, _) = t.cancel();
+}
+== 654 transfers
+fn sum(b: &[]u8) -> u8;
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let head = buf[..4];
+    let t = ch.start(to: buf, from: rx.rxd);
+    _ = sum(&head);
+    let (ch, buf, _) = t.cancel();
+}
+== 655 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let head = buf[..4];
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:16 Q43005
+== 656 transfers
+fn sum(b: &[]u8) -> u8;
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    if sum(&buf[..k]) > 3 { }
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:8 Q43005
+== 657 transfers
+fn inc(x: &mut u8);
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    inc(&mut buf[k]);
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:5 Q43005
+== 658 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, u: &mut Usart<Tx>) {
+    let v = u;
+    let t = ch.start(to: u.txd, from: buf);
+    let (ch, buf, _) = t.cancel();
+    let u = v;
+}
+-- 3:26 Q43005
+== 659 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, u: &mut Usart<Tx>) {
+    let v = u;
+    let t = ch.start(to: v.txd, from: buf);
+    let (ch, buf, _) = t.cancel();
+    let u = v;
+}
+== 660 transfers
+task a(ch: DmaChannel, u: Usart<Both>) {
+    static buf: [8]u8 = .zero;
+    let (tx, rx) = u.split();
+    let t = ch.start(to: &mut buf, from: u.rxd);
+    panic(.stop);
+}
+-- 4:42 Q43005
+== 661 transfers
+fn a(t: &mut Transfer<&mut [8]u8>[_], ch: &mut DmaChannel, rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let d = ch;
+    let t = d.start(to: b, from: rx.rxd);
+    let ch = c;
+}
+-- 1:9 Q20323
+-- 4:9 Q43105
+== 662 transfers
+fn a(t: &mut Transfer<&mut [8]u8>, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: buf, from: rx.rxd);
+}
+-- 3:9 Q43105
+== 663 transfers
+fn a(t: &mut Transfer<&mut [8]u8>[Running], u: &mut Transfer<&mut [8]u8>[Running], rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let (d, e, _) = u.cancel();
+    let t = c.start(to: e, from: rx.rxd);
+    let u = d.start(to: b, from: rx.rxd);
+}
+-- 4:9 Q43105
+== 664 transfers
+fn a(t: &mut Transfer<&mut [8]u8>[Running], u: &mut Transfer<&mut [8]u8>[Running], rx: &Usart<Rx>) {
+    let (c, b, _) = t.cancel();
+    let (d, e, _) = u.cancel();
+    let u = d.start(to: e, from: rx.rxd);
+    let t = c.start(to: &mut b[2..], from: rx.rxd);
+}
+== 665 transfers
+fn a(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: bug, from: rx.rxd);
+    panic(.stop);
+}
+-- 4:9 Q43105
+== 666 transfers
+fn a(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (c, b, _) = t.cancel();
+    let t = dh.start(to: b, from: rx.rxd);
+    panic(.stop);
+}
+-- 4:9 Q43105
+== 667 transfers
+fn end(t: &mut Transfer<&[8]u8>);
+fn a(t: &mut Transfer<&mut [8]u8>) { end(t); }
+-- 2:42 Q25205
+== 668 transfers
+fn see(t: &Transfer<&mut [8]u8>) -> bool;
+fn a(t: &mut Transfer<&mut [16]u8>) { if see(t) { } }
+-- 2:46 Q25205
+== 669 transfers
+fn see(t: &Transfer<&mut [8]u8>) -> bool;
+fn a(ch: &mut DmaChannel, out: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: out);
+    if see(&t) { }
+    let (ch, out, _) = t.cancel();
+}
+-- 4:12 Q25205
+== 670 transfers
+fn see(t: &Transfer<&mut [8]u8>) -> bool;
+fn a(ch: &mut DmaChannel, out: &mut [8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: out);
+    if see(&t) { }
+    let (ch, out, _) = t.cancel();
+}
+== 671 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    for x in buf {
+        let t = ch.start(to: buf, from: rx.rxd);
+        if k > 3 { continue; }
+        let (ch, buf, _) = t.cancel();
+    }
+}
+-- 4:20 Q43007
+== 672 transfers
+fn a(buf: &mut [8]u8, k: u8) {
+    let c = buf;
+    for x in buf { }
+    for x in 0..buf[0] { }
+    let buf = c;
+}
+-- 3:14 Q43005
+== 673 transfers
+fn a(buf: &mut [8]u8, k: u8) {
+    for x in buf[..4] {
+        let c = buf;
+        c[0] = x;
+        let buf = c;
+    }
+}
+== 674 transfers
+fn drop(b: &mut [8]u8, c: &mut DmaChannel, rx: &Usart<Rx>) -> noreturn;
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    let b = buf;
+    let c = ch;
+    for x in b {
+        let t = c.start(to: b, from: rx.rxd);
+        if k > 3 { let (ch, buf, _) = t.cancel(); break; }
+        panic(.stop);
+    }
+    ch.start(to: buf, from: rx.rxd);
+}
+-- 10:5 Q43005
+-- 10:5 Q43007
+== 675 transfers
+fn move(d: &mut [4]u8, s: &[4]u8);
+fn a(b: &mut [4]u8) {
+    let head = b[..2];
+    move(b, b);
+}
+-- 4:13 Q43006
+== 676 transfers
+fn mix(a: &[]u8, d: &mut []u8, b: &[]u8);
+fn a(b: &mut [4]u8, c: &[4]u8) {
+    mix(c, b, c);
+    mix(c, &mut b[..2], &b[2..]);
+}
+-- 4:25 Q43006
+== 677 transfers
+fn move(d: &mut []u8, s: &[]u8);
+fn a(k: u8) {
+    var raw: [8]u8 = .zero;
+    move(&mut raw, &raw);
+}
+-- 4:20 Q43006
+== 678 transfers
+task t(ch: DmaChannel, tx: Usart<Tx>) {
+    static msg: [8]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: msg);
+    panic(.stop);
+}
+-- 3:40 not read
+== 679 transfers
+fn send(ch: &mut DmaChannel, m: &[8]u8, tx: &Usart<Tx>) {
+    let b = m;
+}
+-- 2:5 Q43101
+== 680 transfers
+fn send(ch: &mut DmaChannel, m: &mut [8]u8, tx: &Usart<Tx>) {
+    let b = m;
+    let t = ch.start(to: tx.txd, from: b);
+    let (ch, m, _) = t.cancel();
+}
+fn a(ch: &mut DmaChannel, tx: &Usart<Tx>) { var raw: [8]u8 = .zero; send(ch, &mut raw, tx); }
+-- 6:78 Q43204
+== 681 transfers
+fn send(ch: &mut DmaChannel, m: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: &m[2..]);
+    let (ch, m, _) = t.cancel();
+}
+fn a(ch: &mut DmaChannel, raw: [8]u8, tx: &Usart<Tx>) { send(ch, &raw, tx); }
+-- 5:66 Q43204
+== 682 transfers
+fn send(ch: &mut DmaChannel, m: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: m);
+    let (ch, m, _) = t.cancel();
+}
+fn a(ch: &mut DmaChannel, tx: &Usart<Tx>) { let raw = [1, 2]; if 1 > 2 { send(ch, &raw, tx); } }
+-- 5:83 not read
+== 683 transfers
+fn a(b: &[8]u8, k: u8) {
+    if k > 3 { b[k] = 3; }
+}
+-- 2:16 Q43101
+== 684 transfers
+fn inc(x: &mut u8);
+fn a(b: &[8]u8) {
+    inc(&mut b[1]);
+}
+-- 3:5 Q43101
+== 685 transfers
+fn a(b: &mut [8]u8) {
+    let c = b[2..];
+    c[0] += 1;
+    b[1] = c[0];
+}
+== 686 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) -> u8 {
+    let head = buf[..4];
+    let t = ch.start(to: buf, from: rx.rxd);
+    t.wait() within 5ms catch { };
+    let n = head[1] + head[2];
+    let (ch, buf, _) = t.cancel();
+    return n;
+}
+== 687 transfers
+fn sum(b: &[]u8) -> u8;
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) -> u8 {
+    let head = buf[..4];
+    let t = ch.start(to: buf, from: rx.rxd);
+    let n = sum(&head[..2]);
+    let (ch, buf, _) = t.cancel();
+    return n;
+}
+== 688 transfers
+fn sum(b: &[]u8) -> u8;
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) -> u8 {
+    let head = buf[..4];
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+    return sum(&head[..2]) + head[3];
+}
+== 689 transfers
+fn a(ch: &mut DmaChannel, out: &[8]u8, u: &mut Usart<Both>) {
+    let v = u;
+    let t = ch.start(from: &out[2..], to: u.txd);
+    let (ch, out, _) = t.cancel();
+    let u = v;
+}
+-- 3:43 Q43005
+== 690 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, u: &mut Usart<Rx>, k: u8) {
+    let v = u;
+    if k > 3 { let u = v; let t = ch.start(to: buf, from: u.rxd); panic(.stop); }
+    let t = ch.start(to: buf, from: u.rxd);
+    panic(.stop);
+}
+-- 4:37 Q43005
+== 691 transfers
+fn a(t: &mut Transfer<&[8]u8>[Running], out: &[8]u8, tx: &Usart<Tx>) {
+    let (c, b, _) = t.cancel();
+    let t = c.start(to: tx.txd, from: out);
+}
+-- 3:9 Q43105
+== 692 transfers
+fn a(t: &mut Transfer<&[8]u8>[Running], ch: &mut DmaChannel, tx: &Usart<Tx>) {
+    let (c, b, _) = t.cancel();
+    let t = ch.start(to: tx.txd, from: b);
+}
+-- 3:9 Q43105
+== 693 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, bug: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    while k > 3 {
+        let (ch, buf, _) = t.cancel();
+        let t = ch.start(to: bug, from: rx.rxd);
+        let (ch, bug, _) = t.cancel();
+    }
+    panic(.stop);
+}
+-- 5:13 Q43105
+== 694 transfers
+fn end(k: u8, t: &mut Transfer<&mut [8]u8>[_ -> Done]);
+fn a(t: &mut Transfer<&[8]u8>[Running -> Done]) { end(3, t); }
+-- 2:58 Q25205
+== 695 transfers
+fn end(t: &mut Transfer<&mut [8]u8>[_ -> Done]);
+fn a(t: &mut Transfer<&mut [8]u8>[Running -> Done]) { end(t); }
+== 696 transfers
+fn a(t: &mut Transfer<&mut [8]u8>[Running -> _]) -> bool {
+    let r = t.wait();
+    match r { ok => { return true; }, _ => { return false; } }
+}
+== 697 transfers
+fn a(t: &mut Transfer<&mut [8]u8>[Running -> Done]) {
+    let r = t.wait();
+}
+-- 3:1 Q43103
+== 698 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    for x in buf[2..] { }
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:14 Q43005
+== 699 transfers
+fn a(ch: &mut DmaChannel, out: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: out);
+    for x in out { }
+    let (ch, out, _) = t.cancel();
+}
+-- 3:14 Q43005
+== 700 transfers
+task t(ch: DmaChannel, rx: Usart<Rx>) {
+    static msg: [8]u8 = .zero;
+    let t = ch.start(to: &mut msg, from: rx.rxd);
+    let (ch, _, _) = t.cancel();
+}
+-- 4:22 Q43007
+== 701 transfers
+fn read(ch: &mut DmaChannel, m: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    if k > 3 { let t = ch.start(to: m, from: rx.rxd); let (ch, m, _) = t.cancel(); }
+}
+fn a(ch: &mut DmaChannel, s: shared [8]u8, rx: &Usart<Rx>) { lock s { read(ch, &mut s, rx, 3); } }
+-- 4:80 Q43204
+== 702 transfers
+fn a(b: &[8]u8) {
+    for i in 0..8 { b[i] = 0; }
+}
+-- 2:21 Q43101
+== 703 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>, k: u8) {
+    if (k > 3 and buf[0] > 3) or buf[1] > 3 { }
+    let t = ch.start(to: buf, from: rx.rxd);
+    if k > 3 and buf[0] > 3 { }
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:18 Q43005
+== 704 transfers
+fn mix(a: &[]u8, d: &mut []u8, b: &[]u8);
+fn a(b: &mut [4]u8) {
+    mix(b, b, b);
+}
+-- 3:12 Q43006
+-- 3:15 Q43006
+== 705 transfers
+let ch = board.dma1.ch1.claim();
+let (tx, rx) = board.usart1.claim(baud: 115_200, frame: .8n1).split();
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    t.wait() within 5ms catch { };
+    let (ch, buf, _) = t.cancel();
+    let n = buf[0];
+}
+run get(ch, rx) every 10ms budget 1ms;
+== 706 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let n = buf[0];
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:13 Q43005
+== 707 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let (ch, b, _) = t.cancel();
+    if k > 3 { let buf = b; return; }
+}
+-- 6:1 Q43007
+== 708 transfers
+fn keep(b: &mut [64]u8) -> noreturn;
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let (ch, b, _) = t.cancel();
+    if k > 3 { keep(b); }
+    let buf = b;
+    buf[3] = 0;
+}
+== 709 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    if k > 3 { return; }
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf[8..], from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+== 710 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let head = buf[..4];
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:16 Q43005
+== 711 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [64]u8 = .zero;
+    static bug: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let (ch, bug, _) = t.cancel();
+}
+-- 5:14 Q43007
+== 712 transfers
+task get(ch: DmaChannel, dh: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [64]u8 = .zero;
+    static bug: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let u = dh.start(to: &mut bug, from: rx.rxd);
+    let (ch, bug, _) = t.cancel();
+    let (dh, buf, _) = u.cancel();
+}
+-- 6:14 Q43105
+== 713 transfers
+task get(ch: DmaChannel, dh: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [64]u8 = .zero;
+    static bug: [64]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let u = dh.start(to: &mut bug, from: rx.rxd);
+    let (dh, bug, _) = u.cancel();
+    let (ch, buf, _) = t.cancel();
+}
+== 714 transfers
+task get(ch: DmaChannel, tx: Usart<Tx>, k: u8) {
+    static msg: [64]u8 = .zero;
+    msg[0] = k;
+    let t = ch.start(to: tx.txd, from: &msg[..k]);
+    errdefer { let (ch, msg, _) = t.cancel(); }
+    try t.wait() within 5ms;
+    let (ch, msg, _) = t.finish();
+}
+== 715 transfers
+task get(ch: DmaChannel, tx: Usart<Tx>, k: u8) {
+    static msg: [64]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: &msg[..k]);
+    msg[0] = k;
+    let (ch, msg, _) = t.cancel();
+}
+-- 4:5 Q43005
+== 716 transfers
+task get(ch: DmaChannel, tx: Usart<Tx>, k: u8) {
+    static msg: [64]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: &msg);
+    try t.wait() within 5ms;
+    let (ch, msg, _) = t.finish();
+}
+-- 4:5 Q43008
+== 717 transfers
+fn sum(b: &[8]u8) -> u8;
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let old = buf;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let n = old[0] + sum(&old);
+    let (ch, buf, _) = t.cancel();
+}
+== 718 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let old = buf;
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:15 Q43005
+== 719 transfers
+fn sum(b: [8]u8) -> u8;
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let n = sum(buf);
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let m = sum(buf);
+    let (ch, buf, _) = t.cancel();
+}
+-- 6:17 Q43005
+== 720 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let old = buf;
+    let t = ch.start(to: &mut old, from: rx.rxd);
+    panic(.stop);
+}
+-- 4:26 Q43204
+== 721 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) -> void!DmaError {
+    let t = ch.start(to: buf, from: rx.rxd);
+    errdefer { let (ch, buf, _) = t.cancel(); }
+    try t.wait();
+    let (ch, buf, _) = t.finish();
+}
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [8]u8 = .zero;
+    try read(&mut ch, &mut buf, &rx) within 5ms;
+    if buf[0] > k { return; }
+}
+== 722 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [8]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let (c, b, _) = t.cancel();
+    read(&mut c, b, &rx);
+    let buf = b;
+    let ch = c;
+}
+== 723 transfers
+fn read(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+task get(ch: DmaChannel, dh: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [8]u8 = .zero;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    read(&mut dh, &mut buf, &rx);
+    let (ch, buf, _) = t.cancel();
+}
+-- 8:5 Q43005
+== 724 transfers
+fn move(d: &mut []u8, s: &[]u8);
+task get(k: u8) {
+    static buf: [8]u8 = .zero;
+    static bug: [8]u8 = .zero;
+    move(&mut buf, &bug);
+    move(&mut buf, &buf);
+}
+-- 6:20 Q43006
+== 725 transfers
+fn end(t: &mut Transfer<&mut [8]u8>);
+task get(ch: DmaChannel, tx: Usart<Tx>) {
+    static msg: [8]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: &msg);
+    end(&mut t);
+    let (ch, msg, _) = t.cancel();
+}
+-- 5:9 Q25205
+== 726 transfers
+fn end(t: &mut Transfer<&mut [8]u8>);
+task get(ch: DmaChannel, tx: Usart<Tx>) {
+    static msg: [8]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: &mut msg);
+    end(&mut t);
+    let (ch, msg, _) = t.cancel();
+}
+== 727 transfers
+fn end(t: &mut Transfer<&[8]u8>);
+task get(ch: DmaChannel, tx: Usart<Tx>, k: u8) {
+    static msg: [8]u8 = .zero;
+    let t = ch.start(to: tx.txd, from: &msg[..k]);
+    end(&mut t);
+    let (ch, msg, _) = t.cancel();
+}
+== 728 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    while k > 3 {
+        static buf: [8]u8 = .zero;
+        let t = ch.start(to: &mut buf, from: rx.rxd);
+        let (ch, buf, _) = t.cancel();
+    }
+}
+== 729 transfers
+task get(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    while k > 3 {
+        static buf: [8]u8 = .zero;
+        let t = ch.start(to: &mut buf, from: rx.rxd);
+        if k > 5 { let (ch, buf, _) = t.cancel(); break; }
+    }
+}
+-- 6:5 Q43007
+== 730 transfers
+fn tick(ch: DmaChannel, rx: Usart<Rx>, n: shared u16) inside interrupt {
+    static buf: [8]u8 = .zero;
+    static old: u8 = 0;
+    if buf[0] > old { n.set(3); }
+    old = buf[0];
+}
+== 731 transfers
+task get(buf: &mut [64]u8, n: &u16, k: u8) { }
+-- 1:15 Q20331
+-- 1:31 Q20331
+== 732 transfers
+task t(ch: DmaChannel, rx: Usart<Rx>, k: u8) {
+    static buf: [8]u8 = .zero;
+    if k > 3 { let old = buf; buf[0] = old[1]; }
+    let copy = buf;
+    let t = ch.start(to: &mut buf, from: rx.rxd);
+    let (ch, buf, _) = t.cancel();
+}
+== 733 transfers
+task t(k: u8) {
+    static buf: [8]u8 = .zero;
+    var old = buf;
+    old[0] = 3;
+    buf[k] = old[1];
+}
+== 734 transfers
+fn read(ch: &mut DmaChannel, dh: &mut DmaChannel, a: &mut [8]u8, b: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: a, from: rx.rxd);
+    let u = dh.start(to: b, from: rx.rxd);
+    let (ch, a, _) = t.cancel();
+    let (dh, b, _) = u.cancel();
+}
+fn a(ch: &mut DmaChannel, dh: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) { read(ch, dh, buf, buf, rx); }
+-- 7:101 Q43006
+== 735 transfers
+fn two(ch: &mut DmaChannel, dh: &mut DmaChannel, a: &[8]u8, b: &[8]u8, tx: &Usart<Tx>) -> u8 {
+    let t = ch.start(to: tx.txd, from: a);
+    let n = b[0];
+    let u = dh.start(to: tx.txd, from: b);
+    let (ch, a, _) = t.cancel();
+    let (dh, b, _) = u.cancel();
+    return n;
+}
+task t(ch: DmaChannel, dh: DmaChannel, tx: Usart<Tx>) {
+    static buf: [8]u8 = .zero;
+    let n = two(&mut ch, &mut dh, &buf, &buf, &tx);
+}
+== 736 transfers
+fn two(ch: &mut DmaChannel, a: &[8]u8, b: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: a);
+    let a = b;
+    panic(.stop);
+}
+-- 3:5 Q43101
+== 737 transfers
+let ch = board.dma1.ch1.claim();
+let (tx, rx) = board.usart1.claim(baud: 115_200, frame: .8n1).split();
+shared got: queue<u8, 64>;
+task stream(ch: DmaChannel, rx: Usart<Rx>, got: shared queue<u8, 64>) {
+    static one: [64]u8 = .zero;
+    static two: [64]u8 = .zero;
+    let t = ch.start(to: &mut one, from: rx.rxd);
+    loop {
+        t.wait() within 20ms catch { };
+        let (ch, one, _) = t.cancel();
+        let u = ch.start(to: &mut two, from: rx.rxd);
+        for b in one { got.push(b) orelse { }; }
+        u.wait() within 20ms catch { };
+        let (ch, two, _) = u.cancel();
+        let t = ch.start(to: &mut one, from: rx.rxd);
+        for b in two { got.push(b) orelse { }; }
+    }
+}
+run stream(ch, rx, got) background;
+== 738 transfers
+task stream(ch: DmaChannel, rx: Usart<Rx>) {
+    static one: [64]u8 = .zero;
+    static two: [64]u8 = .zero;
+    let t = ch.start(to: &mut one, from: rx.rxd);
+    loop {
+        t.wait() within 20ms catch { };
+        let (ch, one, _) = t.cancel();
+        let t = ch.start(to: &mut two, from: rx.rxd);
+        t.wait() within 20ms catch { };
+        let (ch, two, _) = t.cancel();
+        let t = ch.start(to: &mut one, from: rx.rxd);
+    }
+}
+-- 8:13 Q43105
+== 739 transfers
+let ch = board.dma1.ch2.claim();
+let (tx, rx) = board.usart1.claim(baud: 115_200, frame: .8n1).split();
+shared out: queue<u8, 64>;
+fn send(ch: &mut DmaChannel, msg: &[32]u8, n: int<0..=32>, tx: &Usart<Tx>) -> void!DmaError {
+    let t = ch.start(to: tx.txd, from: &msg[..n]);
+    errdefer { let (ch, msg, _) = t.cancel(); }
+    try t.wait();
+    let (ch, msg, _) = t.finish();
+}
+task talk(ch: DmaChannel, tx: Usart<Tx>, out: shared queue<u8, 64>, lost: shared u16) {
+    static msg: [32]u8 = .zero;
+    var n: int<0..=32> = 0;
+    while n < 32 bound 32 {
+        msg[n] = out.pop() orelse break;
+        n += 1;
+    } orelse { }
+    send(&mut ch, &msg, n, &tx) within 10ms catch { lost.set(1); };
+}
+shared lost: u16 = 0;
+run talk(ch, tx, out, lost) every 20ms deadline 20ms budget 200us;
+== 740 transfers
+fn talk(ch: &mut DmaChannel, dh: &mut DmaChannel, out: &[16]u8, got: &mut [16]u8, u: &Usart<Both>) -> void!DmaError {
+    let r = ch.start(to: got, from: u.rxd);
+    errdefer { let (ch, got, _) = r.cancel(); }
+    let s = dh.start(to: u.txd, from: out);
+    errdefer { let (dh, out, _) = s.cancel(); }
+    try s.wait();
+    try r.wait();
+    let (ch, got, _) = r.finish();
+    let (dh, out, _) = s.finish();
+}
+== 741 transfers
+layout Setup { target: u8 }
+fn keep(st: &mut Store<Setup>, ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let s = st.load() orelse return;
+    let t = ch.start(to: buf, from: rx.rxd);
+    within 50ms { st.save(s) catch { }; } catch { }
+    let (ch, buf, _) = t.cancel();
+}
+== 742 transfers
+task t(ch: DmaChannel, rx: Usart<Rx>) {
+    retained buf: [8]u8 = .zero;
+    let t1 = ch.start(to: &mut buf, from: rx.rxd);
+    panic(.stop);
+}
+-- 3:27 Q43204
+== 743 transfers
+task t(ch: DmaChannel, tx: Usart<Tx>) {
+    retained buf: [8]u8 = .zero;
+    let t1 = ch.start(to: tx.txd, from: &buf);
+    panic(.stop);
+}
+-- 3:41 Q43204
+== 744 transfers
+task t(ch: DmaChannel, rx: Usart<Rx>) {
+    retained buf: [8]u8 = .zero;
+    let t1 = ch.start(to: &mut buf[2..], from: rx.rxd);
+    panic(.stop);
+}
+-- 3:27 Q43204
+== 745 transfers
+fn read(ch: &mut DmaChannel, m: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: m, from: rx.rxd);
+    let (ch, m, _) = t.cancel();
+}
+task t(ch: DmaChannel, rx: Usart<Rx>) {
+    retained buf: [8]u8 = .zero;
+    read(&mut ch, &mut buf, &rx);
+}
+-- 7:19 Q43204
+== 746 transfers
+fn h(ch: DmaChannel, rx: Usart<Rx>) inside interrupt {
+    retained buf: [8]u8 = .zero;
+    let t1 = ch.start(to: &mut buf, from: rx.rxd);
+    panic(.stop);
+}
+-- 3:27 Q43204
+== 747 transfers
+fn fill(d: &mut [8]u8);
+fn sum(b: &[8]u8) -> u8;
+task t(n: shared u16) {
+    retained last: [8]u8 = .zero;
+    if sum(&last) > 3 { last[0] = 0; }
+    fill(&mut last);
+}
+== 748 transfers
+task t(ch: DmaChannel, tx: Usart<Tx>) {
+    retained keep: [8]u8 = .zero;
+    static line: [8]u8 = .zero;
+    for i in 0..8 { line[i] = keep[i]; }
+    let t1 = ch.start(to: tx.txd, from: &line);
+    let (ch, line, _) = t1.cancel();
+}
+== 749 transfers
+task t(ch: DmaChannel, tx: Usart<Tx>, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let t1 = ch.start(to: &mut buf, from: rx.rxd);
+    tx.print("{buf}\n");
+    let (ch, buf, _) = t1.cancel();
+}
+-- 4:16 not read
+== 750 transfers
+fn inc(x: &mut u8);
+fn both(ch: &mut DmaChannel, a: &[8]u8, b: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: a);
+    inc(&mut b[0]);
+    let (ch, a, _) = t.cancel();
+}
+fn call(ch: &mut DmaChannel, m: &mut [8]u8, tx: &Usart<Tx>) { both(ch, m, m, tx); }
+-- 4:5 Q43101
+== 751 transfers
+fn fill(d: &mut []u8);
+fn both(ch: &mut DmaChannel, a: &[8]u8, b: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: a);
+    fill(&mut b[2..]);
+    let (ch, a, _) = t.cancel();
+}
+fn call(ch: &mut DmaChannel, m: &mut [8]u8, tx: &Usart<Tx>) { both(ch, m, m, tx); }
+-- 4:5 Q43101
+== 752 transfers
+fn mix(x: &mut u8, b: &[]u8);
+fn a(m: &mut [8]u8) { mix(&mut m[0], m); }
+-- 2:38 Q43006
+== 753 transfers
+fn swap(a: &mut u8, b: &mut u8);
+fn a(m: &mut [8]u8, i: u8, k: u8) {
+    swap(&mut m[i], &mut m[k]);
+}
+-- 3:21 Q43006
+== 754 transfers
+fn less(a: &u8, b: &u8) -> bool;
+fn a(m: &[8]u8) { if less(&m[0], &m[1]) { } }
+== 755 transfers
+fn see(x: &u8);
+task t(ch: DmaChannel, tx: Usart<Tx>) {
+    static out: [8]u8 = .zero;
+    let t1 = ch.start(to: tx.txd, from: &out);
+    see(&out[3]);
+    let (ch, out, _) = t1.cancel();
+}
+-- 5:5 Q43005
+== 756 transfers
+fn see(x: &u8);
+fn a(b: &[8]u8, k: u8) { see(&b[k]); }
+== 757 transfers
+fn a(buf: &mut [8]u8, head: &[4]u8) { buf[..4] = head[0..4]; }
+== 758 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    buf[..2] = [1, 2];
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:5 Q43005
+== 759 transfers
+task t(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let t1 = ch.start(to: &mut buf, from: rx.rxd);
+    buf = .zero;
+    let (ch, buf, _) = t1.cancel();
+}
+-- 4:5 Q43005
+== 760 transfers
+fn a(b: &[8]u8) { b = .zero; }
+-- 1:19 Q43101
+== 761 transfers
+fn a(buf: &[8]u8, n: u8) { let p = buf[..n]; }
+-- 1:39 not read
+== 762 transfers
+fn take(h: [2]u8) -> u8;
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    _ = take(buf[0..2]);
+    let (ch, buf, _) = t.cancel();
+}
+-- 4:14 Q43005
+== 763 transfers
+fn head(buf: &[8]u8) -> [2]u8 { return buf[0..2]; }
+== 764 transfers
+fn a(ch: &mut DmaChannel, out: &[8]u8, tx: &Usart<Tx>) {
+    let t = ch.start(to: tx.txd, from: out[..4]);
+    let (ch, out, _) = t.cancel();
+}
+-- 2:40 not read
+== 765 transfers
+fn a(ch: &mut DmaChannel, out: &[8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: &mut out[2..], from: rx.rxd);
+    let (ch, out, _) = t.cancel();
+}
+-- 2:13 Q43101
+== 766 transfers
+fn read(ch: &mut DmaChannel, m: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: m, from: rx.rxd);
+    let (ch, m, _) = t.cancel();
+}
+fn a(ch: &mut DmaChannel, rx: &Usart<Rx>) {
+    var raw: [16]u8 = .zero;
+    read(ch, &mut raw[0..8], rx);
+}
+-- 7:14 Q43204
+== 767 transfers
+fn inc(x: &mut u8);
+fn a(m: &mut [8]u8) { inc(m); }
+-- 2:27 not read
+== 768 transfers
+fn first(m: &mut [8]u8) -> &mut u8;
+-- 1:28 Q20001
+== 769 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    for x in buf[0..2] { }
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:14 Q43005
+== 770 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    var head: [4]u8 = buf[4..];
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:23 Q43005
+== 771 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    for x in buf[0..2] {
+        let t = ch.start(to: buf, from: rx.rxd);
+        let (ch, buf, _) = t.cancel();
+    }
+}
+== 772 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    buf[..2] = buf[4..6];
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:16 Q43005
+== 773 transfers
+task t(ch: DmaChannel, rx: Usart<Rx>) {
+    static buf: [8]u8 = .zero;
+    let t1 = ch.start(to: &mut buf, from: rx.rxd);
+    for x in buf { }
+    let (ch, buf, _) = t1.cancel();
+}
+-- 4:14 Q43005
+== 774 transfers
+fn a(ch: &mut DmaChannel, buf: &mut [8]u8, rx: &Usart<Rx>) {
+    let t = ch.start(to: buf, from: rx.rxd);
+    for x in buf { if x > 3 { break; } }
+    let (ch, buf, _) = t.cancel();
+}
+-- 3:14 Q43005
+== 775 transfers
+fn swap(a: &mut u8, b: &mut u8);
+fn a(m: &mut [8]u8, k: u8) {
+    var n: u8 = k;
+    swap(&mut n, &mut m[k]);
+}

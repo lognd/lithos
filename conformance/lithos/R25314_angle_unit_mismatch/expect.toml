@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R25314"
+slug = "angle_unit_mismatch"
+stage = 2
+emitter = "kernel(type_spine)"
+tier = "v0"
+section = "quartzite/1.0/04_quantities_and_time.md"
+message_contains = []

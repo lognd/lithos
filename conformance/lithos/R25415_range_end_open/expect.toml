@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25415_range_end_open/
+schema = 1
+code = "R25415"
+slug = "range_end_open"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:27"
+message_contains = ["..="]
+witness = {}
+[accept]
+allow = []

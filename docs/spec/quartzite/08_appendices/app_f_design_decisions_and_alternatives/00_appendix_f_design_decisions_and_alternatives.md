@@ -69,7 +69,7 @@ Each entry states the rule the specification adopts and the alternative that was
 
 ## F.4 Derived linearization (section 40)
 
-- **Exact-only first.** Derived linearization differentiates over exact rationals from v0.5; the enclosed path is v1 (0.5). Alternative: the enclosed path in the same tier as the exact path (priced at about 11 dev-weeks, pessimistic), with the `Q20001 tier_type_feature_not_in_tier` sentence of 40.0 deleted.
+- **Exact-only first.** Derived linearization differentiates over exact rationals from v0.5; the enclosed path is v1 (0.5). Alternative: the enclosed path in the same tier as the exact path (priced at about 11 dev-weeks, pessimistic), with the `Q20001 type_not_allowed_here` sentence of 40.0 deleted.
 - **A section of its own,** not a part of 34. Alternative: move the text under 34 and renumber the cross-references.
 - **The residual mode word is `.bisect`,** to avoid a second meaning of `.check` (the range word of `to(T, .check)`, 2.4). Alternative: `.check`, added to the kept homonyms of 2.6.
 - **Models work in the unit `N*m/rad` for torque,** and 7.1's torque kind is unchanged (40.8). Alternative: torque `N*m` with inertia `kg*m^2/rad` and a `/1rad` in the gravity moment.
@@ -78,6 +78,6 @@ Each entry states the rule the specification adopts and the alternative that was
 - **Waivers use the form `assume(kind, ..)`:** `assume(model_fidelity, ..)`, `assume(discontinuous, ..)`.
 - **X2 fails the build**; `Q26307 model_closed_loop_gap` is registered with section 40 and emitted from v1, the tier of X2 (0.5); the AD/FD disagreement of X1 is an internal compiler error, not a code. Alternative: X2 as a report line, which lets a closed-loop gap over its bound ship.
 - **One code per refusal path,** family 63 at stage 2 (the evaluator runs at const evaluation).
-- **Rule R:** every construct of section 40 parses and types in v0 and is refused by the tier gate (`Q20001 tier_type_feature_not_in_tier`) until v0.5; the v1 constructs of 40.0 are refused the same way until v1. Alternative: no grammar for the gated constructs until their tier, which makes a later tier change the parse of existing programs.
+- **Rule R:** every construct of section 40 parses and types in v0 and is refused by the tier gate (`Q20001 type_not_allowed_here`) until v0.5; the v1 constructs of 40.0 are refused the same way until v1. Alternative: no grammar for the gated constructs until their tier, which makes a later tier change the parse of existing programs.
 - **regolith is a hard, deterministic, untrusted-producer dependency** (36.1, 40.9), pinned to tagged releases, with its version in the report.
 

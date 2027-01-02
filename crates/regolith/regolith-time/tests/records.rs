@@ -101,7 +101,7 @@ fn a_source_that_is_not_a_frequency_is_refused() {
     assert!(matches!(e, ClockTreeError::NotFrequency { .. }), "{e:?}");
     assert_eq!(e.code(), Some("R25301 kind_mismatch"));
     let e = ClockTree::new(vec![mk("rad/s")], vec![]).unwrap_err();
-    assert_eq!(e.code(), Some("R25314 angle_exponent_mismatch"));
+    assert_eq!(e.code(), Some("R25314 angle_unit_mismatch"));
 }
 
 #[test]

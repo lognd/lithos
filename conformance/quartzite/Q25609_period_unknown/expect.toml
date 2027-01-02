@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25609_period_unknown/
+schema = 1
+code = "Q25609"
+slug = "period_unknown"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "quartzite/1.0/21_library.md"
+message_contains = []

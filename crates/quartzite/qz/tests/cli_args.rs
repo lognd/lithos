@@ -2,9 +2,9 @@
 //! section 3.1 (ticket ~31JW9JM, WP-A).
 //!
 //! Spec: lithos 10.1 Global flags and Per-compiler surface (`qz` verbs); decisions N14-L421 (an
-//! argument outside the grammar is `M00104 argument_unresolved`, class 1, `span: null`, the
+//! argument outside the grammar is `M00104 word_unknown`, class 1, `span: null`, the
 //! message printing the nearest verbs or flags) and N14-L425 (`--release` is `M00113
-//! toolchain_mismatch` in a build that is not an install). Rule 1 of slice 2 section 4: a form of
+//! newer_release_needed` in a build that is not an install). Rule 1 of slice 2 section 4: a form of
 //! the grammar the slice does not build is refused by name, never skipped.
 
 use qz::{ArgFailure, Args, Format, Verb, parse_args};
@@ -85,7 +85,7 @@ fn the_slice_command_lines_parse() {
 
 /// Row 107: every verb and flag of the 10.1 `qz` grammar that the slice does not build is
 /// `ArgFailure::Unsupported` naming it (a tool defect, class 3), never a user diagnostic and never
-/// skipped; `--release` is the one exception, `M00113 toolchain_mismatch` (N14-L425).
+/// skipped; `--release` is the one exception, `M00113 newer_release_needed` (N14-L425).
 #[test]
 fn a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it() {
     let cases: [(&str, &str); 15] = [
@@ -124,7 +124,7 @@ fn a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it() {
 }
 
 /// Row 108: an argument outside the grammar (an unknown verb or flag, a flag without its value,
-/// no verb, a second variant) is one `M00104 argument_unresolved`, class 1, `span: null`
+/// no verb, a second variant) is one `M00104 word_unknown`, class 1, `span: null`
 /// (N14-L421); a misspelling prints the nearest verb or flag.
 #[test]
 fn an_argument_outside_the_grammar_is_refused_as_h6_decides() {
@@ -144,7 +144,7 @@ fn an_argument_outside_the_grammar_is_refused_as_h6_decides() {
         let t = text(&d);
         assert_eq!(code(&d), "M00104", "`qz {line}`: {t}");
         assert!(
-            t.starts_with("M00104 argument_unresolved: "),
+            t.starts_with("M00104 word_unknown: "),
             "`qz {line}`: the code prints with its slug: {t}"
         );
         assert_eq!(exit_class(d.code()), ExitClass::Design, "`qz {line}`");
@@ -161,7 +161,7 @@ fn an_argument_outside_the_grammar_is_refused_as_h6_decides() {
 }
 
 /// Q7 (N14-L502): `--deny-unchecked` is taken before or after the verb, once; the equals form,
-/// a second copy and `--version` with it are `M00104 argument_unresolved`.
+/// a second copy and `--version` with it are `M00104 word_unknown`.
 #[test]
 fn deny_unchecked_parses_in_any_order_and_never_twice() {
     for line in [

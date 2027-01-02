@@ -4,17 +4,17 @@ Status: current
 
 Replaces the v21 card list. Two parts: (1) rationale cards for the bug classes behind cuprite rules, in the B-card form (title; evidence with `owner/repo@commit (date: subject)` or a datasheet locator; naive design; the lithos form that is refused with `<code> <slug>`; the correct form; why); (2) one conformance case per cuprite diagnostic code, one per product for a code a role emits (CANON K3). Licence: card text CC BY 4.0, case files MIT.
 
-Case format (fixed fields): each case is the directory `conformance/<product>/<code>_<slug>/` with `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; zero diagnostics of that code; other codes only if listed in `allow`), `expect.toml` and `card.md`. The stanza below each heading is `expect.toml` verbatim; the fenced sources are the case files verbatim (`refuse/<path>` and `accept/<path>`). A `.qz` source is compiled after the quartzite case prelude generated for it (quartzite cards, Prelude), with the prelude's `use` line naming the case board (`cuprite:t@a`) in place of `esc_a`; a fence that writes its own `use cuprite:t@a.board_netlist as board;` line replaces that prelude line. A block titled `refuse/carries/carries.toml` or `accept/carries/carries.toml` is the fixture carry file of that workspace, one inline table per carry naming its fields (the `carries.toml` form of lithos 11.11, a `temp_assumed_*` table loaded as the fluorite cards preamble says; a `proofs` key holds no carry, lithos 11.11; a `facet_<name>` key gives sections of the fixture part facet `<name>`, each in place of the package's section of that name (the package's other sections kept), holding only the rows its case reads, its `dissipation` one row of a band per power mode whose box covers every operating point); part facets named in a source (`drv8323rs`, `fet_40v_2m5`, `stm32g4`) come from the fixture packages of [7.3b, What ships](../7_3b_facet_files.md#what-ships) (`lib.ti.drv8323rs`, `lib.example.fet_40v_2m5`, the `lib.st` STM32G4 identity the cases name), and `generic.*` parts are the std generics (decision Q250: `generic.gpio_out` is one push-pull output pin `o`); every other facet a case names (`fx_*`, `cap_470u_35v`, `vin_hdr`, `vin_hdr_kb`) is a fixture facet of the block at the head of this part (package `lib.fx`, `conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp`), and carries only the pins and rows its cases read. A case workspace has the case manifest of lithos 11.11 (one path `[dependencies]` entry per fixture package: `lib.fx`, `lib.st`, `lib.ti`, `lib.example`, `lib.generic`), and the conformance tool heads each `.cup` source with one `use` line per bare facet name the source writes and does not bind itself (`use lib.fx.fx_out;`, `use lib.st.stm32g474ceu6 as stm32g4;`, `use lib.ti.drv8323rs;`, `use lib.example.fet_40v_2m5;`), since a `use` binds in its own file only (lithos 3.6); `at` lines count from the first line of the printed fence, the generated head not counted. `at` is `file:line:col` of the primary span, relative to `refuse/`. Every case board that declares a bridge authors CU-B2 row 1 (`C53813 hard_fault_row_missing` otherwise; a row 1 `proved_by galena:<unit>` makes the case's PWM RTL, that unit the commit owner, CANON K6a, K37), and a case whose rule reads no bridge uses a board with none; a case of a v0.5 code, and the tier-gate case, carries a `lithos.toml` block pinning the cuprite tier (`[cuprite] version`, lithos 1.4); a case whose verb is not `check` names it in `verb` (lithos 11.11); absence codes of rows whose prover is not part of a case's workspace are listed in `allow`. A machine reader takes every ```toml block whose first line is `# case:` as one case and the following fenced blocks titled `refuse/..` or `accept/..` as its files.
+Case format (fixed fields): each case is the directory `conformance/<product>/<code>_<slug>/` with `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; zero diagnostics of that code; other codes only if listed in `allow`), `expect.toml` and `card.md`. The stanza below each heading is `expect.toml` verbatim; the fenced sources are the case files verbatim (`refuse/<path>` and `accept/<path>`). A `.qz` source is compiled after the quartzite case prelude generated for it (quartzite cards, Prelude), with the prelude's `use` line naming the case board (`cuprite:t@a`) in place of `esc_a`; a fence that writes its own `use cuprite:t@a.board_netlist as board;` line replaces that prelude line. A block titled `refuse/carries/carries.toml` or `accept/carries/carries.toml` is the fixture carry file of that workspace, one inline table per carry naming its fields (the `carries.toml` form of lithos 11.11, a `temp_assumed_*` table loaded as the fluorite cards preamble says; a `proofs` key holds no carry, lithos 11.11; a `facet_<name>` key gives sections of the fixture part facet `<name>`, each in place of the package's section of that name (the package's other sections kept), holding only the rows its case reads, its `dissipation` one row of a band per power mode whose box covers every operating point); part facets named in a source (`drv8323rs`, `fet_40v_2m5`, `stm32g4`) come from the fixture packages of [7.3b, What ships](../7_3b_facet_files.md#what-ships) (`lib.ti.drv8323rs`, `lib.example.fet_40v_2m5`, the `lib.st` STM32G4 identity the cases name), and `generic.*` parts are the std generics (decision Q250: `generic.gpio_out` is one push-pull output pin `o`); every other facet a case names (`fx_*`, `cap_470u_35v`, `vin_hdr`, `vin_hdr_kb`) is a fixture facet of the block at the head of this part (package `lib.fx`, `conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp`), and carries only the pins and rows its cases read. A case workspace has the case manifest of lithos 11.11 (one path `[dependencies]` entry per fixture package: `lib.fx`, `lib.st`, `lib.ti`, `lib.example`, `lib.generic`), and the conformance tool heads each `.cup` source with one `use` line per bare facet name the source writes and does not bind itself (`use lib.fx.fx_out;`, `use lib.st.stm32g474ceu6 as stm32g4;`, `use lib.ti.drv8323rs;`, `use lib.example.fet_40v_2m5;`), since a `use` binds in its own file only (lithos 3.6); `at` lines count from the first line of the printed fence, the generated head not counted. `at` is `file:line:col` of the primary span, relative to `refuse/`. Every case board that declares a bridge authors CU-B2 row 1 (`C53813 bridge_off_time_missing` otherwise; a row 1 `proved_by galena:<unit>` makes the case's PWM RTL, that unit the commit owner, CANON K6a, K37), and a case whose rule reads no bridge uses a board with none; a case of a v0.5 code, and the tier-gate case, carries a `lithos.toml` block pinning the cuprite tier (`[cuprite] version`, lithos 1.4); a case whose verb is not `check` names it in `verb` (lithos 11.11); absence codes of rows whose prover is not part of a case's workspace are listed in `allow`. A machine reader takes every ```toml block whose first line is `# case:` as one case and the following fenced blocks titled `refuse/..` or `accept/..` as its files.
 
 ## 1. Rationale cards
 
 **CU-C1 -- the sample that landed on the ringing.** *([A] mjbots/moteus@7174925 (2026-05-07: sim: model DRV CSA settling-time and baseline phase-current noise).)*
 
 Naive: ADC trigger at the PWM valley with a 95% duty clamp chosen by feel; at high duty the low-side window is shorter than the CSA settle and the current reading carries the switching step.
-Cuprite, refused: a quartzite clamp above `board.i_a.duty_max_allowed` (0.906 at G=20 with the valley trigger's hold instant 0.5 us, before `identify(csa_step)`) -- `C53701 settle_window`.
+Cuprite, refused: a quartzite clamp above `board.i_a.duty_max_allowed` (0.906 at G=20 with the valley trigger's hold instant 0.5 us, before `identify(csa_step)`) -- `C53701 current_sampled_early`.
 Cuprite, correct: clamp at or below `duty_max_allowed`, or raise the window (lower gain, center alignment, shorter `t_sample`).
 Why: the window inequality is computed from the CSA facet, the dead time and the sample time; no one types the duty limit.
-Case: `conformance/quartzite/C53701_settle_window/`.
+Case: `conformance/quartzite/C53701_current_sampled_early/`.
 
 **CU-C2 -- the bus filter that let regen through.** *([A] mjbots/moteus@49eccf6 (2026-04-04: add dynamic bus voltage model for regen over-voltage simulation).)*
 
@@ -35,10 +35,10 @@ Case: `conformance/quartzite/C53703_dead_time_short/`.
 **CU-C4 -- the gate-drive table of the wrong variant.** *([A] mjbots/moteus@73a4739 (2026-05-27: fix multiple gate drive strength mapping issues and re-tune the n1).)*
 
 Naive: one IDRIVE table for a driver family; the board carries a sibling variant whose codes map to different currents, and the FETs switch at the wrong edge rate.
-Cuprite, refused: `part drv: drv8323` -- `C53704 family_variant_unresolved`.
+Cuprite, refused: `part drv: drv8323` -- `C53704 part_name_ambiguous`.
 Cuprite, correct: `part drv: drv8323rs` (the identity pins the variant and its tables).
 Why: tables are keyed by identity, so a family name cannot pick a table.
-Case: `conformance/cuprite/C53704_family_variant_unresolved/`.
+Case: `conformance/cuprite/C53704_part_name_ambiguous/`.
 
 **CU-C5 -- the retrying short that became an interrupt storm.** *([B] TI DRV8323 datasheet SLVSDJ3D table 8-7 p48 (retry modes; no mined commit).)*
 
@@ -1009,15 +1009,15 @@ board t rev a {
 }
 ```
 
-### C50302 pull_path_count (cuprite)
+### C50302 pull_wrong (cuprite)
 
 Rule: E3 (decision N14-C176, amending N14-C168): an open-drain net has at least one pull path; zero pulls are refused. Several pulls in parallel are legal while every limit that can be computed from declared facts holds: the strongest combined pull must not exceed any open-drain driver's `iol` at its `vol_max`. A net with two pulls or more whose limit is not computable from declared facts is refused by name (note `pull_sink_limit`). The supply budget and the rise time are computed too (decision N14-C179); a net with two pulls or more whose fact is missing is refused by name (notes `pull_supply_budget`, `pull_rise_time`).
 
 ```toml
-# case: conformance/cuprite/C50302_pull_path_count/
+# case: conformance/cuprite/C50302_pull_wrong/
 schema = 1
 code = "C50302"
-slug = "pull_path_count"
+slug = "pull_wrong"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -1064,15 +1064,15 @@ board t rev a {
 }
 ```
 
-### C50401 rail_source (cuprite)
+### C50401 supply_back_fed (cuprite)
 
 Rule: E4: every power net has exactly one source; a rail fed from two sources is refused in v0 (multi-source rails are v0.5, CU-N1).
 
 ```toml
-# case: conformance/cuprite/C50401_rail_source/
+# case: conformance/cuprite/C50401_supply_back_fed/
 schema = 1
 code = "C50401"
-slug = "rail_source"
+slug = "supply_back_fed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -1116,15 +1116,15 @@ board t rev a {
 }
 ```
 
-### C50402 power_in_unrailed (cuprite)
+### C50402 supply_pin_unfed (cuprite)
 
 Rule: E4: every `power_in` pin sits on a rail.
 
 ```toml
-# case: conformance/cuprite/C50402_power_in_unrailed/
+# case: conformance/cuprite/C50402_supply_pin_unfed/
 schema = 1
 code = "C50402"
-slug = "power_in_unrailed"
+slug = "supply_pin_unfed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -2049,15 +2049,15 @@ board t rev a {
 }
 ```
 
-### C51301 facet_mismatch (cuprite)
+### C51301 part_facts_differ (cuprite)
 
 Rule: E13: the facets of one identity agree on pin set and package, and `any_of` alternates share the facet `package` string and pin set (7.12); fixture `fx_reg_dsk` is a DSK package beside the DRC package of `fx_reg_drc`.
 
 ```toml
-# case: conformance/cuprite/C51301_facet_mismatch/
+# case: conformance/cuprite/C51301_part_facts_differ/
 schema = 1
 code = "C51301"
-slug = "facet_mismatch"
+slug = "part_facts_differ"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -2106,15 +2106,15 @@ board t rev a {
 }
 ```
 
-### C51401 untyped_value (cuprite)
+### C51401 tolerance_missing (cuprite)
 
 Rule: E14: every value has a unit and a tolerance; no free-form strings.
 
 ```toml
-# case: conformance/cuprite/C51401_untyped_value/
+# case: conformance/cuprite/C51401_tolerance_missing/
 schema = 1
 code = "C51401"
-slug = "untyped_value"
+slug = "tolerance_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -2568,15 +2568,15 @@ test bus_clear_on_bench runs [twin, bench] {
 }
 ```
 
-### C52101 rail_group_split (cuprite)
+### C52101 supply_group_split (cuprite)
 
 Rule: Facet rule (7.3, `rail_groups`): the supply pins of one rail group are powered together in every case; fixture `fx_mcu_rg` groups `vdd` and `vdda`, and two externally removable ports let one be `off` while the other is `on`.
 
 ```toml
-# case: conformance/cuprite/C52101_rail_group_split/
+# case: conformance/cuprite/C52101_supply_group_split/
 schema = 1
 code = "C52101"
-slug = "rail_group_split"
+slug = "supply_group_split"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -2622,15 +2622,15 @@ board t rev a {
 }
 ```
 
-### C52201 af_illegal (cuprite)
+### C52201 pin_function_missing (cuprite)
 
 Rule: Facet rule (7.3, `af`): `<pin> as <function>` must be a row of the part's `af` table; fixture `fx_mcu_af` lists `pb9: [i2c1.sda, tim4.ch4, can1.tx]` and `pa7: [spi1.mosi]`.
 
 ```toml
-# case: conformance/cuprite/C52201_af_illegal/
+# case: conformance/cuprite/C52201_pin_function_missing/
 schema = 1
 code = "C52201"
-slug = "af_illegal"
+slug = "pin_function_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -2669,15 +2669,15 @@ board t rev a {
 }
 ```
 
-### C52202 af_conflict (cuprite)
+### C52202 pin_function_taken (cuprite)
 
 Rule: Facet rule (7.3, `af`): two pins claiming one peripheral signal, or one pin claiming two functions, is refused; fixture `fx_mcu_af` lists `pb7: [i2c1.sda, gpio.out]`.
 
 ```toml
-# case: conformance/cuprite/C52202_af_conflict/
+# case: conformance/cuprite/C52202_pin_function_taken/
 schema = 1
 code = "C52202"
-slug = "af_conflict"
+slug = "pin_function_taken"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -2946,15 +2946,15 @@ board t rev a {
 }
 ```
 
-### C53102 addr_unstrapped (cuprite)
+### C53102 address_pin_open (cuprite)
 
 Rule: Proto rule (7.6): an `I2c.target` address is derived from the strap nets its facet names; a target whose address pins sit on no strap net has no address (fixture `fx_i2c_t2`: address pin `a0`).
 
 ```toml
-# case: conformance/cuprite/C53102_addr_unstrapped/
+# case: conformance/cuprite/C53102_address_pin_open/
 schema = 1
 code = "C53102"
-slug = "addr_unstrapped"
+slug = "address_pin_open"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -5366,15 +5366,15 @@ allow = []
 
 refuse/: the `C53603 layout_netlist_mismatch` accept workspace with refuse/layout/blink.kicad_pcb = `conformance/cuprite/_fixtures/kicad/unsupported/blink_v20261031.kicad_pcb` (a KiCad development-build file, header `(version 20261031)`); accept/: the `C53603 layout_netlist_mismatch` accept workspace unchanged (file version 20260206, KiCad 10.0).
 
-### C53701 settle_window (quartzite)
+### C53701 current_sampled_early (quartzite)
 
 Rule: The K2 window row is refuted when the commit owner's carrier does not match the board's `drive(f_pwm, align)` (note `carrier_mismatch`) or the duty clamp exceeds `duty_max_allowed`.
 
 ```toml
-# case: conformance/quartzite/C53701_settle_window__cuprite/
+# case: conformance/quartzite/C53701_current_sampled_early__cuprite/
 schema = 1
 code = "C53701"
-slug = "settle_window"
+slug = "current_sampled_early"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
@@ -5575,15 +5575,15 @@ let tim1 = board.tim1.claim(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break
 let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
 ```
 
-### C53704 family_variant_unresolved (cuprite)
+### C53704 part_name_ambiguous (cuprite)
 
 Rule: A part identity must resolve exactly one variant; facet tables are keyed by identity.
 
 ```toml
-# case: conformance/cuprite/C53704_family_variant_unresolved/
+# case: conformance/cuprite/C53704_part_name_ambiguous/
 schema = 1
 code = "C53704"
-slug = "family_variant_unresolved"
+slug = "part_name_ambiguous"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -5746,15 +5746,15 @@ use cuprite:t@a as board;
 let ia = board.adc1.ch(1).sense(from: board.i_a);
 ```
 
-### C53707 sense_range (cuprite)
+### C53707 current_range_short (cuprite)
 
 Rule: H3: the chain's range must cover the current including overshoot.
 
 ```toml
-# case: conformance/cuprite/C53707_sense_range/
+# case: conformance/cuprite/C53707_current_range_short/
 schema = 1
 code = "C53707"
-slug = "sense_range"
+slug = "current_range_short"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -5799,15 +5799,15 @@ board t rev a {
 }
 ```
 
-### C53708 adc_source_impedance (cuprite)
+### C53708 converter_source_weak (cuprite)
 
 Rule: H4: the sample time must cover `max(10, (bits + 2) * ln 2)` source time constants (AN2834 s4.2.8; ten at 12 bits).
 
 ```toml
-# case: conformance/cuprite/C53708_adc_source_impedance/
+# case: conformance/cuprite/C53708_converter_source_weak/
 schema = 1
 code = "C53708"
-slug = "adc_source_impedance"
+slug = "converter_source_weak"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -6947,15 +6947,15 @@ board t rev a {
 }
 ```
 
-### C53726 switching_band_missing (cuprite)
+### C53726 switching_facts_missing (cuprite)
 
 Rule: Bridges and the dead-time row (7.3, decision N14-C8): a reachable drive strength with no FET switching band uses the gate-charge bound `qg.hi / i_sink.lo`; a FET facet with neither a band nor `qg` is refused, and no `dead_time` row is derived. The fixture facet `fet_40v_onepoint` (`lib.example`) carries one switching band and no `qg`.
 
 ```toml
-# case: conformance/cuprite/C53726_switching_band_missing/
+# case: conformance/cuprite/C53726_switching_facts_missing/
 schema = 1
 code = "C53726"
-slug = "switching_band_missing"
+slug = "switching_facts_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -7790,15 +7790,15 @@ board t rev a {
 }
 ```
 
-### C53813 hard_fault_row_missing (cuprite)
+### C53813 bridge_off_time_missing (cuprite)
 
 Rule: A board that declares a bridge authors CU-B2 row 1; every derived `dead_time` row copies its `proved_by`.
 
 ```toml
-# case: conformance/cuprite/C53813_hard_fault_row_missing/
+# case: conformance/cuprite/C53813_bridge_off_time_missing/
 schema = 1
 code = "C53813"
-slug = "hard_fault_row_missing"
+slug = "bridge_off_time_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -7840,15 +7840,15 @@ board t rev a {
 }
 ```
 
-### C53814 ocp_deglitch_slow (cuprite)
+### C53814 short_ended_late (cuprite)
 
 Rule: H11 (7.5), second clause: the OCP trip plus its deglitch completes before `t_sc_withstand.lo` of the bridge FETs; a 1.88V trip setting lets a short run past the FET's withstand time.
 
 ```toml
-# case: conformance/cuprite/C53814_ocp_deglitch_slow/
+# case: conformance/cuprite/C53814_short_ended_late/
 schema = 1
 code = "C53814"
-slug = "ocp_deglitch_slow"
+slug = "short_ended_late"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -8261,15 +8261,15 @@ board t rev a {
 
 Cases of the board-study designs; the fixture facets they add (`fx_usbc16`, `fx_hdr3`, `fx_sw2`, `fx_mcu_pu`, `fx_diode`, `fx_reg5`, `fx_avr`, `fx_sr`, `fx_sr_rst`, `fx_ldo_env`) are at the end of the fixture block above.
 
-### C53115 port_pin_map (cuprite)
+### C53115 port_pins_wrong (cuprite)
 
 Rule: Port pin map (7.2, decision N14-C60): a role binds one position or a list of joined positions; a position a role binds is written by the role only; positions no role binds keep `<connector>.<position>`.
 
 ```toml
-# case: conformance/cuprite/C53115_port_pin_map/
+# case: conformance/cuprite/C53115_port_pins_wrong/
 schema = 1
 code = "C53115"
-slug = "port_pin_map"
+slug = "port_pins_wrong"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -8504,15 +8504,15 @@ board t rev a {
 }
 ```
 
-### C50302 pull_path_count, program-enabled pull (cuprite)
+### C50302 pull_wrong, program-enabled pull (cuprite)
 
 Rule: E3 pull paths (7.3 `af`, decision N14-C70): a pin bound `as gpio.in_pu` counts the facet's internal pull-up outside `firmware_absent`; bound `as gpio.in` the net has no pull path.
 
 ```toml
-# case: conformance/cuprite/C50302_pull_path_count__program_pull/
+# case: conformance/cuprite/C50302_pull_wrong__program_pull/
 schema = 1
 code = "C50302"
-slug = "pull_path_count"
+slug = "pull_wrong"
 emitter = "cuprite"
 stage = 5
 also_allow = ["C50201"]
@@ -8560,15 +8560,15 @@ board t rev a {
 }
 ```
 
-### C50401 rail_source, undeclared diode feed (cuprite)
+### C50401 supply_back_fed, undeclared diode feed (cuprite)
 
 Rule: E4 source count (7.5, decision N14-C64): a member diode cathode whose anode is on another rail is a source; a rail whose fed sources differ from its `from` list is refused.
 
 ```toml
-# case: conformance/cuprite/C50401_rail_source__undeclared_feed/
+# case: conformance/cuprite/C50401_supply_back_fed__undeclared_feed/
 schema = 1
 code = "C50401"
-slug = "rail_source"
+slug = "supply_back_fed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -8625,15 +8625,15 @@ board t rev a {
 }
 ```
 
-### C50401 rail_source, OR entry not a diode (cuprite)
+### C50401 supply_back_fed, OR entry not a diode (cuprite)
 
 Rule: Diode-OR (7.3, decision N14-C65): a `from [..]` list without `arbitrated_by` names only diode cathodes whose anodes are on rails; any other entry is refused (note `or_entry_not_diode`).
 
 ```toml
-# case: conformance/cuprite/C50401_rail_source__or_entry_not_diode/
+# case: conformance/cuprite/C50401_supply_back_fed__or_entry_not_diode/
 schema = 1
 code = "C50401"
-slug = "rail_source"
+slug = "supply_back_fed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -8695,15 +8695,15 @@ board t rev a {
 }
 ```
 
-### C50401 rail_source, port role list (cuprite) (cuprite)
+### C50401 supply_back_fed, port role list (cuprite) (cuprite)
 
 Rule: Diode-OR (7.3, decision N14-C177): a `from [..]` list without `arbitrated_by` names only diode cathodes whose anodes are on rails; a list of port roles is refused (note `or_entry_not_diode`), because two supplies tied with no diode backfeed one another.
 
 ```toml
-# case: conformance/cuprite/C50401_rail_source__port_role_list/
+# case: conformance/cuprite/C50401_supply_back_fed__port_role_list/
 schema = 1
 code = "C50401"
-slug = "rail_source"
+slug = "supply_back_fed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -8818,15 +8818,15 @@ board t rev a {
 }
 ```
 
-### C53102 addr_unstrapped, address pin on a driven net (cuprite)
+### C53102 address_pin_open, address pin on a driven net (cuprite)
 
 Rule: Address straps (7.6, decision N14-C67): an address pin is held by a `strap` net or by membership of a rail or ground; one on a net an output drives has no derived address.
 
 ```toml
-# case: conformance/cuprite/C53102_addr_unstrapped__driven_pin/
+# case: conformance/cuprite/C53102_address_pin_open__driven_pin/
 schema = 1
 code = "C53102"
-slug = "addr_unstrapped"
+slug = "address_pin_open"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -8871,15 +8871,15 @@ board t rev a {
 }
 ```
 
-### C51401 untyped_value, dielectric outside the enum (cuprite)
+### C51401 tolerance_missing, dielectric outside the enum (cuprite)
 
 Rule: E14 and the generic class table (7.3, decision N14-C68): `dielectric` is one of a closed enum; `1812` is a size row; a `source` may follow a generic record.
 
 ```toml
-# case: conformance/cuprite/C51401_untyped_value__dielectric/
+# case: conformance/cuprite/C51401_tolerance_missing__dielectric/
 schema = 1
 code = "C51401"
-slug = "untyped_value"
+slug = "tolerance_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -9094,15 +9094,15 @@ accept/carries/carries.toml:
 interface = { writer = "galena:top", ports = { led0 = { dir = "out", io_standard = "LVCMOS18" } } }
 ```
 
-### C53116 regulator_envelope (cuprite)
+### C53116 regulator_out_of_range (cuprite)
 
 Rule: Regulator envelope (7.10, decision N14-C73): a linear regulator needs `v_in.lo - v_out.hi >= dropout.hi` at the rail's load; a 3.0 V cell under a 3.3 V LDO with 250 mV dropout is refused (note `dropout`).
 
 ```toml
-# case: conformance/cuprite/C53116_regulator_envelope/
+# case: conformance/cuprite/C53116_regulator_out_of_range/
 schema = 1
 code = "C53116"
-slug = "regulator_envelope"
+slug = "regulator_out_of_range"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -9212,15 +9212,15 @@ board t rev a {
 
 Cases of the nine findings of the board-study correction pass (`board_study/SUMMARY.md`, ticket ~5E5KJS4); the decision ids N14-C77..C85 are registered in DECISIONS.md. The fixture facets they add (`fx_buck_async`, `fx_diode_cc`, `fx_rn4`, `fx_nfet_ls`, `fx_mcu_uart`) are at the end of the fixture block above.
 
-### C50401 rail_source, catch diode on the switch node (cuprite)
+### C50401 supply_back_fed, catch diode on the switch node (cuprite)
 
 Rule: Switch-node rail (7.3, decisions N14-C64, N14-C77): a converter switch node may hold the cathode of a catch diode whose anode is on a ground; with the anode on a rail the net is no switch node and `from l1.p2` names no source (note `from_not_source`).
 
 ```toml
-# case: conformance/cuprite/C50401_rail_source__catch_diode/
+# case: conformance/cuprite/C50401_supply_back_fed__catch_diode/
 schema = 1
 code = "C50401"
-slug = "rail_source"
+slug = "supply_back_fed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -9275,15 +9275,15 @@ board t rev a {
 }
 ```
 
-### C50401 rail_source, diode-OR through one common-cathode part (cuprite)
+### C50401 supply_back_fed, diode-OR through one common-cathode part (cuprite)
 
 Rule: Diode-OR (7.3, decision N14-C79): a common cathode feeds a rail once per element whose anode is on a rail; `from d1.k` names one source where two feed, `from [d1.k]` is the diode-OR.
 
 ```toml
-# case: conformance/cuprite/C50401_rail_source__dual_diode_or/
+# case: conformance/cuprite/C50401_supply_back_fed__dual_diode_or/
 schema = 1
 code = "C50401"
-slug = "rail_source"
+slug = "supply_back_fed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -9458,15 +9458,15 @@ board t rev a {
 }
 ```
 
-### C50302 pull_path_count, program pull on a peripheral input (cuprite)
+### C50302 pull_wrong, program pull on a peripheral input (cuprite)
 
 Rule: E3 pull paths (7.3 `af`, decision N14-C81): a member bound to a peripheral input row with the suffix `pull(up)` counts the facet internal pull as `gpio.in_pu` does; bound `as usart1.rx` alone the open-drain net has no pull path.
 
 ```toml
-# case: conformance/cuprite/C50302_pull_path_count__peripheral_pull/
+# case: conformance/cuprite/C50302_pull_wrong__peripheral_pull/
 schema = 1
 code = "C50302"
-slug = "pull_path_count"
+slug = "pull_wrong"
 emitter = "cuprite"
 stage = 5
 also_allow = ["C50201"]

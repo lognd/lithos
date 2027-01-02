@@ -1,0 +1,35 @@
+//! std.text: numbers from text.
+
+const pow10: [11]int<1..=10_000_000_000> = [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000,
+                                            10_000_000_000];
+
+pub error NumberError = BadNumber;
+
+/// The number that stands in `text`, in the unit and the steps of `Q`: a sign or none, digits, and where `Q` has steps below 1 a point
+/// with digits behind it. Nothing else may stand there, no blank and no unit.
+pub fn number<Q>(text: &[]u8, Q) -> Q!NumberError {
+    var n: int<0..=9_999_999_999> = 0;                               // all digits as one whole number
+    var behind: int<0..=10> = 0;                                     // digits behind the point
+    var first: bool = true;
+    var minus: bool = false;
+    var point: bool = false;
+    var digit: bool = false;                                         // the last byte was a digit
+    for c in text {
+        if c >= '0' and c <= '9' {
+            n = (n * 10 + (c - '0')).to(int<0..=9_999_999_999>, .check) catch return error.BadNumber;
+            if point { behind = (behind + 1).to(int<0..=10>, .check) catch return error.BadNumber; }
+            digit = true;
+        } else if c == '.' and digit and not point and Q.step < 1[Q] {
+            point = true;
+            digit = false;
+        } else if first and (c == '-' or c == '+') {
+            minus = c == '-';
+        } else {
+            return error.BadNumber;
+        }
+        first = false;
+    }
+    if not digit { return error.BadNumber; }
+    let signed = if minus { -n } else { n };
+    return (signed * 1[Q] / pow10[behind]).to(Q, .round, .check) catch return error.BadNumber;
+}

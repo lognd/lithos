@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [5. Enums, layouts and arrays](../../1.0/05_enums_layouts_arrays.md) and [5a. Bits and bytes](../../1.0/05a_bits_and_bytes.md) go before this text.
+
 ## 6.1 Rules
 
 - `enum E: uN { a = 0, b, c }` is exclusive and restricted when it has gaps. `match` is exhaustive. No implicit integer conversion; `e.bits()`, and from an integer `try x.to(E, .check)` (the one validating spelling for scalars, 4.1).

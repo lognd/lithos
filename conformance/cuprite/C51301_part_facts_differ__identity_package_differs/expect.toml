@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51301_part_facts_differ__identity_package_differs/
+schema = 1
+code = "C51301"
+slug = "part_facts_differ"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:8"
+message_contains = ["fx_dup_pkg", "package"]
+witness = { id = "u1", what = "package" }
+[accept]
+allow = []

@@ -14,16 +14,16 @@ const CASES: [&str; 26] = [
     "Q43003_resource_complementary_pair_split__two_timer_channels",
     "Q43005_linear_value_used_twice__pwm3_channel_twice",
     "Q43015_dead_time_missing",
-    "Q43016_pwm_rate_unrepresentable",
+    "Q43016_rate_unreachable",
     "Q43017_dead_time_unrepresentable",
     "R20201_name_unresolved__gate_net_in_no_role",
-    "Q43018_sample_time_not_in_facet",
-    "Q43018_sample_time_not_in_facet__continuous_claim",
+    "Q43018_sample_time_too_long",
+    "Q43018_sample_time_too_long__continuous_claim",
     "Q03501_pin_role_unavailable__sense_chain_other_converter",
     "Q03501_pin_role_unavailable__sense_chain_other_channel",
     "Q43001_claimed_twice__sense_channel_twice",
     "Q03301_route_none__adc_trigger_no_route",
-    "Q03306_vector_unknown__adc_trigger_event_unknown",
+    "Q03306_source_unknown__adc_trigger_event_unknown",
     "Q07009_hardware_absent__timer_without_encoder",
     "Q07009_hardware_absent__counter_too_narrow",
     "Q03301_route_none__duty_commit_other_timer",
@@ -140,14 +140,14 @@ fn strings(expect: &str, key: &str) -> Vec<String> {
 /// N14-Q301): each fragment is one `fn` item and follows the preamble beside the shipped prelude.
 const FN_CASES: [&str; 32] = [
     "quartzite/Q25511_pct_width_invalid",
-    "quartzite/Q25512_pct_literal_unitless",
+    "quartzite/Q25512_percent_sign_missing",
     "quartzite/Q25511_pct_width_invalid__zero_width",
     "quartzite/Q25511_pct_width_invalid__float_width",
     "quartzite/Q25511_pct_width_invalid__signed_i7",
     "lithos/R25009_fixed_precision_lost__pct_off_step",
     "lithos/R25001_narrowing_without_mode__pct_constant_over_range",
     "quartzite/Q25505_fixed_scales_mixed__pct_beside_fixed",
-    "quartzite/Q25512_pct_literal_unitless__pct_into_constant",
+    "quartzite/Q25512_percent_sign_missing__pct_into_constant",
     "quartzite/Q25304_int_runtime_slash__fixed_runtime_divisor",
     "lithos/R25009_fixed_precision_lost__inexact_constant_divisor",
     "lithos/R25301_kind_mismatch__body_sum_of_two_dimensions",
@@ -163,11 +163,11 @@ const FN_CASES: [&str; 32] = [
     "lithos/R25001_narrowing_without_mode__pid_error_too_wide",
     "lithos/R25009_fixed_precision_lost__decimal_product_returned",
     "lithos/R25009_fixed_precision_lost__decimal_product_stored",
-    "quartzite/Q25514_pct_range_invalid",
-    "quartzite/Q25514_pct_range_invalid__empty_interval",
-    "quartzite/Q25514_pct_range_invalid__past_the_width",
-    "quartzite/Q25514_pct_range_invalid__u8_off_the_step",
-    "quartzite/Q25514_pct_range_invalid__u8_past_the_width",
+    "quartzite/Q25514_range_invalid",
+    "quartzite/Q25514_range_invalid__empty_interval",
+    "quartzite/Q25514_range_invalid__past_the_width",
+    "quartzite/Q25514_range_invalid__u8_off_the_step",
+    "quartzite/Q25514_range_invalid__u8_past_the_width",
     "quartzite/Q25505_fixed_scales_mixed__pct_u8_beside_u16",
     "lithos/R25001_narrowing_without_mode__pct_into_duty",
     "lithos/R25001_narrowing_without_mode__pct_into_narrower_range",
@@ -674,8 +674,8 @@ fn an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release() {
 /// chip rows are not verified against a datasheet.
 const SERIAL_CASES: [&str; 3] = [
     "quartzite/Q06101_clock_baud_unreachable",
-    "quartzite/Q07206_decision_uart_frame_missing",
-    "quartzite/Q07211_decision_tx_queue_missing",
+    "quartzite/Q07206_serial_frame_missing",
+    "quartzite/Q07211_serial_queue_missing",
 ];
 
 #[test]
@@ -755,7 +755,7 @@ fn i2c_workspace(tag: &str, bus: Option<&str>) -> PathBuf {
 /// (case, board bus on the refuse side, board bus on the accept side).
 const I2C_CASES: [(&str, Option<&str>, Option<&str>); 4] = [
     (
-        "quartzite/Q07207_decision_i2c_speed_missing",
+        "quartzite/Q07207_i2c_speed_missing",
         Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
         Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
     ),
@@ -818,7 +818,7 @@ const SPI_CASES: [&str; 4] = [
     "quartzite/Q03512_elec_spi_clock_above_max__spi_claim",
     "quartzite/Q07009_hardware_absent__spi_no_divider",
     "quartzite/Q07009_hardware_absent__spi_max_unstated",
-    "quartzite/Q07208_decision_spi_sck_missing__spi_claim",
+    "quartzite/Q07208_sck_missing__spi_claim",
 ];
 
 #[test]

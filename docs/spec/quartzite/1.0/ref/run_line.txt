@@ -1,0 +1,3355 @@
+# Run lines with their errors and late releases, each with its result (page 14). Check: python3 -I run_line.py --check <this file>
+
+# the example of 14.4: a release that is late once, then one that never ends
+run tick=1 every=10 deadline=10 count 3 => 40
+4 ok => good
+13 ok => late 1 1
+5 ok => left_out
+5 ok => good
+forever => panic 70 late
+= counter 1
+
+# the same task without `count`: the first late release ends the program
+run tick=1 every=10 deadline=10 ignore 3 => 20
+4 ok => good
+13 ok => panic 20 late
+5 ok => -
+= counter 0
+
+# four errors one after the other are allowed by `consecutive: 5`, the fifth is a panic
+run tick=1 every=1000 deadline=100 count 5 => 5100
+2 error => error 1
+2 error => error 2
+2 error => error 3
+2 error => error 4
+2 ok => good
+2 error => error 1
+2 error => error 2
+2 error => error 3
+2 error => error 4
+2 error => panic 9002 errors_in_a_row
+= counter 9
+
+# a deadline shorter than the period: late, and nothing is left out
+run tick=1 every=10 deadline=4 count 2 => 24
+7 ok => late 1 1
+3 ok => good
+7 error => late 1 1
+3 ok => good
+= counter 2
+
+# late by whole periods: one more error for each
+run tick=1 every=10 deadline=10 count 4 => 50
+10 ok => good
+11 ok => late 1 1
+1 ok => left_out
+20 ok => late 1 2
+1 ok => left_out
+21 ok => panic 70 late
+1 ok => -
+1 ok => -
+1 ok => -
+40 ok => -
+= counter 2
+
+# errors and late releases count together
+run tick=1 every=10 deadline=10 count 3 => 40
+2 error => error 1
+12 ok => late 1 2
+1 ok => left_out
+2 error => panic 32 errors_in_a_row
+= counter 3
+
+# without a number nothing but the watchdog ends it
+run tick=1 every=10 deadline=10 count
+45 ok => late 4 4
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+3 error => error 5
+forever => open
+1 ok => left_out
+= counter 5
+
+# a ring starts the task: late is a panic, although it counts
+run tick=1 every=8 deadline=7 count 3 ring => 15
+7 ok => good
+2 error => error 1
+8 ok => panic 23 late
+= counter 1
+
+# a deadline inside a tick: the release looks at the clock when it ends
+run tick=20 every=60 deadline=33 count 3 => 213
+33 ok => good
+34 ok => late 1 1
+39 ok => late 1 2
+41 ok => panic 220 late
+20 ok => -
+= counter 2
+
+# without `count` such a release is a panic at its end, before any tick
+run tick=20 every=60 deadline=33 ignore => 93
+33 ok => good
+34 ok => panic 94 late
+20 ok => -
+= counter 0
+
+# one that never ends is found by the first tick behind its deadline
+run tick=20 every=60 deadline=33 ignore => 93
+20 error => error 1
+forever => panic 100 late
+20 ok => -
+= counter 0
+
+# an event that comes while the release is open starts the next one; its time runs from the event
+run tick=5 event least=20 deadline=12 count 3
+at 3 30 ok => late 1 1
+at 23 4 ok => late 1 2
+at 43 13 ok => panic 55 late
+at 66 14 error => -
+= counter 2
+
+# a second event meanwhile is one with the first
+run tick=5 event deadline=20 count 3
+at 3 15 ok => good
+at 5 3 ok => good
+at 8 3 ok => left_out
+at 17 3 ok => left_out
+at 40 3 ok => good
+= counter 0
+
+# the start that was kept is late when it ends, the release before was not
+run tick=5 event deadline=20 count 3
+at 3 15 ok => good
+at 5 9 ok => late 1 1
+at 100 20 ok => good
+= counter 1
+
+# nobody says how often the event comes: each further deadline is an error
+run tick=5 event deadline=10 count 4
+at 3 33 ok => late 3 3
+at 70 forever => panic 80 late
+at 80 3 ok => -
+at 90 3 ok => -
+= counter 3
+
+# without a number it stays open, and one start waits behind it
+run tick=5 event least=10 deadline=10 count
+at 3 9 ok => good
+at 23 forever => open
+at 33 3 ok => waits
+at 43 3 ok => left_out
+= counter 0
+
+# `panic`: the first error ends the program
+run tick=1 every=10 deadline=10 panic => 20
+10 ok => good
+3 error => panic 13 errors_in_a_row
+1 ok => -
+= counter 0
+
+# the counter stays at its greatest value
+run tick=1 every=10 deadline=10 count most=3
+3 error => error 1
+3 error => error 2
+3 ok => good
+25 ok => late 2 2
+1 ok => left_out
+1 ok => left_out
+3 error => error 3
+= counter 3
+
+# a start that waited for its spacing counts from the tick that gives it: the last one at 3.2ms, this one at 14ms, it ends at 14.5ms
+run tick=100 event least=1000 deadline=100 count 2
+at 320 30 ok => good
+at 1400 50 ok => good
+at 2600 101 ok => late 1 1
+= counter 1
+
+# a ring: the next part finds the release, before any tick
+run tick=100 event least=10 deadline=9 none ring
+at 110 forever => panic 120 late
+at 120 1 ok => -
+= counter 0
+
+# a ring: the release ends first, and too late
+run tick=100 event least=100 deadline=90 none ring
+at 110 95 ok => panic 200 late
+at 210 1 ok => -
+= counter 0
+
+# a ring: it ends just when the next part is full, and its deadline is as long
+run tick=100 event least=100 deadline=100 ignore ring
+at 110 100 ok => good
+at 210 100 ok => good
+at 310 101 ok => panic 410 late
+at 410 1 ok => -
+= counter 0
+
+# a task that reads a group of a trigger, every 50us in units of 0.1us: late is a panic, although it counts
+run tick=10000 event least=500 deadline=478 count 3 group
+at 500 250 ok => good
+at 1000 478 error => error 1
+at 1500 479 ok => panic 1979 late
+at 2000 250 ok => -
+= counter 1
+
+# a task that writes duties: the same, and one that never ends is found by the tick
+run tick=10000 event least=500 deadline=400 count duties
+at 500 400 ok => good
+at 1000 forever => panic 10000 late
+at 1500 250 ok => -
+= counter 0
+
+# late, and it ends with an error: the cause is that it is late
+run tick=10 every=100 deadline=50 ignore 1 => 150
+20 ok => good
+55 error => panic 150 late
+1 ok => -
+= counter 0
+
+# the third error in a row is a late release
+run tick=10 every=100 deadline=50 count 3 => 350
+20 error => error 1
+20 error => error 2
+55 ok => panic 250 late
+= counter 2
+
+# and here one that is in time
+run tick=10 every=100 deadline=50 count 3 => 350
+20 error => error 1
+55 ok => late 1 2
+20 error => panic 220 errors_in_a_row
+= counter 3
+
+# times above 32 bits, and 300 errors by one release
+run tick=1000 event least=10000 deadline=8000 count 300
+at 5000000000 7000 ok => good
+at 5000020500 forever => panic 5003019000 late
+= counter 0
+
+# 299 of them are allowed
+run tick=1000 event least=10000 deadline=8000 count 300
+at 5000020500 2988000 ok => late 298 298
+at 5900020500 8001 ok => late 1 299
+at 5900200000 1 error => panic 5900200001 errors_in_a_row
+= counter 300
+
+# seventy thousand errors
+run tick=1000 event least=1000 deadline=1000 count 70000
+at 4300000000 65540000 ok => late 65539 65539
+at 4400000000 1 error => error 65540
+at 4400009000 forever => panic 4404469000 late
+= counter 65535
+
+# the counter of 16 bits stays, the row goes on
+run tick=1000 event least=1000 deadline=1000 count 70000 most=65535
+at 4300000000 69000001 ok => late 69000 69000
+at 4400000000 900000 error => late 899 69899
+at 4500000000 200000 ok => panic 4500101000 late
+= counter 65535
+
+# a row of 260 errors ends behind a good release
+run tick=1000 event least=1000 deadline=1000 count 300
+at 4294960000 260000 ok => late 259 259
+at 4296000000 900 ok => good
+at 4297000000 260000 ok => late 259 259
+at 4298000000 50000 ok => panic 4298041000 late
+= counter 518
+
+# seventeen errors one after the other
+run tick=1 every=10 deadline=10 count 17 => 180
+2 error => error 1
+2 error => error 2
+2 error => error 3
+2 error => error 4
+2 error => error 5
+2 error => error 6
+2 error => error 7
+2 error => error 8
+2 error => error 9
+2 error => error 10
+2 error => error 11
+2 error => error 12
+2 error => error 13
+2 error => error 14
+2 error => error 15
+2 error => error 16
+2 error => panic 162 errors_in_a_row
+2 error => -
+= counter 17
+
+# a release that is open for sixteen deadlines
+run tick=3 every=6 deadline=4 count 17 => 106
+2 ok => good
+100 ok => late 16 16
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => left_out
+1 ok => good
+2 error => error 1
+= counter 17
+
+run tick=5 every=20 deadline=20 count group most=2 => 40
+20 error => error 1
+8 ok => good
+61 ok => panic 60 late
+62 error => -
+= counter 1
+
+run tick=1000 event least=10000 deadline=10000 count 250 most=2147483648
+at 4771466279 10000 error => error 1
+at 4771476280 10001 ok => late 1 2
+at 4771486281 forever => panic 4773967000 late
+= counter 2
+
+run tick=3 event least=1 deadline=1 count 3
+at 1 1 ok => good
+at 2 1 ok => good
+at 5 2 ok => late 1 1
+at 7 1 ok => good
+at 10 1 ok => good
+= counter 1
+
+run tick=1 event least=8 deadline=4 count
+at 0 9 error => late 1 1
+at 8 4 error => late 1 2
+at 18 25 ok => late 3 5
+at 26 1 ok => late 2 7
+at 34 22 ok => left_out
+at 42 6 ok => left_out
+at 52 3 ok => good
+= counter 7
+
+run tick=5 event least=18 deadline=18 count 2 group
+at 6 4 ok => good
+at 24 16 ok => good
+at 44 5 error => error 1
+at 63 17 ok => good
+= counter 1
+
+run tick=1 every=6 deadline=6 count 3 => 24
+2 ok => good
+6 ok => good
+7 ok => late 1 1
+1 ok => left_out
+= counter 1
+
+run tick=2 event least=9 deadline=6 count 20 most=1
+at 0 8 ok => late 1 1
+at 9 3 ok => good
+at 18 16 error => late 2 2
+= counter 1
+
+run tick=1 every=4 deadline=1 ignore => 5
+1 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+1 error => error 1
+1 error => error 2
+1 ok => good
+1 ok => good
+10 error => panic 33 late
+1 error => -
+= counter 0
+
+run tick=1 every=6 deadline=3 ignore 2 => 9
+1 ok => good
+1 ok => good
+3 ok => good
+1 ok => good
+1 error => error 1
+3 ok => good
+2 ok => good
+2 ok => good
+3 ok => good
+7 ok => panic 57 late
+1 ok => -
+= counter 0
+
+run tick=3 every=3 deadline=3 count 3 => 12
+2 ok => good
+3 ok => good
+2 ok => good
+2 error => error 1
+2 ok => good
+1 ok => good
+2 ok => good
+3 ok => good
+1 ok => good
+= counter 1
+
+run tick=2 event deadline=5 count 4 most=1
+at 0 4 ok => good
+at 1 29 ok => panic 22 late
+at 9 12 error => -
+= counter 0
+
+run tick=3 every=30 deadline=23 count 4 => 143
+61 ok => late 2 2
+82 ok => left_out
+29 ok => left_out
+3 ok => good
+25 ok => late 1 1
+16 error => error 2
+9 ok => good
+63 error => late 2 2
+= counter 6
+
+run tick=1 every=1 deadline=1 ignore 20 ring => 2
+1 error => error 1
+1 ok => good
+1 ok => good
+1 error => error 1
+1 error => error 2
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+= counter 0
+
+run tick=5 every=10 deadline=10 count 3 => 40
+2 ok => good
+2 error => error 1
+3 ok => good
+5 ok => good
+22 ok => late 2 2
+6 ok => left_out
+11 ok => left_out
+35 ok => panic 80 late
+11 ok => -
+forever => -
+= counter 3
+
+run tick=1 event least=8 deadline=1 ignore 2 ring
+at 1 1 ok => good
+at 9 1 error => error 1
+at 41 1 ok => good
+at 73 1 ok => good
+at 89 1 ok => good
+at 99 3 error => panic 100 late
+at 107 1 ok => -
+= counter 0
+
+run tick=1 every=3 deadline=1 count 3 => 10
+1 ok => good
+1 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+= counter 1
+
+run tick=1 every=10 deadline=10 count 3 => 40
+2 ok => good
+10 ok => good
+2 ok => good
+8 error => error 1
+8 ok => good
+= counter 1
+
+run tick=1 every=10 deadline=1 count 8 most=1 => 81
+1 ok => good
+2 ok => late 1 1
+forever => panic 81 late
+1 ok => -
+= counter 1
+
+run tick=10 event least=16 deadline=4 count 8 duties most=3
+at 10 1 error => error 1
+at 26 4 ok => good
+at 42 2 ok => good
+at 60 34 ok => panic 70 late
+= counter 1
+
+run tick=10 every=30 deadline=28 count 4 group most=5 => 58
+15 ok => good
+20 ok => good
+1 ok => good
+13 ok => good
+27 error => error 1
+9 ok => good
+8 ok => good
+1 ok => good
+9 error => error 1
+31 ok => panic 300 late
+= counter 2
+
+run tick=1 every=10 deadline=7 count 5 => 57
+1 ok => good
+20 ok => late 2 2
+31 ok => left_out
+3 error => error 3
+5 ok => good
+7 error => error 1
+1 error => error 2
+= counter 5
+
+run tick=5 event least=3 deadline=1 count 8
+at 8 4 ok => late 1 1
+at 14 4 ok => late 1 2
+at 18 1 ok => good
+= counter 2
+
+run tick=10 every=10 deadline=3 count 8 => 83
+10 ok => late 1 1
+3 ok => good
+10 ok => late 1 1
+40 error => late 4 5
+3 error => left_out
+1 ok => left_out
+3 ok => left_out
+15 ok => late 2 7
+2 error => left_out
+3 ok => good
+1 ok => good
+= counter 8
+
+run tick=1 every=10 deadline=6 ignore 3 => 16
+5 ok => good
+6 ok => good
+6 ok => good
+31 error => panic 36 late
+= counter 0
+
+run tick=10 every=100 deadline=100 count 4 => 500
+86 ok => good
+41 ok => good
+35 ok => good
+38 error => error 1
+199 ok => late 1 2
+300 ok => left_out
+= counter 2
+
+run tick=2 every=12 deadline=12 count 5 => 72
+2 ok => good
+9 ok => good
+8 error => error 1
+= counter 1
+
+run tick=10 every=60 deadline=60 count
+4 error => error 1
+62 ok => late 1 2
+16 error => left_out
+9 error => error 3
+59 ok => good
+60 error => error 1
+12 ok => good
+70 ok => late 1 1
+51 ok => left_out
+25 ok => good
+= counter 5
+
+run tick=5 event least=2 deadline=2 count
+at 2 4 error => late 1 1
+at 6 2 ok => good
+at 9 1 error => error 1
+at 13 1 ok => good
+at 16 1 ok => good
+at 20 6 error => late 2 2
+at 24 4 error => late 2 4
+at 26 1 error => late 2 6
+at 28 1 ok => left_out
+= counter 8
+
+run tick=5 event deadline=8 count 20
+at 8 45 ok => late 5 5
+at 24 3 ok => late 3 8
+at 44 3 error => left_out
+at 56 4 ok => good
+at 67 30 ok => late 3 3
+at 122 3 ok => good
+at 172 31 ok => late 3 3
+= counter 14
+
+run tick=10 every=20 deadline=20 count 8 => 180
+30 ok => late 1 1
+21 ok => left_out
+40 error => late 1 2
+62 ok => left_out
+61 ok => late 3 5
+8 ok => left_out
+= counter 5
+
+run tick=3 every=3 deadline=3 count 3 duties => 6
+1 ok => good
+3 ok => good
+3 ok => good
+1 ok => good
+1 ok => good
+12 ok => panic 18 late
+2 ok => -
+12 ok => -
+= counter 0
+
+run tick=3 every=9 deadline=9 count 8 => 81
+12 ok => late 1 1
+1 error => left_out
+9 error => error 2
+27 ok => late 2 4
+3 error => left_out
+10 ok => left_out
+27 ok => late 2 6
+= counter 6
+
+run tick=5 event least=10 deadline=6 count 20
+at 1 3 ok => good
+at 11 1 error => error 1
+at 31 4 ok => good
+at 41 3 ok => good
+at 81 1 ok => good
+at 101 3 ok => good
+at 112 6 ok => good
+at 124 3 ok => good
+= counter 1
+
+run tick=1 every=2 deadline=2 count
+1 ok => good
+2 error => error 1
+6 error => late 2 3
+1 error => left_out
+1 ok => left_out
+1 ok => good
+2 ok => good
+6 ok => late 2 2
+1 ok => left_out
+2 ok => left_out
+1 error => error 3
+= counter 6
+
+run tick=5 every=30 deadline=15 count 1 => 45
+2 ok => good
+3 ok => good
+11 ok => good
+13 ok => good
+12 ok => good
+15 ok => good
+2 ok => good
+15 error => panic 225 errors_in_a_row
+14 ok => -
+47 error => -
+= counter 1
+
+run tick=2 every=6 deadline=5 count 20 => 125
+1 error => error 1
+1 ok => good
+4 ok => good
+5 ok => good
+2 ok => good
+5 error => error 1
+1 error => error 2
+5 error => error 3
+2 ok => good
+4 error => error 1
+11 error => late 1 2
+= counter 6
+
+run tick=5 event deadline=12 count
+at 9 4 error => error 1
+at 27 11 ok => good
+at 60 3 ok => good
+at 89 12 ok => good
+at 106 3 ok => good
+at 111 8 ok => good
+at 175 10 error => error 1
+at 182 11 ok => late 1 2
+at 195 52 ok => late 4 6
+at 199 33 ok => late 6 12
+= counter 13
+
+run tick=5 event least=30 deadline=26 count
+at 7 15 ok => good
+at 127 30 ok => late 1 1
+at 158 13 ok => good
+at 278 85 error => late 2 2
+= counter 3
+
+run tick=1 every=4 deadline=4 count 8 => 36
+3 error => error 1
+8 ok => late 1 2
+2 ok => left_out
+3 error => error 3
+9 ok => late 2 5
+8 ok => left_out
+3 ok => left_out
+3 error => error 6
+= counter 6
+
+run tick=3 every=18 deadline=10 count 3 => 64
+11 ok => late 1 1
+4 error => error 2
+6 ok => good
+8 error => error 1
+1 ok => good
+11 ok => late 1 1
+= counter 4
+
+run tick=2 event least=5 deadline=1 count 5 duties
+at 2 1 ok => good
+at 7 1 error => error 1
+at 27 1 ok => good
+at 33 1 ok => good
+at 53 1 ok => good
+at 63 1 ok => good
+at 70 forever => panic 72 late
+at 80 3 ok => -
+at 85 12 ok => -
+at 91 1 ok => -
+= counter 1
+
+run tick=1 every=1 deadline=1 ignore 20 => 2
+1 error => error 1
+1 ok => good
+1 ok => good
+1 error => error 1
+5 ok => panic 5 late
+3 ok => -
+1 error => -
+1 ok => -
+= counter 0
+
+run tick=10 every=20 deadline=4 none => 24
+1 ok => good
+3 ok => good
+1 ok => good
+1 ok => good
+3 ok => good
+1 ok => good
+2 ok => good
+1 ok => good
+1 ok => good
+42 ok => panic 190 late
+= counter 0
+
+run tick=1 event least=8 deadline=1 count 5 most=2
+at 0 8 ok => late 1 1
+at 16 1 ok => good
+at 48 10 ok => late 2 2
+at 56 3 ok => late 1 3
+= counter 2
+
+run tick=2 event least=13 deadline=13 count 5
+at 1 2 ok => good
+at 14 13 ok => good
+at 27 14 ok => late 1 1
+at 40 12 ok => good
+= counter 1
+
+run tick=2 every=12 deadline=12 count 8 => 108
+5 ok => good
+8 error => error 1
+2 error => error 2
+7 error => error 3
+4 ok => good
+9 ok => good
+8 ok => good
+8 ok => good
+= counter 3
+
+run tick=1 event least=10 deadline=10 count 5
+at 0 6 ok => good
+at 10 11 error => late 1 1
+at 22 10 ok => good
+at 33 8 ok => good
+at 44 30 ok => late 2 2
+at 56 1 ok => late 1 3
+at 66 20 ok => left_out
+at 78 12 error => late 1 4
+at 118 1 error => panic 119 errors_in_a_row
+at 128 10 error => -
+= counter 6
+
+run tick=3 every=3 deadline=3 ignore 1 => 6
+2 ok => good
+3 ok => good
+2 ok => good
+1 error => panic 10 errors_in_a_row
+1 ok => -
+3 ok => -
+2 ok => -
+= counter 0
+
+run tick=2 every=6 deadline=6 count 4 => 30
+3 error => error 1
+6 ok => good
+18 ok => late 2 2
+6 error => left_out
+= counter 3
+
+run tick=5 every=15 deadline=4 count 8 => 124
+15 ok => late 1 1
+46 ok => late 3 4
+17 ok => left_out
+18 ok => left_out
+33 ok => left_out
+4 ok => good
+44 ok => late 3 3
+1 ok => left_out
+20 ok => left_out
+46 ok => late 3 6
+30 ok => left_out
+= counter 10
+
+run tick=1 event least=10 deadline=10 count
+at 0 8 ok => good
+at 40 11 ok => late 1 1
+at 60 29 ok => late 2 3
+at 70 19 error => late 3 6
+at 90 10 ok => late 2 8
+= counter 8
+
+run tick=1 every=3 deadline=3 count 5 => 18
+2 error => error 1
+2 ok => good
+1 ok => good
+6 ok => late 1 1
+= counter 2
+
+run tick=10 event least=22 deadline=22 panic ring
+at 7 15 ok => good
+at 51 22 ok => good
+at 74 21 error => panic 95 errors_in_a_row
+= counter 0
+
+run tick=2 every=8 deadline=3 count 20 => 163
+3 ok => good
+3 ok => good
+2 error => error 1
+1 ok => good
+1 error => error 1
+17 error => late 2 3
+3 ok => left_out
+= counter 4
+
+run tick=1 event least=4 deadline=1 count 8
+at 1 1 ok => good
+at 17 1 ok => good
+at 21 1 ok => good
+at 26 1 ok => good
+at 34 1 error => error 1
+at 38 1 error => error 2
+at 42 1 error => error 3
+= counter 3
+
+run tick=10 every=100 deadline=79 count 2 duties => 179
+39 ok => good
+47 ok => good
+73 ok => good
+forever => panic 380 late
+79 ok => -
+= counter 0
+
+run tick=3 event least=9 deadline=5 count 8
+at 0 4 error => error 1
+at 36 2 ok => good
+at 45 2 ok => good
+at 63 9 ok => late 1 1
+at 99 1 ok => good
+at 108 5 ok => good
+at 117 3 error => error 1
+at 153 26 error => late 3 4
+at 162 1 error => late 2 6
+at 171 4 ok => left_out
+at 180 25 ok => panic 195 late
+= counter 8
+
+run tick=1 every=10 deadline=2 count
+11 error => late 1 1
+13 error => left_out
+1 ok => good
+1 ok => good
+30 error => late 3 3
+2 ok => left_out
+30 ok => left_out
+3 ok => late 1 4
+1 ok => good
+= counter 5
+
+run tick=10 every=60 deadline=60 count 4 ring => 120
+13 ok => good
+2 ok => good
+44 ok => good
+27 ok => good
+30 ok => good
+25 error => error 1
+25 ok => good
+54 ok => good
+24 ok => good
+= counter 1
+
+run tick=1 event least=8 deadline=4 count 5
+at 0 4 ok => good
+at 10 3 ok => good
+at 42 1 ok => good
+at 58 8 ok => late 1 1
+at 66 15 ok => late 2 3
+at 75 4 ok => late 1 4
+= counter 4
+
+run tick=3 every=12 deadline=12 count 3 => 48
+10 error => error 1
+6 error => error 2
+4 ok => good
+8 ok => good
+7 error => error 1
+11 ok => good
+3 ok => good
+12 ok => good
+= counter 3
+
+run tick=1 every=4 deadline=4 count 20 => 84
+2 error => error 1
+2 error => error 2
+6 ok => late 1 3
+2 error => left_out
+2 ok => good
+2 ok => good
+= counter 3
+
+run tick=2 event least=8 deadline=8 count 8
+at 3 8 ok => good
+at 12 8 error => error 1
+at 28 7 error => error 2
+at 36 2 error => error 3
+at 52 8 ok => good
+at 60 6 ok => good
+at 69 7 ok => good
+at 78 7 error => error 1
+at 110 7 ok => good
+at 120 5 ok => good
+at 129 5 ok => good
+= counter 4
+
+run tick=1 every=4 deadline=2 count 4 => 18
+2 ok => good
+1 error => error 1
+5 error => late 1 2
+1 ok => left_out
+2 ok => good
+10 error => late 2 2
+9 error => left_out
+13 error => left_out
+11 ok => panic 38 late
+10 ok => -
+= counter 4
+
+run tick=1 every=3 deadline=2 count 4 most=5 => 14
+2 error => error 1
+1 ok => good
+1 ok => good
+= counter 1
+
+run tick=10 every=60 deadline=33 count 8 => 513
+153 error => late 2 2
+181 error => left_out
+3 ok => left_out
+154 error => late 3 5
+9 ok => left_out
+= counter 5
+
+run tick=5 every=10 deadline=10 count most=1
+9 ok => good
+1 ok => good
+8 ok => good
+5 ok => good
+2 error => error 1
+1 error => error 2
+9 ok => good
+= counter 1
+
+run tick=2 every=6 deadline=6 count 5 => 36
+4 ok => good
+3 ok => good
+17 error => late 2 2
+1 error => left_out
+18 ok => left_out
+2 ok => good
+= counter 2
+
+run tick=5 every=10 deadline=8 count 3 => 38
+2 ok => good
+2 error => error 1
+7 error => error 2
+28 ok => panic 40 late
+2 ok => -
+= counter 2
+
+run tick=1 every=3 deadline=3 count 5 most=1 => 18
+1 ok => good
+2 error => error 1
+1 ok => good
+1 ok => good
+3 ok => good
+1 error => error 1
+3 ok => good
+6 error => late 1 1
+= counter 1
+
+run tick=10 every=60 deadline=7 count
+4 ok => good
+4 error => error 1
+5 ok => good
+180 ok => late 3 3
+4 ok => left_out
+7 ok => left_out
+7 ok => good
+6 error => error 1
+1 error => error 2
+2 error => error 3
+7 ok => good
+= counter 7
+
+run tick=1 every=6 deadline=6 count 4 => 30
+12 ok => late 1 1
+1 ok => left_out
+17 ok => late 2 3
+5 ok => left_out
+= counter 3
+
+run tick=5 event least=16 deadline=7 count 3 most=2
+at 4 39 ok => late 2 2
+at 22 7 ok => panic 45 late
+at 54 5 error => -
+= counter 2
+
+run tick=2 every=8 deadline=7 count 5 => 47
+5 error => error 1
+4 ok => good
+7 ok => good
+= counter 1
+
+run tick=2 every=20 deadline=17 count 3 => 77
+10 ok => good
+42 ok => late 2 2
+12 ok => left_out
+4 error => left_out
+9 error => panic 89 errors_in_a_row
+= counter 3
+
+run tick=1 every=6 deadline=6 count 8 => 54
+5 ok => good
+19 ok => late 3 3
+6 ok => left_out
+2 ok => left_out
+6 ok => left_out
+= counter 3
+
+run tick=1 every=10 deadline=6 count 3 => 36
+2 ok => good
+11 error => late 1 1
+5 ok => left_out
+= counter 1
+
+run tick=1000 event least=100000 deadline=100000 count 250 most=65535
+at 0 100000 ok => good
+at 100001 100001 ok => late 1 1
+= counter 1
+
+run tick=3 every=30 deadline=30 count 20 => 630
+29 error => error 1
+30 error => error 2
+3 error => error 3
+14 ok => good
+92 error => late 3 3
+3 error => left_out
+24 ok => left_out
+30 error => left_out
+63 ok => late 2 5
+10 ok => left_out
+= counter 8
+
+run tick=2 every=2 deadline=2 count 20 => 42
+1 error => error 1
+1 error => error 2
+5 ok => late 2 4
+1 ok => left_out
+6 error => left_out
+= counter 4
+
+run tick=10 every=10 deadline=8 count
+19 ok => late 2 2
+forever => left_out
+9 error => late 1 3
+7 ok => good
+30 error => late 3 3
+= counter 6
+
+run tick=1 every=3 deadline=2 count
+4 error => late 1 1
+9 ok => left_out
+2 ok => good
+2 error => error 1
+7 ok => late 2 3
+= counter 4
+
+run tick=10 every=10 deadline=10 count 4 => 50
+7 ok => good
+3 ok => good
+9 ok => good
+8 ok => good
+2 error => error 1
+5 ok => good
+= counter 1
+
+run tick=10 every=10 deadline=5 count 8 => 85
+4 ok => good
+14 error => late 1 1
+3 ok => left_out
+3 ok => good
+3 ok => good
+2 ok => good
+= counter 1
+
+run tick=10 event least=2 deadline=1 none duties
+at 15 1 ok => good
+at 19 1 ok => good
+at 21 2 ok => panic 23 late
+at 23 1 ok => -
+at 27 6 ok => -
+= counter 0
+
+run tick=5 every=15 deadline=11 ignore => 26
+5 error => error 1
+7 ok => good
+46 ok => panic 45 late
+8 error => -
+1 ok => -
+50 ok => -
+= counter 0
+
+run tick=1 every=4 deadline=4 count 20 => 84
+1 ok => good
+6 ok => late 1 1
+4 ok => left_out
+= counter 1
+
+run tick=5 every=30 deadline=30 count 3 => 120
+25 ok => good
+31 error => late 1 1
+18 error => left_out
+21 ok => good
+17 ok => good
+= counter 1
+
+run tick=5 every=50 deadline=16 count
+67 ok => late 2 2
+101 ok => left_out
+100 error => late 2 4
+151 error => left_out
+151 ok => late 3 7
+67 ok => left_out
+52 error => left_out
+51 error => left_out
+= counter 7
+
+run tick=5 event least=7 deadline=6 count 4
+at 8 2 error => error 1
+at 36 1 ok => good
+at 43 3 ok => good
+at 50 14 error => late 2 2
+= counter 3
+
+run tick=1 every=10 deadline=10 count 20 => 210
+1 error => error 1
+2 error => error 2
+8 ok => good
+10 ok => good
+11 ok => late 1 1
+4 ok => left_out
+21 error => late 2 3
+10 error => left_out
+22 ok => left_out
+4 ok => good
+= counter 5
+
+run tick=10 every=20 deadline=20 count 5 => 120
+7 ok => good
+6 ok => good
+5 error => error 1
+15 error => error 2
+22 error => late 1 3
+70 ok => left_out
+2 ok => good
+6 ok => good
+= counter 3
+
+run tick=1000 event least=1000 deadline=978 count most=255
+at 2463949335 5 ok => good
+at 2463950335 300898 ok => late 300 300
+at 2464251233 5 ok => good
+at 2464252234 65540978 ok => late 65540 65540
+= counter 255
+
+run tick=2 every=8 deadline=2 none => 10
+1 ok => good
+1 ok => good
+2 ok => good
+2 ok => good
+26 ok => panic 34 late
+2 ok => -
+1 ok => -
+= counter 0
+
+run tick=2 event least=3 deadline=3 ignore 3 ring
+at 3 2 ok => good
+at 15 7 error => panic 18 late
+at 21 5 error => -
+= counter 0
+
+run tick=5 every=30 deadline=29 count 8 most=2 => 269
+94 ok => late 3 3
+29 ok => left_out
+30 error => left_out
+28 ok => left_out
+28 ok => good
+59 ok => late 1 1
+= counter 2
+
+run tick=10000 event least=1000000 deadline=1000000 count most=2147483648
+at 5764920345 1000000 ok => good
+at 5765920345 1000001 ok => late 1 1
+at 5766920346 5 error => error 2
+= counter 2
+
+run tick=2 event least=7 deadline=7 count 5
+at 2 6 ok => good
+at 9 9 ok => late 1 1
+at 23 4 ok => good
+at 32 forever => panic 68 late
+= counter 1
+
+run tick=1 event deadline=2 count most=3
+at 1 2 ok => good
+at 6 1 ok => good
+at 13 12 ok => late 5 5
+= counter 3
+
+run tick=1 event least=4 deadline=4 count 8
+at 1 4 ok => good
+at 6 4 ok => good
+at 10 13 error => late 3 3
+= counter 3
+
+run tick=1 every=2 deadline=2 count 3 => 8
+2 error => error 1
+2 ok => good
+1 ok => good
+2 ok => good
+2 ok => good
+2 error => error 1
+2 ok => good
+= counter 2
+
+run tick=3 every=3 deadline=2 count 2 => 8
+2 error => error 1
+5 ok => panic 6 late
+2 ok => -
+2 error => -
+= counter 1
+
+run tick=5 every=5 deadline=2 ignore duties => 7
+2 ok => good
+2 ok => good
+2 error => error 1
+2 error => error 2
+= counter 0
+
+run tick=5 every=20 deadline=20 count 8 => 180
+62 ok => late 3 3
+forever => left_out
+10 ok => left_out
+65 ok => left_out
+60 ok => late 2 5
+21 error => left_out
+65 ok => left_out
+13 error => error 6
+5 ok => good
+= counter 6
+
+run tick=10000 event least=10000 deadline=4754 count most=2147483648
+at 4175484375 4755 error => late 1 1
+at 4175494375 5 error => error 2
+= counter 2
+
+run tick=2 every=2 deadline=2 count 3 => 8
+1 ok => good
+1 error => error 1
+2 error => error 2
+2 ok => good
+2 ok => good
+2 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+= counter 3
+
+run tick=3 every=18 deadline=18 count 8 => 162
+11 ok => good
+10 ok => good
+9 error => error 1
+3 error => error 2
+= counter 2
+
+run tick=10 every=10 deadline=2 count 3 => 32
+2 error => error 1
+1 ok => good
+31 ok => panic 50 late
+13 ok => -
+= counter 1
+
+run tick=5 every=5 deadline=5 ignore 20 => 10
+3 ok => good
+4 ok => good
+4 ok => good
+4 ok => good
+1 ok => good
+4 ok => good
+4 ok => good
+5 ok => good
+2 error => error 1
+5 error => error 2
+3 ok => good
+= counter 0
+
+run tick=1 event least=9 deadline=5 count 8 ring most=2
+at 1 5 ok => good
+at 37 19 error => panic 42 late
+at 47 2 ok => -
+at 83 5 error => -
+at 92 1 error => -
+= counter 0
+
+run tick=3 event least=5 deadline=5 count
+at 5 6 ok => late 1 1
+at 10 9 error => late 1 2
+at 16 5 ok => late 1 3
+at 21 6 ok => late 1 4
+at 28 15 ok => late 3 7
+at 33 9 error => late 4 11
+at 43 forever => left_out
+at 63 5 ok => good
+at 83 8 error => late 1 1
+at 90 13 ok => late 2 3
+at 96 18 error => late 5 8
+= counter 19
+
+run tick=2 event deadline=15 count 8
+at 1 14 ok => good
+at 28 32 error => late 2 2
+at 41 15 ok => late 2 4
+at 57 15 ok => left_out
+at 70 47 ok => late 3 7
+at 83 forever => panic 122 late
+at 95 46 ok => -
+= counter 7
+
+run tick=1 event deadline=1 count 20 most=2
+at 1 1 ok => good
+at 6 10 ok => late 9 9
+at 8 1 error => late 8 17
+at 11 1 ok => left_out
+= counter 2
+
+run tick=1 every=1 deadline=1 count 8 => 9
+1 ok => good
+1 error => error 1
+1 error => error 2
+2 error => late 1 3
+1 ok => left_out
+1 error => error 4
+1 error => error 5
+= counter 5
+
+run tick=1 every=2 deadline=2 panic => 4
+2 ok => good
+2 ok => good
+5 ok => panic 6 late
+2 error => -
+= counter 0
+
+run tick=1 event least=10 deadline=10 count 3
+at 1 9 error => error 1
+at 11 6 error => error 2
+at 51 9 error => panic 60 errors_in_a_row
+= counter 3
+
+run tick=1 every=10 deadline=10 panic ring => 20
+9 ok => good
+20 error => panic 20 late
+9 error => -
+10 error => -
+21 ok => -
+= counter 0
+
+run tick=10 every=30 deadline=19 count 5 most=3 => 169
+12 error => error 1
+9 ok => good
+40 ok => late 1 1
+6 error => left_out
+11 ok => good
+2 ok => good
+31 ok => late 1 1
+1 error => left_out
+51 ok => late 2 3
+90 ok => left_out
+15 ok => good
+= counter 3
+
+run tick=3 every=6 deadline=6 count 3 => 24
+4 ok => good
+5 error => error 1
+3 ok => good
+13 ok => late 2 2
+6 error => left_out
+7 ok => left_out
+18 ok => panic 42 late
+= counter 3
+
+run tick=3 every=18 deadline=4 none duties => 22
+3 ok => good
+4 ok => good
+3 ok => good
+1 ok => good
+18 ok => panic 78 late
+23 ok => -
+4 ok => -
+1 ok => -
+= counter 0
+
+run tick=1 event least=3 deadline=3 count most=3
+at 1 2 ok => good
+at 4 3 ok => good
+at 9 11 error => late 3 3
+at 12 10 ok => late 5 8
+at 24 3 ok => late 2 10
+at 36 2 ok => good
+at 40 2 ok => good
+= counter 3
+
+run tick=1 event least=5 deadline=5 none
+at 1 1 ok => good
+at 7 2 ok => good
+at 17 1 ok => good
+at 24 1 ok => good
+at 44 5 ok => good
+at 54 1 ok => good
+at 74 16 ok => panic 79 late
+at 81 1 ok => -
+at 86 5 ok => -
+at 93 2 ok => -
+= counter 0
+
+run tick=5 event least=16 deadline=16 count 20 most=5
+at 6 2 ok => good
+at 22 12 error => error 1
+at 54 32 ok => late 1 2
+at 71 48 ok => late 3 5
+at 88 33 ok => late 4 9
+at 105 forever => left_out
+at 137 17 error => late 2 11
+at 154 11 ok => left_out
+at 171 33 ok => late 2 13
+at 187 16 error => late 2 15
+at 251 7 ok => good
+= counter 5
+
+run tick=5 every=10 deadline=10 count 3 ring => 20
+2 ok => good
+8 error => error 1
+9 ok => good
+2 ok => good
+= counter 1
+
+run tick=10 every=30 deadline=12 count most=3
+7 error => error 1
+11 ok => good
+8 error => error 1
+5 error => error 2
+9 ok => good
+9 ok => good
+6 ok => good
+8 ok => good
+4 ok => good
+11 error => error 1
+= counter 3
+
+run tick=3 event least=13 deadline=13 count 1
+at 1 8 ok => good
+at 27 1 ok => good
+at 40 13 error => panic 53 errors_in_a_row
+at 55 8 ok => -
+at 107 2 ok => -
+at 120 11 ok => -
+= counter 1
+
+run tick=5 every=20 deadline=8 count 20 => 408
+7 ok => good
+61 ok => late 3 3
+59 ok => left_out
+40 ok => left_out
+48 ok => left_out
+59 error => late 3 6
+forever => left_out
+8 ok => left_out
+7 ok => good
+forever => panic 570 late
+9 ok => -
+= counter 6
+
+run tick=2 event least=2 deadline=1 count 3
+at 1 1 ok => good
+at 5 1 ok => good
+at 13 1 ok => good
+at 15 1 ok => good
+at 19 6 ok => panic 24 late
+at 23 6 ok => -
+at 26 4 ok => -
+at 28 5 ok => -
+= counter 0
+
+run tick=10 event least=28 deadline=4 count 1 group
+at 11 3 ok => good
+at 67 2 ok => good
+at 95 1 ok => good
+at 123 1 ok => good
+at 151 1 error => panic 152 errors_in_a_row
+at 181 4 error => -
+= counter 1
+
+run tick=10 every=20 deadline=20 count 8 => 180
+50 ok => late 2 2
+6 error => left_out
+15 error => left_out
+61 ok => late 3 5
+20 ok => left_out
+18 ok => left_out
+= counter 5
+
+run tick=10 event least=18 deadline=6 count 5 most=2
+at 7 55 error => late 3 3
+at 43 forever => panic 70 late
+at 79 2 ok => -
+= counter 2
+
+run tick=5 every=20 deadline=15 count
+2 ok => good
+6 ok => good
+1 ok => good
+13 error => error 1
+13 ok => good
+4 error => error 1
+3 ok => good
+12 ok => good
+3 ok => good
+= counter 2
+
+run tick=1 every=6 deadline=2 count 3 => 20
+1 ok => good
+13 ok => late 2 2
+1 error => left_out
+2 ok => left_out
+1 ok => good
+1 ok => good
+2 error => error 1
+17 ok => panic 50 late
+1 ok => -
+18 ok => -
+= counter 3
+
+run tick=10 every=30 deadline=30 count 2 most=3 => 90
+60 ok => late 1 1
+21 ok => left_out
+60 error => panic 90 late
+59 ok => -
+61 error => -
+70 ok => -
+= counter 1
+
+run tick=10 event least=29 deadline=22 count 3
+at 9 32 error => late 1 1
+at 38 51 error => panic 90 late
+at 67 59 ok => -
+at 125 2 ok => -
+at 156 15 ok => -
+= counter 1
+
+run tick=10 event least=34 deadline=23 count
+at 12 7 ok => good
+at 48 69 error => late 2 2
+at 116 16 ok => good
+at 252 90 ok => late 2 2
+at 320 91 ok => late 3 5
+at 354 19 ok => late 3 8
+at 422 58 error => left_out
+at 490 90 ok => late 2 10
+at 526 34 error => late 2 12
+= counter 14
+
+run tick=1 event deadline=3 count 3
+at 0 3 error => error 1
+at 3 8 ok => panic 9 late
+at 15 1 ok => -
+at 18 10 ok => -
+= counter 1
+
+run tick=2 every=20 deadline=13 count 8 => 173
+9 ok => good
+10 ok => good
+5 ok => good
+5 ok => good
+6 ok => good
+forever => panic 254 late
+21 ok => -
+= counter 0
+
+run tick=1 every=3 deadline=3 count 20 => 63
+1 ok => good
+6 ok => late 1 1
+2 ok => left_out
+1 ok => good
+10 ok => late 3 3
+3 error => left_out
+7 ok => left_out
+7 ok => left_out
+4 ok => late 1 4
+3 ok => left_out
+1 error => error 5
+= counter 6
+
+run tick=10 event least=13 deadline=13 count 5 most=3
+at 5 25 ok => late 1 1
+at 31 26 ok => late 1 2
+at 57 27 ok => late 2 4
+at 70 7 ok => panic 90 late
+at 83 10 ok => -
+= counter 3
+
+run tick=5 event deadline=4 count 5
+at 9 2 ok => good
+at 15 3 ok => good
+at 28 1 ok => good
+at 31 4 ok => good
+at 37 3 ok => good
+at 42 3 error => error 1
+at 45 1 error => error 2
+at 48 3 ok => good
+= counter 2
+
+run tick=1 every=1 deadline=1 count most=2
+1 ok => good
+1 error => error 1
+2 error => late 1 2
+4 ok => left_out
+1 error => error 3
+1 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+1 ok => good
+= counter 2
+
+run tick=1 every=3 deadline=3 count 20 most=5 => 63
+1 ok => good
+1 ok => good
+3 ok => good
+1 ok => good
+2 error => error 1
+7 ok => late 2 3
+10 error => left_out
+2 ok => left_out
+1 ok => good
+5 error => late 1 1
+= counter 4
+
+run tick=1 event least=3 deadline=3 count 3 duties
+at 0 3 ok => good
+at 3 1 error => error 1
+at 15 1 ok => good
+at 20 10 error => panic 23 late
+at 23 10 ok => -
+= counter 1
+
+run tick=1 every=6 deadline=5 count 3 => 23
+3 ok => good
+1 ok => good
+1 ok => good
+3 error => error 1
+4 error => error 2
+3 ok => good
+1 ok => good
+12 ok => late 2 2
+5 ok => left_out
+2 error => panic 56 errors_in_a_row
+= counter 5
+
+run tick=5 event least=5 deadline=2 count 20
+at 9 1 ok => good
+at 16 7 error => late 1 1
+at 26 14 ok => late 3 4
+at 31 1 ok => late 2 6
+at 36 15 error => left_out
+at 56 9 error => late 2 8
+= counter 8
+
+run tick=2 every=4 deadline=4 count 2 most=1 => 12
+2 error => error 1
+1 ok => good
+6 error => late 1 1
+7 ok => left_out
+13 ok => panic 20 late
+3 ok => -
+4 error => -
+1 ok => -
+= counter 1
+
+run tick=10 every=30 deadline=16 count
+13 ok => good
+40 error => late 1 1
+76 ok => left_out
+16 error => error 2
+16 ok => good
+17 error => late 1 1
+7 ok => good
+7 ok => good
+9 error => error 1
+2 ok => good
+= counter 4
+
+run tick=5 every=30 deadline=7 count 3 => 97
+6 ok => good
+4 error => error 1
+4 error => error 2
+4 ok => good
+1 ok => good
+42 ok => late 2 2
+= counter 4
+
+run tick=5 every=30 deadline=6 ignore => 36
+5 ok => good
+3 error => error 1
+35 error => panic 70 late
+1 ok => -
+3 ok => -
+= counter 0
+
+run tick=1 event least=7 deadline=7 count 20
+at 1 4 ok => good
+at 10 6 ok => good
+at 17 5 error => error 1
+at 31 15 ok => late 2 3
+at 59 21 error => late 2 5
+= counter 5
+
+run tick=5 event least=23 deadline=1 count most=1
+at 5 1 error => error 1
+at 30 48 error => late 3 4
+at 53 forever => open
+= counter 1
+
+run tick=5 event least=11 deadline=11 count 3 most=3
+at 3 10 ok => good
+at 25 7 ok => good
+at 36 5 ok => good
+at 48 4 ok => good
+at 59 2 ok => good
+at 103 4 error => error 1
+at 114 11 ok => good
+at 125 33 error => late 2 2
+at 138 7 ok => panic 160 late
+= counter 3
+
+run tick=1 every=6 deadline=2 count 3 => 20
+2 ok => good
+19 ok => panic 20 late
+14 ok => -
+= counter 0
+
+run tick=10 every=20 deadline=18 count 8 group => 38
+18 error => error 1
+7 ok => good
+11 error => error 1
+4 ok => good
+14 ok => good
+forever => panic 120 late
+= counter 2
+
+run tick=1 event least=2 deadline=2 count 3
+at 1 2 ok => good
+at 3 4 ok => late 1 1
+at 5 1 ok => late 1 2
+= counter 2
+
+run tick=3 every=9 deadline=4 ignore 5 => 13
+4 ok => good
+14 error => panic 15 late
+27 ok => -
+14 ok => -
+= counter 0
+
+run tick=3 every=18 deadline=18 count 4 => 90
+35 ok => late 1 1
+21 ok => left_out
+18 ok => good
+53 ok => late 2 2
+20 error => left_out
+55 ok => left_out
+= counter 3
+
+run tick=10 every=30 deadline=19 ignore 2 => 49
+11 ok => good
+15 ok => good
+8 ok => good
+12 ok => good
+10 ok => good
+17 ok => good
+49 error => panic 200 late
+91 ok => -
+= counter 0
+
+run tick=10 every=20 deadline=20 count
+16 ok => good
+21 ok => late 1 1
+16 ok => left_out
+17 ok => good
+39 ok => late 1 1
+1 ok => left_out
+9 error => error 2
+= counter 3
+
+run tick=1000 event least=1000 deadline=33 count 40000 most=2147483648
+at 0 34 error => late 1 1
+at 1001 34 ok => late 1 2
+at 2002 33 error => error 3
+at 3003 33 error => error 4
+= counter 4
+
+run tick=10 every=30 deadline=13 count 20 => 613
+60 ok => late 2 2
+70 ok => left_out
+12 ok => good
+4 error => error 1
+= counter 3
+
+run tick=2 event least=4 deadline=3 count 3
+at 1 2 error => error 1
+at 6 3 error => error 2
+at 22 11 ok => panic 26 late
+at 30 2 ok => -
+= counter 2
+
+run tick=3 every=6 deadline=2 none => 8
+2 ok => good
+5 ok => panic 9 late
+1 ok => -
+2 ok => -
+= counter 0
+
+run tick=1 every=10 deadline=7 none => 17
+6 ok => good
+1 ok => good
+6 ok => good
+1 ok => good
+2 ok => good
+3 ok => good
+10 ok => panic 67 late
+19 ok => -
+1 ok => -
+6 ok => -
+= counter 0
+
+run tick=5 every=30 deadline=25 count 4 => 145
+20 ok => good
+21 ok => good
+7 ok => good
+17 ok => good
+14 ok => good
+20 error => error 1
+12 ok => good
+24 ok => good
+10 error => error 1
+30 ok => late 1 2
+= counter 3
+
+run tick=1 every=6 deadline=6 count
+6 ok => good
+1 error => error 1
+1 ok => good
+8 ok => late 1 1
+= counter 2
+
+run tick=1 every=3 deadline=3 count 20 most=3 => 63
+3 error => error 1
+5 ok => late 1 2
+2 error => left_out
+3 ok => good
+3 error => error 1
+2 ok => good
+6 ok => late 1 1
+= counter 3
+
+run tick=2 every=6 deadline=5 count 20 => 125
+5 ok => good
+5 ok => good
+1 ok => good
+8 error => late 1 1
+2 ok => left_out
+2 error => error 2
+3 ok => good
+= counter 2
+
+run tick=1 every=10 deadline=4 count 8 => 84
+4 ok => good
+1 ok => good
+2 error => error 1
+= counter 1
+
+run tick=3 event least=1 deadline=1 count 3 ring
+at 2 1 error => error 1
+at 3 1 ok => good
+at 4 1 ok => good
+at 7 1 error => error 1
+at 11 1 ok => good
+at 13 1 error => error 1
+at 15 1 error => error 2
+at 18 1 ok => good
+at 20 1 ok => good
+at 22 1 ok => good
+at 26 1 error => error 1
+= counter 5
+
+run tick=10 every=30 deadline=3 count 4 => 123
+3 ok => good
+1 ok => good
+30 ok => late 1 1
+3 ok => good
+2 error => error 1
+1 error => error 2
+= counter 3
+
+run tick=1 event least=6 deadline=6 count 2
+at 0 4 ok => good
+at 12 6 ok => good
+at 18 5 ok => good
+at 24 2 ok => good
+at 36 11 error => late 1 1
+at 48 13 error => panic 54 late
+at 72 11 ok => -
+at 78 18 ok => -
+at 102 17 ok => -
+= counter 1
+
+run tick=3 every=9 deadline=6 count
+17 ok => late 2 2
+28 error => left_out
+10 ok => late 1 3
+6 ok => left_out
+26 ok => late 3 6
+5 ok => left_out
+4 ok => left_out
+19 error => late 2 8
+15 error => left_out
+19 error => left_out
+9 ok => late 1 9
+= counter 9
+
+run tick=5 every=5 deadline=1 count most=2
+1 ok => good
+1 ok => good
+11 ok => late 2 2
+1 ok => left_out
+1 error => left_out
+9 error => late 2 4
+7 error => left_out
+1 ok => good
+6 error => late 1 1
+forever => left_out
+= counter 2
+
+run tick=1 event least=6 deadline=6 count 3
+at 0 3 ok => good
+at 6 1 ok => good
+at 13 12 error => late 1 1
+at 21 5 ok => late 1 2
+at 45 5 ok => good
+at 51 12 ok => late 1 1
+at 75 12 ok => late 1 2
+at 87 18 error => panic 93 late
+at 111 5 ok => -
+at 118 6 error => -
+at 124 18 error => -
+= counter 4
+
+run tick=1000 event least=1000 deadline=952 count most=2147483648
+at 6160942721 5 ok => good
+at 6160944721 953 error => late 1 1
+at 6160945721 953 ok => late 1 2
+= counter 2
+
+run tick=1 event deadline=2 count 20
+at 1 1 ok => good
+at 29 12 ok => late 5 5
+at 64 forever => panic 94 late
+at 65 1 ok => -
+at 83 1 error => -
+at 91 1 ok => -
+= counter 5
+
+run tick=10 every=60 deadline=36 count 3 most=5 => 216
+31 error => error 1
+10 error => error 2
+190 ok => panic 160 late
+61 ok => -
+11 ok => -
+19 ok => -
+= counter 2
+
+run tick=5 every=20 deadline=11 count 2 most=5 => 51
+8 ok => good
+11 ok => good
+2 error => error 1
+8 ok => good
+= counter 1
+
+run tick=1 every=10 deadline=7 count 3 most=3 => 37
+6 ok => good
+7 ok => good
+3 ok => good
+18 error => late 2 2
+11 ok => left_out
+19 ok => panic 57 late
+26 ok => -
+20 ok => -
+9 ok => -
+= counter 2
+
+run tick=5 event least=24 deadline=13 count 3
+at 4 3 ok => good
+at 52 4 error => error 1
+at 76 12 ok => good
+at 101 3 error => error 1
+at 125 13 error => error 2
+at 150 12 error => panic 162 errors_in_a_row
+at 198 3 ok => -
+= counter 4
+
+run tick=1 event least=10 deadline=2 count 2
+at 0 2 ok => good
+at 40 1 error => error 1
+at 50 2 ok => good
+= counter 1
+
+run tick=1 every=10 deadline=10 count 2 => 30
+10 ok => good
+8 ok => good
+9 ok => good
+5 ok => good
+5 error => error 1
+31 ok => panic 60 late
+5 ok => -
+9 error => -
+= counter 1
+
+run tick=1 every=3 deadline=3 count 1 most=3 => 6
+3 ok => good
+3 ok => good
+7 ok => panic 9 late
+2 ok => -
+= counter 0
+
+run tick=5 every=20 deadline=20 count 3 group => 40
+19 ok => good
+42 ok => panic 40 late
+6 ok => -
+61 error => -
+2 ok => -
+= counter 0
+
+run tick=2 every=8 deadline=4 ignore => 12
+1 error => error 1
+2 ok => good
+4 error => error 1
+= counter 0
+
+run tick=2 every=20 deadline=11 count 5 => 111
+6 ok => good
+5 ok => good
+5 ok => good
+6 ok => good
+5 error => error 1
+7 error => error 2
+3 ok => good
+21 ok => late 1 1
+5 error => left_out
+8 ok => good
+5 error => error 1
+= counter 4
+
+run tick=3 every=3 deadline=3 count 3 => 12
+1 error => error 1
+2 ok => good
+2 ok => good
+= counter 1
+
+run tick=2 every=6 deadline=6 count 20 => 126
+1 ok => good
+12 error => late 1 1
+4 ok => left_out
+6 ok => good
+6 ok => good
+19 error => late 3 3
+11 error => left_out
+18 ok => left_out
+20 error => left_out
+6 ok => good
+= counter 4
+
+run tick=5 every=5 deadline=5 none => 10
+3 ok => good
+3 ok => good
+1 ok => good
+1 ok => good
+3 ok => good
+15 ok => panic 30 late
+2 ok => -
+4 ok => -
+3 ok => -
+= counter 0
+
+run tick=5 event least=11 deadline=11 count
+at 9 8 ok => good
+at 21 23 ok => late 2 2
+at 65 7 ok => good
+at 87 2 ok => good
+at 131 3 ok => good
+at 153 7 error => error 1
+at 164 1 ok => good
+= counter 3
+
+run tick=1 every=4 deadline=4 none => 8
+3 ok => good
+9 ok => panic 8 late
+8 ok => -
+9 ok => -
+= counter 0
+
+run tick=3 every=18 deadline=7 ignore 8 => 25
+6 ok => good
+3 ok => good
+2 error => error 1
+4 ok => good
+= counter 0
+
+run tick=3 event least=8 deadline=1 count
+at 1 1 error => error 1
+at 9 1 ok => good
+at 25 1 ok => good
+at 33 1 error => error 1
+at 41 1 error => error 2
+at 49 1 error => error 3
+at 81 1 ok => good
+at 91 1 ok => good
+at 107 1 ok => good
+at 115 17 ok => late 2 2
+= counter 6
+
+run tick=3 every=3 deadline=3 count
+1 ok => good
+9 ok => late 2 2
+2 ok => left_out
+2 ok => left_out
+7 error => late 2 4
+6 error => left_out
+2 error => left_out
+10 ok => late 3 7
+= counter 7
+
+run tick=1000 event least=10000 deadline=3489 count 300 most=255
+at 8409307338 3490 ok => late 1 1
+at 8409317338 3489 ok => good
+at 8409337338 3489 ok => good
+at 8409357338 2400000 error => late 240 240
+= counter 241
+
+run tick=1 event deadline=2 count 2 most=5
+at 0 2 ok => good
+at 2 1 ok => good
+at 4 2 ok => good
+at 6 2 error => error 1
+at 10 2 ok => good
+at 12 2 ok => good
+at 15 2 ok => good
+at 22 2 ok => good
+at 25 2 error => error 1
+= counter 2
+
+run tick=2 event deadline=4 count
+at 0 4 ok => good
+at 7 3 ok => good
+at 15 1 error => error 1
+at 23 forever => open
+at 55 3 ok => waits
+at 66 1 ok => left_out
+at 69 2 ok => left_out
+at 73 4 ok => left_out
+at 80 1 error => left_out
+at 115 1 error => left_out
+= counter 1
+
+run tick=2 every=12 deadline=3 ignore 3 => 15
+1 ok => good
+3 ok => good
+2 error => error 1
+= counter 0
+
+run tick=1 every=2 deadline=2 count 3 most=1 => 8
+1 error => error 1
+1 ok => good
+3 ok => late 1 1
+8 ok => left_out
+2 ok => good
+1 ok => good
+2 ok => good
+5 ok => late 2 2
+2 error => left_out
+= counter 1
+
+run tick=1 event least=7 deadline=7 count 8
+at 0 6 ok => good
+at 9 20 ok => late 2 2
+at 16 7 ok => late 2 4
+at 23 forever => left_out
+at 51 1 ok => good
+at 65 3 ok => good
+at 73 5 ok => good
+at 80 2 ok => good
+= counter 4
+
+run tick=10 event deadline=2 count
+at 18 2 error => error 1
+at 25 1 error => error 2
+at 45 32 error => late 15 17
+= counter 17
+
+run tick=2 event least=4 deadline=2 count 5
+at 1 4 ok => late 1 1
+at 9 12 ok => late 3 4
+at 17 5 ok => panic 22 late
+at 22 2 error => -
+at 27 3 ok => -
+= counter 4
+
+run tick=3 event least=18 deadline=16 count 3
+at 1 12 ok => good
+at 37 12 ok => good
+at 57 54 ok => panic 111 late
+at 129 54 ok => -
+= counter 0
+
+run tick=2 every=4 deadline=2 count 3 => 14
+1 error => error 1
+10 error => panic 10 late
+1 error => -
+6 ok => -
+= counter 1
+
+run tick=10 every=10 deadline=8 count 20 most=5 => 208
+8 ok => good
+29 ok => late 3 3
+forever => left_out
+5 ok => left_out
+31 ok => late 3 6
+32 ok => left_out
+3 ok => left_out
+= counter 5
+
+run tick=2 event least=10 deadline=3 panic duties
+at 0 2 ok => good
+at 40 3 error => panic 43 errors_in_a_row
+at 50 3 error => -
+at 90 2 ok => -
+at 130 1 error => -
+= counter 0
+
+run tick=1 every=10 deadline=5 count 8 => 85
+10 error => late 1 1
+3 error => error 2
+16 error => late 2 4
+10 error => left_out
+3 ok => good
+26 ok => late 3 3
+5 ok => left_out
+= counter 7
+
+run tick=2 event least=3 deadline=3 count 3
+at 2 7 ok => late 2 2
+at 5 2 error => panic 10 late
+at 10 1 error => -
+= counter 2
+
+run tick=1 event least=3 deadline=3 count 8
+at 1 1 ok => good
+at 5 2 ok => good
+at 9 2 ok => good
+at 13 1 ok => good
+at 17 3 error => error 1
+at 21 1 error => error 2
+at 25 2 ok => good
+= counter 2
+
+run tick=2 every=12 deadline=8 count 3 => 44
+6 ok => good
+2 ok => good
+10 error => late 1 1
+7 ok => good
+5 ok => good
+5 ok => good
+6 error => error 1
+5 ok => good
+8 ok => good
+7 ok => good
+= counter 2
+
+run tick=1 every=3 deadline=3 count 4 => 15
+2 ok => good
+1 ok => good
+7 ok => late 2 2
+3 error => left_out
+8 ok => left_out
+2 ok => good
+10 ok => late 3 3
+7 ok => left_out
+2 ok => left_out
+= counter 5
+
+run tick=2 every=8 deadline=2 count 2 => 18
+2 ok => good
+2 ok => good
+2 error => error 1
+10 ok => panic 26 late
+1 ok => -
+1 ok => -
+= counter 1
+
+run tick=5 event least=2 deadline=1 count 3 ring
+at 2 1 error => error 1
+at 10 7 error => panic 14 late
+at 14 1 error => -
+at 16 1 ok => -
+= counter 1
+
+run tick=3 every=18 deadline=17 count
+3 ok => good
+forever => open
+15 error => left_out
+forever => left_out
+6 ok => left_out
+= counter 0
+
+run tick=1 every=1 deadline=1 count 3 => 4
+1 error => error 1
+1 error => error 2
+1 ok => good
+1 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+1 ok => good
+1 error => error 1
+= counter 4
+
+run tick=10000 event least=10000 deadline=7268 count 70000 most=255
+at 0 7269 ok => late 1 1
+at 20000 7269 error => late 1 2
+at 30000 7268 error => error 3
+= counter 3
+
+run tick=2 every=4 deadline=4 count 3 => 16
+1 error => error 1
+8 ok => late 1 2
+1 error => left_out
+= counter 2
+
+run tick=3 every=9 deadline=2 count
+2 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+1 error => error 1
+1 ok => good
+3 ok => late 1 1
+2 ok => good
+1 error => error 1
+20 ok => late 2 3
+= counter 5
+
+run tick=1 every=10 deadline=3 count 4 most=5 => 43
+1 ok => good
+25 error => late 3 3
+24 ok => left_out
+1 error => left_out
+= counter 3
+
+run tick=10 every=20 deadline=16 count 3 => 76
+4 ok => good
+16 error => error 1
+6 ok => good
+14 ok => good
+9 error => error 1
+10 error => error 2
+15 ok => good
+57 ok => panic 197 late
+15 ok => -
+= counter 3
+
+run tick=1 every=3 deadline=1 count 20 => 61
+1 error => error 1
+1 error => error 2
+1 ok => good
+6 ok => late 2 2
+forever => left_out
+8 error => late 3 5
+1 ok => left_out
+1 ok => left_out
+1 error => error 6
+= counter 8
+
+run tick=1 event least=9 deadline=9 ignore 5 duties
+at 1 1 ok => good
+at 37 3 ok => good
+at 46 7 ok => good
+at 56 29 ok => panic 65 late
+at 66 2 ok => -
+at 76 5 ok => -
+at 85 7 error => -
+= counter 0
+
+run tick=1 every=10 deadline=3 count 3 => 33
+2 ok => good
+32 ok => panic 33 late
+2 ok => -
+= counter 0
+
+run tick=1 every=1 deadline=1 count 4 most=3 => 5
+2 ok => late 1 1
+3 error => left_out
+3 ok => late 2 3
+1 ok => left_out
+1 ok => left_out
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+= counter 3
+
+run tick=3 every=3 deadline=2 count 3 => 11
+1 ok => good
+1 error => error 1
+2 ok => good
+1 error => error 1
+= counter 2
+
+run tick=2 every=8 deadline=8 count 5 => 48
+8 ok => good
+1 ok => good
+3 ok => good
+2 ok => good
+6 ok => good
+1 ok => good
+3 error => error 1
+1 ok => good
+= counter 1
+
+run tick=2 event deadline=12 count 20
+at 0 10 ok => good
+at 2 2 ok => good
+at 7 4 error => left_out
+at 44 37 ok => late 3 3
+at 47 13 ok => late 3 6
+at 54 36 error => left_out
+at 78 5 ok => left_out
+at 116 4 ok => good
+at 117 4 error => error 1
+= counter 7
+
+run tick=2 every=12 deadline=9 count 5 => 69
+1 ok => good
+6 ok => good
+13 ok => late 1 1
+6 ok => left_out
+7 ok => good
+35 ok => late 3 3
+1 ok => left_out
+5 ok => left_out
+8 ok => good
+2 ok => good
+7 ok => good
+= counter 4
+
+run tick=5 every=20 deadline=11 count 3 => 71
+4 error => error 1
+25 ok => late 1 2
+45 ok => left_out
+forever => panic 75 late
+= counter 2
+
+run tick=3 every=18 deadline=18 count 20 => 378
+36 ok => late 1 1
+8 ok => left_out
+15 error => error 2
+38 ok => late 2 4
+3 error => left_out
+11 ok => left_out
+2 error => error 5
+18 ok => good
+56 ok => late 3 3
+55 error => left_out
+36 error => left_out
+= counter 8
+
+run tick=3 every=3 deadline=3 count 20 most=5 => 63
+10 ok => late 3 3
+1 ok => left_out
+3 error => left_out
+1 ok => left_out
+= counter 3
+
+run tick=3 event least=1 deadline=1 count 2 duties most=1
+at 5 1 ok => good
+at 7 1 ok => good
+at 9 1 ok => good
+at 10 6 ok => panic 12 late
+at 12 1 ok => -
+at 16 6 ok => -
+at 18 1 ok => -
+= counter 0
+
+run tick=1 every=10 deadline=4 count 5 duties => 14
+3 error => error 1
+1 error => error 2
+2 ok => good
+3 ok => good
+2 error => error 1
+= counter 3
+
+run tick=1 every=2 deadline=2 count 3 => 8
+4 ok => late 1 1
+2 error => left_out
+2 ok => good
+1 ok => good
+1 ok => good
+2 error => error 1
+1 ok => good
+4 error => late 1 1
+= counter 3
+
+run tick=3 event deadline=16 count 3 most=1
+at 5 35 ok => late 2 2
+at 10 10 ok => panic 42 late
+at 70 53 ok => -
+at 74 14 ok => -
+= counter 1
+
+run tick=5 event deadline=6 ignore 8
+at 1 3 error => error 1
+at 25 4 ok => good
+at 28 4 ok => good
+at 32 5 error => error 1
+at 35 1 ok => good
+at 42 5 ok => good
+at 47 3 ok => good
+at 71 6 ok => good
+= counter 0
+
+run tick=1 every=3 deadline=3 count most=1
+3 ok => good
+11 ok => late 3 3
+3 ok => left_out
+8 ok => left_out
+2 error => left_out
+forever => open
+1 ok => left_out
+2 ok => left_out
+10 ok => left_out
+= counter 1
+
+run tick=1 every=1 deadline=1 none duties => 2
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+4 ok => panic 5 late
+1 ok => -
+1 ok => -
+1 ok => -
+= counter 0
+
+run tick=1 every=4 deadline=4 count 8 => 36
+3 ok => good
+1 ok => good
+5 error => late 1 1
+11 ok => left_out
+2 ok => good
+3 ok => good
+6 ok => late 1 1
+3 ok => left_out
+= counter 2
+
+run tick=2 event least=9 deadline=9 count 3 most=3
+at 0 2 error => error 1
+at 36 7 ok => good
+at 72 9 ok => good
+at 90 27 ok => late 2 2
+at 99 17 ok => panic 118 late
+at 135 9 error => -
+at 153 17 ok => -
+at 171 29 error => -
+= counter 3
+
+run tick=1 every=10 deadline=2 count 5 => 52
+2 ok => good
+1 error => error 1
+1 ok => good
+= counter 1
+
+run tick=1 every=6 deadline=1 count 20 most=5 => 121
+1 ok => good
+1 ok => good
+13 ok => late 2 2
+= counter 2
+
+run tick=10 event deadline=12 count 8
+at 12 12 error => error 1
+at 62 11 error => error 2
+at 86 5 error => error 3
+at 115 2 ok => good
+at 125 11 ok => good
+at 128 2 error => error 1
+at 157 6 ok => good
+= counter 4
+
+run tick=1 every=4 deadline=4 count 5 => 24
+1 ok => good
+1 ok => good
+3 error => error 1
+2 error => error 2
+4 ok => good
+4 error => error 1
+3 ok => good
+3 ok => good
+= counter 3
+
+run tick=10 every=100 deadline=76 count 4 most=5 => 476
+75 ok => good
+73 ok => good
+forever => panic 580 late
+19 ok => -
+55 ok => -
+= counter 0
+
+run tick=2 every=20 deadline=6 count 4 => 86
+2 error => error 1
+19 ok => late 1 2
+5 ok => good
+6 ok => good
+47 error => late 3 3
+2 error => left_out
+1 ok => left_out
+1 ok => good
+2 ok => good
+4 error => error 1
+= counter 6
+
+run tick=10 event least=6 deadline=2 count 3
+at 4 2 error => error 1
+at 10 1 ok => good
+at 16 8 ok => late 1 1
+at 28 17 error => panic 40 late
+at 35 2 error => -
+at 41 1 ok => -
+= counter 2
+
+run tick=1 every=1 deadline=1 count 2 => 3
+2 ok => late 1 1
+3 ok => left_out
+1 ok => good
+1 ok => good
+3 error => panic 6 late
+2 ok => -
+2 ok => -
+1 ok => -
+= counter 1
+
+run tick=3 every=3 deadline=3 count 20 => 63
+3 ok => good
+2 error => error 1
+2 ok => good
+= counter 1
+
+run tick=1 event least=10 deadline=9 none group
+at 0 8 ok => good
+at 12 2 ok => good
+at 32 forever => panic 41 late
+at 43 5 ok => -
+at 83 3 ok => -
+= counter 0
+
+run tick=2 every=12 deadline=12 count 20 => 252
+14 ok => late 1 1
+9 ok => left_out
+7 ok => good
+14 ok => late 1 1
+37 ok => left_out
+= counter 2
+
+run tick=3 every=30 deadline=7 count most=5
+3 ok => good
+3 ok => good
+30 error => late 1 1
+1 ok => good
+62 ok => late 2 2
+3 ok => left_out
+= counter 3
+
+run tick=10 every=20 deadline=19 count 3 most=5 => 79
+18 ok => good
+11 ok => good
+40 error => late 2 2
+forever => left_out
+8 ok => good
+= counter 2
+
+run tick=10 event deadline=11 count 8
+at 16 11 ok => good
+at 41 11 ok => good
+at 60 1 ok => good
+at 164 29 ok => late 2 2
+at 173 91 error => panic 240 late
+at 218 8 error => -
+at 255 5 ok => -
+= counter 2
+
+run tick=5 every=10 deadline=10 count 2 => 30
+11 ok => late 1 1
+9 ok => left_out
+10 ok => good
+3 ok => good
+4 ok => good
+29 error => panic 70 late
+= counter 1
+
+run tick=1 every=2 deadline=1 count 8 => 17
+1 ok => good
+1 error => error 1
+1 error => error 2
+1 ok => good
+= counter 2
+
+run tick=10 every=100 deadline=64 count 4 group most=2 => 164
+41 ok => good
+40 ok => good
+30 error => error 1
+55 ok => good
+3 ok => good
+42 ok => good
+= counter 1
+
+run tick=1 every=3 deadline=2 count 20 => 62
+1 ok => good
+1 error => error 1
+1 ok => good
+3 ok => late 1 1
+10 ok => late 3 4
+= counter 5
+
+run tick=10 event least=48 deadline=2 count 1
+at 16 1 ok => good
+at 208 1 ok => good
+at 258 2 ok => good
+at 308 2 error => panic 310 errors_in_a_row
+= counter 1
+
+run tick=1 every=3 deadline=2 none ring => 5
+1 ok => good
+10 ok => panic 5 late
+2 ok => -
+2 ok => -
+1 ok => -
+= counter 0
+
+run tick=5 every=10 deadline=10 count 1 => 20
+9 ok => good
+10 ok => good
+1 ok => good
+9 ok => good
+3 ok => good
+4 ok => good
+2 ok => good
+10 ok => good
+1 ok => good
+1 error => panic 91 errors_in_a_row
+= counter 1
+
+run tick=1 event least=6 deadline=2 ignore 5 group
+at 1 1 ok => good
+at 7 1 error => error 1
+at 13 2 ok => good
+at 19 2 error => error 1
+at 25 2 ok => good
+at 33 2 error => error 1
+at 39 2 ok => good
+at 45 2 error => error 1
+at 52 1 ok => good
+at 76 1 ok => good
+= counter 0
+
+run tick=10 every=100 deadline=64 count 4 => 464
+20 ok => good
+59 ok => good
+264 ok => late 2 2
+52 ok => left_out
+= counter 2
+
+run tick=10 event least=30 deadline=30 count 3
+at 7 31 error => late 1 1
+at 127 30 ok => good
+at 157 89 error => late 2 2
+at 188 22 error => panic 250 late
+at 219 12 error => -
+at 339 23 ok => -
+at 369 11 ok => -
+= counter 3
+
+run tick=1 every=4 deadline=4 count 20 => 84
+3 error => error 1
+2 ok => good
+13 ok => late 3 3
+3 ok => left_out
+= counter 4
+
+run tick=2 event deadline=11 count 20
+at 3 7 ok => good
+at 12 1 error => error 1
+at 49 1 ok => good
+at 54 22 error => late 1 1
+at 57 6 error => late 2 3
+at 95 11 ok => good
+at 100 11 ok => late 1 1
+at 140 2 ok => good
+at 145 5 ok => good
+at 187 5 ok => good
+at 197 10 ok => good
+= counter 5
+
+run tick=1 event least=4 deadline=4 count 8
+at 1 3 ok => good
+at 17 2 ok => good
+at 33 7 error => late 1 1
+at 37 9 ok => late 2 3
+at 45 2 ok => late 1 4
+at 49 11 error => late 3 7
+at 55 3 ok => panic 62 late
+at 71 1 ok => -
+at 77 8 error => -
+at 93 9 ok => -
+= counter 7
+
+run tick=5 event deadline=15 ignore 3
+at 3 13 error => error 1
+at 5 4 ok => good
+at 15 9 ok => left_out
+at 75 8 error => error 1
+= counter 0
+
+run tick=1 every=1 deadline=1 count most=2
+1 ok => good
+1 ok => good
+1 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+1 ok => good
+= counter 1
+
+run tick=3 every=3 deadline=3 count 3 => 12
+2 error => error 1
+3 ok => good
+2 ok => good
+2 ok => good
+2 ok => good
+2 ok => good
+= counter 1
+
+run tick=3 every=30 deadline=19 count 3 => 109
+12 ok => good
+6 ok => good
+11 ok => good
+3 error => error 1
+14 ok => good
+4 ok => good
+60 ok => late 2 2
+16 ok => left_out
+5 ok => good
+2 ok => good
+= counter 3
+
+run tick=1000 event least=1000 deadline=1000 count most=65535
+at 5266790058 1000 error => error 1
+at 5266791059 5 ok => good
+at 5266793059 5 error => error 1
+= counter 2
+
+run tick=5 every=50 deadline=50 count 5 => 300
+150 ok => late 2 2
+49 ok => left_out
+forever => left_out
+102 error => late 2 4
+51 ok => left_out
+50 error => left_out
+= counter 4
+
+run tick=3 event least=11 deadline=8 count
+at 1 10 ok => late 1 1
+at 45 1 error => error 2
+at 56 7 ok => good
+at 68 5 error => error 1
+at 90 7 ok => good
+= counter 3
+
+run tick=3 every=6 deadline=5 count 3 most=3 => 23
+3 error => error 1
+14 error => panic 18 late
+19 ok => -
+= counter 1
+
+run tick=1 every=10 deadline=10 count 5 => 60
+1 ok => good
+20 error => late 1 1
+2 ok => left_out
+7 error => error 2
+20 ok => late 1 3
+5 ok => left_out
+9 ok => good
+2 ok => good
+10 ok => good
+1 ok => good
+= counter 3
+
+run tick=1 every=1 deadline=1 count 4 => 5
+1 error => error 1
+2 ok => late 1 2
+1 ok => left_out
+1 ok => good
+4 ok => late 3 3
+1 ok => left_out
+4 error => left_out
+1 ok => left_out
+3 ok => panic 9 late
+1 ok => -
+= counter 5
+
+run tick=1 every=10 deadline=6 count 5 => 56
+11 ok => late 1 1
+forever => left_out
+6 ok => good
+30 ok => late 3 3
+1 ok => left_out
+31 ok => left_out
+1 ok => good
+4 ok => good
+3 ok => good
+20 error => late 2 2
+= counter 6
+
+run tick=1 event least=3 deadline=3 ignore 3
+at 0 2 ok => good
+at 12 3 error => error 1
+at 16 1 error => error 2
+at 21 2 error => panic 23 errors_in_a_row
+at 25 3 error => -
+at 37 1 error => -
+at 41 3 ok => -
+= counter 0
+
+run tick=2 every=12 deadline=12 ignore 5 => 24
+4 ok => good
+13 ok => panic 24 late
+25 ok => -
+38 ok => -
+37 error => -
+= counter 0
+
+run tick=1 every=3 deadline=1 count 3 => 10
+1 error => error 1
+1 ok => good
+1 ok => good
+1 error => error 1
+1 ok => good
+1 ok => good
+= counter 2
+
+run tick=2 every=20 deadline=20 count 2 => 60
+1 ok => good
+14 ok => good
+9 error => error 1
+22 ok => panic 80 late
+4 ok => -
+62 ok => -
+= counter 1
+
+run tick=3 every=30 deadline=30 count 5 => 180
+4 ok => good
+2 ok => good
+33 ok => late 1 1
+29 ok => left_out
+11 ok => good
+2 ok => good
+91 error => late 3 3
+25 error => left_out
+1 ok => left_out
+= counter 4
+
+run tick=3 event deadline=3 panic
+at 0 3 ok => good
+at 37 3 ok => good
+at 58 2 ok => good
+at 61 2 ok => good
+at 82 3 ok => good
+at 91 1 ok => good
+at 139 2 ok => good
+at 142 3 ok => good
+at 164 2 error => panic 166 errors_in_a_row
+at 209 3 ok => -
+= counter 0
+
+run tick=2 event deadline=10 ignore 5
+at 3 5 ok => good
+at 10 10 ok => good
+at 33 41 ok => panic 44 late
+at 89 10 ok => -
+at 95 6 error => -
+at 105 16 error => -
+= counter 0
+
+run tick=5 every=15 deadline=15 count 4 most=3 => 75
+1 error => error 1
+35 ok => late 2 3
+4 error => left_out
+2 ok => left_out
+1 ok => good
+= counter 3
+
+run tick=10000 event least=1000000 deadline=242903 count 40000 most=65535
+at 0 242903 ok => good
+at 1000000 240242903 error => late 240 240
+at 242242903 242903 ok => good
+at 243242903 forever => panic 40242490000 late
+= counter 240
+
+run tick=10 event deadline=27 none
+at 8 5 ok => good
+at 31 15 ok => good
+at 36 23 ok => panic 69 late
+at 73 22 ok => -
+= counter 0
+
+run tick=1 event least=6 deadline=6 count 2 group
+at 0 1 error => error 1
+at 24 5 ok => good
+at 32 18 ok => panic 38 late
+at 38 12 ok => -
+at 45 1 ok => -
+= counter 1
+
+run tick=10000 event least=10000 deadline=7070 count 70000 most=65535
+at 4048763034 3000000 ok => late 300 300
+at 4051773034 7071 ok => late 1 301
+at 4051793034 7070 ok => good
+= counter 301
+
+run tick=1 every=2 deadline=2 count 4 duties => 4
+2 ok => good
+2 ok => good
+1 ok => good
+2 error => error 1
+1 error => error 2
+1 ok => good
+1 ok => good
+2 ok => good
+2 ok => good
+2 ok => good
+= counter 2
+
+run tick=1000 event least=100000 deadline=100000 count 40000 most=65535
+at 0 100001 ok => late 1 1
+at 100001 100000 error => error 2
+at 200002 forever => panic 4000001000 late
+= counter 2
+
+run tick=10 event least=20 deadline=20 panic
+at 14 3 ok => good
+at 36 5 ok => good
+at 56 19 ok => good
+at 96 19 ok => good
+at 176 18 ok => good
+at 198 14 error => panic 212 errors_in_a_row
+= counter 0
+
+run tick=2 every=2 deadline=2 count 20 => 42
+2 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+1 ok => good
+2 ok => good
+1 error => error 1
+1 ok => good
+1 error => error 1
+2 ok => good
+= counter 2
+
+run tick=1000 event least=100000 deadline=100000 count 40000 most=65535
+at 0 24100000 error => late 240 240
+at 24100001 forever => panic 4000101000 late
+= counter 240
+
+run tick=10 event least=31 deadline=31 count 3 ring
+at 3 11 ok => good
+at 65 26 ok => good
+at 96 61 error => panic 129 late
+at 129 32 ok => -
+= counter 0
+
+run tick=1 event least=6 deadline=5 count 3 group most=2
+at 1 5 ok => good
+at 7 1 error => error 1
+at 15 4 error => error 2
+at 23 2 error => panic 25 errors_in_a_row
+at 47 3 error => -
+at 55 3 ok => -
+at 61 5 ok => -
+= counter 2
+
+run tick=2 every=6 deadline=3 count 20 group most=2 => 9
+1 ok => good
+3 error => error 1
+2 ok => good
+3 error => error 1
+= counter 2
+
+run tick=2 event least=11 deadline=11 panic
+at 2 5 ok => good
+at 15 10 ok => good
+at 59 6 ok => good
+at 103 8 ok => good
+at 114 11 error => panic 125 errors_in_a_row
+at 158 10 ok => -
+at 169 5 ok => -
+at 180 2 ok => -
+= counter 0
+
+run tick=1 every=6 deadline=2 count 8 ring => 8
+1 ok => good
+1 ok => good
+2 ok => good
+14 ok => panic 20 late
+= counter 0
+
+run tick=1 event least=10 deadline=4 count 3
+at 0 10 error => late 1 1
+at 12 30 ok => panic 26 late
+at 52 15 error => -
+at 92 2 error => -
+= counter 1
+
+run tick=1000 event least=100000 deadline=100000 count 300 most=65535
+at 0 100000 ok => good
+at 100000 6554000445 ok => panic 30100000 late
+at 6554100446 100000 error => -
+= counter 0
+
+run tick=10 event deadline=1 ignore 4
+at 16 1 ok => good
+at 19 1 ok => good
+at 20 1 ok => good
+at 23 4 error => panic 27 late
+at 25 1 ok => -
+= counter 0
+
+run tick=1000 event least=10000 deadline=10000 count most=2147483648
+at 0 5 ok => good
+at 10001 10001 error => late 1 1
+at 30002 700010000 ok => late 70000 70001
+= counter 70001
+
+run tick=1 every=10 deadline=3 count 20 => 203
+11 ok => late 1 1
+2 ok => left_out
+2 error => error 2
+31 error => late 3 5
+1 ok => left_out
+19 ok => left_out
+4 ok => left_out
+21 ok => late 2 7
+= counter 7
+
+run tick=1 event least=1 deadline=1 panic
+at 0 1 ok => good
+at 2 1 ok => good
+at 6 1 ok => good
+at 9 1 ok => good
+at 10 1 ok => good
+at 11 1 ok => good
+at 12 1 ok => good
+at 13 1 ok => good
+at 17 1 error => panic 18 errors_in_a_row
+at 19 1 error => -
+= counter 0
+
+run tick=5 every=20 deadline=20 count 2 most=1 => 60
+14 error => error 1
+14 ok => good
+39 ok => late 1 1
+2 error => left_out
+14 ok => good
+65 ok => panic 140 late
+= counter 1
+
+run tick=1000 event least=10000 deadline=6613 count most=255
+at 0 5 error => error 1
+at 10000 2990596 ok => late 299 300
+at 3000596 3006613 ok => late 300 600
+at 6007210 5 error => error 601
+= counter 255
+
+run tick=1 every=10 deadline=10 ignore 3 => 20
+7 error => error 1
+4 ok => good
+8 ok => good
+= counter 0
+
+run tick=5 event least=17 deadline=17 count 20 ring most=1
+at 1 16 ok => good
+at 69 3 error => error 1
+at 103 11 ok => good
+at 171 8 ok => good
+at 189 forever => panic 207 late
+at 207 15 ok => -
+= counter 1
+
+run tick=10 event deadline=17 panic
+at 8 16 ok => good
+at 22 4 ok => good
+at 23 16 ok => left_out
+at 55 8 ok => good
+at 73 1 ok => good
+at 97 4 error => panic 101 errors_in_a_row
+at 116 8 ok => -
+= counter 0
+
+run tick=2 every=8 deadline=3 none => 11
+1 ok => good
+2 ok => good
+9 ok => panic 20 late
+2 ok => -
+= counter 0
+
+run tick=3 every=9 deadline=2 count 8 ring => 11
+2 ok => good
+2 error => error 1
+2 ok => good
+2 ok => good
+1 ok => good
+2 ok => good
+2 ok => good
+3 ok => panic 66 late
+2 ok => -
+= counter 1
+
+run tick=10000 event least=1000000 deadline=640724 count most=2147483648
+at 0 5 error => error 1
+at 1000001 39999004274 ok => late 39999 40000
+at 40000004276 260005396 error => late 260 40260
+= counter 40260
+
+run tick=5 every=30 deadline=26 count 5 => 176
+26 ok => good
+86 ok => late 2 2
+18 ok => left_out
+58 ok => left_out
+89 error => panic 209 late
+18 ok => -
+86 ok => -
+= counter 2
+
+run tick=1 every=4 deadline=4 count ring => 8
+4 ok => good
+3 ok => good
+13 ok => panic 12 late
+2 ok => -
+9 ok => -
+= counter 0
+
+run tick=5 every=15 deadline=11 count group => 26
+11 ok => good
+5 ok => good
+14 ok => panic 44 late
+5 ok => -
+26 ok => -
+27 error => -
+= counter 0
+
+run tick=10000 event least=10000 deadline=5834 count 250 most=65535
+at 5255131126 5834 error => error 1
+at 5255141126 forever => panic 5257630000 late
+= counter 1
+
+run tick=3 event least=2 deadline=2 count 8 ring
+at 2 1 ok => good
+at 6 6 ok => panic 8 late
+at 8 1 error => -
+at 10 3 ok => -
+= counter 0
+
+run tick=10000 event least=1000000 deadline=1000000 count most=255
+at 0 260003593 ok => late 260 260
+at 260003593 1000001 ok => late 1 261
+at 261003594 5 error => error 262
+= counter 255
+
+run tick=1000 event least=100000 deadline=100000 count most=255
+at 2949290010 100001 ok => late 1 1
+at 2949490011 4000000000 error => late 39999 40000
+at 6949590011 5 error => error 40001
+= counter 255
+
+run tick=10 event deadline=4 count most=2
+at 8 5 error => late 1 1
+at 13 3 error => error 2
+at 36 2 error => error 3
+at 39 3 ok => good
+at 69 1 ok => good
+at 198 98 ok => late 24 24
+at 231 4 error => late 17 41
+at 304 3 error => error 42
+at 348 127 ok => late 31 73
+at 483 forever => open
+= counter 2

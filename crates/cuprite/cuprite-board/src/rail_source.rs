@@ -1,4 +1,4 @@
-//! E4 on a rail (cuprite 7.5, decision N14-C166): `C50401 rail_source` for a source that
+//! E4 on a rail (cuprite 7.5, decision N14-C166): `C50401 supply_back_fed` for a source that
 //! `from` does not name, and the `from [..]` list form.
 //!
 //! Counted here, the two sources 7.5 E4 states without a facet row: the source role of a port
@@ -255,7 +255,7 @@ fn unrailed_power_in(m: &Member, board: &Board, pins: &Pins) -> Option<(String, 
     (attr.kind == "power_in" && !on_rail).then_some((part, name))
 }
 
-/// E4 `C50402 power_in_unrailed` for the first `power_in` pin, in source order, that a net holds
+/// E4 `C50402 supply_pin_unfed` for the first `power_in` pin, in source order, that a net holds
 /// and no rail does (cuprite 7.5 E4). A pin on no member list is `C50101` (E1 refuses it before this runs),
 /// and a pin written `nc` is on no net.
 ///
@@ -306,7 +306,7 @@ pub(crate) fn check_dnc_floats(board: &Board, pins: &Pins) -> Result<(), Failure
 /// E4 over the rails of `board`; names what it did not read in `board.skipped`.
 ///
 /// # Errors
-/// `C50401 rail_source` for the first rail, in source order, with a counted source `from` does
+/// `C50401 supply_back_fed` for the first rail, in source order, with a counted source `from` does
 /// not name.
 pub(crate) fn check_rail_sources(board: &mut Board, pins: &Pins) -> Result<(), Failure> {
     let mut unread = false;

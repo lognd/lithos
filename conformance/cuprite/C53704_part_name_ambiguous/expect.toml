@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53704_part_name_ambiguous/
+schema = 1
+code = "C53704"
+slug = "part_name_ambiguous"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:15"
+message_contains = ["drv8323", "drv8323rs", "drv8323rh"]
+witness = { part = "drv", candidates = ["drv8323rs", "drv8323rh", "drv8323s", "drv8323h"] }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

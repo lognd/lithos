@@ -22,8 +22,9 @@ exclude_also = ["target/", ".frob/", ".wt/", "archive/", "docs/spec/**", "confor
   "tools/grammar/check_keywords.py", "tools/grammar/gen_keywords.py", "tools/grammar/gen_keywords_tsv.py"]
 
 [check.grimble]
-# Grimble-only exclusions (was grimble.toml `exclude`): material kept outside git and the internal repository tools.
-exclude_also = ["COMMS/**", "tools/**"]
+# Grimble-only exclusions (was grimble.toml `exclude`): material kept outside git, the internal repository tools and the
+# programs of the 1.0 pages, which run in a copy of their folder (tools/reference_checks.py).
+exclude_also = ["COMMS/**", "tools/**", "docs/spec/*/1.0/ref/**"]
 
 [compute]
 # How an unannotated public signature is treated (`warn-unresolved` or `required`).

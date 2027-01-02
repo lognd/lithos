@@ -2,7 +2,7 @@
 //!
 //! Every test item of a member's test sources is judged one of: executed and passed, executed and
 //! failed, waived (`skip assumed(..)`, a counted waiver, 28.3), refused (`skip` with no waiver,
-//! `T10101 skip_unwaived`) or not executed. A test this runner cannot execute is named, with the
+//! `T10101 skip_without_waiver`) or not executed. A test this runner cannot execute is named, with the
 //! reason, and is never counted as passed; the run's exit is never 0 while one is outstanding.
 //!
 //! What this runner can execute is what the toolchain can observe. It builds no world: the
@@ -35,7 +35,7 @@ pub struct TestTally {
     pub failed: usize,
     /// `skip assumed(..)`: not executed, by a counted waiver. Never a pass.
     pub waived: usize,
-    /// `skip` without a waiver (`T10101 skip_unwaived`): not executed.
+    /// `skip` without a waiver (`T10101 skip_without_waiver`): not executed.
     pub refused: usize,
     /// Not executed because this toolchain cannot (each one named).
     pub not_executed: usize,

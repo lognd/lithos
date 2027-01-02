@@ -141,7 +141,7 @@ pub fn run(argv: &[String], cwd: &Path) -> Rendered {
     }
 }
 
-/// A command line holding an argument that is not Unicode text: `M00104 argument_unresolved`,
+/// A command line holding an argument that is not Unicode text: `M00104 word_unknown`,
 /// `span: null`, class 1 (lithos 10.1, N14-L421), printed in the text form. `shown` is the
 /// argument with each invalid unit replaced by U+FFFD.
 ///
@@ -534,7 +534,7 @@ fn date_of(days: u64) -> String {
     format!("{year:04}-{month:02}-{:02}", left + 1)
 }
 
-/// `M00129 unchecked_denied` for `--deny-unchecked` (N14-L502): the claims of the `unchecked
+/// `M00129 open_row_denied` for `--deny-unchecked` (N14-L502): the claims of the `unchecked
 /// claims` line and, for a build, the checks of the `not a release input` list. `None` when the
 /// run reports nothing unchecked. Fail closed: any item refuses.
 fn denied(subject: &Symbol, claims: Option<&str>, release_input: &[&str]) -> Option<Diagnostic> {

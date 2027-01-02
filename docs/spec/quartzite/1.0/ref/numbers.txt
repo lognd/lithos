@@ -1,0 +1,977 @@
+a: u8 ; a => 0..=255 step 1 i32
+a: i8 ; a => -128..=127 step 1 i32
+a: u64 ; a => 0..=18446744073709551615 step 1 u64
+a: int<-3..=12> ; a => -3..=12 step 1 i32
+a: fixed<i16, frac: 11> ; a => -16..=15.99951171875 step 1/2048 i32
+a: fixed<u16, frac: 16> ; a => 0..=0.9999847412109375 step 1/65536 i32
+a: fixed<u65, frac: 2> ; a => R25223
+a: u65 ; a => R25223
+a: i65 ; a => R25223
+a: mV<u65> ; a => R25223
+a: u0 ; a => R25223
+a: i1 ; a => -1..=0 step 1 i32
+a: fixed<u64, frac: 2> ; a => 0..=4611686018427387903.75 step 1/4 u64
+a: pct<u8> ; a => 0..=2.55 step 1/100 i32
+a: pct<u16> ; a => 0..=6.5535 step 1/10000 i32
+a: Duty ; a => 0..=1 step 1/10000 i32
+a: pct<u8, 0%..=100%> ; a => 0..=1 step 1/100 i32
+a: pct<u7> ; a => Q25511
+a: pct<u8, 0%..=50.5%> ; a => Q25514
+a: pct<u8, 0%..=300%> ; a => Q25514
+a: pct<u16, 60%..=40%> ; a => Q25514
+a: int<9..=3> ; a => Q25514
+a: int<0..=18446744073709551616> ; a => Q25514
+a: mV<u16> ; a => 0..=65.535 step 1/1000 V i32
+a: V<fixed<i16, frac: 11>> ; a => -16..=15.99951171875 step 1/2048 V i32
+a: [m/s^2]<fixed<i16, frac: 8>> ; a => -128..=127.99609375 step 1/256 [m/s^2] i32
+a: [m/s]<i16> ; a => -32768..=32767 step 1 [m/s] i32
+a: furlong<u16> ; a => R25313
+a: ms<u32> ; a => 0..=4294967.295 step 1/1000 s u32
+; 1/3 => const 1/3
+; 0.1 + 0.2 => const 0.3
+; 1_000_000 => const 1000000
+; 0x1F => const 31
+; 0b101 => const 5
+; 1/3 * 3 => const 1
+; 5 / 2 => const 2.5
+; 1 / 0 => Q45301
+; -7 % 3 => const 2
+; -7 /_ 2 => const -4
+; -7 /^ 2 => const -3
+; -7 /~ 2 => const -4
+; 7 /~ 2 => const 4
+; 3.3V => const 3.3 V
+; 3.3V * 2A => const 6.6 W
+; 12V / 4[ohm] => const 3 A
+; 5V / 2V => const 2.5
+; 50% * 50% => const 0.25
+; 12V * 50% => const 6 V
+; 3V + 200mV => const 3.2 V
+; sqrt(2) => const near 1.41421356237
+; sqrt(9/4) => const 1.5
+; sqrt(4[V^2]) => const 2 V
+; sqrt(5V) => R25414
+; sqrt(-1) => R25414
+; 1 / sqrt(3) => const near 0.57735026919
+; min(3, 5) => const 3
+; max(3, 5, 4) => const 5
+; min(sqrt(2), 1) => const 1
+; clamp(7, 0, 5) => const 5
+; abs(-3) => const 3
+; not true => bool
+; 2 < 3 => bool
+; 2 == 3 => bool
+a: V<fixed<i16, frac: 2>>, b: mV<u16> ; let s = a + b ; a=0.75V b=400mV => -8192..=8257.285 step 1/1000 V i32, a * 250; 1.15
+a: fixed<i8, frac: 2>, b: fixed<i8, frac: 4> ; a + b ; a=0.75 b=0.0625 => -40..=39.6875 step 1/16 i32, a * 4; 0.8125
+a: u8, b: i8 ; a + b ; a=200 b=-100 => -128..=382 step 1 i32; 100
+a: u8, b: i8 ; a - b ; a=200 b=-100 => -127..=383 step 1 i32; 300
+a: u8 ; a + 0.5 ; a=1 => 0.5..=255.5 step 1/2 i32, a * 2; 1.5
+a: u8 ; a + 1/3 ; a=1 => 1/3..=766/3 step 1/3 i32, a * 3; 4/3
+a: fixed<i16, frac: 11>, b: fixed<i16, frac: 11> ; a + b ; a=1.5 b=-2.25 => -32..=31.9990234375 step 1/2048 i32; -0.75
+a: u32, b: u32 ; a + b => 0..=8589934590 step 1 i64
+a: u32, b: u32 ; a - b => -4294967295..=4294967295 step 1 i64
+a: i64, b: i64 ; a + b => R25101
+a: u64, b: u64 ; a - b => R25101
+a: i64 ; a + 1 => R25101
+a: u64 ; a + 1 => R25101
+a: u64 ; a - 1 => R25101
+a: i64 ; -a => R25101
+a: i8 ; -a ; a=-128 => -127..=128 step 1 i32; 128
+a: u8 ; -a ; a=5 => -255..=0 step 1 i32; -5
+a: i8 ; abs(a) ; a=-128 => 0..=128 step 1 i32; 128
+a: i64 ; abs(a) => 0..=9223372036854775808 step 1 u64
+a: u8 ; abs(a) ; a=7 => 0..=255 step 1 i32; 7
+a: int<-7..=-3> ; abs(a) ; a=-7 => 3..=7 step 1 i32; 7
+x: i16, y: i16 ; 0.1 * x + 0.2 * y ; x=1 y=2 => -9830.4..=9830.1 step 1/10 i32; 0.5
+a: i16, b: i16, c: i16 ; a * 0.25 + b * 0.5 + c * 0.25 ; a=1 b=2 c=3 => -32768..=32767 step 1/4 i32; 2
+v: mV<i16>, w: V<i8> ; v + w ; v=-200mV w=3V => -160.768..=159.767 step 1/1000 V i32, w * 1000; 2.8
+v: mV<u16> ; v + 5V ; v=100mV => 5..=70.535 step 1/1000 V i32; 5.1
+v: mV<u16> ; v + 5 ; v=100mV => R25201
+v: mV<u16> ; v + 0 => R25201
+v: mV<u16>, i: mA<u16> ; v + i => R25301
+v: mV<u16>, n: u16 ; v + n => R25301
+v: mV<u16>, on: bool ; v + on => R25301
+d: Duty ; d + 1% ; d=50% => 0.01..=1.01 step 1/10000 i32; 0.51
+d: Duty ; d + 0.01 => Q25512
+d: Duty ; d + 0 => Q25512
+d: Duty, x: fixed<i16, frac: 14> ; d + x => Q25512
+d: Duty, x: fixed<i16, frac: 14> ; d + x * 100% ; d=50% x=0.25 => -2..=2.99993896484375 step 1/10240000 i32, d * 1024; 0.75
+d: Duty, x: fixed<i16, frac: 14> ; d / 100% + x ; d=50% x=0.25 => -2..=2.99993896484375 step 1/10240000 i32, x * 625; 0.75
+d: Duty, e: pct<u8> ; d + e ; d=12.34% e=5% => 0..=3.55 step 1/10000 i32, e * 100; 0.1734
+t: ms<u32>, s: s<u16> ; t + s ; t=1500ms s=2s => 0..=4360502.295 step 1/1000 s i64, s * 1000; 3.5
+a: u8 ; a + sqrt(2) => R25009
+a: u8 ; a + (2 + 3) ; a=1 => 5..=260 step 1 i32; 6
+a: u8 ; min(a, 100) ; a=200 => 0..=100 step 1 i32; 100
+a: u8, b: i8 ; max(a, b) ; a=1 b=-1 => 0..=255 step 1 i32; 1
+a: u8, b: fixed<u8, frac: 1> ; min(a, b) ; a=3 b=2.5 => 0..=127.5 step 1/2 i32, a * 2; 2.5
+a: u8, b: u8, c: u8 ; max(a, b, c) ; a=1 b=9 c=4 => 0..=255 step 1 i32; 9
+a: i16 ; clamp(a, -100, 100) ; a=-3000 => -100..=100 step 1 i32; -100
+a: i16, m: u8 ; clamp(a, -m, m) ; a=-300 m=5 => -255..=255 step 1 i32; -5
+a: i16, m: i8 ; clamp(a, -m, m) => Q25409
+a: i16, m: i8 in 0..=100 ; clamp(a, -m, m) ; a=300 m=7 => -100..=100 step 1 i32; 7
+a: i16 ; clamp(a, 5, -5) => Q25409
+v: mV<i16> ; clamp(v, 0V, 3.3V) ; v=5000mV => 0..=3.3 step 1/1000 V i32; 3.3
+v: mV<i16> ; clamp(v, 0, 3.3V) => R25201
+c: bool, a: u8, b: i8 ; if c { a } else { b } ; c=true a=9 b=-9 | c=false a=9 b=-9 => -128..=255 step 1 i32; 9 | -9
+c: bool, a: fixed<u8, frac: 2>, b: u8 ; if c { a } else { b } ; c=false a=0.25 b=3 => 0..=255 step 1/4 i32, b * 4; 3
+c: bool ; if c { 0.5 } else { 0.25 } ; c=true => 0.25..=0.5 step 1/4 i32; 0.5
+c: bool ; if c { 5 } else { 5 } ; c=true => const 5; 5
+c: bool, v: mV<u16>, n: u8 ; if c { v } else { n } => R25301
+c: bool ; if c { sqrt(2) } else { sqrt(3) } => R25009
+n: u8, a: u8 ; if n { a } else { a } => Q25209
+c: bool, a: bool ; if c { a } else { not a } ; c=false a=true => bool; false
+x: i16 ; x.to(u8, .check) catch 0 ; x=-5 | x=77 => 0..=255 step 1 i32; 0 | 77
+x: i16 ; x.to(u8, .check) catch -1 ; x=300 => -1..=255 step 1 i32; -1
+x: i16 ; x.to(u8, .check) + 1 => Q25802
+a: i16, b: i16 ; a * b ; a=-32768 b=-32768 => -1073709056..=1073741824 step 1 i32; 1073741824
+a: u16, b: u16 ; a * b ; a=65535 b=65535 => 0..=4294836225 step 1 u32; 4294836225
+a: i32, b: i32 ; a * b => -4611686016279904256..=4611686018427387904 step 1 i64
+a: i32, b: i32, c: u8 ; a * b * c => R25101
+a: u32, b: u32 ; a * b => 0..=18446744065119617025 step 1 u64
+a: u32, b: i32 ; a * b => -9223372034707292160..=9223372030412324865 step 1 i64
+a: i64, b: u8 ; a * b => R25101
+a: fixed<i16, frac: 11>, b: fixed<i16, frac: 15> ; a * b ; a=1.5 b=-0.5 => -15.99951171875..=16 step 1/67108864 i32; -0.75
+v: mV<u16>, i: mA<i16> ; v * i ; v=12000mV i=-500mA => -2147.45088..=2147.385345 step 1/1000000 W i32; -6
+v: V<u8>, r: ohm<u8> != 0 ; (v / r).to(mA<u16>, .round, .sat) ; v=5V r=3ohm => 0..=65.535 step 1/1000 A i32; 1.667
+d: Duty, v: mV<u16> ; d * v ; d=50% v=12000mV => 0..=65.535 step 1/10000000 V i32; 6
+d: Duty, e: Duty ; d * e ; d=50% e=50% => 0..=1 step 1/100000000 i32; 0.25
+d: Duty ; d * 2 ; d=30% => 0..=2 step 1/5000 i32; 0.6
+d: Duty ; 2 * d + 1% ; d=30% => 0.01..=2.01 step 1/5000 i32; 0.61
+a: u16 ; a / 4 ; a=7 => 0..=16383.75 step 1/4 i32; 1.75
+a: u16 ; a / 3 ; a=7 => 0..=21845 step 1/3 i32; 7/3
+a: u16 ; a * 3 / 4 ; a=7 => 0..=49151.25 step 3/4 i32; 5.25
+a: u16 ; a / 0 => Q45301
+v: mV<i16> ; v / 24V ; v=-12000mV => -512/375..=32767/24000 step 1/24000 i32; -0.5
+a: u8 ; a * (1/3) ; a=6 => 0..=85 step 1/3 i32; 2
+a: u8 ; a * 0 ; a=6 => const 0; 0
+a: u8 ; a * sqrt(2) => R25009
+a: u8, on: bool ; a * on => R25301
+a: int<-3..=5>, b: int<-2..=4> ; a * b ; a=-3 b=4 => -12..=20 step 1 i32; -12
+a: int<2..=5>, b: int<-4..=-2> ; a * b ; a=5 b=-4 => -20..=-4 step 1 i32; -20
+a: int<-3..=5> ; a * a ; a=-3 => 0..=25 step 1 i32; 9
+t: ms<u16>, a: [m/s^2]<i8> ; a * t ; a=-5[m/s^2] t=200ms => -8388.48..=8322.945 step 1/1000 [m/s] i32; -1
+a: u16, b: u8 ; b = a => R25001
+a: u8, b: u16 ; b = a => ok
+a: u8, b: i8 ; b = a => R25001
+a: i8, b: u16 ; b = a => R25001
+a: u8 ; let y: u8 = a + 1 => R25001
+a: u8 ; a = a + 1 => R25001
+a: u8 ; a += 1 => R25001
+a: u8 in 0..=9 ; a += 1 => ok
+a: u8 in 0..=9 ; a = a - 1 => R25001
+a: u8 ; let y: i16 = a - 100 ; a=30 => ok; -70
+a: u8 ; let half: u8 = a / 2 => R25009
+a: u8 ; let y: fixed<u8, frac: 1> = a / 2 => ok
+a: u8 ; let y: fixed<u16, frac: 1> = a / 2 ; a=7 => ok; 3.5
+a: fixed<i16, frac: 11>, b: fixed<i32, frac: 12> ; b = a => ok, a * 2
+a: fixed<i32, frac: 12>, b: fixed<i16, frac: 11> ; b = a => R25009
+a: fixed<u8, frac: 4>, b: u8 ; b = a => R25009
+v: mV<u16>, w: V<fixed<u16, frac: 11>> ; w = v => R25009
+v: V<u8>, w: mV<u16> ; w = v => R25001
+v: V<int<0..=65>>, w: mV<u16> ; w = v ; v=65V => ok, v * 1000; 65
+v: mV<u16>, i: mA<u16> ; i = v => R25301
+v: mV<u16>, n: u16 ; n = v => R25301
+v: mV<u16> ; v = 5 => R25201
+v: mV<u16> ; v = 0 => R25201
+v: mV<u16> ; v = 3.3V => ok
+v: mV<u16> ; v = 3.3335V => R25009
+v: mV<u16> ; v = 70V => Q25102
+d: Duty ; d = 50% => ok
+d: Duty ; d = 0.5 => Q25512
+d: Duty ; d = 0 => Q25512
+d: Duty ; d = 12.345% => R25009
+d: Duty ; d = 101% => Q25102
+d: Duty, x: fixed<u16, frac: 15> ; d = x => Q25512
+d: Duty, e: pct<u8, 0%..=100%> ; d = e ; e=7% => ok, e * 100; 0.07
+d: Duty, e: pct<u8> ; e = d => R25009
+n: u8 ; n = 256 => Q25102
+n: u8 ; n = -1 => Q25102
+n: u8 ; n = 5 / 2 => R25009
+n: u8 ; n = 6 / 2 => ok
+n: u8 ; n = 100% => Q25512
+n: u8 ; n = 100% / 1% => ok
+n: u8 ; n = 50% / 100% * 2 => ok
+x: fixed<i16, frac: 11> ; x = 0.1 => R25009
+x: fixed<i16, frac: 11> ; x = 0.5 => ok
+x: fixed<i16, frac: 11> ; x = 16 => Q25102
+n: u8, on: bool ; n = on => R25301
+n: u8, on: bool ; on = n => R25301
+n: u8, on: bool ; on = n > 3 ; n=4 => ok; true
+a: u8, b: u8 ; let q = a / b => Q45301
+a: u8, b: u8 != 0 ; let q = a / b => Q25304
+a: u8, b: u8 != 0 ; let q: u8 = a / b => Q25304
+const k = 1/3, n: u8 ; let y = n * k ; n=5 => 0..=85 step 1/3 i32; 5/3
+const k: fixed<i16, frac: 15> = 1/3 ; k => R25009
+const k: u8 = 300 ; k => Q25102
+const k: u8 = 200, n: u8 ; n = k + 100 => Q25102
+const a = 0.1, const b = a * 3 ; b => const 0.3
+const wide = 1_000_000, n: u16 ; let y = n * wide ; n=65535 => 0..=65535000000 step 1000000 i32; 65535000000
+v: mV<u16> ; let s = v + sqrt(2) * 1V => R25009
+a: u16 ; a.to(u8) ; a=5 => R25001
+a: u16 ; a.to(u8, .sat) ; a=300 => 0..=255 step 1 i32; 255
+a: i16 ; a.to(u8, .sat) ; a=-300 => 0..=255 step 1 i32; 0
+a: u16 ; a.to(u8, .wrap) ; a=300 => 0..=255 step 1 i32; 44
+a: i16 ; a.to(u8, .wrap) ; a=-1 => 0..=255 step 1 i32; 255
+a: u16 ; a.to(i8, .wrap) ; a=200 => -128..=127 step 1 i32; -56
+a: u8 ; a.to(int<0..=9>, .wrap) ; a=25 => 0..=9 step 1 i32; 5
+a: i16 ; a.to(int<-3..=3>, .wrap) ; a=5 => -3..=3 step 1 i32; -2
+a: u16 ; a.to(u8, .trap) ; a=300 | a=30 => 0..=255 step 1 i32; panic | 30
+a: u16 ; a.to(u8, .check) ; a=300 | a=30 => 0..=255 step 1 or error.RangeError i32; error.RangeError | 30
+a: u16 in 300..=400 ; a.to(u8, .check) => 255..=255 step 1 or error.RangeError i32
+a: u16 in 300..=400 ; a.to(u8, .trap) => 255..=255 step 1 i32
+a: u16 in 300..=400 ; a.to(u8, .sat) ; a=350 => 255..=255 step 1 i32; 255
+a: u16 in 300..=400 ; a.to(u8, .wrap) ; a=300 => 0..=255 step 1 i32; 44
+a: u8 ; a.to(u16) ; a=5 => 0..=255 step 1 i32; 5
+a: u8 ; a.to(u16, .sat) ; a=5 => 0..=255 step 1 i32; 5
+a: u8 ; a.to(u16, .round) ; a=5 => 0..=255 step 1 i32; 5
+a: fixed<i16, frac: 1> ; a.to(i16) ; a=2.5 => R25009
+a: fixed<i16, frac: 1> ; a.to(i16, .round) ; a=2.5 | a=-2.5 | a=3.5 => -16384..=16384 step 1 i32; 3 | -3 | 4
+a: fixed<i16, frac: 1> ; a.to(i16, .floor) ; a=-2.5 => -16384..=16383 step 1 i32; -3
+a: fixed<i16, frac: 1> ; a.to(i16, .ceil) ; a=-2.5 => -16384..=16384 step 1 i32; -2
+a: fixed<i16, frac: 1> ; a.to(i16, .trunc) ; a=-2.5 | a=2.5 => -16384..=16383 step 1 i32; -2 | 2
+a: fixed<i16, frac: 1> ; a.to(i16, .floor) ; a=2.5 => -16384..=16383 step 1 i32; 2
+a: fixed<i16, frac: 1> ; a.to(i16, .ceil) ; a=2.5 => -16384..=16384 step 1 i32; 3
+a: fixed<i16, frac: 2> ; a.to(i16, .round) ; a=-2.25 | a=-2.75 => -8192..=8192 step 1 i32; -2 | -3
+a: fixed<i16, frac: 1> ; a.to(i8, .round) ; a=2.5 => R25001
+a: fixed<i16, frac: 1> ; a.to(i8, .round, .sat) ; a=1000.5 => -128..=127 step 1 i32; 127
+a: fixed<i16, frac: 1> ; a.to(i8, .sat, .round) ; a=1000.5 => -128..=127 step 1 i32; 127
+a: fixed<i16, frac: 1> ; a.to(i8, .sat) ; a=1000.5 => R25009
+a: fixed<u16, frac: 8> ; a.to(u8, .round) ; a=255.75 => R25001
+a: fixed<u16, frac: 8> ; a.to(u8, .floor) ; a=255.75 => 0..=255 step 1 i32; 255
+a: fixed<u16, frac: 8> ; a.to(u8, .round, .wrap) ; a=255.75 => 0..=255 step 1 i32; 0
+a: u16 ; a.to(u8, .round, .floor) => Q20327
+a: u16 ; a.to(u8, .sat, .wrap) => Q20327
+a: u16 ; a.to(u8, .round, .round) => Q20327
+a: u16 ; a.to(u8, .nearest) => Q20327
+a: u16 ; a.to(u8, .round_even) => Q20327
+a: fixed<i16, frac: 11> ; a.to(fixed<i32, frac: 15>) ; a=-1.5 => -16..=15.99951171875 step 1/32768 i32; -1.5
+a: fixed<i16, frac: 15> ; a.to(fixed<i16, frac: 11>, .round) ; a=0.0001220703125 => -1..=1 step 1/2048 i32; 0
+v: mV<u16> ; v.to(V<fixed<u16, frac: 9>>, .round) ; v=3300mV => 0..=65.53515625 step 1/512 V i32; 3.30078125
+v: mV<u16> ; v.to(V<u8>, .floor) ; v=3999mV => 0..=65 step 1 V i32; 3
+v: mV<u16> ; v.to(mA<u16>, .round) => R25301
+v: mV<u16> ; v.to(u16) => R25301
+d: Duty ; d.to(u16, .round) => Q25512
+d: Duty ; (d / 1%).to(u16, .round) ; d=50% => 0..=100 step 1 i32; 50
+d: Duty ; (d * 1000).to(u16, .round) => Q25512
+d: Duty ; (d / 100% * 1000).to(u16, .round) ; d=33.35% => 0..=1000 step 1 i32; 334
+d: Duty, top: u16 ; (d * top / 100%).to(u16, .round) ; d=33.35% top=1000 => 0..=65535 step 1 i32; 334
+d: Duty ; d.to(pct<u8>, .round) ; d=12.5% => 0..=1 step 1/100 i32; 0.13
+x: fixed<i16, frac: 14> ; (x * 100%).to(Duty, .round, .sat) ; x=1.5 | x=0.333251953125 => 0..=1 step 1/10000 i32; 1 | 0.3333
+raw: u16 ; (raw * 3.3V / 4096).to(mV<u16>, .round) ; raw=1241 => 0..=52.799 step 1/1000 V i32; 1
+raw: u16 in 0..=4095 ; (raw * 3.3V / 4096).to(mV<u16>, .round) ; raw=1241 => 0..=3.299 step 1/1000 V i32; 1
+raw: u16 in 0..=4095 ; let v: mV<u16> = raw * 3.3V / 4096 => R25009
+; 300.to(u8, .sat) => const 255
+; 300.to(u8, .wrap) => const 44
+; 300.to(u8, .trap) => R25001
+; 300.to(u8) => Q25102
+; 2.5.to(u8, .round) => const 3
+; 2.5.to(u8) => R25009
+; 1/3.to(u8) => const 1/3
+; (1/3).to(fixed<i16, frac: 15>, .round) => const 0.333343505859375
+; (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round) => const 0.577350269071757793426513671875
+; (sqrt(3) / 2).to(fixed<i32, frac: 31>, .round) => const 0.8660254036076366901397705078125
+; sqrt(2).to(fixed<i16, frac: 14>) => R25009
+; sqrt(2).to(fixed<i16, frac: 14>, .floor) => const 1.4141845703125
+const inv: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round), a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>> ; ((a + 2 * b) * inv).to(A<fixed<i32, frac: 11>>, .round) ; a=1A b=1A => -27.712890625..=27.7119140625 step 1/2048 A i32; 1.73193359375
+a: i32, b: fixed<i32, frac: 31> ; (a * b).to(i32, .round) ; a=1000 b=-0.5 => R25001
+a: i64 ; a.to(i32, .sat) ; a=-9223372036854775808 => -2147483648..=2147483647 step 1 i32; -2147483648
+a: i64 ; a.to(fixed<i64, frac: 1>, .sat) => R25101
+a: i32 ; a.to(fixed<i64, frac: 32>) ; a=-1 => -2147483648..=2147483647 step 1/4294967296 i64; -1
+a: u32, b: u32, c: u16 ; (a - b).to(u32, .wrap) ; a=5 b=10 c=1 => 0..=4294967295 step 1 u32; 4294967291
+on: bool ; on.to(u8) => R25301
+a: u8 ; a.to(bool) => R25301
+n: u8 sat ; n += 1 ; n=255 => ok; 255
+n: u8 sat ; n = n + 300 ; n=1 => ok; 255
+n: u8 sat ; n = n - 1 ; n=0 => ok; 0
+n: u8 sat ; n = 300 => ok
+n: u8 sat ; n = n / 2 => R25009
+d: Duty sat ; d += 1% ; d=99.5% => ok; 1
+d: Duty sat, x: fixed<i16, frac: 14> ; d = x => Q25512
+d: Duty sat ; d = 0.5 => Q25512
+i: fixed<int<-8192..=8191>, frac: 11> sat, e: fixed<i16, frac: 11> ; i += e ; i=3.5 e=2 => ok; 3.99951171875
+n: u64 sat ; n += 1 => R25101
+v: mV<u16> sat, i: mA<u8> ; v = i => R25301
+const inv: fixed<i32, frac: 31> = (1 / sqrt(3)).to(fixed<i32, frac: 31>, .round), a: A<fixed<i16, frac: 11>>, b: A<fixed<i16, frac: 11>> ; ((a + 2 * b) * inv).to(A<fixed<i32, frac: 11>>, .round) ; a=1A b=1A => -27.712890625..=27.7119140625 step 1/2048 A i32; 1.73193359375
+a: u8, b: u8 ; (a / b).to(u8, .round) ; a=7 b=2 => Q45301
+a: u8, b: u8 != 0 ; (a / b).to(u8, .round) ; a=7 b=2 => 0..=255 step 1 i32; 4
+a: u8, b: u8 != 0 ; (a / b).to(u8, .floor) ; a=7 b=2 => 0..=255 step 1 i32; 3
+a: i8, b: u8 != 0 ; (a / b).to(i8, .round) ; a=-7 b=2 => -128..=127 step 1 i32; -4
+a: i8, b: u8 != 0 ; (a / b).to(i8, .floor) ; a=-7 b=2 => -128..=127 step 1 i32; -4
+a: i8, b: u8 != 0 ; (a / b).to(i8, .ceil) ; a=-7 b=2 => -128..=127 step 1 i32; -3
+a: i8, b: u8 != 0 ; (a / b).to(i8, .trunc) ; a=-7 b=2 => -128..=127 step 1 i32; -3
+a: i8, b: i8 != 0 ; (a / b).to(i8, .trunc) ; a=-128 b=-1 => R25001
+a: i8, b: i8 != 0 ; (a / b).to(i8, .trunc, .sat) ; a=-128 b=-1 => -128..=127 step 1 i32; 127
+a: i8, b: i8 != 0 ; (a / b).to(i16, .trunc) ; a=-128 b=-1 => -128..=128 step 1 i32; 128
+a: u8, b: u8 != 0 ; (a / b).to(u8) => R25009
+a: u8, b: u8 in 2..=9 ; (a / b).to(u8, .round) ; a=255 b=2 => 0..=128 step 1 i32; 128
+a: u8, b: u8 in 2..=9 ; (a / b).to(int<0..=127>, .floor) ; a=255 b=2 => 0..=127 step 1 i32; 127
+a: u8, b: u8 in 2..=9 ; (a / b).to(int<0..=127>, .round) ; a=255 b=2 => R25001
+a: u8, b: u8 in 2..=9 ; (a / b).to(fixed<u16, frac: 8>, .round) ; a=10 b=3 => 0..=127.5 step 1/256 i32; 3.33203125
+a: u8, b: i8 in -9..=-2 ; (a / b).to(i16, .round) ; a=255 b=-2 => -128..=0 step 1 i32; -128
+a: u8, b: i8 in -9..=2 ; (a / b).to(i16, .round) => Q45301
+a: u8, b: u8 != 0, c: u8 ; (a / b * c).to(u16, .floor) ; a=7 b=2 c=3 => 0..=65025 step 1 i32; 10
+a: u8, b: u8 != 0, c: u8 ; (c * (a / b)).to(u16, .floor) ; a=7 b=2 c=3 => 0..=65025 step 1 i32; 10
+a: u8, b: u8 != 0, c: u8 != 0 ; (a / b / c).to(u8, .round) ; a=255 b=2 c=3 => 0..=255 step 1 i32; 43
+a: u8, b: u8 != 0, c: u8 != 0 ; (a / (b * c)).to(u8, .round) ; a=255 b=2 c=3 => 0..=255 step 1 i32; 43
+a: u8, b: u8 != 0, c: u8 != 0 ; (a / (b / c)).to(u16, .floor) ; a=7 b=2 c=3 => 0..=65025 step 1 i32; 10
+a: u8, b: u8 != 0 ; (-(a / b)).to(i16, .floor) ; a=7 b=2 => -255..=0 step 1 i32; -4
+a: u8, b: u8 != 0 ; (a / b + 1).to(u16, .round) => Q25304
+a: u8, b: u8 != 0 ; ((a + b) / b).to(u16, .round) ; a=7 b=2 => 0..=510 step 1 i32; 5
+a: u8, b: u8 != 0 ; (a / b + a / b).to(u16, .round) => Q25304
+a: u8, b: u8 != 0 ; a / b > 3 => Q25304
+a: u8, b: u8 != 0 ; min(a / b, 3) => Q25304
+a: u8, b: u8 != 0, c: bool ; if c { a / b } else { 1 } => Q25304
+a: u8, b: u8 != 0 ; a / b => quotient 0..=255
+b: u8 != 0 ; (1000 / b).to(u16, .round) ; b=7 => 4..=1000 step 1 i32; 143
+b: u8 != 0 ; (1 / b).to(fixed<u16, frac: 15>, .round) ; b=3 => 0.003936767578125..=1 step 1/32768 i32; 0.333343505859375
+v: mV<u16>, i: mA<u16> != 0 ; (v / i).to(ohm<fixed<u32, frac: 8>>, .round) ; v=3300mV i=7mA => 0..=65535 step 1/256 ohm i32; 471.4296875
+v: mV<u16>, i: mA<u16> != 0 ; (v / i).to(mV<u16>, .round) => R25301
+v: mV<u16>, w: mV<u16> != 0 ; (v / w * 100%).to(Duty, .round, .sat) ; v=1100mV w=3300mV => 0..=1 step 1/10000 i32; 0.3333
+n: u16, t: ms<u32> != 0 ; (n / t).to(Hz<u32>, .round) ; n=50 t=200ms => 0..=65535000 step 1 Hz i32; 250
+sum: u32, n: u8 != 0 ; (sum / n).to(u32, .round) ; sum=4294967295 n=2 => 0..=4294967295 step 1 u32; 2147483648
+a: u64, b: u64 != 0 ; (a / b).to(u64, .floor) ; a=18446744073709551615 b=3 => 0..=18446744073709551615 step 1 u64; 6148914691236517205
+a: u64, b: u64 != 0 ; (a / b).to(fixed<u64, frac: 1>, .floor, .sat) => R25101
+a: i64, b: i64 != 0 ; (a / b).to(i64, .trunc, .sat) ; a=-9223372036854775808 b=-1 => -9223372036854775808..=9223372036854775807 step 1 i64; 9223372036854775807
+a: i64, b: i64 != 0 ; (a / b).to(i64, .trunc) => R25001
+a: u16, b: u16 != 0 ; (a * 1000 / b).to(u32, .round) ; a=65535 b=1 => 0..=65535000 step 1 i32; 65535000
+p: u16, q: u16 != 0, c: u32 ; (c * p / q).to(u32, .round, .sat) ; p=3 q=7 c=4000000000 => 0..=4294967295 step 1 u32; 1714285714
+counts: u16, ref: mV<u16>, divider: fixed<u16, frac: 15> != 0 ; (counts * ref / divider / 4096).to(mV<u16>, .round, .sat) ; counts=2048 ref=3300mV divider=0.5 => 0..=65.535 step 1/1000 V i32; 3.3
+a: u8, on: bool ; a / on => R25301
+a: u8, b: u8 != 0 ; a /_ b ; a=7 b=2 => 0..=255 step 1 i32; 3
+a: i8, b: u8 != 0 ; a /_ b ; a=-7 b=2 => -128..=127 step 1 i32; -4
+a: i8, b: u8 != 0 ; a /^ b ; a=-7 b=2 => -128..=127 step 1 i32; -3
+a: i8, b: u8 != 0 ; a /~ b ; a=-7 b=2 | a=5 b=2 => -128..=127 step 1 i32; -4 | 3
+a: u8, b: u8 ; a /_ b => Q45301
+a: u8, b: u8 ; a % b => Q45301
+a: u8, b: i8 != 0 ; a /_ b ; a=7 b=-2 => -255..=255 step 1 i32; -4
+a: u8, b: i8 != 0 ; a % b => R25414
+a: i8, b: u8 != 0 ; a % b ; a=-7 b=3 => 0..=254 step 1 i32; 2
+a: i16 ; a % 3 ; a=-7 => 0..=2 step 1 i32; 2
+a: i16 ; a /_ 3 ; a=-7 => -10923..=10922 step 1 i32; -3
+a: u32 ; a % 2 == 0 ; a=4294967294 => bool: a % 2 == 0; true
+a: u16 ; a % 10 ; a=1234 => 0..=9 step 1 i32; 4
+a: u8 in 0..=5 ; a % 10 ; a=5 => 0..=5 step 1 i32; 5
+a: u8 ; a % -3 => R25414
+a: u8 ; a % 0 => Q45301
+a: u8 ; a % 2.5 ; a=9 => 0..=2 step 1/2 i32, a * 2; 1.5
+a: u8 ; a /_ 2.5 ; a=9 => 0..=102 step 1 i32, a * 2; 3
+t: ms<u32> ; t % 500ms ; t=1234ms => 0..=0.499 step 1/1000 s i32; 0.234
+t: ms<u32> ; t /_ 500ms ; t=1234ms => 0..=8589934 step 1 i32; 2
+t: ms<u32> ; t /_ 7 => R25201
+t: ms<u32>, s: s<u8> != 0 ; t /_ s ; t=7999ms s=2s => 0..=4294967 step 1 i32, s * 1000; 3
+v: mV<u16>, i: mA<u16> != 0 ; v /_ i => R25301
+a: fixed<i16, frac: 8> ; a % 1 ; a=-0.25 => 0..=0.99609375 step 1/256 i32; 0.75
+a: fixed<i16, frac: 8> ; a /_ 1 ; a=-0.25 => -128..=127 step 1 i32; -1
+a: u8 ; let half: u8 = a /_ 2 ; a=7 => ok; 3
+a: u64 ; a /_ 10 ; a=18446744073709551615 => 0..=1844674407370955161 step 1 i64; 1844674407370955161
+a: u64 ; a % 10 ; a=18446744073709551615 => 0..=9 step 1 i32; 5
+a: i64, b: u64 != 0 ; a /_ b => -9223372036854775808..=9223372036854775807 step 1 i64
+d: Duty ; d % 1% ; d=12.34% => 0..=0.0099 step 1/10000 i32; 0.0034
+d: Duty ; d % 1 => Q25512
+d: Duty ; d /_ 1% ; d=12.34% => 0..=100 step 1 i32; 12
+raw: u16 ; raw * 33 < 40960 ; raw=1241 | raw=1242 => bool: raw < 1242; true | false
+raw: u16 ; raw * 33 <= 40960 ; raw=1241 => bool: raw <= 1241; true
+raw: u16 ; raw * 33 > 40960 ; raw=1242 => bool: raw > 1241; true
+raw: u16 ; raw * 33 >= 40960 ; raw=1241 => bool: raw >= 1242; false
+raw: u16 ; raw * 33 == 40960 => Q29901
+raw: u16 ; raw * 33 != 40960 => Q29901
+raw: u16 ; raw * 33 == 330 ; raw=10 => bool: raw == 10; true
+raw: u16 ; raw * 33 != 330 ; raw=10 => bool: raw != 10; false
+raw: u16 ; 40960 > raw * 33 ; raw=1241 => bool: raw < 1242; true
+raw: i16 ; -raw < 5 ; raw=-5 => bool: raw > -5; false
+raw: i16 ; 10 - raw >= 3.5 ; raw=6 => bool: raw <= 6; true
+raw: i16 ; -2 * raw + 3 <= 10 ; raw=-4 => bool: raw >= -3; false
+raw: i16 ; raw / 3 > 2.5 ; raw=7 | raw=8 => bool: raw > 7; false | true
+raw: i16 ; (raw - 100) * 0.1 < 0.05 ; raw=100 => bool: raw < 101; true
+raw: u16 ; raw * 3.3V / 4096 > 1V ; raw=1242 => bool: raw > 1241; true
+v: mV<u16> ; v < 3.3V ; v=3300mV => bool: v < 3300; false
+v: mV<u16> ; v <= 3.3V ; v=3300mV => bool: v <= 3300; true
+v: mV<u16> ; v < 3.2995V ; v=3299mV => bool: v < 3300; true
+v: mV<u16> ; v > 0V ; v=0mV => bool: v > 0; false
+v: mV<u16> ; v > 0 => R25201
+v: mV<u16>, w: V<fixed<i8, frac: 2>> ; v < w ; v=700mV w=0.75V => bool, w * 250; true
+v: mV<u16>, w: V<fixed<i8, frac: 2>> ; v == w ; v=750mV w=0.75V => bool, w * 250; true
+v: mV<u16>, i: mA<u16> ; v < i => R25301
+a: u8, b: i8 ; a > b ; a=0 b=-1 => bool; true
+a: u32, b: i32 ; a > b ; a=0 b=-1 => bool; true
+a: u64, b: i64 ; a > b ; a=0 b=-1 => bool; true
+a: i64, b: fixed<i64, frac: 1> ; a < b => R25101
+a: i64 ; a < 0.5 ; a=0 => bool: a < 1; true
+a: u8 ; a < 256 => Q29901
+a: u8 ; a <= 255 => Q29901
+a: u8 ; a >= 0 => Q29901
+a: u8 ; a < 0 => Q29901
+a: u8 ; a == 300 => Q29901
+a: u8 ; a == 2.5 => Q29901
+a: u8 ; a != 2.5 => Q29901
+a: u8 ; a == 0 ; a=0 => bool: a == 0; true
+a: u8 != 0 ; a == 0 => bool
+a: i8 != 0 ; a != 0 => bool
+a: i8 != 0 ; a > 0 ; a=1 => bool: a > 0; true
+a: u8 in 5..=5 ; a == 5 => bool
+a: u8 in 1..=9, b: u8 in 10..=19 ; a < b => bool
+a: u8 in 1..=10, b: u8 in 10..=19 ; a < b ; a=10 b=10 => bool; false
+a: u8 in 1..=9, b: u8 in 10..=19 ; a == b => bool
+a: u8, b: u8 ; a == b ; a=3 b=3 => bool; true
+a: u8, b: u8 ; a + b < 10 ; a=5 b=4 => bool: a + b < 10; true
+a: fixed<i16, frac: 15> ; a > sqrt(2) / 2 ; a=0.707122802734375 | a=0.70709228515625 => bool: a > 23170; true | false
+a: fixed<i16, frac: 15> ; a == sqrt(2) / 2 => Q29901
+a: fixed<i16, frac: 15> ; a > sqrt(2) => Q29901
+a: u8 ; a in 3..=9 ; a=9 => bool: a >= 3 and a <= 9; true
+a: u8 ; a in 0..=9 ; a=10 => bool: a <= 9; false
+a: u8 ; a in 0..=255 => Q29901
+a: u8 ; a in 9..=3 => Q25514
+a: u8 ; a in 300..=400 => Q29901
+a: i8 ; a * 0.5 in -1.2..=1.2 ; a=-2 => bool: a >= -2 and a <= 2; true
+a: u8, lo: u8, hi: u8 ; a in lo..=hi ; a=5 lo=3 hi=7 => bool; true
+v: mV<u16> ; v in 3V..=3.6V ; v=3600mV => bool: v >= 3000 and v <= 3600; true
+v: mV<u16> ; v in 3..=3.6 => R25201
+a: bool, b: bool ; a == b ; a=true b=false => bool; false
+a: bool, b: bool ; a != b ; a=true b=false => bool; true
+a: bool, b: bool ; a < b => R25301
+a: bool, n: u8 ; a == n => R25301
+a: bool ; a == true ; a=true => bool; true
+a: u8 ; a < 5 and a > 1 ; a=3 => bool; true
+a: u8 ; a < 5 or a > 9 ; a=7 => bool; false
+a: u8, b: bool ; a and b => Q25207
+a: u8 ; not a => Q25207
+a: u8, b: bool ; not (a < 5) and b ; a=5 b=true => bool; true
+; 5 > 3 and 2 < 1 => bool
+const lim = 4, a: u8 ; lim > 0 and a > lim ; a=5 => bool; true
+const lim: u8 = 4 ; lim == 0 => bool
+d: Duty ; d > 50% ; d=50% => bool: d > 5000; false
+d: Duty ; d > 0.5 => Q25512
+d: Duty, x: fixed<i16, frac: 14> ; d > x => Q25512
+d: Duty, x: fixed<i16, frac: 14> ; d > x * 100% ; d=50% x=0.25 => bool, d * 1024; true
+a: u16, b: u8 != 0 ; a / b < 5 => Q25304
+a: u8 ; a * 0 < 5 => bool
+n: u8 ; n +| 1 ; n=255 | n=7 => 1..=255 step 1 i32; 255 | 8
+n: u8 ; n -| 1 ; n=0 => 0..=254 step 1 i32; 0
+n: u8 ; n *| 3 ; n=100 => 0..=255 step 1 i32; 255
+n: u8 ; n +% 1 ; n=255 => 0..=255 step 1 i32; 0
+n: u8 ; n -% 1 ; n=0 => 0..=255 step 1 i32; 255
+n: u8 ; n +|= 1 ; n=255 => ok; 255
+n: u8 ; n -|= 1 ; n=0 => ok; 0
+n: u8 ; n *|= 2 ; n=200 => ok; 255
+n: u8 ; n +%= 1 ; n=255 => ok; 0
+n: u8 ; n -%= 1 ; n=0 => ok; 255
+n: i8 ; n +| 100 ; n=100 => -28..=127 step 1 i32; 127
+n: i8 ; n -| 100 ; n=-100 => -128..=27 step 1 i32; -128
+n: i8 ; n -% 1 ; n=-128 => -128..=127 step 1 i32; 127
+n: i8 ; n +% 1 ; n=127 => -128..=127 step 1 i32; -128
+n: u32 ; n +% 1 ; n=4294967295 => 0..=4294967295 step 1 u32; 0
+n: u32 ; n = n +% 1 ; n=4294967295 => ok; 0
+n: u64 ; n +% 1 ; n=18446744073709551615 => 0..=18446744073709551615 step 1 u64; 0
+n: i64, m: i64 ; n +| m ; n=9223372036854775807 m=1 => -9223372036854775808..=9223372036854775807 step 1 i64; 9223372036854775807
+n: i64, m: i64 ; n -| m ; n=-9223372036854775808 m=1 => -9223372036854775808..=9223372036854775807 step 1 i64; -9223372036854775808
+n: i64, m: i64 ; n *| m => R25101
+n: i32, m: i32 ; n *| m ; n=-2147483648 m=-2147483648 => -2147483648..=2147483647 step 1 i32; 2147483647
+n: u8 ; n +| 0.5 => R25009
+n: u8 ; n *| 0.5 => R25009
+n: u8, x: fixed<u8, frac: 1> ; x +| n ; x=127.5 n=3 => 0..=127.5 step 1/2 i32, n * 2; 127.5
+n: u8, x: fixed<u8, frac: 1> ; n +| x => R25009
+n: u8 ; 1 +| n => R25414
+n: u8, m: u8 ; (n + m) +| 1 => R25414
+n: u8, m: u8 ; (n + m).to(u8, .sat) +| 1 ; n=200 m=100 => 1..=255 step 1 i32; 255
+n: u8 in 0..=9 ; n +| 1 ; n=9 => 1..=10 step 1 i32; 10
+n: u8 in 0..=9 ; n +% 250 ; n=9 => 0..=255 step 1 i32; 3
+n: int<0..=9> ; n +| 1 ; n=9 => 1..=9 step 1 i32; 9
+n: int<0..=9> ; n +% 1 ; n=9 => 0..=9 step 1 i32; 0
+n: int<3..=9> ; n -% 1 ; n=3 => 3..=9 step 1 i32; 9
+n: int<-3..=3> ; n +% 1 ; n=3 => -3..=3 step 1 i32; -3
+n: u8 ; n +| -1 ; n=0 => 0..=254 step 1 i32; 0
+n: u8 ; n +| 300 ; n=0 => 255..=255 step 1 i32; 255
+v: mV<u16> ; v +| 1V ; v=65V => 1..=65.535 step 1/1000 V i32; 65.535
+v: mV<u16> ; v +| 1 => R25201
+v: mV<u16>, i: mA<u16> ; v +| i => R25301
+v: mV<u16> ; v *| 2 ; v=40000mV => 0..=65.535 step 1/1000 V i32; 65.535
+v: mV<u16>, w: mV<u16> ; v *| w => R25301
+d: Duty ; d +| 1% ; d=99.5% => 0.01..=1 step 1/10000 i32; 1
+d: Duty ; d -| 1% ; d=0.5% => 0..=0.99 step 1/10000 i32; 0
+d: Duty ; d +| 0.01 => Q25512
+d: Duty ; d +% 1% ; d=99.5% => 0..=1 step 1/10000 i32; 0.0049
+on: bool ; on +| 1 => R25301
+const p: u8 = 250 ; p +| 10 => const 255
+const p: u8 = 250 ; p +% 10 => const 4
+n: u8 ; n +| 1 +| 1 ; n=254 => 2..=255 step 1 i32; 255
+n: u8 ; n -| 1 + 1 ; n=0 => 1..=255 step 1 i32; 1
+n: u8 sat ; n +%= 1 ; n=255 => ok; 0
+x: u16 ; x << 4 ; x=0xFFFF => 0..=1048560 step 1 i32; 1048560
+x: u8 ; x << 1 ; x=255 => 0..=510 step 1 i32; 510
+x: i8 ; x << 1 ; x=-128 => -256..=254 step 1 i32; -256
+x: u8, n: u8 ; x << n => R25101
+x: u8, n: u8 in 0..=7 ; x << n ; x=255 n=7 => 0..=32640 step 1 i32; 32640
+x: u8, n: i8 ; x << n => R25414
+x: u8 ; x << -1 => R25414
+x: u8, n: u8 in 0..=7 ; 1 << n ; n=7 => 1..=128 step 1 i32; 128
+x: u64 ; x << 1 => R25101
+x: u8 ; x << 56 ; x=255 => 0..=18374686479671623680 step 1 u64; 18374686479671623680
+x: u8 ; x << 57 => R25101
+x: u16 ; x >> 4 ; x=0xFFFF => 0..=4095 step 1 i32; 4095
+x: i8 ; x >> 1 ; x=-5 => -64..=63 step 1 i32; -3
+x: i8 ; x >> 7 ; x=-1 => -1..=0 step 1 i32; -1
+x: i8, n: u8 ; x >> n ; x=-100 n=200 => -128..=127 step 1 i32; -1
+x: u8, n: u8 ; x >> n ; x=100 n=3 => 0..=255 step 1 i32; 12
+x: fixed<i16, frac: 4> ; x >> 1 => R25414
+v: mV<u16> ; v >> 1 => R25414
+d: Duty ; d >> 1 => R25414
+x: u8 ; x << 0.5 => R25414
+on: bool ; on << 1 => Q25208
+x: u8 ; x & 0x0F ; x=0xA5 => 0..=15 step 1 i32; 5
+x: u8 ; x | 0x0F ; x=0xA5 => 15..=255 step 1 i32; 175
+x: u8 ; x ^ 0xFF ; x=0xA5 => 0..=255 step 1 i32; 90
+x: u8, y: u16 ; x & y ; x=0xA5 y=0xFF0F => 0..=255 step 1 i32; 5
+x: u8, y: u16 ; x | y ; x=0xA5 y=0xFF00 => 0..=65535 step 1 i32; 65445
+x: u8, y: u16 ; x ^ y ; x=0xA5 y=0xFFFF => 0..=65535 step 1 i32; 65370
+x: i8 ; x & 0x0F => R25414
+x: i8 in 0..=9 ; x & 0x0F ; x=9 => 0..=9 step 1 i32; 9
+x: u8 ; x & -1 => R25414
+x: u8, on: bool ; x & on => Q25208
+a: bool, b: bool ; a & b => Q25208
+a: bool ; ~a => Q25208
+x: u8 ; x | 0x100 ; x=1 => 256..=511 step 1 i32; 257
+x: u8 in 16..=17 ; x | 1 ; x=16 => 16..=31 step 1 i32; 17
+x: fixed<u8, frac: 2> ; x & 1 => R25414
+v: mV<u16> ; v & 0xFF => R25414
+x: u8 ; ~x ; x=0xA5 => 0..=255 step 1 i32; 90
+x: u8 in 0..=9 ; ~x ; x=9 => 246..=255 step 1 i32; 246
+x: i8 ; ~x => R25414
+x: int<0..=9> ; ~x => R25414
+x: int<0..=15> ; ~x ; x=9 => 0..=15 step 1 i32; 6
+; ~5 => R25414
+const mask: u8 = 0x0F ; ~mask => const 240
+const mask: u8 = 0x0F, x: u8 ; x & ~mask ; x=0xA5 => 0..=240 step 1 i32; 160
+const p: u8 = 0x10, const q: u8 = 0x20, x: u8 ; x & ~(p | q) ; x=0xFF => 0..=207 step 1 i32; 207
+x: u8 ; ~(x & 0x0F) ; x=0xA5 => 240..=255 step 1 i32; 250
+x: u8 ; ~(x + 1) => R25414
+x: u8 ; ~((x + 1).to(u8, .wrap)) ; x=255 => 0..=255 step 1 i32; 255
+x: u8, y: u8 ; ~(x | y) ; x=1 y=2 => 0..=255 step 1 i32; 252
+x: u8, y: u16 ; ~(x | y) ; x=1 y=2 => 0..=65535 step 1 i32; 65532
+x: u16 ; x[15:4] ; x=0xABCD => 0..=4095 step 1 i32; 2748
+x: u16 ; x[3:0] ; x=0xABCD => 0..=15 step 1 i32; 13
+x: u16 ; x[7:7] ; x=0xABCD => 0..=1 step 1 i32; 1
+x: u16 ; x[3] ; x=0xABCD => bool; true
+x: u16 ; x[16] => Q45302
+x: u16 ; x[16:4] => Q45302
+x: u16 ; x[0:7] => Q25707
+x: u16, k: u8 ; x[k] => Q45302
+x: i16 ; x[3:0] => R25414
+x: u16 ; (x + 1)[3:0] => R25414
+x: u16 ; (x >> 4)[3:0] => R25414
+x: u16 ; (x & 0x00F0)[7:4] ; x=0xABCD => 0..=15 step 1 i32; 12
+h: u8, l: u8 ; h ++ l ; h=0xAB l=0xCD => 0..=65535 step 1 i32; 43981
+h: u8, l: u16 ; h ++ l ; h=0xAB l=0xCD => 0..=16777215 step 1 i32; 11206861
+h: u8, l: i8 ; h ++ l => R25414
+h: u8 ; h ++ 0x0F => R25414
+h: u8, const z: u4 = 0 ; h ++ z ; h=0xAB => 0..=4080 step 1 i32; 2736
+h: u32, l: u32 ; h ++ l ; h=1 l=2 => 0..=18446744073709551615 step 1 u64; 4294967298
+h: u32, l: u33 ; h ++ l => R25101
+x: u16 ; x[7:0] ++ x[15:8] ; x=0xABCD => 0..=65535 step 1 i32; 52651
+h: u8, l: u8 ; let w: u16 = h ++ l ; h=0xAB l=0xCD => ok; 43981
+crc: u16 ; crc = (crc >> 1) ^ 0xA001 ; crc=0xFFFF => ok; 57342
+crc: u16 ; crc[0] ; crc=1 => bool; true
+x: u8 ; (x << 4) | 1 ; x=255 => 1..=4095 step 1 i32; 4081
+x: u8 ; (x & 1) == 0 ; x=2 => bool: (x & 1) == 0; true
+x: u8, y: u8 ; x & y & 3 ; x=7 y=6 => 0..=3 step 1 i32; 2
+x: u16, k: u4 ; x[k] ; x=0x8000 k=15 => bool; true
+x: u16, h: u4 ; x[h:0] => Q25707
+const k = 3, x: u16 ; x[k] ; x=8 => bool; true
+const w: u8 = 0xA5 ; w[7:4] => const 10
+const w: u8 = 0xA5 ; w[0] => bool
+a: u8, b: u8 ; a / 2 + b / 3 ; a=1 b=1 | a=255 b=255 => 0..=212.5 step 1/6 i32; 5/6 | 212.5
+a: u8, b: u8 ; min(a / 2, b / 3) ; a=1 b=1 => 0..=85 step 1/6 i32; 1/3
+a: u8, b: u8 ; a / 2 < b / 3 ; a=1 b=2 | a=2 b=2 => bool; true | false
+a: u8, b: u8 ; a * 4 + b * 6 ; a=1 b=1 => 0..=2550 step 2 i32; 10
+a: u8 ; a * 3 % 2 ; a=1 | a=2 => 0..=1 step 1 i32; 1 | 0
+v: mV<u16>, w: V<fixed<u8, frac: 4>> ; v + w ; v=1mV w=0.0625V => 0..=81.4725 step 1/2000 V i32, v * 2, w * 125; 0.0635
+v: mV<u16>, w: V<fixed<u8, frac: 4>> ; v > w ; v=62mV w=0.0625V | v=63mV w=0.0625V => bool, v * 2, w * 125; false | true
+c: bool, a: u8, b: u8 ; if c { a * 2 } else { b * 3 } ; c=true a=1 b=1 | c=false a=1 b=1 => 0..=765 step 1 i32; 2 | 3
+c: bool ; if c { 1/2 } else { 1/3 } ; c=false => 1/3..=0.5 step 1/6 i32; 1/3
+; 1/2 + 1/3 => const 5/6
+; 1/4 + 1/6 => const 5/12
+a: int<-9..=3> ; abs(a) ; a=-9 | a=3 => 0..=9 step 1 i32; 9 | 3
+a: int<-3..=9> ; abs(a) ; a=-3 | a=9 => 0..=9 step 1 i32; 3 | 9
+a: fixed<i8, frac: 2> ; abs(a) ; a=-32 => 0..=32 step 1/4 i32; 32
+a: i8 ; let y: i8 = abs(a) => R25001
+a: i8 ; let y: u8 = abs(a) ; a=-128 => ok; 128
+a: i8 ; let y: i8 = -a => R25001
+a: i8 != 0 ; abs(a) ; a=-1 => 1..=128 step 1 i32; 1
+a: i8 != 0, b: u8 ; (b / abs(a)).to(u8, .floor) ; b=255 a=-1 => 0..=255 step 1 i32; 255
+a: i8 != 0, b: u8 ; (b / -a).to(i16, .floor) ; b=255 a=-1 => -255..=255 step 1 i32; 255
+v: mV<i16> ; abs(v) ; v=-32768mV => 0..=32.768 step 1/1000 V i32; 32.768
+a: mV<u16>, b: V<i8> != 0 ; a /_ b ; a=2500mV b=-1V | a=65535mV b=1V => -66..=65 step 1 i32, b * 1000; -3 | 65
+a: mV<u16>, b: V<i8> != 0 ; a /^ b ; a=2500mV b=-1V => -65..=66 step 1 i32, b * 1000; -2
+a: mV<u16>, b: V<i8> != 0 ; a /~ b ; a=2500mV b=-1V => -66..=66 step 1 i32, b * 1000; -3
+a: fixed<u8, frac: 4>, b: i8 != 0 ; a /_ b ; a=15.9375 b=-1 => -16..=15 step 1 i32, b * 16; -16
+t: ms<u16>, p: s<i8> != 0 ; t /_ p ; t=1500ms p=1s => -66..=65 step 1 i32, p * 1000; 1
+a: fixed<i16, frac: 8>, b: i8 != 0 ; a /~ b ; a=-127.5 b=-1 => -128..=128 step 1 i32, b * 256; 128
+a: i3, b: int<-3..=-2>, c: i3 != 0 ; (a / b / c).to(int<-2..=2>, .round) ; a=-4 b=-2 c=1 => -2..=2 step 1 i32; 2
+a: i3, b: int<-3..=-2>, c: i3 != 0 ; (a / b / c).to(int<-1..=2>, .round) => R25001
+a: u8, b: u8 != 0 ; (a / b * 2).to(u16, .round) ; a=7 b=2 => 0..=510 step 1 i32; 7
+a: u8, b: u8 != 0 ; (100 * (a / b)).to(u16, .round) ; a=1 b=3 => 0..=25500 step 1 i32; 33
+a: u8, b: u8 != 0 ; (-(a / b)).to(i16, .round) ; a=7 b=2 => -255..=0 step 1 i32; -4
+a: u8, b: u8 != 0, c: u8 ; (a / b * c).to(fixed<u32, frac: 8>, .floor) ; a=7 b=2 c=3 => 0..=65025 step 1/256 i32; 10.5
+a: u8, b: u8 != 0 ; (a / b * 0.5).to(u8, .round) ; a=7 b=2 | a=1 b=1 => 0..=128 step 1 i32; 2 | 1
+a: i8 ; (a / 3).to(i8, .floor) ; a=-7 | a=7 => -43..=42 step 1 i32; -3 | 2
+a: i8 ; (a / 3).to(i8, .trunc) ; a=-7 | a=7 => -42..=42 step 1 i32; -2 | 2
+a: i8 ; (a / 2).to(i8, .round) ; a=-5 | a=5 | a=-3 => -64..=64 step 1 i32; -3 | 3 | -2
+v: mV<i16> ; v.to(V<i8>, .floor) ; v=-1mV => -33..=32 step 1 V i32; -1
+v: mV<i16> ; v.to(V<i8>, .round) ; v=-1500mV | v=-1499mV | v=1500mV => -33..=33 step 1 V i32; -2 | -1 | 2
+a: fixed<i16, frac: 8> ; a.to(i8, .floor) ; a=-0.25 => -128..=127 step 1 i32; -1
+a: fixed<i16, frac: 8> ; a.to(i8, .ceil) ; a=-0.25 => R25001
+a: i8 ; a % 10 ; a=-1 | a=-10 | a=9 => 0..=9 step 1 i32; 9 | 0 | 9
+t: ms<i32> ; t % 1s ; t=-1ms => 0..=0.999 step 1/1000 s i32; 0.999
+a: fixed<i8, frac: 2> ; a % 1 ; a=-0.25 => 0..=0.75 step 1/4 i32; 0.75
+a: i8 ; let r: int<0..=9> = a % 10 ; a=-1 => ok; 9
+a: i8 ; a /_ 10 * 10 + a % 10 ; a=-7 => -130..=129 step 1 i32; -7
+raw: i16 ; -raw * 3 > 10 ; raw=-4 | raw=-3 => bool: raw < -3; true | false
+raw: i16 ; raw / -4 >= 2 ; raw=-8 | raw=-7 => bool: raw <= -8; true | false
+raw: u8 ; 5 - raw > 0 ; raw=4 | raw=5 => bool: raw < 5; true | false
+raw: u8 ; 100 <= raw * 3 ; raw=33 | raw=34 => bool: raw >= 34; false | true
+raw: u8 ; 5 < raw ; raw=5 | raw=6 => bool: raw > 5; false | true
+raw: u8 ; 0.5 > raw ; raw=0 | raw=1 => bool: raw < 1; true | false
+raw: i16 ; 10 >= -2 * raw ; raw=-5 | raw=-6 => bool: raw >= -5; true | false
+v: mV<u16> ; 3.3V <= v ; v=3300mV | v=3299mV => bool: v >= 3300; true | false
+a: u8 ; a >= 255 ; a=255 | a=254 => bool: a >= 255; true | false
+a: u8 ; a < 255 ; a=255 | a=254 => bool: a < 255; false | true
+a: i8 ; a > 126 ; a=127 | a=126 => bool: a > 126; true | false
+a: u8 ; a <= 254 ; a=255 => bool: a <= 254; false
+a: u8 in 0..=9 ; a > 8 ; a=9 => bool: a > 8; true
+a: u8 in 0..=9 ; a > 9 => bool
+v: mV<u16> ; v >= 65.535V ; v=65.535V => bool: v >= 65535; true
+a: u8, b: u8 ; a > b ; a=255 b=254 => bool; true
+a: u8 in 0..=9, b: u8 in 9..=20 ; a >= b ; a=9 b=9 => bool; true
+a: u64 ; min(a, 0.5) ; a=0 => R25101
+a: i64 ; clamp(a, -0.5, 0.5) => R25101
+a: u64, b: fixed<u8, frac: 1> in 1..=9 ; a /_ b => R25101
+a: u64, b: fixed<u8, frac: 1> != 0 ; a % b => R25101
+a: u64, b: fixed<u8, frac: 1> ; a > b => R25101
+a: u64, b: i64 ; if a > 5 { a } else { b } => R25101
+a: u63, b: i64 ; min(a, b) ; a=9223372036854775807 b=-1 => -9223372036854775808..=9223372036854775807 step 1 i64; -1
+a: u64, b: u8 != 0 ; (a / b).to(fixed<u64, frac: 8>, .round, .sat) => R25101
+v: V<i64> ; v.to(mV<i64>, .sat) => R25101
+v: V<i32> ; v.to(mV<i64>) ; v=-2147483648V => -2147483648..=2147483647 step 1/1000 V i64; -2147483648
+t: ms<u64> ; t.to(us<u64>, .sat) => R25101
+a: u64, b: u64 != 0 ; (a / b * 100%).to(Duty, .round, .sat) => R25101
+a: u32, b: u32 != 0 ; (a / b * 100%).to(Duty, .round, .sat) ; a=1 b=3 => 0..=1 step 1/10000 i32; 0.3333
+a: u32 ; a + 1 ; a=4294967295 => 1..=4294967296 step 1 i64; 4294967296
+a: u32 ; a * 2 ; a=4294967295 => 0..=8589934590 step 2 u32; 8589934590
+a: i32 ; a - 1 ; a=-2147483648 => -2147483649..=2147483646 step 1 i64; -2147483649
+a: u63 ; a + 1 ; a=9223372036854775807 => 1..=9223372036854775808 step 1 u64; 9223372036854775808
+a: i63, b: i63 ; a + b ; a=-4611686018427387904 b=-4611686018427387904 => -9223372036854775808..=9223372036854775806 step 1 i64; -9223372036854775808
+a: u16, b: u16, c: u16, d: u16 ; a * b * c * d ; a=65535 b=65535 c=65535 d=65535 => 0..=18445618199572250625 step 1 u64; 18445618199572250625
+a: i16, lo: i8, hi: i8 ; clamp(a, lo, hi) => Q25409
+a: i16, m: u8 ; clamp(a, m, 100) => Q25409
+a: i16, m: u8 ; clamp(a, 0, m) ; a=300 m=200 | a=-1 m=200 => 0..=255 step 1 i32; 200 | 0
+a: u8 ; clamp(a, 10, 5) => Q25409
+a: u8 ; clamp(a, 5, 5) ; a=9 => 5..=5 step 1 i32; 5
+a: i16, m: u8 in 0..=100 ; clamp(a, m, 100) ; a=50 m=60 | a=300 m=60 => 0..=100 step 1 i32; 60 | 100
+a: u8 ; clamp(a, 0.5, 9) ; a=0 | a=3 => 0.5..=9 step 1/2 i32, a * 2; 0.5 | 3
+n: u8 in 0..=9 ; n -| 20 ; n=5 => 0..=0 step 1 i32; 0
+n: u8 in 100..=200 ; n +| 100 ; n=200 | n=100 => 200..=255 step 1 i32; 255 | 200
+n: i8 in -5..=5 ; n +% 125 ; n=5 => -128..=127 step 1 i32; -126
+n: u8 in 0..=9 ; n *| 30 ; n=9 => 0..=255 step 1 i32; 255
+n: u8 sat in 0..=9 ; n += 250 ; n=9 => ok; 255
+x: i16 ; x >> 4 ; x=-1 | x=-17 | x=17 => -2048..=2047 step 1 i32; -1 | -2 | 1
+x: i8 ; x >> 2 ; x=-7 => -32..=31 step 1 i32; -2
+x: i8 ; (x >> 1) + (x >> 1) ; x=-1 => -128..=126 step 1 i32; -2
+x: u8 in 0..=4 ; x | 3 ; x=4 => 3..=7 step 1 i32; 7
+x: u8 in 0..=8, y: u8 in 0..=7 ; x | y ; x=8 y=7 => 0..=15 step 1 i32; 15
+x: u8 in 0..=16 ; x | 0x0F ; x=16 => 15..=31 step 1 i32; 31
+x: u8 in 0..=16 ; x ^ 0x0F ; x=16 => 0..=31 step 1 i32; 31
+x: u8 in 1..=3 ; ~x ; x=3 => 252..=254 step 1 i32; 252
+x: u16 in 0..=255 ; ~x ; x=255 => 65280..=65535 step 1 i32; 65280
+x: u16 in 0..=255 ; x[15:8] ; x=255 => 0..=255 step 1 i32; 0
+; sqrt(2).to(fixed<i64, frac: 40>, .round) => const 1.41421356237333384342491626739501953125
+; sqrt(1/3).to(fixed<u64, frac: 60>, .floor) => const 332819770519635731/576460752303423488
+x: fixed<i32, frac: 30> ; x < sqrt(2) ; x=1518500249/1073741824 | x=1518500250/1073741824 => bool: x < 1518500250; true | false
+x: i64 ; x < sqrt(2) * 1_000_000_000 ; x=1414213562 | x=1414213563 => bool: x < 1414213563; true | false
+; 2 * sqrt(3) / sqrt(3) => const near 2
+a: u8, b: u8 in 2..=9 ; a % b ; a=255 b=9 | a=255 b=2 => 0..=8 step 1 i32; 3 | 1
+a: u8 in 0..=5, b: u8 in 2..=9 ; a % b ; a=5 b=9 => 0..=5 step 1 i32; 5
+a: i8, b: u8 in 2..=9 ; a % b ; a=-1 b=9 => 0..=8 step 1 i32; 8
+a: u8, b: u8 in 2..=9 ; let r: int<0..=8> = a % b ; a=17 b=9 => ok; 8
+a: u8, b: u8 in 2..=9 ; let r: int<0..=7> = a % b => R25001
+t: ms<u16>, p: ms<u16> in 10ms..=500ms ; t % p ; t=1499ms p=500ms => 0..=0.499 step 1/1000 s i32; 0.499
+a: u8, b: u8 in 2..=9 ; a /_ b ; a=255 b=2 => 0..=127 step 1 i32; 127
+x: i16 ; x * x ; x=-32768 | x=3 => 0..=1073741824 step 1 i32; 1073741824 | 9
+x: i16 ; let p: u32 = x * x ; x=-32768 => ok; 1073741824
+x: i16, y: i16 ; let p: u32 = x * y => R25001
+x: int<-9..=-3> ; x * x ; x=-3 => 9..=81 step 1 i32; 9
+x: i8 != 0, a: u8 ; (a / (x * x)).to(u8, .round) ; x=-2 a=9 => 0..=255 step 1 i32; 2
+x: i8, a: u8 ; (a / (x * x)).to(u8, .round) => Q45301
+x: i16, y: i16 ; x * x + y * y ; x=-3 y=4 => 0..=2147483648 step 1 u32; 25
+x: int<-4000000000..=4000000000> ; x * x ; x=-4000000000 => 0..=16000000000000000000 step 1 u64; 16000000000000000000
+v: mV<i16> ; v * v ; v=-2000mV => 0..=1073.741824 step 1/1000000 [V^2] i32; 4
+a: i16, m: i8 ; clamp(a, 0, m) => Q25409
+a: i16, m: i8 in 0..=127 ; clamp(a, 0, m) ; a=5000 m=127 => 0..=127 step 1 i32; 127
+v: mV<i16>, m: mV<u16> ; clamp(v, m, 3.3V) => Q25409
+x: u8 in 3..=9 ; x * x ; x=3 => 9..=81 step 1 i32; 9
+x: int<2..=5>, a: u8 ; (a / (x * x)).to(int<0..=64>, .round) ; x=2 a=255 => 0..=64 step 1 i32; 64
+x: fixed<int<3..=9>, frac: 1> ; x * x ; x=1.5 => 2.25..=20.25 step 1/4 i32; 2.25
+x: i8 != 0 ; x * x ; x=-1 => 1..=16384 step 1 i32; 1
+d: Duty ; d / 50% + 1 => 1..=3 step 1/5000 i32
+d: Duty ; d / 50% + 100% => Q25512
+d: Duty ; d * 2 + 1 => Q25512
+d: Duty ; d * 2 + 100% ; d=25% => 1..=3 step 1/5000 i32; 1.5
+d: Duty ; -d < -1 => Q25512
+d: Duty ; abs(d - 50%) < 10% ; d=45% | d=40% => bool: abs(d - 50%) < 1000; true | false
+d: Duty ; d /_ 1% + 1 ; d=12.34% => 1..=101 step 1 i32; 13
+d: Duty, v: mV<u16> ; d * v + 1V ; d=50% v=12000mV => 1..=66.535 step 1/10000000 V i32; 7
+d: Duty ; 1 - d => Q25512
+d: Duty ; 100% - d ; d=30% => 0..=1 step 1/10000 i32; 0.7
+d: Duty, n: u8 ; d * n > 200% ; d=50% n=5 => bool: d * n > 20000; true
+a: int<5..=5> ; a == 5 => Q29901
+a: int<1..=9>, b: int<10..=19> ; a < b => Q29901
+a: int<1..=9>, b: int<10..=19> ; a == b => Q29901
+a: int<0..=9> ; a > 9 => Q29901
+a: int<0..=9> in 0..=3 ; a > 3 ; a=3 => bool; false
+a: u8 in 0..=3 ; a < 5 and a >= 0 => Q29901
+a: u8 in 0..=3 ; a in 0..=9 ; a=3 => bool; true
+a: int<300..=400> ; a.to(u8, .check) => R25001
+a: int<300..=400> ; a.to(u8, .trap) => R25001
+a: int<300..=400> ; a.to(u8, .sat) ; a=300 => 255..=255 step 1 i32; 255
+a: int<200..=300> in 256..=300 ; a.to(u8, .check) ; a=256 => 255..=255 step 1 or error.RangeError i32; error.RangeError
+a: u16 in 300..=400 ; a.to(u8, .check) catch 0 ; a=300 => 0..=255 step 1 i32; 0
+a: i64 in 0..=9 ; a + 1 == 2.5 ; a=1 | a=2 => bool; false | false
+a: i64 in 0..=9 ; a + 1 != 2.5 ; a=1 | a=2 => bool; true | true
+a: u64 in 0..=9 ; a * 2 == 5 ; a=2 | a=3 => Q29901
+a: i64 in 0..=9 ; 2.5 == a + 1 ; a=1 => bool; false
+a: i64 in 0..=9 ; a + 1 == 3 ; a=2 | a=1 => bool: a == 2; true | false
+a: i64 in 0..=9 ; a + 1 < 2.5 ; a=1 | a=2 => bool: a < 2; true | false
+n: u8 ; let d: pct<u8> = n => Q25512
+n: u8 ; let d: pct<u8> = n * 1% ; n=7 => ok; 0.07
+n: u8 ; let d: Duty = n * 1% => R25001
+n: u8 ; (n * 1%).to(Duty, .sat) ; n=50 | n=200 => 0..=1 step 1/10000 i32; 0.5 | 1
+n: u8 ; n.to(Duty, .sat) => Q25512
+n: u8 ; (n / 100).to(Duty, .sat) => Q25512
+d: Duty, n: u8 ; d = n => Q25512
+d: Duty sat, n: u8 ; d = n * 1% ; n=50 | n=101 => ok; 0.5 | 1
+d: Duty sat, n: u8 ; d += n * 1% ; d=60% n=50 => ok; 1
+d: Duty, v: V<u8>, w: V<u8> != 0 ; (v / w).to(Duty, .round, .sat) => Q25512
+d: Duty, v: V<u8> ; (v / 12V).to(Duty, .round, .sat) => Q25512
+v: V<u8> ; (v / 12V * 100%).to(Duty, .round, .sat) ; v=6V => 0..=1 step 1/10000 i32; 0.5
+c: bool, n: u8 ; let d: pct<u8> = if c { n } else { 5 } => Q25512
+c: bool, n: u8 ; let d: pct<u16> = if c { n * 1% } else { 5% } ; c=true n=3 | c=false n=3 => ok, if c { n * 1% } else { 5% } * 100; 0.03 | 0.05
+d: Duty, e: Duty != 0 ; (d / e).to(Duty, .round, .sat) => Q25512
+d: Duty, e: Duty != 0 ; (d / e * 100%).to(Duty, .round, .sat) ; d=20% e=40% => 0..=1 step 1/10000 i32; 0.5
+d: Duty ; d / 50% ; d=25% => 0..=2 step 1/5000 i32; 0.5
+d: Duty ; d / 50% + 1 ; d=25% => 1..=3 step 1/5000 i32; 1.5
+d: Duty ; (d / 1%).to(u8, .round) ; d=42.4% => 0..=100 step 1 i32; 42
+d: Duty ; let n: u8 = d => Q25512
+d: Duty ; let n: u8 = d / 1% => R25009
+d: pct<u8> ; let n: u8 = d / 1% ; d=42% => ok; 42
+d: Duty, n: u8 ; let k: u16 = (d * n).to(u16, .round) => Q25512
+d: Duty, n: u8 ; let k: u16 = (d * n / 100%).to(u16, .round) ; d=50% n=9 => ok; 5
+d: Duty, e: Duty ; let f: Duty = (d * e).to(Duty, .round) ; d=50% e=50% => ok; 0.25
+e: K<i16> ; (4[%/K] * e).to(Duty, .round, .sat) ; e=10K | e=-1K => 0..=1 step 1/10000 i32; 0.4 | 0
+e: K<i16> ; (0.04[1/K] * e).to(Duty, .round, .sat) => Q25512
+e: K<i16> ; (e * 4[%/(K*s)] * 5s).to(Duty, .round, .sat) ; e=2K => 0..=1 step 1/10000 i32; 0.4
+e: K<i16> ; e * 4[%/K] > 0.5 => Q25512
+e: K<i16> ; e * 4[%/K] > 50% ; e=12K | e=13K => bool: e > 12; false | true
+d: Duty, v: V<u8> != 0 ; (d * 12V / v).to(Duty, .round, .sat) ; d=50% v=12V => 0..=1 step 1/10000 i32; 0.5
+p: [%/K]<u8> ; p * 3K ; p=2[%/K] => 0..=7.65 step 3/100 i32; 0.06
+p: [%/K]<u8> ; (p * 3K).to(Duty, .sat) ; p=2[%/K] => 0..=1 step 1/10000 i32; 0.06
+x: ppm<u16> ; let d: pct<u16> = (x * 1).to(pct<u16>, .round) ; x=250ppm => ok; 0.0003
+n: u8 ; let x: ppm<u16> = n => Q25512
+; 5%.to(pct<u8>) => const 0.05
+; 5.to(pct<u8>) => Q25512
+; (5 * 1%).to(pct<u8>) => const 0.05
+; (1/4 * 100%).to(pct<u8>) => const 0.25
+; sqrt(2) * sqrt(2) == 2 => R25009
+; sqrt(2) * sqrt(2) <= 2 => R25009
+; sqrt(2) < 1.5 => bool
+; sqrt(4) == 2 => bool
+; sqrt(2) + sqrt(3) > 3.14 => bool
+; sqrt(8) == 2 * sqrt(2) => R25009
+; sqrt(8) - 2 * sqrt(2) < 0.001 => bool
+; max(sqrt(2), 1) > 1 => bool
+; min(sqrt(2), 1) == 1 => bool
+x: u8 ; x == sqrt(2) * sqrt(2) => R25009
+x: u8 ; x < sqrt(2) * sqrt(2) => R25009
+x: u8 ; x >= sqrt(3) * sqrt(12) => R25009
+x: u8 ; x < 2 * sqrt(2) ; x=2 | x=3 => bool: x < 3; true | false
+x: u8 ; 1.5 * x + sqrt(2) * sqrt(2) < 5 => R25009
+; (sqrt(2) * sqrt(2)).to(u8, .floor) => R25009
+; (sqrt(2) * sqrt(2)).to(u8, .ceil) => R25009
+; (sqrt(2) * sqrt(2)).to(u8, .trunc) => R25009
+; (sqrt(2) * sqrt(2)).to(u8, .round) => const 2
+; (sqrt(2) * sqrt(2)).to(u8) => R25009
+; (sqrt(2) * sqrt(2) + 1/2).to(u8, .round) => R25009
+; sqrt(sqrt(16)) => const 2
+; sqrt(sqrt(2)) < 1.2 => bool
+; 1 / sqrt(2) < 0.7072 => bool
+; abs(-sqrt(2)) < 1.5 => bool
+x: u32 ; (x * 4_294_967_296) & 7 => 0..=7 step 1 i32
+x: u32 ; (x * 4_294_967_297) & 7 => 0..=7 step 1 i32
+x: u32 ; (x * 4_294_967_296) >> 3 ; x=8 => 0..=2305843008676823040 step 1 i64; 4294967296
+x: i64 ; (x * 4) >> 2 => R25101
+x: i64 ; x >> 2 ; x=-5 => -2305843009213693952..=2305843009213693951 step 1 i64; -2
+x: u8 ; x << 56 ; x=1 => 0..=18374686479671623680 step 1 u64; 72057594037927936
+x: u8 ; x << 57 => R25101
+x: mV<u32> ; (x * 1_000_000_000_000 / 1mV) | 1 => R25101
+d: Duty, e: Duty != 0 ; d / e > 2 => Q25304
+d: Duty, e: Duty != 0 ; let r = d / 20% ; d=50% => 0..=5 step 1/2000 i32; 2.5
+d: Duty ; d / 20% + 100% => Q25512
+d: Duty ; let n: fixed<u8, frac: 4> = d / 25% + 1/2 => R25009
+d: Duty ; (d / 25% + 1/2).to(fixed<u8, frac: 4>, .round) ; d=50% => 0.5..=4.5 step 1/16 i32; 2.5
+d: Duty ; (d / 25%).to(pct<u8>, .round) => Q25512
+d: Duty ; (d / 25% * 1%).to(pct<u8>, .round) ; d=50% => 0..=0.04 step 1/100 i32; 0.02
+d: Duty ; d / 1% > 50 ; d=51% => bool: d > 5000; true
+d: Duty ; d / 1% > 50% => Q25512
+e: K<i16> ; e * 4[%/(K*s)] * 5s > 10% ; e=1K | e=0K => bool: e > 0; true | false
+e: K<i16> ; e * 4[%/(K*s)] * 5s > 0.1 => Q25512
+e: K<i16>, t: ms<u16> ; (e * 4[%/(K*s)] * t).to(Duty, .round, .sat) ; e=2K t=500ms => 0..=1 step 1/10000 i32; 0.04
+v: V<u8>, d: Duty ; (d * v * 0.1[1/V]).to(Duty, .round, .sat) ; v=5V d=50% => 0..=1 step 1/10000 i32; 0.25
+v: V<u8>, d: Duty ; (v * 0.1[1/V]).to(Duty, .round, .sat) => Q25512
+v: V<u8>, d: Duty ; (v * d / 24V).to(Duty, .round, .sat) ; v=12V d=50% => 0..=1 step 1/10000 i32; 0.25
+a: A<u8>, r: ohm<u8> ; (a * r * 2[%/V]).to(Duty, .round, .sat) ; a=2A r=3ohm => 0..=1 step 1/10000 i32; 0.12
+a: A<u8>, r: ohm<u8> ; (a * 2[%/V] * r).to(Duty, .round, .sat) ; a=2A r=3ohm => 0..=1 step 1/10000 i32; 0.12
+x: u32 ; (x * 1_099_511_627_776) & 255 => R25101
+x: u32, n: u8 ; (x * 1_099_511_627_776) >> n => R25101
+x: u16 ; (x * 1_099_511_627_776) & 255 ; x=1 => 0..=255 step 1 i32; 0
+x: u32 ; (x * 1_099_511_627_776) ^ (x * 3) => R25101
+x: i32 ; (x * 4_294_967_296) >> 32 ; x=-3 => -2147483648..=2147483647 step 1 i32; -3
+x: i32 ; (x * 8_589_934_592) >> 32 => R25101
+n: u8 ; n > 50% => Q25512
+n: u8, d: Duty ; d > n => Q25512
+n: u8, d: Duty ; d == n => Q25512
+n: u8, d: Duty ; min(d, n) => Q25512
+n: u8, d: Duty ; clamp(n, 0%, d) => Q25512
+c: bool, n: u8, d: Duty ; if c { d } else { n } => Q25512
+n: u8, d: Duty ; n in 0%..=100% => Q25512
+d: Duty ; d in 10%..=1 => Q25512
+n: u8, d: Duty ; n - d => Q25512
+; 1 - 30% => Q25512
+; 100% - 30% => const 0.7
+; 24V * 50% => const 12 V
+v: mV<u16> ; v * 50% + 1V ; v=12000mV => 1..=33.7675 step 1/2000 V i32; 7
+v: mV<u16> ; v > 24V * 50% ; v=12001mV | v=12000mV => bool: v > 12000; true | false
+d: Duty sat, n: u8 ; d = n => Q25512
+n: u8 ; n.to(Duty, .sat) => Q25512
+d: Duty ; d.to(u8, .round) => Q25512
+d: Duty sat, n: u8 ; d += n => Q25512
+n: u8 sat, d: Duty ; n += d => Q25512
+d: Duty, n: u8 ; d +| n => Q25512
+d: Duty, n: u8 ; n +| d => Q25512
+n: u8, d: Duty ; n *| d => Q25512
+n: u8, d: Duty ; d *| n ; n=3 d=20% | n=9 d=20% => 0..=1 step 1/10000 i32; 0.6 | 1
+d: Duty, n: u8 != 0 ; d % n => Q25512
+d: Duty, n: u8 != 0 ; d /_ n => Q25512
+n: u8 ; n /_ 1% => Q25512
+d: Duty ; (d * d + d) / 1% ; d=50% => 0..=200 step 1/1000000 i32, d * 10000; 75
+d: Duty ; let n: u8 = ((d * d + d) / 1%).to(u8, .round) ; d=50% => ok, d * 10000; 75
+d: Duty, n: u8 ; d * d + n => Q25512
+v: mV<u16> ; ((v * 50% + 1V) / 1V).to(u8, .round, .sat) ; v=12000mV => 1..=34 step 1 i32; 7
+d: Duty != 0 ; let n: u8 = (1 / d).to(u8, .round, .sat) ; d=50% => ok; 2
+d: Duty, e: Duty != 0, n: u8 ; let k: u16 = (n * d / e).to(u16, .round, .sat) ; n=200 d=20% e=50% => ok; 80
+; sqrt(25%) + 1% => const 0.51
+; sqrt(25%) + 1 => Q25512
+; sqrt(50% * 50%) + 1% => const 0.51
+; sqrt(1/4) + 1% => Q25512
+; 50ppm + 1% => const 0.01005
+n: u8 ; n > 20ppm => Q25512
+x: u16 ; x.to(u8, .trap).to(u4, .check) catch 0 ; x=300 | x=20 | x=3 => 0..=15 step 1 i32; panic | 0 | 3
+x: u16 ; (x.to(u8, .trap) + 1).to(u8, .check) catch 7 ; x=300 | x=255 | x=3 => 1..=255 step 1 i32; panic | 7 | 4
+x: i16 ; (x / 3).to(i8, .round, .trap).to(u8, .check) catch 1 ; x=999 | x=-9 | x=9 => 0..=127 step 1 i32; panic | 1 | 3
+v: mV<u16> ; v.to(mV<u8>, .trap).to(mV<u4>, .check) catch 1mV ; v=300mV | v=20mV | v=3mV => 0..=0.015 step 1/1000 V i32; panic | 0.001 | 0.003
+x: u16 ; (x.to(u8, .trap) - 9).to(u8, .check) catch 0 ; x=300 | x=5 | x=10 => 0..=246 step 1 i32; panic | 0 | 1
+x: u16 ; if x > 9 { x.to(u8, .trap).to(u4, .check) catch 0 } else { 1 } ; x=300 | x=20 | x=3 => 0..=15 step 1 i32; panic | 0 | 1
+x: u16 ; 0 * x.to(u8, .trap) ; x=300 | x=3 => const 0; panic | 0
+x: u16 ; x.to(u8, .trap) * 0 + 1 ; x=300 | x=3 => const 1; panic | 1
+x: u16, y: u8 ; y + x.to(u8, .trap) * 0 ; x=300 y=5 | x=3 y=5 => 0..=255 step 1 i32; panic | 5
+v: mV<u16> ; v.to(mV<u8>, .trap) * 0 ; v=300mV | v=3mV => const 0 V; panic | 0
+const ki = 0, e: i16 ; ki * e.to(i8, .trap) ; e=300 | e=3 => const 0; panic | 0
+x: u16 ; if x > 9 { 0 * x.to(u8, .trap) } else { 1 } ; x=300 | x=20 | x=3 => 0..=1 step 1 i32; panic | 0 | 1
+const lo: u8 = 0, a: u8 ; a >= lo ; a=3 => bool; true
+const lo = 0, a: u8 ; a < lo ; a=3 => bool; false
+const top = 255, a: u8 ; a <= top ; a=3 => bool; true
+const top = 255, a: u8 ; a + 1 > top + 1 ; a=255 => bool; false
+const least = 0mV, v: mV<u16> ; v >= least ; v=0mV => bool; true
+const least = 0mV, v: mV<u16> ; v in least..=9V ; v=0mV => bool: v <= 9000; true
+a: u8 ; a >= 255 - 255 => Q29901
+a: mV<mV<u8>> ; a => R20102
+a: mV<V> ; a => R20102
+a: V<Duty> ; a => R20102
+a: fixed<mV<u8>, frac: 2> ; a => R25223
+a: fixed<Duty, frac: 2> ; a => R25223
+a: V<bool> ; a => R20102
+n: int<0..=9>, m: u64 ; n +% m ; n=9 m=18446744073709551615 => 0..=9 step 1 i32; 4
+n: int<-3..=3>, m: u64 ; n +% m ; n=3 m=18446744073709551615 => -3..=3 step 1 i32; -3
+n: int<0..=99>, m: u64 ; n -% m ; n=5 m=18446744073709551615 => 0..=99 step 1 i32; 90
+n: int<1..=5>, m: i64 ; n -% m ; n=5 m=-9223372036854775808 => 1..=5 step 1 i32; 3
+n: int<0..=999>, m: u64 ; n +% m ; n=999 m=18446744073709551615 => 0..=999 step 1 i32; 614
+n: u64, m: u64 ; n +| m ; n=18446744073709551615 m=1 | n=5 m=6 => 0..=18446744073709551615 step 1 u64; 18446744073709551615 | 11
+n: i64, m: i64 ; n -| m ; n=-2 m=9223372036854775807 => -9223372036854775808..=9223372036854775807 step 1 i64; -9223372036854775808
+n: u8, m: u64 ; n +| m ; n=1 m=18446744073709551615 => 0..=255 step 1 i32; 255
+n: i64 ; n +| 1 ; n=9223372036854775807 => -9223372036854775807..=9223372036854775807 step 1 i64; 9223372036854775807
+n: u64, m: u64 ; n -| m ; n=5 m=6 => 0..=18446744073709551615 step 1 u64; 0
+a: u64, b: i64 ; a > b ; a=18446744073709551615 b=1 => bool; true
+a: u64, b: i64 ; a < b ; a=18446744073709551615 b=1 | a=1 b=-1 | a=1 b=2 => bool; false | false | true
+a: i64, b: u64 ; a >= b ; a=-1 b=18446744073709551615 => bool; false
+a: u64, b: i64 ; a == b ; a=18446744073709551615 b=-1 => bool; false
+a: u63, b: u64 ; a <= b ; a=5 b=9223372036854775808 => bool; true
+a: ms<i64>, b: ms<u64> ; a < b ; a=-1ms b=9223372036854775808ms => bool; true
+a: u32, b: i32 ; a > b ; a=4294967295 b=1 => bool; true
+a: u32, b: i32 ; a < b ; a=2147483648 b=5 => bool; false
+a: i32, b: u32 ; a == b ; a=-1 b=4294967295 => bool; false
+a: u32, b: i8 ; a >= b ; a=4294967295 b=1 => bool; true
+a: u32, b: u32 ; a > b ; a=4294967295 b=1 => bool; true
+a: fixed<u8, frac: 40>, b: u32 != 0 ; (a / b).to(u8, .round) => R25101
+a: fixed<u8, frac: 8>, b: u60 != 0 ; (a / b).to(u8, .round) => R25101
+a: mV<u16>, n: u56 != 0 ; (a / n).to(V<u8>, .round) => R25101
+a: fixed<i8, frac: 4>, b: u61 != 0 ; (a / b).to(i8, .floor) => R25101
+a: u8, b: u64 != 0 ; (a / b / 2).to(u8, .round) => R25101
+a: u8, b: u32 != 0, c: u32 != 0 ; (a / b / c).to(u8, .round) ; a=200 b=3 c=7 => 0..=255 step 1 i32; 10
+a: u8 in 0..=3, b: u8 in 0..=4 ; a | b ; a=3 b=4 => 0..=7 step 1 i32; 7
+a: u8 in 0..=3, b: u8 in 0..=4 ; a ^ b ; a=3 b=4 => 0..=7 step 1 i32; 7
+a: u16 in 0..=255, b: u16 in 0..=255 ; let y: u8 = a | b ; a=1 b=2 => ok; 3
+a: u8 in 0..=1 ; a | 2 ; a=1 => 2..=3 step 1 i32; 3
+a: u8 in 0..=1 ; a ^ 6 ; a=1 => 0..=7 step 1 i32; 7
+a: u16 in 0..=9, b: u8 in 0..=9 ; let y: u4 = a ^ b ; a=9 b=1 => ok; 8
+n: i64 ; n *| 4 => R25101
+n: u64 ; n *| 2 => R25101
+n: u40, m: u32 ; n *| m => R25101
+v: mV<u60> ; v *| 100 => R25101
+x: fixed<i64, frac: 8> ; x *| 2 => R25101
+a: u8, b: i8 != 0 ; a /_ -b ; a=9 b=-2 => -255..=255 step 1 i32; 4
+a: u8, b: i8 != 0 ; a /_ abs(b) ; a=9 b=-2 => 0..=255 step 1 i32; 4
+a: u8, b: i8 != 0 ; a % abs(b) ; a=9 b=-2 => 0..=127 step 1 i32; 1
+a: u8, b: i8 != 0 ; (a / -b).to(i16, .round) ; a=9 b=-2 => -255..=255 step 1 i32; 5
+a: u8, b: i8 != 0 ; (a / abs(b)).to(u8, .round) ; a=9 b=-2 => 0..=255 step 1 i32; 5
+a: u8, b: i8 != 0 ; a /_ (3 * -b) ; a=9 b=-2 => -85..=85 step 1 i32; 1
+a: u8, b: i8 != 0 ; a /_ abs(3 * b) ; a=9 b=-2 => 0..=85 step 1 i32, abs(3 * b) * 3; 1
+a: mV<u16>, b: mV<i8> != 0 ; a /^ -b ; a=9mV b=-2mV => -65535..=65535 step 1 i32; 5
+a: mV<u16>, b: mV<i8> != 0 ; a /^ abs(b) ; a=9mV b=-2mV => 0..=65535 step 1 i32; 5
+a: u8, b: i8 != 0 ; a /_ -(-b) ; a=9 b=-2 => -255..=255 step 1 i32; -5
+a: u8, b: i8 != 0 ; a /_ abs(-b) ; a=9 b=-2 => 0..=255 step 1 i32; 4
+x: us<int<2000000..=2000000>> ; let y: s<u8> = x ; x=2s => ok, x * 1/1000000; 2
+x: mV<int<5000..=5000>> ; let y: V<u8> = x ; x=5V => ok, x * 1/1000; 5
+x: fixed<int<4..=4>, frac: 1> ; let y: u8 = x ; x=2 => ok, x * 1/2; 2
+x: u8 in 4..=4 ; let y: u8 = x / 2 ; x=4 => ok; 2
+x: u8 in 4..=4 ; (x / 2).to(u8) ; x=4 => 2..=2 step 1 i32; 2
+x: int<3..=3> ; let y: u8 = x / 2 => R25009
+a: i64, b: u64 != 0 ; a /_ b ; a=-1 b=18446744073709551615 => -9223372036854775808..=9223372036854775807 step 1 i64; -1
+a: u64, b: i64 != 0 ; (a / b).to(i64, .floor, .sat) ; a=18446744073709551615 b=-1 | a=9 b=-2 => -9223372036854775808..=9223372036854775807 step 1 i64; -9223372036854775808 | -5
+a: u4, b: u8 != 0 ; a % b ; a=15 b=200 => 0..=15 step 1 i32; 15
+a: u8 ; a % 1000 ; a=255 => 0..=255 step 1 i32; 255
+t: ms<u8> ; t % 1s ; t=255ms => 0..=0.255 step 1/1000 s i32; 0.255
+a: u8, b: u16 != 0 ; let r: u8 = a % b ; a=200 b=300 => ok; 200
+a: fixed<u8, frac: 4> ; a % 100 ; a=15.9375 => 0..=15.9375 step 1/16 i32; 15.9375
+a: u33, b: u32 ; a *| b => R25101
+x: fixed<u40, frac: 3>, y: fixed<u32, frac: 9> ; x *| y => R25101
+; 1 / (sqrt(2) * sqrt(3) - sqrt(6)) => R25009
+; 1 / (sqrt(2) * sqrt(2) - 2) < 5 => R25009
+; (1 / (sqrt(8) - 2 * sqrt(2))).to(u8, .sat) => R25009
+x: u8 ; x < 5 / (sqrt(2) * sqrt(2) - 2) => R25009
+; 1 / (sqrt(2) - 1) < 2.42 => bool
+; 5 / sqrt(2) > 3.5 => bool
+; 1 / (1 - sqrt(2)) < 0 => bool
+; 1 / (2 - 2) => Q45301
+a: i64 in 0..=9 ; a + 1 in 5..=2 => Q25514
+const lo = 5, a: u8 ; a in lo..=lo - 1 => Q25514
+a: u8 ; a in 3..=3 ; a=3 => bool: a >= 3 and a <= 3; true
+d: Duty ; d in 60%..=40% => Q25514
+n: u62 ; n *| 9 => R25101
+n: i62 ; n *| -9 => R25101
+t: ms<u64> ; t *| 1000 => R25101

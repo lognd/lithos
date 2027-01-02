@@ -143,7 +143,7 @@ fn an_unknown_argument_and_an_unknown_board_are_refused() {
     for args in [&["frobnicate"][..], &["check", "no_board"]] {
         let out = cup(&root, args);
         assert_eq!(out.status.code(), Some(1), "{args:?}");
-        assert!(text(&out.stdout).contains("M00104 argument_unresolved"));
+        assert!(text(&out.stdout).contains("M00104 word_unknown"));
     }
 }
 
@@ -273,7 +273,10 @@ fn check_refuses_a_divider_resistor_with_no_tolerance() {
     let out = esc_with_divider("inline_notol", "r: 10kohm");
     assert_ne!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let err = text(&out.stderr);
-    assert!(text(&out.stdout).contains("C51401 untyped_value"), "{err}");
+    assert!(
+        text(&out.stdout).contains("C51401 tolerance_missing"),
+        "{err}"
+    );
 }
 
 #[test]
@@ -313,7 +316,7 @@ fn deny_unchecked_refuses_the_erc_rows_it_never_runs_and_publishes_nothing() {
     let out = cup(&root, &["check", "--deny-unchecked"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
     let so = text(&out.stdout);
-    assert!(so.contains("M00129 unchecked_denied"), "{so}");
+    assert!(so.contains("M00129 open_row_denied"), "{so}");
     assert!(so.contains("sensor_board@b"), "{so}");
     assert!(so.contains("erc:E2"), "{so}");
     assert!(so.contains("erc:E26"), "{so}");
@@ -349,7 +352,7 @@ fn deny_unchecked_names_each_unchecked_require_row() {
     let out = cup(&root, &["check", "--deny-unchecked"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
     let so = text(&out.stdout);
-    assert!(so.contains("M00129 unchecked_denied"), "{so}");
+    assert!(so.contains("M00129 open_row_denied"), "{so}");
     assert!(so.contains("require"), "{so}");
     assert!(!root.join(OUT).exists());
 }
@@ -360,7 +363,7 @@ fn own_gate_refuses_an_erc_entry() {
     let out = cup(&root, &["check", "--deny-unchecked=own"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
     let so = text(&out.stdout);
-    assert!(so.contains("M00129 unchecked_denied"), "{so}");
+    assert!(so.contains("M00129 open_row_denied"), "{so}");
     assert!(so.contains("erc:E2"), "{so}");
     assert!(!so.contains("join:"), "{so}");
     assert!(!root.join(OUT).exists());
@@ -371,7 +374,7 @@ fn all_gate_refuses_tier_names() {
     let root = workspace("deny_all", BOARD);
     let out = cup(&root, &["check", "--deny-unchecked=all"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
-    assert!(text(&out.stdout).contains("M00129 unchecked_denied"));
+    assert!(text(&out.stdout).contains("M00129 open_row_denied"));
     assert!(!root.join(OUT).exists());
 }
 
@@ -380,7 +383,7 @@ fn an_unknown_gate_word_is_an_argument_error() {
     let root = workspace("deny_word", BOARD);
     let out = cup(&root, &["check", "--deny-unchecked=some"]);
     assert_eq!(out.status.code(), Some(1));
-    assert!(text(&out.stdout).contains("M00104 argument_unresolved"));
+    assert!(text(&out.stdout).contains("M00104 word_unknown"));
 }
 
 #[test]
@@ -391,7 +394,7 @@ fn two_gate_flags_of_different_words_are_an_argument_error() {
         &["check", "--deny-unchecked=own", "--deny-unchecked=all"],
     );
     assert_eq!(out.status.code(), Some(1));
-    assert!(text(&out.stdout).contains("M00104 argument_unresolved"));
+    assert!(text(&out.stdout).contains("M00104 word_unknown"));
 }
 
 #[test]
@@ -433,11 +436,11 @@ fn the_flag_is_taken_before_or_after_the_board_and_never_twice() {
             "{args:?}: {}",
             text(&out.stderr)
         );
-        assert!(text(&out.stdout).contains("M00129 unchecked_denied"));
+        assert!(text(&out.stdout).contains("M00129 open_row_denied"));
     }
     let twice = cup(&root, &["check", "--deny-unchecked", "--deny-unchecked"]);
     assert_eq!(twice.status.code(), Some(1));
-    assert!(text(&twice.stdout).contains("M00104 argument_unresolved"));
+    assert!(text(&twice.stdout).contains("M00104 word_unknown"));
 }
 
 /// `--workspace` takes the next word as its directory, even a word that starts with `--`
@@ -652,7 +655,7 @@ fn version_with_a_verb_or_a_flag_is_refused_as_m00104() {
         let out = cup(&root, args);
         assert_eq!(out.status.code(), Some(1), "{args:?}");
         assert!(
-            text(&out.stdout).contains("M00104 argument_unresolved"),
+            text(&out.stdout).contains("M00104 word_unknown"),
             "{args:?}"
         );
     }
@@ -705,7 +708,7 @@ fn format_json_prints_a_diagnostic_object_then_the_summary() {
         let lines: Vec<&str> = stdout.lines().collect();
         assert_eq!(lines.len(), 2, "{args:?}: {stdout}");
         assert!(
-            lines[0].starts_with("{\"v\":1,\"code\":\"M00104\",\"slug\":\"argument_unresolved\""),
+            lines[0].starts_with("{\"v\":1,\"code\":\"M00104\",\"slug\":\"word_unknown\""),
             "{}",
             lines[0]
         );
@@ -739,7 +742,7 @@ fn a_bad_format_is_refused_as_m00104_and_records_is_not_built() {
         assert_eq!(out.status.code(), Some(1), "{args:?}");
         let shown = text(&out.stdout);
         assert!(
-            shown.contains("M00104 argument_unresolved") || shown.contains("\"code\":\"M00104\""),
+            shown.contains("M00104 word_unknown") || shown.contains("\"code\":\"M00104\""),
             "{args:?}: {shown}"
         );
         assert!(!root.join(OUT).exists(), "{args:?}");

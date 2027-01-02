@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C52101_supply_group_split/
+schema = 1
+code = "C52101"
+slug = "supply_group_split"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:28"
+message_contains = ["u2", "partly powered"]
+witness = { group = "vdd", part = "u2" }
+[accept]
+allow = []

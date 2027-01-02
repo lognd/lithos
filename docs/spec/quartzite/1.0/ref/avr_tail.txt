@@ -1,0 +1,2166 @@
+# a handler gives work to two tasks: the higher first
+task low 1: run 2
+task high 2: run 1
+handler rx 1: low high
+at 0 rx
+= rx 0-1, high 1-2, low 2-4; low 1 high 1
+
+# an interrupt during a task: a higher one runs on top, a lower one waits
+task low 1: run 2
+task mid 2: run 5
+task high 3: run 1
+handler a 1: mid
+handler b 1: low high
+at 0 a 3 b
+= a 0-1, mid 1-3, b 3-4, high 4-5, mid 5-8, low 8-10; low 1 mid 1 high 1
+
+# in a section with the ceiling 3 nothing up to 3 starts; at its end it does
+task low 1: run 1; section 3; run 3; end; run 1
+task mid 2: run 1
+task high 4: run 1
+handler a 1: low
+handler b 1: mid high
+at 0 a 3 b
+= a 0-1, low 1-3, b 3-4, high 4-5, low 5-7, mid 7-8, low 8-9; low 1 mid 1 high 1
+
+# a wait in the section stays in its place
+task low 1: section 3; run 1; pause 4; run 1; end
+task mid 2: run 1
+task high 4: run 2
+handler a 1: low
+handler b 1: mid high
+at 0 a 3 b
+= a 0-1, low 1-2, low. 2-3, b 3-4, high 4-6, low 6-7, mid 7-8; low 1 mid 1 high 1
+
+# a wait outside ends the run; the answer goes on behind it
+task low 1: run 1; wait; run 2
+task mid 2: run 3
+handler a 1: low
+handler b 1: mid
+at 0 a 1 b 3 a
+= a 0-1, b 1-2, mid 2-3, a 3-4, mid 4-6, low 6-9; low 2 mid 1
+
+# a signal to a higher task takes over at once, one to a lower task does not
+task low 1: run 1; signal high; run 1
+task mid 2: run 1; signal low; run 1
+task high 3: run 1
+handler a 1: mid
+at 0 a
+= a 0-1, mid 1-3, low 3-4, high 4-5, low 5-6; low 1 mid 1 high 1
+
+# the interrupt comes again while its task runs
+task t 1: run 5
+handler a 1: t
+at 0 a 2 a 3 a
+= a 0-1, t 1-2, a 2-4, t 4-13; t 2
+
+# with interrupts off everything waits
+task low 1: off 4; run 1
+task high 2: run 1
+handler a 1: low
+handler b 1: high
+at 0 a 2 b
+= a 0-1, low 1-5, b 5-6, high 6-7, low 7-8; low 1 high 1
+
+task b 1: section 2; run 2; end
+task c 4: run 1
+task d 2: run 1; off 2; run 1; wait; run 1
+handler x 2: d
+handler y 1: c b
+handler z 2: d c
+at 8 z 10 y 15 x 21 x
+= z 8-10, y 10-11, c 11-13, d 13-16, x 16-18, d 18-20, b 20-21, x 21-23, b 23-24, d 24-28; b 1 c 2 d 3
+
+task c 3: run 3
+task b 2: run 3
+task a 2: section 5; run 3; end
+handler x 2: c
+handler y 1: c a b
+at 9 y 19 y 20 x
+= y 9-10, c 10-13, b 13-16, a 16-19, y 19-20, x 20-22, c 22-25, b 25-28, a 28-31; c 2 b 2 a 2
+
+task a 3: run 1
+task b 2: section 4; pause 4; pause 3; end
+handler x 1: a
+handler y 2: b
+at 4 y 10 y 19 x
+= y 4-6, b. 6-10, y 10-12, b. 12-19, x 19-20, b. 20-23, a 23-24; a 1 b 2
+
+task a 4: section 5; end
+task b 2: section 4; pause 2; off 1; run 2; end
+handler x 2: b a
+at 8 x 11 x 16 x
+= x 8-10, b. 10-11, x 11-13, b 13-16, x 16-18, b. 18-20, b 20-23; a 2 b 2
+
+task a 2: section 3; run 2; end
+task d 3: wait
+task c 3: run 1
+task b 2: signal c; off 1
+handler x 2: a c
+handler z 2: b d c
+at 13 z 14 z 19 x 24 z
+= z 13-17, c 17-19, x 19-21, c 21-22, b 22-23, a 23-24, z 24-26, a 26-27, c 27-29, b 29-30; a 1 d 3 c 5 b 2
+
+task c 2: section 5; run 2; end
+task a 4: run 3
+handler x 1: c
+handler z 2: a
+at 12 x 12 z 17 x 22 z
+= x 12-13, z 13-15, a 15-17, x 17-18, a 18-19, c 19-22, z 22-24, c 24-25, a 25-28; c 2 a 2
+
+task a 2: section 3; run 2; end; off 3
+task c 3: run 1
+handler x 2: a c
+handler z 2: c
+at 19 x 24 z
+= x 19-21, c 21-22, a 22-24, z 24-26, c 26-27, a 27-30; a 1 c 2
+
+task b 1: section 3; run 3; end; off 2; run 1
+task c 3: run 2; run 1; run 3
+task a 4: run 3; off 2
+handler x 2: c a
+handler y 1: b
+at 0 x 7 y 16 y 24 x
+= x 0-2, a 2-7, y 7-8, c 8-14, b 14-16, y 16-17, b 17-24, x 24-26, a 26-31, c 31-37, b 37-40; b 2 c 2 a 2
+
+task b 2: section 4; run 1; end; run 2
+task d 4: section 4; pause 3; pause 3; end
+handler y 2: b d
+handler z 2: d
+at 13 y 22 z
+= y 13-15, d. 15-21, b 21-22, z 22-24, d. 24-30, b 30-32; b 1 d 2
+
+task b 2: run 3
+task a 1: signal b; run 1
+handler y 2: a
+at 1 y
+= y 1-3, b 3-6, a 6-7; b 1 a 1
+
+task c 3: run 1
+task b 2: signal c; off 1
+handler z 2: b
+at 24 z
+= z 24-26, c 26-27, b 27-28; c 1 b 1
+
+task b 4: off 2
+task a 3: signal b; run 2
+handler y 2: a
+at 23 y
+= y 23-25, b 25-27, a 27-29; b 1 a 1
+
+task b 3: section 4; end
+task a 1: signal b; run 3
+handler x 2: a b
+at 13 x 17 x
+= x 13-15, a 15-17, x 17-19, a 19-23; b 4 a 2
+
+task b 3: section 5; pause 4; end
+task a 2: signal b; run 3
+handler x 2: a
+at 19 x
+= x 19-21, b. 21-25, a 25-28; b 1 a 1
+
+task b 4: run 1
+task a 1: signal b; run 1
+handler x 2: a
+at 24 x
+= x 24-26, b 26-27, a 27-28; b 1 a 1
+
+task b 2: run 3; run 2
+task c 2: run 2; run 2; run 2
+handler y 1: c b
+at 11 y 23 y
+= y 11-12, b 12-17, c 17-23, y 23-24, b 24-29, c 29-35; b 2 c 2
+
+task a 2: section 4; end
+task d 2: run 1
+handler z 2: d a
+at 8 z
+= z 8-10, d 10-11; a 1 d 1
+
+task a 3: off 2
+handler y 1: a
+handler z 2: a
+at 6 z 9 y
+= z 6-8, a 8-10, y 10-11, a 11-13; a 2
+
+task a 2: section 2; end
+handler x 2: a
+at 19 x 21 x
+= x 19-23; a 2
+
+task a 2: run 3
+handler x 2: a
+handler y 1: a
+at 18 y 21 x
+= y 18-19, a 19-21, x 21-23, a 23-27; a 2
+
+task a 2: section 4; end
+handler x 2: a
+handler y 2: a
+at 8 x 9 y
+= x 8-10, y 10-12; a 2
+
+task a 2: run 1
+task c 3: run 1
+handler x 1: c a
+at 1 x
+= x 1-2, c 2-3, a 3-4; a 1 c 1
+
+task b 1: run 2
+task a 2: section 4; end
+task d 2: run 1
+handler y 1: b
+handler z 2: d a
+at 8 z 10 y
+= z 8-10, y 10-11, d 11-12, b 12-14; b 1 a 1 d 1
+
+task c 3: run 3
+task b 2: run 3
+handler y 1: c b
+at 9 y
+= y 9-10, c 10-13, b 13-16; c 1 b 1
+
+task a 2: run 1
+task b 1: run 3
+handler x 1: b a
+at 18 x
+= x 18-19, a 19-20, b 20-23; a 1 b 1
+
+task d 1: run 3
+task c 2: run 2
+handler y 2: c d
+at 15 y
+= y 15-17, c 17-19, d 19-22; d 1 c 1
+
+task b 4: wait
+task c 1: run 1
+handler x 2: c
+handler y 1: c b
+at 11 y 12 x
+= y 11-12, x 12-14, c 14-15; b 1 c 1
+
+task a 2: wait
+task b 2: run 2
+handler y 1: b a
+at 23 y
+= y 23-24, b 24-26; a 1 b 1
+
+task b 1: run 2
+task d 2: run 1
+handler x 2: d
+handler y 1: b
+at 21 x 21 y
+= x 21-23, y 23-24, d 24-25, b 25-27; b 1 d 1
+
+task b 3: section 4; end
+task a 4: signal b
+handler y 1: a
+at 3 y
+= y 3-4; b 1 a 1
+
+task b 2: run 3
+task a 2: run 1
+handler x 2: a
+handler y 1: b
+at 19 y 20 x
+= y 19-20, x 20-22, b 22-25, a 25-26; b 1 a 1
+
+task d 1: run 2
+task c 1: run 2
+handler z 2: c d
+at 5 z
+= z 5-7, d 7-9, c 9-11; d 1 c 1
+
+task a 2: section 2; end
+handler x 1: a
+at 23 x 24 x
+= x 23-25; a 2
+
+task c 4: run 1
+handler y 1: c
+handler z 2: c
+at 8 z 10 y
+= z 8-10, y 10-11, c 11-13; c 2
+
+task a 2: run 1
+handler x 2: a
+at 19 x 20 x
+= x 19-23, a 23-25; a 2
+
+task a 3: run 1
+handler x 2: a
+handler z 1: a
+at 3 x 6 z
+= x 3-5, a 5-6, z 6-7, a 7-8; a 2
+
+task b 2: section 4; end
+handler y 2: b
+at 2 y 4 y
+= y 2-6; b 2
+
+task a 2: run 1
+handler x 1: a
+handler y 2: a
+at 15 y 18 x
+= y 15-17, a 17-18, x 18-19, a 19-20; a 2
+
+task a 2: wait
+handler x 2: a
+handler y 2: a
+at 8 y 10 x
+= y 8-10, x 10-12; a 2
+
+task a 1: section 1; end
+handler y 2: a
+at 21 y
+= y 21-23; a 1
+
+task a 2: wait
+handler y 1: a
+at 23 y
+= y 23-24; a 1
+
+task a 2: run 1
+handler x 1: a
+at 1 x
+= x 1-2, a 2-3; a 1
+
+task b 1: run 2
+handler y 1: b
+at 21 y
+= y 21-22, b 22-24; b 1
+
+task b 2: off 2
+handler z 1: b
+at 24 z
+= z 24-25, b 25-27; b 1
+
+task a 3: off 2
+handler y 1: a
+at 24 y
+= y 24-25, a 25-27; a 1
+
+task b 2: run 3; run 2
+task c 2: run 2; run 2; run 2; section 4; end
+handler y 1: c b
+at 11 y 23 y
+= y 11-12, b 12-17, c 17-23, y 23-24, b 24-29, c 29-35; b 2 c 2
+
+task a 2: run 1
+task c 3: section 4; end
+handler x 1: c a
+at 1 x
+= x 1-2, a 2-3; a 1 c 1
+
+task b 1: run 2
+task a 2: section 4; end
+handler y 1: b
+handler z 2: a
+at 8 z 10 y
+= z 8-10, y 10-11, b 11-13; b 1 a 1
+
+task a 3: section 3; off 2; end
+handler y 1: a
+handler z 2: a
+at 6 z 9 y
+= z 6-8, a 8-10, y 10-11, a 11-13; a 2
+
+task a 2: section 3; end; run 3
+handler x 2: a
+handler y 1: a
+at 18 y 21 x
+= y 18-19, a 19-21, x 21-23, a 23-27; a 2
+
+task a 2: section 5; end
+handler x 2: a
+at 19 x 20 x
+= x 19-23; a 2
+
+task a 1: run 3; wait
+handler y 2: a
+at 9 y 21 y
+= y 9-11, a 11-14, y 21-23; a 2
+
+task a 2: wait; run 3
+handler x 2: a
+handler y 1: a
+at 18 y 21 x
+= y 18-19, x 21-23, a 23-26; a 2
+
+task a 3: wait; section 5; pause 1; end
+handler x 1: a
+at 9 x 16 x
+= x 9-10, x 16-17, a. 17-18; a 2
+
+task b 3: wait; run 1
+handler y 1: b
+handler z 1: b
+at 17 z 21 y
+= z 17-18, y 21-22, b 22-23; b 2
+
+task c 1: wait; run 1
+handler y 1: c
+at 6 y 11 y
+= y 6-7, y 11-12, c 12-13; c 2
+
+task b 1: wait; off 3
+handler y 2: b
+handler z 1: b
+at 14 y 17 z
+= y 14-16, z 17-18, b 18-21; b 2
+
+task b 2: run 3; run 2
+task c 2: run 2; run 2; run 1; run 2
+handler y 1: c b
+at 11 y 23 y
+= y 11-12, b 12-17, c 17-23, y 23-24, c 24-25, b 25-30, c 30-37; b 2 c 2
+
+task b 2: run 3
+handler x 2: b
+at 8 x 12 x
+= x 8-10, b 10-12, x 12-14, b 14-18; b 2
+
+task a 2: run 2
+task b 1: wait
+handler y 2: a
+handler z 1: b
+at 14 y 17 z
+= y 14-16, a 16-17, z 17-18, a 18-19; a 1 b 1
+
+task a 3: run 3
+handler z 1: a
+at 14 z 16 z
+= z 14-15, a 15-16, z 16-17, a 17-22; a 2
+
+task b 2: run 3
+handler x 2: b
+at 15 x 18 x
+= x 15-17, b 17-18, x 18-20, b 20-25; b 2
+
+task a 3: off 3; run 2; run 1
+handler x 2: a
+at 2 x 6 x 16 x
+= x 2-4, a 4-7, x 7-9, a 9-16, x 16-18, a 18-26; a 3
+
+task a 3: section 3; pause 4; end
+handler x 1: a
+at 13 x 17 x
+= x 13-14, a. 14-17, x 17-18, a. 18-22; a 2
+
+task a 2: section 4; pause 2; end
+handler x 2: a
+handler y 2: a
+at 8 x 9 y 13 x
+= x 8-10, y 10-12, a. 12-13, x 13-15, a. 15-17; a 2
+
+task a 3: run 1
+task b 2: section 4; pause 3; end
+handler x 1: a
+handler y 2: b
+at 4 y 6 x 10 y
+= y 4-6, x 6-7, a 7-8, b. 8-10, y 10-12, b. 12-15; a 1 b 2
+
+task b 1: wait
+task a 3: section 5; pause 3; end
+handler x 2: a
+handler z 2: b
+at 4 x 8 z
+= x 4-6, a. 6-8, z 8-10; b 1 a 1
+
+task a 3: section 4; pause 5; end
+handler z 1: a
+at 16 z 20 z
+= z 16-17, a. 17-20, z 20-21, a. 21-27; a 2
+
+task b 3: section 4; run 2; pause 3; end
+handler x 1: b
+handler y 1: b
+at 18 x 22 y
+= x 18-19, b 19-21, b. 21-22, y 22-23, b. 23-24, b 24-26, b. 26-29; b 2
+
+task a 4: section 5; pause 3; end
+handler x 1: a
+handler z 1: a
+at 11 z 14 x
+= z 11-12, a. 12-14, x 14-15, a. 15-18; a 2
+
+task a 4: section 4; run 1; run 1; pause 2; end
+task c 2: section 2; end
+handler x 1: c
+handler y 1: a
+at 15 y 19 x
+= y 15-16, a 16-18, a. 18-19, x 19-20; a 1 c 1
+
+task b 2: section 4; pause 2; end
+handler x 2: b
+at 8 x 11 x
+= x 8-10, b. 10-11, x 11-13, b. 13-15; b 2
+
+task a 3: section 5; pause 5; end
+handler x 2: a
+handler y 2: a
+at 5 x 7 y 17 x
+= x 5-7, y 7-9, a. 9-17, x 17-19, a. 19-24; a 3
+
+task a 2: signal b
+task c 3: run 3
+task b 4: run 3; run 2; run 2; section 4; run 3; pause 5; end
+handler x 1: a c
+at 0 x 17 x
+= x 0-1, c 1-4, b 4-14, b. 14-17, x 17-18, b. 18-19, c 19-22, b 22-32, b. 32-37; a 2 c 2 b 2
+
+task a 3: off 1
+task b 3: section 5; pause 3; end
+handler y 2: b a
+at 15 y 20 y
+= y 15-17, a 17-18, b. 18-20, y 20-22, a 22-23, b. 23-26; a 2 b 2
+
+task b 2: run 3
+task a 2: run 1
+handler x 2: a
+handler y 1: b
+at 19 x 19 y 20 x
+= x 19-23, y 23-24, a 24-25, b 25-28, a 28-29; b 1 a 2
+
+task a 3: off 3
+handler x 1: a
+handler y 2: a
+at 9 x 11 y 12 x
+= x 9-10, a 10-13, x 13-14, y 14-16, a 16-19; a 2
+
+task a 3: run 3
+task b 1: run 3
+handler x 1: a
+handler y 2: b
+at 11 x 11 y 12 x
+= x 11-13, y 13-15, a 15-21, b 21-24; a 2 b 1
+
+task a 2: run 3
+task c 3: run 1
+handler x 2: c
+handler y 1: a
+at 14 x 15 y 16 x
+= x 14-18, y 18-19, c 19-21, a 21-24; a 1 c 2
+
+task b 2: section 2; end
+task a 3: section 4; end
+handler x 2: a
+handler y 2: b
+handler z 1: a
+at 6 x 7 x 8 z 10 y
+= x 6-10, y 10-12, z 12-13; b 1 a 2
+
+task d 2: wait
+task c 4: off 3
+handler x 1: d
+handler y 1: c
+at 18 y 20 y 21 x
+= y 18-19, c 19-22, x 22-23, y 23-24, c 24-27; d 1 c 2
+
+task a 2: section 2; end
+handler x 1: a
+at 16 x 16 x
+= x 16-17; a 1
+
+task a 3: run 3
+handler z 1: a
+at 16 z 16 z
+= z 16-17, a 17-20; a 1
+
+task c 3: run 2
+task d 3: run 2
+handler x 2: c
+handler y 2: d
+handler z 2: c
+at 16 z 17 x 17 y 21 y 22 y
+= z 16-18, x 18-20, y 20-24, c 24-28, d 28-30; c 2 d 1
+
+task a 2: section 4; end
+handler x 2: a
+at 10 x 10 x
+= x 10-12; a 1
+
+task b 2: section 5; end
+handler x 1: b
+at 11 x 11 x
+= x 11-12; b 1
+
+task c 4: section 5; end
+handler x 2: c
+at 18 x 18 x
+= x 18-20; c 1
+
+task b 1: off 3
+handler y 2: b
+handler z 1: b
+at 14 y 17 z
+= y 14-16, b 16-19, z 19-20, b 20-23; b 2
+
+task b 3: run 2
+task a 4: signal c
+task c 4: off 3
+handler x 1: a
+handler y 1: b
+at 18 x 18 y 22 y
+= x 18-19, y 19-20, c 20-23, y 23-24, b 24-26; b 1 a 1 c 1
+
+task a 3: off 3
+handler x 2: a
+at 2 x 6 x
+= x 2-4, a 4-7, x 7-9, a 9-12; a 2
+
+task a 2: off 3
+handler x 2: a
+at 17 x 20 x
+= x 17-19, a 19-22, x 22-24, a 24-27; a 2
+
+task c 2: off 3
+task b 3: wait
+handler x 1: b
+handler y 2: c
+at 7 y 10 x
+= y 7-9, c 9-12, x 12-13; c 1 b 1
+
+task a 3: off 2
+task c 4: run 2
+task b 3: section 5; end
+handler x 2: b
+handler y 2: a c
+at 0 y 2 y 9 x
+= y 0-4, c 4-8, a 8-10, x 10-12; a 1 c 2 b 1
+
+task b 2: run 2
+task c 2: run 2
+handler y 1: c b
+at 23 y
+= y 23-24, b 24-26, c 26-28; b 1 c 1
+
+task b 1: off 1
+task d 1: run 2
+handler x 1: b d
+at 1 x
+= x 1-2, b 2-3, d 3-5; b 1 d 1
+
+task b 2: off 1
+task a 2: section 2; end
+handler x 2: b a
+at 19 x 21 x
+= x 19-23, b 23-25; b 2 a 1
+
+task a 3: run 1
+task b 3: wait; wait; run 1
+handler y 1: b
+handler z 1: a b
+at 6 z 12 y 17 z
+= z 6-7, a 7-8, y 12-13, z 17-18, a 18-19, b 19-20; a 2 b 3
+
+task c 2: run 2
+task a 2: wait
+handler x 2: a
+handler y 2: c a
+at 8 y 10 x
+= y 8-10, x 10-12, c 12-14; c 1 a 1
+
+task a 2: wait
+task d 2: run 2; run 1
+handler x 2: d a
+at 12 x 17 x
+= x 12-14, d 14-17, x 17-19, d 19-22; a 2 d 2
+
+task a 1: run 3; wait
+handler y 2: a
+at 2 y 9 y 21 y
+= y 2-4, a 4-7, y 9-11, y 21-23, a 23-26; a 3
+
+task a 2: wait; run 3
+handler x 2: a
+handler y 1: a
+at 11 x 18 y 21 x
+= x 11-13, y 18-19, a 19-21, x 21-23, a 23-24; a 3
+
+task b 3: wait; run 1
+handler y 1: b
+handler z 1: b
+at 12 y 17 z 21 y
+= y 12-13, z 17-18, b 18-19, y 21-22; b 3
+
+task c 1: wait; run 1
+handler y 1: c
+at 2 y 6 y 11 y
+= y 2-3, y 6-7, c 7-8, y 11-12; c 3
+
+task a 4: run 3; wait
+handler y 1: a
+at 15 y 18 y 22 y
+= y 15-16, a 16-18, y 18-19, a 19-20, y 22-23, a 23-26; a 3
+
+task b 3: run 3; wait
+task a 2: signal b
+handler y 1: b
+handler z 2: b a
+at 17 z 22 y
+= z 17-19, b 19-22, y 22-23, b 23-26; b 3 a 1
+
+task a 2: run 3
+task b 1: section 2; pause 5; end
+handler x 1: a
+handler y 2: a b
+at 4 x 4 y 16 x
+= x 4-5, y 5-7, a 7-13, b. 13-16, x 16-17, b. 17-18, a 18-21; a 3 b 1
+
+task b 4: off 2
+task a 3: section 4; signal b; pause 1; end
+handler y 2: a
+at 18 y
+= y 18-20, a. 20-21, b 21-23; b 1 a 1
+
+task a 4: off 3
+task b 2: section 4; pause 2; run 2; end
+handler x 2: a
+handler y 1: b a
+at 0 x 0 y 2 x 14 y
+= x 0-4, y 4-5, a 5-11, b. 11-13, b 13-14, y 14-15, b 15-16, a 16-19, b. 19-21, b 21-23; a 3 b 2
+
+task b 2: section 3; run 2; run 1; end
+task d 3: off 1
+handler x 1: d
+handler y 1: b
+at 14 y 17 x
+= y 14-15, b 15-17, x 17-18, b 18-19, d 19-20; b 1 d 1
+
+task a 3: run 3
+task b 2: section 3; run 3; end
+handler x 2: a
+handler y 1: b
+at 15 y 18 x
+= y 15-16, b 16-18, x 18-20, b 20-21, a 21-24; a 1 b 1
+
+task a 3: wait
+task b 1: section 3; run 3; end
+handler x 1: b
+handler y 2: a
+at 15 x 17 y 21 y
+= x 15-16, b 16-17, y 17-19, b 19-21, y 21-23; a 1 b 1
+
+task b 3: run 1
+task a 1: run 1; run 3; wait; section 1; end
+handler x 1: b
+handler y 2: a
+at 2 y 9 y 21 y
+= y 2-4, a 4-8, y 9-11, y 21-23, a 23-27; b 0 a 3
+
+task a 2: wait
+task b 2: section 2; pause 5; end; run 3; run 2
+task c 2: run 2; run 2; run 1; run 2; section 4; end
+handler x 1: a c b
+handler y 1: c b a
+at 11 y 23 y
+= y 11-12, b. 12-17, b 17-22, c 22-23, y 23-24, c 24-30, b. 30-35, b 35-40, c 40-47; a 2 b 2 c 2
+
+task b 1: off 1; wait
+task a 2: run 1
+task d 1: off 3; section 1; run 1; pause 3; run 2; end
+task c 3: section 4; run 2; run 1; end
+handler x 1: b d c a
+handler y 1: b d a c
+at 1 x
+= x 1-2, c 2-5, a 5-6, b 6-7, d 7-11, d. 11-14, d 14-16; b 1 a 1 d 1 c 1
+
+task a 3: signal b; wait; run 1; run 1; run 2
+task c 1: run 3
+task b 2: off 2
+handler x 1: a
+handler y 1: c b
+handler z 1: b
+at 24 z
+= z 24-25, b 25-27; a 0 c 0 b 1
+
+task a 3: section 3; pause 4; off 2; end
+handler x 1: a
+handler y 1: a
+handler z 2: a
+at 2 z 6 z 9 y 13 x 17 x 24 y
+= z 2-4, a. 4-6, z 6-8, a 8-10, y 10-11, a. 11-13, x 13-14, a. 14-15, a 15-17, x 17-18, a. 18-22, a 22-24, y 24-25, a. 25-29, a 29-31; a 4
+
+task b 2: run 3; run 3; section 2; end; off 1
+task a 2: signal b; run 1; section 2; end
+handler x 2: b a
+at 4 x 8 x 12 x 19 x 21 x
+= x 4-6, b 6-8, x 8-10, b 10-12, x 12-14, b 14-19, x 19-23, b 23-35, a 35-36, b 36-43; b 4 a 1
+
+task a 2: section 3; run 2; run 2; end; wait; run 3
+handler x 2: a
+handler y 1: a
+at 0 x 5 x 11 x 18 y 21 x
+= x 0-2, a 2-5, x 5-7, a 7-11, x 11-13, a 13-17, y 18-19, a 19-21, x 21-23, a 23-28; a 5
+
+task a 2: section 3; end; section 4; pause 4; pause 2; pause 2; end
+handler x 2: a
+handler y 2: a
+at 8 x 9 y 13 x
+= x 8-10, y 10-12, a. 12-13, x 13-15, a. 15-28; a 2
+
+task b 3: wait; section 4; pause 3; signal c; pause 5; end
+task c 4: wait; run 1
+task a 4: signal b; wait
+handler x 2: c
+handler y 1: a
+handler z 1: b
+at 3 y
+= y 3-4; b 1 c 0 a 1
+
+task a 3: wait; section 5; run 2; pause 1; end
+handler x 1: a
+at 9 x 16 x
+= x 9-10, x 16-17, a 17-19, a. 19-20; a 2
+
+task c 3: run 3
+task b 2: run 3
+task a 2: section 5; run 2; run 1; run 3; run 1; end
+handler x 2: c b a
+handler y 1: c a b
+at 9 y 19 x 19 y 20 x
+= y 9-10, c 10-13, b 13-16, a 16-19, x 19-23, y 23-24, a 24-28, c 28-31, b 31-34, a 34-41; c 2 b 2 a 2
+
+task a 3: wait
+task b 4: wait; section 4; end
+handler x 1: a
+handler y 2: a
+at 10 x 21 x
+= x 10-11, x 21-22; a 2 b 0
+
+task a 1: wait; wait; wait; run 3; run 2
+task d 1: run 3; run 1; section 4; run 1; run 2; end
+task b 3: wait; section 4; end
+task c 1: section 4; run 2; end
+handler x 2: c b
+handler y 1: d
+handler z 2: b c d
+at 5 z
+= z 5-7, d 7-14, c 14-16; a 0 d 1 b 1 c 1
+
+task a 2: section 5; end; section 2; end
+handler x 1: a
+handler y 1: a
+handler z 2: a
+at 2 z 5 z 8 x 21 x 23 x 24 x
+= z 2-4, z 5-7, x 8-9, x 21-22, x 23-25; a 6
+
+task a 3: run 1; wait
+task c 3: off 3
+task b 3: wait; wait; section 4; end; section 4; run 1; end
+handler x 2: a
+handler y 1: b
+handler z 1: a b
+at 3 x 6 z 12 y 17 z 21 y
+= x 3-5, a 5-6, z 6-7, y 12-13, z 17-18, a 18-19, b 19-20, y 21-22; a 3 c 0 b 4
+
+task a 3: run 1
+task b 2: section 4; pause 4; pause 3; end
+handler x 1: b a
+handler y 2: b
+at 0 y 2 y 4 y 6 x 10 y 19 x
+= y 0-6, x 6-7, a 7-8, b. 8-10, y 10-12, b. 12-19, x 19-20, b. 20-23, a 23-24, b. 24-31; a 2 b 3
+
+task a 2: run 1; section 2; off 1; end; run 1
+task b 1: run 2; run 3
+handler x 1: b a
+handler y 2: a
+at 3 x 15 y 18 x
+= x 3-4, a 4-7, b 7-12, y 15-17, a 17-18, x 18-19, a 19-24, b 24-29; a 3 b 2
+
+task d 2: section 4; run 2; end; section 2; run 3; end
+task c 2: run 2; run 2
+task a 2: section 2; end
+task b 2: run 1; run 1; run 2; run 2; section 2; end
+handler x 1: a
+at 2 x 16 x 16 x
+= x 2-3, x 16-17; d 0 c 0 a 2 b 0
+
+task b 1: run 2; section 2; end
+task d 1: section 3; run 3; end
+task c 2: run 2
+task a 2: wait; wait
+handler x 2: b d a
+handler y 2: c d a
+at 7 y 8 y 10 x 15 y 21 x
+= y 7-11, x 11-13, c 13-15, y 15-17, c 17-19, b 19-21, x 21-23, b 23-25, d 25-28; b 2 d 1 c 2 a 2
+
+task b 4: wait
+task a 2: wait
+task c 1: wait; off 3; off 1; section 4; run 1; end
+task d 2: section 2; run 2; run 1; end
+handler x 2: c d a
+handler y 1: c a b
+at 2 y 6 y 11 y 12 x 17 x
+= y 2-3, y 6-7, c 7-11, y 11-12, x 12-14, d 14-17, x 17-19, d 19-22, c 22-23; b 3 a 4 c 3 d 2
+
+task c 1: section 3; end
+task a 2: run 2; section 5; end
+task b 1: off 2; wait; off 3
+handler x 2: b a c
+handler y 2: a b
+handler z 1: c a b
+at 7 z 11 y 14 y 17 z
+= z 7-8, a 8-10, b 10-12, y 12-16, a 16-17, z 17-18, a 18-21, b 21-24; c 2 a 3 b 2
+
+task a 4: section 5; end
+handler x 2: a
+handler y 1: a
+at 8 y 24 x
+= y 8-9, x 24-26; a 2
+
+task b 3: run 1; run 1; section 3; run 2; end
+task a 4: section 5; run 3; end; wait; signal c
+task c 4: run 1; section 4; off 3; end; run 2
+handler x 1: a
+handler y 1: a c b
+at 11 y 15 y 18 x 18 y 22 y
+= y 11-12, a 12-15, y 15-16, c 16-20, x 20-21, y 21-23, c 23-25, a 25-28, c 28-34, b 34-38; b 1 a 3 c 2
+
+task a 3: run 3; run 2; section 4; run 3; end
+task c 1: run 1
+task b 3: wait; section 5; pause 4; end; off 2; wait
+task d 1: section 5; pause 5; end
+handler x 1: c d a
+handler y 2: c d b a
+handler z 1: b c
+at 4 z 5 z 6 z 21 z
+= z 4-7, b. 7-11, b 11-13, c 13-14, z 21-22, c 22-23; a 0 c 2 b 3 d 0
+
+task a 1: run 3; section 1; end
+handler x 2: a
+at 3 x 18 x
+= x 3-5, a 5-8, x 18-20, a 20-23; a 2
+
+task b 1: wait; run 1; run 1; wait
+task a 3: off 1; section 5; pause 3; pause 2; end
+handler x 2: a
+handler y 2: b a
+handler z 2: b
+at 4 x 8 y 8 z 22 z
+= x 4-6, a 6-7, a. 7-8, y 8-10, z 10-12, a. 12-14, a 14-15, a. 15-20, z 22-24, b 24-26; b 2 a 2
+
+task b 4: section 5; end
+task c 4: section 5; run 2; run 1; end
+task a 1: signal c; run 1; run 3; wait; section 4; run 2; end
+handler x 1: b c a
+handler y 1: b
+at 22 y
+= y 22-23; b 1 c 0 a 0
+
+task c 3: section 3; end; run 3; section 5; end
+task b 3: section 4; end; run 1; run 3; wait
+task a 2: section 3; signal b; end
+handler x 2: a c
+handler y 1: b
+handler z 2: b a c
+at 5 x 17 z 22 y
+= x 5-7, c 7-10, b 10-14, z 17-19, c 19-22, y 22-23, b 23-27; c 2 b 3 a 2
+
+task a 3: run 3; section 4; pause 5; run 3; end
+task b 3: run 3
+handler x 1: b a
+handler y 2: b
+handler z 1: b a
+at 6 y 14 z 16 z 16 z 20 x 20 z
+= y 6-8, b 8-11, z 14-15, a 15-16, z 16-17, a 17-19, a. 19-20, x 20-21, z 21-22, a. 22-24, a 24-30, a. 30-35, a 35-38, b 38-41; a 2 b 2
+
+task b 3: run 2; run 2
+task a 2: section 4; end
+handler x 2: a
+at 1 x 10 x 10 x 16 x 23 x
+= x 1-3, x 10-12, x 16-18, x 23-25; b 0 a 4
+
+task a 4: section 4; end; signal c; section 4; run 1; end
+task c 2: run 2; run 2
+task b 3: run 2
+handler x 1: b c a
+handler y 2: c
+at 17 y
+= y 17-19, c 19-23; a 0 c 1 b 0
+
+task d 3: section 4; run 1; end; section 5; end
+task b 1: run 2; run 2
+task c 3: run 1; section 4; end
+task a 1: section 1; run 1; signal b; end
+handler x 2: b
+handler y 1: b a
+at 8 x
+= x 8-10, b 10-14; d 0 b 1 c 0 a 0
+
+task d 1: wait; run 1
+task a 3: wait; signal d; wait; run 2
+task b 3: signal d; section 4; run 2; pause 3; end
+task c 2: section 3; end
+handler x 1: a c d b
+handler y 1: d c b
+at 2 x 7 x 13 x 18 x 22 y
+= x 2-3, b 3-5, b. 5-7, x 7-8, b 8-10, b. 10-13, x 13-14, a 14-16, b 16-18, x 18-19, b. 19-22, y 22-23, b 23-25, b. 25-28; d 1 a 4 b 4 c 1
+
+task a 1: run 1; wait; section 2; end
+task b 2: section 5; run 1; run 1; end
+handler x 1: a b
+handler y 1: a
+at 8 y
+= y 8-9, a 9-10; a 1 b 0
+
+task a 3: signal c; wait
+task c 2: wait; run 2; section 4; pause 4; end
+task b 2: section 5; end
+handler x 1: b
+at 4 x 7 x 11 x 11 x 17 x
+= x 4-5, x 7-8, x 11-12, x 17-18; a 0 c 0 b 4
+
+task b 1: off 2; run 3; run 1; run 3
+task a 4: run 3; run 2; run 2
+handler x 2: a b
+handler y 2: b
+at 18 y
+= y 18-20, b 20-29; b 1 a 0
+
+task c 3: run 3; wait; section 5; end
+task b 2: run 1; wait
+task a 4: section 5; signal c; run 2; run 3; pause 5; end
+handler x 2: c b
+handler y 2: b
+at 4 x 15 y
+= x 4-6, c 6-9, b 9-10, y 15-17; c 1 b 2 a 0
+
+task b 1: wait; run 2; section 4; pause 5; end; run 3
+task a 4: section 5; pause 3; end; run 2
+handler x 1: b a
+handler y 2: b a
+handler z 1: a
+at 11 z 14 x
+= z 11-12, a. 12-14, x 14-15, a 15-17, a. 17-20, a 20-22; b 1 a 2
+
+task b 1: run 1; signal c
+task a 1: section 2; end; section 4; signal b; pause 1; pause 5; end
+task d 3: wait; run 1; section 3; end
+task c 4: run 2; section 5; end
+handler x 2: c
+handler y 2: b c a
+at 7 x 7 y 16 x 18 x 18 x 22 x
+= x 7-9, y 9-11, c 11-15, b 15-16, x 16-20, c 20-22, x 22-24, c 24-28, a. 28-34, b 34-35, c 35-37; b 2 a 1 d 0 c 6
+
+task a 2: signal d
+task d 3: section 5; end; section 5; end
+task c 2: run 2; run 3; section 3; run 1; run 3; end
+task b 2: section 5; run 3; run 1; end
+handler x 2: b
+handler y 2: a
+at 2 x 5 y 6 x 15 x 18 x
+= x 2-4, b 4-5, y 5-7, x 7-9, b 9-15, x 15-17, b 17-18, x 18-20, b 20-24; a 1 d 1 c 0 b 3
+
+task a 3: section 4; off 3; run 2; run 1; end
+task b 4: wait; wait
+handler x 2: b a
+at 2 x 6 x 16 x 21 x
+= x 2-4, a 4-7, x 7-9, a 9-16, x 16-18, a 18-23, x 23-25, a 25-34; a 4 b 4
+
+task b 2: wait; run 2; run 3
+task a 1: signal c; section 3; end
+task c 2: section 3; end
+handler x 1: c a b
+handler y 1: a c
+handler z 2: a
+at 4 x 12 x 18 x 21 x 24 x
+= x 4-5, x 12-13, b 13-18, x 18-19, x 21-22, b 22-24, x 24-25, b 25-28; b 5 a 3 c 6
+
+task a 4: run 3; off 1; wait
+handler x 1: a
+handler y 1: a
+at 5 x 7 y 8 y 18 y 22 x 23 y
+= x 5-6, a 6-7, y 7-9, a 9-12, y 18-19, a 19-22, x 22-23, y 23-24, a 24-25; a 4
+
+task b 1: run 1
+task a 4: section 5; run 2; end; signal b
+task c 4: section 4; end; run 1
+handler x 2: a b
+handler y 2: a b c
+at 10 x 16 x 18 x 21 y
+= x 10-12, a 12-14, b 14-15, x 16-20, a 20-21, y 21-23, a 23-26, c 26-27, b 27-28; b 2 a 3 c 1
+
+task b 2: run 1; run 1; section 4; pause 4; run 3; end
+task d 1: section 2; end
+task c 2: wait; run 2
+task a 3: wait; wait; run 2
+handler x 2: c
+at 5 x
+= x 5-7; b 0 d 0 c 1 a 0
+
+task b 1: wait
+task a 2: section 2; end
+handler x 2: a b
+handler y 2: a b
+handler z 2: a b
+at 0 x 7 x 10 z 24 y
+= x 0-2, x 7-9, z 10-12, y 24-26; b 4 a 4
+
+task a 2: off 2; run 2; run 3; wait
+task b 4: section 5; end
+handler x 2: b
+handler y 1: a b
+at 10 x 14 y 23 y 24 y
+= x 10-12, y 14-15, a 15-22, y 23-25; a 2 b 4
+
+task b 2: section 3; run 3; end
+task a 1: wait; run 1; run 2; run 2; section 2; end
+task c 2: run 1
+handler x 2: b a c
+handler y 1: b c a
+at 2 y 2 y 4 y 16 y
+= y 2-3, b 3-4, y 4-5, b 5-10, c 10-11, y 16-17, b 17-20, c 20-21, a 21-26; b 3 a 2 c 2
+
+task b 2: section 4; run 2; run 3; end
+task a 1: off 3; signal b; run 3; off 1; run 3; run 1
+handler x 2: a
+handler y 2: a
+at 1 y
+= y 1-3, a 3-6, b 6-11, a 11-19; b 1 a 1
+
+task b 1: section 5; end
+task c 4: off 1; run 3; wait; off 3
+task a 4: section 4; end
+handler x 1: c
+at 5 x 9 x 10 x 15 x 15 x 17 x
+= x 5-6, c 6-9, x 9-11, c 11-15, x 15-16, c 16-17, x 17-18, c 18-24; b 0 c 4 a 0
+
+task c 4: run 2
+task a 1: signal b; wait; section 3; run 2; run 3; run 2; end
+task d 1: run 1
+task b 2: signal c
+handler x 1: a c d
+at 0 x 7 x 12 x 16 x 18 x 22 x
+= x 0-1, c 1-5, d 5-6, x 7-8, c 8-10, a 10-12, x 12-13, c 13-15, a 15-16, x 16-17, c 17-18, x 18-19, c 19-22, x 22-23, c 23-25, a 25-29, c 29-31, d 31-32; c 8 a 3 d 2 b 2
+
+task b 4: wait; run 1; off 1; wait
+task a 4: signal b
+handler x 1: a
+handler y 1: a
+at 7 x 14 y 24 x
+= x 7-8, y 14-15, b 15-17, x 24-25; b 3 a 3
+
+task b 3: section 4; run 1; signal c; end
+task c 4: section 5; run 2; pause 3; run 2; end; run 1
+task a 3: section 4; end; run 1
+handler x 1: a b c
+at 16 x 22 x 23 x
+= x 16-17, c 17-19, c. 19-22, x 22-24, c 24-29, c. 29-32, c 32-35, b 35-36, c 36-38, c. 38-41, c 41-44, a 44-45; b 1 c 3 a 1
+
+task b 1: run 2; run 1; run 3
+task a 2: off 3; wait; off 1; off 2; section 2; off 3; end
+handler x 2: a
+at 3 x 4 x 12 x 17 x 20 x 22 x
+= x 3-7, a 7-13, x 13-15, a 15-18, x 18-24, a 24-27; b 0 a 3
+
+task a 4: section 4; pause 5; run 1; run 1; pause 2; end
+task c 2: run 2; section 2; end
+task b 4: wait; off 2; run 1
+handler x 1: c
+handler y 1: a
+at 15 y 19 x 21 x
+= y 15-16, a. 16-19, x 19-20, a. 20-21, x 21-22, a 22-24, a. 24-26, c 26-28; a 1 c 1 b 0
+
+task b 4: wait; run 2; wait
+task a 1: section 1; end
+handler x 1: a b
+handler y 2: a b
+at 0 x 9 x 13 x 14 x
+= x 0-1, x 9-10, b 10-12, x 13-15; b 4 a 3
+
+task a 3: off 2; signal b; section 4; end
+task c 4: run 2; run 2
+task b 3: run 3; wait; run 2; section 5; end
+handler x 2: b
+handler y 2: a b c
+at 0 y 2 y 9 x 15 x 19 x 24 x
+= y 0-4, c 4-9, x 9-11, c 11-14, a 14-16, x 16-18, b 18-19, x 19-21, b 21-24, x 24-26, b 26-30; a 1 c 2 b 3
+
+task b 2: section 4; run 3; run 3; end
+task c 2: section 2; off 2; pause 3; end
+task a 1: wait; section 1; run 2; signal b; run 1; end
+handler x 2: b
+handler y 1: b a c
+at 5 y 14 x
+= y 5-6, b 6-12, c 12-14, x 14-16, c. 16-19, b 19-25; b 2 c 1 a 1
+
+task a 4: run 3; run 2
+task b 2: run 3
+task c 3: wait; run 2
+handler x 1: b a
+handler y 1: b c
+handler z 2: c
+at 19 z
+= z 19-21; a 0 b 0 c 1
+
+task a 4: section 5; end
+task b 2: off 2; section 4; pause 2; off 1; run 2; end
+handler x 2: b a
+handler y 1: b
+at 1 y 8 x 11 x 16 x
+= y 1-2, b 2-4, b. 4-6, b 6-8, x 8-10, b 10-11, x 11-13, b 13-15, b. 15-16, x 16-18, b 18-23, b. 23-25, b 25-28; a 2 b 3
+
+task a 1: run 3; section 2; end; run 1; section 1; run 1; end
+handler x 2: a
+handler y 2: a
+handler z 2: a
+at 11 y 14 x 19 z
+= y 11-13, a 13-14, x 14-16, a 16-19, z 19-21, a 21-27; a 2
+
+task c 2: run 3; run 3
+task d 4: section 5; end; section 4; end
+task a 1: wait; run 3; wait; signal b
+task b 1: section 2; run 1; run 3; pause 1; end
+handler x 1: a c d
+handler y 2: a c d
+at 9 y 10 x 12 y 16 x 19 y
+= y 9-11, x 11-12, y 12-14, c 14-16, x 16-17, c 17-19, y 19-21, c 21-29; c 2 d 4 a 1 b 0
+
+task b 1: wait; section 2; run 3; end
+task a 1: run 1; section 3; end
+task c 2: run 2; run 1; run 3; off 2
+handler x 1: c a
+handler y 2: a
+at 8 y 15 y 20 x 20 y 23 y
+= y 8-10, a 10-11, y 15-17, a 17-18, x 20-21, y 21-25, c 25-33, a 33-34; b 0 a 3 c 1
+
+task b 1: run 3
+task a 3: run 3; run 2
+handler x 1: b
+handler y 1: b
+handler z 1: a
+at 2 z 8 x 8 z 17 x 24 x
+= z 2-3, a 3-8, x 8-9, z 9-10, a 10-15, b 15-17, x 17-18, b 18-22, x 24-25, b 25-28; b 3 a 2
+
+task a 2: section 3; run 2; end; off 3; section 3; end
+task d 3: wait; wait
+task c 3: section 3; run 1; end
+task b 2: signal c; off 1
+handler x 2: a c d
+handler y 2: a
+handler z 2: b d c
+at 13 z 14 z 19 x 24 z
+= z 13-17, c 17-19, x 19-21, c 21-22, b 22-23, a 23-24, z 24-26, a 26-27, c 27-28, a 28-31, c 31-32, b 32-33; a 1 d 4 c 5 b 2
+
+task a 2: run 3; run 2; section 2; pause 5; end
+handler x 1: a
+at 11 x
+= x 11-12, a 12-17, a. 17-22; a 1
+
+task a 2: run 1; section 4; run 3; end
+handler x 1: a
+handler y 2: a
+at 7 x 14 x 15 y 18 y 19 y 22 y
+= x 7-8, a 8-12, x 14-15, y 15-17, a 17-18, y 18-24, a 24-31; a 3
+
+task a 1: wait
+handler x 1: a
+handler y 1: a
+handler z 1: a
+at 2 x 22 x
+= x 2-3, x 22-23; a 2
+
+task c 4: section 4; run 3; end; section 4; end
+task b 1: section 5; end
+task a 1: run 1
+handler x 2: c
+handler y 1: a
+handler z 1: a b
+at 14 y 17 x
+= y 14-15, a 15-16, x 17-19, c 19-22; c 1 b 0 a 1
+
+task d 1: wait; wait; section 3; end
+task a 1: section 2; end
+task b 2: run 2
+task c 2: section 4; run 3; run 1; off 3; run 1; end
+handler x 1: b d
+handler y 2: c a d
+handler z 2: c d a b
+at 8 z 13 y 22 z 23 x
+= z 8-10, b 10-12, c 12-13, y 13-15, c 15-22, z 22-24, x 24-25, b 25-27, c 27-35; d 1 a 1 b 2 c 2
+
+task b 1: section 4; end
+task a 3: section 3; run 1; run 2; off 1; end
+handler x 2: a
+handler y 2: b
+at 3 x 24 y
+= x 3-5, a 5-9, y 24-26; b 1 a 1
+
+task a 3: run 1; off 1; section 5; run 3; end
+handler x 2: a
+handler y 2: a
+at 5 x 6 x 7 y 19 x
+= x 5-9, y 9-11, a 11-19, x 19-21, a 21-28; a 3
+
+task b 4: section 5; end
+task c 1: section 5; end; run 3
+task a 1: wait; signal b; wait; run 3; run 2; wait
+handler x 2: c
+handler y 2: a
+at 2 y 2 y 16 y 20 y 24 y
+= y 2-4, y 16-18, y 20-22, a 22-24, y 24-26, a 26-29; b 1 c 0 a 4
+
+task a 3: run 1; wait; section 3; end
+task b 2: run 3; run 3; section 3; off 2; run 3; end
+handler x 1: a b
+at 0 x 21 x
+= x 0-1, a 1-2, b 2-13, x 21-22, b 22-33; a 2 b 2
+
+task a 4: section 5; end; run 1; section 4; end; run 1
+handler x 2: a
+at 22 x 24 x
+= x 22-26, a 26-30; a 2
+
+task a 2: run 3; wait; run 3; signal c
+task b 1: section 1; end
+task c 1: run 1
+handler x 1: b a
+handler y 2: a
+at 0 y
+= y 0-2, a 2-5; a 1 b 0 c 0
+
+task b 1: run 1; wait; off 3; off 1
+task a 2: wait; run 1; off 3
+task c 4: section 4; end
+handler x 2: c b
+handler y 2: b a c
+handler z 2: c a b
+at 21 z 22 z
+= z 21-25, b 25-26; b 1 a 1 c 2
+
+task a 3: run 3; run 3; off 1
+task b 2: run 1; section 4; end
+task c 1: run 2; section 5; run 1; end
+handler x 2: a b c
+handler y 2: a c
+at 8 x
+= x 8-10, a 10-17, b 17-18, c 18-21; a 1 b 1 c 1
+
+task b 4: wait; run 2; section 5; end
+task a 2: run 1; run 1; section 2; end
+handler x 2: a b
+at 14 x
+= x 14-16, a 16-18; b 1 a 1
+
+task a 2: off 1; section 3; signal b; end
+task c 3: run 3
+task b 4: run 3; run 2; run 2; section 4; run 3; pause 5; end
+handler x 1: a c
+at 0 x 17 x
+= x 0-1, c 1-4, a 4-5, b 5-15, b. 15-17, x 17-18, b. 18-20, c 20-23, a 23-24, b 24-34, b. 34-39; a 2 c 2 b 2
+
+task c 1: run 3
+task a 2: wait; run 2; run 1; off 2; section 2; end
+task b 3: run 3; section 5; end
+task d 2: run 2; run 3; run 3; section 5; end
+handler x 2: b c
+handler y 1: d a b c
+at 23 y
+= y 23-24, b 24-27, d 27-35, c 35-38; c 1 a 1 b 1 d 1
+
+task a 3: off 3; off 1; run 2; section 3; end; run 1
+task b 2: run 2; run 1; run 3; section 4; end
+handler x 2: b a
+handler y 2: a
+handler z 2: a
+at 3 z 7 x 21 y
+= z 3-5, a 5-8, x 8-10, a 10-21, y 21-23, a 23-30, b 30-36; a 3 b 1
+
+task d 1: run 2; wait; run 3; wait; run 1
+task a 3: signal d; run 1; section 3; off 3; end; run 1
+task c 3: run 2
+task b 2: run 1; run 2; run 2
+handler x 1: c d b a
+handler y 2: a d b
+at 4 x 6 y 9 y 24 y
+= x 4-5, a 5-6, y 6-8, a 8-11, y 11-13, a 13-19, c 19-21, b 21-24, y 24-26, a 26-31, b 31-38, d 38-40; d 1 a 3 c 1 b 2
+
+task a 4: off 1; run 1; wait; section 4; end
+task b 2: run 3
+handler x 2: a b
+handler y 1: b
+at 11 y 14 y 17 x 23 x
+= y 11-12, b 12-14, y 14-15, b 15-17, x 17-19, a 19-21, b 21-23, x 23-25, b 25-28; a 2 b 3
+
+task a 4: section 5; run 2; end; section 5; end
+handler x 1: a
+handler y 2: a
+at 0 y 5 x 14 y 15 y 18 x 21 y
+= y 0-2, a 2-4, x 5-6, a 6-8, y 14-18, x 18-19, a 19-21, y 21-23, a 23-25; a 4
+
+task a 4: section 5; end
+handler x 2: a
+handler y 1: a
+at 2 x 6 x 6 y 11 x 17 y
+= x 2-4, x 6-8, y 8-9, x 11-13, y 17-18; a 5
+
+task a 3: run 1
+task b 2: run 1; section 2; end; run 2; wait
+handler x 1: a b
+at 3 x 5 x 7 x 10 x 18 x
+= x 3-4, a 4-5, x 5-6, a 6-7, x 7-8, a 8-9, b 9-10, x 10-11, a 11-12, b 12-14, x 18-19, a 19-20, b 20-23; a 5 b 3
+
+task a 4: run 1
+task c 2: off 3; off 1; run 1
+task b 4: section 5; run 1; off 1; end
+handler x 1: b c a
+handler y 1: c
+handler z 1: a c
+at 11 y 17 x 20 y
+= y 11-12, c 12-17, x 17-18, a 18-19, b 19-20, y 20-21, b 21-22, c 22-27; a 1 c 2 b 1
+
+task b 3: section 3; end
+task d 3: run 1; section 3; end
+task a 1: run 3; section 1; run 3; run 1; run 2; end
+task c 2: wait; off 1; run 3; section 4; end
+handler x 1: b a d c
+handler y 2: b d c
+at 5 x 6 x 9 x 16 y 22 x
+= x 5-7, d 7-8, a 8-9, x 9-10, d 10-11, c 11-15, a 15-16, y 16-18, d 18-19, a 19-22, x 22-23, d 23-24, c 24-28, a 28-41; b 5 d 4 a 2 c 4
+
+task a 2: wait; section 2; run 2; end; run 2
+task b 3: wait; section 4; end
+handler x 1: a b
+at 9 x 10 x 15 x 23 x
+= x 9-11, x 15-16, a 16-20, x 23-24; a 3 b 4
+
+task b 1: section 3; end; off 2; wait; run 2
+task a 4: run 3; run 3; signal b
+handler x 1: a
+handler y 2: b a
+at 2 y 5 y 6 y 18 y 24 y
+= y 2-4, a 4-5, y 5-9, a 9-18, y 18-20, a 20-24, y 24-26, a 26-36, b 36-38; b 1 a 4
+
+task a 4: wait; off 2; run 1; section 5; end
+handler x 2: a
+handler y 2: a
+handler z 1: a
+at 0 x 3 x 6 y 15 x 16 z 19 x
+= x 0-2, x 3-5, a 5-7, y 7-9, a 9-10, x 15-17, z 17-18, a 18-20, x 20-22, a 22-23; a 5
+
+task a 3: run 3; run 3; wait; run 3
+task c 1: wait; run 2; run 3; wait; wait
+task b 2: section 3; end; off 2; section 3; run 2; end
+task d 3: run 1; run 3; run 2
+handler x 1: d c b
+handler y 2: a b c
+at 11 y 24 x 24 y
+= y 11-13, a 13-19, b 19-23, x 24-25, y 25-27, d 27-33, a 33-36, b 36-40, c 40-45; a 2 c 2 b 2 d 1
+
+task b 4: run 2
+task a 1: wait; run 2; off 1
+handler x 2: a b
+at 5 x 10 x 12 x 15 x 23 x
+= x 5-7, b 7-9, x 10-14, b 14-15, x 15-17, b 17-20, a 20-23, x 23-25, b 25-27; b 4 a 3
+
+task a 2: run 1; section 3; end
+handler x 2: a
+handler y 1: a
+handler z 1: a
+at 8 x 10 y 14 z 18 y 22 z 23 z
+= x 8-10, y 10-11, a 11-13, z 14-15, a 15-16, y 18-19, a 19-20, z 22-24, a 24-26; a 6
+
+task b 4: wait; run 2; section 4; off 2; end
+task c 3: section 5; end
+task a 3: run 2; run 2; run 1; signal b; run 2
+handler x 2: b a c
+handler y 2: a b c
+at 6 x 12 y 12 y 19 y 19 y 23 y
+= x 6-8, a 8-12, y 12-14, b 14-18, a 18-19, y 19-21, b 21-23, y 23-25, b 25-27, a 27-34, b 34-38, a 38-40; b 6 c 2 a 2
+
+task a 3: wait; off 1
+task b 3: section 5; pause 3; end
+handler x 1: a
+handler y 2: b a
+at 6 y 6 y 15 y 20 y
+= y 6-8, b. 8-11, y 15-17, a 17-18, b. 18-20, y 20-22, b. 22-25; a 3 b 3
+
+task b 3: wait; run 3; wait; run 3; section 4; end
+task a 1: run 1; off 2; signal b; run 1; run 3
+handler x 2: a b
+at 1 x 3 x 13 x 16 x 17 x 24 x
+= x 1-5, b 5-8, a 8-11, b 11-13, x 13-15, b 15-16, x 16-20, a 20-24, x 24-26, b 26-29, a 29-32, b 32-35, a 35-39; b 6 a 2
+
+task a 1: section 2; run 1; end; run 3; off 1
+handler x 2: a
+at 3 x 14 x 19 x
+= x 3-5, a 5-10, x 14-16, a 16-19, x 19-21, a 21-28; a 3
+
+task a 1: off 2; wait; off 2
+task b 4: wait; wait; wait; section 4; run 1; pause 1; end
+handler x 2: a b
+handler y 2: a b
+at 11 x 15 x 15 y 20 x
+= x 11-13, a 13-15, x 15-17, y 17-19, a 19-21, x 21-23, b 23-24, b. 24-25, a 25-27; a 3 b 4
+
+task a 3: section 4; run 1; pause 3; end
+task b 3: section 4; run 2; end
+task c 2: run 1
+handler x 2: a c b
+handler y 1: a c b
+at 0 y 5 x 9 y 23 y
+= y 0-1, a 1-2, a. 2-5, x 5-7, a 7-8, a. 8-9, y 9-10, a. 10-11, a 11-12, a. 12-15, b 15-17, c 17-18, y 23-24, a 24-25, a. 25-28, b 28-30, c 30-31; a 4 b 2 c 2
+
+task b 3: run 3; section 5; pause 1; pause 4; end
+task a 2: run 2; signal b; run 3; run 3; run 3
+handler x 2: b a
+handler y 1: a b
+at 3 x 19 x
+= x 3-5, b 5-8, b. 8-13, a 13-15, b 15-18, b. 18-19, x 19-21, b. 21-25, b 25-28, b. 28-33, a 33-44, b 44-47, b. 47-52, a 52-61; b 4 a 2
+
+task a 2: run 1; off 1; run 1; run 3; off 1
+task b 4: run 2; section 5; end
+task c 2: run 3; run 2; wait; off 1
+handler x 1: b
+handler y 1: a c b
+handler z 2: b
+at 7 x 8 y 13 y 23 y 24 z
+= x 7-8, y 8-9, b 9-13, y 13-14, b 14-16, a 16-23, y 23-24, z 24-26, b 26-30, a 30-37, c 37-42; a 2 b 5 c 1
+
+task a 2: off 2; section 2; off 3; end; run 1
+handler x 2: a
+handler y 2: a
+at 1 y 2 x 17 x
+= y 1-3, x 3-5, a 5-17, x 17-19, a 19-25; a 3
+
+task b 4: run 1; section 5; off 3; end
+task a 3: section 3; end
+task c 3: wait; off 2; off 2; wait
+handler x 2: a c b
+handler y 2: a b
+handler z 2: b
+at 1 x 3 x 20 y 21 z
+= x 1-5, b 5-13, y 20-22, z 22-24, b 24-32; b 4 a 2 c 1
+
+task a 1: section 1; end; wait; run 2; run 3
+handler x 2: a
+handler y 1: a
+at 3 y 8 x 20 x 22 y
+= y 3-4, x 8-10, a 10-15, x 20-22, y 22-23, a 23-28; a 4
+
+task c 2: wait
+task b 2: wait; off 1
+task a 3: wait; run 2; run 2
+handler x 2: a b
+at 16 x 21 x
+= x 16-18, x 21-23, a 23-27, b 27-28; c 0 b 2 a 2
+
+task d 1: section 2; end
+task b 2: run 2
+task c 4: wait; wait; section 4; run 1; run 3; run 3; end
+task a 2: run 2; wait; signal c; section 3; end; section 2; end
+handler x 1: b c
+handler y 2: d b a
+at 17 x 18 x
+= x 17-19, b 19-21; d 0 b 1 c 2 a 0
+
+task a 1: section 3; end
+handler x 2: a
+handler y 1: a
+at 12 y 14 y 17 x
+= y 12-13, y 14-15, x 17-19; a 3
+
+task a 1: wait; wait
+task b 3: wait
+handler x 2: a b
+handler y 1: b
+handler z 1: b
+at 3 y 6 z 12 y 14 y 18 y 24 x
+= y 3-4, z 6-7, y 12-13, y 14-15, y 18-19, x 24-26; a 1 b 6
+
+task b 3: wait; section 4; run 3; pause 3; end
+task c 1: run 3
+task a 4: section 4; end
+handler x 1: c a
+handler y 1: c b
+at 4 x 14 y 21 x
+= x 4-5, c 5-8, y 14-15, c 15-18, x 21-22, c 22-25; b 1 c 3 a 2
+
+task d 2: wait; run 1; run 1; wait; run 2
+task c 2: run 2; run 1
+task b 3: signal d; wait
+task a 2: off 1
+handler x 2: c b
+at 9 x
+= x 9-11, c 11-14; d 1 c 1 b 1 a 0
+
+task a 4: section 5; end
+handler x 1: a
+handler y 2: a
+at 7 y 10 x 11 y 13 x 16 x 19 y
+= y 7-9, x 10-11, y 11-13, x 13-14, x 16-17, y 19-21; a 5
+
+task a 4: off 1; section 5; run 2; run 2; end
+handler x 1: a
+handler y 2: a
+at 20 y
+= y 20-22, a 22-27; a 1
+
+task a 3: wait
+handler x 1: a
+handler y 1: a
+handler z 1: a
+at 0 y 9 z 13 y 19 z 21 x 21 y
+= y 0-1, z 9-10, y 13-14, z 19-20, x 21-22, y 22-23; a 6
+
+task a 4: section 4; end; run 3; section 5; off 1; run 1; end
+handler x 1: a
+at 1 x 6 x 14 x 20 x 21 x
+= x 1-2, a 2-6, x 6-7, a 7-13, x 14-15, a 15-20, x 20-22, a 22-27; a 4
+
+task b 1: wait; wait; section 4; end
+task a 2: run 2
+handler x 2: b
+handler y 1: a b
+handler z 1: b
+at 7 z 8 x 10 x 14 z
+= z 7-8, x 8-12, z 14-15; b 3 a 0
+
+task a 3: run 3
+task b 4: section 5; end
+handler x 2: a
+handler y 2: a
+at 1 y 3 y 11 y 13 x 16 y 18 x
+= y 1-5, a 5-11, y 11-13, x 13-15, a 15-16, y 16-18, x 18-20, a 20-25; a 4 b 0
+
+task a 2: wait
+handler x 2: a
+handler y 2: a
+at 0 x
+= x 0-2; a 1
+
+task a 1: wait; signal c; run 3; run 3
+task b 3: run 3
+task c 4: run 2; section 4; end
+handler x 2: b c
+handler y 1: c b a
+at 11 x 15 x 23 x 23 y 23 y
+= x 11-13, c 13-15, x 15-17, c 17-19, b 19-22, x 23-25, y 25-26, c 26-30, b 30-33; a 1 b 2 c 4
+
+task a 1: section 1; end
+task b 1: section 1; run 2; pause 3; pause 2; end
+handler x 2: a b
+handler y 2: b a
+at 13 x 23 x
+= x 13-15, b 15-17, b. 17-22, x 23-25, b 25-27, b. 27-32; a 2 b 2
+
+task a 2: off 3; run 3; run 3; section 4; end
+task b 1: section 3; run 1; end; run 1
+handler x 2: a b
+handler y 2: a
+at 0 x 0 y 5 y 23 y
+= x 0-2, y 2-4, a 4-7, y 7-9, a 9-23, y 23-25, a 25-35, b 35-37; a 3 b 1
+
+task b 1: run 3; run 3; section 1; off 1; run 1; end
+task a 4: wait; section 5; run 1; signal b; run 3; end
+handler x 2: b a
+handler y 2: a b
+at 3 y 5 y 10 x 12 y
+= y 3-7, a 7-10, x 10-12, y 12-14, a 14-15, b 15-23; b 1 a 3
+
+task a 2: off 1; run 2; run 1; signal b; run 1
+task b 4: wait; section 5; end
+handler x 2: a b
+at 4 x 9 x 10 x 19 x 20 x 21 x
+= x 4-6, a 6-9, x 9-13, a 13-19, x 19-23, a 23-29; a 3 b 8
+
+task a 4: wait
+task b 3: run 2; wait; run 1; section 4; run 3; end
+task c 4: wait; section 4; run 3; off 3; end
+handler x 1: a c b
+handler y 1: a b c
+at 3 x 5 x 11 x 15 x 22 x 22 y
+= x 3-4, b 4-5, x 5-6, c 6-12, x 12-13, b 13-15, x 15-16, c 16-22, x 22-23, y 23-24, b 24-29; a 5 b 3 c 5
+
+task a 1: signal b
+task b 2: section 5; end
+handler x 2: b
+handler y 2: a
+handler z 2: b a
+at 4 y 4 z 6 z 19 y 22 x
+= y 4-6, z 6-8, y 19-21, x 22-24; a 3 b 5
+
+task b 4: wait
+task c 4: wait; run 2; wait
+task a 3: section 4; end
+handler x 1: b c a
+at 1 x 4 x 7 x 15 x
+= x 1-2, x 4-5, c 5-7, x 7-8, x 15-16; b 4 c 4 a 3
+
+task c 4: run 3; run 3; run 3; section 4; end
+task b 3: wait; run 3; off 1; section 5; run 3; end
+task a 3: run 3; section 5; end
+handler x 2: b
+at 12 x 13 x 21 x
+= x 12-16, b 16-21, x 21-23, b 23-25; c 0 b 3 a 0
+
+task c 3: run 2
+task a 2: section 2; pause 2; run 3; end
+task b 1: wait; off 3; wait; wait
+handler x 2: c b
+handler y 2: c
+at 17 x
+= x 17-19, c 19-21; c 1 a 0 b 1
+
+task a 4: section 4; run 2; end
+handler x 2: a
+handler y 2: a
+at 0 y 13 y 17 y 22 y 23 y
+= y 0-2, a 2-4, y 13-15, a 15-17, y 17-19, a 19-21, y 22-26, a 26-30; a 5
+
+task a 3: wait
+task b 3: off 3; off 1
+handler x 1: a
+handler y 2: b
+handler z 2: b
+at 3 x 10 z 11 x 15 y 23 y
+= x 3-4, z 10-12, x 12-13, b 13-16, y 16-18, b 18-23, y 23-25, b 25-29; a 2 b 3
+
+task a 4: section 4; run 3; end; run 1; section 4; end
+handler x 2: a
+handler y 2: a
+handler z 2: a
+at 23 x
+= x 23-25, a 25-29; a 1
+
+task a 3: signal b; section 3; end; wait; section 4; end
+task b 2: section 2; end
+task c 4: section 4; run 1; run 2; end
+handler x 1: b c
+handler y 2: b a c
+at 0 x 20 y 23 y
+= x 0-1, c 1-4, y 20-22, c 22-23, y 23-25, c 25-30; a 1 b 2 c 3
+
+task a 2: signal b; section 2; pause 1; end; section 2; end
+task b 1: section 1; end
+handler x 2: a
+handler y 2: a
+handler z 2: a b
+at 2 y 7 y
+= y 2-4, a. 4-5, y 7-9, a. 9-10; a 2 b 2
+
+task a 3: run 2
+task b 1: off 1
+task d 3: off 1
+task c 2: wait; section 4; run 3; end
+handler x 2: a d c b
+handler y 2: c a
+handler z 2: a
+at 5 x 7 y
+= x 5-7, y 7-9, a 9-13, d 13-14, b 14-15; a 2 b 1 d 1 c 1
+
+task a 1: run 2; off 3; run 3
+task b 3: run 2
+handler x 1: b
+handler y 1: b
+at 12 y
+= y 12-13, b 13-15; a 0 b 1
+
+task b 3: run 2; run 2; wait
+task a 3: run 2
+handler x 2: a
+handler y 1: a
+at 18 y 19 x
+= y 18-19, x 19-21, a 21-25; b 0 a 2
+
+task a 2: wait; off 2; wait; section 5; run 3; run 2; end
+task b 3: section 3; end
+handler x 2: b a
+handler y 1: a b
+handler z 2: b a
+at 2 y 8 z
+= y 2-3, z 8-10, a 10-12; a 2 b 2
+
+task b 4: run 1; signal c; section 4; off 1; end
+task c 1: run 2; run 3; section 3; end
+task a 1: run 2; wait; wait; run 2; section 3; end
+handler x 2: a
+handler y 2: a
+at 2 y 6 y 9 y 13 x 14 y
+= y 2-4, a 4-6, y 6-8, y 9-11, a 11-13, x 13-15, y 15-17, a 17-19; b 0 c 0 a 4
+
+task c 1: wait; run 3
+task a 1: section 1; end
+task b 3: run 1
+handler x 1: a b c
+handler y 1: a c b
+at 5 x 10 x
+= x 5-6, b 6-7, x 10-11, b 11-12, c 12-15; c 2 a 2 b 2
+
+task b 4: section 4; run 3; end; run 3; run 1
+task c 4: run 2; run 1; run 3; section 4; end
+task a 1: run 1; run 1; signal b; run 1
+handler x 2: b a c
+handler y 2: c
+at 1 y 4 y 8 x 21 x 24 x
+= y 1-3, c 3-4, y 4-6, c 6-8, x 8-10, c 10-13, b 13-20, c 20-21, x 21-23, c 23-24, x 24-26, c 26-30, b 30-37, c 37-43, a 43-45, b 45-52, a 52-53; b 3 c 3 a 1
+
+task a 2: section 2; end; wait
+handler x 2: a
+handler y 2: a
+handler z 1: a
+at 4 z 8 y 12 y 12 y 17 x 24 y
+= z 4-5, y 8-10, y 12-14, x 17-19, y 24-26; a 5
+
+task a 3: run 1
+task b 4: run 1
+handler x 1: a b
+at 1 x 5 x 9 x 16 x 19 x 19 x
+= x 1-2, b 2-3, a 3-4, x 5-6, b 6-7, a 7-8, x 9-10, b 10-11, a 11-12, x 16-17, b 17-18, a 18-19, x 19-20, b 20-21, a 21-22; a 5 b 5
+
+task c 2: run 3; section 5; end
+task b 4: wait; run 2; wait
+task a 1: wait; run 1; run 1
+handler x 1: c b a
+handler y 1: a
+at 1 x 7 x 10 y 17 y
+= x 1-2, c 2-5, x 7-8, b 8-10, y 10-11, c 11-14, a 14-16, y 17-18; c 2 b 2 a 3
+
+task b 3: run 2; wait; off 1; section 4; end
+task a 3: section 5; end; run 2; off 2; wait
+task d 1: run 1; run 2; section 3; run 3; end
+task c 3: run 1
+handler x 1: c b
+handler y 1: b d
+at 0 x 14 y
+= x 0-1, b 1-3, c 3-4, y 14-15, b 15-16, d 16-22; b 2 a 0 d 1 c 1
+
+task a 2: off 1; signal c; section 3; end
+task c 3: run 3; run 2; run 2; run 2
+task b 4: section 4; off 1; run 1; end
+handler x 2: b
+handler y 1: b c
+at 3 x 9 y 11 x 12 x 14 y 20 y
+= x 3-5, b 5-7, y 9-10, b 10-11, x 11-15, y 15-16, b 16-19, c 19-20, y 20-21, b 21-23, c 23-40; a 0 c 2 b 4
+
+task b 1: run 2
+task a 3: section 3; end
+handler x 2: a b
+handler y 2: a
+at 1 y 2 x 7 x 15 x 18 x
+= y 1-3, x 3-5, b 5-7, x 7-9, b 9-11, x 15-17, b 17-18, x 18-20, b 20-23; b 4 a 5
+
+task b 2: run 1; section 5; run 2; end
+task a 1: off 1
+handler x 2: a
+handler y 1: b a
+at 5 y
+= y 5-6, b 6-9, a 9-10; b 1 a 1
+
+task a 3: run 2; section 5; end; section 3; end
+handler x 2: a
+handler y 2: a
+handler z 1: a
+at 2 x 17 y 19 z 22 x
+= x 2-4, a 4-6, y 17-19, z 19-20, a 20-22, x 22-24, a 24-26; a 3
+
+task a 4: section 5; end
+handler x 1: a
+handler y 1: a
+at 1 x 1 y 14 x 18 x 18 y 22 y
+= x 1-2, y 2-3, x 14-15, x 18-19, y 19-20, y 22-23; a 6
+
+task a 1: section 5; end; wait
+task b 4: wait; wait; run 3; wait
+handler x 2: a
+at 6 x 7 x 7 x 9 x 20 x
+= x 6-12, x 20-22; a 3 b 0
+
+task a 4: signal b
+task b 1: section 2; end
+task c 1: section 2; end
+handler x 2: a
+handler y 2: a
+at 16 x
+= x 16-18; a 1 b 1 c 0
+
+task b 3: wait; signal c; run 2; wait
+task c 2: run 2; wait
+task a 1: run 3; section 2; end; off 2; wait; off 2
+handler x 1: c b a
+at 5 x 8 x 11 x 12 x 14 x 14 x
+= x 5-6, c 6-8, x 8-9, b 9-11, x 11-13, a 13-14, x 14-15, c 15-17, a 17-23; b 4 c 3 a 2
+
+task a 4: run 1; off 1; section 5; pause 3; off 3; end
+handler x 2: a
+handler y 2: a
+handler z 1: a
+at 1 y
+= y 1-3, a 3-5, a. 5-8, a 8-11; a 1
+
+task b 3: section 3; end; signal c
+task a 1: run 2; run 3; wait; run 3; run 1
+task c 1: wait; run 1
+handler x 1: b
+at 2 x 10 x
+= x 2-3, x 10-11, c 11-12; b 2 a 0 c 2
+
+task a 4: section 4; end
+task b 3: run 2; section 3; end
+handler x 1: a
+handler y 1: b a
+handler z 2: b
+at 9 z 10 z 19 z 23 z
+= z 9-13, b 13-17, z 19-21, b 21-23, z 23-25, b 25-27; a 0 b 4
+
+task a 2: off 1; run 2; signal b; section 3; end
+task c 3: run 1; wait; wait; wait
+task b 1: section 1; run 3; end
+handler x 2: a b c
+handler y 2: c
+at 4 x 16 x
+= x 4-6, c 6-7, a 7-10, b 10-13, x 16-18, a 18-21, b 21-24; a 2 c 2 b 2
+
+task b 2: run 2; section 4; end
+task c 2: section 5; run 3; off 3; end
+task a 2: signal c; section 4; run 2; end
+handler x 1: b c
+handler y 1: c a
+handler z 2: b c
+at 8 y
+= y 8-9, c 9-15, a 15-17, c 17-23; b 0 c 2 a 1
+
+task a 4: signal c; wait; run 1
+task b 4: signal c; run 3; run 1
+task c 4: wait; run 2; section 5; run 3; end
+handler x 2: c
+handler y 1: b c a
+handler z 2: c a
+at 1 x 2 y 3 y 6 x
+= x 1-3, y 3-4, b 4-6, x 6-8, b 8-10, c 10-15; a 1 b 1 c 2
+
+task a 1: run 1
+handler x 1: a
+handler y 1: a
+at 14 x 16 x 17 y
+= x 14-15, a 15-16, x 16-17, y 17-18, a 18-19; a 2
+
+task a 3: section 5; run 3; end
+task b 3: run 2; section 5; run 1; end
+handler x 1: a b
+handler y 1: a
+handler z 1: a b
+at 23 y
+= y 23-24, a 24-27; a 1 b 0
+
+task b 2: section 5; run 3; off 2; run 1; pause 3; end
+task c 3: off 2; off 2; section 5; pause 5; end
+task a 4: run 3; off 2; wait; run 3; run 1; section 5; end
+handler x 1: a c
+handler y 2: b a c
+at 3 x 8 x 15 x 15 x 16 x 21 x
+= x 3-4, a 4-9, x 9-10, a 10-14, c 14-16, x 16-17, a 17-22, x 22-23, a 23-27, c 27-29, c. 29-34, c 34-38, c. 38-43; b 0 c 2 a 4
+
+task c 2: section 2; run 2; run 3; run 2; end
+task b 1: wait
+task a 4: run 1; wait
+handler x 2: c a b
+handler y 1: a b
+handler z 1: a c b
+at 2 z 6 x
+= z 2-3, a 3-4, c 4-6, x 6-8, c 8-20; c 2 b 1 a 2
+
+task a 4: run 1; section 5; end
+task c 4: run 3; run 2; run 3; run 2; section 5; end
+task b 3: section 4; end
+handler x 2: c a b
+handler y 1: b
+handler z 2: a c
+at 1 x 2 x 14 x 18 y 19 y 21 x
+= x 1-5, a 5-7, c 7-14, x 14-16, c 16-18, y 18-20, c 20-21, x 21-23, a 23-24, c 24-34; a 3 c 2 b 1
+
+task a 1: run 1
+task b 1: section 5; end
+handler x 1: a
+at 3 x 13 x 16 x 17 x
+= x 3-4, a 4-5, x 13-14, a 14-15, x 16-18, a 18-20; a 4 b 0
+
+task b 2: run 3; run 2; wait
+task a 3: wait; wait; wait
+handler x 1: b a
+handler y 1: a b
+at 0 y 7 y 8 x 21 y 22 y
+= y 0-1, b 1-6, y 7-8, x 8-9, y 21-23, b 23-28; b 3 a 5
+
+task c 4: run 3
+task a 2: run 1
+task b 1: run 1; section 1; signal c; end
+handler x 1: a b c
+handler y 2: c a
+at 13 x
+= x 13-14, c 14-17, a 17-18, b 18-19, c 19-22; c 2 a 1 b 1
+
+task c 1: wait; run 1; section 5; run 2; pause 2; end
+task b 1: run 1
+task a 1: off 3; section 1; run 2; end; run 3
+handler x 1: b a c
+at 5 x 11 x
+= x 5-6, b 6-7, a 7-11, x 11-12, a 12-16, c 16-19, c. 19-21, b 21-22, a 22-30; c 2 b 2 a 2
+
+task a 4: run 1; run 1; section 4; run 2; end
+handler x 1: a
+handler y 1: a
+at 0 y 4 y
+= y 0-1, a 1-4, y 4-5, a 5-10; a 2
+
+task b 1: run 2; section 1; run 2; run 3; end
+task a 2: wait; wait; run 2; section 3; end; run 2
+handler x 2: a b
+at 0 x 3 x
+= x 0-2, b 2-3, x 3-5, b 5-18; b 2 a 2
+
+task a 2: section 2; pause 1; run 1; run 1; run 1; end
+handler x 2: a
+handler y 1: a
+at 8 y 14 y 15 y 24 y
+= y 8-9, a. 9-10, a 10-13, y 14-16, a. 16-17, a 17-20, a. 20-21, a 21-24, y 24-25, a. 25-26, a 26-29; a 4
+
+task b 4: off 3; run 2; run 3; run 3; off 1
+task a 1: wait; signal b; off 1; section 2; off 2; run 1; end
+handler x 1: b
+handler y 2: b
+at 7 x 8 x 9 y
+= x 7-9, y 9-11, b 11-35; b 2 a 0
+
+task a 3: section 5; pause 1; run 1; run 1; run 1; end
+task b 1: wait; run 3; run 1
+task c 2: run 3; wait
+handler x 2: c
+at 1 x 5 x 6 x 16 x
+= x 1-3, c 3-5, x 5-9, c 9-10, x 16-18, c 18-21; a 0 b 0 c 3
+
+task b 2: off 2; run 1; section 2; pause 1; end
+task a 4: run 2; run 3; off 2; section 4; run 3; run 1; end
+handler x 1: b
+at 7 x 10 x 18 x
+= x 7-8, b 8-10, x 10-11, b 11-12, b. 12-13, b 13-16, b. 16-17, x 18-19, b 19-22, b. 22-23; b 3 a 0
+
+task b 4: run 1
+task a 2: run 1
+handler x 2: b a
+handler y 1: a
+at 14 y
+= y 14-15, a 15-16; b 0 a 1
+
+task c 3: run 3; run 3; run 1; section 3; end
+task b 3: wait; wait; wait; signal c; wait
+task a 4: run 2; section 5; run 3; run 1; run 2; end
+handler x 1: a c b
+at 5 x 6 x 6 x 7 x 19 x
+= x 5-8, a 8-19, x 19-20, a 20-33, c 33-40; c 1 b 1 a 3
+
+task c 1: run 3
+task b 1: run 3
+task a 1: section 3; run 2; run 3; run 1; end
+handler x 2: a b c
+handler y 1: a b
+at 9 y 12 y 14 x 24 y
+= y 9-10, b 10-12, y 12-13, b 13-14, x 14-16, c 16-19, b 19-22, a 22-24, y 24-25, a 25-29, b 29-32, a 32-38; c 1 b 3 a 2
+
+task a 2: section 3; run 2; pause 1; run 3; end
+task c 2: section 4; run 1; end
+task b 4: wait; section 5; end
+handler x 2: a b c
+handler y 2: b c
+at 2 y
+= y 2-4, c 4-5; a 0 c 1 b 1
+
+task a 2: signal b; section 5; end
+task b 1: run 2; section 5; run 3; run 3; end
+handler x 1: b
+handler y 1: b
+handler z 1: a b
+at 1 y 21 y
+= y 1-2, b 2-10, y 21-22, b 22-30; a 0 b 2
+
+task c 3: off 1; wait; run 2; wait
+task b 1: section 3; end
+task a 3: wait; wait; signal c; run 2; off 1; run 3
+handler x 1: b a c
+handler y 1: c b
+at 7 x 11 y 14 y 16 y 23 x
+= x 7-8, c 8-9, y 11-12, c 12-14, y 14-15, y 16-17, c 17-18, x 23-24, c 24-26; c 5 b 4 a 2
+
+task c 3: section 5; off 1; end
+task b 3: run 2; wait; section 5; end
+task a 2: section 4; signal b; end; run 2; section 3; end
+handler x 1: a b c
+handler y 1: c b
+at 1 x 8 y
+= x 1-2, c 2-3, b 3-5, a 5-7, y 8-9, c 9-10, b 10-12; c 2 b 3 a 1
+
+task a 3: run 2
+handler x 2: a
+handler y 1: a
+at 3 x 5 x 10 x 13 y 16 x 19 y
+= x 3-7, a 7-10, x 10-12, a 12-13, y 13-14, a 14-16, x 16-18, a 18-19, y 19-20, a 20-23; a 5
+
+task b 2: wait; run 1; run 3; section 5; run 3; end
+task a 3: wait; off 1; run 1; run 3; wait
+handler x 2: a
+handler y 1: a
+handler z 2: b
+at 11 y 11 z 14 y 20 x 20 x
+= y 11-12, z 12-14, y 14-15, a 15-20, x 20-22; b 1 a 3
+
+task a 2: run 3; section 2; end; signal b; section 3; end
+task c 2: off 1; off 3; off 1; section 4; end
+task b 3: section 4; end
+handler x 2: b c
+handler y 2: a
+at 8 x
+= x 8-10, c 10-15; a 0 c 1 b 1
+
+task a 1: section 5; pause 5; end; run 2; off 1; section 5; end
+task b 2: section 3; end
+task c 2: section 2; off 2; pause 3; run 2; run 3; end
+handler x 2: a
+handler y 1: b a c
+at 11 y 14 x 24 y
+= y 11-12, c 12-14, x 14-16, c. 16-19, c 19-24, y 24-25, c 25-27, c. 27-30, c 30-35, a. 35-40, a 40-43; a 1 b 2 c 2
+
+task a 2: run 1; off 2; signal b; run 3
+task b 1: run 2; run 3; wait
+handler x 1: b a
+at 0 x 2 x 9 x 12 x 16 x 23 x
+= x 0-1, a 1-2, x 2-3, a 3-9, x 9-10, a 10-12, x 12-13, a 13-16, x 16-17, a 17-23, x 23-24, a 24-30, b 30-35; a 4 b 1
+
+task a 3: run 2; run 1; run 1; section 3; end
+task c 4: off 2; section 5; run 3; end
+task b 4: section 4; end
+handler x 1: c a b
+handler y 1: b c a
+at 1 y 6 x 11 x 12 x 20 y
+= y 1-2, c 2-6, x 6-7, c 7-11, x 11-13, c 13-20, y 20-21, c 21-26, a 26-30; a 1 c 4 b 1
+
+task a 2: run 2; section 3; pause 3; off 1; run 2; end
+handler x 2: a
+handler y 1: a
+at 15 y
+= y 15-16, a 16-18, a. 18-21, a 21-24; a 1
+
+task a 3: section 4; run 3; run 2; end; run 1
+task b 1: run 2; wait; section 5; off 2; run 3; end
+handler x 2: a
+handler y 2: b a
+at 4 y 16 x 22 y 23 y
+= y 4-6, a 6-12, b 12-14, x 16-18, a 18-22, y 22-26, a 26-34, b 34-39; a 3 b 2
+
+task a 3: run 1; run 1; run 1; off 1
+handler x 2: a
+handler y 1: a
+at 1 y 6 x 15 y 23 y
+= y 1-2, a 2-6, x 6-8, a 8-12, y 15-16, a 16-20, y 23-24, a 24-28; a 4
+
+task c 3: wait; section 3; end
+task a 2: wait; run 2; section 2; end
+task d 1: section 3; end; wait; section 3; end
+task b 2: section 4; off 2; pause 2; end
+handler x 2: d
+handler y 1: d c b
+at 9 x 18 x
+= x 9-11, x 18-20; c 0 a 0 d 2 b 0
+

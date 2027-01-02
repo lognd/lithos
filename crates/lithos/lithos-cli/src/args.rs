@@ -1,6 +1,6 @@
 //! The command line of lithos 10.1: the global flags and the verb table.
 //!
-//! Every argument outside the grammar is `M00104 argument_unresolved` (decision N14-L421): an
+//! Every argument outside the grammar is `M00104 word_unknown` (decision N14-L421): an
 //! unknown verb or flag, a flag without its value, a flag written twice, `--flag=value`, no verb.
 //! Numbers and dates are never parsed here: a value is the text the user wrote.
 
@@ -191,7 +191,7 @@ fn code(s: &str) -> Code {
         .unwrap_or_else(|e| unreachable!("{s} is a code literal: {e:?}"))
 }
 
-/// `M00104 argument_unresolved`, `span: null`, the fix-it naming what to write instead.
+/// `M00104 word_unknown`, `span: null`, the fix-it naming what to write instead.
 #[must_use]
 pub fn unresolved(what: String, fix: String) -> Vec<Diagnostic> {
     vec![Diagnostic::new(code("M00104")).note(what).fixit(FixIt {
@@ -268,7 +268,7 @@ fn take_value(
 /// Parses `argv` (without the binary name).
 ///
 /// # Errors
-/// `M00104 argument_unresolved` diagnostics for an argument outside the grammar.
+/// `M00104 word_unknown` diagnostics for an argument outside the grammar.
 #[allow(clippy::too_many_lines)] // one flat scan of the grammar
 pub fn parse_args(argv: &[String]) -> Result<Args, Vec<Diagnostic>> {
     let mut g = Globals {

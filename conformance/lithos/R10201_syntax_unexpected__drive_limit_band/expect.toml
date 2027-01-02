@@ -7,5 +7,5 @@ slug = "syntax_unexpected"
 stage = 1
 emitter = "kernel(syntax)"
 tier = "v0"
-section = "cuprite/7_3_board_model.md"
+section = "quartzite/1.0/02_grammar.md"
 message_contains = ["drive_limit"]

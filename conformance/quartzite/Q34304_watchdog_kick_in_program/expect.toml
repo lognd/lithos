@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34304"
+slug = "watchdog_kick_in_program"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["kick", "watch"]
+witness = {}
+[accept]
+allow = []

@@ -1,4 +1,4 @@
-//! E4 `C50401 rail_source` for the sources a reader can count, and the `rail .. from [..]` list
+//! E4 `C50401 supply_back_fed` for the sources a reader can count, and the `rail .. from [..]` list
 //! form (cuprite 7.3 Objects, 7.5 E4; decision N14-C166), beyond the corpus cases.
 
 use cuprite_board::{Compiled, compile_board};
@@ -244,10 +244,10 @@ fn member_cathode_with_its_anode_on_another_rail_is_an_unnamed_source() {
 }
 
 const CATCH_REFUSE: &str = include_str!(
-    "../../../../conformance/cuprite/C50401_rail_source__catch_diode/refuse/src/board.cup"
+    "../../../../conformance/cuprite/C50401_supply_back_fed__catch_diode/refuse/src/board.cup"
 );
 const CATCH_ACCEPT: &str = include_str!(
-    "../../../../conformance/cuprite/C50401_rail_source__catch_diode/accept/src/board.cup"
+    "../../../../conformance/cuprite/C50401_supply_back_fed__catch_diode/accept/src/board.cup"
 );
 
 /// The case board under the three `use` lines the corpus run adds (three lines on top).
@@ -276,9 +276,9 @@ fn inductor_behind_a_catch_diode_on_a_ground_stays_unchecked() {
 }
 
 const UNRAILED_REFUSE: &str =
-    include_str!("../../../../conformance/cuprite/C50402_power_in_unrailed/refuse/src/board.cup");
+    include_str!("../../../../conformance/cuprite/C50402_supply_pin_unfed/refuse/src/board.cup");
 const UNRAILED_ACCEPT: &str =
-    include_str!("../../../../conformance/cuprite/C50402_power_in_unrailed/accept/src/board.cup");
+    include_str!("../../../../conformance/cuprite/C50402_supply_pin_unfed/accept/src/board.cup");
 
 /// The case board under the one `use` line the corpus run adds.
 fn unrailed(board: &str) -> String {

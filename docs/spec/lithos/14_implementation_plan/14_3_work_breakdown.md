@@ -91,7 +91,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T02 units and kinds (`regolith-units`)
 - Consumes: IC-NUM. Produces: IC-UNITS and `regolith-units/data/units.toml` with its `seeded_from` provenance line. Tier 0.1. Starts after: the column of 14.3.2 (table seeded from the provenance source).
 - Read: [4 regolith](../04_regolith/README.md) (units, kinds, the kind lattice); [CANON K22](../registry/CANON.md); [3 Syntax](../03_syntax/README.md) (quantity literals); [quartzite s07](../../quartzite/02_numerics_and_measurement/s07_quantities_and_units.md); [fluorite 11.1](../../fluorite/FLUORITE_SPEC_part3.md) item 1 (kinds a product registers).
-- Done when: unit exit for the T02 codes (the units and kinds part of `R252xx` and `R253xx`), among them `R25201 dimensionless_literal`, `R25301 kind_mismatch`, `R25313 unit_unknown`, `R25314 angle_exponent_mismatch`; parity `parity/num_units` (`pint` oracle) at 100 percent; kind composition by table only (a missing kind-op row is a refusal, unit-tested).
+- Done when: unit exit for the T02 codes (the units and kinds part of `R252xx` and `R253xx`), among them `R25201 dimensionless_literal`, `R25301 kind_mismatch`, `R25313 unit_unknown`, `R25314 angle_unit_mismatch`; parity `parity/num_units` (`pint` oracle) at 100 percent; kind composition by table only (a missing kind-op row is a refusal, unit-tested).
 
 ### T03 bands (`regolith-uncertain`)
 - Consumes: IC-NUM, IC-UNITS. Produces: IC-BAND. Tier 0.1. Starts after: the column of 14.3.2.
@@ -171,7 +171,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T18 manifest and packages (`magnetite`)
 - Consumes: IC-HASH, IC-DIAG. Produces: IC-MAGNETITE. Tier 0.1. Starts after: the column of 14.3.2 (the manifest grammar is final for edition 0.1).
 - Read: [10 Tools](../10_tools/README.md) (manifest `lithos.toml`, packages, keys, `[adapters]`); [CANON K20](../registry/CANON.md).
-- Done when: unit exit for the T18 codes (`M00101 lock_mismatch`, `M00113 toolchain_mismatch` among them); an unknown manifest key prints the nearest names; package hashes resolve offline.
+- Done when: unit exit for the T18 codes (`M00101 lock_mismatch`, `M00113 newer_release_needed` among them); an unknown manifest key prints the nearest names; package hashes resolve offline.
 
 ### T19 the `lithos` command (`lithos-cli`)
 - Consumes: IC-LEDGER, IC-RECORDS, IC-IO, IC-MAGNETITE, IC-PRODUCER. Produces: the `lithos` binary. Tier 0.1 (core verbs, `test --level sim`, `identify`), 0.2 (evidence verbs). Starts after: the column of 14.3.2.
@@ -191,7 +191,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T22 quartzite middle (`quartzite-mid`)
 - Consumes: T21, IC-LTI, IC-NET, IC-SCHED, IC-QUERY, IC-LEDGER. Produces: stages 3-6, `Proof@1` records. Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md) (PWM and ADC claims), [s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md), [s13](../../quartzite/02_numerics_and_measurement/s13_time/00_13_time.md), [04 execution model](../../quartzite/04_execution_model/README.md) (s19-s26), [s30](../../quartzite/05_build_policy_and_semantics/s30_semantic_model.md), [s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md), [s35](../../quartzite/07_systems_and_kernel/s35_the_architecture_model_claims_over_the_context_g.md), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md), [s40](../../quartzite/07_systems_and_kernel/s40_derived_linearization/00_intro.md); [CANON K2, K6, K9, K10, K16, K25, K29, K37](../registry/CANON.md).
-- Done when: every `conformance/quartzite/` case of stages 3-6 passes; the quartzite role cases pass (quartzite as K6a commit owner or prover: `C53701 settle_window`, `C53702 regen_latency`, `C53703 dead_time_short`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `F50607 speed_sync_refuted`, `T20202 commit_point_missing`); slice outputs 1 and 2 print their proof lines.
+- Done when: every `conformance/quartzite/` case of stages 3-6 passes; the quartzite role cases pass (quartzite as K6a commit owner or prover: `C53701 current_sampled_early`, `C53702 regen_latency`, `C53703 dead_time_short`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `F50607 speed_sync_refuted`, `T20202 commit_point_missing`); slice outputs 1 and 2 print their proof lines.
 
 ### T23 quartzite back end and build (`quartzite-lir`, `-obj`, `-mc`, `-native`, `-link`, `-rt`, `-flash`, `-emit`)
 - Consumes: T22, IC-IO, IC-LIR, IC-OBJ (decision N14-L399; steps T0 to T4 of the toolchain design note, section 5, tests before code). Built in the stage order S1 to S4 of decision N14-Q228 (S1 `LIR@1` verifier and integer interpreter, S2 `native(thumb)` ARMv7E-M integer code with link, startup and stage 9, S3 soft float, the float operations and ARMv6-M, S4 `native(avr)`; amended by N14-Q233). The contract crates `quartzite-lir` and `quartzite-obj` (N14-L405) depend on no stage of T22, so S1 and the skeleton image of S2 (quartzite 29.5.7) are built and tested from hand-written `LIR@1` before T22 produces a unit; a target whose stage has not exited is `Q00001 tier_profile_feature_not_in_tier`. Produces: `qz build`, image, `build_report`, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`. Tier 0.1. Starts after: the column of 14.3.2.
@@ -211,7 +211,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T26 galena compiler front and IR (`gln`, `galena-front`, `galena-ir`)
 - Consumes: IC-TIR, IC-LEDGER, IC-LTI, IC-FRONTEND. Produces: `gln check`, `Interface@1`, `regmap`, `io_timing`, `clock_demands`, proofs. Tier 0.2. Starts after: the column of 14.3.2.
 - Read: [galena 6.1](../../galena/6_1_thesis.md) to [6.8](../../galena/6_8_register_map.md), [6.10](../../galena/6_10_imports_and_exports.md) to [6.16](../../galena/6_16_decision_index.md), [cards](../../galena/cards/CARDS.md); [CANON K2, K4, K6, K25, K27, K37](../registry/CANON.md).
-- Done when: every `conformance/galena/` case except those owned by T44 passes; the galena role cases pass (galena as K6a commit owner: `C53701 settle_window`, `C53703 dead_time_short`, `C53807 panic_path_slow`, and `G70301 safe_off_unproved`, `T20202 commit_point_missing`); [galena 6.11](../../galena/6_11_complete_program.md) checks with its stated results.
+- Done when: every `conformance/galena/` case except those owned by T44 passes; the galena role cases pass (galena as K6a commit owner: `C53701 current_sampled_early`, `C53703 dead_time_short`, `C53807 panic_path_slow`, and `G70301 safe_off_unproved`, `T20202 commit_point_missing`); [galena 6.11](../../galena/6_11_complete_program.md) checks with its stated results.
 
 ### T27 hematite compiler (`hem`, `hematite-*`)
 - Consumes: IC-TIR, IC-SYM, IC-STRUCT, IC-BAND, IC-LEDGER, IC-MAGNETITE. Produces: `hem check`, `Conductances@1`, `MechIntent@1`, `Dynamics@1`, `Joint@1`, `part_temp` rows, views. Tier 0.2. Starts after: the column of 14.3.2.
@@ -246,7 +246,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T33 record schemas and protocol records (`regolith-records`, `regolith-proto`)
 - Consumes: IC-UNITS, IC-TIME. Produces: IC-RECORDS-SCHEMA, IC-PROTO. Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [4 regolith](../04_regolith/README.md) (records); [CANON K5, K10, K31, K39](../registry/CANON.md); [cuprite 7.6](../../cuprite/7_6_interface_protos.md); [hematite 12](../../hematite/HEMATITE_SPEC.md) (`Material@1`); [fluorite 2.5, 2.6](../../fluorite/FLUORITE_SPEC.md) (boundary record, media).
-- Done when: unit exit for the T33 codes (`R25901 outside_validity_domain` to `R25903 row_without_source`, `R10319 proto_layer_foreign`, `R10320 wave_lanes_ragged`; `R25901 outside_validity_domain`, `R25903 row_without_source` among them); every schema named by a product spec validates its examples.
+- Done when: unit exit for the T33 codes (`R25901 temperature_not_covered` to `R25903 row_without_source`, `R10319 proto_layer_foreign`, `R10320 wave_lanes_ragged`; `R25901 temperature_not_covered`, `R25903 row_without_source` among them); every schema named by a product spec validates its examples.
 
 ### T34 scenarios and RNG (`regolith-rng` T34a, `regolith-scenario` T34b)
 - Consumes: IC-TIME, IC-BAND, IC-AST. Produces: IC-SCENARIO, IC-RNG. Tier 0.1. Starts after: the column of 14.3.2.
@@ -412,7 +412,7 @@ Overrides (a row here wins over a default):
 | `M00103 view_hand_edited`, `M00109 lock_busy`, `M00121 not_a_clone` | T17 | `lithos-io` |
 | `M00108 lock_conflict_markers` | T05 | `Lock::parse` |
 | `M00106 store_ref_missing`, `M00118 store_hash_mismatch` | T06 | `regolith-store` |
-| `M00101 lock_mismatch`, `M00113 toolchain_mismatch`, and every manifest, package and key code of 10.2 | T18 | `magnetite` |
+| `M00101 lock_mismatch`, `M00113 newer_release_needed`, and every manifest, package and key code of 10.2 | T18 | `magnetite` |
 
 ## 14.3.7 Stage gates and the ordered plan
 

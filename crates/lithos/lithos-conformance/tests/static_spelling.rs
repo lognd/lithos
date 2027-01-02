@@ -58,6 +58,9 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut es: Vec<_> = rd.flatten().map(|e| e.path()).collect();
     es.sort();
     for p in es {
+        if p.ends_with("1.0") {
+            continue; // tools/reference_grammar.py reads the pages of 1.0
+        }
         if p.is_dir() {
             walk(&p, out);
         } else {

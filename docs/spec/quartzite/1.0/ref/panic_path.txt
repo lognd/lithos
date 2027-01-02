@@ -1,0 +1,5158 @@
+# Sets of pins, each with the steps of the panic path (page 14). Check: python3 -I panic_path.py --check <this file>
+
+# blinky: one LED on a port
+cpu m4f
+output pa5 low
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# fade: the same LED, driven by a timer
+cpu m4f
+timer pa5 tim2 low
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# a motor: the gates by the timer with the break, a brake and a lamp
+cpu m4f
+bridge tim1
+output pb3 high
+output pb4 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb3=high pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# four motors of a quadcopter on one timer, a buzzer
+cpu m4f
+timer pa0 tim2 low
+timer pa1 tim2 low
+timer pa2 tim2 low
+timer pa3 tim2 low
+output pc13 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low pa1=low pa2=low pa3=low
+= 3 level pc13=low
+= 3 take pa0 pa1 pa2 pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# two bridges, no pin
+cpu m4f
+bridge tim1
+bridge tim8
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# without a record
+cpu m4f
+output pa5 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 5 reset
+
+# nothing is driven
+cpu m4f
+= 1 stack
+= 1 mask
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# an Arduino Uno with a lamp, a motor by a timer and a relay that is off at a high level
+cpu avr
+output pb5 low
+timer pd6 tim0 low
+output pd2 high
+= 1 mask
+= 1 stack
+= 3 level pb5=low
+= 3 level pd6=low pd2=high
+= 3 take pd6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# a coil winder: a stepper, its enable pin and a servo
+cpu avr
+timer pb5 tim1 low
+output pd4 low
+output pf7 high
+timer pc6 tim3 low
+= 1 mask
+= 1 stack
+= 3 level pb5=low
+= 3 level pd4=low
+= 3 level pf7=high
+= 3 level pc6=low
+= 3 take pb5
+= 3 take pc6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# two channels of a rocket: the arm pin opens first, then the fire pins
+cpu m4f
+arm pb0 low
+output pb1 low
+output pb2 low
+output pa8 low
+= 1 stack
+= 1 mask
+= 3 level pb0=low
+= 3 level pb1=low pb2=low
+= 3 level pa8=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# a lamp whose safe level is waived
+cpu m4f
+waived pa5
+output pb4 low
+= 1 stack
+= 1 mask
+= 3 level pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# a Pico with two motors by one timer block and a lamp
+cpu m0
+timer pa14 pwm7 low
+timer pa15 pwm7 low
+output pa25 low
+= 1 stack
+= 1 mask
+= 3 level pa14=low pa15=low pa25=low
+= 3 drive pa14 pa15
+= 3 take pa14
+= 3 take pa15
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim1
+timer pc7 tim3 low
+output pb0 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pc7=low
+= 3 level pb0=low
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb3 low
+output pc0 low
+timer pb7 tim0 high
+= 1 mask
+= 1 stack
+= 3 level pb3=low pb7=high
+= 3 level pc0=low
+= 3 take pb7
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pa6 tim2 low
+output pb4 high
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 3 level pb4=high
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim8
+arm pa3 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pa3=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pb7 high
+arm pb1 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb1=low
+= 3 level pb7=high
+= 5 reset
+
+cpu m4f
+bridge tim8
+timer pc1 tim2 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc1=low
+= 3 take pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa4 low
+timer pa2 tim2 high
+output pa6 low
+output pa7 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa2=high
+= 3 level pa4=low pa6=low pa7=low
+= 3 drive pa2
+= 3 take pa2
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim8
+output pb3 low
+arm pb0 low
+output pa3 low
+timer pa1 tim2 low
+timer pa4 tim2 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pb0=low
+= 3 level pb3=low
+= 3 level pa3=low pa1=low pa4=low
+= 3 take pa1 pa4
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim1
+timer pb7 tim2 low
+arm pb4 low
+output pa7 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pb4=low
+= 3 level pb7=low
+= 3 level pa7=high
+= 3 take pb7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc2 low
+arm pb2 high
+output pc0 low
+output pb3 low
+= 1 mask
+= 1 stack
+= 3 level pb2=high
+= 3 level pc2=low pc0=low
+= 3 level pb3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pc6 high
+output pb3 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pc6=high
+= 3 level pb3=low
+= 5 reset
+
+cpu m4f
+bridge tim20
+waived pc6
+waived pa1
+output pc2 low
+timer pb5 tim3 high
+arm pb6 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb6=high
+= 3 level pc2=low
+= 3 level pb5=high
+= 3 take pb5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+timer pa7 tim3 high
+timer pb1 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa7=high
+= 3 level pb1=low
+= 3 take pa7
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pb4 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa3 high
+output pa4 low
+= 1 stack
+= 1 mask
+= 3 level pa3=high
+= 3 level pa4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd2 low
+waived pc4
+output pd3 low
+= 1 mask
+= 1 stack
+= 3 level pd2=low pd3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pa7 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa7 tim3 low
+output pa1 high
+timer pa5 tim0 low
+= 1 stack
+= 1 mask
+= 3 level pa1=high
+= 3 level pa7=low pa5=low
+= 3 drive pa7 pa5
+= 3 take pa7
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa3 tim2 low
+output pa6 low
+timer pa5 tim2 high
+arm pa2 low
+= 1 stack
+= 1 mask
+= 3 level pa2=low
+= 3 level pa5=high
+= 3 level pa3=low pa6=low
+= 3 drive pa3 pa5
+= 3 take pa3
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pa0 high
+waived pc5
+output pb1 low
+output pb7 low
+waived pb3
+= 1 stack
+= 1 mask
+= 3 level pa0=high
+= 3 level pb1=low pb7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pc3 tim2 high
+waived pb3
+output pa5 low
+output pa7 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc3=high
+= 3 level pa5=low pa7=low
+= 3 take pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa3 high
+output pc0 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa3=high
+= 3 level pc0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pa6 low
+timer pc1 tim0 high
+timer pc2 tim0 low
+timer pb4 tim0 high
+output pa2 low
+= 1 stack
+= 1 mask
+= 3 level pa6=low pa2=low
+= 3 level pc1=high pc2=low
+= 3 level pb4=high
+= 3 take pc1 pc2
+= 3 take pb4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa1 low
+output pa5 high
+output pa6 low
+= 1 stack
+= 1 mask
+= 3 level pa5=high
+= 3 level pa1=low pa6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pb6 low
+output pb2 high
+timer pa0 tim0 high
+output pa1 low
+timer pc1 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb6=low pb2=high
+= 3 level pa0=high pa1=low
+= 3 level pc1=low
+= 3 take pa0
+= 3 take pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa3 tim3 low
+timer pa4 tim2 high
+timer pa5 tim2 low
+output pa7 low
+= 1 stack
+= 1 mask
+= 3 level pa4=high
+= 3 level pa3=low pa5=low pa7=low
+= 3 drive pa3 pa4 pa5
+= 3 take pa3
+= 3 take pa4
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pc4 low
+output pa1 low
+timer pa6 tim2 high
+arm pa4 low
+output pb4 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa4=low
+= 3 level pc4=low
+= 3 level pa1=low pa6=high
+= 3 level pb4=high
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pb5 tim3 low
+timer pc4 tim0 low
+output pc0 low
+timer pb0 tim0 high
+timer pb7 tim3 high
+= 1 stack
+= 1 mask
+= 3 level pb5=low pb0=high pb7=high
+= 3 level pc4=low pc0=low
+= 3 take pb5 pb0 pb7
+= 3 take pc4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+waived pa0
+output pb7 low
+arm pc1 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc1=low
+= 3 level pb7=low
+= 5 reset
+
+cpu m4f
+bridge tim1
+output pa5 low
+waived pa6
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pa2 tim3 high
+timer pc0 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa2=high
+= 3 level pc0=high
+= 3 take pa2
+= 3 take pc0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pc3 tim2 low
+output pc4 low
+output pd2 low
+= 1 mask
+= 1 stack
+= 3 level pc3=low pc4=low
+= 3 level pd2=low
+= 3 take pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+waived pa1
+output pa6 low
+timer pb1 tim0 low
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 3 level pb1=low
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pc3 tim0 high
+output pb5 low
+timer pa0 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc3=high
+= 3 level pb5=low
+= 3 level pa0=low
+= 3 take pc3
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+arm pa5 low
+output pa7 low
+timer pb1 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa5=low
+= 3 level pa7=low
+= 3 level pb1=low
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc0 low
+output pc7 high
+= 1 mask
+= 1 stack
+= 3 level pc0=low pc7=high
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim8
+output pc4 high
+output pb1 low
+timer pb5 tim0 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pc4=high
+= 3 level pb1=low pb5=high
+= 3 take pb5
+= 5 reset
+
+cpu m4f
+timer pa2 tim2 low
+output pc0 high
+output pa5 low
+= 1 stack
+= 1 mask
+= 3 level pa2=low pa5=low
+= 3 level pc0=high
+= 3 take pa2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim20
+output pb1 high
+timer pa3 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim20
+= 3 level pb1=high
+= 3 level pa3=low
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa4 low
+output pa3 low
+output pa1 low
+output pa0 low
+timer pa6 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa6=high
+= 3 level pa4=low pa3=low pa1=low pa0=low
+= 3 drive pa6
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pb7 low
+timer pc6 tim3 low
+output pb6 low
+= 1 stack
+= 1 mask
+= 3 level pb7=low pb6=low
+= 3 level pc6=low
+= 3 take pc6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa7 low
+output pa0 low
+= 1 stack
+= 1 mask
+= 3 level pa7=low pa0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc2 high
+output pd6 low
+= 1 mask
+= 1 stack
+= 3 level pc2=high
+= 3 level pd6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pc3 high
+output pa6 low
+output pc6 low
+timer pc5 tim2 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pc3=high pc6=low pc5=high
+= 3 level pa6=low
+= 3 take pc5
+= 5 reset
+
+cpu m0
+waived pa4
+waived pa3
+arm pa6 low
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa7 high
+timer pa3 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa7=high pa3=high
+= 3 drive pa3
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pa3 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa3=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+arm pd2 high
+timer pb5 tim2 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pd2=high
+= 3 level pb5=low
+= 3 take pb5
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim8
+output pc2 low
+output pa3 high
+timer pa5 tim0 low
+arm pb7 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pb7=low
+= 3 level pc2=low
+= 3 level pa3=high pa5=low
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa3 tim3 low
+output pa7 high
+output pa2 low
+output pa1 high
+output pa5 high
+= 1 stack
+= 1 mask
+= 3 level pa7=high pa1=high pa5=high
+= 3 level pa3=low pa2=low
+= 3 drive pa3
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pc7 low
+waived pa7
+output pa6 low
+output pa2 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc7=low
+= 3 level pa6=low pa2=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+output pa7 low
+output pa6 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa6=high
+= 3 level pa0=low pa7=low
+= 5 reset
+
+cpu m0
+output pa2 high
+output pa7 low
+arm pa0 low
+output pa1 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low
+= 3 level pa2=high
+= 3 level pa7=low pa1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc6 high
+timer pb0 tim3 low
+output pc1 low
+output pd0 low
+output pd7 high
+= 1 mask
+= 1 stack
+= 3 level pc6=high pc1=low
+= 3 level pb0=low
+= 3 level pd0=low pd7=high
+= 3 take pb0
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa2 high
+output pc1 low
+timer pa4 tim0 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa2=high pa4=high
+= 3 level pc1=low
+= 3 take pa4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pa7 high
+output pa4 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa7=high pa4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+waived pa6
+output pc2 low
+timer pa5 tim0 low
+timer pa1 tim2 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc2=low
+= 3 level pa5=low pa1=low
+= 3 take pa5 pa1
+= 5 reset
+
+cpu m0
+output pa0 low
+output pa5 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low pa5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim20
+output pa3 low
+timer pb0 tim0 high
+timer pc4 tim2 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim20
+= 3 level pa3=low
+= 3 level pb0=high
+= 3 level pc4=high
+= 3 take pb0
+= 3 take pc4
+= 5 reset
+
+cpu avr
+waived pb2
+record no
+= 1 mask
+= 1 stack
+= 5 reset
+
+cpu m4f
+bridge tim1
+bridge tim20
+record no
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim20
+= 5 reset
+
+cpu m4f
+bridge tim20
+output pb4 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd1 high
+arm pc0 low
+timer pd4 tim3 low
+= 1 mask
+= 1 stack
+= 3 level pc0=low
+= 3 level pd1=high pd4=low
+= 3 take pd4
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim8
+output pc1 high
+output pb3 high
+arm pc0 low
+timer pb2 tim0 low
+output pb4 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 3 level pc0=low
+= 3 level pc1=high
+= 3 level pb3=high pb2=low pb4=high
+= 3 take pb2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+arm pc7 low
+timer pb6 tim3 high
+output pc6 high
+= 1 mask
+= 1 stack
+= 3 level pc7=low
+= 3 level pb6=high
+= 3 level pc6=high
+= 3 take pb6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pa4 low
+timer pb5 tim2 high
+timer pa7 tim3 high
+output pc5 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa4=low pa7=high
+= 3 level pb5=high
+= 3 level pc5=low
+= 3 take pb5
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pb3 tim0 low
+output pc2 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb3=low
+= 3 level pc2=high
+= 3 take pb3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim20
+waived pa3
+record no
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim20
+= 5 reset
+
+cpu m0
+timer pa5 tim2 high
+timer pa7 tim3 low
+= 1 stack
+= 1 mask
+= 3 level pa5=high
+= 3 level pa7=low
+= 3 drive pa5 pa7
+= 3 take pa5
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc7 high
+output pb5 low
+output pc0 low
+= 1 mask
+= 1 stack
+= 3 level pc7=high pc0=low
+= 3 level pb5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim20
+output pc6 low
+output pa3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim20
+= 3 level pc6=low
+= 3 level pa3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pb6 low
+output pb7 high
+arm pc0 low
+output pc1 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc0=low
+= 3 level pb6=low pb7=high
+= 3 level pc1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa3 low
+timer pa6 tim3 low
+timer pa4 tim3 low
+= 1 stack
+= 1 mask
+= 3 level pa3=low pa6=low pa4=low
+= 3 drive pa6 pa4
+= 3 take pa6
+= 3 take pa4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa6 low
+timer pb4 tim2 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa6=low
+= 3 level pb4=low
+= 3 take pb4
+= 5 reset
+
+cpu m0
+arm pa4 high
+timer pa5 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa4=high
+= 3 level pa5=high
+= 3 drive pa5
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+arm pb2 low
+timer pb0 tim3 high
+timer pb4 tim3 low
+output pb3 high
+= 1 stack
+= 1 mask
+= 3 level pb2=low
+= 3 level pb0=high pb4=low pb3=high
+= 3 take pb0 pb4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa1 low
+arm pa5 low
+timer pa6 tim2 high
+output pa0 high
+output pa2 high
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 3 level pa6=high pa0=high pa2=high
+= 3 level pa1=low
+= 3 drive pa6
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa7 low
+output pa2 low
+arm pa6 low
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 3 level pa7=low pa2=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pb6 low
+arm pc4 low
+output pc6 low
+timer pc2 tim3 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc4=low
+= 3 level pb6=low
+= 3 level pc6=low pc2=high
+= 3 take pc2
+= 5 reset
+
+cpu avr
+timer pc0 tim2 low
+output pc7 high
+waived pd7
+= 1 mask
+= 1 stack
+= 3 level pc0=low pc7=high
+= 3 take pc0
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa5 low
+waived pa3
+output pa1 low
+timer pa0 tim3 low
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 3 level pa1=low pa0=low
+= 3 drive pa0
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+waived pa5
+output pa6 low
+waived pa1
+output pa0 high
+output pa4 high
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa4=high
+= 3 level pa6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pa6 tim0 low
+output pc1 low
+output pa3 low
+arm pa7 low
+= 1 stack
+= 1 mask
+= 3 level pa7=low
+= 3 level pa6=low pa3=low
+= 3 level pc1=low
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pb4 tim0 high
+output pa6 low
+waived pc5
+timer pa1 tim2 low
+output pc2 high
+= 1 stack
+= 1 mask
+= 3 level pb4=high
+= 3 level pa6=low pa1=low
+= 3 level pc2=high
+= 3 take pb4
+= 3 take pa1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pb4 low
+waived pb7
+arm pa4 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa4=low
+= 3 level pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+output pa6 low
+output pa3 high
+timer pa4 tim0 high
+= 1 stack
+= 1 mask
+= 3 level pa3=high pa4=high
+= 3 level pa0=low pa6=low
+= 3 drive pa4
+= 3 take pa4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd2 high
+arm pc1 low
+timer pd5 tim0 low
+output pd0 low
+timer pd7 tim2 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pc1=low
+= 3 level pd2=high pd5=low pd0=low pd7=low
+= 3 take pd5
+= 3 take pd7
+= 5 reset
+
+cpu m4f
+output pa1 low
+output pa4 high
+output pb4 low
+waived pa5
+= 1 stack
+= 1 mask
+= 3 level pa1=low pa4=high
+= 3 level pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pc7 high
+output pa6 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc7=high
+= 3 level pa6=low
+= 5 reset
+
+cpu m0
+timer pa5 tim3 low
+output pa4 high
+= 1 stack
+= 1 mask
+= 3 level pa4=high
+= 3 level pa5=low
+= 3 drive pa5
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pa6 low
+timer pb7 tim0 low
+timer pb0 tim2 low
+output pc4 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa6=low
+= 3 level pb7=low pb0=low
+= 3 level pc4=low
+= 3 take pb7 pb0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pb2 low
+output pa6 low
+timer pb4 tim0 low
+= 1 stack
+= 1 mask
+= 3 level pb2=low pb4=low
+= 3 level pa6=low
+= 3 take pb4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pc5 tim2 high
+waived pa4
+timer pc2 tim0 high
+arm pb2 low
+= 1 stack
+= 1 mask
+= 3 level pb2=low
+= 3 level pc5=high pc2=high
+= 3 take pc5 pc2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+arm pb6 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pb6=low
+= 5 reset
+
+cpu m4f
+bridge tim1
+bridge tim8
+arm pa7 low
+output pc6 low
+timer pa1 tim0 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 3 level pa7=low
+= 3 level pc6=low
+= 3 level pa1=high
+= 3 take pa1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa5 low
+output pa4 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa4=high
+= 3 level pa5=low
+= 5 reset
+
+cpu avr
+timer pc6 tim0 low
+output pb6 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pc6=low
+= 3 level pb6=low
+= 3 take pc6
+= 5 reset
+
+cpu m4f
+output pc7 low
+timer pc0 tim2 low
+= 1 stack
+= 1 mask
+= 3 level pc7=low pc0=low
+= 3 take pc0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb7 high
+arm pd3 high
+timer pd4 tim0 low
+output pc5 low
+arm pc6 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pd3=high
+= 3 level pc6=low
+= 3 level pb7=high
+= 3 level pd4=low
+= 3 level pc5=low
+= 3 take pd4
+= 5 reset
+
+cpu avr
+timer pc6 tim0 low
+timer pb7 tim3 low
+timer pd5 tim2 low
+= 1 mask
+= 1 stack
+= 3 level pc6=low
+= 3 level pb7=low
+= 3 level pd5=low
+= 3 take pc6
+= 3 take pb7
+= 3 take pd5
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc4 low
+output pc1 low
+= 1 mask
+= 1 stack
+= 3 level pc4=low pc1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+arm pc5 low
+output pd1 low
+arm pc4 high
+= 1 mask
+= 1 stack
+= 3 level pc5=low pc4=high
+= 3 level pd1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pa4 low
+waived pa5
+arm pc3 high
+= 1 stack
+= 1 mask
+= 3 level pc3=high
+= 3 level pa4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa5 low
+timer pa6 tim0 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa5=low pa6=high
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+timer pc1 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc1=low
+= 3 take pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pa5 tim0 low
+output pb5 low
+output pc6 low
+output pc1 low
+output pa0 low
+= 1 stack
+= 1 mask
+= 3 level pa5=low pa0=low
+= 3 level pb5=low
+= 3 level pc6=low pc1=low
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+output pa1 low
+output pa7 low
+arm pa3 low
+timer pa6 tim3 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa3=low
+= 3 level pa6=high
+= 3 level pa0=low pa1=low pa7=low
+= 3 drive pa6
+= 3 take pa6
+= 5 reset
+
+cpu m0
+timer pa4 tim0 low
+output pa0 high
+output pa1 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa1=high
+= 3 level pa4=low
+= 3 drive pa4
+= 3 take pa4
+= 5 reset
+
+cpu m4f
+bridge tim8
+timer pa3 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa3=low
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+output pa7 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low pa7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pd1 tim0 low
+output pc7 low
+output pb4 low
+= 1 mask
+= 1 stack
+= 3 level pd1=low
+= 3 level pc7=low
+= 3 level pb4=low
+= 3 take pd1
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pc5 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc5=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pb2 tim2 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pb2=low
+= 3 take pb2
+= 5 reset
+
+cpu m4f
+bridge tim8
+output pa4 high
+output pc6 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa4=high
+= 3 level pc6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+arm pb4 low
+output pb3 high
+output pb5 high
+= 1 stack
+= 1 mask
+= 3 level pb4=low
+= 3 level pb3=high pb5=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim8
+timer pa3 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pa3=low
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc0 high
+output pb6 low
+= 1 mask
+= 1 stack
+= 3 level pc0=high
+= 3 level pb6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa6 high
+output pa3 low
+output pa5 low
+= 1 stack
+= 1 mask
+= 3 level pa6=high
+= 3 level pa3=low pa5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pc4 tim2 high
+timer pa3 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc4=high
+= 3 level pa3=low
+= 3 take pc4
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa0 tim3 low
+timer pa4 tim3 low
+output pa3 high
+waived pa5
+output pa7 low
+= 1 stack
+= 1 mask
+= 3 level pa3=high
+= 3 level pa0=low pa4=low pa7=low
+= 3 drive pa0 pa4
+= 3 take pa0
+= 3 take pa4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pc0 high
+timer pc3 tim3 low
+timer pb0 tim2 low
+timer pb1 tim0 low
+arm pb4 low
+= 1 stack
+= 1 mask
+= 3 level pb4=low
+= 3 level pc0=high pc3=low
+= 3 level pb0=low pb1=low
+= 3 take pc3
+= 3 take pb0 pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pb7 low
+output pb4 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb7=low pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+arm pc2 low
+output pc6 low
+timer pd7 tim0 low
+timer pc7 tim3 high
+= 1 mask
+= 1 stack
+= 3 level pc2=low
+= 3 level pc6=low pc7=high
+= 3 level pd7=low
+= 3 take pd7
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim8
+timer pa0 tim2 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pa0=high
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+waived pc5
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa7 low
+arm pa4 low
+= 1 stack
+= 1 mask
+= 3 level pa4=low
+= 3 level pa7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pd7 tim3 low
+output pc5 low
+= 1 mask
+= 1 stack
+= 3 level pd7=low
+= 3 level pc5=low
+= 3 take pd7
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim20
+timer pb3 tim3 low
+output pa3 high
+output pa7 low
+output pc7 high
+output pa6 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim20
+= 3 level pb3=low
+= 3 level pa3=high pa7=low pa6=high
+= 3 level pc7=high
+= 3 take pb3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pd5 tim2 low
+timer pd6 tim0 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pd5=low pd6=low
+= 3 take pd5
+= 3 take pd6
+= 5 reset
+
+cpu m4f
+bridge tim1
+output pa5 low
+timer pc0 tim3 high
+waived pa0
+record no
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa5=low
+= 3 level pc0=high
+= 3 take pc0
+= 5 reset
+
+cpu m4f
+bridge tim8
+output pb3 low
+output pc1 high
+timer pb1 tim0 low
+output pb2 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb3=low pb1=low pb2=high
+= 3 level pc1=high
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd1 low
+arm pb4 low
+timer pd3 tim3 low
+= 1 mask
+= 1 stack
+= 3 level pb4=low
+= 3 level pd1=low pd3=low
+= 3 take pd3
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+arm pc7 low
+timer pa2 tim0 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc7=low
+= 3 level pa2=high
+= 3 take pa2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim20
+output pb0 high
+output pc4 low
+timer pc1 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim20
+= 3 level pb0=high
+= 3 level pc4=low pc1=low
+= 3 take pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pb7 high
+waived pc4
+timer pa3 tim0 low
+timer pc7 tim0 high
+output pb2 low
+= 1 stack
+= 1 mask
+= 3 level pb7=high pb2=low
+= 3 level pa3=low
+= 3 level pc7=high
+= 3 take pa3
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa0 low
+output pa5 low
+timer pa3 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa0=low
+= 3 level pa3=high
+= 3 level pa5=low
+= 3 drive pa3
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd7 low
+timer pb3 tim0 high
+timer pc5 tim2 high
+= 1 mask
+= 1 stack
+= 3 level pd7=low
+= 3 level pb3=high
+= 3 level pc5=high
+= 3 take pb3
+= 3 take pc5
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd6 low
+output pb4 low
+timer pb3 tim2 high
+timer pc5 tim3 low
+waived pd5
+= 1 mask
+= 1 stack
+= 3 level pd6=low
+= 3 level pb4=low pb3=high
+= 3 level pc5=low
+= 3 take pb3
+= 3 take pc5
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa7 low
+output pb5 low
+output pa6 low
+timer pa3 tim0 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa7=low pa6=low pa3=high
+= 3 level pb5=low
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pc7 tim2 low
+output pa2 low
+= 1 stack
+= 1 mask
+= 3 level pc7=low
+= 3 level pa2=low
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pa2 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa2=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa3 low
+output pa1 low
+timer pa4 tim0 low
+= 1 stack
+= 1 mask
+= 3 level pa3=low pa1=low pa4=low
+= 3 drive pa4
+= 3 take pa4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pd1 tim0 low
+output pb5 low
+= 1 mask
+= 1 stack
+= 3 level pd1=low
+= 3 level pb5=low
+= 3 take pd1
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pa7 tim2 high
+arm pa1 low
+arm pa6 high
+timer pc6 tim0 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa1=low pa6=high
+= 3 level pa7=high
+= 3 level pc6=high
+= 3 take pa7
+= 3 take pc6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb3 low
+output pd5 low
+= 1 mask
+= 1 stack
+= 3 level pb3=low
+= 3 level pd5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim1
+output pb7 low
+waived pb2
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim1
+= 3 level pb7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pc0 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa4 low
+timer pa3 tim2 high
+output pa0 low
+= 1 stack
+= 1 mask
+= 3 level pa3=high
+= 3 level pa4=low pa0=low
+= 3 drive pa3
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim20
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim20
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+output pa1 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low pa1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+arm pa5 low
+arm pc2 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa5=low
+= 3 level pc2=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pa3 tim3 low
+timer pc0 tim2 low
+output pb0 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa3=low
+= 3 level pc0=low
+= 3 level pb0=high
+= 3 take pa3
+= 3 take pc0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa2 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa2=low
+= 5 reset
+
+cpu m4f
+bridge tim20
+output pc0 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc0=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim1
+arm pb7 low
+timer pc2 tim3 low
+output pc4 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim1
+= 3 level pb7=low
+= 3 level pc2=low pc4=low
+= 3 take pc2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+arm pb3 low
+output pa4 low
+timer pb1 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb3=low
+= 3 level pa4=low
+= 3 level pb1=low
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd0 low
+timer pb3 tim2 low
+timer pb4 tim0 low
+= 1 mask
+= 1 stack
+= 3 level pd0=low
+= 3 level pb3=low pb4=low
+= 3 take pb3
+= 3 take pb4
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pb0 tim2 high
+arm pb1 low
+waived pc3
+= 1 stack
+= 1 mask
+= 3 level pb1=low
+= 3 level pb0=high
+= 3 take pb0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+waived pb0
+timer pb7 tim2 low
+= 1 mask
+= 1 stack
+= 3 level pb7=low
+= 3 take pb7
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim20
+timer pb5 tim3 low
+output pc7 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim20
+= 3 level pb5=low
+= 3 level pc7=low
+= 3 take pb5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pd3 tim0 low
+timer pc4 tim2 high
+output pc2 low
+= 1 mask
+= 1 stack
+= 3 level pd3=low
+= 3 level pc4=high pc2=low
+= 3 take pd3
+= 3 take pc4
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+waived pc7
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pb3 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pc2 low
+arm pa4 high
+output pa6 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa4=high
+= 3 level pc2=low
+= 3 level pa6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa5 low
+output pa2 low
+timer pa3 tim2 low
+timer pa0 tim2 low
+timer pa7 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa7=high
+= 3 level pa5=low pa2=low pa3=low pa0=low
+= 3 drive pa3 pa0 pa7
+= 3 take pa3
+= 3 take pa0
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim8
+output pb5 low
+timer pa1 tim2 low
+timer pa2 tim3 high
+output pc3 low
+timer pb1 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 3 level pb5=low pb1=low
+= 3 level pa1=low pa2=high
+= 3 level pc3=low
+= 3 take pa1 pa2
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pb5 tim0 high
+output pb7 low
+waived pc2
+record no
+= 1 stack
+= 1 mask
+= 3 level pb5=high pb7=low
+= 3 take pb5
+= 5 reset
+
+cpu m0
+timer pa0 tim3 low
+arm pa2 low
+= 1 stack
+= 1 mask
+= 3 level pa2=low
+= 3 level pa0=low
+= 3 drive pa0
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pc1 tim3 high
+timer pc2 tim0 low
+output pd1 high
+waived pb7
+arm pd3 high
+= 1 mask
+= 1 stack
+= 3 level pd3=high
+= 3 level pc1=high pc2=low
+= 3 level pd1=high
+= 3 take pc1
+= 3 take pc2
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa4 tim3 high
+timer pa7 tim0 low
+output pa1 low
+timer pa3 tim2 high
+timer pa2 tim3 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa4=high pa3=high pa2=high
+= 3 level pa7=low pa1=low
+= 3 drive pa4 pa7 pa3 pa2
+= 3 take pa4
+= 3 take pa7
+= 3 take pa3
+= 3 take pa2
+= 5 reset
+
+cpu avr
+output pd7 low
+output pc3 low
+output pc2 high
+arm pb2 low
+timer pc1 tim3 low
+= 1 mask
+= 1 stack
+= 3 level pb2=low
+= 3 level pd7=low
+= 3 level pc3=low pc2=high pc1=low
+= 3 take pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa2 low
+output pa3 low
+arm pa0 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa0=high
+= 3 level pa2=low pa3=low
+= 5 reset
+
+cpu m4f
+output pc6 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pc6=high
+= 5 reset
+
+cpu m0
+output pa3 low
+timer pa2 tim3 low
+waived pa0
+timer pa7 tim2 high
+output pa1 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa7=high
+= 3 level pa3=low pa2=low pa1=low
+= 3 drive pa2 pa7
+= 3 take pa2
+= 3 take pa7
+= 5 reset
+
+cpu m0
+output pa2 low
+timer pa0 tim2 high
+output pa7 high
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa7=high
+= 3 level pa2=low
+= 3 drive pa0
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+arm pa0 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa0=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 high
+output pa2 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa2=high
+= 5 reset
+
+cpu m0
+waived pa2
+record no
+= 1 stack
+= 1 mask
+= 5 reset
+
+cpu m0
+output pa7 low
+arm pa1 high
+output pa6 low
+arm pa2 low
+= 1 stack
+= 1 mask
+= 3 level pa1=high
+= 3 level pa2=low
+= 3 level pa7=low pa6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim1
+output pa4 low
+timer pb7 tim3 low
+timer pc3 tim2 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim1
+= 3 level pa4=low
+= 3 level pb7=low
+= 3 level pc3=high
+= 3 take pb7
+= 3 take pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+arm pb2 low
+timer pc6 tim3 low
+timer pc1 tim0 high
+output pa0 high
+arm pa5 low
+= 1 stack
+= 1 mask
+= 3 level pb2=low
+= 3 level pa5=low
+= 3 level pc6=low pc1=high
+= 3 level pa0=high
+= 3 take pc6 pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa4 tim3 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa4=low
+= 3 drive pa4
+= 3 take pa4
+= 5 reset
+
+cpu m0
+output pa2 low
+arm pa6 low
+timer pa3 tim3 low
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 3 level pa2=low pa3=low
+= 3 drive pa3
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pb6 tim0 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb6=high
+= 3 take pb6
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim1
+output pb3 low
+timer pb0 tim0 low
+timer pa1 tim2 low
+output pb2 high
+timer pa2 tim0 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pb3=low pb0=low pb2=high
+= 3 level pa1=low pa2=low
+= 3 take pb0
+= 3 take pa1 pa2
+= 5 reset
+
+cpu avr
+timer pd6 tim0 low
+output pd5 low
+output pc2 high
+record no
+= 1 mask
+= 1 stack
+= 3 level pd6=low pd5=low
+= 3 level pc2=high
+= 3 take pd6
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim8
+arm pc3 low
+arm pc4 high
+arm pa3 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pc3=low pc4=high
+= 3 level pa3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc0 low
+arm pd2 low
+arm pc7 low
+= 1 mask
+= 1 stack
+= 3 level pd2=low
+= 3 level pc7=low
+= 3 level pc0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim20
+output pa1 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim20
+= 3 level pa1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa2 tim2 low
+arm pa6 low
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 3 level pa2=low
+= 3 drive pa2
+= 3 take pa2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa6 high
+output pa4 low
+arm pa3 low
+= 1 stack
+= 1 mask
+= 3 level pa6=high
+= 3 level pa3=low
+= 3 level pa4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+timer pb2 tim3 low
+output pb1 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb2=low pb1=low
+= 3 take pb2
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim8
+arm pb3 high
+timer pb1 tim0 low
+output pa2 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pb3=high
+= 3 level pb1=low
+= 3 level pa2=high
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pb3 high
+timer pa2 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb3=high
+= 3 level pa2=low
+= 3 take pa2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim8
+timer pa2 tim2 high
+timer pb3 tim0 high
+output pb2 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim8
+= 3 level pa2=high
+= 3 level pb3=high pb2=low
+= 3 take pa2
+= 3 take pb3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim1
+output pa7 low
+timer pb2 tim0 low
+timer pc0 tim2 high
+arm pa1 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pa1=low
+= 3 level pa7=low
+= 3 level pb2=low
+= 3 level pc0=high
+= 3 take pb2
+= 3 take pc0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+arm pd0 high
+output pd5 low
+waived pb5
+timer pd6 tim3 high
+arm pc5 low
+= 1 mask
+= 1 stack
+= 3 level pd0=high
+= 3 level pc5=low
+= 3 level pd5=low pd6=high
+= 3 take pd6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa4 low
+arm pb5 low
+timer pb4 tim0 low
+output pc2 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb5=low
+= 3 level pa4=low
+= 3 level pb4=low
+= 3 level pc2=high
+= 3 take pb4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa0 tim3 low
+output pa1 high
+timer pa5 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa1=high pa5=high
+= 3 level pa0=low
+= 3 drive pa0 pa5
+= 3 take pa0
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+arm pa6 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+arm pa5 high
+output pb3 high
+output pa6 high
+output pb7 low
+arm pa1 high
+= 1 stack
+= 1 mask
+= 3 level pa5=high pa1=high
+= 3 level pb3=high pb7=low
+= 3 level pa6=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pb7 high
+arm pb6 high
+output pc2 high
+arm pa6 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb6=high
+= 3 level pa6=low
+= 3 level pb7=high
+= 3 level pc2=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pa5 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa5=low
+= 5 reset
+
+cpu m0
+waived pa4
+output pa7 low
+timer pa5 tim0 high
+arm pa6 high
+= 1 stack
+= 1 mask
+= 3 level pa6=high
+= 3 level pa5=high
+= 3 level pa7=low
+= 3 drive pa5
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+arm pb4 low
+timer pd4 tim0 high
+= 1 mask
+= 1 stack
+= 3 level pb4=low
+= 3 level pd4=high
+= 3 take pd4
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pc4 tim2 high
+timer pc2 tim0 low
+waived pa0
+= 1 stack
+= 1 mask
+= 3 level pc4=high pc2=low
+= 3 take pc4 pc2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pc7 tim3 high
+output pc5 low
+timer pa5 tim3 low
+output pc2 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc7=high pc5=low pc2=high
+= 3 level pa5=low
+= 3 take pc7
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pc3 tim2 low
+output pc6 low
+output pc7 low
+waived pb2
+arm pb6 low
+= 1 stack
+= 1 mask
+= 3 level pb6=low
+= 3 level pc3=low pc6=low pc7=low
+= 3 take pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+timer pc4 tim2 low
+timer pc0 tim2 low
+timer pc3 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc4=low pc0=low pc3=low
+= 3 take pc4 pc0 pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pb1 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb1=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+arm pb5 high
+timer pa6 tim2 low
+timer pc7 tim0 low
+arm pc3 low
+output pb2 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb5=high
+= 3 level pc3=low
+= 3 level pa6=low
+= 3 level pc7=low
+= 3 level pb2=low
+= 3 take pa6
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+arm pb6 low
+arm pb7 low
+timer pa5 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pb6=low pb7=low
+= 3 level pa5=low
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pc7 tim2 high
+output pa2 high
+output pc0 high
+arm pa3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa3=low
+= 3 level pc7=high pc0=high
+= 3 level pa2=high
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pb0 low
+output pc7 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb0=low
+= 3 level pc7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa7 low
+timer pa1 tim2 low
+timer pa5 tim2 low
+= 1 stack
+= 1 mask
+= 3 level pa7=low pa1=low pa5=low
+= 3 drive pa1 pa5
+= 3 take pa1
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+output pa7 low
+output pa5 low
+timer pa2 tim0 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low pa7=low pa5=low pa2=low
+= 3 drive pa2
+= 3 take pa2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb7 low
+record no
+= 1 mask
+= 1 stack
+= 3 level pb7=low
+= 5 reset
+
+cpu m0
+timer pa4 tim0 high
+timer pa0 tim3 high
+output pa7 low
+= 1 stack
+= 1 mask
+= 3 level pa4=high pa0=high
+= 3 level pa7=low
+= 3 drive pa4 pa0
+= 3 take pa4
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pb7 low
+timer pc7 tim3 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb7=low
+= 3 level pc7=high
+= 3 take pc7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pc0 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pb4 high
+output pb7 low
+= 1 stack
+= 1 mask
+= 3 level pb4=high pb7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa5 tim2 low
+output pa2 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa2=high
+= 3 level pa5=low
+= 3 drive pa5
+= 3 take pa5
+= 5 reset
+
+cpu m4f
+bridge tim20
+output pa1 high
+timer pb5 tim0 low
+output pa2 low
+timer pa3 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa1=high pa2=low pa3=low
+= 3 level pb5=low
+= 3 take pb5
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim1
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim8
+waived pc1
+record no
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 5 reset
+
+cpu m4f
+bridge tim8
+output pa7 high
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa7=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa3 tim2 high
+timer pa6 tim3 high
+output pa5 high
+= 1 stack
+= 1 mask
+= 3 level pa3=high pa6=high pa5=high
+= 3 drive pa3 pa6
+= 3 take pa3
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim1
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 5 reset
+
+cpu m4f
+bridge tim20
+output pc6 high
+timer pb7 tim3 low
+arm pa2 high
+arm pc1 high
+timer pc3 tim2 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa2=high
+= 3 level pc1=high
+= 3 level pc6=high pc3=low
+= 3 level pb7=low
+= 3 take pb7
+= 3 take pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pc5 tim2 high
+timer pa2 tim2 low
+= 1 stack
+= 1 mask
+= 3 level pc5=high
+= 3 level pa2=low
+= 3 take pc5
+= 3 take pa2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+waived pa6
+record no
+= 1 stack
+= 1 mask
+= 5 reset
+
+cpu m0
+arm pa0 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa0=high
+= 5 reset
+
+cpu m4f
+bridge tim1
+arm pc6 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc6=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pc3 tim3 low
+output pb5 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc3=low
+= 3 level pb5=low
+= 3 take pc3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pd4 tim3 high
+arm pd3 high
+output pb1 high
+waived pc1
+= 1 mask
+= 1 stack
+= 3 level pd3=high
+= 3 level pd4=high
+= 3 level pb1=high
+= 3 take pd4
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim1
+timer pc2 tim3 low
+arm pc5 high
+timer pa5 tim3 low
+timer pa6 tim0 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pc5=high
+= 3 level pc2=low
+= 3 level pa5=low pa6=low
+= 3 take pc2
+= 3 take pa5 pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pb2 tim2 low
+timer pc6 tim2 high
+output pd1 low
+= 1 mask
+= 1 stack
+= 3 level pb2=low
+= 3 level pc6=high
+= 3 level pd1=low
+= 3 take pb2 pc6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa3 low
+timer pb1 tim2 low
+arm pc1 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc1=low
+= 3 level pa3=low
+= 3 level pb1=low
+= 3 take pb1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pb4 tim0 low
+timer pb0 tim2 low
+= 1 stack
+= 1 mask
+= 3 level pb4=low pb0=low
+= 3 take pb4 pb0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+bridge tim1
+output pa1 low
+output pb6 low
+timer pc0 tim0 high
+output pc7 low
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pa1=low
+= 3 level pb6=low
+= 3 level pc0=high pc7=low
+= 3 take pc0
+= 5 reset
+
+cpu m0
+output pa5 low
+timer pa7 tim0 low
+= 1 stack
+= 1 mask
+= 3 level pa5=low pa7=low
+= 3 drive pa7
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa4 tim3 low
+output pa3 high
+output pa7 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa3=high pa7=high
+= 3 level pa4=low
+= 3 drive pa4
+= 3 take pa4
+= 5 reset
+
+cpu m4f
+bridge tim8
+output pc1 low
+output pa5 high
+output pa6 high
+output pc2 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pc1=low pc2=low
+= 3 level pa5=high pa6=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb3 low
+output pc6 high
+timer pc3 tim2 high
+timer pd1 tim2 low
+= 1 mask
+= 1 stack
+= 3 level pb3=low
+= 3 level pc6=high pc3=high
+= 3 level pd1=low
+= 3 take pc3 pd1
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+timer pc5 tim0 low
+arm pb7 high
+timer pa1 tim2 low
+timer pc4 tim3 high
+timer pa2 tim3 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb7=high
+= 3 level pc5=low pc4=high
+= 3 level pa1=low pa2=high
+= 3 take pc5 pc4
+= 3 take pa1 pa2
+= 5 reset
+
+cpu avr
+output pd3 high
+output pb7 low
+timer pd5 tim2 high
+= 1 mask
+= 1 stack
+= 3 level pd3=high pd5=high
+= 3 level pb7=low
+= 3 take pd5
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc4 low
+waived pb6
+= 1 mask
+= 1 stack
+= 3 level pc4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pa1 low
+timer pa3 tim3 high
+= 1 stack
+= 1 mask
+= 3 level pa1=low pa3=high
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa6 high
+output pa7 high
+= 1 stack
+= 1 mask
+= 3 level pa6=high pa7=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+waived pb5
+output pd0 high
+= 1 mask
+= 1 stack
+= 3 level pd0=high
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa3 low
+waived pa6
+= 1 stack
+= 1 mask
+= 3 level pa3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+timer pc5 tim3 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc5=high
+= 3 take pc5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pc3 high
+output pc7 high
+output pc0 low
+output pc5 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc3=high pc7=high pc0=low pc5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa0=low
+= 5 reset
+
+cpu avr
+output pb7 low
+output pb4 low
+waived pb3
+output pc4 low
+= 1 mask
+= 1 stack
+= 3 level pb7=low pb4=low
+= 3 level pc4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+waived pa5
+arm pa3 high
+= 1 stack
+= 1 mask
+= 3 level pa3=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa6 low
+waived pa2
+timer pa5 tim3 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa6=low pa5=low
+= 3 drive pa5
+= 3 take pa5
+= 5 reset
+
+cpu m0
+output pa0 high
+output pa6 low
+output pa7 low
+output pa2 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa0=high
+= 3 level pa6=low pa7=low pa2=low
+= 5 reset
+
+cpu avr
+output pd0 high
+waived pc5
+timer pd1 tim0 high
+= 1 mask
+= 1 stack
+= 3 level pd0=high pd1=high
+= 3 take pd1
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim1
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+timer pa7 tim3 low
+output pb2 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa7=low
+= 3 level pb2=low
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pa0 high
+waived pa2
+waived pb6
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pa0=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa3 tim2 low
+timer pa6 tim2 high
+= 1 stack
+= 1 mask
+= 3 level pa6=high
+= 3 level pa3=low
+= 3 drive pa3 pa6
+= 3 take pa3
+= 3 take pa6
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+waived pc5
+output pa5 high
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa5=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pc3 tim3 low
+output pb0 low
+timer pb7 tim3 low
+output pc5 low
+= 1 mask
+= 1 stack
+= 3 level pc3=low pc5=low
+= 3 level pb0=low pb7=low
+= 3 take pc3 pb7
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd7 high
+waived pb6
+output pd0 low
+= 1 mask
+= 1 stack
+= 3 level pd7=high pd0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb3 low
+output pc4 low
+timer pd3 tim3 high
+arm pc5 low
+output pd6 high
+= 1 mask
+= 1 stack
+= 3 level pc5=low
+= 3 level pb3=low
+= 3 level pc4=low
+= 3 level pd3=high pd6=high
+= 3 take pd3
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+output pb5 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pb5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pc2 tim0 low
+output pb0 low
+= 1 mask
+= 1 stack
+= 3 level pc2=low
+= 3 level pb0=low
+= 3 take pc2
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+waived pb5
+output pa2 low
+output pc4 low
+= 1 stack
+= 1 mask
+= 3 level pa2=low
+= 3 level pc4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd2 low
+timer pc5 tim0 high
+output pb1 high
+= 1 mask
+= 1 stack
+= 3 level pd2=low
+= 3 level pc5=high
+= 3 level pb1=high
+= 3 take pc5
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+bridge tim1
+timer pa3 tim3 low
+timer pc1 tim0 low
+output pb3 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 2 break tim1
+= 3 level pa3=low
+= 3 level pc1=low
+= 3 level pb3=low
+= 3 take pa3
+= 3 take pc1
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pa1 tim3 low
+timer pb5 tim0 high
+timer pa3 tim0 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa1=low pa3=high
+= 3 level pb5=high
+= 3 take pa1 pa3
+= 3 take pb5
+= 5 reset
+
+cpu avr
+arm pd2 low
+output pc1 low
+timer pc6 tim3 low
+= 1 mask
+= 1 stack
+= 3 level pd2=low
+= 3 level pc1=low pc6=low
+= 3 take pc6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa0 tim0 high
+output pa5 high
+waived pa6
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa5=high
+= 3 drive pa0
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+waived pb3
+timer pd2 tim3 high
+= 1 mask
+= 1 stack
+= 3 level pd2=high
+= 3 take pd2
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa2 low
+arm pa6 low
+timer pa7 tim3 low
+output pa1 low
+output pa4 high
+= 1 stack
+= 1 mask
+= 3 level pa6=low
+= 3 level pa4=high
+= 3 level pa2=low pa7=low pa1=low
+= 3 drive pa7
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim8
+timer pa7 tim0 low
+output pb4 low
+output pa6 low
+= 1 stack
+= 1 mask
+= 2 break tim8
+= 3 level pa7=low pa6=low
+= 3 level pb4=low
+= 3 take pa7
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa5 low
+timer pa0 tim2 high
+timer pa4 tim3 high
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa4=high
+= 3 level pa5=low
+= 3 drive pa0 pa4
+= 3 take pa0
+= 3 take pa4
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pd0 high
+output pd7 low
+= 1 mask
+= 1 stack
+= 3 level pd0=high pd7=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+timer pb5 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb5=low
+= 3 take pb5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+timer pc6 tim2 low
+timer pa3 tim0 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pc6=low
+= 3 level pa3=high
+= 3 take pc6
+= 3 take pa3
+= 5 reset
+
+cpu m0
+timer pa0 tim3 low
+output pa4 low
+= 1 stack
+= 1 mask
+= 3 level pa0=low pa4=low
+= 3 drive pa0
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa5 high
+arm pa1 low
+= 1 stack
+= 1 mask
+= 3 level pa1=low
+= 3 level pa5=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pc7 low
+output pc3 high
+= 1 stack
+= 1 mask
+= 3 level pc7=low pc3=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+output pa6 low
+timer pc5 tim2 high
+timer pb7 tim0 low
+arm pa4 low
+output pa3 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa4=low
+= 3 level pa6=low pa3=low
+= 3 level pc5=high
+= 3 level pb7=low
+= 3 take pc5
+= 3 take pb7
+= 5 reset
+
+cpu m0
+timer pa3 tim0 low
+timer pa7 tim2 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa3=low pa7=low
+= 3 drive pa3 pa7
+= 3 take pa3
+= 3 take pa7
+= 5 reset
+
+cpu m4f
+bridge tim20
+bridge tim1
+output pb0 low
+timer pc0 tim0 high
+record no
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 2 break tim1
+= 3 level pb0=low
+= 3 level pc0=high
+= 3 take pc0
+= 5 reset
+
+cpu m4f
+bridge tim20
+waived pb6
+output pc1 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pc1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim8
+timer pa6 tim0 low
+timer pc0 tim0 high
+waived pc6
+waived pa0
+output pb1 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 3 level pa6=low
+= 3 level pc0=high
+= 3 level pb1=low
+= 3 take pa6
+= 3 take pc0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa0 tim0 high
+output pa5 low
+= 1 stack
+= 1 mask
+= 3 level pa0=high
+= 3 level pa5=low
+= 3 drive pa0
+= 3 take pa0
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pb1 tim2 high
+timer pd1 tim2 low
+timer pd5 tim2 low
+= 1 mask
+= 1 stack
+= 3 level pb1=high
+= 3 level pd1=low pd5=low
+= 3 take pb1 pd1 pd5
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+output pb6 low
+arm pc5 low
+output pa3 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc5=low
+= 3 level pb6=low
+= 3 level pa3=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa4 low
+record no
+= 1 stack
+= 1 mask
+= 3 level pa4=low
+= 5 reset
+
+cpu m4f
+bridge tim1
+waived pa6
+waived pa7
+output pc3 high
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 3 level pc3=high
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+timer pb2 tim2 low
+timer pd7 tim0 low
+= 1 mask
+= 1 stack
+= 3 level pb2=low
+= 3 level pd7=low
+= 3 take pb2
+= 3 take pd7
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc3 low
+output pb4 low
+= 1 mask
+= 1 stack
+= 3 level pc3=low
+= 3 level pb4=low
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pb2 high
+timer pb6 tim3 low
+output pd4 low
+output pd2 low
+= 1 mask
+= 1 stack
+= 3 level pb2=high pb6=low
+= 3 level pd4=low pd2=low
+= 3 take pb6
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim8
+waived pb5
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim8
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu avr
+output pc6 low
+waived pc2
+output pd5 high
+= 1 mask
+= 1 stack
+= 3 level pc6=low
+= 3 level pd5=high
+= 4 look
+= 4 unmark
+= 4 write kind number open status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa7 low
+output pa4 low
+output pa1 low
+= 1 stack
+= 1 mask
+= 3 level pa7=low pa4=low pa1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+arm pb0 high
+timer pc2 tim3 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb0=high
+= 3 level pc2=low
+= 3 take pc2
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim1
+bridge tim20
+output pa4 high
+output pc7 low
+output pc0 low
+= 1 stack
+= 1 mask
+= 2 break tim1
+= 2 break tim20
+= 3 level pa4=high
+= 3 level pc7=low pc0=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+output pa0 high
+output pa4 high
+waived pa2
+output pa1 low
+= 1 stack
+= 1 mask
+= 3 level pa0=high pa4=high
+= 3 level pa1=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m4f
+bridge tim20
+output pb6 low
+output pa5 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pb6=low
+= 3 level pa5=low
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+arm pa5 low
+output pa0 low
+timer pa3 tim3 low
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 3 level pa0=low pa3=low
+= 3 drive pa3
+= 3 take pa3
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+cpu m0
+timer pa5 tim3 low
+output pa7 high
+timer pa3 tim2 high
+record no
+= 1 stack
+= 1 mask
+= 3 level pa7=high pa3=high
+= 3 level pa5=low
+= 3 drive pa5 pa3
+= 3 take pa5
+= 3 take pa3
+= 5 reset
+
+cpu m4f
+bridge tim20
+timer pa5 tim3 low
+output pa4 low
+arm pa3 low
+= 1 stack
+= 1 mask
+= 2 break tim20
+= 3 level pa3=low
+= 3 level pa5=low pa4=low
+= 3 take pa5
+= 4 look
+= 4 unmark
+= 4 write kind number open address caller status image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# the chip is another one: a G431 in the place of a G474
+cpu m4f
+output pa5 low
+identity chip 0x468
+= 1 stack
+= 1 mask
+= 3 level pa5=low
+= 4 look
+= 4 unmark
+= 4 write kind=.identity number=0 open=0 address caller status=0x468 image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# the board is another one: its pins say 5
+cpu m0
+output pa25 low
+identity board 5
+= 1 stack
+= 1 mask
+= 3 level pa25=low
+= 4 look
+= 4 unmark
+= 4 write kind=.identity number=1 open=0 address caller status=5 image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell
+
+# a fuse byte of an AVR is another one: the extended one, at address 2
+cpu avr
+output pb5 low
+fuses 2 0xfd
+= 1 mask
+= 1 stack
+= 3 level pb5=low
+= 4 look
+= 4 unmark
+= 4 write kind=.fuses number=2 open=0 status=0xfd image crc starts
+= 4 mark
+= 5 reset
+= start mark crc count tell

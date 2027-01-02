@@ -2,6 +2,8 @@
 
 Status: current
 
+Since 1.0: [15. Start and memory](../1.0/15_start_and_memory.md) goes before this text.
+
 ## 24.1 Address spaces
 
 Every space is a profile object:

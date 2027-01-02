@@ -191,7 +191,7 @@ fn the_root_is_the_nearest_ancestor_with_a_workspace_table() {
     assert_eq!(canon(&got), canon(&inner), "the nearest workspace wins");
 }
 
-/// Row 116: no `[workspace]` in or above the start is one `M00125 manifest_incomplete`, `span:
+/// Row 116: no `[workspace]` in or above the start is one `M00125 project_invalid`, `span:
 /// null`, naming `lithos.toml` and `[workspace]` (N14-L424).
 #[test]
 fn no_workspace_above_is_refused_as_h9_decides() {
@@ -208,7 +208,7 @@ fn no_workspace_above_is_refused_as_h9_decides() {
         let d = one(user(find_root(&start).map(|_| ()), &what), "M00125", &what);
         assert!(span_null(&d), "{what}: span is null");
         let t = text(&d);
-        assert!(t.starts_with("M00125 manifest_incomplete: "), "{what}: {t}");
+        assert!(t.starts_with("M00125 project_invalid: "), "{what}: {t}");
         assert!(
             t.contains("lithos.toml") && t.contains("[workspace]"),
             "{what}: {t}"
@@ -250,7 +250,7 @@ fn a_written_member_manifest_wins() {
 }
 
 /// N14-L433: a `members` entry that names no directory, and N14-L432: a directory name that is
-/// no package name with no `[package]` to say otherwise, are `M00125 manifest_incomplete` at the
+/// no package name with no `[package]` to say otherwise, are `M00125 project_invalid` at the
 /// entry.
 #[test]
 fn a_member_that_cannot_be_inferred_is_m00125_at_its_entry() {
@@ -306,7 +306,7 @@ fn the_root_as_sole_member_is_a_one_directory_project() {
 }
 
 /// N14-L434: a written tier other than the one the toolchain carries is `M00113
-/// toolchain_mismatch` at the value; an absent one is the carried tier.
+/// newer_release_needed` at the value; an absent one is the carried tier.
 #[test]
 fn a_wrong_tier_is_m00113_and_an_absent_one_is_accepted() {
     let ws = scratch("tier");
@@ -325,7 +325,7 @@ fn a_wrong_tier_is_m00113_and_an_absent_one_is_accepted() {
 }
 
 /// Row 118 (E4): a `[dependencies]` path at no directory is one `M00117
-/// package_version_unresolved` at that entry, and no `M00101 lock_mismatch` (N14-L334).
+/// package_unknown` at that entry, and no `M00101 lock_mismatch` (N14-L334).
 #[test]
 fn an_absent_path_package_is_m00117() {
     let ws = scratch("path");
@@ -404,7 +404,7 @@ fn the_blinky_selection_is_the_input_of_e2e_blinky() {
 }
 
 /// Row 120 (E5): `qz build fast` names a variant the program does not declare: one `M00104
-/// argument_unresolved`, `span: null`, naming it.
+/// word_unknown`, `span: null`, naming it.
 #[test]
 fn an_undeclared_variant_is_m00104() {
     let ws = scratch("variant");

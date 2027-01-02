@@ -98,7 +98,7 @@ One script runs the CI command lines in CI order and prints one PASS or FAIL lin
 ```sh
 sh tools/preland.sh           # msrv, python gates, fmt, clippy, doc, full nextest, conformance lint
 sh tools/preland.sh --fast    # spec-only change: msrv, python gates, fmt
-sh tools/preland.sh --full    # default plus workflows lint, typos, deny, shear
+sh tools/preland.sh --full    # default plus workflows lint, typos, programs of the 1.0 pages, deny, shear
 ```
 
 It finds the checkout that holds it (a ticket worktree or the primary one), exits nonzero unless

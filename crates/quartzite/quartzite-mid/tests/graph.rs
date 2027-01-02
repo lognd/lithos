@@ -418,7 +418,7 @@ fn judge(d: &Diagnostic, src: &str) -> Vec<String> {
 }
 
 // Row 126 of slice 3 plan section 7 D (E12): deleting `watch blink;` is one `Q37210
-// unsupervised_context` at the run line of the task no `watch` names, rendered whole.
+// task_not_watched` at the run line of the task no `watch` names, rendered whole.
 #[test]
 fn a_released_task_no_leaf_names_is_q37210() {
     let src = blinky_with("{ watch blink; }", "{ }");

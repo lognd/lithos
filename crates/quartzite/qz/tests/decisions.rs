@@ -1,11 +1,11 @@
 //! Open decisions and located refusals through `qz::build_program` (ticket ~X8K71R6; r5 newbie
 //! audit). Every case is `e2e/blinky` with one edit of its source text.
 //!
-//! Spec: quartzite 16.2 (`Q37203 decision_reset_cause_unread`, `Q07216
-//! decision_startup_identity_missing`), 21.4 (`Q37202 decision_watchdog_missing`, `Q37210
-//! unsupervised_context`, `Q34303 wdt_task_listed_twice`), 27.4 (`R26344 waiver_ceiling_exceeded`,
-//! `Q10207 waiver_because_missing`, `Q10211 waiver_expires_missing`), 27.5 (`Q17203
-//! policy_relaxation_unwaived`, `Q10321 spelling_deleted_policy_entry`), lithos 3 (`R10201
+//! Spec: quartzite 16.2 (`Q37203 reset_cause_unread`, `Q07216
+//! startup_identity_undecided`), 21.4 (`Q37202 watchdog_missing`, `Q37210
+//! task_not_watched`, `Q34303 task_watched_twice`), 27.4 (`R26344 too_many_waivers`,
+//! `Q10207 waiver_reason_missing`, `Q10211 waiver_expires_missing`), 27.5 (`Q17203
+//! policy_loosened_without_waiver`, `Q10321 spelling_deleted_policy_entry`), lithos 3 (`R10201
 //! syntax_unexpected`: parsing resumes at an item head that starts a line); decision N14-L417
 //! (a refusal carries file, line, column and plain words).
 

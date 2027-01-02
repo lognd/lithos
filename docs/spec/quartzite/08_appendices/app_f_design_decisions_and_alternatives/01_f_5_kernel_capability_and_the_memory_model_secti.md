@@ -28,7 +28,7 @@ Kernel-profile acceptance is v1 (0.5); the reservations of section 41 (parsed, t
 
 The rule (section 0, rule 17): a default may produce false-positive errors only. Each entry is a default the language does not have, with the alternative weighed.
 
-- **No representation defaults** (`R20102 kind_ambiguous_type`, `R20103 angle_untyped`, `R20104 rotation_representation_missing`; 7, 14.3). Alternative: a lexical bin (`Hz` = `Hz<u32>`, angles `wrapping u16` in `rev`, `rot3` as `quat`), shorter and a width the program never chose.
+- **No representation defaults** (`R20102 unit_without_number`, `R20103 angle_untyped`, `R20104 rotation_representation_missing`; 7, 14.3). Alternative: a lexical bin (`Hz` = `Hz<u32>`, angles `wrapping u16` in `rev`, `rot3` as `quat`), shorter and a width the program never chose.
 - **Inexact literal stores are errors** (`Q25008 literal_inexact_float_store`, `R25009 fixed_precision_lost`; 2.3). Alternative: round to nearest with `.exact` opt-in; the one place loss was not written.
 - **`int.compound_assign` has no std value** (`Q27202 decision_compound_assign_mode_missing`; 3.1). Alternative: std `trap`, a panic site the program never wrote.
 - **Decided comparisons are errors** (`Q29901 lint_decided_compare`; 4.2), waived per item. Alternative: report only, which lets B4.2's layout bug compile.
@@ -39,18 +39,18 @@ The rule (section 0, rule 17): a default may produce false-positive errors only.
 - **The settle gate's behaviour is written** (`during_settle`, `Q37214 decision_during_settle_missing`, `Q34244 settle_drop_on_sustained_source`; 12.3). Alternative: the compiler choosing drop or defer by source class and rewriting `arm_at`.
 - **`continue` outside a loop is refused** (`Q34242 continue_outside_loop`). Alternative: silent replacement by `return`.
 - **Every pin is in the netlist** (`Q03529 elec_output_on_undeclared_pin`), **parasitics on critical nets** (cuprite `C50901 missing_parasitic`, 16.3), **thresholds in the Vil..Vih band** (`Q03528 elec_digital_read_in_threshold_band`), **`Q03505 elec_internal_pull_redundant` unconditional**. Alternatives: "pin to nothing", skipped checks with a report line, an unchecked case listed among the limits of 31, "silent unless budgeted".
-- **The part's operating mode is the program's** (`mode .imu`, `Q27209 decision_part_mode_missing`, `Q27212 part_mode_not_legal`). Alternative: a profile `default`.
+- **The part's operating mode is the program's** (`mode .imu`, `Q27209 part_mode_missing`, `Q27212 part_mode_unknown`). Alternative: a profile `default`.
 - **Searches state an objective** (`Q07214 decision_search_objective_missing`; 29). Alternative: an unstated, version-dependent choice among legal solutions. The chosen result is pinned as an artifact (27.6).
 - **Std opinion numbers removed**: `adc.alias_margin`, `rot3.err_bound`, `anytime.diverges_after`, `input.level_retries`, `input.remask_bus_retries` (`Q07215 decision_adc_alias_margin_missing`, `Q27203 decision_rot3_err_bound_missing`, `Q27205 decision_anytime_diverges_after_missing`, `Q37212 decision_level_retries_missing`, `Q37213 decision_remask_bus_retries_missing`); `time.tick_tolerance` std 0%. Alternative: std values (40 dB, 8 ulp, 3, 4, 24, 1%).
 - **Deadlines have no default** (`Q37209 decision_task_deadline_missing`), with `task.deadline: period` as a program-named policy value. Alternative: default to the period, the loosest legal deadline. `on .fault` keeps inheriting the `runtime` block's `panic:` (a program-written fact, so derived, not defaulted).
 - **`count(c)` counters declare `sat`** (`Q34710 on_error_count_store_mode_missing`). Alternative: an unspecified mode read as `sat` (F.1).
 - **A v0 restart rests on the ownership proof** (23.3; the MPU fence and `Q34711 restart_without_isolation` are v0.5). Alternative: a counted waiver on every v0 restart (decision N14-Q81).
-- **Bus parameters and queue sizes are written** (`Q07206 decision_uart_frame_missing`-`Q07211 decision_tx_queue_missing`). Alternative: 8N1, the part's max SCK, the profile's queue size.
-- **Debounce rounding, oversample path, ready path, DMA coherence, store strategy, EEPROM budget, cross-core spin bound, `spurious_ok` acceptance** are written (`Q27206 decision_debounce_rounding_missing`, `Q27207 decision_oversample_path_missing`, `Q27208 decision_sensor_ready_path_missing`, `Q47201 decision_dma_coherence_missing`, `Q27210 decision_store_strategy_missing`, `Q37215 decision_eeprom_writes_budget_missing`, `Q37216 decision_cross_core_spin_bound_missing`, 20.2). Alternative in each: the compiler or the profile picking.
+- **Bus parameters and queue sizes are written** (`Q07206 serial_frame_missing`-`Q07211 serial_queue_missing`). Alternative: 8N1, the part's max SCK, the profile's queue size.
+- **Debounce rounding, oversample path, ready path, DMA coherence, store strategy, EEPROM budget, cross-core spin bound, `spurious_ok` acceptance** are written (`Q27206 debounce_not_whole_stores`, `Q27207 decision_oversample_path_missing`, `Q27208 decision_sensor_ready_path_missing`, `Q47201 decision_dma_coherence_missing`, `Q27210 decision_store_strategy_missing`, `Q37215 decision_eeprom_writes_budget_missing`, `Q37216 decision_cross_core_spin_bound_missing`, 20.2). Alternative in each: the compiler or the profile picking.
 - **A wait cycle broken only by timeouts is refused** (`Q34243 wait_cycle_timeouts_only`). Alternative: a report line.
-- **`hyst` on a bounded value states `trip_within`** (`Q27211 decision_hyst_trip_tolerance_missing`, `Q25611 hyst_trip_outside_tolerance`; decision [33.69](../../05_build_policy_and_semantics/s33_decision_index.md)). Alternative: print the dead zone only.
+- **`hyst` on a bounded value states `trip_within`** (`Q27211 trip_within_missing`, `Q25611 hyst_point_too_far`; decision [33.69](../../05_build_policy_and_semantics/s33_decision_index.md)). Alternative: print the dead zone only.
 - **`assume` is checked in every variant** (23.2). Alternative: per-variant checking, which removed a check.
-- **A relaxed std policy entry is a counted waiver** (`Q17203 policy_relaxation_unwaived`; 27.5). Alternative: a `policy relaxed:` line beside the waivers but outside the count.
+- **A relaxed std policy entry is a counted waiver** (`Q17203 policy_loosened_without_waiver`; 27.5). Alternative: a `policy relaxed:` line beside the waivers but outside the count.
 - **`timing.overrun` and `lint.decided_compare` deleted** (`Q10321 spelling_deleted_policy_entry`; 27.5). Alternative: keep `timing.overrun: report`, a measured budget exceeded with a log line only.
 - **`time.tick_tolerance` std is 0%** (27.5). Alternative: 1%, a deadline silently rounded by up to 1%.
 - **No lexical defaults** (27.5). Alternative: `Hz<u32>`, `quat`, binary angles by spelling.
@@ -67,7 +67,7 @@ The rule (section 0, rule 17): a default may produce false-positive errors only.
 - **`dft` requires `ts:` and `window:`** (`Q26410 dft_sample_interval_missing`, `Q26414 dft_window_missing`; 34.7). Alternative: bins in index units and an implicit rectangular window.
 - **Scenarios state a seed, a noise model and bounded expectations** (`R26612 seed_missing`, `R26613 noise_model_missing`, `R26615 expect_unbounded`; 36.8). Alternative: a clock seed, ideal signals, unbounded `eventually`.
 - **One interval spelling, the range** `a..=b` (or `x +/- r`) (`R10317 bracket_as_interval`; 11, 36.5; CANON K15). Alternative: the bracket form `[a, b]` lithos-wide, rejected because it would rewrite every quartzite tolerance and CANON K15 fixes the range spellings for every product.
-- **`std.pwm3`'s `max:` defaults to `100%`**, no clamp (5). A duty the board cannot settle then refutes `C53701 settle_window`, so the default can only fail a build. Alternative: a std clamp such as 95%, a number no board chose.
+- **`std.pwm3`'s `max:` defaults to `100%`**, no clamp (5). A duty the board cannot settle then refutes `C53701 current_sampled_early`, so the default can only fail a build. Alternative: a std clamp such as 95%, a number no board chose.
 - **A heartbeat's `every d_hb` defaults to the kick period `d`** (21.4). The heartbeat proof `2 * d_hb + hb_jitter <= t_hb_max` only gets harder as `d_hb` grows, so the default can only fail a build. Alternative: a std heartbeat period, a number no board chose.
 
 ## F.7 Control, power stage and the fidelity ladder

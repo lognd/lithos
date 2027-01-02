@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q25530"
+slug = "not_printable"
+stage = 2
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/1.0/04a_bounds_and_printing.md"
+message_contains = []

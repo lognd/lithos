@@ -219,9 +219,9 @@ fn angle_exponent_mismatch() {
         (1, 1)
     );
     let e = conv(&t, "50", "Hz", "rad/s").unwrap_err();
-    assert_eq!(e.code(), "R25314 angle_exponent_mismatch");
+    assert_eq!(e.code(), "R25314 angle_unit_mismatch");
     let e = conv(&t, "3000", "rpm", "Hz").unwrap_err();
-    assert_eq!(e.code(), "R25314 angle_exponent_mismatch");
+    assert_eq!(e.code(), "R25314 angle_unit_mismatch");
 }
 
 #[test]
@@ -309,11 +309,11 @@ fn kind_op_is_table_lookup() {
     // Absolutes do not scale or add.
     assert_eq!(
         t.kind_op(abs, Op::Add, abs).unwrap_err().code(),
-        "R25303 absolute_in_delta_position"
+        "R25303 point_and_difference_mixed"
     );
     assert_eq!(
         t.kind_op(abs, Op::Mul, t.kind_free()).unwrap_err().code(),
-        "R25303 absolute_in_delta_position"
+        "R25303 point_and_difference_mixed"
     );
     // A missing row between two named kinds is the refusal.
     let gauge = t.kind_id("pressure_gauge").unwrap();

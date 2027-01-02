@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R25006"
+slug = "check_missing"
+stage = 2
+emitter = "kernel(type_spine)"
+tier = "v0"
+section = "quartzite/1.0/05a_bits_and_bytes.md"
+message_contains = []

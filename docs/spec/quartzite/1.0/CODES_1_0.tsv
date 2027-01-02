@@ -1,0 +1,1281 @@
+code	slug	release	why	ticket
+C10001	construct_outside_tier	retire	R10213 says it, on a board as in a program (S2)	-
+C50101	unconnected_pin	1.0	P:blinky a pin nobody connected, on every board	built
+C50102	dnc_connected	1.0	S: a do-not-connect pin is connected	built
+C50103	internal_node_split	1.0	P:bldc_esc pads joined inside a FET stand on two nets	built
+C50104	member_not_a_line	1.0	S: a net names a whole part or port instead of one line	R5
+C50201	undriven_input	1.0	P:apogee_fc an input or a gate floats before the program runs	U-034
+C50301	driver_contention	1.0	P:quad_fc two outputs drive one net	U-032
+C50302	pull_wrong	1.0	P:bldc_esc an open-drain net has no pull, or one too strong	U-033
+C50303	net_type_mismatch	1.0	P:bldc_esc a push-pull output on an open-drain net; passes today	U-031
+C50312	pull_path_not_waivable	retire	the far side of a connector is outside the claim: no waiver is left to forbid	-
+C50401	supply_back_fed	1.0	P:grow_node a supply has two sources	U-052
+C50402	supply_pin_unfed	1.0	P:blinky a supply pin of a part stands on no supply	built
+C50501	pin_voltage	1.0	P:grow_node a voltage beyond the limit of a pin or part	U-054
+C50601	current_rating	1.0	P:hello_blink 60 mA from 50 mA; also wrong on quad_fc and bldc_esc	U-053
+C50701	dissipation	1.0	a regulator that burns (U-Q18)	U-061
+C50702	junction_rise_unbounded	1.x	belongs to the heat rules (C50701)	-
+C50703	thermal_limit_over_rating	1.x	reads `part_temp` rows, which only fluorite could prove	-
+C50801	logic_level	1.0	P:winder 5 V and 3.3 V logic that do not meet	U-035
+C50901	missing_parasitic	retire	each rule that needs a capacitance names the missing one itself	-
+C51001	bus_conflict	1.0	P:grow_node four I2C parts share one bus and their addresses	built
+C51002	bus_rise_time_slow	retire	Q03517 says it, one code for one mistake (H-Q14)	-
+C51003	bus_mode_mismatch	retire	C50301 and C50201 at the select say it; the clock edge of a part stands in its .qzp	-
+C51004	bus_level_mismatch	retire	the same comparison as C50801	-
+C51101	bank_rule	later	FPGA banks: galena is not in 1.0	-
+C51102	io_standard_illegal	later	FPGA banks: galena is not in 1.0	-
+C51201	ground_reference	1.0	P:bldc_esc a net joins two grounds that nothing bonds	built
+C51301	part_facts_differ	1.0	P:bldc_esc two part files of one part disagree	built
+C51401	tolerance_missing	1.0	S: a value without unit or tolerance	built
+C51501	rail_unprobed	1.x	a board without test points works; no failure (U-Q12)	-
+C51601	net_unreachable	1.x	test access, no failure; leaves an open row on nine of ten boards	-
+C51701	probe_bandwidth	1.x	bandwidth of a test point: a bench plan is 1.x (cut 7)	-
+C51801	debug_port_blocked	later	reads the enclosure from hematite	-
+C51901	step_unobservable	1.x	reads the steps of a bring-up plan, which is 1.x (cut 7)	-
+C52001	injector_missing	1.x	reads the injectors of a bench plan, which is 1.x (cut 7)	-
+C52101	supply_group_split	1.0	P:grow_node vdd and vdda of one part come from two supplies	U-058
+C52201	pin_function_missing	1.0	P:blinky a pin is used for a function it does not have	built
+C52202	pin_function_taken	1.0	P:quad_fc two pins claim one peripheral signal	U-020
+C52301	errata_triggered	1.x	errata as facts need a source for each chip revision; no board needs one	-
+C52501	strap_level_ambiguous	1.x	strap windows exist on no reference board; E2 and E8 cover boot straps	-
+C52601	bridge_netlist_mismatch	1.0	P:bldc_esc a gate hangs on the wrong output of the driver	built
+C52602	gate_float	1.0	P:bldc_esc a gate floats while the driver has no supply	U-096
+C53101	usbc_cc_shared	1.0	S: both CC pins of a USB-C socket share one resistor	U-073
+C53102	address_pin_open	1.0	P:grow_node an I2C address pin is left open	U-071
+C53103	proto_kind_mismatch	1.x	joining ports needs `system` with two boards	-
+C53104	transient_undeclared	1.x	no rule of 1.0 reads a surge or ESD line	-
+C53106	boot_bits_mismatch	1.x	reads back the option word of one unit: provisioning is 1.x	-
+C53107	reserved_name	retire	every word may be the name of a thing on a board (S2)	-
+C53108	module_param_missing	1.0	S: a parameter of a module is missing or given twice	built
+C53109	rule_fixture_missing	later	rule packs of an organisation	-
+C53110	board_declaration_missing	1.0	P:blinky the board leaves out temperature, layout or modes	built
+C53111	series_pin_placed_twice	1.x	`series` lines are the authoring form of a later version	-
+C53112	series_part_not_two_terminal	1.x	`series` lines are the authoring form of a later version	-
+C53113	bus_role_unpaired	1.x	`bus` lines are the authoring form of a later version; built, not in use	-
+C53114	bus_signal_redeclared	1.x	`bus` lines are the authoring form of a later version; built, not in use	-
+C53115	port_pins_wrong	1.0	P:quad_fc a port binds its connector wrongly	U-019
+C53116	regulator_out_of_range	1.0	P:grow_node a regulator without enough input voltage	U-057
+C53117	boot_incomplete	1.0	P:blinky the boot line has no mode, debug or reset	built
+C53118	axis_malformed	1.x	`axis` has no reader: a switch is a resistor from closed to open (U-Q4)	-
+C53119	case_space_exceeds_cap	1.x	no product of states is left that could exceed a cap (U-Q4)	-
+C53120	refdes_conflict	1.0	S: two parts get one reference	built
+C53121	derating_ratio_invalid	1.x	derating packages are 1.x (U-Q21)	-
+C53122	facet_unit_missing	1.x	reads `theta_jp`: heat is 1.x	-
+C53123	value_not_positive	1.0	S: a limit of zero in a part file	U-012
+C53124	any_of_guarantee_empty	1.x	`any_of` (alternate parts) is 1.x	-
+C53125	value_out_of_range	1.0	S: SPI mode 4, I2C address 0x80 in a part file	U-017
+C53126	block_name_taken	1.0	S: one name for two things	built
+C53131	module_recursive	1.0	S: a module contains itself	built
+C53133	nets_joined_by_block	1.0	S: a module joins two nets outside it	R5
+C53135	reach_into_block	1.0	S: a net reaches into a module instance	built
+C53136	net_kind_conflict	1.0	S: the two sides of a port say different kinds	R5
+C53137	board_only_entry_in_module	1.0	S: a line about the whole board stands in a module	R5
+C53138	net_type_missing	1.0	page 1a of cuprite 1.0	-
+C53139	board_only_clause_in_module	1.0	S: a module excuses something on a net that leaves it	R5
+C53140	net_clauses_differ	1.0	page 1a of cuprite 1.0	-
+C53141	suffix_on_port_role	1.0	page 1a of cuprite 1.0	-
+C53146	pin_in_two_nets	1.0	P:blinky one pin stands in two nets	built
+C53201	mate_gender	1.x	mates need `system` with two boards	-
+C53202	mate_family	1.x	mates need `system` with two boards	-
+C53203	mate_keying	1.x	mates need `system` with two boards	-
+C53204	phase_sequence	later	three-phase mains: facility power	-
+C53205	length_skew	later	signal integrity: lengths of pairs	-
+C53206	z_mismatch	later	signal integrity: impedance	-
+C53207	mate_role_mismatch	1.x	mates need `system` with two boards	-
+C53301	shield_on_signal_ref	later	shields and cables	-
+C53302	reference_loop	1.x	ground loops need chassis and shields; a true fact makes the rule refuse	-
+C53303	unterminated_shield	later	shields and cables	-
+C53304	barrier_crossed	later	isolation barriers	-
+C53305	bond_on_insulated_finish	later	reads the enclosure from hematite	-
+C53306	net_tie_without_bond	retire	C51201 already refuses the first net across two grounds that nothing bonds	-
+C53401	interrupting_rating	later	facility power	-
+C53402	ampacity	later	facility power	-
+C53403	voltage_drop	later	facility power	-
+C53404	coordination_overlap	later	facility power	-
+C53405	inrush_trip	later	facility power	-
+C53501	at_risk	later	buying: life cycle of parts	-
+C53502	sole_source	later	buying: second sources	-
+C53503	lifecycle_refused	later	buying: life cycle of parts	-
+C53504	alternate_unbenched	later	buying: alternate parts on the bench	-
+C53601	bringup_order_conflict	1.x	authored bring-up order: bench plans are 1.x (cut 7)	-
+C53602	layout_unchecked	1.0	P:bldc_esc a named layout that is missing must not pass in silence	U-118
+C53603	layout_netlist_mismatch	1.0	P:bldc_esc the layout joins other pads than the board says	built
+C53604	mech_layout_mismatch	1.0	P:bldc_esc a mounting hole is not where the board says	built
+C53605	layout_format_unsupported	1.0	P:bldc_esc a layout file of a KiCad version nobody read	built
+C53701	current_sampled_early	1.0	P:bldc_esc current sampled before the amplifier has settled	U-094
+C53702	regen_latency	1.x	`progress` is 1.x (cut 4)	-
+C53703	dead_time_short	1.0	P:bldc_esc dead time shorter than the transistors need	U-092
+C53704	part_name_ambiguous	1.0	S: a part line names a family, not a part	U-018
+C53705	csa_linear_range	1.x	C53707 with the linear range as its end covers the refusal; noise is 1.x	-
+C53706	sense_fact_restated	retire	facts go one way in the netlist: a program has no place to restate them	-
+C53707	current_range_short	1.0	P:bldc_esc the current chain clips below the phase limit	U-095
+C53708	converter_source_weak	1.0	P:adc_batt a 500 kohm divider on an ADC pin	U-074
+C53709	sense_chain_mode_invalid	1.x	a chain read in the wrong mode: modes of the program decide it (area C)	-
+C53710	driver_setting_restated	1.x	register writes against the settings of a driver: driver_config is 1.x	-
+C53711	pwm_mode_runtime_change	1.x	modes of a gate driver beyond its reset mode are 1.x	-
+C53712	pwm_mode_unsupported	1.x	modes of a gate driver beyond its reset mode are 1.x	-
+C53713	cal_crosstalk	1.x	calibration protocols are 1.x (cut 6)	-
+C53714	cal_while_switching	1.x	calibration protocols are 1.x (cut 6)	-
+C53715	unidirectional_on_bidirectional_current	1.x	the amplifier of the motor board is bidirectional after reset	-
+C53716	nfault_storm_unhandled	1.x	recovery from faults of a gate driver is 1.x	-
+C53717	fault_recovery_missing	1.x	recovery from faults of a gate driver is 1.x	-
+C53718	report_only_unbudgeted	1.x	needs `progress`, 1.x (cut 4)	-
+C53719	vds_reference_mismatch	1.x	settings of a gate driver are 1.x	-
+C53720	driver_bringup_sequence	1.x	start order of a gate driver: sequences of area H; as a board rule 1.x	-
+C53721	sleep_with_inputs_high	1.x	sleep of a gate driver is 1.x	-
+C53722	dead_time_unproved	retire	qz checks the program itself: no proof can be missing (U-Q2)	-
+C53723	regen_latency_unproved	retire	qz checks the program itself: no proof can be missing (U-Q2)	-
+C53724	settle_window_unproved	retire	qz checks the program itself: no proof can be missing (U-Q2)	-
+C53725	settle_window_no_trigger	retire	qz checks the program itself: no proof can be missing (U-Q2)	-
+C53726	switching_facts_missing	1.0	P:bldc_esc no switching facts, so no dead time can be derived	U-091
+C53727	recovery_pulse_out_of_band	1.x	recovery from faults of a gate driver is 1.x	-
+C53728	chopper_sink_short	1.x	needs `progress` and the regeneration data of a motor, 1.x	-
+C53729	regen_trip_in_supply_band	1.x	needs `progress`; the first to take back, 2 points (U-Q2)	-
+C53730	regen_bus_overvoltage	1.x	needs `progress` and the regeneration data of a motor, 1.x	-
+C53731	shunt_lines_wrong	1.0	G16: every current would be read with the wrong sign, or as zero	U-099
+C53732	board_require_refuted	1.0	P: a limit that the board states itself (5.10)	U-059
+C53801	ocp_window	1.x	over-current settings of a gate driver are 1.x	-
+C53802	edge_input_unfiltered	1.x	filters on edge inputs: signal bandwidths are 1.x	-
+C53803	clamp_sizing	1.x	supply events (surge, load dump, reverse) are 1.x	-
+C53804	reverse_polarity	1.x	supply events (surge, load dump, reverse) are 1.x	-
+C53805	uvlo_window	1.x	supply events (surge, load dump, reverse) are 1.x	-
+C53806	supply_event_unsourced	1.x	supply events (surge, load dump, reverse) are 1.x	-
+C53807	panic_path_slow	1.0	P:bldc_esc the bridge is off too late after a fault	U-098
+C53808	panic_path_unproved	retire	qz checks the program itself: no proof can be missing (U-Q2)	-
+C53809	heartbeat_contract_unmet	later	heartbeat to an outside supervisor: no reference board has one	-
+C53810	heartbeat_row_missing	later	heartbeat to an outside supervisor: no reference board has one	-
+C53811	heartbeat_net_unbound	later	heartbeat to an outside supervisor: no reference board has one	-
+C53812	mixed_commit_owner_unsupported	later	bridges driven from an FPGA: galena is not in 1.0	-
+C53813	bridge_off_time_missing	1.0	P:bldc_esc nobody says how fast the bridge must be off	U-097
+C53814	short_ended_late	1.0	page 6 of cuprite 1.0	-
+C53815	brownout_drive_not_off	1.x	supply events (surge, load dump, reverse) are 1.x	-
+C53816	one_shot_unsafe	1.0	P:apogee_fc one fault can fire an igniter	built
+C53817	one_shot_row_missing	retire	the rules of 6.9 hold for every firing channel without a line that asks for them	-
+C53818	panic_bound_unsafe	1.x	refuses the reference board as written: 8 ms against 3 us of the transistor	-
+C53901	plant_restates_foreign	later	composes a model from hematite	-
+C53903	plant_valid_missing	1.0	P:bldc_esc the motor model has no range of validity	U-100
+C53904	thermal_intent_refuted	later	heat proofs come from fluorite	-
+C53905	thermal_intent_unproved	later	heat proofs come from fluorite	-
+C53906	thermal_row_inputs_missing	later	heat proofs come from fluorite	-
+C53907	part_temp_row_missing	later	heat proofs come from fluorite	-
+C53908	part_temp_band	later	heat proofs come from fluorite	-
+M00101	lock_mismatch	1.x	no lock file in 1.0: sums of all sources stand in the release folder	-
+M00102	subject_unnamed	1.x	lock, unlock, update and rebind are no verbs of 1.0	-
+M00103	view_hand_edited	1.x	no .view files in 1.0; report and pin table are made anew each time	-
+M00104	word_unknown	1.0	S	built
+M00105	rebind_not_satisfies	1.x	rebind is cut 7	-
+M00106	store_ref_missing	1.x	no blob store in 1.0	-
+M00107	lock_not_derived	1.x	no lock file in 1.0	-
+M00108	lock_conflict_markers	1.x	no lock file in 1.0, so nothing to merge	-
+M00109	lock_busy	1.x	no lock file in 1.0	-
+M00110	ledger_store_unusable	1.x	no ledger store: a bench record is a text file in the project (V-Q5)	-
+M00111	adopt_custody_incomplete	1.x	adopt and seal are cut 7	-
+M00112	key_in_workspace	1.x	no operator keys in 1.0 (V-Q5)	-
+M00113	newer_release_needed	1.0	S	D-018
+M00114	board_not_written	1.0	P:blinky and hello_blink on the bench	D-042
+M00115	carry_would_change	1.x	nothing derived is committed in 1.0, so no carry can change	-
+M00116	host_date_behind	1.x	reads the date of a ledger entry; there is no ledger	-
+M00117	package_unknown	1.0	P:every program names a package	D-021
+M00118	store_hash_mismatch	1.x	no blob store in 1.0	-
+M00119	as_of_without_readonly	1.x	--as-of and --readonly are no options of 1.0	-
+M00120	engine_missing	1.x	no pinned engines in 1.0	-
+M00121	not_a_clone	1.x	no `lithos init`; `lithos new` needs no git	-
+M00122	program_missing	1.0	P:hello_blink on the bench is written with a probe program	D-042
+M00123	selector_ambiguous	1.x	one firmware in a project; two are refused with M00125	-
+M00124	not_formatted	1.0	S	D-051
+M00125	project_invalid	1.0	S	D-012
+M00126	run_cache_absent_or_old	retire	R26003 (missing) and R26005 (old) say the same at the `use` line	-
+M00127	no_way_to_write	1.0	S	D-047
+M00128	policy_exceeds_workspace	1.x	one ceiling for waivers, in the program (V-Q7): nothing to loosen	-
+M00129	open_row_denied	1.0	S	D-017
+M00131	tag_date_behind	1.x	reads the date of a ledger entry; there is no ledger	-
+P00101	producer_input_unsupported	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00201	adapter_hash_mismatch	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00202	adapter_output_unparsed	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00203	adapter_field_unmapped	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00204	adapter_posture_exceeded	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00205	adapter_undeclared	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00206	adapter_tool_unlisted	1.x	no results of outside tools in 1.0 (cut 7)	-
+P00207	adapter_escape	1.x	no results of outside tools in 1.0 (cut 7)	-
+Q00001	tier_profile_feature_not_in_tier	retire	one code for every form outside 1.0: R10213 (N14-L358)	-
+Q00807	carry_missing	1.x	no `derived` value in a program of 1.0 (cut 7)	-
+Q00808	producer_call_not_derived	1.x	no `derived` value in a program of 1.0 (cut 7)	-
+Q00809	carry_claim_unverified_in_require	1.x	no `derived` value in a program of 1.0 (cut 7)	-
+Q00811	search_not_total_unpinned	retire	a search without a total order is our bug, not a message to a user	-
+Q00812	baseline_choice_changed	1.x	no `derived` value in a program of 1.0 (cut 7)	-
+Q01201	channel_clear_by_read_same_transaction	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q01202	device_sticky_status_uncleared	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q01203	device_bank_select_missing	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q02101	entry_fact_destroyed	1.x	no handover from or to a boot loader in 1.0	-
+Q03301	route_none	1.0	P:bldc_esc	built
+Q03302	exti_line_shared	1.0	P:grow_node	H-104
+Q03303	exti_lines_exhausted	retire	a pin has one line: a line that is in use is Q03302	-
+Q03304	event_channels_exhausted	1.x	no part of 1.0 has event channels to share out	-
+Q03305	dma_channels_exhausted	1.0	P:pico_adc	C-032
+Q03306	source_unknown	1.0	P:quad_fc	C-022
+Q03307	arrow_edge_on_level_source	1.0	P:quad_fc	H-104
+Q03308	arrow_level_on_edge_source	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q03309	level_irq_unacked	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q03310	chain_type_mismatch	1.x	chains of more than one arrow are 1.x; each arrow is written alone	-
+Q03501	pin_role_unavailable	1.0	P:button	H-102
+Q03504	elec_pull_up_and_down	retire	one pull for a pin, stated once on the board	-
+Q03505	elec_internal_pull_redundant	retire	pulls are board facts, cup adds them up (U-033)	-
+Q03511	elec_spi_mode_unproducible	1.x	SPI parts state one mode, bit order and word (H-Q2)	-
+Q03512	elec_spi_clock_above_max	1.0	P:quad_fc	H-173
+Q03513	elec_spi_cs_polarity_mismatch	retire	the driver takes the level of the select from the part file	-
+Q03514	elec_setup_violation	1.x	setup and hold of a bus need times that no part file of 1.0 states	-
+Q03516	elec_i2c_speed_above_part_max	1.0	P:grow_node	H-174
+Q03517	elec_bus_rise_time	1.0	P:grow_node	built
+Q03518	elec_analog_net_digital_output	retire	the board binds a pin to one function (C52201)	-
+Q03519	elec_analog_net_digital_buffer_on	retire	the board binds a pin to one function (C52201)	-
+Q03526	elec_hold_violation	1.x	setup and hold of a bus need times that no part file of 1.0 states	-
+Q03528	elec_digital_read_in_threshold_band	retire	levels are judged on the board: C50801	-
+Q03529	elec_output_on_undeclared_pin	retire	a pin that no net names is R20201	-
+Q04201	sequence_await_unbounded	retire	the form `await` always has `within`	-
+Q06101	clock_baud_unreachable	1.0	P:hello	built
+Q06102	clock_pll_unreachable	1.x	clock rows are solved in the part file, no solver in 1.0	-
+Q06103	clock_bus_limit_exceeded	1.x	clock rows are solved in the part file, no solver in 1.0	-
+Q06104	clock_peripheral_limit_exceeded	1.x	clock rows are solved in the part file, no solver in 1.0	-
+Q06105	clock_flash_wait_states	1.x	clock rows are solved in the part file, no solver in 1.0	-
+Q06106	can_bit_timing_unreachable	1.0	P:grow_node	H-191
+Q06107	timer_period_unreachable	retire	the same refusal as Q43016, which is built with its case	-
+Q06108	adc_sampling_time_unreachable	retire	C53708 compares sample time and source (U-074)	-
+Q06109	adc_alias_margin	1.x	no rule of 1.0 needs the bandwidth of a signal (H-Q6)	-
+Q06110	board_resource_requirement_unmet	1.x	no needs or resources of a board in a program	-
+Q06111	can_fd_loop_delay	1.x	no CAN FD in 1.0	-
+Q07001	erratum_unhandled	1.x	errata that a driver knows are steps of its block file	-
+Q07002	profile_source_disagreement	1.x	one source for each row in 1.0	-
+Q07003	fact_duplicated_across_layers	1.0	S	H-019
+Q07004	fuse_clock_disagreement	1.0	P:uno_button	H-257
+Q07005	ip_version_mismatch	1.x	one source for each row in 1.0	-
+Q07006	part_entry_state_unknown	retire	the start resets every part and reads its identity (H-Q2)	-
+Q07007	part_persist_field_unwritten	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q07008	fuses_remove_debug_unacked	1.x	debug protection has two words in 1.0 (H-Q10)	-
+Q07009	hardware_absent	1.0	P:bldc_esc	built
+Q07010	reset_value_invalid	1.0	G1: a reset value is read by driver, model and bench	H-014
+Q07011	fact_bool_spelling	1.0	S	built
+Q07101	pin_use_missing	1.0	P:button	H-102
+Q07102	fact_pin_initial_missing	retire	the first level is the safe level of the net: Q07103 (E-112)	-
+Q07103	fact_pin_safe_missing	1.0	G12: what a fault does to a pin is known; P:hello_blink	E-112
+Q07104	fact_unused_pin_policy_missing	1.0	P:grow_node	H-233
+Q07105	fact_effect_latency_missing	retire	every gate is read back (H-231)	-
+Q07106	fact_enables_set_missing	1.0	P:quad_fc	C-023
+Q07108	fact_sequence_bundle_missing	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q07109	fact_error_set_always_empty	1.x	a lint on part files that refuses no program	-
+Q07110	fact_condition_masked_by_missing	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q07111	fact_rx_timeout_source_missing	1.x	1.0 receives with one interrupt per byte, no threshold FIFO	-
+Q07112	fact_dma_abort_unbounded	retire	a missing sequence is Q07009	-
+Q07113	fact_noreturn_assumption_missing	1.x	only std has a primitive that never returns in 1.0 (N-Q17)	-
+Q07114	pin_netlist_mismatch	retire	a claim names no pin (H-Q5)	-
+Q07115	fact_cache_line_missing	1.x	no data cache on a part of 1.0	-
+Q07116	fact_cycle_counter_missing	retire	the toolchain knows which architecture has a cycle counter	-
+Q07117	fact_wake_latency_missing	1.0	P:grow_node	C-121
+Q07118	nvm_program_unreachable	1.x	no store in the program memory of an AVR; its EEPROM has one	-
+Q07119	fact_revision_id_missing	1.0	P:bldc_esc	built
+Q07120	region_capability_unknown	1.0	S	H-016
+Q07121	fact_clock_node_missing	1.0	S	H-019
+Q07122	architecture_unsupported	1.0	S	V-086
+Q07124	core_not_held	later	no part of 1.0 starts a second core by an option	-
+Q07125	security_state_not_fixed	1.x	no part of 1.0 has a security extension	-
+Q07126	facts_contradict	1.0	G1: two rows that cannot both be true give a wrong driver without a word	H-016
+Q07127	field_store_unsafe	1.0	G1: a store into one field would clear or start another	H-024
+Q07202	decision_adc_bandwidth_missing	1.x	no rule of 1.0 needs the bandwidth of a signal (H-Q6)	-
+Q07203	bounce_unknown	1.0	P:button	N-082
+Q07206	serial_frame_missing	1.0	P:hello	built
+Q07207	i2c_speed_missing	1.0	P:grow_node	built
+Q07208	sck_missing	1.0	P:quad_fc	H-173
+Q07209	decision_spi_bit_order_missing	1.x	SPI parts state one mode, bit order and word (H-Q2)	-
+Q07210	decision_spi_word_missing	1.x	SPI parts state one mode, bit order and word (H-Q2)	-
+Q07211	serial_queue_missing	1.0	P:hello	built
+Q07214	decision_search_objective_missing	later	no reference program searches for a profile	-
+Q07215	decision_adc_alias_margin_missing	1.x	no rule of 1.0 needs the bandwidth of a signal (H-Q6)	-
+Q07216	startup_identity_undecided	1.0	P:bldc_esc	built
+Q07217	serial_queue_too_small	1.0	page 9b of quartzite 1.0	-
+Q08101	release_ladder_signoff_missing	retire	one gate, one code: R26343 names every open row	-
+Q08102	release_debug_policy_missing	1.0	S	H-256
+Q08103	release_panic_step_missing	1.x	bench evidence at a release is 1.x (large cut 7)	-
+Q08104	lock_level_invalid	1.x	debug protection has two words in 1.0 (H-Q10)	-
+Q08105	lock_step_missing	1.x	debug protection has two words in 1.0 (H-Q10)	-
+Q10001	tier_construct_not_in_tier	retire	one code for every form outside 1.0: R10213 (N14-L358)	-
+Q10002	bringup_at_release	1.x	no bringup profile in 1.0 (V-Q15)	-
+Q10003	runtime_key_missing	retire	Q34401 says it since N14-Q264; the row waited for its retirement	-
+Q10206	pipeline_binder_multiple	1.x	`$` in a chain: no reference program writes a chain	-
+Q10207	waiver_reason_missing	1.0	P:blinky	built
+Q10208	type_outcome_union_unparenthesized	1.0	S	built
+Q10209	try_on_right_of_operator	1.0	S	F-078
+Q10210	grammar_vec_units_mixed_names	1.x	no vector with named units in 1.0 (N-Q16)	-
+Q10211	waiver_expires_missing	1.0	P:hello_blink	built
+Q10301	spelling_outcome_none_member	retire	a row of the table of R10214 (F-Q2): `none` in an error set	-
+Q10302	spelling_chain_mark_question	retire	own draft, nobody outside wrote it: `?>`	-
+Q10303	spelling_pipeline_stage_method_arg	1.x	`parse(Hdr)` in a chain: no reference program writes a chain	-
+Q10304	spelling_unit_product_dot	retire	a row of the table of R10214 (F-Q2): `[N.m]`	-
+Q10307	spelling_at_not_address	retire	own draft (`@` in `vectors:`); a wrong value is Q20318, which names the right ones	-
+Q10308	spelling_wrap_store_mode	retire	own draft, nobody outside wrote it: `u16 wrap`	-
+Q10309	spelling_poll_timeout	retire	own draft, nobody outside wrote it: `timeout:`	-
+Q10310	spelling_run_on_event	retire	own draft, nobody outside wrote it: `run t() on e`	-
+Q10311	spelling_arrow_kind_word	retire	own draft, nobody outside wrote it: a word before an arrow	-
+Q10312	spelling_panic_sites_policy	retire	own draft; a policy key that does not exist is Q20318	-
+Q10313	spelling_absent_converges_word	retire	own draft, nobody outside wrote it: `converges none`	-
+Q10314	spelling_await_until	retire	own draft, nobody outside wrote it: `await_until`	-
+Q10315	spelling_body_within_for_budget	retire	own draft, nobody outside wrote it: `lock q within d`	-
+Q10316	spelling_match_vs	retire	own draft, nobody outside wrote it: `match x vs b`	-
+Q10317	spelling_divmod_operator	retire	own draft, nobody outside wrote it: `a /% b`	-
+Q10318	spelling_inferred_set_lone_bang	retire	a row of the table of R10214 (F-Q2): a lone `!`	-
+Q10319	spelling_waiver_assume_access	retire	own draft, nobody outside wrote it: `assume_access`	-
+Q10320	spelling_empty_type_never	retire	a row of the table of R10214 (F-Q2): `never`	-
+Q10321	spelling_deleted_policy_entry	retire	own draft (seven deleted keys); a key that does not exist is Q20318	-
+Q10322	spelling_panic_policy_reset	retire	a value that does not exist is Q20318, which names `reset_system`	-
+Q10323	spelling_lint_level_warn	retire	a level that does not exist is Q20318, which names off, report and error	-
+Q10324	spelling_outcome_bang_question	retire	a row of the table of R10214 (F-Q2): `T!?`	-
+Q10325	spelling_pipeline_stage_field_arg	1.x	`field(.f)` in a chain: no reference program writes a chain	-
+Q10326	spelling_tf_at_sample_rate	retire	own draft, nobody outside wrote it: `tf<z @ fs>`	-
+Q10327	spelling_absent_softfloat_none	retire	own draft, nobody outside wrote it: `softfloat: none`	-
+Q10328	spelling_same_bits_operator	retire	own draft, nobody outside wrote it: `==!`	-
+Q10329	spelling_inferred_arg_dotdot	retire	a row of the table of R10214 (F-Q2): `Sensor<..>`	-
+Q10330	spelling_waiver_assume_persisted	retire	own draft, nobody outside wrote it: `assume_persisted`	-
+Q10331	spelling_waiver_assume_timing	retire	own draft, nobody outside wrote it: `assume_timing`	-
+Q10332	spelling_waiver_dc	retire	own draft, nobody outside wrote it: `dc(because:)`	-
+Q10333	spelling_waiver_remask_never	retire	own draft, nobody outside wrote it: `remask never(..)`	-
+Q10334	spelling_waiver_hv_only	retire	own draft, nobody outside wrote it: `hv_only(..)`	-
+Q10335	spelling_waiver_now	retire	own draft, nobody outside wrote it: `.now(..)`	-
+Q10336	spelling_waiver_measured	retire	own draft, nobody outside wrote it: `measured(..)`	-
+Q10338	spelling_optional_noreturn	retire	a row of R10214; one check says it: `noreturn` stands alone as a result	-
+Q10339	spelling_bang_noreturn	retire	a row of R10214; one check says it: `noreturn` stands alone as a result	-
+Q10340	spelling_noreturn_outcome	retire	a row of R10214; one check says it: `noreturn` stands alone as a result	-
+Q10341	spelling_top_level_var	retire	a row of the table of R10214 (F-Q2): `var` at top level	-
+Q10342	spelling_top_level_state	retire	a row of the table of R10214 (F-Q2): `state` at top level	-
+Q10343	spelling_modify_with_sugar	retire	own draft, nobody outside wrote it: `modify with`	-
+Q10344	spelling_tf_fs_parameter	retire	own draft, nobody outside wrote it: `tf<z, fs>`	-
+Q10347	watchdog_block_retired	retire	the `check_in` block never shipped, so nobody has the habit	-
+Q10349	graph_query_retired	retire	it catches words that no release ever had	-
+Q10350	numeric_priority	1.0	S	C-012
+Q15801	try_and_orelse_same_value	1.0	G11: one value has one handler	E-043
+Q17201	policy_level_retries_below_min	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q17202	policy_remask_bus_retries_below_min	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q17203	policy_loosened_without_waiver	1.0	P:hello_blink	built
+Q17204	cal_relaxation_unexpired	1.x	no calibration protocol in 1.0	-
+Q18204	test_strict_fake_not_done	1.x	no fakes in 1.0: the real driver runs on a model	-
+Q18208	mutant_survived	1.x	no mutation verb in 1.0 (cut 7)	-
+Q18209	check_not_run	retire	a check that did not run is an open row (V-Q3)	-
+Q18210	channel_unexposed	1.x	no report channel in 1.0: the bench reads pins and memory	-
+Q18211	probe_compiled_out	1.x	one image, no probe is compiled out (V-Q11)	-
+Q18212	expect_inside_program	1.0	P:hello_blink	V-004
+Q18213	step_needs_missing	retire	bench steps run in the order in which they are written (V-Q5)	-
+Q18214	step_cycle	retire	bench steps run in the order in which they are written (V-Q5)	-
+Q18215	observe_text_missing	1.0	P:hello_blink	V-101
+Q19901	lint_loop_bound_is_for	1.x	a line of the report; no guarantee and no program needs it	-
+Q19902	lint_naming	retire	R10106 refuses the same names; a second rule that can be waived (F-Q6)	-
+Q20001	type_not_allowed_here	1.0	page 7 of quartzite 1.0	-
+Q20301	spelling_as_outcome_conversion	retire	own draft, nobody outside wrote it: `.as_outcome()`	-
+Q20302	spelling_kelvin_as_delta	retire	no text triggers it any more (N14-L365)	-
+Q20303	spelling_static_immutable	retire	a row of the table of R10214 (F-Q2): `static` at top level	-
+Q20304	spelling_set_bits_update	retire	own draft, nobody outside wrote it: `x.set_bits(k: v)`	-
+Q20305	spelling_flag_has	retire	own draft, nobody outside wrote it: `f.has(.a)`	-
+Q20306	spelling_from_bits	retire	own draft, nobody outside wrote it: `from_bits(raw, .check)`	-
+Q20307	spelling_sensor_shared_mux	retire	own draft, nobody outside wrote it: `mux N: shared ..`	-
+Q20308	spelling_ohm_r_alias	retire	a row of the table of R10214 (F-Q2): `220R`	-
+Q20309	spelling_round_half_up	retire	own draft, nobody outside wrote it: `.round_half_up`	-
+Q20310	spelling_as_option_conversion	retire	own draft, nobody outside wrote it: `.as_option()`	-
+Q20311	state_in_angle_brackets	1.0	G4	built
+Q20312	state_bracket_list	1.0	G4	built
+Q20313	state_bracket_repeated	1.0	G4	built
+Q20314	spelling_flag_set_bits	retire	own draft, nobody outside wrote it: `f.set_bits(..)`	-
+Q20315	spelling_ohm_rkm_code	retire	a row of the table of R10214 (F-Q2): `4k7`	-
+Q20316	spelling_tf_uppercase_type	retire	own draft, nobody outside wrote it: `Tf<..>`	-
+Q20318	fact_unknown	1.0	S	F-122
+Q20319	waiver_slug_unknown	retire	the same failure is R20201 in cuprite (`waiver_slug`): one code for one failure	-
+Q20320	array_index_spelling	1.0	S	built
+Q20321	mode_type_state_bracket	1.0	S	built
+Q20322	storage_keyword_state	retire	a word of the language before 1.0	-
+Q20323	borrowed_state_set_undecided	1.0	G4	E-402
+Q20324	spelling_orelse_or_catch	1.0	S: `orelse` answers what is absent, `catch` what has failed	R7
+Q20325	transition_not_on_mut	1.0	page 7 of quartzite 1.0	-
+Q20326	store_into_let	1.0	page 6 of quartzite 1.0	-
+Q20327	arguments_mismatch	1.0	page 6 of quartzite 1.0	-
+Q20328	value_unused	1.0	page 6 of quartzite 1.0	-
+Q20329	circular_definition	1.0	G1	N-017
+Q20330	argument_not_constant	1.0	a const parameter takes a constant	D-167
+Q20331	parameter_without_lender	1.0	page 7 of quartzite 1.0	-
+Q20332	type_argument_missing	1.0	S: nothing says which type is meant	E-021
+Q21301	byte_order_missing	1.0	P:grow_node	N-074
+Q21302	layout_width_differs	1.0	P:quad_fc	N-071
+Q21303	enum_value_invalid	1.0	P:quad_fc	N-069
+Q21304	type_without_bytes	1.0	P:grow_node	N-074
+Q22201	storage_layout_migration_missing	1.x	one record, one rule, no version and no history (H-Q7)	-
+Q22202	storage_non_transactional_store	later	secure boot, updates or raw access: large cut 5	-
+Q22203	storage_layout_changed_same_version	1.x	one record, one rule, no version and no history (H-Q7)	-
+Q22204	storage_version_regressed	1.x	one record, one rule, no version and no history (H-Q7)	-
+Q22205	storage_history_unlocked	1.x	one record, one rule, no version and no history (H-Q7)	-
+Q23501	pin_drive_mode_unsupported	retire	a mode that a pin does not have is Q03501	-
+Q24801	instant_narrow_stored	1.x	one clock of 64 bits in 1.0: there is no narrow instant (N-Q8)	-
+Q25002	store_loop_carried_not_affine	1.x	a `var` has the range of its type at a loop head: no affine rule (N-Q3)	-
+Q25003	store_trap_under_zero_panic_budget	retire	no policy inserts a trap any more: `x += e` is a plain store (N-Q12)	-
+Q25005	pattern_width_mismatch	retire	Q25102 refuses a value that does not fit; a wide pattern that fits is harmless	-
+Q25007	transmute_to_restricted	1.x	no reference program writes `unsafe transmute`; bytes come in through `parse`	-
+Q25008	literal_inexact_float_store	retire	each float step rounds without a word; a literal needs none either (F-Q6)	-
+Q25102	const_not_fit_destination	1.0	G1	built
+Q25103	const_not_integer	1.0	S	F-142
+Q25203	instant_clock_mismatch	1.x	one clock in 1.0: two instants are always of one clock (N-Q8)	-
+Q25204	angle_electrical_as_mechanical	retire	one type of angles that go round; which angle it is says the name (4.5)	-
+Q25205	quantity_type_mismatch	1.0	P:blinky	N-006
+Q25207	logic_op_non_bool	1.0	S	F-141
+Q25208	bitwise_op_on_bool	1.0	S	F-141
+Q25209	condition_not_bool	1.0	S	F-141
+Q25212	adc_counts_arithmetic	1.x	raw counts are read by the chain only (H-159)	-
+Q25213	deadline_from_wall_clock	later	no wall clock in 1.0 (13.1 has it in v0.5)	-
+Q25215	wrapping_division	1.x	no program needs a wrapping type; `+%` and `-%` wrap (N-Q17)	-
+Q25216	wire_int_order	retire	such a number is compared like any other (5a.4)	-
+Q25219	noreturn_on_task	1.x	no reference program writes a function that never returns (N-Q17)	-
+Q25251	horizon_short	1.x	needs `budget { mission: .. }`, which no reference program writes	-
+Q25303	sensor_map_rounding_missing	1.x	raw counts are read by the chain only (H-159)	-
+Q25304	int_runtime_slash	1.0	S	built
+Q25305	duration_runtime_slash	retire	the same refusal as Q25304: a run-time `/` needs a division word	-
+Q25306	calibrate_without_residual	1.x	no calibration protocol in 1.0	-
+Q25402	interval_compare_indeterminate	1.x	no reference program holds an interval at run time	-
+Q25404	anytime_zero_steps	1.x	anytime is 1.x (large cut 6)	-
+Q25405	anytime_target_unreachable	1.x	anytime is 1.x (large cut 6)	-
+Q25409	clamp_bounds_unproved	1.0	P:quad_fc	N-034
+Q25501	float_subnormal_in_budgeted_loop	later	subnormals cost cycles, not truth; the measured budget sees them	-
+Q25502	implicit_int_float_conversion	1.0	P:quad_fc	N-057
+Q25504	int_to_float_rounding_missing	1.0	P:quad_fc	N-057
+Q25505	fixed_scales_mixed	retire	two steps meet in the common step; a store that loses is R25009 (N-Q2)	-
+Q25508	nonfinite_into_state	1.x	needs `ieee f32`; in 1.0 `parse` checks a float from a wire (N-Q4)	-
+Q25509	nan_passes_range	1.x	needs a float class with NaN; the `f32` of 1.0 has none (N-Q4)	-
+Q25510	b2b_ulp_on_recurrent_state	1.x	no second engine to compare with (V-Q1)	-
+Q25511	pct_width_invalid	1.0	P:fade	built
+Q25512	percent_sign_missing	1.0	S	built
+Q25513	duty_out_of_range	retire	a duty has the type `Duty`: R25001 and Q25102 say it (page 9.4)	-
+Q25514	range_invalid	1.0	P:fade	built
+Q25515	sat_product_past_63_bits	retire	a product beyond 64 bits is R25101 for every operator (N-Q2)	-
+Q25516	pct_beside_fixed	retire	percent beside fixed is exact in the common step (N-Q2)	-
+Q25517	pct_form_not_built	retire	a limit of the first toolchain written as a rule (N-Q2)	-
+Q25518	duty3_scale_out_of_range	retire	a limit of the first toolchain written as a rule (N-Q2)	-
+Q25519	fixed_sign_mixed	retire	signed beside unsigned of one step is exact and safe (N-Q2)	-
+Q25520	pct_beside_quantity	retire	percent beside volts differs in kind: R25301 says it (N-Q2)	-
+Q25521	fixed_range_invalid	1.x	a range on a fixed type waits; `fixed<int<a..=b>, frac: n>` is checked by `int`	-
+Q25522	fields_mismatch	1.0	G1	N-073
+Q25523	fixed_form_not_built	retire	a limit of the first toolchain written as a rule (N-Q2)	-
+Q25530	not_printable	1.0	P:adc_batt	N-077
+Q25601	filter_unit_mismatch	1.x	filters are functions of std.control in 1.0, not store modes (N-Q17)	-
+Q25602	hyst_filter_on_bool	1.x	filters are functions of std.control in 1.0, not store modes (N-Q17)	-
+Q25603	sensor_threshold_in_clipped_band	1.x	a count at a rail reads as none, always (H-Q6)	-
+Q25604	hyst_edges_crossed	1.0	P:quad_fc	N-083
+Q25605	hyst_edge_unreachable	1.0	P:quad_fc	N-084
+Q25606	sensor_rails_below_noise	1.x	a count at a rail reads as none, always (H-Q6)	-
+Q25607	sensor_oversample_no_dither	1.x	no oversampling in 1.0	-
+Q25608	debounce_below_bounce	1.0	P:button	N-082
+Q25609	period_unknown	1.0	P:button	N-081
+Q25611	hyst_point_too_far	1.0	P:quad_fc	N-084
+Q25612	hyst_edge_not_certain	1.0	P:quad_fc	N-083
+Q25613	hyst_is_fed	1.0	P:quad_fc	N-083
+Q25701	store_orthonormality_bound_exceeded	1.x	no rotation matrix in 1.0 (N-Q16)	-
+Q25702	group_add_group	retire	the sum of two angles that go round is one (4.5)	-
+Q25703	group_times_scalar	retire	R25214 says it, with .wind(k)	-
+Q25704	rotation_plus_non_tangent	1.x	no rotation matrix in 1.0 (N-Q16)	-
+Q25706	shape_broadcast	1.x	no vector arithmetic in 1.0 (N-Q16)	-
+Q25707	slice_notation_wrong	1.0	S	N-037
+Q25708	matrix_structure_word_missing	later	no structured matrices in 1.0 (N-Q16)	-
+Q25709	vec_entry_name_duplicate	1.x	named vector rows belong to derived plants (cut 3)	-
+Q25710	vec_row_literal_name_unknown	1.x	named vector rows belong to derived plants (cut 3)	-
+Q25711	vec_row_literal_row_missing	1.x	named vector rows belong to derived plants (cut 3)	-
+Q25712	vec_row_literal_order	1.x	named vector rows belong to derived plants (cut 3)	-
+Q25713	vec_entry_name_is_member	1.x	named vector rows belong to derived plants (cut 3)	-
+Q25714	kernel_approx_unbounded	later	no profile supplies a kernel in 1.0	-
+Q25715	element_type_not_first	retire	1.0 has no type with sizes behind it	-
+Q25801	pipe_head_fallible	1.0	chains stay (E-Q9)	E-301
+Q25802	fallible_used_as_plain	1.0	G11	E-034
+Q25803	chain_plain_mark_adds_member	1.0	chains stay (E-Q9)	E-303
+Q25804	chain_error_mark_adds_nothing	1.0	chains stay (E-Q9)	E-303
+Q25805	try_member_not_in_set	1.0	G11	E-042
+Q25806	try_none_not_in_set	1.0	G11	E-042
+Q25807	try_in_no_set_function	1.0	G11	E-042
+Q25808	outcome_optional_ok_with_none	retire	the grammar has no brackets in a type; R10214 gives the flat form	-
+Q25809	chain_step_none_into_optional_ok	retire	types are flat: there is no optional ok	-
+Q25810	type_argument_is_outcome	1.0	G11: one none case, also when a type comes in by a parameter	E-021
+Q25811	error_set_inferred_at_boundary	1.0	G11: a public set that grows in silence drops a new error	E-035
+Q25812	error_set_name_clash	1.0	G11	built
+Q25813	error_set_undeclared	1.0	G11	E-034
+Q25814	error_member_payload_restated	1.x	errors with a payload are 1.x, no reference program reads one (E-Q5)	-
+Q25815	outcome_op_on_non_outcome	1.0	S: a handler behind a value that cannot fail	E-043
+Q25817	error_member_bare_name_ambiguous	retire	an error is its name in the whole program, a bare name is never ambiguous (E-Q5)	-
+Q25818	absent_and_failed_joined	1.0	G11	R7
+Q25829	orelse_is_try	1.0	S: handing a case on is written `try`	E-045
+Q25830	optional_and_error_nested	retire	the grammar has no brackets in a type; R10214 gives the flat form	-
+Q25831	match_case_missing	1.0	G1: no case is forgotten	E-020
+Q25832	match_arm_never_reached	1.0	S: an arm that nothing reaches	E-020
+Q25833	missing_return	1.0	G1: a function with a result gives one	E-012
+Q25834	function_without_body	1.0	S: a function that was promised and never written	E-012
+Q25901	dispatch_else_if_chain	1.x	flag sets are 1.x; a packed layout of `bool` is the status word (N-Q15)	-
+Q25902	dispatch_single_member_match	1.x	flag sets are 1.x (N-Q15); with one `match` form it can be retired	-
+Q26001	lti_domain_mixed	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26002	lti_discretization_word_missing	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26003	lti_foh_on_actuator	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26004	filter_quantized_unstable	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26005	filter_discretization_destabilizes	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26006	filter_direct_form_high_order	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26007	filter_state_wrap	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26008	filter_deadband_above_tolerance	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26009	filter_overflow	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26010	filter_accumulator_width	1.x	transfer functions: no reference program writes one (V-Q10)	-
+Q26101	timer_arm_below_minimum	1.x	no reference program arms a timer compare by hand	-
+Q26201	require_refuted	1.0	P:bldc_esc	V-077
+Q26202	require_reads_running_value	1.0	P:bldc_esc	V-077
+Q26203	const_fn_error	1.0	P:bldc_esc	V-078
+Q26204	kernel_certificate_refused	1.x	certificates of linear systems are 1.x (V-Q10)	-
+Q26205	const_eval_fuel_exceeded	1.x	needs `const fn`, which is 1.x; a constant of 1.0 has no loop (E-Q9)	-
+Q26301	model_box_malformed	1.x	derived plants are 1.x (cut 3)	-
+Q26302	model_point_malformed	1.x	derived plants are 1.x (cut 3)	-
+Q26303	model_not_equilibrium	1.x	derived plants are 1.x (cut 3)	-
+Q26304	model_not_differentiable_at_point	1.x	derived plants are 1.x (cut 3)	-
+Q26305	model_residual_unboundable	1.x	derived plants are 1.x (cut 3)	-
+Q26306	model_discontinuity_unwaived	1.x	derived plants are 1.x (cut 3)	-
+Q26307	model_closed_loop_gap	1.x	derived plants are 1.x (cut 3)	-
+Q26308	model_hand_residual_below_bound	1.x	derived plants are 1.x (cut 3)	-
+Q26309	model_hand_plant_unlinked	1.x	derived plants are 1.x (cut 3)	-
+Q26310	model_algebraic_loop	1.x	derived plants are 1.x (cut 3)	-
+Q26311	model_deriv_element_not_real	1.x	derived plants are 1.x (cut 3)	-
+Q26312	model_fidelity_waiver_missing	1.x	derived plants are 1.x (cut 3)	-
+Q26313	model_option_out_of_range	1.x	derived plants are 1.x (cut 3)	-
+Q26314	model_function_not_pure	1.x	derived plants are 1.x (cut 3)	-
+Q26401	filter_realization_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26402	filter_rounding_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26403	filter_state_sat_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26404	filter_sections_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26405	filter_output_timing_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26406	lti_tustin_prewarp_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26407	lti_matched_dc_correct_missing	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26408	control_margin_bound_missing	1.x	loop margins need a certificate (V-Q10)	-
+Q26409	control_loop_without_net	1.x	loop margins need a certificate (V-Q10)	-
+Q26410	dft_sample_interval_missing	1.x	frequency transforms: no reference program uses one	-
+Q26411	lti_roots_inline	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26412	control_producer_inline	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26413	lti_frequency_above_nyquist	1.x	frequency transforms: no reference program uses one	-
+Q26414	dft_window_missing	1.x	frequency transforms: no reference program uses one	-
+Q26415	dft_norm_missing	1.x	frequency transforms: no reference program uses one	-
+Q26416	filter_sections_mismatch	1.x	the store mode `filter` is 1.x, a filter is a library function (V-Q10)	-
+Q26501	state_lifecycle_incomplete	1.0	P:quad_fc	N-085
+Q26502	saturation_unobserved	1.x	needs a data-flow rule for hand-written integrators; std.control.pid is the way	-
+Q26503	aw_kind_reserved	retire	there is one way to hold the integral, no field to write	-
+Q26504	aw_gain_out_of_range	retire	Q26201 with the name of the line	-
+Q26505	pid_limits_invalid	retire	Q26201 with the name of the line	-
+Q26506	rate_step_below_grid	retire	Q26201 with the name of the line	-
+Q26701	package_cycle	1.0	slug package_cycle: two packages that use each other (F-Q5, page 1.4)	F-113
+Q26702	private_item_used	1.0	P: std in packages (F-Q5)	H-019
+Q26703	import_shadowed	retire	R20202 says it (F-Q5)	-
+Q26704	init_order_cycle	retire	Q20329 circular_constant says it (N-Q5)	-
+Q26705	private_reexported	1.x	no private item of a package shows again (F-Q5)	-
+Q26706	variant_gated_name_used	1.x	no variants in 1.0	-
+Q27001	pin_initial_restated	retire	the first level stands on the board only (H-Q5)	-
+Q27002	pin_pull_cleared	retire	no program changes the mode or the pull of a pin (H-Q5)	-
+Q27201	decision_adc_rails_missing	1.x	a count at a rail reads as none, always (H-Q6)	-
+Q27202	decision_compound_assign_mode_missing	retire	`x += e` is the store `x = x + e`: R25001 says it (N-Q12)	-
+Q27203	decision_rot3_err_bound_missing	1.x	no rotation matrix in 1.0 (N-Q16)	-
+Q27205	decision_anytime_diverges_after_missing	1.x	anytime is 1.x (large cut 6)	-
+Q27206	debounce_not_whole_stores	1.0	P:button	N-081
+Q27207	decision_oversample_path_missing	1.x	no oversampling in 1.0	-
+Q27208	decision_sensor_ready_path_missing	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q27209	part_mode_missing	1.0	P:quad_fc	H-171
+Q27210	decision_store_strategy_missing	1.x	one record, one rule, no version and no history (H-Q7)	-
+Q27211	trip_within_missing	1.0	P:quad_fc	N-084
+Q27212	part_mode_unknown	1.0	P:quad_fc	H-171
+Q27213	decision_cal_invalid_missing	1.x	no calibration protocol in 1.0	-
+Q27214	cal_field_unsourced	1.x	no calibration protocol in 1.0	-
+Q27215	decision_nvm_policy_missing	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q27302	setting_range_missing	retire	the type of a field is its range	-
+Q27303	claim_cal_dependent	1.x	no calibration protocol in 1.0	-
+Q28001	pointer_cross_space_assign	1.x	no pointer to program memory in 1.0 (H-Q14)	-
+Q28501	untrusted_used_unparsed	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q28502	hardened_if_on_bool	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q28503	secret_literal_in_source	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q29001	sys_asm_clobber_undeclared	later	systems profile (cut 2)	-
+Q29002	pool_exhaustion_unhandled	later	systems profile (cut 2)	-
+Q29101	ordering_unspecified	later	kernel memory model (cut 2)	-
+Q29102	ordering_word_not_admitted	later	kernel memory model (cut 2)	-
+Q29103	mixed_plain_marked_access	later	kernel memory model (cut 2)	-
+Q29104	rcu_domain_mismatch	later	kernel memory model (cut 2)	-
+Q29105	ordering_no_hw_lowering	later	kernel memory model (cut 2)	-
+Q29106	ordering_table_row_unverified	later	kernel memory model (cut 2)	-
+Q29107	ordering_single_core_lowering_missing	later	kernel memory model (cut 2)	-
+Q29201	extern_convention_missing	later	kernel C interface (cut 2)	-
+Q29202	provenance_from_integer	later	kernel C interface (cut 2)	-
+Q29203	extern_contract_incomplete	1.0	P:pico_adc	V-125
+Q29204	extern_export_unreached	1.x	a C function of 1.0 calls nothing back (V-Q9)	-
+Q29205	type_not_for_c	1.0	P:pico_adc; a type that C can fill with a value outside of it (page 19.3)	V-125
+Q29206	c_function_has_two_callers	1.0	G2: two contexts change the data of one C function (page 19.4)	V-126
+Q29901	lint_decided_compare	1.0	S	N-038
+Q29902	lint_error_absorb	1.x	a lint; the list of E-049 shows each place that drops an error	-
+Q29903	error_set_gained_member_absorbed	1.x	needs the stored report of an earlier build (large cut 7)	-
+Q30001	tier_context_feature_not_in_tier	retire	one code for every form outside 1.0: R10213 (N14-L358)	-
+Q31101	periph_start_owned_by_route	1.x	no program of 1.0 can write the start; it is no operation of the take	-
+Q31102	data_reg_owned_by_stream	1.x	a program of 1.0 does not read a data register by hand	-
+Q31103	event_mux_owned_by_allocation	1.x	a program of 1.0 does not write an event mux by hand	-
+Q31104	clock_gate_owned_by_clock_manager	1.x	needs a register of the clock tree in a program; in 1.0 only takes switch clocks	-
+Q31105	read_without_eos	1.0	G2; P:bldc_esc	H-155
+Q31301	stream_element_layout_mismatch	1.0	P:pico_adc	C-031
+Q32201	storage_write_rate_over_budget	1.x	the report prints how many saves a store lasts, no budget (H-Q7)	-
+Q32202	storage_write_not_persisted	later	secure boot, updates or raw access: large cut 5	-
+Q33101	handle_unclocked_access	later	every take turns the clock on, so no handle without a clock exists	-
+Q33102	rail_off_access	1.x	no supply that a program switches in 1.0	-
+Q33103	reg_gated_clock_not_held	retire	a claim opens the gate and nothing closes it	-
+Q33104	clock_change_live_handle	later	the text puts a clock tree that changes at run time to v1	-
+Q33105	power_transition_live_handle	later	a sleep mode of 1.0 is checked by Q33401 and Q33402 of area C	-
+Q33106	heartbeat_outside_watchdog	1.x	no reference board has a heartbeat pin	-
+Q33107	alive_before_validation	1.x	alive is reported at the end of a release; `age` finds the dead input (C-Q3)	-
+Q33108	watchdog_time_unreachable	1.0	G9	C-112
+Q33109	sleep_loses_live_storage	1.x	no reference program sleeps in a mode that loses RAM	-
+Q33110	region_requires_unmet	1.x	no memory of 1.0 needs a step before it is used	-
+Q33301	source_bound_twice	1.0	G3	C-022
+Q33304	level_source_bus_cleared_handler	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q33305	level_task_driver_unread	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q33306	vector_source_driver_owned	retire	Q33301 names the driver as the first owner of the source	-
+Q33307	vector_shared_level_conflict	1.x	`above`, `below`, `alongside` are 1.x	-
+Q33308	min_gap_missing	retire	Q34712 asks for `every >= d` on the arrow, the one form left (C-Q5)	-
+Q33309	supply_event_unhandled	1.x	no supply that a program switches in 1.0	-
+Q33310	source_unbound	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q33401	route_stops_in_sleep_mode	retire	Q34421 names whatever a sleep stops, routes too	-
+Q33402	periph_stops_in_sleep_mode	retire	Q34421 names whatever a sleep stops, peripherals too	-
+Q33403	sleep_until_resetting_mode	1.x	sleep that ends in a reset is 1.x	-
+Q33601	commit_group_split	retire	`std.pwm3` takes its channels: a later use is Q43005, a handle used twice	-
+Q33602	commit_after_event	1.x	only timer writes have `commit at` in 1.0 (C-Q13)	-
+Q34001	effect_waits_in_interrupt	1.0	G5	E-052
+Q34002	effect_spins_in_interrupt	retire	a loop without a bound in a handler is refused at the loop (E-Q12)	-
+Q34003	effect_allocs_in_interrupt	later	1.0 has no allocation	-
+Q34004	effect_sleeps_in_interrupt	1.x	1.0 has no sleep statement, the idle context sleeps (E-Q9)	-
+Q34005	effect_fpu_in_interrupt_unsaved	retire	the processor saves the registers of its floating point unit by itself (S14)	-
+Q34006	effect_waits_in_lock	1.0	G5	E-051
+Q34007	effect_sleeps_in_lock	1.x	1.0 has no sleep statement (E-Q9)	-
+Q34008	effect_spins_in_lock	retire	a loop without a bound in a lock is refused at the loop (E-Q12)	-
+Q34009	effect_waits_in_atomic	1.x	`atomic { }` is 1.x, `lock` does the work (E-Q9)	-
+Q34010	effect_sleeps_in_atomic	1.x	`atomic { }` is 1.x (E-Q9)	-
+Q34011	effect_spins_in_atomic	retire	a loop without a bound is refused at the loop (E-Q12)	-
+Q34012	settle_in_no_wait_context	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q34013	effect_traps_in_no_trap	1.x	`no_trap` is 1.x; the list of E-120 shows each site (E-Q9)	-
+Q34014	effect_sleeps_in_budgeted_task	1.x	1.0 has no sleep statement (E-Q9)	-
+Q34015	effect_sleeps_in_budgeted_hold	1.x	1.0 has no sleep statement (E-Q9)	-
+Q34016	effect_sleeps_in_anytime_step	1.x	anytime is 1.x (large cut 6)	-
+Q34017	effect_in_pure_stage	retire	the order of a chain is fixed, a step may have effects	-
+Q34018	context_resource_not_parameter	1.0	G2	built
+Q34019	effect_waits_in_deferred	later	kernel contexts (cut 2)	-
+Q34020	effect_sleeps_in_deferred	later	kernel contexts (cut 2)	-
+Q34021	effect_waits_in_nmi	later	kernel contexts (cut 2)	-
+Q34022	effect_sleeps_in_nmi	later	kernel contexts (cut 2)	-
+Q34023	effect_spins_in_nmi	later	kernel contexts (cut 2)	-
+Q34024	effect_allocs_in_nmi	later	kernel contexts (cut 2)	-
+Q34025	effect_waits_in_percpu	later	kernel contexts (cut 2)	-
+Q34026	effect_sleeps_in_percpu	later	kernel contexts (cut 2)	-
+Q34027	effect_waits_in_rcu_read	later	kernel contexts (cut 2)	-
+Q34028	effect_sleeps_in_rcu_read	later	kernel contexts (cut 2)	-
+Q34029	fnptr_effect_exceeds_type	later	kernel contexts (cut 2)	-
+Q34030	context_class_not_admitted	1.0	P:button	E-053
+Q34101	shared_access_outside_lock	1.0	G2	built
+Q34102	hold_on_isr_shared	1.x	the statement hold is 1.x (C-Q9)	-
+Q34103	stateful_fn_two_contexts	retire	cannot happen: a function reaches state only through its parameters (Q34018)	-
+Q34104	irq_enable_in_atomic	1.x	`atomic` is 1.x; `lock` does it with a ceiling	-
+Q34106	hold_order_violated	retire	ceilings exclude a deadlock in any order of holds; nothing to protect (C-Q9)	-
+Q34107	hold_await_writer_holds_same	retire	a part of Q34108: who holds the object is at or below its ceiling	-
+Q34108	hold_await_waker_below_ceiling	1.x	the statement hold is 1.x (C-Q9)	-
+Q34109	cross_core_resources_nested	later	several cores	-
+Q34110	hold_suspend_tick_below_ceiling	retire	cannot happen: the tick lies above every task ceiling	-
+Q34111	hold_untimed_suspension	1.x	the statement hold is 1.x (C-Q9)	-
+Q34112	hold_wait_waker_above_ceiling	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34113	hold_on_cross_core_resource	later	several cores	-
+Q34114	hold_waits_completion_below_ceiling	retire	cannot happen: handlers lie above every task ceiling	-
+Q34115	nmi_shared_not_lockfree	later	kernel contexts (cut 2)	-
+Q34116	lock_order_cycle	later	lock classes of kernels (cut 2)	-
+Q34117	lock_class_undeclared_nesting	later	lock classes of kernels (cut 2)	-
+Q34118	lock_same_class_unordered	later	lock classes of kernels (cut 2)	-
+Q34119	fnptr_acquires_undeclared	later	lock classes of kernels (cut 2)	-
+Q34120	nmi_lockfree_too_wide	later	kernel contexts (cut 2)	-
+Q34121	cross_profile_lock_protocol	later	kernels (cut 2)	-
+Q34122	fnptr_called_outside_inside_list	later	kernel contexts (cut 2)	-
+Q34123	error_dropped	1.0	G11	R7
+Q34124	hold_without_recovery	retire	a missing sequence is Q07009; the statement `hold` is 1.x	-
+Q34125	fifo_on_prioritised_bus	retire	the CAN driver sends the lowest id first (H-192)	-
+Q34134	shared_rmw_split	1.0	G2	built
+Q34135	lock_in_lock	1.0	G2	C-063
+Q34136	aged_object_locked	1.0	G10	C-065
+Q34201	await_lost_wake	1.x	an event is a latch, so nothing is lost; only style	-
+Q34202	settle_gated_reader_reenable	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q34203	loop_without_bound	1.0	G7	C-064
+Q34204	loop_unbounded_in_lock	retire	Q34203 says it: a loop without a bound (R16)	-
+Q34205	loop_unbounded_in_hold	retire	Q34204 says it for every section that keeps a ceiling	-
+Q34206	loop_unbounded_in_atomic	1.x	`atomic` is 1.x; `lock` does it with a ceiling	-
+Q34207	condition_without_limit	1.0	G13	C-043
+Q34208	wait_without_limit	1.0	G13	C-043
+Q34209	settle_gated_source_unclassifiable	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q34210	release_cycle_unanchored	retire	Q34220 says it: a start that nobody answers (R16)	-
+Q34211	wait_cycle_not_token_ring	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34212	sleep_until_writer_below_sleeper	1.x	`sleep_until` is 1.x; `idle: sleep(m)` does the work	-
+Q34213	loop_suspending_unbounded_in_budget	retire	Q34203 says it: a loop without a bound (R16)	-
+Q34214	await_cond_reads_no_shared	1.0	G13	C-046
+Q34215	event_used_twice	1.0	G13	C-045
+Q34216	wait_wake_action_guarded	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34217	wait_waker_exit_skips_action	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34218	await_cond_source_not_shared	1.0	G13	C-046
+Q34219	await_cond_only_waiter_writes	retire	Q34220 says it: no other context writes the object	-
+Q34220	wait_no_wake_action	1.0	G13	C-045
+Q34221	wait_started_source_no_token	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34222	wait_cond_store_not_true	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34223	wait_waker_context_not_total	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34224	wait_start_error_path_reaches_wait	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34225	wait_waker_loop_polls_software	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34226	wait_waker_stopped_by_escalation	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34227	wait_waker_acts_after_timed_wait	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34228	wait_waker_action_after_panic	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34229	wait_cond_made_false_by_other	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34230	wait_starter_exit_leaves_unstarted	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34231	wait_start_retry_unbounded	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34232	wait_waker_loop_polls_hardware	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34233	wait_waker_loop_retries_call	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34234	wait_waker_loop_retries_wait	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34235	wait_waker_stopped_by_init_degrade	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34236	wait_waker_stopped_by_mask_source	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34237	wait_waker_silenced_by_enable_write	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34238	wait_waker_silenced_by_peripheral_stop	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34239	wait_waker_silenced_by_callee	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34240	background_never_suspends	1.0	G13	C-044
+Q34241	event_coalescing_undeclared	retire	an event is one bit by definition; the rate rule is unsound (C-Q11)	-
+Q34242	continue_outside_loop	1.0	S	C-064
+Q34243	wait_cycle_timeouts_only	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34244	settle_drop_on_sustained_source	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q34245	loop_bound_hit_unhandled	1.0	G7	C-064
+Q34247	waker_stopped_by_mode	later	cut 1: a wait has a limit, or a signaller and no ring of waits (C-Q1)	-
+Q34248	limit_too_short	1.0	G13	C-043
+Q34249	await_cond_has_effect	1.0	G13	C-046
+Q34250	await_event_not_alone	1.0	page 11 of quartzite 1.0	-
+Q34301	watch_time_too_short	1.0	G9	C-111
+Q34302	wdt_window_below_restart_gap	retire	Q34301 names every gap of an alive report with its path (C-Q3)	-
+Q34303	task_watched_twice	1.0	G9	built
+Q34304	watchdog_kick_in_program	1.0	S	C-114
+Q34305	wdt_kick_from_handler	retire	Q34304 says it (R19)	-
+Q34306	wdt_task_sleeps_past_window	retire	Q34421 names a sleep that stops a leaf or the watchdog	-
+Q34307	watchdog_runs_unnamed	1.0	G9	C-113
+Q34308	startup_too_long	1.0	G9	C-113
+Q34309	wdt_kick_window_early	retire	Q33108 has the clock band, the jitter and the window in one check	-
+Q34310	wdt_window_no_max_interarrival	retire	Q34311 asks for a bound with a reason, one code for both cases	-
+Q34311	watch_time_missing	1.0	G9	C-115
+Q34312	wdt_event_window_below_deferral_gap	retire	Q34301 names every gap of an alive report with its path (C-Q3)	-
+Q34313	wdt_window_below_errored_gap	retire	an errored release is alive; its limit is `consecutive` (C-Q3)	-
+Q34401	runtime_entry_missing	1.0	P:blinky	C-103
+Q34402	runtime_entry_unused	1.0	P:blinky	C-103
+Q34403	runtime_dispatch_short	retire	levels that are too many are joined (10.4)	-
+Q34404	float_unit_missing	1.0	page 3b of quartzite 1.0	-
+Q34405	priority_constraints_cycle	1.x	`above`, `below`, `alongside` are 1.x	-
+Q34406	priority_levels_exhausted	retire	levels that are too many are joined (10.4)	-
+Q34407	ceiling_unenforceable	1.x	the Cortex-M0+ masks all in 1.0, so every ceiling can be raised (C-Q7)	-
+Q34408	atomic_unsupported	later	several cores	-
+Q34414	transition_over_budget	1.x	a time budget of a mode change is 1.x (C-Q6)	-
+Q34416	budget_energy_literal	1.x	energy budget: no reference program writes one	-
+Q34421	idle_mode_stops_source	1.0	G13	C-122
+Q34423	timing_counter_absent	retire	the budget timer of the runtime block measures; area C refuses its absence	-
+Q34424	runtime_service_unplaceable	1.x	every runtime entry is written in 1.0; nothing is placed by itself	-
+Q34425	mode_entry_count	1.0	P:apogee_fc	C-071
+Q34426	mode_power_missing	1.x	energy budgets are 1.x	-
+Q34427	tick_timer_not_compare	1.x	one tick policy in 1.0, `periodic`	-
+Q34428	stall_read_faults	1.x	no part of 1.0 faults on a read while it programs; stalls are in Release 6	-
+Q34429	runtime_cache_required	1.x	every cache of a part of 1.0 can be switched off	-
+Q34430	stall_starves_dma	1.x	no reference program streams from flash while it writes flash	-
+Q34431	tick_timer_unfit	1.0	P:winder	C-103
+Q34432	tick_policy_cannot_release	1.x	one tick policy in 1.0, `periodic`	-
+Q34433	polled_count_wrap_unobserved	1.x	one tick policy in 1.0, `periodic`	-
+Q34434	monotonic_clock_unavailable	1.x	one tick policy in 1.0, `periodic`	-
+Q34435	background_cannot_stop	1.0	P:apogee_fc	C-071
+Q34436	mode_case_duplicate	1.x	`case` of a mode is 1.x (C-Q6)	-
+Q34437	mode_case_missing	1.x	`case` of a mode is 1.x (C-Q6)	-
+Q34438	handle_live_in_foreign_case	1.x	`case` of a mode is 1.x (C-Q6)	-
+Q34439	mode_entry_in_background	1.0	G4	N-085
+Q34501	rta_deadline_miss	1.0	G8	C-087
+Q34502	rta_deadline_miss_under_constraint	1.x	no written order of priorities in 1.0	-
+Q34503	hold_wall_clock_exceeds_within	1.x	the statement hold is 1.x (C-Q9)	-
+Q34504	deadline_exceeds_period	1.0	G8	C-087
+Q34505	timing_supervisor_not_converge	1.x	no supervisor (E-Q2)	-
+Q34506	rta_deferred_release_lag_exceeds_d	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q34511	ring_deadline_too_long	1.0	G2; P:pico_adc	E-067
+Q34512	bus_pause_too_long	1.0	page 9b of quartzite 1.0	-
+Q34601	timing_lock_body_unbounded	1.0	G6	C-063
+Q34602	timing_hold_within_missing	1.x	the statement hold is 1.x (C-Q9)	-
+Q34603	timing_background_hold_budget_missing	retire	Q34602 says it for every hold	-
+Q34604	timing_atomic_body_unbounded	1.x	`atomic` is 1.x; `lock` does it with a ceiling	-
+Q34605	instruction_time_missing	1.0	G8	C-081
+Q34606	timing_driver_handler_budget_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34607	timing_runtime_handler_arrival_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34608	timing_driver_handler_arrival_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34609	timing_runtime_handler_deadline_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34610	timing_driver_handler_deadline_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34611	timing_dispatcher_cost_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34612	timing_demux_cost_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34613	timing_on_panic_region_unbounded	1.x	a written `on_panic { }` is 1.x; the generated path has a fixed length (E-Q4)	-
+Q34614	timing_budget_timer_cost_missing	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34615	timing_entry_skew_missing	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34616	timing_expiry_cost_missing	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34617	timing_count_quantum_missing	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34618	timing_section_mask_level_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34619	timing_entry_interval_not_per_path	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34620	timing_demux_mask_level_missing	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34621	timing_handler_entry_exit_missing	retire	the time is computed from the code; Q34605 names what has no cycle row (C-Q4)	-
+Q34622	timing_spawn_slot_budget_missing	later	`spawn` belongs to the systems profile	-
+Q34623	timing_helper_interval_missing	1.x	a helper is timed like other code (C-081); stated times come with static timing	-
+Q34624	timing_arm_cost_missing	1.x	one tick policy in 1.0, `periodic`	-
+Q34625	timing_mpu_cost_missing	1.x	`isolation .mpu` is 1.x	-
+Q34701	restart_shared_not_reinit	retire	if `restart` comes, Q43011 says it in one rule (E-Q2)	-
+Q34702	mask_source_shared_not_reinit	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q34703	restart_on_non_every_task	1.x	no fault is survived (E-Q2)	-
+Q34704	mask_source_on_non_level_task	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q34705	every_body_never_ends	retire	Q34203 says it for a whole body that never ends	-
+Q34706	task_on_error_missing	1.0	G11	C-015
+Q34707	error_escapes	1.0	G11	C-023
+Q34708	consecutive_missing	1.0	G11	C-015
+Q34709	on_error_count_store_mode_not_sat	retire	Q34710 names both faults of the counter	-
+Q34710	on_error_count_store_mode_missing	1.0	G11	C-015
+Q34711	restart_without_isolation	1.x	`isolation .mpu` is 1.x	-
+Q34712	edge_spacing_missing	1.0	G8	C-025
+Q34713	storm_stamp_unavailable	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q34714	overrun_skip_not_commit_group	1.x	no budget timer in 1.0; the tick finds a late task (C-Q2)	-
+Q34715	one_shot_holder_restartable	retire	1.0 has no `restart`	-
+Q34716	fire_without_await	1.0	P:apogee_fc	E-074
+Q34717	one_shot_armed_outside_mode	1.0	P:apogee_fc	E-075
+Q34801	age_too_short	1.0	G10	C-065
+Q34802	data_age_background_reader	retire	the age is asked at every read, whoever reads (13.7)	-
+Q34803	self_arm_below_min_interval	1.x	self-armed timers are 1.x; winder states a rate range at its take (C-Q5)	-
+Q34804	interarrival_unknown_self_armed	1.x	self-armed timers are 1.x; winder states a rate range at its take (C-Q5)	-
+Q34805	interarrival_unknown_event_task	retire	the row is open, `starts_can_pile_up` (12.5)	-
+Q34806	interarrival_unknown_level_source	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q34807	remask_below_spacing	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q34808	period_not_whole_ticks	1.0	G8	N-088
+Q34809	sensor_rate_below_reader	1.0	G10; P:quad_fc	H-176
+Q34810	spacing_loses_data	1.0	G8	C-025
+Q34811	rate_enforced_count_unproved	1.x	a line of the report says which edges are dropped (C-Q5)	-
+Q34812	interarrival_spawner_rate_unknown	later	`spawn` belongs to the systems profile	-
+Q34813	arm_at_below_min_interval_event	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q34815	event_rate_unbounded	1.x	left for angle and speed sources only; a pin edge without a rate is Q34712	-
+Q34818	source_lost_unhandled	1.x	mark sources belong to the angle domain (cut 6)	-
+Q34819	angle_exceeds_mark_pitch	1.x	the angle domain is 1.x (cut 6)	-
+Q37101	fact_abort_sequence_missing	1.x	`restart` is 1.x, in 1.0 no fault is survived (E-Q2)	-
+Q37201	budget_missing	1.0	G8	C-012
+Q37202	watchdog_missing	1.0	G9	built
+Q37203	reset_cause_unread	1.0	P:blinky	H-233
+Q37204	decision_fault_restart_escalate_missing	1.x	no fault is survived (E-Q2)	-
+Q37205	decision_error_restart_escalate_missing	1.x	`on .error -> restart` is 1.x; `count` and `ignore` with a limit are in	-
+Q37206	decision_on_init_error_missing	retire	a part that fails reads as error.NoDevice, no choice (H-Q2)	-
+Q37207	decision_remask_missing	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q37208	decision_alive_on_error_missing	retire	`alive:` goes: a release that ends is alive (C-Q3)	-
+Q37209	decision_task_deadline_missing	retire	a deadline that is not written is the period (10.3)	-
+Q37210	task_not_watched	1.0	G9	built
+Q37212	decision_level_retries_missing	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q37213	decision_remask_bus_retries_missing	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q37214	decision_during_settle_missing	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q37215	decision_eeprom_writes_budget_missing	1.x	the report prints how many saves a store lasts, no budget (H-Q7)	-
+Q37216	decision_cross_core_spin_bound_missing	later	several cores	-
+Q37220	duty_not_total	1.x	energy budget: no reference program writes one	-
+Q37222	tick_policy_missing	1.x	one tick policy in 1.0, `periodic`	-
+Q37223	mode_without_watched_task	1.0	G9	C-071
+Q37224	decision_unreferenced_part_missing	1.x	std.unused parts: the board says `nc`, a bus part that nobody claims is a report line	-
+Q37225	loaded_part_not_loaded	later	no reference program loads a part	-
+Q37226	decision_unloaded_missing	later	no reference program loads a part	-
+Q38001	recursion_in_firmware	1.0	G7: a call ring has no stack bound	H-251
+Q38002	dynamic_stack_in_firmware	retire	no form takes memory from the stack at run time	-
+Q38003	hidden_alloc	1.x	nothing allocates; frames of tasks are in the report	-
+Q39001	sys_recursion_variant_missing	later	systems profile (cut 2)	-
+Q39002	sys_indirect_call_unsealed	later	systems profile (cut 2)	-
+Q39003	sys_cross_domain_reference	later	systems profile (cut 2)	-
+Q39004	priv_op_from_unprivileged	later	systems profile (cut 2)	-
+Q39101	plain_access_race	later	kernel memory model (cut 2)	-
+Q40001	tier_obligation_not_in_tier	retire	one code for every form outside 1.0: R10213 (N14-L358)	-
+Q41201	snapshot_incoherent_refinement	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q43001	claimed_twice	1.0	G3	E-061
+Q43002	resource_consumed_by_runtime	1.0	G3	C-013
+Q43003	resource_complementary_pair_split	1.0	G1; P:bldc_esc	built
+Q43004	sensor_shared_by_two_contexts	retire	a handle in two run lines is E-061	-
+Q43005	linear_value_used_twice	1.0	G3	E-403
+Q43006	static_lent_twice	1.0	G2	C-031
+Q43007	handle_not_given_back	1.0	G3	E-404
+Q43008	linear_value_live_across_try	1.0	G3	E-404
+Q43009	linear_value_live_across_wait	1.0	G3; G2	E-405
+Q43010	linear_handle_live_at_exit	retire	1.0 has no `exit to` and no `shutdown`; a claim holds for the whole program	-
+Q43011	restart_drops_lend	retire	1.0 has no `restart`; a transfer that is left behind is `Q43007`	-
+Q43012	state_unassigned_in_init	retire	its `init` body does not exist: a static starts with `= value`	-
+Q43013	lend_unreachable	retire	the same rule as Q43202	-
+Q43014	retained_lent	1.0	page 15 of quartzite 1.0	-
+Q43015	dead_time_missing	1.0	G1; P:bldc_esc	built
+Q43016	rate_unreachable	1.0	P:fade	built
+Q43017	dead_time_unrepresentable	1.0	P:bldc_esc	built
+Q43018	sample_time_too_long	1.0	P:adc_batt	H-152
+Q43019	one_shot_as_output	1.0	P:apogee_fc	E-071
+Q43020	one_shot_paths_not_independent	retire	a channel has one holder, and one store moves one pin (7b.5)	-
+Q43021	claim_not_at_top_level	1.0	page 7 of quartzite 1.0	-
+Q43022	outputs_never_enabled	1.0	page 9c of quartzite 1.0	-
+Q43101	handle_op_wrong_typestate	1.0	G4	E-403
+Q43102	part_used_before_init	retire	all parts are started before the first task (H-Q2)	-
+Q43103	typestate_exit_state_mismatch	1.0	G4	E-404
+Q43104	exit_state_unspecified	1.0	page 7 of quartzite 1.0	-
+Q43105	another_handle_in_name	1.0	page 7 of quartzite 1.0	-
+Q43201	dma_buffer_not_plain_bit	1.0	G2; P:pico_adc	E-066
+Q43202	dma_buffer_region_not_dma	1.0	G2; P:pico_adc	E-066
+Q43203	dma_buffer_cacheable	later	none of the four processors has a data cache	-
+Q43204	dma_buffer_in_stack_frame	1.0	G2; P:pico_adc	E-066
+Q43205	dma_half_not_frame_aligned	1.x	no reference program has a frame over several elements of a ring	-
+Q43206	stream_element_not_plain_bit	retire	Q31301 says it: the element is the type of the register	-
+Q43207	dma_buffer_device_owned	later	DMA maps of kernels (cut 2)	-
+Q43301	level_task_member_uncleared	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q43302	handler_returns_flag_set	1.x	the generated entry clears the flag; a program cannot forget it (C-023)	-
+Q44101	shared_refinement_outside_lock	retire	a shared object is never narrowed, only its copy in a `let` (N-Q3)	-
+Q44102	shared_copy_out	1.x	`shared` takes only plain data in 1.0, so every copy is legal	-
+Q44201	reader_sustained_exit_no_rearm	1.x	a part settles in the start, never in the background (H-Q2)	-
+Q44301	refines_counterexample	1.x	`refines` and controller models are 1.x (cut 4)	-
+Q44302	release_eps_breach	1.x	`variant release within` is 1.x: one image is tested and shipped (V-Q11)	-
+Q44303	model_mode_unreachable	1.x	`refines` and controller models are 1.x (cut 4)	-
+Q44801	age_across_snapshots	1.x	with one 64-bit clock a difference is signed and never huge (N-Q8)	-
+Q44802	age_across_reset	retire	an Instant is no field of a stored record (N-Q8)	-
+Q45201	noreturn_fn_returns	1.x	no reference program writes a function that never returns (N-Q17)	-
+Q45202	noreturn_fn_path_completes	1.x	no reference program writes a function that never returns (N-Q17)	-
+Q45301	divisor_may_be_zero	1.0	G1	built
+Q45302	index_may_be_out_of_range	1.0	G1	N-008
+Q45801	fallible_unconsumed	1.0	G11	E-041
+Q45802	must_use_field_unread	retire	a lost byte is an error, no field (H-Q3)	-
+Q45901	dispatch_subset_to_wildcard	1.x	flag sets are 1.x (N-Q15)	-
+Q45902	dispatch_exit_skips_test	1.x	flag sets are 1.x (N-Q15)	-
+Q45903	dispatch_member_untested	1.x	flag sets are 1.x (N-Q15)	-
+Q45904	dispatch_second_read	1.x	flag sets are 1.x (N-Q15)	-
+Q45905	dispatch_snapshot_escapes	1.x	flag sets are 1.x (N-Q15)	-
+Q45906	dispatch_loop_exit_undispatched	1.x	flag sets are 1.x (N-Q15)	-
+Q45907	dispatch_clear_inside	1.x	flag sets are 1.x (N-Q15)	-
+Q45908	dispatch_clear_unobserved	1.x	level lines are read by an `every` task; no `source` item in 1.0 (C-Q5)	-
+Q45909	dispatch_open_set_pattern	1.x	flag sets are 1.x (N-Q15)	-
+Q45910	errata_rev_uncovered	1.x	errata that a driver knows are steps of its block file	-
+Q47201	decision_dma_coherence_missing	later	none of the four processors has a data cache	-
+Q48101	unreachable_unproved	1.x	`unreachable` is 1.x: a missing case is refused, the rest is `fault(..)` (E-Q9)	-
+Q48501	secret_branch	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48502	secret_index	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48503	secret_equality	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48504	secret_trap	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48505	secret_division	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48506	secret_non_ct_op	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48507	secret_load_not_debug_locked	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48508	secret_copied_out	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48509	unverified_used	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48511	unauthenticated_update	later	secure boot, updates or raw access: large cut 5	-
+Q48512	rollback_counter_written	later	secure boot, updates or raw access: large cut 5	-
+Q48513	secret_to_plain_place	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48514	secure_boot_debug_open	later	secure boot, updates or raw access: large cut 5	-
+Q48515	version_beyond_counter	later	secure boot, updates or raw access: large cut 5	-
+Q48516	handoff_by_jump	later	secure boot, updates or raw access: large cut 5	-
+Q48517	secret_variable_time	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48518	double_check_missing	1.x	secret and untrusted types are 1.x (large cut 5)	-
+Q48519	image_version_not_increased	1.x	no handover from or to a boot loader in 1.0	-
+Q49001	sys_mmu_maintenance_unproved	later	systems profile (cut 2)	-
+Q49002	arena_value_escapes	later	systems profile (cut 2)	-
+Q49101	dependency_chain_broken	later	kernel memory model (cut 2)	-
+Q49103	rcu_borrow_escapes_read	later	kernel memory model (cut 2)	-
+Q49104	rcu_retired_released_early	later	kernel memory model (cut 2)	-
+Q49105	percpu_borrow_escapes	later	kernel memory model (cut 2)	-
+Q49201	intrusive_released_while_linked	later	kernel memory model (cut 2)	-
+Q51001	reg_write_to_ro	1.0	S: a wrong step in a block file	H-014
+Q51002	reg_read_of_wo	1.0	S: a wrong step in a block file	H-014
+Q51003	reg_burst_byte_read	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51004	reg_access_on_channel_part	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51005	reg_rc_second_read	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51006	reg_modify_on_flag_field	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51007	reg_write_incomplete	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51008	reg_reserved_encoding	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51009	reg_write_unknown_field	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51010	reg_field_requires_unmet	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51011	timer_immediate_store_running_output	1.x	every setter of 1.0 writes through the preload: no immediate store exists	-
+Q51012	reg_reset_unknown	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51101	reg_field_owned_by_group	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51102	reg_field_not_owned_by_handle	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51103	raw_mmio_owned	later	secure boot, updates or raw access: large cut 5	-
+Q51104	flash_write_outside_program	later	secure boot, updates or raw access: large cut 5	-
+Q51105	w1c_set	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51106	write_order_violated	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51201	txn_outside_proto	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q51202	proto_rule_violated	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q51203	hand_settle	1.x	a part file has one simple form of part (H-Q2); such parts come later	-
+Q51301	reg_write_raw_int_to_layout	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q51302	reg_access_width_undeclared	1.x	no program names a register (H-Q1); block files know access kinds	-
+Q52001	protected_field_plain_store	1.x	no form writes such a register in 1.0	-
+Q52002	write_once_second_write	1.x	no form writes such a register in 1.0	-
+Q52003	lock_in_image	1.x	debug protection has two words in 1.0 (H-Q10)	-
+Q64501	budget_estimate_exceeded	1.0	G8: a body or a section over its budget; C-085 takes it for bodies	built
+Q65101	width_budget_exceeded_lowered	later	no width budget in 1.0: 64 bits is the limit, R25101	-
+Q68001	frame_budget_exceeded	1.x	nothing allocates; frames of tasks are in the report	-
+Q68201	panic_site_over_budget	1.x	E-120 lists the sites; no reference program limits their number	-
+Q82101	vector_table_misplaced	retire	the linker places the table; a wrong one is a fault of the tool (B-Q6)	-
+Q82102	vector_table_misaligned	retire	the linker aligns the table; a wrong one is a fault of the tool (B-Q6)	-
+Q82103	image_layout_digest_mismatch	1.x	two images of one product with a shared layout are 1.x	-
+Q82104	boot_exit_expects_unmet	1.x	a boot loader written in quartzite is 1.x	-
+Q82105	boot_record_mismatch	later	two programs of one product with a common record	-
+Q82106	update_task_wrong_image	later	update slots are not in 1.0	-
+Q82107	image_format_unmet	1.x	the boot block of the RP2040 comes from its part file, no program states it (B-063)	-
+Q82108	fault_slot_bound	retire	the tool itself binds both slots to the panic path; the image check stays (B-Q6)	-
+Q84420	runtime_ledger_escape	retire	a fault of the tool; the check is B-096 and has no code (B-Q6)	-
+Q84421	extern_object_escapes	1.0	P:pico_adc	B-122
+Q84422	extern_header_mismatch	1.x	no user needs a C compiler: the check of the header is 1.x (V-Q9)	-
+Q84423	extern_object_unfit	1.0	P:pico_adc	B-122
+Q84424	link_input_defect	retire	a fault of the tool; the check stays without a code (B-Q6)	-
+Q88001	placement_no_region	1.0	P:blinky	B-097
+Q88002	placement_region_overlap	1.0	G2: two memories of a part file that overlap	B-097
+Q88003	region_capacity_exceeded	1.0	P:uno_button	B-097
+Q88004	ecc_unsupported	1.x	`ecc` is cut 6	-
+Q88005	region_overlap	1.x	no reference program writes an `extern region`	-
+Q88006	region_unavailable_at_crt0	1.x	no program places stack or data in a memory that needs a step before it works	-
+Q88007	placement_not_executable	1.x	no program places a function; code runs from flash (B-Q3)	-
+Q88008	region_access_width	1.x	no memory of the four parts refuses a width of 8, 16 or 32 bits	-
+Q88101	size_budget_exceeded	1.0	P:uno_button	B-098
+Q88102	overlay_over_ram	1.x	bench overlays are not in 1.0 (V-Q5)	-
+Q88103	helper_call_unbudgeted	1.x	the budget key `helpers` is not in 1.0 (V-087)	-
+Q88105	frame_exceeds_declared	1.x	the build prints the size of a task frame, nobody writes it	-
+Q88301	baseline_placement_changed	1.x	an accepted report to compare with is not in 1.0	-
+Q89001	mpu_region_count_exceeded	1.x	no guard region and no `mpu:` line in 1.0 (B-Q4)	-
+Q89002	mpu_region_misaligned	1.x	no guard region and no `mpu:` line in 1.0 (B-Q4)	-
+Q92001	protected_window_missed	1.0	P:uno_button	B-057
+Q92002	bundle_bit_operand_mismatch	retire	the compiler picks the instruction; no part file writes a bundle (B-Q10)	-
+Q94421	image_object_unprovenanced	retire	a fault of the tool; the check AN2 stays without a code (B-Q6)	-
+Q94501	rta_deadline_miss_final	retire	a body over its budget is Q64501, and the rows are solved with the budgets (C-Q4)	-
+Q94502	budget_wcet_exceeded	retire	Q64501 says it, counted in the machine code (C-Q4)	-
+Q94503	region_bound_exceeds_budget	retire	Q64501 says it for a section too (C-Q4)	-
+Q98001	stack_bound_exceeded	1.0	G7	B-094
+Q98002	lowering_shape_missed	1.x	a promise about the shape of code is not in 1.0; tests hold it	-
+Q98003	fp_instruction_without_fpu	retire	the processor saves the registers of its floating point unit by itself (S14)	-
+R00801	format_version_unsupported	1.0	P:blinky	V-074
+R00802	header_order_invalid	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00803	kind_unregistered	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00804	record_order_invalid	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00805	number_not_exact	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00806	enclosure_malformed	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00807	profile_version_unsupported	1.x	header field of files that 1.0 does not have	-
+R00808	producer_version_unpinned	1.x	header field of files that 1.0 does not have	-
+R00809	origin_fields_missing	1.x	header field of files that 1.0 does not have	-
+R00810	signature_invalid	1.x	no signatures in 1.0: a bench record is a text file in version control	-
+R00811	status_invalid	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00812	claim_mode_invalid	1.x	header field of files that 1.0 does not have	-
+R00813	platform_scope_mismatch	1.x	header field of files that 1.0 does not have	-
+R00814	carry_schema_invalid	retire	nobody writes this file by hand: R26004 is the one code for a damaged file	-
+R00815	measured_unsigned	1.x	no signatures in 1.0: a bench record is a text file in version control	-
+R10101	lexical_invalid	1.0	S	built
+R10102	reserved_word_as_name	1.0	S	built
+R10103	unit_bare_si_prefix	1.0	S	built
+R10104	unit_without_brackets	1.0	S	built
+R10105	literal_prefix_case_confusable	1.0	S	built
+R10106	name_case_invalid	1.0	S	F-018
+R10107	line_end_or_tab_noncanonical	1.0	S	built
+R10201	syntax_unexpected	1.0	S	F-019
+R10202	directive_unknown	1.0	S	built
+R10203	directive_target_invalid	1.0	S	built
+R10204	keyword_foreign	1.0	S	built
+R10205	brackets_missing	1.0	S	built
+R10206	comparison_chained	1.0	S	built
+R10207	blanks_uneven	1.0	S	built
+R10208	unit_type_parens	1.0	S	built
+R10209	elab_list_empty	later	an elaboration list `#( )` belongs to galena	-
+R10210	argument_positional_after_named	1.0	S	built
+R10211	terminator_mismatch	1.0	S	built
+R10212	word_misspelt	1.0	S	F-016
+R10213	form_of_later_version	1.0	S	F-079
+R10214	other_language_word	1.0	S	F-071
+R10215	semicolon_missing	1.0	page 2 of quartzite 1.0	-
+R10216	bracket_unclosed	1.0	page 2 of quartzite 1.0	-
+R10217	limit_exceeded	1.0	page 22b of quartzite 1.0	-
+R10218	line_belongs_to_program	1.0	page 1 of quartzite 1.0	-
+R10317	bracket_as_interval	1.0	S	F-143
+R10318	retired_distribution_word	retire	own draft, nobody outside wrote it: `gauss(..)`	-
+R10319	proto_layer_foreign	later	the layers of a protocol come with galena	-
+R10320	wave_lanes_ragged	later	a wave literal comes with galena	-
+R10321	sugar_core_spelling_refused	1.x	the one sugar with exclusive territory (`series`, cuprite 7.21) is 1.x	-
+R20102	unit_without_number	1.0	P:bldc_esc	N-046
+R20103	angle_untyped	retire	R20102 says it	-
+R20104	rotation_representation_missing	1.x	no rotation type but `rot2<u16>` in 1.0 (N-Q16)	-
+R20201	name_unresolved	1.0	S	F-092
+R20202	import_shadowed	retire	R20203 says it: a `use` line gives names like any other line (page 1.3)	-
+R20203	duplicate_name	1.0	page 1 of quartzite 1.0	-
+R20204	member_unknown	1.0	page 1 of quartzite 1.0	-
+R20303	let_const_mixed	1.0	S	F-100
+R25001	narrowing_without_mode	1.0	G1	built
+R25006	check_missing	1.0	P:quad_fc	N-070
+R25008	sat_on_checked_port	1.x	no port, register or field of 1.0 asks for `.check`	-
+R25009	fixed_precision_lost	1.0	P:bldc_esc	built
+R25101	intermediate_over_64	1.0	G1	N-020
+R25104	intermediate_over_budget	later	no width budget in 1.0: 64 bits is the limit, R25101	-
+R25201	dimensionless_literal	1.0	S	built
+R25206	db_in_sum	later	`dB` stands only as an argument (`alias_margin: 20dB`) in 1.0	-
+R25210	wire_int_arithmetic	retire	a number with an order of bytes is read as its number (5a.4)	-
+R25211	byte_order_store	retire	a store turns the bytes (5a.4)	-
+R25214	angle_goes_round	1.0	P:bldc_esc	N-049
+R25216	epoch_mismatch	1.x	an instant is no field of a stored record in 1.0, so none outlives a reset (N-Q8)	-
+R25217	polarity_mixed	retire	a pin is read as pressed or not: no `bool` carries a polarity	-
+R25218	bare_int_to_port	1.0	S	N-005
+R25219	serial_width_invalid	retire	the width is that of the type: no program can write a wrong one	-
+R25220	pi_powers_inexact	1.x	a proof that mixes degrees and radians; no claim of 1.0 does	-
+R25221	posture_waiver_misplaced	retire	no language registers a place for a posture waiver	-
+R25222	fixed_raw_container	retire	a raw word beside a fixed: both count in the common step (N-Q2)	-
+R25223	int_width_invalid	1.0	P:bldc_esc	R3
+R25301	kind_mismatch	1.0	P:bldc_esc	built
+R25302	gauge_absolute_mixed	later	no gauge pressure in a reference program	-
+R25303	point_and_difference_mixed	1.0	P:grow_node	N-050
+R25304	angle_exponent_lost	1.x	`rpm * m` stored in a speed is already R25301	-
+R25305	tf_domain_mismatch	later	no transfer functions in 1.0; filters are functions with coefficients	-
+R25306	signal_domain_mismatch	later	no spectra in 1.0	-
+R25307	sample_period_mismatch	later	no transfer functions in 1.0	-
+R25308	frame_mismatch	later	no vectors with frames in 1.0 (N-Q16)	-
+R25309	db_ratio_mixed	later	`dB` stands only as an argument in 1.0	-
+R25310	rms_peak_mismatch	later	no rms and peak kinds in 1.0	-
+R25311	voltage_kind_mismatch	later	no line voltages in 1.0	-
+R25312	impedance_band_mismatch	later	no impedances over frequency in 1.0	-
+R25313	unit_unknown	1.0	P:grow_node	N-046
+R25314	angle_unit_mismatch	1.0	P:quad_fc	N-051
+R25315	unit_name_taken	1.0	S	N-052
+R25401	uncertainty_dropped	1.0	P:adc_batt	built
+R25403	range_as_number	1.0	S	N-003
+R25406	end_not_chosen	1.0	P:bldc_esc	N-078
+R25407	rss_on_hard_limit	later	1.0 proves the worst case only; statistics come later	-
+R25408	rss_kink	later	1.0 proves the worst case only; statistics come later	-
+R25409	stat_without_distribution	later	1.0 proves the worst case only; statistics come later	-
+R25410	stat_mixed_with_wc	later	1.0 proves the worst case only; statistics come later	-
+R25411	ksigma_on_asymmetric	later	1.0 proves the worst case only; statistics come later	-
+R25412	rss_confidence_missing	later	1.0 proves the worst case only; statistics come later	-
+R25413	nominal_in_proof	later	the claim forms of 1.0 have no `.nominal`	-
+R25414	operand_outside_domain	1.0	P:grow_node	N-036
+R25415	range_end_open	1.0	S	N-030
+R25416	stat_in_bound_position	later	1.0 proves the worst case only; statistics come later	-
+R25417	rel_of_zero_nominal	later	the claim forms of 1.0 have no `.rel`	-
+R25418	exact_value_over_cap	later	no number of a program comes near 65536 bits	-
+R25420	nominal_on_exact_value	later	the claim forms of 1.0 have no `.nominal`	-
+R25502	float_class_implicit	1.x	needs `ieee f32`; 1.0 has one float class (N-Q4)	-
+R25503	float_class_crossing	1.x	needs a second float type; int beside `f32` is Q25502 (N-Q4)	-
+R25505	overflow_path	retire	a plain operator is exact in quartzite: no result can overflow	-
+R25506	float_equality	1.0	S	N-059
+R25507	tolerance_under_error	1.x	`x in y +/- tol` on floats is 1.x; 1.0 writes a closed range	-
+R25610	mode_needs_static	1.0	S	N-086
+R25705	array_length_differs	1.0	P:fade	N-003
+R25816	error_in_cleanup	1.0	G11	E-047
+R25901	temperature_not_covered	1.0	G16: the numbers of a part do not hold for the air around the board (2.3)	U-021
+R25902	capability_expired	1.x	facts have a source and no date in 1.0	-
+R25903	row_without_source	1.0	P:adc_batt	V-073
+R25904	waiver_expired	1.0	P:hello_blink	V-082
+R25905	waiver_unused	1.0	P:hello_blink	V-084
+R25906	waiver_binding_changed	1.x	a waiver covers one row of one rule, so no binding hash is needed (V-Q3)	-
+R25907	spread_cycle	1.x	a spread of 1.0 names std.policy or a record of the board: no cycle can form	-
+R25908	spread_kind_differs	1.0	P:blinky	V-085
+R25910	row_without_expiry	retire	a fact has a source; only a waiver has a date	-
+R26001	no_edge	1.x	one edge in 1.0: from the netlist to the program	-
+R26002	registry_mismatch	retire	one file kind crosses: R00801 and R26004 cover it	-
+R26003	subject_unresolved	1.0	P:blinky	V-074
+R26004	carry_hand_edited	1.0	P:blinky	V-074
+R26005	carry_stale	1.0	P:blinky	V-074
+R26006	claim_refuted	retire	no stored proof is read again: the build checks anew	-
+R26007	carry_failed	retire	cup writes no netlist for a board with an error	-
+R26101	case_space_unmapped	1.x	values over sets of cases do not cross in 1.0	-
+R26201	intent_reads_use	1.x	roles of carries: only the netlist crosses in 1.0	-
+R26202	product_reads_proof	1.x	roles of carries: only the netlist crosses in 1.0	-
+R26203	exporter_reads_own_value	1.x	roles of carries: only the netlist crosses in 1.0	-
+R26204	proof_hand_written	retire	no proof files in 1.0	-
+R26205	carry_cycle	1.x	data runs one way, from board to program: no cycle can form	-
+R26206	schedule_unsettled	retire	no rounds between processes: one join in one program (V-Q3)	-
+R26207	carry_id_duplicate	retire	no rounds between processes: one join in one program (V-Q3)	-
+R26301	export_unproved	retire	an open row like any other: R26343 names it	-
+R26302	export_refuted_or_undergraded	retire	no grades and no smallest grade (V-Q3)	-
+R26303	proof_without_export	retire	a name that the board does not have is R20201	-
+R26304	fit_as_own_evidence	1.x	no fits in 1.0: a fitted number is a written number	-
+R26305	evidence_conflict	1.x	one deciding answer for each row; a failed one wins (V-Q3)	-
+R26306	unspecified_at_release	retire	an open row like any other: R26343 names it	-
+R26307	allocated_at_release	1.x	allocated tolerances belong to mechanical parts	-
+R26308	sketch_at_release	retire	an open row like any other: R26343 names it	-
+R26309	proof_proposition_mismatch	retire	a test names the board row and never copies its text (V-Q8)	-
+R26310	proof_stale	retire	no stored proof is read again: the build checks anew	-
+R26311	release_image_mismatch	retire	the release builds and tests its own image	-
+R26320	relation_direction	1.x	relations between models are 1.x (cut 4)	-
+R26321	relation_interface_mismatch	1.x	relations between models are 1.x (cut 4)	-
+R26322	progress_missing	1.x	`progress` is 1.x (cut 4)	-
+R26323	encloses_counterexample	1.x	relations between models are 1.x (cut 4)	-
+R26324	eps_unaccounted	1.x	`unmodelled` terms are 1.x (cut 4)	-
+R26325	claim_not_transferable	1.x	relations between models are 1.x (cut 4)	-
+R26326	fit_escapes_envelope	1.x	no fits in 1.0: a fitted number is a written number	-
+R26327	widening_unretirable	1.x	`unmodelled` terms are 1.x (cut 4)	-
+R26328	widening_zero	1.x	`unmodelled` terms are 1.x (cut 4)	-
+R26329	structure_change_in_fit_chain	1.x	relations between models are 1.x (cut 4)	-
+R26330	narrow_not_enclosed	1.x	no fits in 1.0: a fitted number is a written number	-
+R26331	fit_serials_short	1.x	no fits in 1.0: a fitted number is a written number	-
+R26332	fit_unpinned	1.x	no fits in 1.0: a fitted number is a written number	-
+R26333	plant_edit_same_fit	1.x	no fits in 1.0: a fitted number is a written number	-
+R26334	proof_recheck_failed	retire	no stored proof is read again: the build checks anew	-
+R26335	rev_incoherent	1.x	one netlist for a program in 1.0; two revisions are two programs	-
+R26336	premise_reason_unchecked	1.x	`unmodelled` terms are 1.x (cut 4)	-
+R26337	computed_from_missing	1.x	roles of carries: only the netlist crosses in 1.0	-
+R26338	dynamics_hand_unlinked	1.x	dynamics of plants are 1.x (cut 3)	-
+R26339	dynamics_algebraic_loop	1.x	dynamics of plants are 1.x (cut 3)	-
+R26340	sym_fuel_exceeded	1.x	dynamics of plants are 1.x (cut 3)	-
+R26341	ledger_not_released	retire	the release builds and tests its own image	-
+R26342	gating_debt_exceeded	1.x	no ladder and no debt in 1.0 (cut 7)	-
+R26343	release_refused	1.0	P:bldc_esc	V-112
+R26344	too_many_waivers	1.0	P:hello_blink	V-083
+R26345	erasure_violated	retire	a test of ours (ticket on equal bytes), not a message to a user	-
+R26346	correction_without_refutation	1.x	no fits in 1.0: a fitted number is a written number	-
+R26347	assumed_import_unmarked	1.x	written numbers are listed by row, not by import (V-Q3)	-
+R26348	assumed_import_mark_unused	1.x	written numbers are listed by row, not by import (V-Q3)	-
+R26601	unchecked_in_const	1.x	no producer outside the compiler in 1.0	-
+R26611	evidence_below_proved	retire	a run never proves: the state says `tested` (V-Q3)	-
+R26612	seed_missing	1.x	no random worlds in 1.0 (V-Q2)	-
+R26613	noise_model_missing	1.x	no random worlds in 1.0 (V-Q2)	-
+R26614	fault_target_kind	retire	the same as T20101	-
+R26615	expect_unbounded	retire	the same as T10103	-
+T10101	skip_without_waiver	1.0	S	built
+T10102	expect_without_name	1.0	P:hello_blink	V-004
+T10103	duration_missing	1.0	P:hello_blink	V-004
+T10104	suite_flag_widens	1.x	no suites in 1.0	-
+T10105	test_cannot_fail	1.0	a test that also passes with a dead processor says nothing (page 17.2)	V-152
+T20101	fault_not_possible_here	1.0	P:quad_fc	V-049
+T20102	conforms_needs_band	1.x	`conforms` compares with bands of other products	-
+T20103	wave_args_unbound	1.x	waves of protocols as a stimulus are 1.x (V-Q2)	-
+T20104	fault_ambiguous	1.x	a second fault on a busy site is T20101 in 1.0 (V-Q2)	-
+T20105	fault_unlabelled	1.x	a second fault on a busy site is T20101 in 1.0 (V-Q2)	-
+T20201	port_rate_mismatch	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T20202	commit_point_missing	1.0	P:fade	V-090
+T50101	level_cannot_run	retire	a test names no place: it runs on the simulated board (R11)	-
+T50102	unobservable_at_level	retire	what a place cannot show is refused as T50101	-
+T50103	case_point_unestablished	1.x	`conforms` compares with bands of other products	-
+T50201	level_order	retire	the release runs the tests itself, before it looks at the bench	-
+T50202	level_not_satisfied	retire	a missing bench record is an open row: R26343 names it (V-Q5)	-
+T50203	twin_form_unsatisfied	later	twins of fielded units	-
+T50204	bench_image_mismatch	retire	a record is found by the hash of its image; another one is no record	-
+T50205	bench_no_wdt_freeze	1.x	no bench step of 1.0 halts a running program	-
+T50206	sample_insufficient	1.x	no statistics over many boards in 1.0	-
+T50207	twin_disagreement	1.x	no second simulated result to compare with (V-Q1)	-
+T50208	cal_expired	1.x	no instruments, rigs and calibration records in 1.0 (V-Q5)	-
+T50209	rev_netlist_changed	1.x	a record names the netlist by its hash; a revision rule is 1.x	-
+T50210	site_unresolved	1.x	no fault campaigns in 1.0 (cut 7)	-
+T50211	retest_limit	1.x	no statistics over many boards in 1.0	-
+T50212	serial_nonconforming	1.x	no statistics over many boards in 1.0	-
+T50213	rig_undeclared	1.x	no instruments, rigs and calibration records in 1.0 (V-Q5)	-
+T50214	bench_procedure_stale	1.x	no stored bench plan: it is derived at each run (V-Q5)	-
+T50215	eol_step_fallout	1.x	end-of-line and field returns are 1.x	-
+T50216	note_outside_wc	1.x	end-of-line and field returns are 1.x	-
+T50217	returns_step_fallout	1.x	end-of-line and field returns are 1.x	-
+T50218	cal_plan_unsatisfiable	1.x	no instruments, rigs and calibration records in 1.0 (V-Q5)	-
+T50301	custody_missing	1.x	no instruments, rigs and calibration records in 1.0 (V-Q5)	-
+T50302	bench_ledger_unresolved	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50303	bench_ledger_stale_index	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50304	bench_ledger_diverged	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50305	bench_ledger_append_conflict	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50306	bench_supersedes_invalid	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50307	bench_ledger_clock_behind	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50308	serial_uid_mismatch	1.x	bench records are files in version control, no ledger (V-Q5)	-
+T50401	cosim_algebraic_loop	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50402	fidelity_too_low	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50403	induced_delay_exceeded	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50404	residual_open_at_level	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50405	fidelity_requirement_unmet	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50406	within_across_resampler	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50407	b2b_mismatch	1.x	no co-simulation in 1.0: one clock in one process (V-Q1)	-
+T50408	tick_overflow	retire	cycles are counted in 64 bits: 3400 years at 170 MHz	-
+T50409	cross_check_absent	retire	one engine; the bench and stored traces are the second opinion (V-Q1)	-
+T50501	sim_obligation_open	1.x	no fault campaigns in 1.0 (cut 7)	-
+T50502	compliance_test_unmeasured	1.x	no compliance packs in 1.0	-
+T50503	no_model	1.0	P:hello_blink	V-011
+T50504	p_claim_inexact_variates	1.x	no random worlds in 1.0 (V-Q2)	-
+T50601	validation_overlaps_fit	1.x	no fits in 1.0	-
+T50602	fit_workspace_dirty	1.x	no fits in 1.0	-
+T50603	spent_data_leak	1.x	no fits in 1.0	-
+T50801	replay_closed_loop	1.x	replay of recordings in place of a bench is 1.x	-
+T50802	retire_unreproduced	1.x	replay of recordings in place of a bench is 1.x	-
+T50803	retire_uncovered	1.x	replay of recordings in place of a bench is 1.x	-
+T50804	engine_unpinned_for_retire	1.x	replay of recordings in place of a bench is 1.x	-
+T50805	lowering_field_missing	retire	no lowering manifest: the tests run the image itself (V-Q1)	-

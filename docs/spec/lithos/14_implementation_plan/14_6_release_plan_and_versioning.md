@@ -12,7 +12,7 @@ Everything is 0.x. Each version kind exists because some hash or compatibility r
 |---|---|---|
 | spec edition | `edition = "0.1"` in `lithos.toml`; this handoff is `lithos-spec 0.1` | a normative rule changes meaning: a K-rule edit, a grammar change, a retired spelling, a grade or outcome semantics change |
 | toolchain version | `lithos 0.1.0`; semver before 1.0: minor = a scope cut landed, patch = fixes | every release; `[toolchain] lithos` pins it |
-| product tier | `[quartzite] version = "0"` (`0`, `0.5`, `1`) | the product's cut table says so; one tier per compiler per toolchain release (decision Q115); a mismatch is `M00113 toolchain_mismatch` |
+| product tier | `[quartzite] version = "0"` (`0`, `0.5`, `1`) | the product's cut table says so; one tier per compiler per toolchain release (decision Q115); a mismatch is `M00113 newer_release_needed` |
 | carry format | first header line `lart 1` | a header or section change; readers read one older version and print "re-derive to upgrade"; carries with a `---custody` section are read at every format version of the 0.x line (14.6.6) |
 | lock format | first line `lithos-lock 1` | a section change; same read-one-back rule |
 | numeric profile | `regolith-profile 1` inside every `request_hash` (short form `v1`, decision N14-L220) | any pinned parameter change; a toolchain keeps every profile version it shipped and evaluates an older one (decision Q635) |
@@ -68,5 +68,7 @@ A user's own release follows the CI recipe of [10 Tools](../10_tools/README.md) 
 | 11 | `ci-avr`: builds `test-only/lithos-sim-simavr` in its own workspace and runs the v0 AVR corpus; never produces a release artifact | T41 |
 
 ## 14.6.6 Compatibility promises (U-D34)
+
+Since 1.0: [22b. Installing, editions and limits](../../quartzite/1.0/22b_installing_and_later_releases.md) goes before this text.
 
 Promised across 0.x: derived carry files and lock files are read one version back; `measured`, adopted and sealed carries (every carry with a `---custody` section) are read at every format and schema version the 0.x line has shipped, and are never rewritten; `lithos.toml` keys are added, never removed, within an edition; the conformance corpus of edition n passes on toolchain n+1 unless the RENUMBER or retired-spelling tables name the change; the record stream `"v"` bumps on any schema change. Not promised: image bytes across compiler versions; the Rust API or ABI of any crate; `derived/` contents across editions (re-derive). A spec text edit that changes no meaning does not bump the edition.

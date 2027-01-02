@@ -23,7 +23,7 @@
 //! selection (each check reports at its own refusal start), step-6 product spelling codes, CST
 //! checks 1 (declared-name case), 5, 6, 7, 11 and 13, per-language directive tables (no
 //! registry lists them), rule T on bodies the registry does not fix (see [`lower`]), the
-//! `LayoutTable` and `ProfileVersion` arguments of IC-CST/IC-AST, `parse_term`, `register`/`FrontEnd`. `R25415 interval_half_open_quantity`
+//! `LayoutTable` and `ProfileVersion` arguments of IC-CST/IC-AST, `parse_term`, `register`/`FrontEnd`. `R25415 range_end_open`
 //! is a stage-2 type-spine code (it needs the quantity's type), so `regolith-tir`'s.
 
 mod ast;

@@ -1,0 +1,387 @@
+# the vectors of drawing.py; the first 90 are by hand
+refs  | r_led:R d1:D reg:U r2:R |  => r_led=R1 d1=D1 reg=U1 r2=R2 | R1:r_led D1:d1 U1:reg R2:r2
+refs R1:r_led D1:d1 U1:reg R2:r2 | d1:D r_new:R r_led:R reg:U |  => d1=D1 r_new=R3 r_led=R1 reg=U1 | R1:r_led D1:d1 U1:reg R2:r2 R3:r_new
+refs R1:r_led R2:r2 | r2:R |  => r2=R2 | R1:r_led R2:r2
+refs R1:r_led R2:r2 | r2:R r3:R |  => r2=R2 r3=R3 | R1:r_led R2:r2 R3:r3
+refs R1:r_led R2:- | r_led:R r3:R |  => r_led=R1 r3=R3 | R1:r_led R2:- R3:r3
+refs R1:r_led R2:r2 | r_led:R r2:R | r_led=R12 => r_led=R12 r2=R2 | R1:- R2:r2 R12:r_led
+refs R12:r_led R1:- R2:r2 | r_led:R r2:R r4:R | r_led=R12 => r_led=R12 r2=R2 r4=R13 | R12:r_led R1:- R2:r2 R13:r4
+refs R1:r_led R2:r2 | r_led:R r2:R | r_led=R2 => C53120 R2
+refs R1:r_led R2:r2 | r_led:R r2:R | r_led=R2 r2=R1 => r_led=R2 r2=R1 | R1:r2 R2:r_led
+refs  | r_led:R r2:R | r_led=R7 r2=R7 => C53120 R7
+refs R1:r_led R2:r2 | r_led:R | r_led=R2 => r_led=R2 | R1:- R2:r_led
+refs  | r_led:R | r_led=12 => C53120 12
+refs  | r_led:R | r2=R1 => C53120 R1
+refs  | bead:FB fuse:F |  => bead=FB1 fuse=F1 | FB1:bead F1:fuse
+refs FB1:bead | bead:FB fuse:F f2:F |  => bead=FB1 fuse=F1 f2=F2 | FB1:bead F1:fuse F2:f2
+refs  | r1:R led:D | led=LED1 => r1=R1 led=LED1 | LED1:led R1:r1
+join R1:a | R1:a R2:b => R1:a R2:b
+join R1:a R2:b | R1:a R2:c => C53120 R2
+join R1:a R2:b | R1:a R3:b => C53120 b
+join R1:a R2:b | R1:a C1:c => R1:a R2:b C1:c
+join R1:- R2:a | R1:- R3:b => R1:- R2:a R3:b
+join  | R1:a => R1:a
+value R 10k => 9500 10500 assumed
+value R 4k7 => 4465 4935 assumed
+value R 2R2 => 2.09 2.31 assumed
+value C 100n => 8e-08 1.2e-07 assumed
+value C 4u7 16V => 3.76e-06 5.64e-06 16V assumed
+value R 10k 1% => 9900 10100
+value R 10K => 9500 10500 assumed
+value R 0 => 0 0
+value R 0R => 0 0
+value R 0R01 => 0.0095 0.0105 assumed
+value R 10m => 0.0095 0.0105 assumed
+value R 1M => 950000 1.05e+06 assumed
+value R 1M5 5% => 1.425e+06 1.575e+06
+value R 4.7k => 4465 4935 assumed
+value R 4,7k => unreadable
+value R 100 => 95 105 assumed
+value R 100ohm => 95 105 assumed
+value R 10k\u03a9 => 9500 10500 assumed
+value R 4k7\u03a9 0603 => 4465 4935 assumed
+value C 100 => unreadable
+value C 0 => unreadable
+value C 0u => unreadable
+value C 4\u00b57 => 3.76e-06 5.64e-06 assumed
+value C 4\u03bc7 X7R 0805 => 3.76e-06 5.64e-06 assumed
+value C 10uF/16V => unreadable
+value C 10uF 16V X5R 20% => 8e-06 1.2e-05 16V
+value C 10pF C0G => 8e-12 1.2e-11 assumed
+value C 1m => 0.0008 0.0012 assumed
+value C 22p 5% 50V => 2.09e-11 2.31e-11 50V
+value L 10uH => 8e-06 1.2e-05 assumed
+value L 2u2 => 1.76e-06 2.64e-06 assumed
+value L 100 => unreadable
+value L 10k => unreadable
+value R DNP => unreadable
+value R 10k DNP => unreadable
+value R  => unreadable
+value R k => unreadable
+value R 4k7k => unreadable
+value R 4k.7 => unreadable
+value R .47 => unreadable
+value R 10k 1% 5% => unreadable
+value C 10u 16V 25V => unreadable
+value C 10u 200% => unreadable
+value R 10k 100% => unreadable
+value R 1% => unreadable
+names +3V3 GND VBUS => p3v3 gnd vbus
+names +3V3 -3V3 3V3 => p3v3 m3v3 n3v3
+names /SDA /SCL => sda scl
+names /sensors/SDA /motors/SDA => sensors_sda motors_sda
+names Net-(D1-A) Net-(D1-K) => net__d1_a_ net__d1_k_
+names ~{RESET} RESET reset => n__reset_ reset reset_2
+names a+ a- a => a_ a__2 a
+names a_2 A a => a_2 a a_3
+names n3v3 3V3 => n3v3 n3v3_2
+names ++ -- _ => p_ m_ n_
+names \u03a9 => n_
+names A a a_2 => a a_3 a_2
+names A a /a a_2 a_3 => a a_4 a_5 a_2 a_3
+names B b b_2 c => b b_3 b_2 c
+names A_2 a_2 a_2_2 => a_2 a_2_3 a_2_2
+names X x y x_2 => x x_3 y x_2
+names SDA sda sda_2 => sda sda_3 sda_2
+join R1:a | R2:a => C53120 a
+join R1:a R2:b | R2:a R1:b => C53120 R1
+join D1:led R1:x | R1:x D2:led => C53120 led
+join R1:a C1:b | R1:a C2:b => C53120 b
+join R1:a R2:- R3:b | R1:a R2:b => C53120 R2
+join U1:reg | U2:reg => C53120 reg
+refs  | f3:R |  => f3=R1 | R1:f3
+refs R1:f3 |  |  =>  | R1:f3
+refs R1:f3 |  x1:R |  => x1=R2 | R1:f3 R2:x1
+refs R1:f3 |  x2:C |  => x2=C1 | R1:f3 C1:x2
+join R1:f3 R2:x1 | R1:f3 C1:x2 => R1:f3 R2:x1 C1:x2
+value R 1.9K 0.1% => 1898.1 1901.9
+value R MM1k => unreadable
+value R 10k MM1k => unreadable
+names /a A pa a_2_2 => a a_2 pa a_2_2
+names a a_2 pa a_2_2 => a a_2 pa a_2_2
+refs  | e1:R |  => e1=R1 | R1:e1
+refs R1:e1 | e1:R |  => e1=R1 | R1:e1
+refs R1:e1 | e1:R x1:R |  => e1=R1 x1=R2 | R1:e1 R2:x1
+join R1:e1 R2:x1 | R1:e1 R2:x1 => R1:e1 R2:x1
+refs R1:e1 | f2:R |  => f2=R2 | R1:e1 R2:f2
+refs R1:e1 R2:f2 | b3:R f2:R d1:R |  => b3=R3 f2=R2 d1=R4 | R1:e1 R2:f2 R3:b3 R4:d1
+refs R1:e1 R2:f2 R3:b3 R4:d1 | d2:C b3:R f2:R d1:R |  => d2=C1 b3=R3 f2=R2 d1=R4 | R1:e1 R2:f2 R3:b3 R4:d1 C1:d2
+refs R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 | d2:C b3:R f2:R d1:R x1:R |  => d2=C1 b3=R3 f2=R2 d1=R4 x1=R5 | R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 R5:x1
+refs R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 | d2:C b3:R f2:R d1:R x2:R |  => d2=C1 b3=R3 f2=R2 d1=R4 x2=R5 | R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 R5:x2
+join R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 R5:x1 | R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 R5:x2 => C53120 R5
+refs R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 | d2:C b3:R f2:R d1:R |  => d2=C1 b3=R3 f2=R2 d1=R4 | R1:e1 R2:f2 R3:b3 R4:d1 C1:d2
+refs R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 | d2:C f2:R h2:R d1:R |  => d2=C1 f2=R2 h2=R5 d1=R4 | R1:e1 R2:f2 R3:b3 R4:d1 C1:d2 R5:h2
+value R 10 C0G => 9.5 10.5 assumed
+value R MVF => unreadable
+value R 10k MVF => unreadable
+names - Aa/ +_2 -- => m aa_ p_2 m_
+names m aa_ p_2 m_ => m aa_ p_2 m_
+refs  | f2:R |  => f2=R1 | R1:f2
+refs R1:f2 | d2:C f2:R |  => d2=C1 f2=R1 | R1:f2 C1:d2
+value R 22M 1% => 2.178e+07 2.222e+07
+value R 77u7V => unreadable
+value R 10k 77u7V => unreadable
+names ba +_+ a => ba p__ a
+names ba p__ a => ba p__ a
+refs  |  |  =>  | 
+refs  | h2:C e2:R | h2=C5 => h2=C5 e2=R1 | C5:h2 R1:e2
+refs C5:h2 R1:e2 | h2:C e2:R | e2=R5 => h2=C5 e2=R5 | C5:h2 R1:- R5:e2
+value C 330.9m C0G 5% X7R => 0.314355 0.347445
+value C p => unreadable
+value C 10u p => unreadable
+names a bA +a => a ba pa
+names a ba pa => a ba pa
+refs  | d1:R e1:R |  => d1=R1 e1=R2 | R1:d1 R2:e1
+value C 47n5 => 3.8e-08 5.7e-08 assumed
+value C m => unreadable
+value C 10u m => unreadable
+names + /. /a aA-1 a_/_ +a => p n_ a aa_1 a___ pa
+names p n_ a aa_1 a___ pa => p n_ a aa_1 a___ pa
+refs R1:f2 | f2:R |  => f2=R1 | R1:f2
+value L 999m6H 5% => 0.94962 1.04958
+value L %%7p => unreadable
+value L 10u %%7p => unreadable
+names a/ 1 a_2 => a_ n1 a_2
+names a_ n1 a_2 => a_ n1 a_2
+refs  | c1:D |  => c1=D1 | D1:c1
+refs D1:c1 | c1:D |  => c1=D1 | D1:c1
+refs D1:c1 | h2:R c1:D |  => h2=R1 c1=D1 | D1:c1 R1:h2
+refs D1:c1 R1:h2 | h2:R c1:D x1:R |  => h2=R1 c1=D1 x1=R2 | D1:c1 R1:h2 R2:x1
+refs D1:c1 R1:h2 | h2:R c1:D x2:C |  => h2=R1 c1=D1 x2=C1 | D1:c1 R1:h2 C1:x2
+join D1:c1 R1:h2 R2:x1 | D1:c1 R1:h2 C1:x2 => D1:c1 R1:h2 R2:x1 C1:x2
+value R 10k C0G 0.1% => 9990 10010
+value R KK => unreadable
+value R 10k KK => unreadable
+names A a +1a => a a_2 p1a
+names a a_2 p1a => a a_2 p1a
+refs  | b2:C b1:R |  => b2=C1 b1=R1 | C1:b2 R1:b1
+refs C1:b2 R1:b1 | b2:C b1:R |  => b2=C1 b1=R1 | C1:b2 R1:b1
+refs C1:b2 R1:b1 | b2:C b1:R x1:R x2:R |  => b2=C1 b1=R1 x1=R2 x2=R3 | C1:b2 R1:b1 R2:x1 R3:x2
+refs C1:b2 R1:b1 | b2:C b1:R x2:R |  => b2=C1 b1=R1 x2=R2 | C1:b2 R1:b1 R2:x2
+join C1:b2 R1:b1 R2:x1 R3:x2 | C1:b2 R1:b1 R2:x2 => C53120 R2
+refs C1:b2 R1:b1 | b2:C b1:R x1:R |  => b2=C1 b1=R1 x1=R2 | C1:b2 R1:b1 R2:x1
+refs C1:b2 R1:b1 | b2:C b1:R x2:C |  => b2=C1 b1=R1 x2=C2 | C1:b2 R1:b1 C2:x2
+join C1:b2 R1:b1 R2:x1 | C1:b2 R1:b1 C2:x2 => C1:b2 R1:b1 R2:x1 C2:x2
+value L 68\u00b57H => 5.496e-05 8.244e-05 assumed
+value L k1mV. => unreadable
+value L 10u k1mV. => unreadable
+names a_2_2 => a_2_2
+refs  | g2:D d3:R |  => g2=D1 d3=R1 | D1:g2 R1:d3
+refs D1:g2 R1:d3 | d3:R |  => d3=R1 | D1:g2 R1:d3
+refs D1:g2 R1:d3 | f2:D d3:R |  => f2=D2 d3=R1 | D1:g2 R1:d3 D2:f2
+refs D1:g2 R1:d3 D2:f2 | a1:C d1:D f2:D d3:R b3:R |  => a1=C1 d1=D3 f2=D2 d3=R1 b3=R2 | D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3
+refs D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 | a1:C g1:C d1:D f2:D d3:R b3:R |  => a1=C1 g1=C2 d1=D3 f2=D2 d3=R1 b3=R2 | D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1
+refs D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1 | a1:C g1:C d1:D f2:D d3:R b3:R x1:R x2:R |  => a1=C1 g1=C2 d1=D3 f2=D2 d3=R1 b3=R2 x1=R3 x2=R4 | D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1 R3:x1 R4:x2
+refs D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1 | a1:C g1:C d1:D f2:D d3:R b3:R x2:R |  => a1=C1 g1=C2 d1=D3 f2=D2 d3=R1 b3=R2 x2=R3 | D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1 R3:x2
+join D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1 R3:x1 R4:x2 | D1:g2 R1:d3 D2:f2 C1:a1 D3:d1 R2:b3 C2:g1 R3:x2 => C53120 R3
+value R 330ohm X7R 0402 => 313.5 346.5 assumed
+value R 1%H17p => unreadable
+value R 10k 1%H17p => unreadable
+names / //._ => n n__
+names n n__ => n n__
+refs  | c1:C | c1=R1 => c1=R1 | R1:c1
+refs R1:c1 | d1:D |  => d1=D1 | R1:c1 D1:d1
+value C 330.3p => 2.6424e-10 3.9636e-10 assumed
+value C MuH => unreadable
+value C 10u MuH => unreadable
+names a_2_2 -.a => a_2_2 m_a
+names a_2_2 m_a => a_2_2 m_a
+refs  | b3:D | b3=C3 => b3=C3 | C3:b3
+refs C3:b3 | f2:D b3:D c2:C |  => f2=D1 b3=C3 c2=C4 | C3:b3 D1:f2 C4:c2
+refs C3:b3 D1:f2 C4:c2 | f2:D b3:D c2:C x1:R x2:R |  => f2=D1 b3=C3 c2=C4 x1=R1 x2=R2 | C3:b3 D1:f2 C4:c2 R1:x1 R2:x2
+refs C3:b3 D1:f2 C4:c2 | f2:D b3:D c2:C x2:R |  => f2=D1 b3=C3 c2=C4 x2=R1 | C3:b3 D1:f2 C4:c2 R1:x2
+join C3:b3 D1:f2 C4:c2 R1:x1 R2:x2 | C3:b3 D1:f2 C4:c2 R1:x2 => C53120 R1
+refs C3:b3 D1:f2 C4:c2 | f2:D b3:D | f2=C3 => C53120 C3
+value L 470.7\u00b5 X7R => 0.00037656 0.00056484 assumed
+value L FKV => unreadable
+value L 10u FKV => unreadable
+names a_3 a/AA a_2_2 A A_ => a_3 a_aa a_2_2 a a_
+names a_3 a_aa a_2_2 a a_ => a_3 a_aa a_2_2 a a_
+refs  |  x1:R x2:R |  => x1=R1 x2=R2 | R1:x1 R2:x2
+refs  |  x2:R |  => x2=R1 | R1:x2
+join R1:x1 R2:x2 | R1:x2 => C53120 R1
+refs  | c1:R |  => c1=R1 | R1:c1
+refs R1:c1 | c1:R |  => c1=R1 | R1:c1
+value R 100K 50V => 95000 105000 50V assumed
+value R 71 => 67.45 74.55 assumed
+value R 10k 71 => unreadable
+names a pa => a pa
+refs  | h2:R |  => h2=R1 | R1:h2
+refs R1:h2 | c3:R | c3=C4 => c3=C4 | R1:h2 C4:c3
+refs R1:h2 C4:c3 | c3:R d2:R f3:R | c3=C4 => c3=C4 d2=R2 f3=R3 | R1:h2 C4:c3 R2:d2 R3:f3
+value R 10R7ohm 0.1% => 10.6893 10.7107
+value R kRVmFM => unreadable
+value R 10k kRVmFM => unreadable
+names -a /2a /-1 a => ma n2a m1 a
+names ma n2a m1 a => ma n2a m1 a
+refs  | f3:C |  => f3=C1 | C1:f3
+refs C1:f3 | f3:C h1:R |  => f3=C1 h1=R1 | C1:f3 R1:h1
+refs C1:f3 R1:h1 | f3:C h1:R |  => f3=C1 h1=R1 | C1:f3 R1:h1
+refs C1:f3 R1:h1 | h3:D f3:C h1:R | h3=R2 => h3=R2 f3=C1 h1=R1 | C1:f3 R1:h1 R2:h3
+refs C1:f3 R1:h1 R2:h3 | h3:D f3:C h1:R f2:C | h3=R2 => h3=R2 f3=C1 h1=R1 f2=C2 | C1:f3 R1:h1 R2:h3 C2:f2
+value C 68n6F 50V => 5.488e-08 8.232e-08 50V assumed
+value C V%1R => unreadable
+value C 10u V%1R => unreadable
+names -b- A => mb_ a
+names mb_ a => mb_ a
+refs  | a2:D c2:R | c2=C1 => a2=D1 c2=C1 | C1:c2 D1:a2
+refs C1:c2 D1:a2 | a2:D |  => a2=D1 | C1:c2 D1:a2
+refs C1:c2 D1:a2 | b2:R h3:D |  => b2=R1 h3=D2 | C1:c2 D1:a2 R1:b2 D2:h3
+refs C1:c2 D1:a2 R1:b2 D2:h3 | a2:R b2:R f3:R h3:D | h3=R3 => a2=D1 b2=R1 f3=R4 h3=R3 | C1:c2 D1:a2 R1:b2 D2:- R3:h3 R4:f3
+value R 1M8 => 1.71e+06 1.89e+06 assumed
+value R K. => unreadable
+value R 10k K. => unreadable
+names -a A 2+1 _- => ma a n2_1 n__
+names ma a n2_1 n__ => ma a n2_1 n__
+refs  | c3:C |  => c3=C1 | C1:c3
+refs C1:c3 | h2:R |  => h2=R1 | C1:c3 R1:h2
+refs C1:c3 R1:h2 | h2:R x1:R x2:R |  => h2=R1 x1=R2 x2=R3 | C1:c3 R1:h2 R2:x1 R3:x2
+refs C1:c3 R1:h2 | h2:R x2:R |  => h2=R1 x2=R2 | C1:c3 R1:h2 R2:x2
+join C1:c3 R1:h2 R2:x1 R3:x2 | C1:c3 R1:h2 R2:x2 => C53120 R2
+refs C1:c3 R1:h2 | h2:R |  => h2=R1 | C1:c3 R1:h2
+refs C1:c3 R1:h2 | h2:R c1:D | h2=R3 c1=C2 => h2=R3 c1=C2 | C1:c3 R1:- R3:h2 C2:c1
+refs C1:c3 R1:- R3:h2 C2:c1 | h2:R c1:D x1:R x2:C |  => h2=R3 c1=C2 x1=R4 x2=C3 | C1:c3 R1:- R3:h2 C2:c1 R4:x1 C3:x2
+refs C1:c3 R1:- R3:h2 C2:c1 | h2:R c1:D x1:C |  => h2=R3 c1=C2 x1=C3 | C1:c3 R1:- R3:h2 C2:c1 C3:x1
+join C1:c3 R1:- R3:h2 C2:c1 R4:x1 C3:x2 | C1:c3 R1:- R3:h2 C2:c1 C3:x1 => C53120 C3
+refs C1:c3 R1:- R3:h2 C2:c1 | e3:D c1:D | c1=C5 => e3=D1 c1=C5 | C1:c3 R1:- R3:h2 C2:- C5:c1 D1:e3
+refs C1:c3 R1:- R3:h2 C2:- C5:c1 D1:e3 | e3:D b3:R c1:D | c1=C5 e3=C5 => C53120 C5
+refs C1:c3 R1:- R3:h2 C2:- C5:c1 D1:e3 | e3:D b3:R c1:D |  => e3=D1 b3=R4 c1=C5 | C1:c3 R1:- R3:h2 C2:- C5:c1 D1:e3 R4:b3
+value R 330.5R 6.3V => 313.975 347.025 6.3V assumed
+value R K%HK => unreadable
+value R 10k K%HK => unreadable
+names /a +. 2/-+ +a => a p_ n2___ pa
+names a p_ n2___ pa => a p_ n2___ pa
+refs  | g1:C b2:D |  => g1=C1 b2=D1 | C1:g1 D1:b2
+refs C1:g1 D1:b2 | h1:D |  => h1=D2 | C1:g1 D1:b2 D2:h1
+refs C1:g1 D1:b2 D2:h1 | h1:D f1:R | h1=R6 => h1=R6 f1=R7 | C1:g1 D1:b2 D2:- R6:h1 R7:f1
+refs C1:g1 D1:b2 D2:- R6:h1 R7:f1 | h1:D f1:R | h1=R1 => h1=R1 f1=R7 | C1:g1 D1:b2 D2:- R6:- R7:f1 R1:h1
+value R 150m9\u03a9 => 0.143355 0.158445 assumed
+value R KnMuMm => unreadable
+value R 10k KnMuMm => unreadable
+names A_2 n1 1.a -a +a => a_2 n1 n1_a ma pa
+names a_2 n1 n1_a ma pa => a_2 n1 n1_a ma pa
+refs  | f2:R b1:R e1:D |  => f2=R1 b1=R2 e1=D1 | R1:f2 R2:b1 D1:e1
+refs R1:f2 R2:b1 D1:e1 | f2:R b1:R e1:D | b1=C4 => f2=R1 b1=C4 e1=D1 | R1:f2 R2:- D1:e1 C4:b1
+refs R1:f2 R2:- D1:e1 C4:b1 | f3:R f2:R b1:R e1:D | b1=C4 => f3=R3 f2=R1 b1=C4 e1=D1 | R1:f2 R2:- D1:e1 C4:b1 R3:f3
+refs R1:f2 R2:- D1:e1 C4:b1 R3:f3 | f3:R f2:R b1:R e1:D | b1=C4 => f3=R3 f2=R1 b1=C4 e1=D1 | R1:f2 R2:- D1:e1 C4:b1 R3:f3
+refs R1:f2 R2:- D1:e1 C4:b1 R3:f3 | f3:R f2:R b1:R e1:D x1:R |  => f3=R3 f2=R1 b1=C4 e1=D1 x1=R4 | R1:f2 R2:- D1:e1 C4:b1 R3:f3 R4:x1
+refs R1:f2 R2:- D1:e1 C4:b1 R3:f3 | f3:R f2:R b1:R e1:D x2:C |  => f3=R3 f2=R1 b1=C4 e1=D1 x2=C5 | R1:f2 R2:- D1:e1 C4:b1 R3:f3 C5:x2
+join R1:f2 R2:- D1:e1 C4:b1 R3:f3 R4:x1 | R1:f2 R2:- D1:e1 C4:b1 R3:f3 C5:x2 => R1:f2 R2:- D1:e1 C4:b1 R3:f3 R4:x1 C5:x2
+value R 999.3M\u03a9 6.3V => 9.49335e+08 1.04926e+09 6.3V assumed
+value R 1 => 0.95 1.05 assumed
+value R 10k 1 => unreadable
+names a_3 n1 -A 2_a_ A => a_3 n1 ma n2_a_ a
+names a_3 n1 ma n2_a_ a => a_3 n1 ma n2_a_ a
+refs  | g2:C e2:C | e2=C5 => g2=C6 e2=C5 | C5:e2 C6:g2
+refs C5:e2 C6:g2 | c3:C e2:C | e2=R1 => c3=C7 e2=R1 | C5:- C6:g2 R1:e2 C7:c3
+refs C5:- C6:g2 R1:e2 C7:c3 | e2:C | e2=R1 => e2=R1 | C5:- C6:g2 R1:e2 C7:c3
+refs C5:- C6:g2 R1:e2 C7:c3 | e2:C |  => e2=R1 | C5:- C6:g2 R1:e2 C7:c3
+refs C5:- C6:g2 R1:e2 C7:c3 |  |  =>  | C5:- C6:g2 R1:e2 C7:c3
+refs C5:- C6:g2 R1:e2 C7:c3 |  x1:R x2:R |  => x1=R2 x2=R3 | C5:- C6:g2 R1:e2 C7:c3 R2:x1 R3:x2
+refs C5:- C6:g2 R1:e2 C7:c3 |  x2:R |  => x2=R2 | C5:- C6:g2 R1:e2 C7:c3 R2:x2
+join C5:- C6:g2 R1:e2 C7:c3 R2:x1 R3:x2 | C5:- C6:g2 R1:e2 C7:c3 R2:x2 => C53120 R2
+value C 22\u03bc7 => 1.816e-05 2.724e-05 assumed
+value C uM.F => unreadable
+value C 10u uM.F => unreadable
+names 2abb n1 /a -a + a_2_2 => n2abb n1 a ma p a_2_2
+names n2abb n1 a ma p a_2_2 => n2abb n1 a ma p a_2_2
+refs  | b2:D |  => b2=D1 | D1:b2
+refs D1:b2 |  |  =>  | D1:b2
+refs D1:b2 | h3:R |  => h3=R1 | D1:b2 R1:h3
+refs D1:b2 R1:h3 | h3:R x1:R |  => h3=R1 x1=R2 | D1:b2 R1:h3 R2:x1
+refs D1:b2 R1:h3 | h3:R x2:C |  => h3=R1 x2=C1 | D1:b2 R1:h3 C1:x2
+join D1:b2 R1:h3 R2:x1 | D1:b2 R1:h3 C1:x2 => D1:b2 R1:h3 R2:x1 C1:x2
+refs D1:b2 R1:h3 | h3:R |  => h3=R1 | D1:b2 R1:h3
+refs D1:b2 R1:h3 |  |  =>  | D1:b2 R1:h3
+value R 1R2 X7R => 1.14 1.26 assumed
+value R Hm => unreadable
+value R 10k Hm => unreadable
+names 1 +// a 1A_- => n1 p__ a n1a__
+names n1 p__ a n1a__ => n1 p__ a n1a__
+refs R1:h2 | h2:R | h2=R3 => h2=R3 | R1:- R3:h2
+refs R1:- R3:h2 | h2:R g3:R | h2=C1 => h2=C1 g3=R4 | R1:- R3:- C1:h2 R4:g3
+refs R1:- R3:- C1:h2 R4:g3 | h2:R b1:R g3:R h1:C h3:R |  => h2=C1 b1=R5 g3=R4 h1=C2 h3=R6 | R1:- R3:- C1:h2 R4:g3 R5:b1 C2:h1 R6:h3
+value R 1.1M\u2126 16V X7R 0402 5% => 1.045e+06 1.155e+06 16V
+value R FV1Vm => unreadable
+value R 10k FV1Vm => unreadable
+names A n1 +a a aA+ => a n1 pa a_2 aa_
+names a n1 pa a_2 aa_ => a n1 pa a_2 aa_
+refs  | e1:R | e1=C5 => e1=C5 | C5:e1
+refs C5:e1 | e1:R g1:R |  => e1=C5 g1=R1 | C5:e1 R1:g1
+refs C5:e1 R1:g1 | e1:R g1:R x1:R |  => e1=C5 g1=R1 x1=R2 | C5:e1 R1:g1 R2:x1
+refs C5:e1 R1:g1 | e1:R g1:R x2:R |  => e1=C5 g1=R1 x2=R2 | C5:e1 R1:g1 R2:x2
+join C5:e1 R1:g1 R2:x1 | C5:e1 R1:g1 R2:x2 => C53120 R2
+refs C5:e1 R1:g1 | e3:C |  => e3=C6 | C5:e1 R1:g1 C6:e3
+refs C5:e1 R1:g1 C6:e3 | g1:R |  => g1=R1 | C5:e1 R1:g1 C6:e3
+refs C5:e1 R1:g1 C6:e3 | g1:R f3:R |  => g1=R1 f3=R2 | C5:e1 R1:g1 C6:e3 R2:f3
+value R 22m\u03a9 => 0.0209 0.0231 assumed
+value R MK => unreadable
+value R 10k MK => unreadable
+names +b +a aa-A => pb pa aa_a
+names pb pa aa_a => pb pa aa_a
+refs R1:h2 | h2:R g1:R | h2=R1 => h2=R1 g1=R2 | R1:h2 R2:g1
+refs R1:h2 R2:g1 | g1:R |  => g1=R2 | R1:h2 R2:g1
+refs R1:h2 R2:g1 | g3:C |  => g3=C1 | R1:h2 R2:g1 C1:g3
+refs R1:h2 R2:g1 C1:g3 | e1:R g3:C | e1=C1 => C53120 C1
+value R 100m7ohm => 0.095665 0.105735 assumed
+value R 4VFH => unreadable
+value R 10k 4VFH => unreadable
+names pa -2+1 a_2 => pa m2_1 a_2
+names pa m2_1 a_2 => pa m2_1 a_2
+refs  | d1:D |  => d1=D1 | D1:d1
+refs D1:d1 | d1:D a3:D |  => d1=D1 a3=D2 | D1:d1 D2:a3
+refs D1:d1 D2:a3 | d1:D a3:D x1:R |  => d1=D1 a3=D2 x1=R1 | D1:d1 D2:a3 R1:x1
+refs D1:d1 D2:a3 | d1:D a3:D x2:C |  => d1=D1 a3=D2 x2=C1 | D1:d1 D2:a3 C1:x2
+join D1:d1 D2:a3 R1:x1 | D1:d1 D2:a3 C1:x2 => D1:d1 D2:a3 R1:x1 C1:x2
+refs D1:d1 D2:a3 | c3:R d1:D f3:R a3:D |  => c3=R1 d1=D1 f3=R2 a3=D2 | D1:d1 D2:a3 R1:c3 R2:f3
+refs D1:d1 D2:a3 R1:c3 R2:f3 | c3:R f3:R a3:D |  => c3=R1 f3=R2 a3=D2 | D1:d1 D2:a3 R1:c3 R2:f3
+refs D1:d1 D2:a3 R1:c3 R2:f3 | c3:R f3:R a3:D x1:R |  => c3=R1 f3=R2 a3=D2 x1=R3 | D1:d1 D2:a3 R1:c3 R2:f3 R3:x1
+refs D1:d1 D2:a3 R1:c3 R2:f3 | c3:R f3:R a3:D x2:C |  => c3=R1 f3=R2 a3=D2 x2=C1 | D1:d1 D2:a3 R1:c3 R2:f3 C1:x2
+join D1:d1 D2:a3 R1:c3 R2:f3 R3:x1 | D1:d1 D2:a3 R1:c3 R2:f3 C1:x2 => D1:d1 D2:a3 R1:c3 R2:f3 R3:x1 C1:x2
+value L 999.3m => 0.79944 1.19916 assumed
+value L HuF => unreadable
+value L 10u HuF => unreadable
+names a _. => a n__
+names a n__ => a n__
+refs  | g2:D g1:D h3:R |  => g2=D1 g1=D2 h3=R1 | D1:g2 D2:g1 R1:h3
+value C 999\u03bc6F 10% 16V => 0.00089964 0.00109956 16V
+value C %. => unreadable
+value C 10u %. => unreadable
+names _.a bb __b/ => n__a bb n__b_
+names n__a bb n__b_ => n__a bb n__b_
+refs  | h2:R g3:R |  => h2=R1 g3=R2 | R1:h2 R2:g3
+refs R1:h2 R2:g3 | h2:R g3:R |  => h2=R1 g3=R2 | R1:h2 R2:g3
+refs R1:h2 R2:g3 | h2:R g3:R x1:R |  => h2=R1 g3=R2 x1=R3 | R1:h2 R2:g3 R3:x1
+refs R1:h2 R2:g3 | h2:R g3:R x1:C |  => h2=R1 g3=R2 x1=C1 | R1:h2 R2:g3 C1:x1
+join R1:h2 R2:g3 R3:x1 | R1:h2 R2:g3 C1:x1 => C53120 x1
+refs R1:h2 R2:g3 | h2:R g3:R a2:D | g3=C2 => h2=R1 g3=C2 a2=D1 | R1:h2 R2:- C2:g3 D1:a2
+refs R1:h2 R2:- C2:g3 D1:a2 | h2:R g3:R a2:D x1:R |  => h2=R1 g3=C2 a2=D1 x1=R3 | R1:h2 R2:- C2:g3 D1:a2 R3:x1
+refs R1:h2 R2:- C2:g3 D1:a2 | h2:R g3:R a2:D x1:C |  => h2=R1 g3=C2 a2=D1 x1=C3 | R1:h2 R2:- C2:g3 D1:a2 C3:x1
+join R1:h2 R2:- C2:g3 D1:a2 R3:x1 | R1:h2 R2:- C2:g3 D1:a2 C3:x1 => C53120 x1
+refs R1:h2 R2:- C2:g3 D1:a2 | h2:R g3:R a2:D | g3=C2 a2=R1 => C53120 R1
+refs R1:h2 R2:- C2:g3 D1:a2 | h2:R g3:R a2:D d1:C |  => h2=R1 g3=C2 a2=D1 d1=C3 | R1:h2 R2:- C2:g3 D1:a2 C3:d1
+value L 22u7H 10% X7R 16V => 2.043e-05 2.497e-05 16V
+value L 7nK => unreadable
+value L 10u 7nK => unreadable
+names __2 pa 2 AA2/ A_2 => n__2 pa n2 aa2_ a_2
+names n__2 pa n2 aa2_ a_2 => n__2 pa n2 aa2_ a_2
+refs R1:- R2:f3 C6:f1 C3:d1 | d1:C f1:R | f1=C6 d1=C6 => C53120 C6
+refs R1:e1 | e1:R b1:R | e1=R6 b1=R6 => C53120 R6
+refs D1:- R2:d2 R3:- C5:h1 R4:e2 C6:c3 | h1:R d2:D e2:R | d2=R2 e2=R2 => C53120 R2
+refs R1:- R2:f2 D1:a2 C1:f1 | a2:D f1:C f2:R | f2=R2 a2=R2 => C53120 R2
+refs C1:f2 R1:d3 D1:c1 R2:e3 | d3:R f2:C c1:D b1:D e3:R | d3=R2 => C53120 R2
+refs C1:e3 R1:a2 R2:g3 | e3:C a2:R g3:R | e3=R2 => C53120 R2
+refs D1:b3 D2:- R1:h1 C3:- C4:c3 | c3:D | c3=R1 => c3=R1 | D1:b3 D2:- R1:c3 C3:- C4:-
+refs R4:g1 R5:b1 R6:c1 D1:a2 R7:h3 | c1:R b1:R a2:D h3:R | c1=R4 b1=C2 => c1=R4 b1=C2 a2=D1 h3=R7 | R4:c1 R5:- R6:- D1:a2 R7:h3 C2:b1
+refs C1:c2 R1:g2 R2:d2 D1:g1 C2:a1 C3:d3 | g1:D a1:C g2:R d3:C | g1=C1 => g1=C1 a1=C2 g2=R1 d3=C3 | C1:g1 R1:g2 R2:d2 D1:- C2:a1 C3:d3
+refs R1:e1 C1:- C4:f2 | f2:C h2:C | f2=R1 => f2=R1 h2=C5 | R1:f2 C1:- C4:- C5:h2
+refs R1:- R5:- R6:f1 C2:- C3:h1 C6:f2 | h1:C | h1=R6 => h1=R6 | R1:- R5:- R6:h1 C2:- C3:- C6:f2
+value R 470m1\u2126 1% 16V => 0.465399 0.474801 16V
+value R 2m\u03a9 => 0.0019 0.0021 assumed
+value L 1 => unreadable
+value C 4 => unreadable
+value L 7H => unreadable
+value L 4 => unreadable
+value C 100\u03bc9F 6.3V X7R => 8.072e-05 0.00012108 6.3V assumed
+value C 68.4\u03bcF C0G => 5.472e-05 8.208e-05 assumed
+value C 100\u03bc2F => 8.016e-05 0.00012024 assumed

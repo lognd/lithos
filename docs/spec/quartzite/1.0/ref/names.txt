@@ -1,0 +1,9218 @@
+# Projects with the answers of the rules in 01_programs.md, sections 1.3 to 1.6. Format and check: names.py.
+
+# ---- written by hand, one rule each ----
+# an item is known in every file, before and behind its line
+language u8 min now
+ships std.control pid lowpass -step
+file a.qz
+body blink led
+ask led
+ask period
+file b.qz
+item period
+ask blink
+= name led 4, item period, item blink
+
+# two items with one name, in two files
+language u8
+file a.qz
+item motor
+file b.qz
+item motor
+= R20203 5
+
+# a name inside may not hide the one outside
+language u8
+file a.qz
+body t led
+open
+name led
+shut
+= R20203 5
+
+# two blocks side by side may use one name
+language u8
+file a.qz
+body t led
+open
+name x
+ask x
+shut
+open
+name x
+ask x
+shut
+= name x 5, name x 9
+
+# behind its block a name is unknown
+language u8
+file a.qz
+body t led
+open
+name x
+shut
+ask x
+= R20201 7
+
+# in front of its line too
+language u8
+file a.qz
+body t led
+ask x
+name x
+= R20201 4
+
+# a name of the language is taken
+language u8 min now
+file a.qz
+body t led
+name min
+= R20203 4
+
+# and so is the first word of a package
+language u8
+file a.qz
+body t lib
+= R20203 3
+
+# a handle that is gone frees its name
+language u8
+file a.qz
+body t
+name t1
+gone t1
+name t1
+ask t1
+= name t1 6
+
+# without the end of the handle it is a second name
+language u8
+file a.qz
+body t
+name t1
+name t1
+= R20203 5
+
+# a package by its path and by a `use` line
+language u8
+ships std.control pid lowpass -step
+file a.qz
+use std.control pid
+body t led
+ask pid
+ask std.control.lowpass
+= std.control pid, std.control lowpass
+
+# a `use` line holds for its file
+language u8
+ships std.control pid
+file a.qz
+use std.control pid
+item x
+file b.qz
+item y
+ask pid
+= R20201 8
+
+# two files may bind the same name
+language u8
+ships std.control pid
+file a.qz
+use std.control pid
+ask pid
+file b.qz
+use std.control pid
+ask pid
+= std.control pid, std.control pid
+
+# an item of one file is known in the other, so a `use` line there may not bind its name
+language u8
+ships std.control pid
+file a.qz
+use std.control pid
+file b.qz
+item pid
+= R20203 6
+
+# what a package does not mark `pub` stays inside
+language u8
+ships std.control pid -step
+file a.qz
+ask std.control.step
+= Q26702 4
+
+# what it does not have
+language u8
+ships std.control pid -step
+file a.qz
+use std.control pidd
+= R20201 4
+
+# a package of the project takes the place of one that ships, as a whole
+language u8
+ships lib.st g474 g431
+package lib.st g474
+file a.qz
+ask lib.st.g431
+= R20201 5
+
+# the first word of a package of your own is a name too
+language u8
+package acme.motor clarke
+file a.qz
+body t acme
+= R20203 4
+
+# two tests may use one name, and both see the program
+language u8
+board board led u2=tim1
+file a.qz
+body blink out
+file tests/one.qz
+item rises
+ask blink
+ask board.led
+file tests/two.qz
+item rises
+ask rises
+= item blink, thing led, item rises
+
+# the program does not see a test
+language u8
+file a.qz
+item x
+ask rises
+file tests/one.qz
+item rises
+= R20201 4
+
+# a test may not take a name of the program
+language u8
+file a.qz
+item blink
+file tests/one.qz
+item blink
+= R20203 5
+
+# a net that is called like a block: the board goes first, the block is behind its processor
+language u8
+board board tim1 u2=tim1,tim2
+file a.qz
+ask board.tim1
+ask board.tim2
+ask board.u2.tim1
+ask board.u2
+= thing tim1, block u2 tim2, block u2 tim1, thing u2
+
+# a name that nothing has
+language u8
+board board led u2=tim1
+file a.qz
+ask board.dac1
+= R20201 4
+
+# one error may stand in two sets, and one of the language in a set of yours
+language u8 FlashError=Protected,Failed
+file a.qz
+item StoreError=Crc,Version
+item LinkError=Crc,Failed
+fails Crc
+fails StoreError
+fails Failed
+fails FlashError
+= error Crc, set StoreError, error Failed, set FlashError
+
+# a layout may be called like an error
+language u8
+file a.qz
+item Crc
+item StoreError=Crc,Version
+ask Crc
+fails Crc
+= item Crc, error Crc
+
+# a set may not
+language u8
+file a.qz
+item StoreError=Crc,Version
+item Crc=Late
+= R20203 4
+
+# nor may it be called like one of its own
+language u8
+file a.qz
+item Crc=Crc,Version
+= R20203 3
+
+# nor like an error of a set that its file binds
+language u8
+ships std.can CanError=BusOff,Lost
+file a.qz
+use std.can CanError
+file z.qz
+item Lost=Late
+= R20203 6
+
+# an error that no set of this file has
+language u8
+ships std.can CanError=BusOff,Lost
+file a.qz
+use std.can CanError
+fails BusOff
+file z.qz
+fails BusOff
+= Q25813 7
+
+# a test may have a set of its own, and its errors stay in it
+language u8
+file a.qz
+item StoreError=Crc
+fails Crc
+file tests/one.qz
+item BenchError=Lost,Crc
+fails Lost
+fails StoreError
+file tests/two.qz
+item Lost=Late
+fails Lost
+= error Crc, error Lost, set StoreError, set Lost
+
+# the program does not know the errors of a test
+language u8
+file a.qz
+fails Lost
+file tests/one.qz
+item BenchError=Lost
+= Q25813 3
+
+# an inner block may not take a name of the outer one
+language u8
+file a.qz
+body t
+name x
+open
+name x
+shut
+ask x
+= R20203 6
+
+# nor one of a block two levels out, nor a parameter
+language u8
+file a.qz
+body t led
+open
+open
+name led
+shut
+shut
+ask led
+= R20203 6
+
+# nor does it help that another block lies between
+language u8
+file a.qz
+body t
+name x
+open
+name y
+shut
+open
+name x
+shut
+name z
+= R20203 9
+
+# the inner one stands in front of a line of the outer block that has the name too
+language u8
+file a.qz
+body t x
+name y
+open
+name y
+shut
+ask x
+name w
+= R20203 6
+
+# in one block a name stands once
+language u8
+file a.qz
+body t
+open
+name x
+name x
+shut
+= R20203 6
+
+# an arm inside a loop
+language u8
+file a.qz
+body t n
+open
+name i
+open
+name i
+shut
+ask i
+shut
+= R20203 7
+
+# behind the inner block its name is free
+language u8
+file a.qz
+body t
+open
+name x
+shut
+name x
+ask x
+= name x 7
+
+# two bodies may use one name, as a parameter and as a `let`
+language u8
+file a.qz
+body t led
+name x
+ask led
+body s led
+name x
+ask led
+ask x
+= name led 3, name led 6, name x 7
+
+# the parameter of one is the `let` of the other
+language u8
+file a.qz
+body t led
+body s
+name led
+ask led
+= name led 5
+
+# a block of the first body, a name of the second
+language u8
+file a.qz
+body t
+open
+name x
+shut
+body s x
+ask x
+= name x 7
+
+# what a body has is not known in the next one
+language u8
+file a.qz
+body t
+name x
+body s
+ask x
+= R20201 6
+
+# nor on a line between two items
+language u8
+file a.qz
+body t led
+item s
+ask led
+= R20201 5
+
+# a `use` line and an item of one file
+language u8
+ships std.control pid lowpass
+file a.qz
+use std.control pid
+item pid
+= R20203 5
+
+# a `use` line and an item of another file
+language u8
+ships std.control pid lowpass
+file a.qz
+use std.control lowpass pid
+file z.qz
+body lowpass
+= R20203 6
+
+# the same with a package of lib, and the item stands first
+language u8
+ships lib.st g474
+file a.qz
+item g474
+file z.qz
+use lib.st g474
+= R20203 6
+
+# a test binds what the program has
+language u8
+ships std.control pid lowpass
+file a.qz
+item pid
+file tests/one.qz
+use std.control pid
+= R20203 6
+
+# the program binds, a test has an item: they do not meet, for a `use` line holds in its file
+language u8
+ships std.control pid lowpass
+file a.qz
+use std.control pid
+ask pid
+file tests/one.qz
+item pid
+ask pid
+= std.control pid, item pid
+
+# two `use` lines of one file with the same name
+language u8
+ships std.control pid
+ships lib.st pid
+file a.qz
+use std.control pid
+use lib.st pid
+= R20203 6
+
+# an item stands behind the `use` line that has its name
+language u8
+ships std.control pid
+ships lib.st g474
+file a.qz
+use lib.st g474
+item g474
+file z.qz
+use std.control pid
+= R20203 6
+
+# and behind two of them
+language u8
+ships std.control pid lowpass
+file a.qz
+use std.control pid lowpass
+item b
+item lowpass
+= R20203 6
+
+# behind the board stand its things and the blocks of its processor, and nothing else
+language u8
+board b led u2=tim1
+file a.qz
+ask b.led
+ask b.tim2
+= R20201 5
+
+# behind the processor stand its blocks
+language u8
+board board led u2=tim1
+file a.qz
+ask board.u2.tim1
+ask board.u2.led
+= R20201 5
+
+# a test does not know the errors of another one
+language u8
+file a.qz
+item b
+file tests/one.qz
+item BenchError=Lost
+fails Lost
+file tests/two.qz
+fails Lost
+= Q25813 8
+
+# two tests may have two sets of one name
+language u8
+file a.qz
+item b
+file tests/one.qz
+item BenchError=Lost
+fails BenchError
+file tests/two.qz
+item BenchError=Late
+item Lost=Late
+fails Lost
+= set BenchError, set Lost
+
+# a set of the program that is called like an error of a test
+language u8
+file a.qz
+item Lost=Late
+file tests/one.qz
+item BenchError=Lost
+= R20203 5
+
+# the second file of the program does not know the errors of a test
+language u8
+file a.qz
+item StoreError=Crc
+file z.qz
+fails Crc
+fails Late
+file tests/one.qz
+item BenchError=Late
+= Q25813 6
+
+# a block that this processor does not have, in front of one that it has
+language u8
+board board led btn u2=tim1,tim2
+file a.qz
+body t
+ask board.u2.tim2
+ask board.dac1
+= R20201 6
+
+# a thing that is on no board
+language u8
+board board led btn u2=tim1,tim2
+file a.qz
+ask board.motor
+= R20201 4
+
+# a name of one block is not known in the next one
+language u8
+file a.qz
+body t
+open
+name x
+shut
+open
+ask x
+shut
+= R20201 8
+
+# nor in the block round it
+language u8
+file a.qz
+body t
+open
+open
+name x
+shut
+ask x
+shut
+= R20201 8
+
+# and it can be taken again there
+language u8
+file a.qz
+body t
+open
+open
+name x
+shut
+name x
+ask x
+shut
+= name x 8
+
+# an item of another file may be called like an error, and so may one of a test
+language u8
+file a.qz
+item StoreError=Crc,Version
+fails Version
+file z.qz
+item Version
+ask Version
+file tests/one.qz
+item Crc
+fails Crc
+ask Crc
+= error Version, item Version, error Crc, item Crc
+
+# a set and a layout of another name beside an error of the language
+language u8 FlashError=Protected,Failed
+file a.qz
+item Failed
+item StoreError=Failed,Crc
+fails Failed
+ask Failed
+= error Failed, item Failed
+
+# `std` itself has a few items
+language u8
+ships std pwm3 policy
+ships std.control pid
+file a.qz
+ask std.pwm3
+ask std.control.pid
+ask std.policy
+= std pwm3, std.control pid, std policy
+
+# and a `use` line can bind one
+language u8
+ships std pwm3 policy
+file a.qz
+use std pwm3
+ask pwm3
+file z.qz
+item pwm3
+= R20203 7
+
+# your own `pwm3` does not meet it
+language u8
+ships std pwm3 policy
+file a.qz
+item pwm3
+ask pwm3
+ask std.pwm3
+= item pwm3, std pwm3
+
+# a package is no item
+language u8
+ships std pwm3 policy
+ships std.control pid
+file a.qz
+ask std.control
+= R20201 5
+
+# a name that `std` does not have
+language u8
+ships std pwm3 policy
+file a.qz
+ask std.pwm6
+= R20201 4
+
+# a package that nobody has, in a `use` line
+language u8
+ships std.control pid
+file a.qz
+use std.fresh pid
+= M00117 4
+
+# and in a path
+language u8
+package acme.motor clarke
+file a.qz
+ask acme.motor.clarke
+ask acme.gear.clarke
+= M00117 5
+
+# `lib` has packages only
+language u8
+ships lib.st g474
+file a.qz
+use lib st
+= M00117 4
+
+# a parameter may have the name of a `let`, `shared`, `event` or ring of the top level, and goes before it in the body
+language u8
+board board led u2=tim2
+file a.qz
+place tim2
+place fan
+body cool key fan
+ask fan
+commit tim2
+item other
+ask fan
+= name fan 6, place tim2, place fan
+
+# the same in another file, in front of its line
+language u8
+file a.qz
+body cool fan
+ask fan
+file z.qz
+place fan
+= name fan 3
+
+# a name of the top level is known in front of its line, in all files and in tests
+language u8
+file a.qz
+ask fan
+file m.qz
+place fan
+file tests/one.qz
+ask fan
+= place fan, place fan
+
+# a parameter may not have the name of a function or a type
+language u8
+file a.qz
+item scale
+body t scale
+= R20203 4
+
+# nor of a task that stands in another file
+language u8
+file a.qz
+body t blink
+file z.qz
+body blink led
+= R20203 5
+
+# nor of what a `use` line binds
+language u8
+ships std.control pid
+file a.qz
+use std.control pid
+body t pid
+= R20203 5
+
+# nor of the board
+language u8
+board board led u2=tim2
+file a.qz
+body t board
+= R20203 4
+
+# a `let` of a body may not have the name of one of the top level
+language u8
+file a.qz
+place fan
+body t
+name fan
+= R20203 5
+
+# nor in an inner block, where the parameter has the name too
+language u8
+file a.qz
+place fan
+body t fan
+open
+name fan
+shut
+= R20203 6
+
+# two places of the top level differ
+language u8
+file a.qz
+place fan
+file z.qz
+place fan
+= R20203 5
+
+# behind `commit at` stands a name of the top level, never a parameter
+language u8
+file a.qz
+body t tim2
+commit tim2
+= R20201 4
+
+# and nothing else that the top level has
+language u8
+file a.qz
+item tim2
+body t
+commit tim2
+= R20201 5
+
+# two files that bind one name bind one item
+language u8
+ships std.control pid rate_limit
+package acme.loops rate_limit
+file a.qz
+use std.control rate_limit
+ask rate_limit
+file b.qz
+use std.control rate_limit
+ask rate_limit
+= std.control rate_limit, std.control rate_limit
+
+# not two
+language u8
+ships std.control pid rate_limit
+package acme.loops rate_limit
+file a.qz
+use std.control rate_limit
+body heat x
+ask rate_limit
+file b.qz
+use acme.loops rate_limit
+body cool y
+ask rate_limit
+= R20203 9
+
+# a test binds no other one than the program
+language u8
+ships std.control pid rate_limit
+package acme.loops rate_limit
+file a.qz
+use std.control rate_limit
+file tests/one.qz
+use acme.loops rate_limit
+= R20203 7
+
+# nor than another test
+language u8
+ships std.control pid rate_limit
+package acme.loops rate_limit
+file a.qz
+item b
+file tests/one.qz
+use acme.loops rate_limit
+file tests/two.qz
+use std.control pid
+use std.control rate_limit
+= R20203 10
+
+# one item is bound twice in one file
+language u8
+ships std.control pid
+file a.qz
+use std.control pid
+use std.control pid
+= R20203 5
+
+# the path of the other one can be written always
+language u8
+ships std.control pid rate_limit
+package acme.loops rate_limit
+file a.qz
+use std.control rate_limit
+file b.qz
+ask acme.loops.rate_limit
+ask std.control.rate_limit
+= acme.loops rate_limit, std.control rate_limit
+
+# the board is known in all files, tests too, and in front of its line
+language u8
+board board led u2=tim2
+file a.qz
+ask board.led
+file m.qz
+cuprite board
+file tests/one.qz
+ask board.tim2
+= thing led, block u2 tim2
+
+# a project has one board
+language u8
+board board led u2=tim2
+file a.qz
+cuprite board
+file z.qz
+cuprite board
+= R20203 6
+
+# also under another name
+language u8
+board board led u2=tim2
+file a.qz
+cuprite board
+file tests/one.qz
+cuprite b
+= R20203 6
+
+# and in one file
+language u8
+board board led u2=tim2
+file a.qz
+cuprite board
+cuprite b
+ask board.led
+= R20203 5
+
+# no item has its name
+language u8
+board board led u2=tim2
+file a.qz
+item brd
+file z.qz
+cuprite brd
+= R20203 6
+
+# the words of the board are those of its line
+language u8
+board board led u2=tim2
+file a.qz
+cuprite brd
+ask brd.led
+ask board.led
+= R20201 6
+
+# only the folder `tests` at the top holds tests
+language u8
+file a.qz
+ask motor
+file unit_tests/b.qz
+item motor
+= item motor
+
+# a deeper one is a folder like any other
+language u8
+file firmware/tests/b.qz
+item motor
+file z.qz
+ask motor
+= item motor
+
+# and its names meet those of the program
+language u8
+file a.qz
+item motor
+file lib/tests/b.qz
+item motor
+= R20203 5
+
+# a deeper folder in `tests` holds tests
+language u8
+file a.qz
+ask motor
+file tests/slow/b.qz
+item motor
+= R20201 3
+
+# a file that begins with the word is no folder
+language u8
+file a.qz
+ask motor
+file tests.qz
+item motor
+= item motor
+
+# a run line stands in the program
+language u8
+file a.qz
+line run
+line run
+line policy
+file tests/one.qz
+item b
+line run
+= R10218 8
+
+# not in a test: a watchdog
+language u8
+file a.qz
+line runtime
+file tests/one.qz
+line watchdog
+= R10218 5
+
+# not in a test: an arrow
+language u8
+file a.qz
+line runtime
+file tests/one.qz
+line arrow
+= R10218 5
+
+# not in a test: a policy
+language u8
+file a.qz
+line policy
+file tests/one.qz
+line policy
+= R10218 5
+
+# not in a package: a run line
+language u8
+package acme.loops pid
+inside acme.loops const
+inside acme.loops run
+file a.qz
+line run
+= R10218 4
+
+# not in a package: `runtime`
+language u8
+package acme.loops pid
+inside acme.loops runtime
+file a.qz
+line runtime
+= R10218 3
+
+# a program has one policy
+language u8
+file a.qz
+line policy
+file z.qz
+line policy
+= R20203 5
+
+# and one watchdog, one `runtime`
+language u8
+file a.qz
+line runtime
+line watchdog
+line run
+line runtime
+line watchdog
+= M00125 6
+
+# one watchdog
+language u8
+file a.qz
+line watchdog
+line budget
+file z.qz
+line watchdog
+= R20203 6
+
+# one budget
+language u8
+file a.qz
+line fuses
+line budget
+line budget
+= R20203 5
+
+# two packages do not use each other
+language u8
+package acme.a x
+package acme.b y
+needs acme.a acme.b
+needs acme.b acme.a
+file a.qz
+item t
+= Q26701 5
+
+# not through a third either
+language u8
+package acme.a x
+package acme.b y
+package acme.c z
+needs acme.b acme.c
+needs acme.a acme.b
+needs acme.c acme.a
+file a.qz
+item t
+= Q26701 7
+
+# a longer one
+language u8
+package acme.a x
+package acme.b y
+package acme.c z
+package acme.d z
+needs acme.a acme.b
+needs acme.b acme.c
+needs acme.c acme.d
+needs acme.d acme.b
+file a.qz
+= Q26701 9
+
+# two ways to one package are no ring
+language u8
+package acme.a x
+package acme.b y
+package acme.c z
+needs acme.a acme.b
+needs acme.a acme.c
+needs acme.b acme.c
+file a.qz
+ask acme.a.x
+= acme.a x
+
+# a package does not use itself through its own name
+language u8
+package acme.a x
+needs acme.a acme.a
+file a.qz
+= Q26701 3
+
+# the header of what is `pub` shows only what is `pub`
+language u8
+package acme.a move -Frame
+shows acme.a move Frame
+file a.qz
+= Q26702 3
+
+# one of several
+language u8
+package acme.a move Speed -Frame
+shows acme.a move Speed
+shows acme.a move Speed Frame
+file a.qz
+= Q26702 4
+
+# the header of what is not `pub` may show anything
+language u8
+package acme.a move -step -Frame Speed
+shows acme.a step Frame
+shows acme.a move Speed
+file a.qz
+ask acme.a.move
+= acme.a move
+
+# two tests of a program differ, also in two files
+language u8
+file a.qz
+item b
+file tests/one.qz
+label test blinks
+label expect period
+file tests/two.qz
+label test blinks
+= R20203 8
+
+# a bring-up and a test too
+language u8
+file a.qz
+item b
+file tests/one.qz
+label test blinks
+label bringup blinks
+= R20203 6
+
+# two expectations of one test differ, those of two tests need not
+language u8
+file a.qz
+item b
+file tests/one.qz
+label test slow
+label expect period
+label test fast
+label expect period
+label expect period
+= R20203 9
+
+# an expectation and a requirement may share a word, and so may a label and a name
+language u8
+file a.qz
+body blink led
+label require led
+label require blink
+file tests/one.qz
+label test blink
+label expect blink
+label step blink
+ask blink
+= item blink
+
+# two requirements of one body differ
+language u8
+file a.qz
+body blink led
+label require fast
+body blank led
+label require fast
+label require slow
+label require fast
+= R20203 8
+
+# a handle that goes in a cleanup is there until the end of its block
+language u8
+file a.qz
+body send ch out n tx
+gone ch
+gone out
+name t
+open later
+gone t
+name ch
+name out
+shut
+ask t
+gone t
+name ch
+name out
+ask ch
+= name t 6, name ch 14
+
+# in the cleanup behind its end it is gone
+language u8
+file a.qz
+body t h
+open later
+gone h
+ask h
+shut
+ask h
+= R20201 6
+
+# its name is free there, and not behind the cleanup
+language u8
+file a.qz
+body t h
+open later
+gone h
+name h
+ask h
+shut
+name h
+= R20203 9
+
+# a cleanup in an inner block
+language u8
+file a.qz
+body t h
+open
+open later
+gone h
+shut
+ask h
+gone h
+name h
+ask h
+shut
+ask h
+= R20201 13
+
+# two cleanups take the same handle
+language u8
+file a.qz
+body t h
+open later
+gone h
+shut
+ask h
+open later
+gone h
+shut
+ask h
+= name h 3, name h 3
+
+# what a cleanup has of its own is gone in it
+language u8
+file a.qz
+body t h
+open later
+name k
+gone k
+ask k
+shut
+= R20201 7
+
+# a handle that goes in an inner block is gone behind it
+language u8
+file a.qz
+body t h
+open
+gone h
+shut
+name h
+ask h
+= name h 7
+
+# and is not known there
+language u8
+file a.qz
+body t h
+open
+gone h
+shut
+ask h
+= R20201 7
+
+# an error of the language: a set of yours may not have its name
+language u8 !Timeout !Nack
+file a.qz
+item Timeout=Slow
+= R20203 3
+
+# but it may stand in one
+language u8 !Timeout !Nack
+file a.qz
+item LinkError=Timeout,Slow
+fails Timeout
+fails Nack
+fails LinkError
+= error Timeout, error Nack, set LinkError
+
+# and a layout may be called like it
+language u8 !Timeout
+file a.qz
+item Timeout
+ask Timeout
+fails Timeout
+= item Timeout, error Timeout
+
+# a set that a `use` line binds is called like an error of yours
+language u8
+ships std.can CanError=BusOff
+file a.qz
+item LinkError=CanError
+file z.qz
+use std.can CanError
+= R20203 6
+
+# two mistakes in one line: the code that stands first in the list of codes
+language u8
+ships std.control pid
+file a.qz
+item lead
+use std.control lead
+= R20201 5
+
+# the first word of a package of your own is a name that is taken
+language u8
+package acme.a x
+file a.qz
+body t
+name acme
+= R20203 5
+
+# a path whose first word nothing has
+language u8
+file a.qz
+ask acme.a.x
+= R20201 3
+
+# an error of a package is known where its set is bound
+language u8
+ships std.can CanError=BusOff
+file a.qz
+fails BusOff
+file z.qz
+use std.can CanError
+= Q25813 4
+
+# a third board
+language u8
+board board led u2=tim2
+file a.qz
+cuprite board
+file m.qz
+item t
+cuprite c
+file z.qz
+cuprite board
+= R20203 7
+
+# a board in the last file, and a second one behind an item
+language u8
+board board led u2=tim2
+file a.qz
+item t
+file z.qz
+cuprite b2
+body s
+ask b2.led
+cuprite b2
+= R20203 9
+
+# a run line, an arrow and a watchdog of a package
+language u8
+package acme.a x
+inside acme.a const
+inside acme.a arrow
+file a.qz
+line run
+= R10218 4
+
+# a policy of a package
+language u8
+package acme.a x
+package acme.b x
+inside acme.b policy
+file a.qz
+line policy
+= R10218 4
+
+# a watchdog of a package
+language u8
+package acme.a x
+inside acme.a watchdog
+file a.qz
+item t
+= R10218 3
+
+# many run lines and arrows
+language u8
+file a.qz
+line run
+line run
+line arrow
+line arrow
+file z.qz
+line run
+line arrow
+item t
+ask t
+= item t
+
+# two run lines of two files
+language u8
+file a.qz
+item t
+line run
+file z.qz
+line run
+ask t
+= item t
+
+# two arrows
+language u8
+file a.qz
+line arrow
+line arrow
+item t
+ask t
+= item t
+
+# run lines around an item
+language u8
+file a.qz
+line run
+item t
+line run
+ask t
+= item t
+
+# three tests in one file, the third like the first
+language u8
+file a.qz
+item t
+file tests/one.qz
+label test a
+label test b
+label test a
+= R20203 7
+
+# a bring-up like a test of another file
+language u8
+file a.qz
+item t
+file tests/one.qz
+label bringup a
+file tests/two.qz
+label test a
+= R20203 7
+
+# two bring-ups
+language u8
+file a.qz
+item t
+file tests/one.qz
+label bringup a
+label step p
+label bringup a
+= R20203 7
+
+# each test has an expectation with the same name
+language u8
+file a.qz
+item t
+file tests/one.qz
+label test a
+label expect p
+label test b
+label expect p
+label test c
+label expect p
+ask t
+= item t
+
+# each body has a requirement with the same name
+language u8
+file a.qz
+body t
+label require p
+body s
+label require p
+ask t
+= item t
+
+# two bring-ups with the same steps
+language u8
+file a.qz
+item t
+file tests/one.qz
+label bringup a
+label step p
+label bringup b
+label step p
+ask t
+= item t
+
+# an expectation and a step with one name
+language u8
+file a.qz
+item t
+file tests/one.qz
+label test a
+label expect p
+label step p
+ask t
+= item t
+
+# an expectation and a requirement with one name
+language u8
+file a.qz
+item t
+file tests/one.qz
+label test a
+label require p
+label expect p
+ask t
+= item t
+
+# a requirement, an expectation and a step with one name
+language u8
+file a.qz
+body t
+label step p
+label require p
+label expect p
+ask t
+= item t
+
+# a step and a requirement of one body
+language u8
+file a.qz
+body t
+label step p
+label require p
+ask t
+= item t
+
+# a ring of three packages, told in another order
+language u8
+package acme.a x
+package acme.b x
+package acme.c x
+needs acme.a acme.b
+needs acme.b acme.c
+needs acme.c acme.a
+file a.qz
+= Q26701 7
+
+# a ring of three behind a package outside of it
+language u8
+package acme.a x
+package acme.b x
+package acme.c x
+package acme.d x
+needs acme.d acme.a
+needs acme.c acme.a
+needs acme.b acme.c
+needs acme.a acme.b
+file a.qz
+= Q26701 9
+
+# a handle goes in two blocks deep
+language u8
+file a.qz
+body t h
+open
+open
+gone h
+shut
+shut
+name h
+ask h
+= name h 9
+
+# a handle of the body goes in a block, and its name is taken again in the block
+language u8
+file a.qz
+body t h
+open
+gone h
+name h
+ask h
+shut
+name h
+ask h
+= name h 6, name h 9
+
+# a handle that got its name in the body goes in a block
+language u8
+file a.qz
+body t
+name h
+open
+gone h
+shut
+ask h
+= R20201 8
+
+# a cleanup takes a handle, the lines behind it use it
+language u8
+file a.qz
+body t h
+open later
+gone h
+shut
+ask h
+gone h
+name h
+ask h
+= name h 3, name h 9
+
+# a cleanup takes a handle that got its name in the body
+language u8
+file a.qz
+body t
+name h
+open later
+gone h
+shut
+ask h
+= name h 4
+
+# behind a cleanup the name of its handle is taken
+language u8
+file a.qz
+body t
+name h
+open later
+gone h
+shut
+name h
+= R20203 8
+
+# in a cleanup the name can be taken again
+language u8
+file a.qz
+body t h
+open later
+gone h
+name h
+ask h
+shut
+ask h
+= name h 6, name h 3
+
+# a handle is asked for in a cleanup behind its end
+language u8
+file a.qz
+body t
+name h
+open
+open later
+gone h
+ask h
+= R20201 8
+
+# a net and a block have one name
+language u8
+board board tim2 u2=tim2
+file a.qz
+ask board.tim2
+= thing tim2
+
+# a part with the name of a block, asked for twice
+language u8
+board board adc1 u2=tim2,adc1
+file a.qz
+ask board.adc1
+ask board.u2.adc1
+= thing adc1, block u2 adc1
+
+# an item of a package that is not `pub`, in a path
+language u8
+package acme.a x -y
+file a.qz
+ask acme.a.x
+ask acme.a.y
+= Q26702 5
+
+# a `let` in an inner block like one in the body, asked for behind it
+language u8
+file a.qz
+body t
+name x
+open
+name x
+shut
+ask x
+item s
+= R20203 6
+
+# two policies in one file
+language u8
+file a.qz
+line policy
+line run
+line policy
+= R20203 5
+
+# a word behind the board that it does not have
+language u8
+board board led u2=tim2
+file a.qz
+item t
+ask board.fan
+= R20201 5
+
+# one item like the parameter of a task in another file
+language u8
+file a.qz
+item gain
+file z.qz
+body t a gain
+= R20203 5
+
+# two parameters with names of items
+language u8 min
+ships std.control pid lowpass
+file a.qz
+item gain
+body t gain x
+ask x
+= R20203 5
+
+# a parameter with the name of an enum of another file
+language u8 min
+ships std.control pid lowpass
+file a.qz
+body t mode
+ask t
+file z.qz
+item mode
+= R20203 7
+
+# a parameter with a name that the same file binds behind it
+language u8 min
+ships std.control pid lowpass
+file a.qz
+body t lowpass
+use std.control lowpass
+= R20203 5
+
+# two parameters, one of them bound
+language u8 min
+ships std.control pid lowpass
+file a.qz
+use std.control pid lowpass
+body t a lowpass
+= R20203 5
+
+# a parameter with a name bound in a test
+language u8 min
+ships std.control pid lowpass
+file tests/a.qz
+use std.control pid
+item s
+body t pid
+= R20203 6
+
+# a name that another file binds may be a parameter
+language u8 min
+ships std.control pid lowpass
+file a.qz
+use std.control pid
+file z.qz
+body t pid
+ask pid
+= name pid 6
+
+# the parameter goes first, also where the place stands in front
+language u8 min
+ships std.control pid lowpass
+file a.qz
+place fan
+body t fan
+ask fan
+body s
+ask fan
+= name fan 5, place fan
+
+# the parameter goes first in an inner block
+language u8 min
+ships std.control pid lowpass
+file a.qz
+place q
+body t q
+open
+ask q
+shut
+= name q 5
+
+# the parameter goes first in a test
+language u8 min
+ships std.control pid lowpass
+file a.qz
+place q
+file tests/one.qz
+body t q
+ask q
+= name q 6
+
+# a function of the language as an item
+language u8 min
+ships std.control pid lowpass
+file a.qz
+item min
+= R20203 4
+
+# a function of the language as a parameter
+language u8 min
+ships std.control pid lowpass
+file a.qz
+body t min
+= R20203 4
+
+# a function of the language as a `let`
+language u8 min
+ships std.control pid lowpass
+file a.qz
+body t
+name min
+= R20203 5
+
+# a function of the language as a `shared`
+language u8 min
+ships std.control pid lowpass
+file a.qz
+place min
+= R20203 4
+
+# three files bind, the last another one
+language u8 min
+ships std.control pid lowpass
+package acme.a pid
+file a.qz
+use std.control pid
+file m.qz
+use std.control pid
+file z.qz
+use acme.a pid
+= R20203 9
+
+# a test binds another one than a test
+language u8 min
+ships std.control pid lowpass
+package acme.a pid
+file tests/one.qz
+use std.control pid
+file tests/two.qz
+use acme.a pid
+= R20203 7
+
+# a folder `tests` inside of another one
+language u8 min
+ships std.control pid lowpass
+file firmware/tests/a.qz
+item t
+line run
+file z.qz
+ask t
+= item t
+
+# a policy in a folder `tests` inside of another one
+language u8 min
+ships std.control pid lowpass
+file firmware/tests/a.qz
+line policy
+line run
+item t
+ask t
+= item t
+
+# a place in such a folder
+language u8 min
+ships std.control pid lowpass
+file a.qz
+ask fan
+file m/tests/a.qz
+place fan
+= place fan
+
+# a parameter with a name that its file binds, the last of three
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+use std.control pid
+body t a b pid
+= R20203 5
+
+# a parameter with a bound name, in the second body
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+use std.control pid
+body t a
+body s pid
+= R20203 6
+
+# behind `commit at` the timer, in spite of a parameter
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+place tim2
+body t tim2
+commit tim2
+ask tim2
+= place tim2, name tim2 5
+
+# behind `commit at` a parameter alone is unknown
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t a
+open
+commit a
+shut
+= R20201 6
+
+# the board of another file, in a body
+language u8 min
+board brd led u2=tim2
+file a.qz
+body t
+ask brd.led
+file z.qz
+cuprite brd
+= thing led
+
+# the board of a later file, in a test
+language u8 min
+board brd led u2=tim2
+file z.qz
+cuprite brd
+file tests/a.qz
+ask brd.u2.tim2
+= block u2 tim2
+
+# an item that a package does not have, in a path
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+ask std.control.pid
+ask std.control.gain
+= R20201 5
+
+# an item that a package does not have, in a `use` line
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+use std.control pid gain
+= R20201 4
+
+# a package that nobody has, behind a good line
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+use std.control pid
+use std.filter pid
+= M00117 5
+
+# a package of yours that nobody has
+language u8 min
+ships std.control pid lowpass -step
+package acme.a x
+file a.qz
+ask acme.b.x
+= M00117 5
+
+# the second header of a package shows what is not `pub`
+language u8 min
+package acme.a move turn -Frame
+shows acme.a move turn
+shows acme.a turn Frame
+file a.qz
+= Q26702 4
+
+# a header that shows two things, one not `pub`
+language u8 min
+package acme.a move Speed -Frame
+shows acme.a move Frame Speed
+file a.qz
+= Q26702 3
+
+# a ring of four, closed in its middle
+language u8 min
+package acme.a x
+package acme.b x
+package acme.c x
+package acme.d x
+needs acme.a acme.b
+needs acme.c acme.d
+needs acme.d acme.a
+needs acme.b acme.c
+file a.qz
+= Q26701 9
+
+# a ring of three that begins in the middle
+language u8 min
+package acme.a x
+package acme.b x
+package acme.c x
+needs acme.b acme.c
+needs acme.c acme.a
+needs acme.a acme.b
+file a.qz
+= Q26701 7
+
+# in a cleanup behind its end a handle is unknown, in a block too
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t h
+open later
+gone h
+open
+ask h
+shut
+shut
+= R20201 8
+
+# in the second cleanup too
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t h
+open later
+gone h
+shut
+open later
+gone h
+ask h
+shut
+= R20201 10
+
+# a parameter is asked for in the last line of its body
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t a b
+name c
+open
+name d
+shut
+ask b
+= name b 4
+
+# a parameter in an inner block
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t a
+open
+open
+ask a
+shut
+shut
+= name a 4
+
+# a parameter and a `let` behind it
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t a
+name b
+name a
+= R20203 6
+
+# a parameter of a test body
+language u8 min
+ships std.control pid lowpass -step
+file tests/a.qz
+body t a
+label require q
+ask a
+= name a 4
+
+# a parameter behind a handle that is gone
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+body t a h
+gone h
+ask a
+= name a 4
+
+# a bound set like an error of the same file
+language u8 min
+ships std.can CanError=BusOff
+file a.qz
+item LinkError=CanError,Slow
+use std.can CanError
+= R20203 5
+
+# a bound set like an error of a file behind it
+language u8 min
+ships std.can CanError=BusOff
+file a.qz
+use std.can CanError
+file z.qz
+item LinkError=CanError
+= R20203 6
+
+# a bound set like an error of a test
+language u8 min
+ships std.can CanError=BusOff
+file tests/a.qz
+item LinkError=CanError
+use std.can CanError
+= R20203 5
+
+# a bound set like an error of another package
+language u8 min
+ships std.can CanError=BusOff
+ships std.lin LinError=CanError
+file a.qz
+use std.can CanError
+use std.lin LinError
+= R20203 6
+
+# two mistakes in one line: bound twice, and not `pub`
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+use std.control pid
+use std.control pid step
+= Q26702 5
+
+# two mistakes in one line: an unknown package and a taken name
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+item pid
+use std.filter pid
+= M00117 5
+
+# two mistakes in one line: a taken name and one that the package lacks
+language u8 min
+ships std.control pid lowpass -step
+file a.qz
+item pid
+use std.control pid gain
+= R20201 5
+
+# `send` of page 7.4, and the channel has the same name at the top
+language u8
+file a.qz
+place ch
+body send ch out n tx
+gone ch
+name t
+gone t
+name ch
+ask ch
+= name ch 8
+
+# the same without the `let` at the top
+language u8
+file a.qz
+body send ch out n tx
+gone ch
+name t
+gone t
+name ch
+ask ch
+= name ch 7
+
+# the place stands in another file
+language u8
+file a.qz
+body s ch
+gone ch
+name ch
+ask ch
+file z.qz
+place ch
+ask ch
+= name ch 5, place ch
+
+# filled again twice
+language u8
+file a.qz
+place ch
+body s ch
+gone ch
+name ch
+gone ch
+name ch
+ask ch
+= name ch 8
+
+# filled again in an inner block
+language u8
+file a.qz
+place ch
+body s ch
+open
+gone ch
+name ch
+ask ch
+shut
+item t
+ask ch
+= name ch 7, place ch
+
+# filled again in a cleanup
+language u8
+file a.qz
+place ch
+body s ch
+open later
+gone ch
+name ch
+ask ch
+shut
+ask ch
+= name ch 7, name ch 4
+
+# a parameter that is there cannot be filled
+language u8
+file a.qz
+place ch
+body s ch
+name ch
+= R20203 5
+
+# another name of the top level cannot be filled
+language u8
+file a.qz
+place ch
+body s a
+gone a
+name ch
+= R20203 6
+
+# in the next body it is no parameter
+language u8
+file a.qz
+place ch
+body s ch
+gone ch
+name ch
+body t
+name ch
+= R20203 8
+
+# where the parameter is gone its name means nothing
+language u8
+file a.qz
+place ch
+body s ch
+gone ch
+ask ch
+= R20201 6
+
+# also when the place stands in another file
+language u8
+file a.qz
+body s ch
+gone ch
+ask ch
+file z.qz
+place ch
+= R20201 5
+
+# also in a block
+language u8
+file a.qz
+place ch
+body s a ch
+gone ch
+open
+ask ch
+shut
+= R20201 7
+
+# also behind the block in which its second value was
+language u8
+file a.qz
+place ch
+body s ch
+open
+gone ch
+name ch
+shut
+ask ch
+= R20201 9
+
+# also in a cleanup
+language u8
+file a.qz
+place ch
+body s ch
+open later
+gone ch
+ask ch
+shut
+= R20201 7
+
+# behind `commit at` it is the one at the top
+language u8
+file a.qz
+place ch
+body s ch
+gone ch
+commit ch
+= place ch
+
+# behind the body it is the one at the top again
+language u8
+file a.qz
+place ch
+body s ch
+gone ch
+item t
+ask ch
+= place ch
+
+# a mode in a test
+language u8
+file a.qz
+item t
+file tests/one.qz
+line mode
+= R10218 5
+
+# a mode in a test behind a good one of the program
+language u8
+file a.qz
+line mode
+file tests/one.qz
+item s
+line mode
+= R10218 6
+
+# a mode in a package
+language u8
+package acme.a x
+inside acme.a mode
+file a.qz
+= R10218 3
+
+# a mode in the second test
+language u8
+file tests/a.qz
+item s
+file tests/b.qz
+line mode
+= R10218 5
+
+# a mode in a deeper folder of the tests
+language u8
+file tests/slow/a.qz
+line mode
+item s
+= R10218 3
+
+# a mode in the program, three times
+language u8
+file a.qz
+line mode
+line mode
+item t
+file z.qz
+line mode
+ask t
+= item t
+
+# a claim in a test
+language u8
+file a.qz
+item t
+file tests/one.qz
+line claim
+= R10218 5
+
+# a claim in a test behind a good one of the program
+language u8
+file a.qz
+line claim
+file tests/one.qz
+item s
+line claim
+= R10218 6
+
+# a claim in a package
+language u8
+package acme.a x
+inside acme.a claim
+file a.qz
+= R10218 3
+
+# a claim in the second test
+language u8
+file tests/a.qz
+item s
+file tests/b.qz
+line claim
+= R10218 5
+
+# a claim in a deeper folder of the tests
+language u8
+file tests/slow/a.qz
+line claim
+item s
+= R10218 3
+
+# a claim in the program, three times
+language u8
+file a.qz
+line claim
+line claim
+item t
+file z.qz
+line claim
+ask t
+= item t
+
+# two modes and two claims, mixed
+language u8
+file a.qz
+line mode
+line claim
+line mode
+line claim
+item t
+ask t
+= item t
+
+# two claims of two files
+language u8
+file a.qz
+line claim
+item t
+file b.qz
+line claim
+ask t
+= item t
+
+# two modes of two files
+language u8
+file a.qz
+line mode
+item t
+file b.qz
+line mode
+ask t
+= item t
+
+# a `let` of a body with the name of a `shared` of a later file
+language u8
+file a.qz
+body t a
+name q
+file z.qz
+place q
+= R20203 6
+
+# a `let` in a block with the name of an event of the top level
+language u8
+file a.qz
+place go
+body t a
+open
+name go
+shut
+= R20203 6
+
+# a `let` behind the one that it takes the name from
+language u8
+file a.qz
+body t
+name b
+name c
+body s
+place c
+= R20203 7
+
+# behind `commit at` a parameter is not meant, whatever the top level has
+language u8
+file a.qz
+place fan
+body t tim2
+commit tim2
+= R20201 5
+
+# the timer of another file, and a parameter with its name
+language u8
+file a.qz
+body t tim1
+commit tim1
+file z.qz
+place tim1
+= place tim1
+
+# ---- made by names_attack.py --write ----
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board board led btn imu tim1 u2=tim1,tim2,adc1
+file z.qz
+use std pwm3
+line budget
+line mode
+line claim
+body p86 p43
+open
+shut
+ask u8
+open later
+gone p43
+shut
+name p48
+gone p43
+name p43
+name p3
+= language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn tim1 a dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+place p65
+ask u8
+fails Nack
+place p56
+fails Nack
+label bringup t0
+body p31 p3 p65
+ask p56
+open later
+name p77
+= language u8, error Nack, error Nack, place p56
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor std.control
+inside acme.motor const
+needs own.parts acme.motor
+board board led btn tim1 dac1 a u2=tim1,tim2,adc1
+file m.qz
+use own.parts clarke
+item p36=Lost
+place p4
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor acme.motor
+needs own.parts acme.motor
+board board led btn a imu tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use acme.gear clarke
+line budget
+place p63
+fails Nack
+place p37
+ask min
+= Q26701 10
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn dac1 u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use std.can CanError
+use std.control pid lowpass
+line run
+body p32 p55
+gone p55
+name p55
+open later
+name p87
+fails BusOff
+item p6=Crc
+file tests/two.qz
+use std.control pid
+place p0
+= error BusOff
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+needs own.parts std.control
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.can CanError
+fails Nack
+place p88
+body p37 p47 p88
+ask std.can.CanError
+ask lib.st.g474
+open later
+ask min
+shut
+name p86
+place p47
+body p62 p16 p55
+ask min
+open
+= error Nack, std.can CanError, lib.st g474, language min, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+use std.can CanError
+use std.control pid lowpass
+line budget
+line claim
+body p49
+open
+name p31
+open later
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std.can CanError
+use std.control pid lowpass
+line mode
+fails BusOff
+item p22=Late
+file z.qz
+line runtime
+line policy
+fails FlashError
+item std=Crc,std
+place p86
+= R20203 20
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.motor std.control
+shows acme.gear clarke pid
+needs acme.gear own.parts
+shows own.parts helper pid
+inside own.parts const
+file unit_tests/b.qz
+line runtime
+line run
+line budget
+place p29
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu dac1 a u2=tim1,tim2,adc1
+file m/tests/b.qz
+use lib.st g474
+use std.control pid lowpass
+line runtime
+line policy
+line mode
+body p13 p34
+gone p34
+name p18
+ask g474
+open
+shut
+gone p18
+ask std.control.pid
+file unit_tests/b.qz
+item p21=BusOff
+= lib.st g474, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+shows lib.st helper helper
+needs lib.st lib.st
+needs own.parts acme.gear
+shows acme.gear clarke pid
+needs acme.gear lib.st
+file m.qz
+use own.parts clarke
+use std.can CanError
+fails CanError
+place p2
+ask p2
+fails Lost
+item p56=Crc,Late
+place p83
+= Q26701 10
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+fails Nack
+body p27 now
+body p33 p52
+ask min
+gone p52
+name p52
+gone p52
+= R20203 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.gear clarke pid
+shows own.parts clarke pid
+board b led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line budget
+fails Nack
+place p22
+place p79
+file tests/one.qz
+use lib.st g474
+use std.can CanError
+place p57
+ask CanError
+item p4
+= error Nack, std.can CanError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor clarke pid
+file z.qz
+fails Lost
+place p80
+ask now
+= error Lost, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+use std.control pid
+use std.can CanError
+line watchdog
+item p43=Lost
+file m.qz
+use std pwm3
+line run
+place p7
+body p32 p22
+item p27
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+shows lib.st clarke pid
+shows own.parts clarke pid
+board b led btn dac1 tim1 a u2=tim1,tim2,adc1
+file m.qz
+body p66 p41
+ask b.tim1
+name p47
+ask p47
+name p30
+= thing tim1, name p47 14
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn a u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use std.control pid lowpass
+use std.can CanError
+line budget
+fails BusOff
+place p36
+ask p41
+fails Locked
+body p41
+ask std.control.pid
+ask std.can.CanError
+fails BusOff
+item p35
+= error BusOff, item p41, error Locked, std.control pid, std.can CanError, error BusOff
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+board board led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+line budget
+item p89=Lost
+file tests/two.qz
+use acme.motor clarke
+use std.can CanError
+item p78
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use std pwm3
+line policy
+line budget
+label test t1
+place p44
+ask pwm3
+body p66 p73
+open
+item p15=BusOff,Lost
+fails Lost
+place p73
+= std pwm3, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid
+line runtime
+line budget
+place p1
+ask u8
+place p14
+place p61
+ask u8
+item p9
+= language u8, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+use std pwm3
+line policy
+line watchdog
+line mode
+body p9 p25
+name p42
+open
+gone p42
+name p42
+label require t1
+shut
+name p42
+file tests/two.qz
+use lib.st g474
+item p35=Late
+item p38
+place p24
+ask p24
+= place p24
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor clarke pid
+file m.qz
+use std.can CanError
+use lib.st clarke
+body p38 p63 u8
+gone p63
+name p63
+fails p25
+place p25
+= R20203 12
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m.qz
+use lib.st g474
+use std.control pid lowpass
+line budget
+line claim
+fails Locked
+item p70
+fails Lost
+body p69 p59 p59
+commit p59
+commit p59
+commit p59
+name p7
+label test t1
+place p59
+place pid
+= R20203 14
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+shows acme.motor clarke pid
+file z.qz
+use std.control pid lowpass
+use lib.st g474
+line claim
+fails FlashError
+place p26
+body p61
+ask std.control.pid
+name p81
+name p64
+= set FlashError, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+use std.can CanError
+use lib.st g474
+line budget
+place p15
+body p38 p58
+place p62
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use std.can CanError
+use std.control pid lowpass
+line claim
+place p1
+place p78
+ask p1
+file tests/two.qz
+use lib.st g474
+line mode
+place p30
+label require t1
+place p77
+ask p86
+place p86
+= R10218 17
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 a tim1 u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+fails Nack
+body p57 p10 p6
+gone p6
+name p6
+gone p6
+ask board.led
+place p6
+place p9
+item p55
+file tests/two.qz
+fails Lost
+item p80
+= error Nack, thing led, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn a dac1 tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.control pid
+line budget
+line mode
+label expect t1
+item p32=Crc,Lost
+place p17
+file z.qz
+line claim
+place p7
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+needs acme.motor acme.motor
+shows acme.gear clarke helper
+board b led btn a u2=tim1,tim2,adc1
+file a.qz
+cuprite b
+line run
+line budget
+place p62
+item p38=Lost
+body p6 p22 now
+name p63
+file z.qz
+use own.parts clarke
+use std.control lead
+item p40
+= Q26701 9
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.control pid lowpass
+line budget
+item p42=Lost
+file tests/one.qz
+use std.control step
+fails Locked
+place p56
+ask p42
+= Q26702 12
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+shows lib.st helper pid
+needs lib.st std.control
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+place p79
+body p77 p7
+name p21
+name p21
+body p37
+ask std.control.pid
+place p20
+ask u8
+file tests/two.qz
+fails FlashError
+place p40
+item p8=Late
+= R20203 15
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.gear acme.motor
+board b led btn dac1 u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+place p64
+ask u8
+file tests/two.qz
+use own.parts clarke
+label bringup t0
+item p63=Late
+= language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+needs own.parts lib.st
+inside own.parts const
+inside lib.st const
+shows acme.gear clarke pid
+board board led btn tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid
+fails FlashError
+place p84
+ask u8
+item p37=BusOff,Late
+label bringup t1
+place p16
+ask u8
+= set FlashError, language u8, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.can CanError
+use std.control pid
+line mode
+fails Locked
+item p14
+place p11
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor std.control
+board b led btn imu dac1 a u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use acme.gear clarke
+use std.control pid
+line watchdog
+fails Lost
+body p44 p49
+ask std.can.CanError
+ask p49
+gone p49
+label test t1
+item p34=Crc,BusOff
+= error Lost, std.can CanError, name p49 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+fails Nack
+body p83 p3 p42
+open later
+shut
+open
+name p75
+ask lib.st.g474
+= R20201 16
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.gear clarke pid
+inside acme.gear const
+needs lib.st std.control
+board b led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+use std.can CanError
+line claim
+fails CanError
+place p55
+= set CanError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file m.qz
+use std.control pid lowpass
+line budget
+line claim
+fails Nack
+body p68 p19 p39
+item lowpass=Lost,Crc
+place p3
+ask pid
+= R20203 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.motor clarke pid
+needs own.parts acme.gear
+board board led btn tim1 imu u2=tim1,tim2,adc1
+file m.qz
+use std.can CanError
+line budget
+line claim
+fails BusOff
+place p66
+fails CanError
+label require t0
+place p23
+ask u8
+item p13=Crc,Late
+= error BusOff, set CanError, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+needs lib.st std.control
+shows acme.motor clarke pid
+board board led btn tim1 u2=tim1,tim2,adc1
+file a.qz
+use std.control pid
+use std.can CanError
+line claim
+place p66
+label expect t0
+place p41
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+needs lib.st std.control
+file unit_tests/b.qz
+use std.control pid lowpass
+use std.can CanError
+line runtime
+fails Nack
+body p88 p8
+name p62
+gone p8
+name p8
+open
+name p75
+name p13
+ask p75
+name p86
+ask lib.st.clarke
+= error Nack, name p75 20, lib.st clarke
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board b led btn tim1 dac1 a u2=tim1,tim2,adc1
+file m.qz
+use acme.gear clarke
+item p16
+body p8 p35 p81
+ask b.btn
+fails Locked
+body p37
+name p75
+name p33
+name p81
+file tests/one.qz
+fails FlashError
+label bringup t1
+body p15 p80
+ask u8
+gone p80
+ask b.tim2
+= thing btn, error Locked, set FlashError, language u8, block u2 tim2
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+inside acme.motor const
+board b led btn u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+line mode
+place p20
+file tests/two.qz
+label expect t1
+body p73 p20
+name p53
+commit p20
+ask b.u2.adc1
+ask b.tim2
+gone p20
+name p20
+= place p20, block u2 adc1, block u2 tim2
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+shows lib.st clarke pid
+needs lib.st own.parts
+shows own.parts clarke pid
+needs own.parts own.parts
+file a.qz
+use own.parts clarke
+fails FlashError
+label test t1
+place p57
+file unit_tests/b.qz
+line run
+item p73
+fails p57
+place p8
+= Q26701 11
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+shows own.parts helper pid
+needs own.parts acme.gear
+board board led btn a tim1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+fails Locked
+place p6
+ask now
+item p10=Late,Crc
+fails Locked
+place p59
+file tests/one.qz
+use acme.gear clarke
+fails Locked
+place p79
+= error Locked, language now, error Locked, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board board led btn dac1 imu tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+use lib.st g474
+line budget
+place p27
+fails FlashError
+item p26=Late
+fails Nack
+label bringup t1
+body p87
+ask board.btn
+name p66
+open
+= set FlashError, error Nack, thing btn
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board board led btn a tim1 dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+fails Nack
+body p1 p26 p54
+body p30 p82
+gone p82
+name p82
+ask lib.st.g474
+file unit_tests/b.qz
+use own.parts clarke
+line claim
+item p35
+fails Nack
+place p15
+place p26
+ask min
+label bringup t0
+place led
+= error Nack, lib.st g474, error Nack, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board board led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+use lib.st g474
+use acme.gear clarke
+line claim
+place p28
+ask p28
+item p17
+file tests/one.qz
+use std.control pid
+item p38
+place p25
+item p42=Lost
+= place p28
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+board b led btn imu dac1 u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use std.control pid
+line policy
+body p88 p17
+name p62
+gone p62
+name p1
+ask p17
+ask b.u2.tim1
+open
+= name p17 13, block u2 tim1
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file m.qz
+use std pwm3
+line runtime
+line budget
+fails Lost
+item p71
+label bringup t1
+body p42
+ask std.control.pid
+ask board.tim1
+open
+name p84
+ask pwm3
+name p15
+ask std.pwm3
+shut
+name p84
+ask p71
+= error Lost, std.control pid, block u2 tim1, std pwm3, std pwm3, item p71
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+needs acme.gear std.control
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+body p44
+ask std.control.pid
+name p35
+ask std.control.pid
+place p35
+ask p35
+= R20203 16
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board board led btn a dac1 u2=tim1,tim2,adc1
+file m.qz
+use std pwm3
+line watchdog
+line budget
+place p19
+file m/tests/b.qz
+use std.can CanError
+line claim
+fails Nack
+place p49
+file tests/two.qz
+use acme.motor clarke
+item p60=Crc,clarke
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.can CanError
+use std.control pid
+line policy
+line run
+line watchdog
+item p14
+place p40
+ask p24
+file z.qz
+use std.control pid
+use std pwm3
+line budget
+line mode
+line claim
+place p24
+place p16
+ask p24
+= place p24, place p24
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+board board led btn dac1 tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.control pid lowpass
+use acme.gear clarke
+line policy
+fails FlashError
+place p24
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+board board led btn a tim1 imu u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use acme.motor clarke
+use std.can CanError
+line budget
+place p64
+ask u8
+= language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+needs lib.st std.control
+inside own.parts const
+needs acme.gear std.control
+board board led btn a tim1 imu u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use acme.gear clarke
+fails FlashError
+place p78
+file tests/one.qz
+use std.control pid
+fails Locked
+label require t1
+body p21 p1 p78
+ask board.u2.adc1
+open later
+= set FlashError, error Locked, block u2 adc1
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid
+line policy
+line watchdog
+line budget
+place p79
+place p87
+item p67=Late
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+shows acme.motor clarke pid
+board b led btn dac1 tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite b
+use std pwm3
+use std.control pid
+line policy
+fails Nack
+place p5
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st helper pid
+needs lib.st lib.st
+board board led btn tim1 dac1 imu u2=tim1,tim2,adc1
+file m.qz
+use lib.st clarke
+line watchdog
+line claim
+fails Locked
+label test t1
+place p27
+item p64=Crc,Lost
+body clarke
+ask lib.st.clarke
+body p85 p53
+= Q26701 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.motor std.control
+shows own.parts clarke helper
+board board led btn imu tim1 dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std pwm3
+line budget
+label require t1
+place p76
+= Q26702 9
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn tim1 a imu u2=tim1,tim2,adc1
+file a.qz
+line runtime
+line policy
+line run
+line claim
+fails Nack
+item p59=Crc
+item p62=Crc
+place p66
+ask p62
+item p33
+file tests/two.qz
+fails Locked
+place p70
+ask p66
+place p57
+body p23
+ask lib.st.g474
+= error Nack, item p62, error Locked, place p66, lib.st g474
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+inside acme.gear const
+board b led btn imu u2=tim1,tim2,adc1
+file m.qz
+use std.control pid lowpass
+use std pwm3
+line policy
+item p59
+label expect t0
+place p10
+file tests/one.qz
+use std.can CanError
+use std.control pid
+fails Lost
+label expect t0
+body p80 p13 p15
+name p78
+place p15
+= error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.motor lib.st
+needs lib.st std.control
+board b led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std.can CanError
+line watchdog
+fails Lost
+body p23 p41 p52
+ask std.can.CanError
+name p77
+name p63
+gone p41
+name p41
+item p27
+item p53=Crc
+= error Lost, std.can CanError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.gear acme.motor
+needs acme.motor acme.gear
+board board led btn imu u2=tim1,tim2,adc1
+file z.qz
+use acme.gear clarke
+line policy
+line mode
+fails Locked
+label require t1
+item p48=Lost,Crc
+item p18=Lost
+item p61
+= Q26701 10
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor std.control
+board board led btn tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.can CanError
+line budget
+fails Locked
+item p85=Lost,Crc
+file tests/one.qz
+label expect t1
+item p71
+body p67
+open later
+ask std.control.pid
+ask std.pwm3
+= error Locked, std.control pid, std pwm3
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file m.qz
+use std pwm3
+use std.control pid
+body p16 p29 p57
+name p1
+ask p29
+ask lib.st.g474
+ask board.tim2
+gone p57
+ask board.u2.tim1
+name p39
+place p57
+ask pid
+file tests/two.qz
+use std.control pid
+fails FlashError
+place p60
+= name p29 10, lib.st g474, block u2 tim2, block u2 tim1, std.control pid, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor acme.motor
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use lib.st g474
+body p65 p51 p71
+file z.qz
+use std.control pid
+line watchdog
+line budget
+line claim
+place p4
+ask now
+file tests/one.qz
+use lib.st g474
+fails Locked
+place p33
+ask p4
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+shows lib.st clarke pid
+board b led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite b
+line run
+line claim
+item p10
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board board led btn tim1 a u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use lib.st g474
+use acme.gear clarke
+line watchdog
+fails Lost
+place p59
+body p54 p32
+= error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn imu tim1 u2=tim1,tim2,adc1
+file a.qz
+use lib.st g474
+use std.control pid
+line policy
+fails FlashError
+label bringup t0
+place p54
+ask p54
+place p45
+file tests/two.qz
+use std.control pid
+use std.can CanError
+label test t1
+item p56
+= set FlashError, place p54
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn dac1 tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use lib.st g474
+line policy
+line budget
+line mode
+item p25
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board board led btn dac1 imu u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line budget
+item p28=Crc,BusOff
+fails Lost
+item p30
+fails Lost
+label bringup t1
+item p76=Lost,Late
+body p75
+ask lib.st.g474
+open later
+ask std.control.pid
+= error Lost, error Lost, lib.st g474, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+use std.can CanError
+place p80
+place p44
+place p78
+file tests/one.qz
+item p37
+file tests/two.qz
+label test t1
+body p82 p4 p80
+gone p80
+name p80
+place p53
+ask p78
+= place p78
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+line runtime
+line run
+body p62 p79
+open later
+open later
+gone p79
+gone p79
+name p37
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a imu u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+line claim
+fails Nack
+place p72
+ask p18
+item p79=Crc,Lost
+file unit_tests/b.qz
+use lib.st g474
+use std pwm3
+line claim
+place p18
+file tests/two.qz
+place p80
+fails Nack
+body p31 p31
+place p89
+ask p31
+= R20203 22
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+needs own.parts acme.gear
+shows acme.gear clarke pid
+board board led btn tim1 u2=tim1,tim2,adc1
+file a.qz
+line mode
+place p87
+body p22 p87 p44
+name p4
+name p61
+label test t1
+place p16
+ask min
+= language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+shows acme.motor helper pid
+needs acme.motor std.control
+board b led btn imu u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+line runtime
+place p13
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a dac1 imu u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use std pwm3
+use lib.st g474
+line watchdog
+label test t1
+body p7
+ask lib.st.g474
+open later
+ask std.can.CanError
+shut
+place a
+= lib.st g474, std.can CanError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m.qz
+use std pwm3
+use std.control pid
+line runtime
+line policy
+line budget
+label require t1
+item p57
+file unit_tests/b.qz
+line claim
+fails FlashError
+body p79
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.motor clarke pid
+board b led btn a tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std.can CanError
+place p74
+ask p74
+body p16
+ask std.can.CanError
+name p11
+ask u8
+ask b.tim1
+= place p74, std.can CanError, language u8, thing tim1
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m.qz
+line policy
+place p32
+place p77
+ask now
+file z.qz
+use std pwm3
+line runtime
+line run
+fails Nack
+body p10 p77 p70
+gone p77
+name p77
+name p53
+label test t1
+item p41
+= language now, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.gear std.control
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use std.control pid
+line policy
+line mode
+label bringup t1
+place p67
+ask min
+fails FlashError
+place p67
+= R20203 19
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn imu a dac1 u2=tim1,tim2,adc1
+file a.qz
+use std.control pid
+line runtime
+line watchdog
+line budget
+label test t1
+item p77=Late
+file tests/two.qz
+use acme.motor clarke
+body clarke p14
+name p68
+name p20
+gone p20
+open later
+= R20203 17
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.gear own.parts
+shows own.parts helper pid
+needs acme.motor std.control
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+use acme.gear clarke
+line runtime
+item p8=Late
+item p38=Late,BusOff
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.gear own.parts
+shows own.parts clarke pid
+board b led btn dac1 a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite b
+use acme.gear clarke
+use std.can CanError
+fails CanError
+label bringup t1
+item clarke
+place p23
+= R20203 17
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.can CanError
+use std.control pid
+line run
+line watchdog
+place p12
+item p25
+file tests/one.qz
+cuprite board
+place p61
+fails FlashError
+item p8=Lost,Crc
+= R20203 16
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+inside acme.gear const
+board b led btn a tim1 imu u2=tim1,tim2,adc1
+file a.qz
+cuprite b
+use std pwm3
+use std.control pid lowpass
+line watchdog
+line budget
+line mode
+label require t1
+place p38
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+shows lib.st helper pid
+shows acme.gear clarke pid
+shows acme.motor clarke pid
+needs acme.motor std.control
+board board led btn tim1 imu u2=tim1,tim2,adc1
+file m.qz
+line budget
+body p38
+ask lib.st.clarke
+file tests/two.qz
+fails Nack
+item p57=BusOff,Late
+place p62
+ask p62
+= lib.st clarke, error Nack, place p62
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m.qz
+use lib.st g474
+fails Lost
+item p42
+place p15
+item p4=Lost
+body g474 p16
+commit p15
+name p16
+name p36
+name p66
+name p76
+ask std.can.CanError
+file z.qz
+line budget
+label require t0
+item p83
+= R20203 12
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+needs lib.st std.control
+shows own.parts helper pid
+needs own.parts std.control
+board b led btn u2=tim1,tim2,adc1
+file a.qz
+cuprite b
+line runtime
+line watchdog
+place p53
+place p11
+item p18
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs own.parts acme.motor
+board board led btn dac1 tim1 a u2=tim1,tim2,adc1
+file a.qz
+use own.parts clarke
+line budget
+item p25=Lost
+fails Nack
+place p28
+place p14
+ask p14
+file tests/one.qz
+use std.control pid
+use std pwm3
+item p31
+= error Nack, place p14
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+inside acme.motor const
+file unit_tests/b.qz
+line run
+line watchdog
+fails Nack
+item tim2
+fails Lost
+label require t0
+body p72
+ask board.dac1
+name p6
+ask min
+gone p6
+name p10
+label require t0
+gone p10
+name p10
+= R20201 16
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 imu tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line budget
+fails Locked
+item p25
+place x
+item p82=BusOff,Crc
+fails Lost
+place p44
+file tests/one.qz
+use std.control pid lowpass
+item p56=Crc,Lost,p34
+body lowpass p44 p8
+label test t1
+place p76
+item p79
+= R20203 19
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file a.qz
+use lib.st g474
+item p62
+fails Lost
+item p87
+label require t1
+item p22=Late
+= error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows own.parts clarke pid
+needs own.parts lib.st
+needs lib.st std.control
+board board led btn a dac1 tim1 u2=tim1,tim2,adc1
+file m.qz
+line claim
+label test t1
+body p37
+name p53
+fails Locked
+item p0=Lost,Crc
+place p74
+ask now
+= error Locked, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+shows acme.motor helper pid
+needs acme.motor std.control
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std pwm3
+use acme.motor clarke
+line budget
+fails Lost
+place p7
+body p56 p66
+name p31
+body p72 p80
+file z.qz
+line runtime
+line watchdog
+fails Locked
+label expect t1
+place p81
+= error Lost, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+shows acme.gear clarke pid
+needs own.parts acme.motor
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.can CanError
+use acme.motor clarke
+line run
+line budget
+line claim
+body p33
+ask std.can.CanError
+ask lib.st.g474
+name p25
+ask own.parts.clarke
+gone p25
+ask board.led
+= std.can CanError, lib.st g474, own.parts clarke, thing led
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st std.control
+board board led btn a u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std.can CanError
+line runtime
+line run
+line budget
+item p47=Lost,Crc
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+shows lib.st helper pid
+board board led btn tim1 a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid lowpass
+use own.parts clarke
+line budget
+label test t0
+body p60 p10 p71
+ask now
+label test t1
+place p71
+= language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+board b led btn dac1 a imu u2=tim1,tim2,adc1
+file m.qz
+cuprite b
+item p39=BusOff,Lost
+fails FlashError
+item p63
+file m/tests/b.qz
+use std.can CanError
+line policy
+line mode
+item p47=Late
+item p16=Crc
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a imu dac1 u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+line runtime
+label expect t1
+body p61 p42 p51
+open later
+open
+name p74
+ask board.a
+name p37
+open later
+= thing a
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+needs own.parts own.parts
+board board led btn a tim1 dac1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std pwm3
+use own.parts clarke
+place p58
+fails Nack
+body p67
+ask board.tim1
+ask board.tim1
+ask clarke
+name p27
+gone p27
+name p27
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+needs own.parts lib.st
+board b led btn u2=tim1,tim2,adc1
+file m.qz
+cuprite b
+use std.control pid
+line claim
+fails FlashError
+item p41=Late
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+shows own.parts clarke pid
+needs lib.st acme.gear
+inside lib.st const
+shows acme.gear helper pid
+needs acme.gear std.control
+file m.qz
+use lib.st clarke
+use std.can CanError
+line runtime
+item p48
+fails BusOff
+label test t1
+body p89 p30
+name p44
+name p22
+place p30
+= error BusOff
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear acme.gear
+board board led btn dac1 a tim1 u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std pwm3
+line budget
+line claim
+label test t1
+body pwm3 p1 p20
+name p47
+ask board.u2.adc1
+open later
+ask u8
+name p63
+name p62
+ask p1
+shut
+open later
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor clarke pid
+needs lib.st std.control
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use lib.st clarke
+line mode
+fails FlashError
+body p24
+body p50 p48
+gone p48
+name p48
+open
+body p9 p63
+ask board.u2.tim1
+= set FlashError, block u2 tim1
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+board board led btn tim1 dac1 a u2=tim1,tim2,adc1
+file z.qz
+line run
+line watchdog
+line budget
+item p17
+body p51 p9 p70
+name p47
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+use std.control pid lowpass
+line policy
+line run
+line mode
+line claim
+fails Nack
+body p14 p10 p75
+ask p75
+gone p75
+name p75
+name p55
+ask board.btn
+gone p75
+item p32=BusOff,Crc
+body p8 p60
+name p74
+item p22
+= error Nack, name p75 14, thing btn
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs lib.st own.parts
+board board led btn dac1 imu tim1 u2=tim1,tim2,adc1
+file a.qz
+line budget
+place p74
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+needs own.parts std.control
+board board led btn imu a u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use std.can CanError
+line watchdog
+line budget
+fails FlashError
+body p4 p14 p80
+ask board.a
+ask std.can.CanError
+name p5
+open later
+name p82
+ask p5
+shut
+name p82
+name p17
+= set FlashError, thing a, std.can CanError, name p5 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.gear std.control
+shows lib.st clarke pid
+needs own.parts std.control
+board board led btn tim1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+line policy
+line run
+line mode
+place p19
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 a u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+label test t0
+body p26
+open later
+ask u8
+name p53
+gone p53
+name p1
+name p4
+label require t1
+name p43
+name p83
+= language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor own.parts
+needs own.parts std.control
+board b led btn imu tim1 dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std pwm3
+line budget
+fails FlashError
+item p28=Late,BusOff
+fails FlashError
+place p31
+= set FlashError, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn dac1 imu tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+line policy
+line mode
+label test t1
+place p15
+place p66
+ask min
+place p57
+= language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor acme.gear
+shows acme.gear helper pid
+needs acme.gear std.control
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+body p26 p89 p59
+body p45
+name p89
+open later
+name p7
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 imu a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+line watchdog
+line mode
+body p10 p49 p55
+ask p49
+gone p55
+gone p49
+= name p49 11
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.motor lib.st
+needs acme.gear std.control
+needs lib.st std.control
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use acme.motor clarke
+line claim
+fails Nack
+place p11
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+needs lib.st std.control
+board b led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+line budget
+body p69 p35 p62
+name p66
+label require t1
+gone p35
+name p35
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line claim
+fails Locked
+place p0
+item p37
+body p5 p0
+gone p0
+name p75
+name p29
+ask board.btn
+= error Locked, thing btn
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+needs lib.st std.control
+board board led btn a u2=tim1,tim2,adc1
+file z.qz
+use std.can CanError
+use std.control pid
+line runtime
+item p43
+label test t1
+body p81 p23 p74
+ask board.tim1
+name p20
+ask board.a
+= block u2 tim1, thing a
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board board led btn a u2=tim1,tim2,adc1
+file m.qz
+line runtime
+line run
+item p4
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use std.can CanError
+body p30
+name p88
+name p51
+open
+name p82
+item p65
+place p62
+place p8
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+line mode
+fails Lost
+place p68
+label bringup t1
+body lib p72
+ask board.u2.adc1
+body u8
+name p40
+name p47
+place p72
+= R20203 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.motor lib.st
+inside acme.motor const
+shows lib.st clarke pid
+board board led btn tim1 imu dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.can CanError
+use acme.motor clarke
+line run
+line claim
+fails FlashError
+item p40
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+needs lib.st own.parts
+board b led btn a dac1 u2=tim1,tim2,adc1
+file a.qz
+use acme.motor clarke
+body p33 p5
+name p74
+body p74
+open
+open
+name clarke
+ask p74
+ask lib.st.g474
+open
+ask p74
+= R20203 15
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn dac1 tim1 u2=tim1,tim2,adc1
+file m.qz
+line budget
+line claim
+place p71
+ask u8
+body p52
+ask b.u2.adc1
+ask u8
+name p79
+ask b.tim2
+name p53
+ask std.pwm3
+name p72
+file z.qz
+use std.control pid
+use lib.st g474
+line runtime
+body p1 p47 p46
+= language u8, block u2 adc1, language u8, block u2 tim2, std pwm3
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line runtime
+line run
+line budget
+fails Locked
+item p76=Late,BusOff
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.motor own.parts
+board board led btn imu tim1 u2=tim1,tim2,adc1
+file z.qz
+use lib.st g474
+use own.parts clarke
+label test t1
+body p57 p26 p21
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.control pid lowpass
+place p85
+file z.qz
+cuprite c2
+use own.parts clarke
+use std.control lead
+line runtime
+line run
+label test t0
+place p42
+ask p57
+fails Nack
+item p57=Lost,BusOff
+fails FlashError
+item p40=Late
+= R20203 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+board board led btn tim1 u2=tim1,tim2,adc1
+file a.qz
+use lib.st clarke
+use std.control pid
+line budget
+body p16 p70
+commit p66
+ask board.tim1
+fails FlashError
+item p77
+fails Locked
+place p86
+ask min
+place p66
+= place p66, thing tim1, set FlashError, error Locked, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+line runtime
+line budget
+body lowpass p74
+name u8
+ask board.led
+gone u8
+ask std.control.pid
+= R20203 11
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+needs acme.motor lib.st
+inside acme.gear const
+file a.qz
+use acme.motor clarke
+line run
+line claim
+fails Locked
+body p67 p15
+open
+ask min
+open
+commit p15
+place p15
+item p8
+fails Lost
+item p43=Lost,Late
+= error Locked, language min, place p15, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+file m.qz
+use lib.st g474
+use std.control pid lowpass
+line watchdog
+label test t0
+body p80 p83 p75
+gone p83
+place p32
+body p10
+commit p32
+ask lowpass
+open
+name p30
+name p15
+commit p32
+name p45
+commit p32
+= place p32, std.control lowpass, place p32, place p32
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+line mode
+place p34
+file z.qz
+use std.control pid lowpass
+line claim
+place p51
+ask min
+= language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board board led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+line claim
+fails Lost
+body p34
+ask now
+ask lib.st.g474
+ask std.pwm3
+ask own.parts.clarke
+ask std.can.CanError
+open
+file tests/two.qz
+use own.parts clarke
+fails Nack
+item p18=Late,Crc
+= error Lost, language now, lib.st g474, std pwm3, own.parts clarke, std.can CanError, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+shows own.parts clarke pid
+board b led btn dac1 a tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std.control pid lowpass
+use std pwm3
+item p80=Late,Crc
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+board b led btn imu u2=tim1,tim2,adc1
+file m.qz
+line policy
+line mode
+fails Locked
+label test t1
+body p11 p74 p39
+open
+file z.qz
+line runtime
+item p64
+fails Locked
+label test t2
+place p17
+ask p17
+= error Locked, error Locked, place p17
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use lib.st g474
+line run
+line claim
+place p20
+body p8
+label bringup t1
+item p57=Crc
+fails Locked
+place p15
+file tests/one.qz
+body p5
+name p26
+name p34
+body p12
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+shows lib.st clarke pid
+needs lib.st std.control
+board board led btn dac1 u2=tim1,tim2,adc1
+file m.qz
+use std pwm3
+line mode
+body p26 p76 p49
+ask board.u2.adc1
+open later
+open
+open later
+file unit_tests/b.qz
+line budget
+line mode
+line claim
+item p68
+place p49
+= block u2 adc1
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs own.parts std.control
+inside acme.motor const
+file unit_tests/b.qz
+line claim
+place p61
+ask u8
+fails FlashError
+place p85
+ask u8
+= language u8, set FlashError, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear helper pid
+board board led btn a tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+line budget
+place p44
+place p45
+place p20
+file tests/one.qz
+use std.control pid
+label require t1
+place p83
+label expect t2
+item p70=Crc,Late
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board board led btn imu tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std pwm3
+line policy
+place p30
+place p34
+label require t1
+place pid
+fails Nack
+body p50 p50 p41
+file tests/one.qz
+use std.can CanError
+use acme.gear clarke
+place p86
+ask p30
+file tests/two.qz
+fails Nack
+place p86
+= R20203 16
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn imu dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid lowpass
+use acme.motor clarke
+line runtime
+place p76
+ask p4
+fails Locked
+place p9
+body p4 p76
+open
+= item p4, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st std.control
+inside lib.st const
+board board led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+line run
+fails Locked
+body p79 p11 p28
+ask std.can.CanError
+fails FlashError
+item p44
+fails Lost
+place p21
+ask min
+= error Locked, std.can CanError, set FlashError, error Lost, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 imu tim1 u2=tim1,tim2,adc1
+file m.qz
+use lib.st g474
+line watchdog
+line budget
+line mode
+fails Nack
+place p14
+item p71
+fails Nack
+place p21
+file z.qz
+use lib.st g474
+item p54=Late
+file tests/one.qz
+place p47
+fails Lost
+place p81
+= error Nack, error Nack, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 tim1 imu u2=tim1,tim2,adc1
+file a.qz
+line runtime
+line budget
+line mode
+place p29
+ask p2
+fails Nack
+label test t1
+item p2=Lost
+file z.qz
+use std.control pid lowpass
+fails FlashError
+item p83=Crc,Lost
+= item p2, error Nack, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.gear std.control
+shows own.parts clarke pid
+needs acme.motor std.control
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+line watchdog
+line claim
+item p54
+item p32=BusOff
+body p0
+place p4
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+needs acme.motor acme.motor
+shows lib.st clarke pid
+board board led btn a tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.control pid
+place led
+body p25 p22
+ask u8
+ask lib.st.clarke
+name p56
+ask board.led
+= Q26701 9
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+board b led btn a dac1 u2=tim1,tim2,adc1
+file m.qz
+use lib.st clarke
+body p36
+open
+open
+open later
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+place p25
+ask pid
+item p21
+fails Locked
+body p73
+ask std.fresh
+name p18
+file tests/one.qz
+body p86
+label require t1
+body p19
+name p51
+= R20201 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.motor std.control
+needs own.parts std.control
+file a.qz
+use std.control pid
+fails Locked
+item p49
+item p55=Crc,Lost
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+place p83
+label require t0
+place p11
+file tests/one.qz
+use std.control pid lowpass
+label require t1
+place p16
+place p40
+fails Nack
+item p43=BusOff,Lost
+file tests/two.qz
+use std pwm3
+use lib.st g474
+place p16
+ask p83
+= error Nack, place p83
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 dac1 u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use lib.st g474
+line watchdog
+line claim
+body p33
+name p20
+name p1
+label require t1
+fails Locked
+label expect t2
+place p61
+file tests/two.qz
+use std.control pid lowpass
+fails Lost
+item p64=Late
+= error Locked, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+file m/tests/b.qz
+use std pwm3
+use std.control pid lowpass
+line run
+fails Nack
+label test t1
+item p70=Lost
+place p42
+file tests/one.qz
+use std.control pid lowpass
+item p18=Lost
+place p33
+ask min
+item p0
+= error Nack, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn imu tim1 u2=tim1,tim2,adc1
+file z.qz
+line watchdog
+body p8
+name p4
+ask u8
+open later
+name p36
+ask b.u2.tim1
+shut
+ask p4
+name p83
+open later
+file tests/two.qz
+use std.control pid
+label require t1
+item p75
+item p62=Lost
+item p26=Late
+= language u8, block u2 tim1, name p4 10
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st std.control
+board board led btn a u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use std.control pid lowpass
+use lib.st clarke
+item p76=BusOff
+file tests/one.qz
+item p22=BusOff
+file tests/two.qz
+body p22
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+needs lib.st std.control
+needs acme.gear std.control
+board b led btn tim1 imu a u2=tim1,tim2,adc1
+file m.qz
+use std.control pid lowpass
+use std pwm3
+line run
+item p86
+place p78
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+needs acme.motor acme.gear
+board board led btn tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std pwm3
+use std.control pid lowpass
+line runtime
+fails Locked
+body p61
+name p34
+name p73
+ask board.tim2
+name p48
+name p56
+fails FlashError
+body p0 p50
+item p38=Lost,Late
+= error Locked, block u2 tim2, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+needs acme.gear std.control
+board board led btn tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+line policy
+line run
+line claim
+fails Lost
+body p43
+ask std.control.pid
+name p72
+item p35=Crc,Lost
+place p71
+= error Lost, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 dac1 imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.control pid lowpass
+use std.can CanError
+place p21
+ask u8
+label test t0
+item p64=Lost
+place p0
+place p0
+= R20203 16
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.motor own.parts
+board b led btn imu a tim1 u2=tim1,tim2,adc1
+file z.qz
+use acme.gear clarke
+line runtime
+line policy
+fails Lost
+body p28
+name p6
+gone p6
+ask std.control.pid
+name p14
+open later
+name p14
+ask b.u2.tim1
+name p35
+= R20203 22
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs lib.st acme.motor
+board board led btn dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line watchdog
+line budget
+item p58
+place p13
+item p65=Crc
+place p22
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+shows own.parts helper pid
+shows lib.st clarke pid
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use std.control step
+line runtime
+label require t1
+item p72=Crc,Lost,p11
+place p69
+ask p69
+fails FlashError
+item p11
+= Q26702 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+board board led btn tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+line claim
+body p9 p51 p88
+gone p88
+ask p51
+gone p51
+name p51
+ask std.can.CanError
+gone p51
+= name p51 11, std.can CanError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.gear std.control
+shows lib.st clarke pid
+needs lib.st acme.gear
+board board led btn imu a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line runtime
+line watchdog
+line budget
+item p86=Crc
+item tim2
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+use std pwm3
+use std.control pid
+line policy
+line watchdog
+body p71 p77 p72
+open later
+shut
+gone p77
+name p77
+gone p72
+name p29
+label require t1
+gone p77
+ask board.tim1
+place p41
+ask min
+= thing tim1, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board b led btn a tim1 imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std pwm3
+use std.can CanError
+line mode
+fails Nack
+body p59
+commit p48
+name p68
+name p43
+gone p43
+name p43
+place p48
+ask CanError
+= error Nack, place p48, std.can CanError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board b led btn u2=tim1,tim2,adc1
+file a.qz
+use lib.st g474
+use std pwm3
+line mode
+fails FlashError
+place p9
+place p39
+place p81
+ask now
+= set FlashError, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+needs own.parts acme.motor
+shows acme.motor clarke pid
+needs acme.motor std.control
+board board led btn tim1 dac1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use acme.motor clarke
+line watchdog
+line claim
+fails FlashError
+place p2
+label require t0
+body p44 p2 p32
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board b led btn tim1 imu u2=tim1,tim2,adc1
+file m.qz
+cuprite b
+use lib.st g474
+use std.control pid
+line run
+line claim
+item p48=Late
+fails Locked
+item p7
+fails Lost
+place p69
+ask pid
+= error Locked, error Lost, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs own.parts acme.motor
+needs acme.motor std.control
+board b led btn u2=tim1,tim2,adc1
+file a.qz
+cuprite b
+use std pwm3
+use std.control pid
+line watchdog
+item p56=Lost
+file unit_tests/b.qz
+line run
+line watchdog
+body p36 p86 p52
+ask p52
+place p86
+ask p36
+= R20203 19
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m/tests/b.qz
+use lib.st g474
+line policy
+line run
+line budget
+line claim
+body p52
+ask lib.st.g474
+ask now
+label require t1
+label expect t1
+open
+= lib.st g474, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 imu a u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.control pid lowpass
+use std.can CanError
+line runtime
+line claim
+place p29
+ask now
+place p68
+ask u8
+body p36 p23
+gone p23
+name p23
+gone p23
+ask board.btn
+name p23
+= language now, language u8, thing btn
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid lowpass
+use lib.st g474
+line policy
+line mode
+place p88
+ask now
+label require t1
+item p11=Late,Lost
+place p75
+file tests/one.qz
+fails Nack
+item p86
+= language now, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+board b led btn dac1 a u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+line runtime
+line mode
+place p55
+ask p5
+fails Nack
+body p5
+name p41
+ask acme.fresh.pid
+= M00117 19
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn a dac1 tim1 u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+item p46=BusOff,Late
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+needs own.parts own.parts
+shows acme.gear helper pid
+needs acme.gear acme.gear
+board board led btn a dac1 imu u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use acme.gear clarke
+place p63
+ask p63
+file m.qz
+line run
+line watchdog
+place p45
+place p60
+= Q26701 9
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 dac1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.control pid
+line run
+place p27
+fails Nack
+label require t1
+body p65 p89 p61
+ask p89
+open later
+gone p89
+body p16
+name p1
+= error Nack, name p89 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+shows acme.motor clarke pid
+board board led btn imu u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+line policy
+line watchdog
+item p24
+place p71
+file tests/one.qz
+use std.control pid lowpass
+use lib.st g474
+fails Lost
+place p16
+= error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+inside acme.motor const
+board b led btn dac1 tim1 a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite b
+use acme.motor clarke
+use std.control pid
+line policy
+place p38
+ask min
+item p43
+= language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+shows lib.st clarke pid
+needs own.parts std.control
+needs acme.motor std.control
+board board led btn dac1 tim1 u2=tim1,tim2,adc1
+file a.qz
+line policy
+line run
+body p63 p32 p52
+ask p32
+open later
+ask p63
+shut
+ask std.control.pid
+file m.qz
+use acme.motor clarke
+place p52
+= name p32 16, item p63, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+file unit_tests/b.qz
+line mode
+fails Late
+place p84
+ask now
+file z.qz
+item p59
+body p29
+name p21
+gone p21
+name p21
+= Q25813 11
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.control pid lowpass
+use lib.st g474
+line runtime
+line budget
+fails p4
+place p86
+item p4=Crc
+fails p4
+item p66=Crc,Lost
+file z.qz
+fails p29
+body p60
+ask std.pwm3
+name p13
+place p29
+ask p4
+= Q25813 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn u2=tim1,tim2,adc1
+file a.qz
+use lib.st g474
+line policy
+line watchdog
+line mode
+place p69
+label bringup t1
+item p77=BusOff,Lost
+file unit_tests/b.qz
+place p11
+ask p77
+= item p77
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line watchdog
+body p83
+ask p20
+ask lib.st.g474
+fails Lost
+place p18
+item p38=Lost,BusOff
+item p20=Late
+file m/tests/b.qz
+use std.can CanError
+use lib.st g474
+line mode
+fails Nack
+item p43=BusOff
+= item p20, lib.st g474, error Lost, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+shows own.parts clarke pid
+board b led btn imu a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite b
+line runtime
+line watchdog
+line mode
+place p89
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs own.parts acme.motor
+shows acme.motor helper pid
+needs acme.motor std.control
+file z.qz
+use lib.st g474
+body p28 p34
+name p76
+ask u8
+ask p76
+fails Nack
+body p36
+name p21
+item p68=Lost
+= language u8, name p76 14, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear helper pid
+needs acme.gear std.control
+board b led btn dac1 a imu u2=tim1,tim2,adc1
+file a.qz
+use std pwm3
+line run
+line budget
+place p64
+ask p30
+fails Lost
+item p27
+file m.qz
+item p5=BusOff,Late
+body p63
+ask p27
+fails Locked
+place p58
+place p30
+= place p30, error Lost, item p27, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+shows lib.st clarke pid
+needs acme.motor std.control
+needs acme.gear std.control
+board board led btn a imu dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.can CanError
+use acme.motor clarke
+item p11
+item p55=Crc
+fails CanError
+place p2
+ask clarke
+place p47
+ask u8
+= set CanError, acme.motor clarke, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+needs acme.motor acme.gear
+board board led btn dac1 u2=tim1,tim2,adc1
+file a.qz
+use acme.motor clarke
+use std.control pid
+line runtime
+line budget
+line claim
+body p47 p23 p35
+place p35
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs own.parts std.control
+board board led btn tim1 dac1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.can CanError
+line policy
+item p34
+place p72
+file tests/two.qz
+line watchdog
+item p26=Crc
+label test t1
+place p52
+= R10218 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file m.qz
+line budget
+fails FlashError
+place p23
+fails FlashError
+label bringup t1
+place p45
+file tests/two.qz
+label test t2
+item p47=Crc,BusOff
+body p52
+open later
+open later
+fails Locked
+item p75=Late,Lost
+= set FlashError, set FlashError, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+shows lib.st helper pid
+board b led btn a u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.can CanError
+line policy
+place p88
+fails CanError
+place p72
+ask now
+file unit_tests/b.qz
+use acme.gear clarke
+line watchdog
+fails Lost
+place p37
+ask p37
+= set CanError, language now, error Lost, place p37
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board b led btn u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+line watchdog
+fails Lost
+item p79
+fails FlashError
+label test t1
+body p53 p0 p30
+gone p30
+item p82=BusOff,p53
+item p65
+= error Lost, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear helper pid
+board b led btn imu a dac1 u2=tim1,tim2,adc1
+file a.qz
+use std.control pid lowpass
+use std.can CanError
+line runtime
+body p35
+name p50
+open later
+ask std.control.pid
+file tests/one.qz
+use std.control pid lowpass
+use lib.st g474
+place p21
+item p73=Lost,Late
+item p87
+= std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+needs lib.st std.control
+board board led btn tim1 imu u2=tim1,tim2,adc1
+file a.qz
+use std.can CanError
+use std.control pid
+line run
+fails BusOff
+label test t1
+item p72
+place p55
+file tests/two.qz
+use std.control pid lowpass
+use std pwm3
+item p2=Late
+place p14
+= error BusOff
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st lib.st
+board b led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std pwm3
+use std.control pid lowpass
+line runtime
+line policy
+line watchdog
+place p37
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear helper pid
+needs acme.gear std.control
+file a.qz
+use std.control pid
+use std.can CanError
+body p75 p3
+ask pid
+commit p49
+ask lib.st.g474
+gone p3
+name p3
+label require t1
+place p49
+place p29
+= std.control pid, place p49, lib.st g474
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board board led btn imu a u2=tim1,tim2,adc1
+file m/tests/b.qz
+use acme.motor clarke
+use std.control pid
+line run
+line mode
+item p53=Lost,Crc
+file tests/two.qz
+use acme.motor clarke
+label expect t1
+place p42
+label test t2
+item p81=Late,Crc
+fails Nack
+item p62
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+shows own.parts helper pid
+needs own.parts std.control
+file z.qz
+line watchdog
+item p27=BusOff,Crc
+place p26
+ask min
+= language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+shows own.parts clarke pid
+needs own.parts lib.st
+shows acme.motor clarke pid
+board board led btn tim1 dac1 a u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std.control pid
+use own.parts clarke
+line policy
+label test t0
+body p19 p36 now
+open later
+item p61=Lost,p61
+= R20203 19
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn tim1 a u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use lib.st g474
+line policy
+fails p75
+label test t1
+place tim1
+label test t2
+item p75=Late,Crc
+= set p75
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.gear own.parts
+board board led btn dac1 u2=tim1,tim2,adc1
+file a.qz
+line runtime
+place pid
+fails Lost
+body p59 pid
+gone pid
+name p47
+ask x
+label require t1
+body p54 tim1 pid
+name p5
+fails Lost
+place tim1
+ask u8
+= R20201 17
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+inside acme.motor const
+file z.qz
+use std.can CanError
+use lib.st g474
+fails Locked
+body p21 p76 p62
+open later
+name p61
+open
+name p37
+shut
+name p37
+shut
+open later
+name p44
+commit p62
+place p62
+= error Locked, place p62
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+needs own.parts std.control
+board board led btn a tim1 dac1 u2=tim1,tim2,adc1
+file z.qz
+use lib.st g474
+line runtime
+fails Nack
+place p68
+ask p68
+fails Locked
+place p50
+fails FlashError
+place p40
+item p12=Lost
+= error Nack, place p68, error Locked, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 a u2=tim1,tim2,adc1
+file z.qz
+cuprite board
+use std pwm3
+use std.control pid
+line run
+line claim
+item p33=BusOff
+file tests/two.qz
+use lib.st g474
+fails FlashError
+item p58=Lost
+fails FlashError
+label test t1
+item p5=Lost
+= set FlashError, set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.motor helper pid
+shows lib.st clarke pid
+needs lib.st std.control
+shows acme.gear helper pid
+board b led btn imu dac1 a u2=tim1,tim2,adc1
+file m/tests/b.qz
+item p22=Late,Lost
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+needs lib.st std.control
+board b led btn tim1 imu a u2=tim1,tim2,adc1
+file m.qz
+line claim
+item p53
+place p34
+label test t1
+item p45=BusOff
+file tests/one.qz
+use std.control pid lowpass
+fails FlashError
+item p19=Lost,BusOff
+fails Lost
+body p81 p43 p66
+open
+name p57
+open later
+= set FlashError, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st std.control
+board board led btn tim1 a imu u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std.can CanError
+use std pwm3
+line policy
+body p28
+file unit_tests/b.qz
+use std pwm3
+line mode
+item p73=Crc
+item p77
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+shows lib.st clarke pid
+needs own.parts std.control
+board board led btn a dac1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.control pid
+use lib.st clarke
+line budget
+fails Lost
+place p82
+ask p12
+place p26
+fails Nack
+item p12
+place p47
+ask now
+= error Lost, item p12, error Nack, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m/tests/b.qz
+use std.control step
+line watchdog
+line budget
+place p1
+fails Locked
+item p89
+file tests/one.qz
+use std.can CanError
+line claim
+body p8
+place p28
+fails FlashError
+place p52
+ask now
+file tests/two.qz
+use std pwm3
+item p34=BusOff,Lost
+= Q26702 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+shows acme.gear clarke pid
+needs acme.gear acme.motor
+shows acme.motor clarke pid
+needs acme.motor std.control
+board b led btn tim1 imu dac1 u2=tim1,tim2,adc1
+file m.qz
+line run
+label require t1
+place p29
+ask p53
+label expect t2
+item p53=Lost,BusOff
+file tests/two.qz
+item p80
+fails Nack
+item p11=BusOff,Crc
+= item p53, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+needs own.parts own.parts
+needs lib.st std.control
+board board led btn tim1 a u2=tim1,tim2,adc1
+file m.qz
+line budget
+line mode
+body p30
+name p77
+ask p30
+= Q26701 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+shows own.parts helper pid
+shows acme.motor clarke pid
+board b led btn imu a u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use own.parts clarke
+label test t1
+body p58 p68 p8
+open later
+ask b.a
+gone p8
+name p30
+name p15
+name p71
+= thing a
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.motor std.control
+needs acme.gear lib.st
+needs lib.st std.control
+board board led btn tim1 u2=tim1,tim2,adc1
+file z.qz
+use std.control pid lowpass
+use std.can CanError
+line policy
+line claim
+place p21
+ask p21
+body p26 p21
+ask board.u2.tim1
+ask now
+name p61
+= place p21, block u2 tim1, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a tim1 dac1 u2=tim1,tim2,adc1
+file m.qz
+use lib.st g474
+use std pwm3
+line runtime
+item p73
+file m/tests/b.qz
+line policy
+line claim
+label test t1
+place p48
+file tests/two.qz
+use lib.st g474
+place p41
+label bringup t1
+item p9
+fails Lost
+item p29
+= R20203 20
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+shows own.parts clarke pid
+shows acme.gear clarke pid
+needs acme.gear std.control
+board board led btn dac1 a u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std pwm3
+line mode
+fails Lost
+item p88=BusOff
+item p29
+fails Lost
+label bringup t0
+body p41 b
+place b
+ask b
+= error Lost, error Lost, place b
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+shows own.parts clarke helper
+board board led btn dac1 imu u2=tim1,tim2,adc1
+file z.qz
+use std.can CanError
+use std.control pid lowpass
+line run
+line mode
+item p24
+fails CanError
+place p75
+ask p75
+= Q26702 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.can CanError
+place p65
+fails CanError
+label test t1
+item p53
+file tests/one.qz
+body p70 p4
+open
+ask p4
+file tests/two.qz
+use std.control pid
+body p50
+ask u8
+ask std.pwm3
+name p28
+gone p28
+name p28
+= set CanError, name p4 14, language u8, std pwm3
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use acme.motor clarke
+label expect t1
+item p75=Crc,BusOff
+place p45
+place p30
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+shows own.parts helper helper
+board board led btn imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+body p69
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board b led btn imu a dac1 u2=tim1,tim2,adc1
+file a.qz
+use std.control pid lowpass
+line runtime
+body p15 p55
+ask b.u2.adc1
+file m/tests/b.qz
+use std.control pid lowpass
+line budget
+line mode
+place p55
+file tests/two.qz
+use std.control pid lowpass
+item p42
+= block u2 adc1
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor helper pid
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line mode
+fails Locked
+label test t1
+item p50=Crc,Lost
+place p11
+place p54
+ask min
+file z.qz
+use std.can CanError
+fails BusOff
+item CanError
+= R20203 22
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+line runtime
+place p69
+ask now
+label test t1
+body p76
+ask lib.st.g474
+ask board.tim2
+= language now, lib.st g474, block u2 tim2
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+needs lib.st own.parts
+shows acme.motor helper pid
+needs acme.motor acme.motor
+board board led btn dac1 tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+body p76 p55 p48
+name p10
+file tests/two.qz
+use std.control pid lowpass
+use acme.motor clarke
+line run
+label test t1
+place p44
+= Q26701 11
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+board b led btn u2=tim1,tim2,adc1
+file z.qz
+use std.control pid lowpass
+line runtime
+line budget
+place p8
+ask p8
+place p32
+= place p8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid lowpass
+line policy
+line budget
+place p36
+fails Locked
+place p32
+body p42 p36 p32
+body p65 p36
+gone p36
+ask std.pwm3
+ask std.control.pid
+ask lowpass
+= error Locked, std pwm3, std.control pid, std.control lowpass
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 dac1 u2=tim1,tim2,adc1
+file m.qz
+line policy
+place p62
+file m/tests/b.qz
+use std.control pid
+fails p62
+body p49 p26 p9
+fails Nack
+place p26
+= Q25813 12
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st std.control
+board b led btn a u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std pwm3
+use std.control pid lowpass
+line run
+line claim
+place p85
+item p46=Crc
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+needs own.parts std.control
+board board led btn tim1 dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use lib.st g474
+use std.control pid
+line policy
+place p89
+ask pid
+= std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+needs lib.st acme.gear
+needs acme.gear own.parts
+inside acme.gear const
+needs own.parts std.control
+board b led btn u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use lib.st clarke
+line watchdog
+place p22
+place p44
+place p6
+ask clarke
+item p85=Lost,Crc
+= lib.st clarke
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+shows own.parts clarke pid
+needs own.parts acme.motor
+shows acme.motor helper pid
+needs acme.motor std.control
+board board led btn dac1 tim1 imu u2=tim1,tim2,adc1
+file a.qz
+use own.parts clarke
+line budget
+body p11
+ask std.can.CanError
+name p0
+ask lib.st.g474
+open later
+fails Lost
+body p47
+name p17
+name p17
+= R20203 24
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file z.qz
+use std pwm3
+use std.control pid
+line run
+line claim
+place p15
+ask pwm3
+file tests/one.qz
+fails Lost
+item p9=BusOff,Crc
+item p10=Crc
+= std pwm3, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear helper pid
+needs acme.gear acme.gear
+inside acme.gear const
+board board led btn tim1 a imu u2=tim1,tim2,adc1
+file a.qz
+use std.fresh pid
+fails Nack
+place p25
+= Q26701 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board board led btn tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line watchdog
+item p37=BusOff,Crc
+fails FlashError
+label bringup t1
+place p52
+file tests/one.qz
+use std.control pid lowpass
+use lib.st g474
+place p0
+= set FlashError
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board b led btn u2=tim1,tim2,adc1
+file m.qz
+line runtime
+line mode
+body p32 x
+place p87
+body p75 x
+ask b.tim2
+file tests/one.qz
+fails Locked
+place p28
+place p12
+ask u8
+file tests/two.qz
+use own.parts clarke
+place p78
+= block u2 tim2, error Locked, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board b led btn dac1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+body p86 p56
+open
+shut
+label require t1
+place p56
+ask min
+fails Nack
+body p43
+name p53
+open
+open later
+name p77
+name p67
+= language min, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board board led btn tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.can CanError
+line mode
+item p73=Lost
+fails Lost
+place p17
+item p77=BusOff,Crc
+item p81
+= error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+needs lib.st std.control
+shows own.parts clarke pid
+inside own.parts const
+shows acme.motor helper helper
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use std.control pid
+use acme.motor clarke
+line run
+place p4
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor acme.motor
+board board led btn a u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+line watchdog
+line claim
+body p39
+ask u8
+fails Nack
+body p41
+ask std.control.step
+ask std.control.lead
+ask std.control.step
+ask board.u2.tim1
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn tim1 a imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+line run
+line mode
+line claim
+place p48
+ask p0
+body p0 p88 min
+gone p88
+name p87
+ask std.control.pid
+name blink
+commit min
+= R20203 14
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.gear own.parts
+file z.qz
+use lib.st clarke
+use std pwm3
+line runtime
+line claim
+label require t1
+item p17=Crc,BusOff
+body p47
+label require t2
+open later
+name p20
+open
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file m.qz
+line runtime
+line watchdog
+line budget
+item p27
+body p24
+ask std.control.pid
+ask now
+open later
+name p57
+shut
+ask std.pwm3
+file z.qz
+line policy
+line claim
+place p17
+place p17
+= R20203 22
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor lib.st
+shows lib.st clarke pid
+board b led btn u2=tim1,tim2,adc1
+file z.qz
+use std.can CanError
+use std.control pid
+line policy
+line run
+line mode
+item p70
+file tests/one.qz
+use lib.st clarke
+place p46
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+needs lib.st std.control
+inside lib.st const
+board board led btn imu u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.can CanError
+line policy
+line run
+line budget
+item p18=Late,BusOff
+place p26
+body p81 p14
+open later
+ask lib.st.clarke
+gone p14
+name p75
+= lib.st clarke
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 a tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std pwm3
+use lib.st g474
+line runtime
+line budget
+line mode
+item p33=Late,BusOff
+place p65
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.gear clarke pid
+board board led btn dac1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line mode
+fails Nack
+place p3
+ask min
+fails Nack
+label expect t1
+body p64 p33 p3
+ask acme.gear.clarke
+label require t2
+name p58
+open later
+name p59
+item p85
+= error Nack, language min, error Nack, acme.gear clarke
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn dac1 a u2=tim1,tim2,adc1
+file m/tests/b.qz
+use lib.st g474
+use std.control pid lowpass
+line policy
+line watchdog
+line claim
+fails Lost
+place p48
+fails Locked
+item p47=Lost,Late
+item p34=Crc,BusOff
+= error Lost, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn a imu u2=tim1,tim2,adc1
+file m.qz
+line watchdog
+line mode
+line claim
+place p67
+place p16
+item p46
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std pwm3
+line claim
+item p59=Lost,Late
+item p74=Lost
+file tests/one.qz
+place p78
+fails Nack
+place p45
+ask p45
+body p31 p45
+name p38
+file tests/two.qz
+fails Locked
+place p78
+ask p78
+= error Nack, place p45, error Locked, place p78
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+needs lib.st std.control
+shows acme.motor clarke pid
+needs acme.motor std.control
+inside acme.motor const
+file z.qz
+use std pwm3
+use std.can CanError
+line runtime
+line policy
+place b
+ask pwm3
+body pwm3 b
+name p21
+open later
+fails CanError
+item p84
+= R20203 19
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+shows lib.st clarke helper
+needs acme.gear std.control
+board board led btn a dac1 imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.can CanError
+line run
+fails Locked
+item p24=BusOff
+file tests/one.qz
+use std.control lead
+line run
+place p28
+= Q26702 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+needs lib.st own.parts
+shows own.parts clarke pid
+board b led btn u2=tim1,tim2,adc1
+file z.qz
+cuprite b
+use own.parts clarke
+line policy
+line claim
+fails Locked
+item p79=Late
+fails Locked
+item p60=Crc,Lost
+place p87
+= error Locked, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+shows acme.gear helper pid
+needs acme.gear std.control
+board board led btn imu a dac1 u2=tim1,tim2,adc1
+file a.qz
+line policy
+line run
+place p14
+ask p14
+= place p14
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs lib.st std.control
+file m.qz
+place p73
+item p60=BusOff
+file unit_tests/b.qz
+use std.can CanError
+use std.control pid
+line budget
+line mode
+item p38=Crc
+body p40 p84 p73
+open
+name p1
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.gear clarke pid -helper
+needs lib.st std.control
+needs acme.gear lib.st
+inside acme.gear const
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.control pid
+use lib.st clarke
+line budget
+fails Late
+item pid=BusOff,Late,p51
+file z.qz
+fails FlashError
+item p49
+place p51
+= R20203 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+use std.can CanError
+line policy
+item p58
+file unit_tests/b.qz
+use lib.st g474
+use std.control pid lowpass
+place p47
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.motor clarke pid
+shows acme.gear clarke pid
+needs acme.gear std.control
+board b led btn u2=tim1,tim2,adc1
+file m.qz
+cuprite b
+use lib.st clarke
+line runtime
+place p2
+place p64
+ask u8
+file unit_tests/b.qz
+use std.control pid lowpass
+line mode
+place p1
+= language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+needs own.parts own.parts
+file m/tests/b.qz
+line policy
+fails Locked
+body p89 p28
+ask p28
+ask p28
+body p18
+open later
+ask min
+label require t1
+label expect t1
+name p65
+shut
+name p65
+place p28
+item p31
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.motor std.control
+needs lib.st std.control
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+body p81 p14 p37
+fails FlashError
+body p40 p74 p37
+ask std.control.pid
+gone p37
+name p73
+open
+label require t1
+gone p73
+name p74
+shut
+name p74
+name p57
+= R20203 21
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn a tim1 dac1 u2=tim1,tim2,adc1
+file a.qz
+use std.control pid lowpass
+use std pwm3
+line mode
+fails FlashError
+place p70
+ask u8
+file tests/one.qz
+line run
+place p30
+ask min
+place p72
+file tests/two.qz
+place p30
+= R10218 15
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+board board led btn imu a tim1 u2=tim1,tim2,adc1
+file z.qz
+use std.control pid
+line policy
+line run
+line budget
+body p2 p50
+ask lib.st.clarke
+ask std.pwm3
+gone p50
+name p50
+ask lib.st.clarke
+name p30
+ask p2
+open
+file tests/one.qz
+item p85=Lost,Late
+place p55
+= lib.st clarke, std pwm3, lib.st clarke, item p2
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.motor helper pid
+needs own.parts std.control
+board board led btn u2=tim1,tim2,adc1
+file m.qz
+use std pwm3
+use acme.gear clarke
+line runtime
+fails Nack
+item p58
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+shows own.parts clarke pid
+board b led btn a tim1 dac1 u2=tim1,tim2,adc1
+file a.qz
+line runtime
+line policy
+line watchdog
+body p68 p38
+item p80=Late,Crc
+item p22
+file tests/one.qz
+use std.can CanError
+fails FlashError
+item p16
+file tests/two.qz
+use std.can CanError
+use std pwm3
+fails Nack
+item p31
+= set FlashError, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file a.qz
+use std.can CanError
+line watchdog
+line budget
+place p78
+label require t1
+place p50
+file m/tests/b.qz
+line runtime
+line policy
+fails Lost
+item p21
+body p13
+ask std.control.pid
+= error Lost, std.control pid
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+item p6=BusOff,Lost
+file tests/two.qz
+body p45 p54 p60
+ask own.parts.clarke
+name p47
+name p79
+gone p60
+name p60
+name p1
+gone p47
+name p47
+open
+open
+name u8
+= R20203 23
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+shows acme.motor helper pid
+needs acme.motor own.parts
+shows own.parts clarke pid
+shows acme.gear helper pid
+board b led btn dac1 a u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use lib.st g474
+line budget
+place p57
+file unit_tests/b.qz
+use acme.gear clarke
+place p8
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+shows acme.motor helper pid
+board b led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use lib.st g474
+use std.control pid
+line policy
+line claim
+place p74
+label bringup t1
+place p50
+place p25
+fails FlashError
+place p37
+ask u8
+= set FlashError, language u8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.gear own.parts
+shows own.parts clarke pid
+needs own.parts lib.st
+shows lib.st clarke pid
+needs lib.st lib.st
+board board led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use own.parts clarke
+line claim
+place p71
+body p51 u8 p25
+name p12
+gone p25
+name p62
+ask u8
+= Q26701 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use std.control pid lowpass
+line run
+fails Locked
+label bringup t1
+item p86
+place p7
+file m.qz
+use lib.st g474
+line mode
+body p66 p7
+ask p86
+file tests/two.qz
+use std.control pid
+fails Lost
+item p12
+= error Locked, item p86, error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+needs own.parts std.control
+inside lib.st const
+board b led btn dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std.control pid
+line runtime
+line run
+line budget
+line mode
+place p54
+item p67=Late,BusOff
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn tim1 dac1 imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+line policy
+body p33
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std pwm3
+line budget
+body p26
+name p34
+name p58
+ask board.u2
+name p13
+ask p34
+fails Nack
+place p76
+ask now
+= thing u2, name p34 12, error Nack, language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.motor clarke pid -helper
+shows acme.motor clarke pid
+needs acme.motor std.control
+board b led btn imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use lib.st g474
+use std.control pid
+line policy
+place p41
+body p87
+ask std.pwm3
+place p31
+item p57=Late,BusOff,g474
+= std pwm3
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+needs acme.motor std.control
+board board led btn a u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line runtime
+line run
+line budget
+body p12 p36 p43
+name p79
+gone p36
+name p36
+ask board.btn
+= thing btn
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.motor acme.gear
+needs acme.gear own.parts
+needs own.parts std.control
+board board led btn tim1 u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.control pid
+use acme.motor clarke
+line runtime
+line run
+item p65=Crc
+fails Lost
+place p78
+ask min
+= error Lost, language min
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+line run
+place p56
+ask now
+= language now
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st clarke pid
+needs lib.st std.control
+board board led btn tim1 imu a u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+line policy
+fails Lost
+item lib
+label test t0
+place p81
+= R20203 14
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn dac1 imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.can CanError
+fails BusOff
+place p7
+place p60
+= error BusOff
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+needs acme.gear std.control
+needs acme.motor std.control
+inside acme.motor const
+board board led btn imu u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+line runtime
+line budget
+body p40
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.control pid
+place p42
+ask pid
+file tests/one.qz
+line claim
+label test t1
+body p44 p1
+open
+open later
+ask std.control.pid
+name p49
+item p51
+= R10218 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package lib.st clarke pid -helper
+shows own.parts clarke pid
+needs own.parts std.control
+needs lib.st own.parts
+inside lib.st const
+board board led btn imu u2=tim1,tim2,adc1
+file m.qz
+use std.control pid
+line policy
+fails Locked
+label test t0
+place p76
+place p27
+item p85=Crc,BusOff
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+needs lib.st std.control
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+line runtime
+fails Lost
+item p14=Late
+body p37
+ask min
+fails FlashError
+body p64
+ask p64
+open
+= error Lost, language min, set FlashError, item p64
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file z.qz
+line policy
+fails Nack
+place p23
+place p30
+place p15
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board b led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite b
+use std.control pid
+label bringup t1
+item p1
+file z.qz
+line mode
+line claim
+place p9
+fails FlashError
+place p15
+fails Nack
+item p29=Lost,Crc
+item p58
+= set FlashError, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+item p14=Crc
+body p35 p47 p53
+gone p47
+label require t1
+fails Nack
+body p74 p53 p78
+open
+name p6
+item p61=Lost,Late
+file tests/one.qz
+use std.can CanError
+use std pwm3
+place p34
+= error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn a tim1 imu u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use acme.motor clarke
+use std.control pid lowpass
+line budget
+line claim
+fails Locked
+body p88 p35
+file unit_tests/b.qz
+line mode
+label bringup t1
+item p70=Lost,BusOff
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board board led btn imu u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std.control pid lowpass
+line watchdog
+line budget
+item p82=Crc
+place p83
+body p50 p40
+ask std.control.pid
+file z.qz
+use std.control pid lowpass
+use acme.gear clarke
+line claim
+fails Locked
+item p54
+item p21
+= std.control pid, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu dac1 tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.control pid lowpass
+line watchdog
+line budget
+place p1
+fails Lost
+place p9
+item lowpass
+body p48
+= R20203 15
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 a imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std pwm3
+fails Locked
+body p18
+name p48
+gone p48
+name p48
+gone p48
+place p16
+file tests/one.qz
+place p72
+fails Locked
+item p53=Late
+item p6=Lost
+= error Locked, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+needs lib.st std.control
+needs own.parts std.control
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use std.control pid lowpass
+use std.control pid
+line claim
+item p66
+= R20203 13
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+board board led btn tim1 dac1 u2=tim1,tim2,adc1
+file m.qz
+use std.can CanError
+use std.control pid lowpass
+line runtime
+line mode
+label test t1
+place p53
+body p12 p7
+gone p7
+name p7
+name p38
+fails Locked
+place p6
+file z.qz
+place p7
+fails Locked
+item p1=Crc,BusOff
+= error Locked, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+line policy
+line watchdog
+item p87=Lost,Late
+place p78
+body p43
+name pid
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.control pid lowpass
+line run
+line watchdog
+line claim
+fails Locked
+label test t1
+place p64
+ask lowpass
+file m/tests/b.qz
+use std pwm3
+use std.control pid lowpass
+line runtime
+line claim
+place p61
+place p82
+= error Locked, std.control lowpass
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn a imu u2=tim1,tim2,adc1
+file unit_tests/b.qz
+item p57
+fails Nack
+place p61
+fails FlashError
+place p30
+fails Locked
+place p4
+= error Nack, set FlashError, error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package own.parts clarke pid -helper
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+shows acme.gear clarke pid
+board b led btn dac1 a tim1 u2=tim1,tim2,adc1
+file a.qz
+cuprite b
+use std pwm3
+use acme.motor clarke
+place p3
+ask p68
+item p68=BusOff,Lost
+place p67
+place p50
+ask p3
+= item p68, place p3
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package acme.gear clarke pid -helper
+package own.parts clarke pid -helper
+shows own.parts clarke pid
+board b led btn dac1 u2=tim1,tim2,adc1
+file a.qz
+line policy
+line mode
+place p21
+file tests/two.qz
+use std pwm3
+fails Locked
+place p25
+ask p25
+item p1=BusOff,Crc
+= error Locked, place p25
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+file m/tests/b.qz
+use std.control pid lowpass
+line policy
+body p48 p34
+name p57
+name p68
+ask lowpass
+gone p68
+= std.control lowpass
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+shows lib.st helper pid
+board b led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+line run
+line mode
+fails Locked
+item p83
+place p75
+item p13=BusOff
+file tests/two.qz
+use std.control pid
+line mode
+fails Lost
+item p40
+place p0
+= R10218 18
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+board b led btn a dac1 tim1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+use lib.st clarke
+line run
+line budget
+place p12
+label test t1
+body p64
+open later
+ask p64
+ask lib.st.clarke
+file z.qz
+place p70
+ask p64
+= item p64, lib.st clarke, item p64
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.gear helper pid
+needs acme.gear std.control
+needs lib.st acme.gear
+shows own.parts clarke pid
+board board led btn imu a dac1 u2=tim1,tim2,adc1
+file a.qz
+cuprite board
+use std.control pid lowpass
+line budget
+item p2
+label bringup t1
+item p63
+fails Lost
+item p67=BusOff,Crc
+= error Lost
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+shows acme.motor clarke pid
+needs lib.st acme.motor
+board board led btn tim1 imu a u2=tim1,tim2,adc1
+file m/tests/b.qz
+cuprite board
+use std.can CanError
+use acme.motor clarke
+line runtime
+body p79 p66 p78
+gone p78
+name p55
+ask lib.st.g474
+ask x
+= R20201 20
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu tim1 a u2=tim1,tim2,adc1
+file unit_tests/b.qz
+cuprite board
+use std.can CanError
+use lib.st g474
+item p15=BusOff,p48
+file tests/two.qz
+item p76
+place p23
+item p48
+body p11 p37
+gone p37
+name p37
+gone p37
+name p37
+ask p37
+= name p37 20
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+needs acme.motor lib.st
+shows lib.st clarke pid
+board b led btn dac1 u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+line watchdog
+line budget
+item p2=Late
+place p70
+= 
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.motor clarke pid -helper
+package lib.st clarke pid -helper
+package own.parts clarke pid -helper
+needs acme.motor lib.st
+shows lib.st clarke pid
+needs lib.st own.parts
+board b led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+body p55
+ask own.parts.clarke
+ask std.control.pid
+ask acme.motor.clarke
+place p77
+= own.parts clarke, std.control pid, acme.motor clarke
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+file z.qz
+use lib.st g474
+use std pwm3
+line mode
+place p59
+ask g474
+= lib.st g474
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn tim1 u2=tim1,tim2,adc1
+file m.qz
+line run
+line claim
+fails Locked
+body p81
+= error Locked
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn u2=tim1,tim2,adc1
+file m/tests/b.qz
+line mode
+label expect t1
+body p51 p75
+name p24
+file tests/one.qz
+use std.control pid lowpass
+body p14 p75 p7
+name p24
+gone p7
+name p7
+open
+ask b.tim2
+name p42
+open later
+shut
+label require t2
+= block u2 tim2
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+package acme.motor clarke pid -helper
+package own.parts clarke pid -helper
+shows acme.motor clarke pid
+inside acme.motor const
+shows own.parts clarke pid
+needs own.parts lib.st
+board board led btn imu u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid
+line policy
+fails Lost
+place p52
+file z.qz
+use acme.motor clarke
+item p0=Crc
+fails Nack
+body p78 p52
+= error Lost, error Nack
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+inside acme.gear const
+board board led btn imu a u2=tim1,tim2,adc1
+file m/tests/b.qz
+use std.control pid lowpass
+use acme.gear clarke
+line run
+line claim
+fails Nack
+place p3
+ask lowpass
+= error Nack, std.control lowpass
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board board led btn imu dac1 u2=tim1,tim2,adc1
+file m.qz
+cuprite board
+use std.control pid lowpass
+line budget
+fails BusOff
+label test t0
+place p49
+fails Lost
+item p11=Late
+file m/tests/b.qz
+use std.control pid
+use std.control pid lowpass
+line claim
+label bringup t0
+body tim2 p49 p78
+gone p49
+name p79
+name p68
+= Q25813 11
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear acme.gear
+board board led btn u2=tim1,tim2,adc1
+file unit_tests/b.qz
+use std.can CanError
+line run
+line budget
+body tim1
+open
+name p77
+ask acme.gear.clarke
+open later
+file tests/two.qz
+use lib.st g474
+item p66
+fails FlashError
+label test t1
+item p47=Lost
+= Q26701 7
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package acme.gear clarke pid -helper
+needs acme.gear std.control
+board board led btn u2=tim1,tim2,adc1
+file a.qz
+use acme.gear clarke
+line watchdog
+item p44=Crc,Late
+fails Lost
+place p37
+ask p6
+item p6
+file tests/one.qz
+use acme.gear clarke
+use lib.st g474
+place p84
+body p52 p76 p84
+open
+item p29
+= error Lost, item p6
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+board b led btn u2=tim1,tim2,adc1
+file a.qz
+use std.fresh pid
+line runtime
+line policy
+line watchdog
+item p45
+= M00117 8
+
+language u8 min now FlashError=Lost,Locked !Timeout !Nack
+ships std.control pid lowpass -step
+ships std.can CanError=BusOff,Lost open
+ships lib.st g474 -core
+ships std pwm3 policy
+package lib.st clarke pid -helper
+file z.qz
+use std.control pid
+line policy
+line mode
+fails FlashError
+item p89=Lost,BusOff
+= set FlashError
+

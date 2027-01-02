@@ -18,6 +18,9 @@ strict grammar gate is imported under
 | `link_check.py <spec>` | relative links resolve: file, directory, `#anchor` (GitHub heading slugs and `<a id>`) | -- |
 | `ascii_check.py <spec>` | non-ASCII bytes, em and en dashes, control bytes, unclosed fences, invalid UTF-8 | repository ASCII rule |
 | `keywords_check.py <spec>` | keywords.tsv schema; every hand-table word of keywords.md registered; the generated block of keywords.md equals this generator's output | grammar.ebnf.md, Specification checks |
+| `reference_grammar.py <spec>` | every example of the pages `<product>/1.0/` is accepted by the closed grammar of `quartzite/1.0/02_grammar.md`; the gate in [grammar/](grammar/README.md) reads the other pages | quartzite 1.0, page 02 |
+| `reference_checks.py <spec> [--page P] [--jobs N]` | runs the programs of the pages of 1.0 as `<product>/1.0/ref/checks.tsv` says: vectors, wrong versions, a random attack with a fixed seed. It takes minutes, so `gates.py` leaves it out; the CI job `reference` and `preland.sh --full` run it | quartzite 1.0 |
+| `reference_texts.py <spec> [CODE ..]` | what a crate still prints in an older form (`<product>/1.0/TEXTS.tsv`); with codes: moves their texts into CODES.md and the table of the product, for the change that teaches the crate the new places | quartzite 1.0, 4.11 |
 | `conformance_lint.py <spec> <conformance> [--allow-missing]` | every active code has a case; case names, directory rules, `expect.toml` schema 1 keys and shapes, `at` positions inside the refuse file, stubs, differential and defect cases; full / stub / missing per code letter | lithos 11.11, 14.1.7 |
 
 `preland.sh [--fast|--full]` (this directory) runs every CI step locally in CI order, fail closed; see [docs/build.md](../docs/build.md). `tests/preland_red.sh` is its fail-closed check (run by hand).
