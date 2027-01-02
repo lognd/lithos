@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["the gate reports 0 MDL000 findings (597 at filing) across the remaining models"]
+new = ["the gate reports 0 MDL000 findings (597 at filing) across the remaining models", "SYS013 has no error that a flow should answer", "each of the 227 old flows is written in the new form (sends, returns, only) or deleted because no code runs along it", "all new flows are listed for one owner approval (ticket comment and report only; grimble approve is never run by the lane)"]
+moved = [1]
+at = "2027-01-02T08:12:15Z"
+actor = "logandapp"
+rev = 1
